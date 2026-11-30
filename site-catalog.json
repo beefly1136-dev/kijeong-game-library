@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-27T01:32:43.969Z",
+  "updated_at": "2026-11-30T06:16:33.986Z",
   "site_name": "기정T의 기술가정 놀이터",
   "popularity_note": "이전 당시 누적 플레이 횟수 기준",
   "categories": [
@@ -58,6 +58,24 @@
     }
   ],
   "games": [
+    {
+      "number": 29,
+      "title": "명장의 공방",
+      "description": "할아버지의 공방을 물려받아 목공방·대장간·신소재 연구소에서 재료를 만들고 가공해 손님이 원하는 물건을 완성하며 명장이 되는 제작 시뮬레이션이에요.",
+      "how_to": "손님이 원하는 성질을 보고 알맞은 재료를 골라요. 목공방에서는 압축대·톱질대·조립대, 대장간에서는 합금로·성형대·마무리대, 연구소에서는 합성대·가공대·완성대를 차례로 써요. 막히면 ? 버튼으로 힌트를, 도감에서 만드는 법을 확인해요. 명장이 되면 엔딩 뒤에 제작 일지 보고서를 써서 복사하거나 파일로 저장해 제출해요.",
+      "tags": "제조기술,재료,목재,금속,합금,플라스틱,신소재,공구,안전",
+      "category_id": 5,
+      "category_name": "제조 기술",
+      "game_type": "시뮬레이션",
+      "duration": "long",
+      "people": "solo",
+      "play_count": 0,
+      "thumbnail_url": "covers/myeongjang-workshop-01285d6f4739997a8845b6d9.webp",
+      "play_url": "games/myeongjang-workshop/index.html",
+      "is_published": 1,
+      "is_featured": 0,
+      "sort_order": 0
+    },
     {
       "number": 28,
       "title": "강화중 자연 탐험대",
