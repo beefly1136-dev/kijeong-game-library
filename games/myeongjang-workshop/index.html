@@ -68,6 +68,46 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
 #intro .dots i{width:16px;height:16px;background:var(--ink-soft);display:block}
 #intro .dots i.on{background:var(--gold)}
 #intro .skip{position:absolute;right:28px;top:24px}
+#ending{background:var(--wall-dk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+#ending .frame{width:880px;height:440px;position:relative;overflow:hidden}
+#ending .frame canvas,#ending .frame img.big{position:absolute;inset:0;width:100%;height:100%}
+#ending .frame img.big{filter:brightness(.45) saturate(.85)}
+#ending .cards{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:22px}
+#ending .card{width:170px;height:200px;background:var(--paper);border:4px solid var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;box-sizing:border-box}
+#ending .card img{width:140px;height:140px}
+#ending .card span{font-family:var(--f-head);font-size:19px;color:var(--ink-soft)}
+#ending .cards .op{color:var(--paper);font-size:54px;text-shadow:3px 3px 0 var(--ink)}
+#ending .quote{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:22px;font-weight:700;color:var(--gold);text-shadow:2px 2px 0 var(--ink)}
+#ending .cap{font-family:var(--f-head);font-size:36px;text-align:center;max-width:1000px;color:var(--paper);text-shadow:3px 3px 0 var(--ink)}
+#ending .dots{display:flex;gap:10px}
+#ending .dots i{width:16px;height:16px;background:var(--ink-soft);display:block}
+#ending .dots i.on{background:var(--gold)}
+#ending .skip{position:absolute;right:28px;top:24px}
+#ending .frame img.big{object-fit:cover}
+#ending .card{width:150px}
+#ending .card img{width:124px;height:124px}
+#ending .card.hero{width:230px;height:330px}
+#ending .card.hero img{width:200px;height:270px}
+#ending .endlast{display:flex;gap:16px}
+#ending .endlast[hidden]{display:none}
+.endstats{position:absolute;left:90px;right:90px;top:70px;bottom:80px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:22px;box-sizing:border-box}
+.endstats div{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:3px solid var(--ink)}
+.endstats b{font-family:var(--f-head);font-weight:400;font-size:40px}
+.endstats span{font-family:var(--f-head);font-size:20px;color:var(--ink-soft)}
+#report{background:var(--wall-dk);display:flex;align-items:center;justify-content:center}
+#report .rp{width:1060px;height:660px;display:flex;flex-direction:column;padding:20px 28px;box-sizing:border-box;gap:12px}
+#report h2{font-family:var(--f-head);font-weight:400;font-size:36px;margin:0;text-align:center}
+#reportBody{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:8px}
+#report .rrow{display:flex;gap:20px}
+#report label{font-family:var(--f-head);font-size:20px;display:flex;align-items:center;gap:8px}
+#report input,#report textarea{color:var(--ink);-webkit-text-fill-color:var(--ink);font-family:var(--f-body);font-size:18px;border:3px solid var(--ink);background:#fff;padding:6px 10px;-webkit-user-select:text;user-select:text;box-sizing:border-box}
+#report input{width:180px}
+#report textarea{width:100%;resize:vertical;line-height:1.45}
+#report .rsum{background:var(--paper-dk);border:3px solid var(--ink);padding:10px 14px;font-size:17px}
+#report .rsum p{margin:4px 0}
+#report .rq b{font-family:var(--f-head);font-weight:400;font-size:21px;display:block;margin-bottom:4px}
+#report .rbtns{display:flex;gap:12px;justify-content:center;align-items:center}
+#report .saved{font-family:var(--f-head);font-size:16px;color:var(--ink-soft);min-width:90px}
 
 /* 게임 화면 */
 #game .bgart{filter:brightness(.55) saturate(.9)}
@@ -302,6 +342,7 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
     <div class="menu">
       <button class="btn" id="btnNew" type="button">새로 시작</button>
       <button class="btn alt" id="btnCont" type="button" hidden>이어 하기</button>
+      <button class="btn alt" id="btnReport" type="button" hidden>보고서 쓰기</button>
     </div>
     <button class="btn alt" id="btnTeacher" type="button" style="position:absolute;right:24px;bottom:22px;font-size:18px">교사용</button>
   </section>
@@ -313,6 +354,24 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
     <div class="cap" id="introCap"></div>
     <div class="dots" id="introDots"></div>
     <button class="btn" id="btnIntroNext" type="button">다음</button>
+  </section>
+
+  <!-- 엔딩 -->
+  <section id="ending" class="screen" hidden>
+    <div class="frame panel" id="endFrame"></div>
+    <div class="cap" id="endCap"></div>
+    <div class="dots" id="endDots"></div>
+    <button class="btn" id="btnEndNext" type="button">다음</button>
+    <div class="endlast" id="endLast" hidden><button class="btn green" id="btnEndReport" type="button">보고서 쓰기</button><button class="btn alt" id="btnEndGame" type="button">계속 주문 받기</button></div>
+  </section>
+
+  <!-- 보고서 -->
+  <section id="report" class="screen" hidden>
+    <div class="rp panel">
+      <h2>제작 일지 보고서</h2>
+      <div id="reportBody"></div>
+      <div class="rbtns"><span class="saved" id="rpSaved"></span><button class="btn" id="rpCopy" type="button">복사하기</button><button class="btn alt" id="rpSave" type="button">파일로 저장</button><button class="btn alt" id="rpClose" type="button">닫기</button></div>
+    </div>
   </section>
 
   <!-- 게임 -->
@@ -500,6 +559,7 @@ function drawLab(){
   ART.st_assemble = sprite(24, 24, R => { box(R, 2, 14, 20, 4, '#9aa4ad'); box(R, 4, 18, 3, 5, '#5f676e'); box(R, 17, 18, 3, 5, '#5f676e'); box(R, 6, 6, 12, 8, '#d6f0f8'); R(7, 7, 2, 5, '#fff'); });
   ART.reactor = sprite(50, 62, R => { R(18, 0, 14, 10, O); R(19, 1, 12, 8, '#9aa4ad'); R(6, 8, 38, 46, O); R(7, 9, 36, 44, '#cfd6dc'); R(12, 16, 26, 26, O); R(13, 17, 24, 24, '#d6f0f8'); R(14, 28, 22, 12, '#78b84f'); R(17, 31, 4, 3, '#b4e08a'); R(26, 34, 3, 2, '#b4e08a'); R(4, 54, 42, 8, O); R(5, 55, 40, 6, '#5f676e'); R(9, 46, 8, 4, '#d9534f'); R(33, 46, 8, 4, '#78b84f'); });
   ART.lab_locked = sprite(24, 24, R => { box(R, 3, 3, 18, 19, '#cfd6dc'); box(R, 7, 8, 10, 14, '#5f676e'); R(10, 4, 4, 3, '#5aa0d8'); R(15, 14, 1, 2, '#ffd23f'); });
+  ART.heroine_master = ART.heroine_safe;
   ART.pilot = portrait({skin:'#efc19a', hair:'#2a2a2a', style:'beanie', glasses:true, cloth:'#3d6b4f', acc:'tie'});
   ART.optician = portrait({skin:'#f3c9a6', hair:'#6b3a2a', style:'bob', glasses:true, cloth:'#e6e6e6', acc:'book'});
 }
@@ -1780,8 +1840,8 @@ function showPromotion3(){
   openModal(`<h2>명장</h2>${artImg('trophy', 'big')}
     <div class="line">나무, 쇠, 그리고 신소재까지.<br>박람회에 놓인 네 작품 앞에서 사람들이 오래 머문다.<br>이제 모두가 너를 '명장'이라 부른다.</div>
     <div class="tip">${artImg('letter')}<span>"재료를 아끼고, 손님을 아껴라." 할아버지, 해냈어요.</span></div>
-    <button type="button" class="btn" id="mOk">계속 주문 받기</button>`);
-  $('#mOk').onclick = () => { closeModal(); newOrder(); renderAll(); };
+    <button type="button" class="btn" id="mOk">박람회로</button>`);
+  $('#mOk').onclick = () => { closeModal(); showEnding(); };
 }
 function nextLabStep(){
   const P = LPRODUCTS[S.order.p], target = S.ltut ? 'acrylic' : bestMat(S.order.p);
@@ -2244,6 +2304,100 @@ $('#btnCont').onclick = () => { SFX.click(); startGame(); };
 $('#btnIntroNext').onclick = () => { SFX.click(); if (introI < INTRO.length - 1){ introI++; renderIntro(); } else startGame(); };
 $('#btnSkip').onclick = () => { SFX.click(); startGame(); };
 
+
+// ---- 엔딩 ----
+function endStats(){
+  const all = [MATS, FAILS, PRODUCTS, ALLOYS, MFAILS, MPRODUCTS, LMATS, LFAILS, LPRODUCTS].reduce((a, o) => a + Object.keys(o).length, 0);
+  const got = Object.keys(S.found).filter(k => S.found[k]).length;
+  return {all, got, done:S.done, mdone:S.mdone, ldone:S.ldone, rep:S.rep, money:S.money};
+}
+function endingScenes(){
+  const st = endStats();
+  return [
+    {cap:'박람회 날 아침, 마을 광장이 네가 만든 물건들로 가득 찼다.', quote:'', cards:[['chair','곡면 의자'],['chime','풍경'],['bike','자전거 프레임'],['drone','드론 프레임'],['glasses','안경테']]},
+    {cap:'의자에 앉아 본 할머니도, 풍경 소리를 듣던 찻집 주인도 발걸음을 멈춘다.', quote:'"할아버지 손녀가 이제 할아버지를 넘어섰구먼."', cards:[['grandma','순자 할머니'],['teahouse','찻집 주인 서연'],['pilot','드론 촬영 기사 하람'],['optician','안경점 사장 유진']]},
+    {cap:'촌장님이 단상 위에서 명장의 증표를 건넨다.', quote:'"오늘부터 이 공방의 주인을 명장이라 부르겠습니다."', hero:true, cards:[['mayor','촌장님'],['heroine_master','명장'],['trophy','명장의 증표']]},
+    {cap:'견습생으로 시작해 명장이 되기까지, 공방에 남은 기록.', quote:'', stats:st},
+    {cap:'재료를 알고, 도구를 다루고, 쓸모 있는 물건을 만든다. 할아버지의 공방은 오늘도 문을 연다.', quote:'"재료를 아끼고, 손님을 아껴라." 그 말을 이제야 알 것 같다.', cards:[['grandpa','할아버지'],['letter','마지막 편지'],['heroine_master','나']]},
+  ];
+}
+let endI = 0;
+function showEnding(){ endI = 0; show('ending'); renderEnding(); SFX.win(); }
+function renderEnding(){
+  const sc = endingScenes(), it = sc[endI], f = $('#endFrame');
+  let inner;
+  if (it.stats){
+    const s = it.stats;
+    inner = `<div class="endstats panel">
+      <div><b>${RANKS[S.rank]}</b><span>등급</span></div>
+      <div><b>${s.done}</b><span>목공방 납품</span></div><div><b>${s.mdone}</b><span>대장간 납품</span></div><div><b>${s.ldone}</b><span>연구소 납품</span></div>
+      <div><b>★ ${s.rep}</b><span>평판</span></div><div><b>${s.got} / ${s.all}</b><span>제작 도감</span></div></div>`;
+  } else {
+    const hk = k => k === 'heroine_master' && !HI.has(k) ? 'heroine_safe' : k;
+    inner = `<div class="cards">${it.cards.map(c => `<div class="card ${c[0] === 'heroine_master' && it.hero ? 'hero' : ''}">${artImg(hk(c[0]), '', c[1])}<span>${c[1]}</span></div>`).join('')}</div>`;
+  }
+  f.innerHTML = `<img class="px big" data-art="${HI.has('bg_ending') ? 'bg_ending' : 'bg'}" src="${ART[HI.has('bg_ending') ? 'bg_ending' : 'bg']}" alt="">${inner}${it.quote ? `<div class="quote">${it.quote}</div>` : ''}`;
+  paintArt(f);
+  $('#endCap').textContent = it.cap;
+  $('#endDots').innerHTML = sc.map((_, i) => `<i class="${i === endI ? 'on' : ''}"></i>`).join('');
+  const last = endI === sc.length - 1;
+  $('#btnEndNext').style.display = last ? 'none' : ''; $('#endLast').style.display = last ? 'flex' : 'none';
+}
+$('#btnEndNext').onclick = () => { SFX.click(); endI++; renderEnding(); };
+$('#btnEndReport').onclick = () => { SFX.click(); showReport('ending'); };
+$('#btnEndGame').onclick = () => { SFX.click(); backToGame(); };
+function backToGame(){ show('game'); if (!S.order) newOrder(); renderAll(); }
+
+// ---- 보고서 ----
+const REPORT_Q = [
+  ['learn', '새롭게 알게 된 재료의 성질', '목재, 금속, 신소재 중 하나 이상을 골라 어떤 성질이 있고 어디에 쓰이는지 적어 보세요.'],
+  ['fail', '가장 기억에 남는 실패와 그 까닭', '어떤 실패작이 나왔고, 왜 그렇게 되었는지 적어 보세요.'],
+  ['safety', '공구를 다룰 때 지켜야 할 안전 수칙', '톱, 망치, 열 성형기, 레이저 커터 등을 쓸 때 필요한 보호 장비와 주의할 점을 적어 보세요.'],
+  ['life', '생활 속에서 찾은 재료', '집이나 학교에서 합판, 스테인리스강, 아크릴, 탄소 섬유 같은 재료가 쓰인 물건을 찾아 적어 보세요.'],
+  ['feel', '느낀 점', '게임을 하며 새롭게 생각하게 된 점이나 더 알고 싶은 점을 적어 보세요.'],
+];
+let reportFrom = 'title';
+function foundNames(dicts){ return dicts.flatMap(d => Object.keys(d).filter(k => S.found[k]).map(k => d[k].name)); }
+function showReport(from){
+  reportFrom = from || 'title';
+  S.report = S.report || {};
+  const st = endStats();
+  const mats = foundNames([MATS, ALLOYS, LMATS]), fails = foundNames([FAILS, MFAILS, LFAILS]);
+  $('#reportBody').innerHTML = `
+    <div class="rrow"><label>학번<input id="rpId" maxlength="20" value="${(S.report.id || '').replace(/"/g, '&quot;')}"></label><label>이름<input id="rpName" maxlength="20" value="${(S.report.name || '').replace(/"/g, '&quot;')}"></label></div>
+    <div class="rsum"><b>나의 제작 기록</b>
+      <p>등급 ${RANKS[S.rank]} · 납품 목공방 ${st.done}건, 대장간 ${st.mdone}건, 연구소 ${st.ldone}건 · 평판 ★${st.rep} · 도감 ${st.got}/${st.all}</p>
+      <p>만든 소재: ${mats.join(', ') || '아직 없음'}</p>
+      <p>기록한 실패작: ${fails.join(', ') || '아직 없음'}</p></div>
+    ${REPORT_Q.map(([k, t, h], i) => `<div class="rq"><b>${i + 1}. ${t}</b><textarea data-rq="${k}" rows="3" placeholder="${h}">${S.report[k] || ''}</textarea></div>`).join('')}`;
+  show('report');
+  const sv = () => { S.report.id = $('#rpId').value; S.report.name = $('#rpName').value; document.querySelectorAll('[data-rq]').forEach(t => S.report[t.dataset.rq] = t.value); save(); $('#rpSaved').textContent = '자동 저장됨'; };
+  $('#reportBody').querySelectorAll('input, textarea').forEach(el => el.oninput = sv);
+  $('#rpSaved').textContent = '';
+}
+function reportText(){
+  const st = endStats(), r = S.report || {};
+  const lines = ['명장의 공방 · 제작 일지 보고서', '학번: ' + (r.id || ''), '이름: ' + (r.name || ''), '',
+    '[나의 제작 기록]', `등급 ${RANKS[S.rank]} / 납품 목공방 ${st.done}건, 대장간 ${st.mdone}건, 연구소 ${st.ldone}건 / 평판 ${st.rep} / 도감 ${st.got}/${st.all}`,
+    '만든 소재: ' + (foundNames([MATS, ALLOYS, LMATS]).join(', ') || '없음'), '기록한 실패작: ' + (foundNames([FAILS, MFAILS, LFAILS]).join(', ') || '없음'), ''];
+  REPORT_Q.forEach(([k, t], i) => { lines.push(`${i + 1}. ${t}`, (r[k] || '').trim() || '(작성하지 않음)', ''); });
+  return lines.join('\n');
+}
+$('#rpCopy').onclick = () => {
+  SFX.click(); const txt = reportText();
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('보고서를 복사했어요'); } catch(e){ toast('복사하지 못했어요'); } ta.remove(); };
+  try { navigator.clipboard.writeText(txt).then(() => toast('보고서를 복사했어요'), fallback); } catch(e){ fallback(); }
+};
+$('#rpSave').onclick = () => {
+  SFX.click(); const r = S.report || {};
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + reportText()], {type:'text/plain;charset=utf-8'}));
+  a.download = `명장의공방_보고서_${r.id || ''}${r.name || ''}.txt`; document.body.appendChild(a); a.click(); a.remove();
+  toast('파일로 저장했어요');
+};
+$('#rpClose').onclick = () => { SFX.click(); if (reportFrom === 'game') backToGame(); else if (reportFrom === 'ending'){ show('ending'); } else { show('title'); refreshTitle(); } };
+function refreshTitle(){ $('#btnReport').hidden = !S.lcleared; }
+$('#btnReport').onclick = () => { SFX.click(); showReport('title'); };
+
 // ---- 교사용 (타이틀의 '교사용' 버튼 또는 Ctrl+Shift+A) ----
 const TEACHER_PIN = 'tech30';
 let teacherOk = false;
@@ -2279,6 +2433,7 @@ function showTeacher(){
       <button type="button" class="btn alt" data-t="codex">도감 모두 열기</button><button type="button" class="btn alt" data-t="nextOrder">다음 손님으로</button>
       <button type="button" class="btn ${S.guideAll ? 'on' : 'alt'}" data-t="guide">안내 손가락 ${S.guideAll ? '켬' : '끔'}</button>
       <button type="button" class="btn ${S.noTimer ? 'on' : 'alt'}" data-t="timer">기다림 시간 ${S.noTimer ? '없음' : '있음'}</button>
+      <button type="button" class="btn alt" data-t="ending">엔딩 보기</button><button type="button" class="btn alt" data-t="report">보고서 보기</button>
       <button type="button" class="btn alt" data-t="reset" id="tReset">처음부터 지우기</button>
     </div>
     <button type="button" class="btn" id="mOk">닫기</button>`);
@@ -2317,13 +2472,15 @@ function teacherAction(k){
     if (k === 'labPromo'){ S.ltut = false; S.ldone = LPROMO_AT; Object.keys(LRAW).forEach(r => S.lraws[r] += 6); }
     return jump();
   }
+  if (k === 'ending'){ closeModal(); showEnding(); return; }
+  if (k === 'report'){ closeModal(); showReport($('#game').hidden ? 'title' : 'game'); return; }
   if (k === 'money') S.money += 100;
   if (k === 'mats'){ Object.keys(RAW).forEach(r => S.raws[r] += 6); Object.keys(MRAW).forEach(r => S.mraws[r] += 6); Object.keys(LRAW).forEach(r => S.lraws[r] += 6); }
   if (k === 'codex') [MATS, FAILS, PRODUCTS, ALLOYS, MFAILS, MPRODUCTS, LMATS, LFAILS, LPRODUCTS].forEach(o => Object.keys(o).forEach(x => S.found[x] = true));
   if (k === 'nextOrder'){ resetWork(); S.order = null; if (isLab()) S.lseq++; else if (isMetal()) S.mseq++; else S.seq++; }
   if (k === 'guide') S.guideAll = !S.guideAll;
   if (k === 'timer') S.noTimer = !S.noTimer;
-  if (k === 'reset'){ S = fresh(); save(); teacherOk = false; closeModal(); show('title'); $('#btnCont').hidden = true; return; }
+  if (k === 'reset'){ S = fresh(); save(); teacherOk = false; closeModal(); show('title'); $('#btnCont').hidden = true; refreshTitle(); return; }
   save();
   if (!$('#game').hidden){ if (!S.order) newOrder(); renderAll(); }
   showTeacher();
@@ -2333,7 +2490,7 @@ $('#btnTeacher').onclick = () => { SFX.click(); showTeacher(); };
 
 // 시작
 drawAll(); paintArt(); loadOverrides(); fit();
-(() => { const s = load(); if (s && s.order !== undefined){ S = Object.assign(fresh(), s); S.mraws = Object.assign(fresh().mraws, s.mraws); S.lraws = Object.assign(fresh().lraws, s.lraws); $('#btnCont').hidden = false; } })();
+(() => { const s = load(); if (s && s.order !== undefined){ S = Object.assign(fresh(), s); S.mraws = Object.assign(fresh().mraws, s.mraws); S.lraws = Object.assign(fresh().lraws, s.lraws); $('#btnCont').hidden = false; } refreshTitle(); })();
 show('title');
 </script>
 </body>
