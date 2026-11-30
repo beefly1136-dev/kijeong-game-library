@@ -1466,45 +1466,34 @@ function sndInit(){
   SND.L.wind=layer(loopNoise('white'),[wd]);
   // 매미: 좁은 대역 잡음을 빠르게 떨리게
   const cb=c.createBiquadFilter();cb.type='bandpass';cb.frequency.value=4600;cb.Q.value=6;const ca=c.createGain();ca.gain.value=.5;
-  const am=c.createOscillator();am.type='sine';am.frequency.value=48;const amg=c.createGain();amg.gain.value=.5;am.connect(amg).connect(ca.gain);am.start();
+  const am=c.createOscillator();am.type='square';am.frequency.value=48;const amg=c.createGain();amg.gain.value=.5;am.connect(amg).connect(ca.gain);am.start();
   SND.L.cicada=layer(loopNoise('white'),[cb,ca]);
-  // 개천·논·연못: 졸졸 흐르는 물 (대역 잡음을 두 개의 느린 떨림으로 출렁이게)
-  const sb=c.createBiquadFilter();sb.type='bandpass';sb.frequency.value=1100;sb.Q.value=.9;const sl=c.createBiquadFilter();sl.type='lowpass';sl.frequency.value=3200;
-  const sa=c.createGain();sa.gain.value=.55;for(const [fr,dp] of [[1.7,.2],[.37,.18]]){const o=c.createOscillator();o.frequency.value=fr;const og=c.createGain();og.gain.value=dp;o.connect(og).connect(sa.gain);o.start();}
-  const sfm=c.createOscillator();sfm.frequency.value=.6;const sfg=c.createGain();sfg.gain.value=260;sfm.connect(sfg).connect(sb.frequency);sfm.start();
-  SND.L.stream=layer(loopNoise('white'),[sb,sl,sa]);
   addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hidden?SND.ctx.suspend():SND.on&&SND.ctx.resume();});
   SND.ready=true;sndApply();
 }
 function sndApply(){if(!SND.ctx)return;const t=SND.ctx.currentTime;SND.master.gain.setTargetAtTime(SND.on?.55:0,t,.4);if(SND.on)SND.ctx.resume();}
 function sndToggle(){SND.on=!SND.on;try{localStorage.setItem('sbr_sound',SND.on?'1':'0')}catch(e){}const b=$('#bSnd');b.setAttribute('aria-pressed',SND.on);b.firstChild.nodeValue=SND.on?'🔊':'🔇';if(SND.on&&!SND.ctx)sndInit();sndApply();}
-// 주변 환경 읽기: 플레이어 근처 7칸 안의 땅 종류를 가까울수록 크게 쳐서 비율로
-function sndEnv(){const tx=Math.floor(player.x/T),ty=Math.floor(player.y/T),cnt={sea:0,water:0,forest:0,grass:0,other:0};let n=0;
-  for(let y=ty-7;y<=ty+7;y++)for(let x=tx-7;x<=tx+7;x++){const d=Math.hypot(x-tx,y-ty);if(d>7.5)continue;const w=1/(1+d*.45);n+=w;if(x<0||y<0||x>=W||y>=H){cnt.other+=w;continue;}
-    const t=tile[y*W+x];const k=t===TL.SEA||t===TL.MUD?'sea':t===TL.WATER||t===TL.STREAM||t===TL.BANK||t===TL.PADDY?'water':t===TL.FOREST||t===TL.TREE?'forest':t===TL.TALL||t===TL.GRASS||t===TL.FLOWER?'grass':'other';cnt[k]+=w;}
-  for(const k in cnt)cnt[k]/=n;
-  // 비율이 조금만 있어도 들리도록 부드럽게 키움 (0~1)
-  const up=v=>Math.min(1,Math.sqrt(v)*1.25);return{sea:up(cnt.sea),water:up(cnt.water),forest:up(cnt.forest),grass:up(cnt.grass)};}
+// 주변 환경 읽기: 플레이어 근처 6칸 안의 구역 비율
+function sndEnv(){const tx=Math.floor(player.x/T),ty=Math.floor(player.y/T),cnt={};let n=0;
+  for(let y=ty-6;y<=ty+6;y+=2)for(let x=tx-6;x<=tx+6;x+=2){if(x<0||y<0||x>=W||y>=H)continue;const t=tile[y*W+x];const k=t===TL.SEA||t===TL.MUD?'sea':t===TL.WATER||t===TL.STREAM||t===TL.BANK||t===TL.PADDY?'water':t===TL.FOREST||t===TL.TREE?'forest':t===TL.TALL||t===TL.GRASS?'grass':'other';cnt[k]=(cnt[k]||0)+1;n++;}
+  for(const k in cnt)cnt[k]/=n;return cnt;}
 function sndTick(dt){
   if(!SND.ready||!SND.on||SND.ctx.state!=='running')return;
   const c=SND.ctx,t=c.currentTime,p=period(),se=season(),rain=S.weather==='rain',snow=rain&&se===3;
-  SND.tm-=dt;if(SND.tm<=0){SND.tm=.4;SND.env=sndEnv();}const E=SND.env,set=(k,v)=>SND.L[k].gain.setTargetAtTime(v,t,1.2);
+  SND.tm-=dt;if(SND.tm<=0){SND.tm=1;SND.env=sndEnv();}const E=SND.env,set=(k,v)=>SND.L[k].gain.setTargetAtTime(v,t,1.2);
   const quiet=mode==='cut'||mode==='end'?.35:1;
   set('rain',rain&&!snow?.32*quiet:0);
-  set('wave',((E.sea||0)*.75)*quiet);
-  set('stream',(Math.max(E.water||0,(E.sea||0)*.35)*(se===3?.35:.65))*quiet);   // 겨울엔 물이 얼어 작게
+  set('wave',((E.sea||0)*.9+(E.water||0)*.15)*quiet);
   set('wind',(se===3?.22:S.weather==='cloud'?.08:.03)*quiet);
-  set('cicada',se===1&&(p==='D'||p==='M')&&!rain?(.02+(E.forest||0)*.3)*quiet:0);
+  set('cicada',se===1&&(p==='D'||p==='M')&&!rain?(.05+(E.forest||0)*.25)*quiet:0);
   if(quiet<1)return;
   const N=SND.next;
   // 새소리: 아침·낮, 비·밤·겨울엔 줄어듦
   if(t>N.bird){const rate=(p==='M'?1.6:p==='D'?.9:p==='E'?.4:0)*(rain?.15:1)*(se===3?.4:1)*(.5+(E.forest||0)+(E.grass||0)*.5);
     if(rate>0&&Math.random()<rate*.5)chirp();N.bird=t+.7+Math.random()*2.5;}
   // 풀벌레: 저녁·밤, 봄~가을(가을에 가장 많음)
-  if(t>N.cricket){const rate=(p==='N'?1:p==='E'?.7:p==='D'?.25:.1)*[.4,.7,1.2,0][se]*(rain?.3:1)*(.15+(E.forest||0)*1.6+(E.grass||0)*.5);if(rate>0&&Math.random()<rate)cricket();N.cricket=t+.5+Math.random()*.6;}
+  if(t>N.cricket){const rate=(p==='N'?1:p==='E'?.6:0)*[.4,.7,1.2,0][se]*(rain?.3:1);if(rate>0&&Math.random()<rate)cricket();N.cricket=t+.5+Math.random()*.6;}
   // 개구리: 봄·여름 밤, 물가·논, 비 오면 더 많이
-  // 물가: 퐁당·찰박 소리, 갯벌: 뽀글뽀글 거품
-  if(t>(N.plop||0)){const w=(E.water||0)*(se===3?.2:1),m=(E.sea||0);if(Math.random()<w*.55)plop();if(Math.random()<m*.5)bubble();N.plop=t+.35+Math.random()*1.1;}
   if(t>N.frog){const rate=(p==='N'||p==='E'?1:0)*[.8,1,0,0][se]*((E.water||0)*2)*(rain?2:1);if(rate>0&&Math.random()<rate*.6)frog();N.frog=t+.4+Math.random()*1.2;}
   // 빗방울 톡톡
   if(rain&&!snow&&t>N.drip){drip();N.drip=t+.05+Math.random()*.25;}
@@ -1519,8 +1508,6 @@ function cricket(){const f=4000+Math.random()*900,pan=Math.random()*1.8-.9,{o,g,
   for(let i=0;i<3+Math.floor(Math.random()*2);i++){const t0=t+i*.055;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.018,t0+.006);g.gain.linearRampToValueAtTime(0,t0+.03);}}
 function frog(){const f=150+Math.random()*120,{o,g,t}=voice('square',f,.35,0);const lp=SND.ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;o.disconnect();o.connect(lp).connect(g);
   for(let i=0;i<2;i++){const t0=t+i*.14;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.03,t0+.02);g.gain.exponentialRampToValueAtTime(.0005,t0+.11);}}
-function plop(){const f=500+Math.random()*700,{o,g,t}=voice('sine',f,.2,0);o.frequency.exponentialRampToValueAtTime(f*2.2,t+.07);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.01);g.gain.exponentialRampToValueAtTime(.0004,t+.12);}
-function bubble(){const k=2+Math.floor(Math.random()*4);for(let i=0;i<k;i++){const f=700+Math.random()*900,{o,g,t}=voice('sine',f,.12,0),s=t+i*(.04+Math.random()*.05);o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(f*1.8,s+.04);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.02,s+.005);g.gain.exponentialRampToValueAtTime(.0003,s+.05);}}
 function drip(){const {o,g,t}=voice('sine',1400+Math.random()*1600,.06,0);o.frequency.exponentialRampToValueAtTime(400,t+.05);g.gain.setValueAtTime(.012,t);g.gain.exponentialRampToValueAtTime(.0002,t+.05);}
 function sparkle(){const c=SND.ctx,t0=c.currentTime;
   // 위로 올라가는 종소리 아르페지오 + 무작위 반짝임
