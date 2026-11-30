@@ -150,6 +150,24 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
   .form{grid-template-columns:1fr}
   .detail{grid-template-columns:1fr}
 }
+.chip.snd{cursor:pointer;font-family:var(--emoji);padding:3px 9px}
+.chip.snd[aria-pressed="false"]{opacity:.55}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#ending{position:fixed;inset:0;z-index:45;overflow:hidden;background:linear-gradient(160deg,#ffe8a8,#3f7a4a 55%,#1d3327);color:#fff;display:flex;align-items:flex-end;animation:cutIn 1.6s ease-out}
+#ending.true{background:linear-gradient(160deg,#fff4c9,#d99a12 40%,#4a2a6a)}
+#ending .cut-img{position:absolute;inset:-4%;background-size:cover;background-position:center;animation:kb 24s ease-out forwards}
+#ending::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(10,20,14,.82) 100%);pointer-events:none}
+#ending .cut-fx{position:absolute;inset:0;pointer-events:none;z-index:1}
+#ending .cut-fx i{position:absolute;top:-6%;font-style:normal;font-family:var(--emoji);animation:fall linear infinite;opacity:.9}
+#ending .cut-text{position:relative;z-index:2;width:100%;padding:24px 24px max(28px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;align-items:flex-start;max-width:980px;margin:0 auto}
+#ending h2{font-family:var(--display);font-weight:400;font-size:clamp(2rem,6vw,3.8rem);margin:0;line-height:1.1;text-shadow:0 3px 12px rgba(0,0,0,.5);animation:rise 1s .2s both}
+#ending p{margin:0;font-size:1.05rem;line-height:1.7;max-width:60ch;text-shadow:0 2px 8px rgba(0,0,0,.55);animation:rise 1s .5s both}
+#ending .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;width:100%;animation:rise 1s .5s both}
+#ending .stats div{background:rgba(251,252,246,.92);color:var(--ink);border-radius:12px;padding:8px 12px}
+#ending .stats b{display:block;font-family:var(--display);font-weight:400;font-size:1.5rem;font-variant-numeric:tabular-nums}
+#ending .credits{font-size:.95rem;opacity:.95;animation:rise 1s .5s both;line-height:1.8}
+#ending .row2{display:flex;gap:10px;flex-wrap:wrap;animation:rise 1s .8s both}
+#ending .dots{display:flex;gap:6px}#ending .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}#ending .dots i.on{background:#fff}
 #cut{position:fixed;inset:0;z-index:40;overflow:hidden;background:#1d3327;color:#fff;display:flex;align-items:flex-end;animation:cutIn .9s ease-out}
 #cut .cut-img{position:absolute;inset:-4%;background-size:cover;background-position:center;animation:kb 14s ease-out forwards}
 #cut::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(10,20,14,.78) 100%);pointer-events:none}
@@ -169,7 +187,7 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
 @keyframes cutIn{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 @keyframes fall{to{transform:translate(var(--dx),112vh) rotate(var(--r))}}
-@media (prefers-reduced-motion:reduce){.toast{animation:none}#cut,#cut *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}#cut,#cut *,#ending,#ending *{animation:none!important}}
 </style>
 
 <div id="app">
@@ -179,6 +197,7 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
     <span class="chip" id="cWeather">맑음</span>
     <span class="chip" title="탐험 점수"><b id="cPts">0</b>점</span>
     <span class="chip chain" id="cChain" title="연속 관찰 체인: 실패하거나 뛰어서 생물을 놀라게 하면 끊겨요">체인 <b id="cChainN">0</b></span>
+    <button class="chip snd" id="bSnd" aria-pressed="true" title="소리 켜기/끄기">🔊<span class="sr">소리</span></button>
   </header>
   <main class="stage">
     <canvas id="map" aria-label="학교 주변 지도"></canvas>
@@ -206,6 +225,10 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
   <div class="cut-img" id="cutImg"></div><div class="cut-fx" id="cutFx" aria-hidden="true"></div>
   <div class="cut-text"><div class="cut-day" id="cutDay"></div><h2 id="cutTitle"></h2><p id="cutLine"></p>
     <div class="cut-list" id="cutList"></div><button class="btn gold" id="cutGo">탐험 계속하기 ▶</button></div>
+</div>
+<div id="ending" hidden role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="cut-img" id="endImg"></div><div class="cut-fx" id="endFx" aria-hidden="true"></div>
+  <div class="cut-text" id="endBox"></div>
 </div>
 <div class="overlay enc" id="enc" hidden>
   <section class="card" role="dialog" aria-modal="true"><div class="body" id="encBody"></div></section>
@@ -386,6 +409,7 @@ art('bld_school','bld/school.png');art('bld_kitchen','bld/kitchen.png');
 art('player','char/player.png');art('logo','ui/logo.png');
 Object.keys(ZONES).forEach(z=>art('bg_'+z,`bg/${z}.png`));
 ['spring','summer','autumn','winter'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
+['ending','ending_true'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
 BASE.forEach(s=>{art('cr_'+s.id,`creatures/${s.id}.png`);art('crs_'+s.id,`creatures/${s.id}_special.png`);});
 let artTimer=null;
 function loadArt(have){
@@ -937,6 +961,7 @@ function render(t){
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(mode==='map'&&$('#sheet').hidden)update(dt,now);
+  sndTick(dt);
   render(now);
   const ns=mode==='map'?nearSpot():null;$('#prompt').hidden=!ns;
   hud();
@@ -1036,7 +1061,7 @@ function endEncounter(ok,quiet,info){
   if(!enc)return;const e=enc;enc=null;if(e.key)removeEventListener('keydown',e.key);
   const spot=e.spot;
   if(!ok){
-    if(!quiet){spots=spots.filter(s=>s!==spot);dropSpot(spot);{const had=chain,k=breakChain();toast(`${e.sp.name}이(가) 재빨리 도망쳤어요… `+(had&&k?`🧤 체인이 ${k}로 줄었어요.`:'체인이 끊겼어요.'),'bad');}}
+    if(!quiet){sfx('fail');spots=spots.filter(s=>s!==spot);dropSpot(spot);{const had=chain,k=breakChain();toast(`${e.sp.name}이(가) 재빨리 도망쳤어요… `+(had&&k?`🧤 체인이 ${k}로 줄었어요.`:'체인이 끊겼어요.'),'bad');}}
     else spot.state='idle';
     $('#enc').hidden=true;mode='map';return;
   }
@@ -1059,6 +1084,7 @@ function endEncounter(ok,quiet,info){
   S.points+=pts;S.total+=pts;
   missionEvent({sp:e.sp,zone:spot.z,period:period(),isNew,v:e.v});
   saveSoon();
+  sfx(e.v==='special'?'special':isNew?'new':'ok');
   showResult(e.sp,e.v,pts,isNew,newVar,cm,info);
 }
 function seasonText(s){if(!s.seasons)return '사계절';return SEASONS.filter(x=>s.seasons.includes(x.c)).map(x=>x.n).join('·');}
@@ -1076,7 +1102,7 @@ function showResult(sp,v,pts,isNew,newVar,cm,info){
     <div class="fact">${fact}</div>
     <button class="btn" id="encOk">도감에 기록하기</button></div>`;
   if(sp.reporter)nameOf(sp.reporter).then(n=>{const el=$('#repName');if(el)el.textContent=n});
-  $('#encOk').onclick=()=>{$('#enc').hidden=true;mode='map';};
+  $('#encOk').onclick=()=>{$('#enc').hidden=true;mode='map';checkEnding();};
   $('#encOk').focus();
   if(v==='special')toast(`🏅 ${varName(sp,v)}을(를) 발견했어요!`,'gold');
 }
@@ -1109,10 +1135,11 @@ function renderTitle(b){
       <div class="savegrid"><span><b>${S.day}</b>일차 · ${seasonInfo().n}</span><span><b>${S.total.toLocaleString()}</b>점 · ${esc(rankTitle(S.total))}</span><span>도감 <b>${found}</b> / ${ALL.length}종</span><span>특별 개체 <b>${spFound}</b>마리</span></div></div>`:''}
     ${titleConfirm?`<div class="savecard warn"><div class="ttl">정말 새로 시작할까요?</div><div class="muted">지금까지의 도감, 점수, 장비, 미션이 모두 지워지고 랭킹 점수도 0점부터 다시 시작해요. 되돌릴 수 없어요.</div>
       <div class="titlebtns"><button class="btn" id="tNewYes" style="background:var(--danger)">지우고 새로 시작</button><button class="btn alt" id="tNewNo">취소</button></div></div>`
-    :`<div class="titlebtns">${save?'<button class="btn" id="tCont">▶ 이어하기</button><button class="btn alt" id="tNew">새로 시작하기</button>':'<button class="btn" id="tStart">▶ 탐험 시작</button>'}</div>`}
+    :`<div class="titlebtns">${save?'<button class="btn" id="tCont">▶ 이어하기</button><button class="btn alt" id="tNew">새로 시작하기</button>'+(S.ending?'<button class="btn alt" id="tEnd">🏆 엔딩 다시 보기</button>':''):'<button class="btn" id="tStart">▶ 탐험 시작</button>'}</div>`}
   </div>`;
   const go=()=>{closeSheet(true);last=performance.now();};
   const c=$('#tCont');if(c){c.onclick=go;c.focus();}
+  const te=$('#tEnd');if(te)te.onclick=()=>{closeSheet(true);showEnding(true);};
   const st=$('#tStart');if(st){st.onclick=()=>{closeSheet(true);openSheet('intro');};st.focus();}
   const n=$('#tNew');if(n)n.onclick=()=>{titleConfirm=true;renderTitle(b)};
   const no=$('#tNewNo');if(no)no.onclick=()=>{titleConfirm=false;renderTitle(b)};
@@ -1385,6 +1412,117 @@ async function initCloud(){
   updateDots();
 }
 
+/* ================= 소리 (Web Audio로 실시간 합성: 음원 파일 없음) ================= */
+const SND={ctx:null,on:true,ready:false,L:{},tm:0,next:{bird:0,cricket:0,frog:0,drip:0},env:{}};
+try{const v=localStorage.getItem('sbr_sound');if(v==='0')SND.on=false;}catch(e){}
+function noiseBuf(ctx,type){const n=ctx.sampleRate*3,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let l=0;
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;if(type==='brown'){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w;}return b;}
+function loopNoise(type){const s=SND.ctx.createBufferSource();s.buffer=SND[type]||(SND[type]=noiseBuf(SND.ctx,type));s.loop=true;s.start(0,Math.random()*2);return s;}
+function sndInit(){
+  if(SND.ctx||!SND.on)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const c=SND.ctx=new AC(),m=SND.master=c.createGain();m.gain.value=0;const comp=c.createDynamicsCompressor();m.connect(comp).connect(c.destination);
+  const layer=(src,chain)=>{const g=c.createGain();g.gain.value=0;let n=src;for(const f of chain){n.connect(f);n=f;}n.connect(g).connect(m);return g;};
+  // 빗소리: 흰 잡음을 고역·저역 필터로 '쏴아' 소리로
+  const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7500;
+  SND.L.rain=layer(loopNoise('white'),[hp,lp]);
+  // 파도·바람: 갈색 잡음 + 느린 출렁임
+  const wl=c.createBiquadFilter();wl.type='lowpass';wl.frequency.value=480;const wv=c.createGain();wv.gain.value=.6;
+  const lfo=c.createOscillator();lfo.frequency.value=.09;const lg=c.createGain();lg.gain.value=.4;lfo.connect(lg).connect(wv.gain);lfo.start();
+  SND.L.wave=layer(loopNoise('brown'),[wl,wv]);
+  const wd=c.createBiquadFilter();wd.type='bandpass';wd.frequency.value=380;wd.Q.value=.7;
+  const lfo2=c.createOscillator();lfo2.frequency.value=.05;const lg2=c.createGain();lg2.gain.value=180;lfo2.connect(lg2).connect(wd.frequency);lfo2.start();
+  SND.L.wind=layer(loopNoise('white'),[wd]);
+  // 매미: 좁은 대역 잡음을 빠르게 떨리게
+  const cb=c.createBiquadFilter();cb.type='bandpass';cb.frequency.value=4600;cb.Q.value=6;const ca=c.createGain();ca.gain.value=.5;
+  const am=c.createOscillator();am.type='square';am.frequency.value=48;const amg=c.createGain();amg.gain.value=.5;am.connect(amg).connect(ca.gain);am.start();
+  SND.L.cicada=layer(loopNoise('white'),[cb,ca]);
+  addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hidden?SND.ctx.suspend():SND.on&&SND.ctx.resume();});
+  SND.ready=true;sndApply();
+}
+function sndApply(){if(!SND.ctx)return;const t=SND.ctx.currentTime;SND.master.gain.setTargetAtTime(SND.on?.55:0,t,.4);if(SND.on)SND.ctx.resume();}
+function sndToggle(){SND.on=!SND.on;try{localStorage.setItem('sbr_sound',SND.on?'1':'0')}catch(e){}const b=$('#bSnd');b.setAttribute('aria-pressed',SND.on);b.firstChild.nodeValue=SND.on?'🔊':'🔇';if(SND.on&&!SND.ctx)sndInit();sndApply();}
+// 주변 환경 읽기: 플레이어 근처 6칸 안의 구역 비율
+function sndEnv(){const tx=Math.floor(player.x/T),ty=Math.floor(player.y/T),cnt={};let n=0;
+  for(let y=ty-6;y<=ty+6;y+=2)for(let x=tx-6;x<=tx+6;x+=2){if(x<0||y<0||x>=W||y>=H)continue;const t=tile[y*W+x];const k=t===TL.SEA||t===TL.MUD?'sea':t===TL.WATER||t===TL.STREAM||t===TL.BANK||t===TL.PADDY?'water':t===TL.FOREST||t===TL.TREE?'forest':t===TL.TALL||t===TL.GRASS?'grass':'other';cnt[k]=(cnt[k]||0)+1;n++;}
+  for(const k in cnt)cnt[k]/=n;return cnt;}
+function sndTick(dt){
+  if(!SND.ready||!SND.on||SND.ctx.state!=='running')return;
+  const c=SND.ctx,t=c.currentTime,p=period(),se=season(),rain=S.weather==='rain',snow=rain&&se===3;
+  SND.tm-=dt;if(SND.tm<=0){SND.tm=1;SND.env=sndEnv();}const E=SND.env,set=(k,v)=>SND.L[k].gain.setTargetAtTime(v,t,1.2);
+  const quiet=mode==='cut'||mode==='end'?.35:1;
+  set('rain',rain&&!snow?.32*quiet:0);
+  set('wave',((E.sea||0)*.9+(E.water||0)*.15)*quiet);
+  set('wind',(se===3?.22:S.weather==='cloud'?.08:.03)*quiet);
+  set('cicada',se===1&&(p==='D'||p==='M')&&!rain?(.05+(E.forest||0)*.25)*quiet:0);
+  if(quiet<1)return;
+  const N=SND.next;
+  // 새소리: 아침·낮, 비·밤·겨울엔 줄어듦
+  if(t>N.bird){const rate=(p==='M'?1.6:p==='D'?.9:p==='E'?.4:0)*(rain?.15:1)*(se===3?.4:1)*(.5+(E.forest||0)+(E.grass||0)*.5);
+    if(rate>0&&Math.random()<rate*.5)chirp();N.bird=t+.7+Math.random()*2.5;}
+  // 풀벌레: 저녁·밤, 봄~가을(가을에 가장 많음)
+  if(t>N.cricket){const rate=(p==='N'?1:p==='E'?.6:0)*[.4,.7,1.2,0][se]*(rain?.3:1);if(rate>0&&Math.random()<rate)cricket();N.cricket=t+.5+Math.random()*.6;}
+  // 개구리: 봄·여름 밤, 물가·논, 비 오면 더 많이
+  if(t>N.frog){const rate=(p==='N'||p==='E'?1:0)*[.8,1,0,0][se]*((E.water||0)*2)*(rain?2:1);if(rate>0&&Math.random()<rate*.6)frog();N.frog=t+.4+Math.random()*1.2;}
+  // 빗방울 톡톡
+  if(rain&&!snow&&t>N.drip){drip();N.drip=t+.05+Math.random()*.25;}
+}
+function voice(type,f,dur,vol,pan){const c=SND.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),pn=c.createStereoPanner?c.createStereoPanner():null;
+  o.type=type;o.frequency.value=f;g.gain.value=0;o.connect(g);if(pn){pn.pan.value=pan??(Math.random()*1.6-.8);g.connect(pn).connect(SND.master);}else g.connect(SND.master);o.start(t);o.stop(t+dur+.05);return{o,g,t};}
+function chirp(){const base=2600+Math.random()*1800,notes=2+Math.floor(Math.random()*4),pan=Math.random()*1.6-.8,sp=Math.random()<.5;
+  for(let i=0;i<notes;i++){const {o,g,t}=voice('sine',base,.14,0,pan),t0=t+i*(.11+Math.random()*.05),d=.06+Math.random()*.05;
+    o.frequency.setValueAtTime(base*(sp?1:1.25),t0);o.frequency.exponentialRampToValueAtTime(base*(sp?1.35+Math.random()*.3:.8),t0+d);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+.01);g.gain.exponentialRampToValueAtTime(.0005,t0+d);o.stop(t0+d+.05);}}
+function cricket(){const f=4000+Math.random()*900,pan=Math.random()*1.8-.9,{o,g,t}=voice('sine',f,.5,0,pan);
+  for(let i=0;i<3+Math.floor(Math.random()*2);i++){const t0=t+i*.055;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.018,t0+.006);g.gain.linearRampToValueAtTime(0,t0+.03);}}
+function frog(){const f=150+Math.random()*120,{o,g,t}=voice('square',f,.35,0);const lp=SND.ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;o.disconnect();o.connect(lp).connect(g);
+  for(let i=0;i<2;i++){const t0=t+i*.14;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.03,t0+.02);g.gain.exponentialRampToValueAtTime(.0005,t0+.11);}}
+function drip(){const {o,g,t}=voice('sine',1400+Math.random()*1600,.06,0);o.frequency.exponentialRampToValueAtTime(400,t+.05);g.gain.setValueAtTime(.012,t);g.gain.exponentialRampToValueAtTime(.0002,t+.05);}
+function sfx(k){if(!SND.ready||!SND.on)return;const seq={ok:[[784,0],[1175,.09]],new:[[784,0],[988,.08],[1319,.16]],special:[[1047,0],[1319,.07],[1568,.14],[2093,.21],[2637,.3]],fail:[[392,0],[294,.12]],season:[[523,0],[659,.25],[784,.5],[1047,.8]],end:[[523,0],[659,.3],[784,.6],[1047,.9],[1319,1.3],[1568,1.7]]}[k];if(!seq)return;
+  for(const [f,d] of seq){const {o,g,t}=voice(k==='fail'?'triangle':'sine',f,1.2,0,0),t0=t+d;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(k==='fail'?.08:.09,t0+.02);g.gain.exponentialRampToValueAtTime(.0005,t0+(k==='season'||k==='end'?1.4:.5));o.stop(t0+1.5);}}
+$('#bSnd').onclick=sndToggle;
+if(!SND.on){$('#bSnd').setAttribute('aria-pressed','false');$('#bSnd').firstChild.nodeValue='🔇';}
+// 브라우저는 사용자가 한 번 누르거나 키를 쳐야 소리를 켤 수 있어요
+const sndKick=()=>{sndInit();if(SND.ctx&&SND.on)SND.ctx.resume();};
+addEventListener('pointerdown',sndKick,{passive:true});addEventListener('keydown',sndKick);
+
+/* ================= 히든 엔딩: 도감 완성 ================= */
+const dexDone=()=>BASE.every(s=>S.dex[s.id]?.n);
+const spDone=()=>BASE.every(s=>S.dex[s.id]?.v?.special);
+function checkEnding(){
+  if(dexDone()&&!S.ending){S.ending=Date.now();saveNow();setTimeout(()=>showEnding(false),600);return;}
+  if(dexDone()&&spDone()&&!S.endingTrue){S.endingTrue=Date.now();saveNow();setTimeout(()=>showEnding(false,true),600);}
+}
+function showEnding(replay,trueEnd){
+  trueEnd=trueEnd||(replay&&S.endingTrue);
+  const el=$('#ending'),box=$('#endBox'),fx=$('#endFx');
+  mode='end';player.target=null;player.pending=null;for(const k in keys)keys[k]=false;
+  el.className=trueEnd?'true':'';
+  const im=ART[trueEnd?'cut_ending_true':'cut_ending']||ART.cut_ending;$('#endImg').style.backgroundImage=im?`url("${im.src}")`:'';
+  fx.innerHTML='';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<30;i++){const e=document.createElement('i');e.textContent=pick(trueEnd?['✨','🌟','✨']:['🍃','🌸','🍂','❄️','✨']);
+    e.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*18}px;animation-duration:${7+Math.random()*8}s;animation-delay:${-Math.random()*12}s;--dx:${(Math.random()-.5)*160}px;--r:${(Math.random()-.5)*720}deg`;fx.appendChild(e);}
+  const spN=BASE.filter(s=>S.dex[s.id]?.v?.special).length,obs=Object.values(S.dex).reduce((a,r)=>a+(r.n||0),0);
+  const big=BASE.filter(s=>S.dex[s.id]?.max!=null).map(s=>[s,sizePct(s,S.dex[s.id].max)]).sort((a,b)=>b[1]-a[1])[0];
+  const leg=BASE.filter(s=>s.tier===4).length;
+  const slides=[
+    ()=>`<div class="cut-day">${trueEnd?'진 엔딩':'히든 엔딩'}</div><h2 id="endTitle">${trueEnd?'✨ 빛나는 생명 도감 완성':'🏆 강화의 자연 도감 완성!'}</h2>
+      <p>${trueEnd?`${BASE.length}종 모두의 특별 개체까지 찾아냈어요. 황금 팥중이부터 분홍 매화마름까지, 아주 드문 생명들도 모두 이 섬 어딘가에 살아 있어요.`:`학교 숲길에서 갯벌까지, ${BASE.length}종의 생물을 모두 만났어요. 전설로 불리던 ${leg}종도 빠짐없이 도감에 남겼어요.`}</p>`,
+    ()=>`<h2 id="endTitle">탐험 기록</h2><div class="stats">
+      <div>탐험한 날<b>${S.day}일</b></div><div>관찰 횟수<b>${obs.toLocaleString()}번</b></div><div>누적 점수<b>${S.total.toLocaleString()}</b></div>
+      <div>최고 체인<b>${S.bestChain}</b></div><div>특별 개체<b>${spN} / ${BASE.length}</b></div>
+      ${big?`<div>가장 큰 개체<b style="font-size:1.1rem">${esc(big[0].name)} ${fmtSize(big[0],S.dex[big[0].id].max)}</b><span class="muted">${pctText(big[1])}</span></div>`:''}</div>
+      <p>칭호: <b>${esc(rankTitle(S.total))}</b></p>`,
+    ()=>`<h2 id="endTitle">그리고 진짜 탐험</h2><p>게임 속 생물은 모두 강화도에 실제로 살고 있어요. 저어새와 두루미, 수달과 매화마름은 사람이 지켜 주지 않으면 사라질 수 있는 생명이에요.<br>이제 진짜 학교 숲길과 논두렁에서, 조용히 다가가 관찰해 보세요. 잡았다면 꼭 제자리에 놓아주고요.</p>`,
+    ()=>`<h2 id="endTitle">강화중 자연 탐험대</h2><div class="credits">기획 · 기정T의 기술가정 놀이터<br>생물 그림 · 게임 제작 · Claude와 함께<br>모든 탐험가 여러분, 고마워요!</div>
+      ${!trueEnd&&!spDone()?`<p style="font-size:.95rem">✨ 아직 못 찾은 특별 개체가 ${BASE.length-spN}종 남아 있어요. 모두 찾으면 또 다른 엔딩이 기다려요…</p>`:''}`
+  ];
+  let i=0;const show=()=>{box.innerHTML=slides[i]()+`<div class="row2"><span class="dots">${slides.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</span></div><div class="row2">${i<slides.length-1?'<button class="btn gold" id="endNext">다음 ▶</button>':'<button class="btn gold" id="endNext">탐험 계속하기</button>'}${i<slides.length-1?'<button class="btn alt" id="endSkip">건너뛰기</button>':''}</div>`;
+    $('#endNext').onclick=()=>{if(i<slides.length-1){i++;show();}else close();};const sk=$('#endSkip');if(sk)sk.onclick=close;$('#endNext').focus();};
+  const close=()=>{el.hidden=true;fx.innerHTML='';mode='map';last=performance.now();removeEventListener('keydown',kd,true);
+    if(!replay)toast(trueEnd?'🌟 진 엔딩을 봤어요! 처음 화면에서 다시 볼 수 있어요.':'🏆 히든 엔딩을 봤어요! 처음 화면에서 다시 볼 수 있어요.','gold');};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
+  el.hidden=false;show();sfx('end');addEventListener('keydown',kd,true);
+}
+
 /* ================= 계절 컷신 ================= */
 const CUT={0:{k:'spring',fx:['🌸','🌸','💮'],line:'얼었던 땅이 녹고 논에 물이 차요. 겨울 철새는 북쪽으로 떠나고, 꽃과 곤충, 개구리가 깨어나요.'},
  1:{k:'summer',fx:['🍃','✨'],line:'매미가 울고 비가 자주 와요. 비 오는 밤에는 맹꽁이 소리를 따라가 보세요.'},
@@ -1405,7 +1543,7 @@ function showSeasonCut(from,to){
   const fx=$('#cutFx');fx.innerHTML='';
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<26;i++){const e=document.createElement('i');e.textContent=pick(c.fx);
     e.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*18}px;animation-duration:${6+Math.random()*7}s;animation-delay:${-Math.random()*10}s;--dx:${(Math.random()-.5)*160}px;--r:${(Math.random()-.5)*720}deg`;fx.appendChild(e);}
-  cut.hidden=false;
+  cut.hidden=false;sfx('season');
   const close=()=>{if(cut.hidden)return;cut.hidden=true;fx.innerHTML='';mode='map';last=performance.now();removeEventListener('keydown',kd,true);
     toast(`${si.ico} ${si.n}에만 만날 수 있는 생물을 찾아보세요!`,'gold');};
   const kd=e=>{if(e.key==='Enter'||e.key===' '||e.key==='Escape'||e.key==='e'||e.key==='E'){e.preventDefault();e.stopPropagation();close();}};
