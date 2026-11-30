@@ -246,6 +246,9 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
 .furnace-wrap .machine img{width:150px;height:186px}
 .furnace-wrap .machine .glow{position:absolute;left:30px;right:30px;bottom:36px;height:40px;background:var(--forge);filter:blur(10px);opacity:0;mix-blend-mode:screen}
 .metalbar{position:absolute;left:40px;right:40px;top:22px;height:68px}
+#game.lab .bgart{filter:brightness(.6) saturate(.5) hue-rotate(170deg)}
+.furnace-wrap .machine .glow.lab{background:#8fe0ef}
+.lprocs .tool .nm{color:var(--ink-soft);text-shadow:none}
 #game.forge .bgart{filter:brightness(.42) sepia(.5) hue-rotate(-18deg) saturate(1.4)}
 .shopgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:14px}
 .shopgrid .item{width:110px;height:140px}
@@ -353,7 +356,7 @@ const ART = {};
 // assets/ 폴더의 그림 파일 (없으면 코드로 그린 임시 그림을 씀)
 const ART_FILES = {bg:'bg.jpg', bg_forge:'bg_forge.jpg', glue_wood:'glue.png'};
 // assets/ 폴더에 있는 png 이름 (이름 = 그림 키)
-'aluminum bike bolt box brass bronze cafe carbon chair chef chime chips chrome clamp coin copper cyclist dural emote_happy emote_meh emote_wow fail_chip fail_cold fail_crack fail_dross fail_dust fail_mess fail_mmix fail_rough fail_split fail_warp farmer file flame forge_locked furnace gloves glue glue_instant glue_multi glue_spray gluegun glulam goggles grandma grandpa hammer heroine heroine_safe hgloves hoe iron key knob letter librarian lumber magnesium mayor mdf mpart_brass_cut mpart_brass_forge mpart_bronze_cut mpart_bronze_forge mpart_dural_cut mpart_dural_forge mpart_stainless_cut mpart_stainless_forge mpart_steel_cut mpart_steel_forge musician p_curve p_easy p_flat p_light p_pattern p_ring p_rust p_sound p_strong p_work part_glulam_curve part_glulam_straight part_mdf_curve part_mdf_straight part_particle_curve part_particle_straight part_plywood_curve part_plywood_straight particle plywood press rivet rot saw_curve saw_metal saw_straight sawdust solder speaker spoon st_anvil st_build st_finish st_furnace st_press stainless star steel table teahouse tin trophy ui_book ui_clock ui_hand ui_help ui_mute ui_sound veneer vise zinc'.split(' ').forEach(k => ART_FILES[k] = k + '.png');
+'aluminum bike bolt box brass bronze cafe carbon chair chef chime chips chrome clamp coin copper cyclist dural emote_happy emote_meh emote_wow fail_chip fail_cold fail_crack fail_dross fail_dust fail_mess fail_mmix fail_rough fail_split fail_warp farmer file flame forge_locked furnace gloves glue glue_instant glue_multi glue_spray gluegun glulam goggles grandma grandpa hammer heroine heroine_safe hgloves hoe iron key knob letter librarian lumber magnesium mayor mdf mpart_brass_cut mpart_brass_forge mpart_bronze_cut mpart_bronze_forge mpart_dural_cut mpart_dural_forge mpart_stainless_cut mpart_stainless_forge mpart_steel_cut mpart_steel_forge musician nickel p_curve p_easy p_flat p_light p_pattern p_ring p_rust p_sound p_strong p_work part_glulam_curve part_glulam_straight part_mdf_curve part_mdf_straight part_particle_curve part_particle_straight part_plywood_curve part_plywood_straight particle plywood press rivet rot saw_curve saw_metal saw_straight sawdust solder speaker spoon st_anvil st_build st_finish st_furnace st_press stainless star steel table teahouse tin trophy ui_book ui_clock ui_hand ui_help ui_mute ui_sound veneer vise zinc'.split(' ').forEach(k => ART_FILES[k] = k + '.png');
 // 대장간 그림이 생기면 여기에 이름을 더하면 됨
 const ART_EXTRA = '';
 ART_EXTRA.split(' ').filter(Boolean).forEach(k => ART_FILES[k] = k + '.png');
@@ -448,8 +451,59 @@ function drawAll(){
   ART.mayor = portrait({skin:'#eab78f', hair:'#6b6b6b', style:'short', glasses:true, cloth:'#2f4f6f', acc:'tie'});
   ART.grandpa = portrait({skin:'#e9b88f', hair:'#d8d4cc', style:'short', glasses:false, cloth:'#8a5a32', acc:'apron', beard:true});
   ART.bg = drawBg();
-  drawMetal();
+  drawMetal(); drawLab();
 }
+
+// ---- 신소재 연구소 임시 그림 ----
+const LCOL = {acrylic:['#bfe6f2','#7fb8cc'], phenol:['#8a5230','#5a3018'], cfrp:['#3d4046','#1f2226'], ceramic:['#f4f1ea','#c9c3b5'], sma:['#b9b2cc','#857d9e']};
+function drawLab(){
+  ART.naphtha = sprite(24, 24, R => { box(R, 5, 4, 14, 18, '#2f3b4a'); R(6, 8, 12, 1, '#55657a'); R(6, 16, 12, 1, '#55657a'); box(R, 9, 2, 6, 3, '#555'); R(10, 10, 4, 5, '#ffd23f'); R(11, 9, 2, 1, '#ffd23f'); });
+  ART.hardener = sprite(24, 24, R => { box(R, 9, 1, 6, 4, '#333'); box(R, 6, 5, 12, 17, '#d98a2b'); R(8, 9, 8, 6, '#f6f2e6'); R(9, 11, 6, 1, O); R(7, 6, 2, 4, '#f2b35a'); });
+  ART.cfiber = sprite(24, 24, R => { box(R, 3, 6, 4, 12, '#b0743c'); box(R, 17, 6, 4, 12, '#b0743c'); box(R, 6, 7, 12, 10, '#2a2d33'); for (let y = 8; y < 17; y += 2) R(7, y, 10, 1, '#4a4f58'); R(17, 12, 6, 1, '#2a2d33'); });
+  ART.alumina = sprite(24, 24, R => { R(3, 14, 18, 7, O); R(6, 11, 12, 4, O); R(9, 8, 6, 4, O); R(4, 15, 16, 5, '#f6f4ee'); R(7, 12, 10, 4, '#f6f4ee'); R(10, 9, 4, 3, '#ffffff'); [[6,17],[12,16],[16,18],[9,13]].forEach(([x,y]) => R(x, y, 1, 1, '#c9c3b5')); });
+  ART.titanium = sprite(24, 24, R => ingot(R, ['#a7b4c2','#76838f']));
+  if (!ART.nickel) ART.nickel = sprite(24, 24, R => ingot(R, ['#cfcab8','#9d9784']));
+  Object.keys(LCOL).forEach(k => {
+    const [a, b] = LCOL[k];
+    ART[k] = sprite(24, 24, R => { box(R, 2, 5, 20, 14, a); R(3, 6, 18, 2, '#ffffff66'); R(3, 16, 18, 2, b);
+      if (k === 'cfrp') for (let x = 3; x < 21; x += 3) for (let y = 8; y < 16; y += 3) R(x + (y % 2), y, 2, 1, '#5a5f68');
+      if (k === 'acrylic'){ R(5, 9, 2, 5, '#ffffff'); R(8, 8, 1, 3, '#ffffff'); }
+      if (k === 'sma') R(4, 11, 16, 1, '#ffffff55'); });
+    ART['lpart_' + k + '_bend'] = sprite(24, 24, R => { R(3, 4, 5, 16, O); R(4, 5, 3, 14, a); R(3, 15, 18, 5, O); R(4, 16, 16, 3, a); R(4, 18, 16, 1, b); });
+    ART['lpart_' + k + '_cut'] = sprite(24, 24, R => { R(2, 6, 20, 5, O); R(3, 7, 18, 3, a); R(2, 13, 20, 5, O); R(3, 14, 18, 3, a); R(3, 9, 18, 1, b); R(3, 16, 18, 1, b); });
+  });
+  ART.case = sprite(32, 32, R => { box(R, 4, 4, 24, 22, '#d6f0f8'); R(5, 5, 22, 2, '#ffffff'); R(7, 8, 2, 12, '#ffffff'); box(R, 3, 26, 26, 4, '#8a5a32'); box(R, 12, 16, 8, 6, '#8a939b'); });
+  ART.drone = sprite(32, 32, R => { R(6, 6, 20, 3, O); R(6, 23, 20, 3, O); R(14, 9, 4, 14, O); [[2,4],[22,4],[2,21],[22,21]].forEach(([x,y]) => { box(R, x, y, 8, 7, '#3d4046'); R(x - 1, y + 3, 10, 1, '#9da5ad'); }); box(R, 11, 12, 10, 8, '#3d4046'); R(14, 14, 4, 3, '#5aa0d8'); });
+  ART.glasses = sprite(32, 32, R => { box(R, 2, 11, 12, 10, '#d6f0f8'); box(R, 18, 11, 12, 10, '#d6f0f8'); R(14, 13, 4, 2, O); R(3, 12, 3, 2, '#fff'); R(19, 12, 3, 2, '#fff'); R(0, 12, 2, 2, O); R(30, 12, 2, 2, O); });
+  ART.handle = sprite(32, 32, R => { box(R, 2, 12, 16, 12, '#9aa4ad'); R(3, 13, 14, 2, '#cfd6dc'); box(R, 17, 15, 13, 5, '#5a3018'); R(18, 16, 11, 1, '#8a5230'); });
+  ART.knife = sprite(32, 32, R => { R(3, 12, 18, 7, O); R(4, 13, 16, 5, '#f4f1ea'); R(4, 13, 16, 1, '#ffffff'); R(2, 15, 2, 2, O); box(R, 20, 12, 10, 7, '#2a2a2a'); });
+  ART.fail_lmix = sprite(24, 24, R => { R(4, 8, 16, 12, O); R(5, 9, 14, 10, '#6e7a52'); R(7, 11, 4, 3, '#a7b46a'); R(13, 14, 3, 2, '#3d4630'); R(8, 19, 2, 3, '#6e7a52'); R(15, 19, 2, 2, '#6e7a52'); });
+  ART.fail_lproc = sprite(24, 24, R => { R(3, 10, 18, 11, O); R(4, 11, 16, 9, '#2f2a28'); [[6,13],[11,16],[15,12]].forEach(([x,y]) => R(x, y, 2, 2, '#6a4a3a')); R(7, 5, 4, 4, '#55555588'); R(13, 2, 4, 4, '#55555566'); });
+  ART.fail_snap = sprite(24, 24, R => { R(2, 9, 10, 6, O); R(3, 10, 8, 4, '#8a5230'); R(13, 11, 10, 6, O); R(14, 12, 8, 4, '#8a5230'); R(11, 9, 2, 2, O); R(12, 15, 2, 2, O); });
+  ART.fail_shatter = sprite(24, 24, R => { [[3,12,5,4],[9,8,4,4],[14,13,6,4],[8,17,5,3],[17,6,3,3]].forEach(([x,y,w,h]) => { R(x, y, w, h, O); R(x + 1, y + 1, w - 2, h - 2, '#f4f1ea'); }); });
+  ART.heatgun = sprite(24, 24, R => { box(R, 3, 5, 15, 8, '#d9534f'); box(R, 17, 7, 5, 4, '#555'); box(R, 6, 12, 6, 10, '#333'); R(5, 7, 8, 2, '#f08a85'); R(22, 8, 1, 2, '#ff9a3c'); });
+  ART.laser = sprite(24, 24, R => { box(R, 2, 3, 20, 7, '#4f6f8f'); box(R, 9, 9, 6, 5, '#333'); R(11, 14, 2, 7, '#ff3b3b'); R(5, 20, 14, 2, '#8fe0ef'); R(3, 4, 6, 2, '#8fb0d0'); });
+  ART.mask = sprite(24, 24, R => { R(2, 10, 3, 2, O); R(19, 10, 3, 2, O); box(R, 5, 7, 14, 11, '#f6f2e6'); R(6, 10, 12, 1, '#c9c3b5'); R(6, 13, 12, 1, '#c9c3b5'); box(R, 9, 15, 6, 5, '#5aa0d8'); });
+  ART.epoxy = sprite(24, 24, R => { box(R, 3, 4, 7, 17, '#f2c94c'); box(R, 13, 4, 7, 17, '#4f7fb0'); R(4, 9, 5, 5, '#fff'); R(14, 9, 5, 5, '#fff'); box(R, 4, 1, 5, 4, '#555'); box(R, 14, 1, 5, 4, '#555'); });
+  ART.acrylic_glue = sprite(24, 24, R => { R(11, 0, 2, 6, '#999'); box(R, 8, 5, 8, 4, '#ddd'); box(R, 6, 8, 12, 14, '#e6f4fa'); R(7, 12, 10, 6, '#5aa0d8'); R(9, 14, 6, 1, '#fff'); });
+  ART.sandpaper = sprite(24, 24, R => { box(R, 3, 5, 18, 14, '#c9a06a'); for (let i = 0; i < 30; i++) R(4 + (i * 7) % 16, 6 + (i * 5) % 12, 1, 1, '#8a6a3e'); R(3, 17, 18, 2, '#9c7a48'); });
+  ART.proc_poly = sprite(24, 24, R => { [[2,9],[8,9],[14,9]].forEach(([x,y]) => { R(x, y, 8, 6, O); R(x + 1, y + 1, 6, 4, '#7ab0d8'); R(x + 2, y + 2, 4, 2, O); }); });
+  ART.proc_layer = sprite(24, 24, R => { [[3,14],[5,10],[7,6]].forEach(([x,y], i) => box(R, x, y, 14, 5, i % 2 ? '#3d4046' : '#5a5f68')); });
+  ART.proc_sinter = sprite(24, 24, R => { box(R, 3, 4, 18, 17, '#8a6a5a'); box(R, 7, 9, 10, 9, '#2a1a10'); R(9, 12, 6, 5, '#ff9a3c'); R(11, 14, 2, 3, '#ffd23f'); });
+  ART.proc_melt = sprite(24, 24, R => { R(4, 8, 16, 13, O); R(5, 9, 14, 11, '#777'); R(6, 9, 12, 4, '#ff9a3c'); R(8, 10, 8, 2, '#ffd23f'); R(9, 3, 2, 4, '#ff9a3c'); R(13, 2, 2, 5, '#ffd23f'); });
+  ART.p_clear = sprite(16, 16, R => { box(R, 2, 2, 12, 12, '#d6f0f8'); R(4, 4, 2, 6, '#fff'); R(7, 4, 1, 3, '#fff'); });
+  ART.p_hard = sprite(16, 16, R => { R(7, 1, 2, 2, O); R(5, 3, 6, 2, O); R(3, 5, 10, 3, O); R(5, 8, 6, 3, O); R(7, 11, 2, 3, O); R(6, 4, 4, 1, '#8fe0ef'); R(4, 6, 8, 1, '#8fe0ef'); R(6, 9, 4, 1, '#8fe0ef'); });
+  ART.p_heat = sprite(16, 16, R => { box(R, 2, 8, 12, 6, '#8a5230'); R(5, 2, 2, 5, '#ff9a3c'); R(9, 3, 2, 4, '#ff9a3c'); });
+  ART.p_memory = sprite(16, 16, R => { R(2, 6, 10, 2, O); R(10, 6, 2, 6, O); R(4, 11, 8, 2, O); R(2, 4, 2, 4, O); R(3, 3, 3, 1, '#7ab0d8'); R(12, 3, 2, 2, '#ff9a3c'); });
+  ART.st_synth = sprite(24, 24, R => { box(R, 9, 2, 6, 7, '#e6f4fa'); R(4, 9, 16, 13, O); R(5, 10, 14, 11, '#e6f4fa'); R(6, 14, 12, 6, '#78b84f'); R(8, 15, 3, 2, '#b4e08a'); });
+  ART.st_shape = sprite(24, 24, R => { box(R, 2, 3, 20, 6, '#4f6f8f'); box(R, 9, 8, 6, 5, '#333'); R(11, 13, 2, 6, '#ff3b3b'); box(R, 3, 19, 18, 3, '#9aa4ad'); });
+  ART.st_assemble = sprite(24, 24, R => { box(R, 2, 14, 20, 4, '#9aa4ad'); box(R, 4, 18, 3, 5, '#5f676e'); box(R, 17, 18, 3, 5, '#5f676e'); box(R, 6, 6, 12, 8, '#d6f0f8'); R(7, 7, 2, 5, '#fff'); });
+  ART.reactor = sprite(50, 62, R => { R(18, 0, 14, 10, O); R(19, 1, 12, 8, '#9aa4ad'); R(6, 8, 38, 46, O); R(7, 9, 36, 44, '#cfd6dc'); R(12, 16, 26, 26, O); R(13, 17, 24, 24, '#d6f0f8'); R(14, 28, 22, 12, '#78b84f'); R(17, 31, 4, 3, '#b4e08a'); R(26, 34, 3, 2, '#b4e08a'); R(4, 54, 42, 8, O); R(5, 55, 40, 6, '#5f676e'); R(9, 46, 8, 4, '#d9534f'); R(33, 46, 8, 4, '#78b84f'); });
+  ART.lab_locked = sprite(24, 24, R => { box(R, 3, 3, 18, 19, '#cfd6dc'); box(R, 7, 8, 10, 14, '#5f676e'); R(10, 4, 4, 3, '#5aa0d8'); R(15, 14, 1, 2, '#ffd23f'); });
+  ART.pilot = portrait({skin:'#efc19a', hair:'#2a2a2a', style:'beanie', glasses:true, cloth:'#3d6b4f', acc:'tie'});
+  ART.optician = portrait({skin:'#f3c9a6', hair:'#6b3a2a', style:'bob', glasses:true, cloth:'#e6e6e6', acc:'book'});
+}
+
 // ---- 대장간 임시 그림 ----
 const METCOL = {iron:['#8a939b','#5f676e'], copper:['#d9824a','#a85a2c'], aluminum:['#d4d9de','#a9b0b7'], zinc:['#a9b8c4','#7f8f9c'], tin:['#e6e8ea','#b8bcc0'], chrome:['#c6d8ea','#8aa4bf'], magnesium:['#e4e6dc','#b4b8a8'], nickel:['#cfcab8','#9d9784'],
   steel:['#9aa4ad','#6b747c'], stainless:['#e2e8ee','#aab4bd'], brass:['#e0b84a','#b08a2a'], bronze:['#b9773a','#8a5424'], dural:['#cfd4da','#9da5ad']};
@@ -573,7 +627,7 @@ function paintArt(root = document){
   root.querySelectorAll('img:not([data-art])').forEach(im => { const k = Object.keys(ART).find(a => HI.has(a) && im.getAttribute('src') === ART[a]); if (k) im.classList.add('hi'); });
 }
 function loadOverrides(){
-  Object.entries(ART_FILES).forEach(([k, f]) => { const im = new Image(); im.onload = () => { ART[k] = im.src; HI.add(k); if (k === 'bg_forge' && typeof S !== 'undefined' && S.shop === 'metal' && !$('#game').hidden) renderAll(); paintArt(); }; im.src = 'assets/' + f; });
+  Object.entries(ART_FILES).forEach(([k, f]) => { const im = new Image(); im.onload = () => { ART[k] = im.src; HI.add(k); if ((k === 'bg_forge' || k === 'bg_lab') && typeof S !== 'undefined' && S.shop !== 'wood' && !$('#game').hidden) renderAll(); paintArt(); }; im.src = 'assets/' + f; });
 }
 
 /* =========================================================
@@ -669,10 +723,57 @@ const STATIONS = {
   wood:[['press','st_press','압축대'],['cut','saw_straight','톱질대'],['build','st_build','조립대']],
   metal:[['furnace','st_furnace','합금로'],['anvil','st_anvil','성형대'],['finish','st_finish','마무리대']],
 };
-const PROD = k => PRODUCTS[k] || MPRODUCTS[k];
-const MATOF = k => MATS[k] || ALLOYS[k];
+
+// ---- 신소재 연구소 ----
+const LRAW = {
+  naphtha:{name:'나프타(석유)', price:3}, hardener:{name:'경화제', price:3}, cfiber:{name:'탄소 섬유', price:6},
+  alumina:{name:'알루미나', price:5}, nickel:{name:'니켈', price:4}, titanium:{name:'티타늄', price:6},
+};
+const LPROCS = {
+  poly:{name:'중합', line:'작은 분자를 길게 이어 플라스틱을 만들어요.'},
+  layer:{name:'적층', line:'섬유를 수지에 적셔 여러 겹으로 쌓아 굳혀요.'},
+  sinter:{name:'소결', line:'가루를 틀에 넣고 아주 높은 온도에서 구워 단단하게 만들어요.'},
+  melt:{name:'용해', line:'금속을 녹여 고르게 섞어요.'},
+};
+Object.assign(PROPS, {clear:'투명함', hard:'단단함', heat:'열에 강함', memory:'모양 복원'});
+const LMATS = {
+  acrylic:{name:'아크릴', short:'아크릴', base:['naphtha'], proc:'poly', bend:true, formula:'나프타 · 중합 (열가소성 플라스틱)', line:'열을 가하면 다시 말랑해져 구부릴 수 있어요. 유리처럼 투명하고 가벼워요.', props:{strong:1, light:2, clear:3, hard:1, heat:0, memory:0, rust:3, work:3}},
+  phenol:{name:'페놀 수지', short:'페놀 수지', base:['naphtha','hardener'], proc:'poly', bend:false, formula:'나프타 + 경화제 · 중합 (열경화성 플라스틱)', line:'한 번 굳으면 열을 가해도 다시 녹지 않아요. 열과 전기에 강해 손잡이·콘센트에 써요.', props:{strong:2, light:2, clear:0, hard:2, heat:3, memory:0, rust:3, work:1}},
+  cfrp:{name:'탄소 섬유 강화 플라스틱', short:'CFRP', base:['cfiber','naphtha'], proc:'layer', bend:false, formula:'탄소 섬유 + 나프타(수지) · 적층 (복합 재료)', line:'가벼운 탄소 섬유를 수지로 겹겹이 굳혀, 철보다 가볍고 튼튼해요. 드론·비행기에 써요.', props:{strong:3, light:3, clear:0, hard:2, heat:1, memory:0, rust:3, work:1}},
+  ceramic:{name:'파인 세라믹', short:'세라믹', base:['alumina'], proc:'sinter', bend:false, formula:'알루미나 · 소결 (높은 온도에서 굽기)', line:'아주 단단하고 열과 녹에 강해요. 대신 충격을 받으면 깨지기 쉬워요.', props:{strong:1, light:0, clear:0, hard:3, heat:3, memory:0, rust:3, work:0}},
+  sma:{name:'형상 기억 합금', short:'형상기억', base:['nickel','titanium'], proc:'melt', bend:true, formula:'니켈 + 티타늄 · 용해', line:'구부러져도 열을 받으면 기억한 모양으로 돌아가요. 안경테·의료 기구에 써요.', props:{strong:2, light:2, clear:0, hard:1, heat:1, memory:3, rust:2, work:1}},
+};
+const LFAILS = {
+  fail_lmix:{name:'엉겨 붙은 덩어리', formula:'맞지 않는 원료 조합', line:'신소재마다 필요한 원료가 정해져 있어요. 도감에서 조합을 확인해요.'},
+  fail_lproc:{name:'망가진 원료', formula:'맞지 않는 공정', line:'플라스틱은 중합, 복합 재료는 적층, 세라믹은 소결, 합금은 용해예요.'},
+  fail_snap:{name:'부러진 판', formula:'열경화성 플라스틱·세라믹을 열로 구부리기', line:'한 번 굳은 열경화성 플라스틱과 세라믹은 열을 가해도 휘지 않고 부러져요.'},
+  fail_shatter:{name:'산산조각', formula:'신소재를 망치로 두드리기', line:'세라믹과 플라스틱은 두드리면 깨져요. 열 성형기나 레이저 커터를 써요.'},
+};
+const LPRODUCTS = {
+  case:{name:'전시 진열장', lp:'bend', need:['clear','work'], price:110, cust:'librarian', say:'할아버지의 공구를 전시할 투명한 진열장이 필요해요.'},
+  drone:{name:'드론 프레임', lp:'cut', need:['light','strong'], price:130, cust:'pilot', say:'오래 날 수 있게 가볍고 튼튼한 드론 프레임을 원해요.'},
+  handle:{name:'냄비 손잡이', lp:'cut', need:['heat','strong'], price:100, cust:'chef', say:'뜨거운 냄비를 잡아도 녹지 않는 손잡이가 필요해요.'},
+  glasses:{name:'안경테', lp:'bend', need:['memory','light'], price:120, cust:'optician', say:'아이들이 깔고 앉아도 원래대로 돌아오는 안경테가 있을까요?'},
+  knife:{name:'과일칼', lp:'cut', need:['hard','rust'], price:110, cust:'cafe', say:'오래 써도 날이 무뎌지지 않고 녹슬지 않는 칼이 필요해요.'},
+};
+Object.assign(CUSTS, {pilot:'드론 촬영 기사 하람', optician:'안경점 사장 유진'});
+const LTOOLS = {heatgun:{name:'열 성형기', proc:'bend'}, laser:{name:'레이저 커터', proc:'cut'}, hammer:{name:'망치', proc:'bend', bad:true}};
+const LJOINS = {acrylic_glue:'아크릴 접착제', epoxy:'에폭시 접착제', bolt:'작은 나사', glue_instant:'순간접착제', glue_wood:'목공용'};
+const LJOINFIT = {
+  acrylic:{acrylic_glue:1, epoxy:.7, glue_instant:.5, bolt:.4, glue_wood:.15},
+  sma:{bolt:1, epoxy:.7, glue_instant:.4, acrylic_glue:.2, glue_wood:.15},
+  _:{epoxy:1, bolt:.6, glue_instant:.45, acrylic_glue:.3, glue_wood:.15},
+};
+const joinFit = (m, j) => (LJOINFIT[m] || LJOINFIT._)[j] || 0;
+const bestJoin = m => Object.keys(LJOINS).sort((a, b) => joinFit(m, b) - joinFit(m, a))[0];
+const LORDER_SEQ = ['case','drone','handle','glasses','knife','drone','case','glasses'];
+const LPROMO_AT = 6;
+const LPROMO = ['drone','glasses','case'];
+STATIONS.lab = [['synth','st_synth','합성대'],['shape','st_shape','가공대'],['assemble','st_assemble','완성대']];
+const PROD = k => PRODUCTS[k] || MPRODUCTS[k] || LPRODUCTS[k];
+const MATOF = k => MATS[k] || ALLOYS[k] || LMATS[k];
 function bestMat(p){
-  const P = PROD(p), dict = P.proc ? ALLOYS : MATS;
+  const P = PROD(p), dict = LPRODUCTS[p] ? LMATS : P.proc ? ALLOYS : MATS;
   return Object.keys(dict).sort((a, b) => P.need.reduce((s, n) => s + dict[b].props[n] - dict[a].props[n], 0))[0];
 }
 
@@ -684,7 +785,8 @@ function fresh(){
   return {money:40, raws:{veneer:6, lumber:3, sawdust:3, chips:3, glue:4}, mats:[], parts:[], found:{},
     seq:0, done:0, rep:0, rank:0, tut:true, order:null, promo:null, sound:true, cleared:false,
     guideAll:false, noTimer:false, shop:'wood', mraws:{iron:4, copper:4, aluminum:4, zinc:2, tin:2, carbon:2, chrome:2, magnesium:2, nickel:2}, alloys:[], mparts:[],
-    mseq:0, mdone:0, mtut:true, mpromo:null, mcleared:false};
+    mseq:0, mdone:0, mtut:true, mpromo:null, mcleared:false,
+    lraws:{naphtha:4, hardener:2, cfiber:2, alumina:2, nickel:2, titanium:2}, lmats:[], lparts:[], lseq:0, ldone:0, ltut:true, lpromo:null, lcleared:false};
 }
 let S = fresh();
 function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} }
@@ -696,7 +798,10 @@ const W = {station:'press', press:{slots:[null,null,null], dirs:['h','h','h'], g
   build:{slots:[null,null], glue:null, clamp:false, place:[null,null], rot:['h','h'], miss:0},
   furnace:{slots:[null,null,null], busy:false},
   anvil:{piece:null, tool:null, gear:{goggles:false, hgloves:false, vise:false}, heat:false, run:null},
-  finish:{slots:[null,null], join:null, file:false}};
+  finish:{slots:[null,null], join:null, file:false},
+  synth:{slots:[null,null,null], proc:null, busy:false},
+  shape:{piece:null, tool:null, gear:{goggles:false, mask:false, hgloves:false}, run:null},
+  assemble:{slots:[null,null], join:null, sand:false}};
 
 /* =========================================================
    4. 소리 (WebAudio 간단 합성)
@@ -745,7 +850,7 @@ let toastT = 0;
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1600); }
 function shake(el){ if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); }
-function itemName(k){ return (RAW[k] || MATS[k] || FAILS[k] || PRODUCTS[k] || MRAW[k] || ALLOYS[k] || MFAILS[k] || MPRODUCTS[k] || {}).name || k; }
+function itemName(k){ return (RAW[k] || MATS[k] || FAILS[k] || PRODUCTS[k] || MRAW[k] || ALLOYS[k] || MFAILS[k] || MPRODUCTS[k] || LRAW[k] || LMATS[k] || LFAILS[k] || LPRODUCTS[k] || {}).name || k; }
 function discover(key){
   if (S.found[key]) return false;
   S.found[key] = true; save(); return true;
@@ -753,12 +858,14 @@ function discover(key){
 function countMat(m){ return S.mats.filter(x => x.m === m).length; }
 function countAlloy(m){ return S.alloys.filter(x => x.m === m).length; }
 const isMetal = () => S.shop === 'metal';
+const isLab = () => S.shop === 'lab';
 
 /* =========================================================
    6. 주문
    ========================================================= */
 function newOrder(){
   if (isMetal()) return newMetalOrder();
+  if (isLab()) return newLabOrder();
   if (!S.promo && !S.cleared && S.done >= PROMO_AT && S.rank === 0){
     S.promo = {got:[]};
   }
@@ -788,7 +895,7 @@ function patienceLeft(){ if (!S.order || S.noTimer) return 1; return Math.max(0,
 
 function renderCust(){
   const o = S.order, P = PROD(o.p), el = $('#cust');
-  const pr = isMetal() ? S.mpromo : S.promo, plist = isMetal() ? MPROMO : PROMO;
+  const pr = isLab() ? S.lpromo : isMetal() ? S.mpromo : S.promo, plist = isLab() ? LPROMO : isMetal() ? MPROMO : PROMO;
   const promoHtml = pr ? `<div class="row" style="gap:8px"><span class="promoTag">승급 시험</span><div class="promoList">${plist.map(p => artImg(p, pr.got.includes(p) ? 'ok' : '', PROD(p).name)).join('')}</div></div>` : '';
   const best = bestMat(o.p);
   el.classList.toggle('promo', !!pr);
@@ -798,7 +905,7 @@ function renderCust(){
     <div class="face">${artImg(o.cust, '', CUSTS[o.cust])}<img class="px emote" id="emote" alt="" hidden></div>
     <div class="say">${o.say}</div>
     <div class="want">${artImg(o.p, '', P.name)}<div class="needs">${P.need.map(n => `<div class="need">${artImg('p_' + n)}${PROPS[n]}</div>`).join('')}</div></div>
-    <div class="needmat">${artImg(best)}<span>필요한 ${P.proc ? '금속' : '판'}: <b>${MATOF(best).name}</b></span></div>
+    <div class="needmat">${artImg(best)}<span>필요한 ${LPRODUCTS[o.p] ? '신소재' : P.proc ? '금속' : '판'}: <b>${MATOF(best).name}</b></span></div>
     <div class="patience">${artImg('ui_clock')}<div class="bar"><i id="patBar"></i></div></div>`;
   tickPatience();
 }
@@ -817,7 +924,12 @@ function renderHud(){
   $('#hudRank').textContent = RANKS[S.rank];
   $('#hudMoney').textContent = S.money;
   $('#hudRep').textContent = S.rep;
-  if (isMetal()){
+  if (isLab()){
+    if (S.lpromo){ $('#hudPromoLab').textContent = '명장 시험'; $('#hudPromoBar').style.width = (S.lpromo.got.length / LPROMO.length * 100) + '%'; $('#hudPromoNum').textContent = S.lpromo.got.length + '/' + LPROMO.length; }
+    else if (S.rank > 2){ $('#hudPromoLab').textContent = '명장'; $('#hudPromoBar').style.width = '100%'; $('#hudPromoNum').textContent = '달성'; }
+    else { $('#hudPromoLab').textContent = '명장 시험까지'; $('#hudPromoBar').style.width = Math.min(1, S.ldone / LPROMO_AT) * 100 + '%'; $('#hudPromoNum').textContent = Math.min(S.ldone, LPROMO_AT) + '/' + LPROMO_AT; }
+  }
+  else if (isMetal()){
     if (S.mpromo){ $('#hudPromoLab').textContent = '승급 시험'; $('#hudPromoBar').style.width = (S.mpromo.got.length / MPROMO.length * 100) + '%'; $('#hudPromoNum').textContent = S.mpromo.got.length + '/' + MPROMO.length; }
     else if (S.rank > 1){ $('#hudPromoLab').textContent = '다음 공방'; $('#hudPromoBar').style.width = '100%'; $('#hudPromoNum').textContent = '연구소'; }
     else { $('#hudPromoLab').textContent = '승급까지'; $('#hudPromoBar').style.width = Math.min(1, S.mdone / MPROMO_AT) * 100 + '%'; $('#hudPromoNum').textContent = Math.min(S.mdone, MPROMO_AT) + '/' + MPROMO_AT; }
@@ -830,6 +942,7 @@ function renderHud(){
 function qPips(q){ const n = Math.round(q * 3); return `<span class="q">${'<i></i>'.repeat(n)}</span>`; }
 function renderShelf(){
   if (isMetal()) return renderMShelf();
+  if (isLab()) return renderLShelf();
   const used = {}; W.press.slots.forEach(k => { if (k) used[k] = (used[k] || 0) + 1; }); if (W.press.glue) used.glue = (used.glue || 0) + 1;
   const raws = Object.keys(RAW).map(k => { const c = S.raws[k] - (used[k] || 0); return `<button type="button" class="item ${c <= 0 ? 'zero' : ''}" data-raw="${k}" id="raw-${k}">${artImg(k)}<span class="n">${RAW[k].name}</span><span class="c">${c}</span></button>`; }).join('');
   const matKeys = Object.keys(MATS).filter(m => countMat(m) > 0);
@@ -881,13 +994,17 @@ function renderStation(){
   if (W.station === 'furnace') renderFurnace();
   if (W.station === 'anvil') renderAnvil();
   if (W.station === 'finish') renderFinish();
-  const safe = (W.station === 'cut' && W.cut.gear.goggles && W.cut.gear.gloves) || (W.station === 'anvil' && W.anvil.gear.goggles && W.anvil.gear.hgloves) || W.station === 'furnace';
+  if (W.station === 'synth') renderSynth();
+  if (W.station === 'shape') renderShape();
+  if (W.station === 'assemble') renderAssemble();
+  const safe = (W.station === 'cut' && W.cut.gear.goggles && W.cut.gear.gloves) || (W.station === 'anvil' && W.anvil.gear.goggles && W.anvil.gear.hgloves) || W.station === 'furnace' || W.station === 'synth' || (W.station === 'shape' && W.shape.gear.goggles && W.shape.gear.mask);
   const hk = safe ? 'heroine_safe' : 'heroine'; $('#heroine').dataset.art = hk; $('#heroine').src = ART[hk];
 }
 function renderAll(){
   if (!STATIONS[S.shop].some(x => x[0] === W.station)) W.station = STATIONS[S.shop][0][0];
   $('#game').classList.toggle('forge', isMetal() && !HI.has('bg_forge'));
-  $('#game .bgart').dataset.art = isMetal() && HI.has('bg_forge') ? 'bg_forge' : 'bg';
+  $('#game').classList.toggle('lab', isLab() && !HI.has('bg_lab'));
+  $('#game .bgart').dataset.art = isMetal() && HI.has('bg_forge') ? 'bg_forge' : isLab() && HI.has('bg_lab') ? 'bg_lab' : 'bg';
   renderHud(); renderCust(); renderShelf(); renderStation(); paintArt(); guide(); }
 
 // ---- 압축대 ----
@@ -1420,16 +1537,299 @@ function doFinish(){
   showDelivery({o, P, stars, pay, late, best, usedMat, promoNote, promoDone, isNew, metal:true});
 }
 
+
+/* =========================================================
+   8-3. 신소재 연구소 작업대
+   ========================================================= */
+function countLMat(m){ return S.lmats.filter(x => x.m === m).length; }
+function renderLShelf(){
+  const used = {}; W.synth.slots.forEach(k => { if (k) used[k] = (used[k] || 0) + 1; });
+  const raws = Object.keys(LRAW).map(k => { const c = S.lraws[k] - (used[k] || 0); return `<button type="button" class="item ${c <= 0 ? 'zero' : ''}" data-lraw="${k}" id="lraw-${k}">${artImg(k)}<span class="n">${LRAW[k].name.replace('(석유)', '')}</span><span class="c">${c}</span></button>`; }).join('');
+  const mats = Object.keys(LMATS).filter(m => countLMat(m) > 0).map(m => { const list = S.lmats.filter(x => x.m === m); const q = list.reduce((a, b) => a + b.q, 0) / list.length; return `<button type="button" class="item ${W.shape.piece === m ? 'sel' : ''}" data-lmat="${m}" id="lmat-${m}">${qPips(q)}${artImg(m)}<span class="n">${LMATS[m].short}</span><span class="c">${list.length}</span></button>`; }).join('');
+  const pk = {}; S.lparts.forEach((p, i) => { if (W.assemble.slots.includes(i)) return; const k = p.m + '_' + p.proc; (pk[k] = pk[k] || []).push(i); });
+  const parts = Object.keys(pk).map(k => { const [m, pr] = k.split('_'); return `<button type="button" class="item" data-lpart="${k}" id="lpart-${k}">${artImg('lpart_' + k)}<span class="n">${LMATS[m].short.slice(0, 4)} ${pr === 'bend' ? '성형' : '절단'}</span><span class="c">${pk[k].length}</span></button>`; }).join('');
+  $('#shelf').innerHTML = `
+    <div class="shead"><b>재료 선반</b><button type="button" class="btn alt" id="btnShop">재료 사기</button></div>
+    <div class="group"><span class="glab">원료</span>${raws}</div>
+    <div class="group"><span class="glab">신소재</span>${mats || '<span class="empty">비어 있음</span>'}</div>
+    <div class="group"><span class="glab">부재</span>${parts || '<span class="empty">비어 있음</span>'}</div>`;
+  fitShelf();
+}
+
+// ---- 합성대 ----
+function synthResult(){
+  const F = W.synth, ing = F.slots.filter(Boolean);
+  if (!ing.length || !F.proc) return null;
+  const key = ing.slice().sort().join('+');
+  const m = Object.keys(LMATS).find(k => LMATS[k].base.slice().sort().join('+') === key);
+  if (!m) return 'fail_lmix';
+  return LMATS[m].proc === F.proc ? m : 'fail_lproc';
+}
+function renderSynth(){
+  const F = W.synth;
+  const slot = i => { const k = F.slots[i];
+    return `<div class="slot ${k ? 'filled' : ''}" data-lslot="${i}" id="lslot-${i}">${k ? artImg(k, 'it', LRAW[k].name) : ''}<span class="lab">${k ? LRAW[k].name.replace('(석유)', '') : '원료'}</span></div>`; };
+  const procs = Object.keys(LPROCS).map(k => `<button type="button" class="tool ${F.proc === k ? 'on' : ''}" data-lproc="${k}" id="lproc-${k}">${artImg('proc_' + k)}<span class="nm">${LPROCS[k].name}</span></button>`).join('');
+  $('#station').innerHTML = `
+    <div class="st-title">${artImg('st_synth')}원료를 넣고 알맞은 공정을 고르면 신소재가 2개 나와요</div>
+    <div class="furnace-wrap">
+      <div class="machine">${artImg('reactor')}<div class="glow lab" id="lGlow"></div></div>
+      <div style="display:flex;flex-direction:column;gap:30px;padding-top:6px">
+        <div class="row" style="gap:10px">${slot(0)}<span class="op">+</span>${slot(1)}<span class="op">+</span>${slot(2)}</div>
+        <div><div class="st-title" style="font-size:19px">공정</div><div class="safety lprocs" style="margin-top:6px;padding-bottom:22px">${procs}</div></div>
+        <div class="row" style="gap:14px">
+          <div class="gauge" id="lGauge"><div class="zone" style="left:40%;width:20%"></div><div class="nd" id="lNd" style="left:0%"></div></div>
+          <button type="button" class="btn" id="btnSynth" ${F.busy ? 'disabled' : ''}>합성 시작</button>
+        </div>
+        <div class="result-strip" id="lResult" style="min-height:40px;margin-top:-14px"></div>
+      </div>
+    </div>`;
+}
+function synthAdd(k){
+  const F = W.synth; if (F.busy) return;
+  const left = S.lraws[k] - F.slots.filter(x => x === k).length;
+  if (left <= 0){ shake($('#lraw-' + k)); toast('원료가 부족해요. 재료 가게를 이용하세요'); SFX.bad(); return; }
+  const i = F.slots.indexOf(null); if (i < 0){ shake($('#lslot-2')); toast('칸이 가득 찼어요'); SFX.bad(); return; }
+  F.slots[i] = k; SFX.put(); renderLShelf(); renderSynth(); paintArt(); guide();
+}
+function doSynth(){
+  const F = W.synth; if (F.busy) return;
+  if (!F.slots.some(Boolean)){ shake($('#lslot-0')); toast('원료를 넣어요'); SFX.bad(); return; }
+  if (!F.proc){ shake($('.lprocs')); toast('공정을 골라요'); SFX.bad(); return; }
+  const res = synthResult();
+  F.busy = true; const btn = $('#btnSynth'); btn.textContent = '지금 멈추기'; btn.disabled = false;
+  $('#heroine').classList.add('work');
+  let x = 0, dir = 1, last = performance.now(), stopped = false;
+  const loop = now => {
+    if (stopped) return; const dt = (now - last) / 1000; last = now;
+    x += dir * dt * 80; if (x >= 100){ x = 100; dir = -1; } if (x <= 0){ x = 0; dir = 1; }
+    const nd = $('#lNd'); if (nd) nd.style.left = x + '%';
+    const gl = $('#lGlow'); if (gl) gl.style.opacity = (.2 + x / 100 * .8).toFixed(2);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  btn.onclick = () => {
+    if (stopped) return; stopped = true; $('#heroine').classList.remove('work');
+    const q = x >= 40 && x <= 60 ? 1 : (x >= 30 && x <= 70 ? .6 : .3);
+    SFX.press(); finishSynth(res, q);
+  };
+}
+function finishSynth(res, q){
+  const F = W.synth;
+  F.slots.forEach(k => { if (k) S.lraws[k]--; });
+  const isNew = discover(res);
+  if (LMATS[res]) S.lmats.push({m:res, q}, {m:res, q});
+  F.slots = [null, null, null]; F.proc = null; F.busy = false;
+  save(); renderLShelf(); renderSynth(); paintArt();
+  const strip = $('#lResult');
+  if (LMATS[res]){ strip.innerHTML = `${artImg(res)}<span>${LMATS[res].name} 2개 완성 · ${q >= 1 ? '반응이 고르게 됐어요' : q >= .6 ? '조금 고르지 않아요' : '많이 고르지 않아요'}</span>`; SFX.found(); }
+  else { strip.innerHTML = `${artImg(res)}<span>${LFAILS[res].name}... 원료만 날아갔어요</span>`; SFX.bad(); }
+  paintArt(strip);
+  if (isNew) showFound(res); else guide();
+  checkStuck();
+}
+
+// ---- 가공대 ----
+function renderShape(){
+  const A = W.shape;
+  const tools = Object.keys(LTOOLS).map(k => `<button type="button" class="tool ${A.tool === k ? 'on' : ''}" data-ltool="${k}" id="ltool-${k}">${artImg(k)}<span class="nm">${LTOOLS[k].name}</span></button>`).join('');
+  const gear = [['goggles','보안경'],['mask','방진 마스크'],['hgloves','내열 장갑']].map(([k, n]) => `<button type="button" class="tool ${A.gear[k] ? 'on' : ''}" data-lgear="${k}" id="lgear-${k}">${artImg(k)}<span class="nm">${n}</span></button>`).join('');
+  const ready = A.piece && A.tool && A.gear.goggles && A.gear.mask && A.gear.hgloves;
+  $('#station').innerHTML = `
+    <div class="row" style="gap:18px;align-items:flex-start">
+      <div><div class="st-title">공구 벽</div><div class="toolwall" style="margin-top:6px;padding-bottom:28px">${tools}</div></div>
+      <div><div class="st-title">안전 점검</div><div class="safety" style="margin-top:6px;padding-bottom:22px">${gear}</div></div>
+      <div style="margin-left:auto">
+        <div class="st-title">가공할 신소재</div>
+        <div class="slot ${A.piece ? 'filled' : ''}" id="shapePiece" style="margin-top:6px">${A.piece ? artImg(A.piece, 'it') : ''}<span class="lab">${A.piece ? LMATS[A.piece].short : '선반에서 고르기'}</span></div>
+      </div>
+    </div>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px;align-items:flex-start" id="shapeArea">
+      <div class="cutboard" id="lBoard"><div class="metalbar" id="lbar"></div></div>
+      <div class="row"><button type="button" class="btn" id="btnShape" ${ready ? '' : 'disabled'}>가공 시작</button><span style="font-family:var(--f-head);font-size:19px;color:var(--ink-soft)" id="shapeMsg">${ready ? '' : '공구·안전 장비·신소재를 준비해요'}</span></div>
+    </div>`;
+  drawLBar();
+}
+function drawLBar(){
+  const el = $('#lbar'); if (!el) return; const A = W.shape;
+  const col = A.piece ? LCOL[A.piece][0] : '#eee';
+  const cut = A.tool && LTOOLS[A.tool].proc === 'cut' && !LTOOLS[A.tool].bad;
+  el.innerHTML = `<svg viewBox="0 0 480 68" width="480" height="68" preserveAspectRatio="none" style="display:block">
+    <rect x="0" y="4" width="480" height="60" fill="${col}" stroke="${O}" stroke-width="4" ${A.piece === 'acrylic' ? 'fill-opacity=".75"' : ''}/>
+    ${A.piece ? '' : '<text x="240" y="44" text-anchor="middle" font-size="22" fill="#999" font-family="Jua">신소재를 올려 주세요</text>'}
+    ${cut ? '<line x1="10" y1="34" x2="470" y2="34" stroke="#d9534f" stroke-width="3" stroke-dasharray="10 8"/>' : ''}
+    <rect id="lProg" x="0" y="0" width="0" height="68" fill="rgba(255,255,255,.35)"/></svg>`;
+}
+function startShape(){
+  const A = W.shape; if (A.run) return;
+  A.run = {strokes:0, good:0, x:0, dir:1, stopped:false};
+  $('#heroine').classList.add('work');
+  $('#shapeArea').innerHTML = `
+    <div class="cutboard" id="lBoard"><div class="metalbar" id="lbar"></div>
+      <img class="px sawimg" id="lToolImg" src="${ART[A.tool]}" alt="" style="left:-20px;top:10px">
+    </div>
+    <div class="row" style="gap:18px"><div class="strokebar" id="lsbar"><div class="zone" style="left:40%;width:20%"></div><div class="nd" id="lsNd"></div></div><button type="button" class="btn" id="btnLStroke">${LTOOLS[A.tool].proc === 'cut' ? '자르기' : '구부리기'}</button><div class="pips" id="lpips">${'<i></i>'.repeat(5)}</div></div>`;
+  drawLBar(); paintArt(); guide();
+  let last = performance.now();
+  const loop = now => {
+    const r = A.run; if (!r || r.stopped) return; const dt = (now - last) / 1000; last = now;
+    r.x += r.dir * dt * 110; if (r.x >= 100){ r.x = 100; r.dir = -1; } if (r.x <= 0){ r.x = 0; r.dir = 1; }
+    const nd = $('#lsNd'); if (nd) nd.style.left = r.x + '%';
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  $('#btnLStroke').onclick = shapeStroke;
+}
+function shapeStroke(){
+  const A = W.shape, r = A.run; if (!r || r.stopped) return;
+  const ok = r.x >= 40 && r.x <= 60;
+  if (LTOOLS[A.tool].proc === 'cut') noise(.1, .06); else tone(300, .1, 'triangle', .08);
+  r.strokes++; if (ok) r.good++;
+  const pip = $('#lpips').children[r.strokes - 1]; if (pip) pip.className = ok ? 'g' : 'b';
+  const prog = $('#lProg'); if (prog) prog.setAttribute('width', r.strokes / 5 * 480);
+  const sw = $('#lToolImg'); if (sw) sw.style.left = (-20 + r.strokes / 5 * 470) + 'px';
+  if (!ok) shake($('#lBoard'));
+  if (r.strokes >= 5){ r.stopped = true; setTimeout(finishShape, 350); }
+}
+function finishShape(){
+  const A = W.shape, r = A.run; $('#heroine').classList.remove('work');
+  const q = r.good / 5;
+  const idx = S.lmats.findIndex(x => x.m === A.piece); const bar = S.lmats.splice(idx, 1)[0];
+  const T = LTOOLS[A.tool], proc = T.proc;
+  let res = null;
+  if (T.bad) res = 'fail_shatter';
+  else if (proc === 'bend' && !LMATS[A.piece].bend) res = 'fail_snap';
+  else S.lparts.push({m:A.piece, proc, pq:bar.q, cq:q}, {m:A.piece, proc, pq:bar.q, cq:q});
+  const isNew = res ? discover(res) : false;
+  const done = A.piece;
+  A.run = null; if (!countLMat(A.piece)) A.piece = null;
+  save(); renderLShelf(); renderShape(); paintArt();
+  const word = q >= .8 ? '모양이 반듯해요' : q >= .5 ? '조금 삐뚤어요' : '많이 삐뚤어요';
+  const area = $('#shapeMsg');
+  if (res){ SFX.bad(); area.innerHTML = LFAILS[res].name + '... ' + LFAILS[res].line; if (isNew) showFound(res); }
+  else { SFX.found(); area.innerHTML = `${LMATS[done].short} ${proc === 'bend' ? '열 성형' : '레이저 절단'} 부재 2개 · ${word}`; }
+  guide(); checkStuck();
+}
+
+// ---- 완성대 ----
+function renderAssemble(){
+  const B = W.assemble, P = LPRODUCTS[S.order.p];
+  const pname = P.lp === 'bend' ? '성형 부재' : '절단 부재';
+  const slot = i => { const pi = B.slots[i]; const p = pi != null ? S.lparts[pi] : null;
+    return `<div class="slot ${p ? 'filled' : ''}" data-aslot="${i}" id="aslot-${i}">${p ? `<img class="px it" src="${ART['lpart_' + p.m + '_' + p.proc]}" alt="">` : `<img class="px it" src="${ART['lpart_cfrp_' + P.lp]}" style="opacity:.25;filter:brightness(3)" alt="">`}<span class="lab">${pname}</span></div>`; };
+  const joins = Object.keys(LJOINS).map(k => `<button type="button" class="tool ${B.join === k ? 'on' : ''}" data-ljoin="${k}" id="ljoin-${k}">${artImg(k === 'glue_wood' ? 'glue' : k)}<span class="nm">${LJOINS[k]}</span></button>`).join('');
+  const ready = B.slots[0] != null && B.slots[1] != null && B.join;
+  $('#station').innerHTML = `
+    <div class="bp">
+      <div class="goal">${artImg(S.order.p)}<div class="gname">${P.name} 설계도</div></div>
+      <div class="row" style="gap:22px;padding-bottom:22px">${slot(0)}<span class="op" style="color:#cfe6ff">+</span>${slot(1)}</div>
+    </div>
+    <div class="row" style="margin-top:18px;gap:26px;align-items:flex-start">
+      <div><div class="st-title">잇는 방법</div><div class="glues" style="margin-top:6px;padding-bottom:24px">${joins}</div></div>
+      <div><div class="st-title">마무리</div><div class="safety" style="margin-top:6px"><button type="button" class="tool ${B.sand ? 'on' : ''}" id="bSand">${artImg('sandpaper')}<span class="nm">사포 다듬기</span></button></div></div>
+    </div>
+    <button type="button" class="btn green" id="btnAsm" ${ready ? '' : 'disabled'} style="font-size:26px">완성</button>`;
+}
+function assembleAdd(k){
+  const B = W.assemble, P = LPRODUCTS[S.order.p];
+  const [m, proc] = k.split('_');
+  if (proc !== P.lp){ shake($('#lpart-' + k)); toast(P.lp === 'bend' ? '열 성형 부재가 필요해요' : '레이저 절단 부재가 필요해요'); SFX.bad(); return; }
+  const i = B.slots.indexOf(null); if (i < 0){ toast('칸이 가득 찼어요'); return; }
+  const pi = S.lparts.findIndex((p, j) => p.m === m && p.proc === proc && !B.slots.includes(j));
+  if (pi < 0) return;
+  B.slots[i] = pi; SFX.put(); renderLShelf(); renderAssemble(); paintArt(); guide();
+}
+function doAssemble(){
+  const B = W.assemble, o = S.order, P = LPRODUCTS[o.p];
+  const parts = B.slots.map(i => S.lparts[i]);
+  const fit = parts.reduce((a, p) => a + P.need.reduce((s, n) => s + LMATS[p.m].props[n], 0) / (P.need.length * 3), 0) / parts.length;
+  const cq = parts.reduce((a, p) => a + p.cq, 0) / parts.length;
+  const pq = parts.reduce((a, p) => a + p.pq, 0) / parts.length;
+  const gq = joinFit(parts[0].m, B.join) * (B.sand ? 1 : .7);
+  const score = .55 * fit + .2 * cq + .15 * pq + .1 * gq;
+  const stars = score >= .8 ? 3 : score >= .55 ? 2 : 1;
+  const best = bestMat(o.p), usedMat = parts[0].m;
+  const joinTip = joinFit(usedMat, B.join) < 1 ? bestJoin(usedMat) : null;
+  B.slots.slice().sort((a, b) => b - a).forEach(i => S.lparts.splice(i, 1));
+  B.slots = [null, null]; B.join = null; B.sand = false;
+  const late = patienceLeft() <= 0;
+  const pay = Math.round(o.price * [0, .6, .9, 1.25][stars] * (late ? .8 : 1));
+  const isNew = discover(o.p);
+  S.money += pay; S.rep += stars; S.ldone++;
+  let promoNote = '';
+  if (o.promo){ if (stars >= 2){ S.lpromo.got.push(o.p); promoNote = 'ok'; } else promoNote = 'retry'; }
+  else S.lseq++;
+  const promoDone = S.lpromo && S.lpromo.got.length >= LPROMO.length;
+  if (promoDone){ S.rank = 3; S.lpromo = null; S.lcleared = true; }
+  S.ltut = false; S.order = null; save();
+  showDelivery({o, P, stars, pay, late, best, usedMat, promoNote, promoDone, isNew, kind:'lab', joinTip});
+}
+function newLabOrder(){
+  if (!S.lpromo && !S.lcleared && S.ldone >= LPROMO_AT) S.lpromo = {got:[]};
+  if (S.lpromo){
+    const p = LPROMO.find(p => !S.lpromo.got.includes(p));
+    S.order = {p, cust:'mayor', say:'마을 박람회에 내놓을 ' + LPRODUCTS[p].name + ', 맡겨도 될까요?', price:Math.round(LPRODUCTS[p].price * 1.5), t0:Date.now(), promo:true};
+  } else {
+    const p = LORDER_SEQ[S.lseq % LORDER_SEQ.length], lap = Math.floor(S.lseq / LORDER_SEQ.length);
+    S.order = {p, cust:LPRODUCTS[p].cust, say:LPRODUCTS[p].say, price:LPRODUCTS[p].price + lap * 10, t0:Date.now(), promo:false};
+  }
+  save();
+}
+function showPromotion3(){
+  SFX.win(); setTimeout(SFX.win, 700);
+  openModal(`<h2>명장</h2>${artImg('trophy', 'big')}
+    <div class="line">나무, 쇠, 그리고 신소재까지.<br>박람회에 놓인 네 작품 앞에서 사람들이 오래 머문다.<br>이제 모두가 너를 '명장'이라 부른다.</div>
+    <div class="tip">${artImg('letter')}<span>"재료를 아끼고, 손님을 아껴라." 할아버지, 해냈어요.</span></div>
+    <button type="button" class="btn" id="mOk">계속 주문 받기</button>`);
+  $('#mOk').onclick = () => { closeModal(); newOrder(); renderAll(); };
+}
+function nextLabStep(){
+  const P = LPRODUCTS[S.order.p], target = S.ltut ? 'acrylic' : bestMat(S.order.p);
+  const fits = S.lparts.filter(p => p.proc === P.lp).length;
+  const inAsm = W.assemble.slots.filter(x => x != null).length;
+  if (fits >= 2 || inAsm){
+    if (W.station !== 'assemble') return ['.tab[data-st="assemble"]', '완성대로 이동', 'go_asm'];
+    const B = W.assemble;
+    if (B.slots.includes(null)){ const k = Object.keys(LMATS).map(m => m + '_' + P.lp).find(k => $('#lpart-' + k)); return k ? ['#lpart-' + k, '부재 넣기', 'lpart_in'] : null; }
+    const j = bestJoin(S.lparts[B.slots[0]].m);
+    if (B.join !== j) return ['#ljoin-' + j, LJOINS[j] + '(으)로 잇기', 'ljoin_pick'];
+    if (!B.sand) return ['#bSand', '사포로 다듬기', 'sand'];
+    return ['#btnAsm', '완성', 'asm_go'];
+  }
+  if (countLMat(target) > 0 || W.shape.run){
+    if (W.station !== 'shape') return ['.tab[data-st="shape"]', '가공대로 이동', 'go_shape'];
+    const A = W.shape;
+    if (A.run) return ['#btnLStroke', '초록 구간에서 누르기', 'lhit'];
+    if (A.piece !== target) return ['#lmat-' + target, LMATS[target].short + ' 올리기', 'pick_lmat'];
+    const want = P.lp === 'bend' ? 'heatgun' : 'laser';
+    if (A.tool !== want) return ['#ltool-' + want, P.lp === 'bend' ? '열 성형기로 구부리기' : '레이저 커터로 자르기', 'ltool_pick'];
+    for (const k of ['goggles','mask','hgloves']) if (!A.gear[k]) return ['#lgear-' + k, k === 'goggles' ? '보안경 쓰기' : k === 'mask' ? '마스크 쓰기' : '내열 장갑', 'lgear'];
+    return ['#btnShape', '가공 시작', 'shape_go'];
+  }
+  if (W.station !== 'synth') return ['.tab[data-st="synth"]', '합성대로 이동', 'go_synth'];
+  const F = W.synth; if (F.busy) return ['#btnSynth', '초록 구간에서 멈추기', 'synth_busy'];
+  const mat = LMATS[target];
+  const wrong = F.slots.findIndex((k, i) => k && (!mat.base.includes(k) || F.slots.indexOf(k) !== i));
+  if (wrong >= 0) return ['#lslot-' + wrong, '빼기', 'lwrong'];
+  const k = mat.base.find(a => !F.slots.includes(a));
+  if (k){
+    if (S.lraws[k] - F.slots.filter(x => x === k).length <= 0) return ['#btnShop', '재료 사기', 'buy'];
+    return ['#lraw-' + k, LRAW[k].name.replace('(석유)', '') + ' 넣기', 'lraw_in'];
+  }
+  if (F.proc !== mat.proc) return ['#lproc-' + mat.proc, LPROCS[mat.proc].name + ' 고르기', 'lproc_pick'];
+  return ['#btnSynth', '합성 시작', 'synth_go'];
+}
+
 /* =========================================================
    9. 모달들
    ========================================================= */
 function openModal(html, wide){ const m = $('#modal'); m.className = 'modal panel pop' + (wide ? ' codex' : ''); m.innerHTML = html; paintArt(m); $('#veil').hidden = false; hideHand(); }
 function closeModal(){ $('#veil').hidden = true; guide(); }
 function showFound(key){
-  const d = MATS[key] || FAILS[key] || ALLOYS[key] || MFAILS[key];
-  const fail = !!(FAILS[key] || MFAILS[key]);
+  const d = MATS[key] || FAILS[key] || ALLOYS[key] || MFAILS[key] || LMATS[key] || LFAILS[key];
+  const fail = !!(FAILS[key] || MFAILS[key] || LFAILS[key]);
   SFX.found();
-  openModal(`<h2>${fail ? '실패작 기록' : ALLOYS[key] ? '새 합금 기록' : '새 소재 기록'}</h2>${artImg(key, 'big')}
+  openModal(`<h2>${fail ? '실패작 기록' : ALLOYS[key] ? '새 합금 기록' : LMATS[key] ? '새 신소재 기록' : '새 소재 기록'}</h2>${artImg(key, 'big')}
     <div style="font-family:var(--f-head);font-size:34px">${d.name}</div>
     <div class="formula">${d.formula}</div><div class="line">${d.line}</div>
     <button type="button" class="btn" id="mOk">도감에 기록</button>`);
@@ -1442,6 +1842,7 @@ function showDelivery(r){
   if (r.usedMat !== r.best){
     tip = `<div class="tip">${artImg(r.best)}<span>${MATOF(r.best).name}(으)로 만들면 더 좋았을 거예요</span></div>`;
   }
+  if (r.joinTip) tip += `<div class="tip">${artImg(r.joinTip === 'glue_wood' ? 'glue' : r.joinTip)}<span>${LJOINS[r.joinTip]}(으)로 이으면 더 튼튼했을 거예요</span></div>`;
   const promo = r.promoNote === 'retry' ? '<div class="tip">승급 시험은 별 2개 이상이어야 통과해요.</div>' : '';
   openModal(`<div class="row" style="gap:18px"><div style="position:relative">${artImg(r.o.cust, '', '')}</div>${artImg(r.o.p, 'big')}</div>
     <h2>${reacts[r.stars]}</h2>
@@ -1454,8 +1855,8 @@ function showDelivery(r){
   SFX.coin(); if (r.stars === 3) setTimeout(SFX.win, 400);
   $('#mOk').onclick = () => {
     closeModal();
-    if (r.promoDone){ r.metal ? showPromotion2() : showPromotion(); return; }
-    newOrder(); W.cut.piece = null; W.anvil.piece = null; renderAll();
+    if (r.promoDone){ r.kind === 'lab' ? showPromotion3() : r.metal ? showPromotion2() : showPromotion(); return; }
+    newOrder(); W.cut.piece = null; W.anvil.piece = null; W.shape.piece = null; renderAll();
   };
 }
 function showPromotion(){
@@ -1477,12 +1878,19 @@ function showPromotion2(){
   SFX.win();
   openModal(`<h2>장인 승급</h2>${artImg('trophy', 'big')}
     <div class="line">마을 축제가 네가 만든 쇠붙이들로 빛났다.<br>사람들이 이제 너를 '장인'이라 부른다.</div>
-    <div class="tip">${artImg('key')}<span>다음 공방: 신소재 연구소 (준비 중)</span></div>
-    <button type="button" class="btn" id="mOk">계속 주문 받기</button>`);
-  $('#mOk').onclick = () => { closeModal(); newOrder(); renderAll(); };
+    <div class="tip">${artImg('key')}<span>"할아버지 친구가 쓰던 연구소가 비어 있다네. 한번 가 보겠나?"</span></div>
+    <button type="button" class="btn" id="mOk">연구소 문 열기</button>`);
+  $('#mOk').onclick = () => {
+    S.shop = 'lab'; S.order = null; W.station = 'synth'; save();
+    openModal(`<h2>신소재 연구소</h2>${artImg('lab_locked', 'big')}
+      <div class="line">먼지 덮인 실험대 위에 낡은 노트가 놓여 있다.<br>"나무와 쇠로는 못 하는 일이 있지. 그럴 땐 재료를 새로 만들어야 해."</div>
+      <div class="tip">${artImg('acrylic')}<span>나프타 → 아크릴 · 니켈 + 티타늄 → 형상 기억 합금 ...</span></div>
+      <button type="button" class="btn" id="mOk">실험 시작</button>`);
+    $('#mOk').onclick = () => { closeModal(); newOrder(); renderAll(); };
+  };
 }
 function showShop(){
-  const RW = isMetal() ? MRAW : RAW, ST = isMetal() ? S.mraws : S.raws;
+  const RW = isLab() ? LRAW : isMetal() ? MRAW : RAW, ST = isLab() ? S.lraws : isMetal() ? S.mraws : S.raws;
   const cells = Object.keys(RW).map(k => `<button type="button" class="item" data-buy="${k}">${artImg(k)}<span class="n">${RW[k].name} ×3</span><span class="p">${artImg('coin')}${RW[k].price * 3}</span><span class="c">${ST[k]}</span></button>`).join('');
   openModal(`<h2>재료 가게</h2><div class="row" style="font-family:var(--f-head);font-size:26px">${artImg('coin')}<span id="shopMoney">${S.money}</span></div>
     <div class="shopgrid">${cells}</div><button type="button" class="btn alt" id="mOk">닫기</button>`);
@@ -1496,8 +1904,9 @@ function showShop(){
 }
 let codexCat = 'mat';
 function showCodex(){
-  const un = S.rank >= 1, K = o => Object.keys(o);
-  const cats = {raw:['재료', K(RAW).concat(un ? K(MRAW) : [])], mat:['소재·합금', K(MATS).concat(un ? K(ALLOYS) : [])], prod:['완성품', K(PRODUCTS).concat(un ? K(MPRODUCTS) : [])], fail:['실패작', K(FAILS).concat(un ? K(MFAILS) : [])]};
+  const un = S.rank >= 1, un2 = S.rank >= 2, K = o => Object.keys(o);
+  const rawL = K(RAW).concat(un ? K(MRAW) : [], un2 ? K(LRAW).filter(k => !MRAW[k]) : []);
+  const cats = {raw:['재료', rawL], mat:['소재·합금', K(MATS).concat(un ? K(ALLOYS) : [], un2 ? K(LMATS) : [])], prod:['완성품', K(PRODUCTS).concat(un ? K(MPRODUCTS) : [], un2 ? K(LPRODUCTS) : [])], fail:['실패작', K(FAILS).concat(un ? K(MFAILS) : [], un2 ? K(LFAILS) : [])]};
   const draw = () => {
     const list = cats[codexCat][1];
     const known = k => codexCat === 'raw' || S.found[k] || (codexCat === 'mat' && k === bestMat(S.order ? S.order.p : 'chair'));
@@ -1514,8 +1923,10 @@ function showCodex(){
       if (!known(k)){ t = '???'; f = '아직 만들어 보지 않았어요'; l = ''; }
       else if (RAW[k]){ t = RAW[k].name; f = '재료 가게에서 3개 ' + RAW[k].price * 3 + '원'; l = ''; }
       else if (MRAW[k]){ t = MRAW[k].name; f = MRAW[k].mp ? '녹는점 ' + MRAW[k].mp + '℃' : '녹지 않고 쇠에 스며드는 첨가재'; l = '재료 가게에서 3개 ' + MRAW[k].price * 3 + '원'; }
-      else if (MATS[k] || ALLOYS[k]){ const d = MATOF(k); t = d.name; f = d.formula; l = d.line; }
-      else if (FAILS[k] || MFAILS[k]){ const d = FAILS[k] || MFAILS[k]; t = d.name; f = d.formula; l = d.line; }
+      else if (LRAW[k]){ t = LRAW[k].name; f = '신소재의 원료'; l = '재료 가게에서 3개 ' + LRAW[k].price * 3 + '원'; }
+      else if (MATS[k] || ALLOYS[k] || LMATS[k]){ const d = MATOF(k); t = d.name; f = d.formula; l = d.line; }
+      else if (FAILS[k] || MFAILS[k] || LFAILS[k]){ const d = FAILS[k] || MFAILS[k] || LFAILS[k]; t = d.name; f = d.formula; l = d.line; }
+      else if (LPRODUCTS[k]){ const P = LPRODUCTS[k]; t = P.name; f = '부재 2개 (' + (P.lp === 'bend' ? '열 성형' : '레이저 절단') + ') + 잇기'; l = '필요한 성질: ' + P.need.map(n => PROPS[n]).join(', '); }
       else if (MPRODUCTS[k]){ const P = MPRODUCTS[k]; t = P.name; f = '부재 2개 (' + (P.proc === 'forge' ? '단조' : '절단') + ') + 잇기'; l = '필요한 성질: ' + P.need.map(n => PROPS[n]).join(', '); }
       else { const P = PRODUCTS[k]; t = P.name; f = '부재 2개 (' + (P.cut === 'curve' ? '곡선' : '직선') + ') + 접착제'; l = '필요한 성질: ' + P.need.map(n => PROPS[n]).join(', '); }
       $('#cdDetail').innerHTML = `${known(k) ? artImg(k) : ''}<div><b>${t}</b><p>${f}</p>${l ? `<p style="font-weight:400">${l}</p>` : ''}</div>`; paintArt($('#cdDetail'));
@@ -1524,6 +1935,16 @@ function showCodex(){
   draw();
 }
 function checkStuck(){
+  if (isLab()){
+    const can = Object.values(LMATS).some(m => m.base.every(k => S.lraws[k] >= 1));
+    if (!can && !S.lmats.length && S.lparts.length < 2 && S.money < 20){
+      S.money += 50; save(); renderHud();
+      openModal(`<h2>연구 노트</h2>${artImg('letter', 'big')}<div class="line">"실험은 실패를 기록하는 일이다.<br>서랍의 연구비를 써라."</div>
+        <div class="row" style="font-family:var(--f-head);font-size:30px">${artImg('coin')}<span>+50</span></div><button type="button" class="btn" id="mOk">감사히 받기</button>`);
+      $('#mOk').onclick = closeModal;
+    }
+    return;
+  }
   if (isMetal()){
     const canF = Object.values(ALLOYS).some(a => S.mraws[a.base] >= 1 && a.adds.every(k => S.mraws[k] >= (k === a.base ? 2 : 1)));
     if (!canF && !S.alloys.length && S.mparts.length < 2 && S.money < 15){
@@ -1561,13 +1982,13 @@ function placeHand(){
   const x = (r.left + r.width / 2 - sr.left) / SCALE, y = (r.top + r.height / 2 - sr.top) / SCALE;
   const h = $('#hand'); h.style.left = (x - 6) + 'px'; h.style.top = (y - 4) + 'px';
 }
-function tutOn(){ return S.guideAll || (isMetal() ? S.mtut : S.tut); }
+function tutOn(){ return S.guideAll || (isLab() ? S.ltut : isMetal() ? S.mtut : S.tut); }
 function guide(){
   if (!$('#veil').hidden || $('#game').hidden || !S.order || !tutOn()){ hideHand(); return; }
   const g = nextStep(); if (g) pointAt(g[0], g[1]); else hideHand();
 }
 // [가리킬 곳, 손가락 글, 힌트 키]
-function nextStep(){ return isMetal() ? nextMetalStep() : nextWoodStep(); }
+function nextStep(){ return isLab() ? nextLabStep() : isMetal() ? nextMetalStep() : nextWoodStep(); }
 function nextWoodStep(){
   const P = PRODUCTS[S.order.p], target = S.tut ? 'plywood' : bestMat(S.order.p);
   const fitsPart = S.parts.filter(p => p.cut === P.cut).length;
@@ -1692,6 +2113,23 @@ const HINTS = {
   join_pick:['rivet', '금속끼리 가장 단단히 잇는 방법은 무엇일까요?', '구멍에 끼우고 두드려 고정하는 방법이 가장 튼튼해요. 접착제는 금속에 약해요.'],
   file:['file', '자르거나 두드린 금속 가장자리는 날카로워요.', '줄로 거스러미를 다듬어요.'],
   finish_go:['hoe', '준비가 끝났어요.', '완성 버튼을 눌러요.'],
+  go_synth:['st_synth', '신소재부터 만들어야 해요. 원료를 섞어 반응시키는 곳은 어디일까요?', '합성대 탭으로 가 보세요.'],
+  lraw_in:['ui_book', '이 신소재는 어떤 원료로 만들까요? 플라스틱은 석유에서 나와요.', '도감 > 소재·합금에서 필요한 신소재를 눌러 원료를 확인하고 원료 칸에 넣어요.'],
+  lwrong:['fail_lmix', '원료 칸을 다시 살펴보세요. 필요 없는 원료가 섞이면 실패해요.', '잘못 넣은 칸을 눌러 빼요.'],
+  lproc_pick:['proc_poly', '원료마다 신소재가 되는 방법이 달라요. 어떤 공정이 맞을까요?', '플라스틱은 중합, 섬유를 겹쳐 굳히면 적층, 가루를 구우면 소결, 금속을 녹여 섞으면 용해예요.'],
+  synth_go:['reactor', '준비가 끝났어요.', '합성 시작을 누르고, 바늘이 초록 구간일 때 한 번 더 눌러요.'],
+  synth_busy:['reactor', '반응이 고르게 일어나도록 알맞은 때에 멈춰요.', '바늘이 초록 구간에 들어왔을 때 버튼을 눌러요.'],
+  go_shape:['st_shape', '신소재를 물건 모양으로 가공할 차례예요.', '가공대 탭으로 가 보세요.'],
+  pick_lmat:['acrylic', '가공대에 필요한 신소재가 올라가 있나요?', '선반의 신소재 칸에서 손님에게 맞는 신소재를 눌러 올려요.'],
+  ltool_pick:['heatgun', '구부려야 할까요, 잘라야 할까요? 이 신소재는 열로 구부릴 수 있을까요?', '열가소성 플라스틱과 형상 기억 합금은 열 성형기로 구부리고, 나머지는 레이저 커터로 잘라요. 망치는 신소재를 깨뜨려요.'],
+  lgear:['mask', '열과 레이저로 가공하면 연기와 가루가 생겨요. 준비가 되었나요?', '보안경, 방진 마스크, 내열 장갑을 모두 갖춰요.'],
+  shape_go:['laser', '준비가 끝났어요.', '가공 시작 버튼을 눌러요.'],
+  lhit:['laser', '일정한 속도로 가공해야 모양이 반듯해요.', '바늘이 초록 구간에 왔을 때 버튼을 눌러요.'],
+  go_asm:['st_assemble', '부재를 이어 물건을 완성할 차례예요.', '완성대 탭으로 가 보세요.'],
+  lpart_in:['st_assemble', '설계도에 맞는 부재가 필요해요.', '선반의 부재 칸에서 열 성형인지 레이저 절단인지 확인해 넣어요.'],
+  ljoin_pick:['epoxy', '재료마다 알맞게 잇는 방법이 달라요. 이 신소재에는 무엇이 좋을까요?', '아크릴은 아크릴 접착제, 섬유·수지·세라믹은 에폭시 접착제, 모양이 바뀌는 형상 기억 합금은 작은 나사가 알맞아요.'],
+  sand:['sandpaper', '자른 면이 거칠면 손을 다칠 수 있어요.', '사포로 가장자리를 다듬어요.'],
+  asm_go:['drone', '준비가 끝났어요.', '완성 버튼을 눌러요.'],
 };
 function showHint(){
   const g = S.order ? nextStep() : null;
@@ -1758,6 +2196,20 @@ document.addEventListener('click', e => {
   if (t.id === 'bFile'){ W.finish.file = !W.finish.file; SFX.click(); renderFinish(); paintArt(); guide(); return; }
   if (t.dataset.fbslot != null && t.matches('.slot')){ const i = +t.dataset.fbslot; if (W.finish.slots[i] != null){ W.finish.slots[i] = null; SFX.click(); renderFinish(); renderMShelf(); paintArt(); guide(); } return; }
   if (t.id === 'btnFinish'){ doFinish(); return; }
+  // ---- 신소재 연구소 ----
+  if (t.dataset.lraw){ if (W.station !== 'synth'){ W.station = 'synth'; renderStation(); } synthAdd(t.dataset.lraw); return; }
+  if (t.dataset.lslot != null && t.matches('.slot') && !W.synth.busy){ const i = +t.dataset.lslot; if (W.synth.slots[i]){ W.synth.slots[i] = null; SFX.click(); } renderSynth(); renderLShelf(); paintArt(); guide(); return; }
+  if (t.dataset.lproc){ if (W.synth.busy) return; W.synth.proc = t.dataset.lproc; SFX.click(); renderSynth(); paintArt(); guide(); return; }
+  if (t.id === 'btnSynth' && !W.synth.busy){ doSynth(); guide(); return; }
+  if (t.dataset.lmat){ if (W.shape.run) return; W.station = 'shape'; W.shape.piece = t.dataset.lmat; SFX.put(); renderLShelf(); renderStation(); paintArt(); guide(); return; }
+  if (t.dataset.ltool){ if (W.shape.run) return; W.shape.tool = t.dataset.ltool; SFX.click(); renderShape(); paintArt(); guide(); return; }
+  if (t.dataset.lgear){ if (W.shape.run) return; const k = t.dataset.lgear; W.shape.gear[k] = !W.shape.gear[k]; SFX.click(); renderStation(); paintArt(); guide(); return; }
+  if (t.id === 'btnShape'){ startShape(); return; }
+  if (t.dataset.lpart){ if (W.station !== 'assemble'){ W.station = 'assemble'; renderStation(); } assembleAdd(t.dataset.lpart); return; }
+  if (t.dataset.ljoin){ W.assemble.join = t.dataset.ljoin; SFX.click(); renderAssemble(); paintArt(); guide(); return; }
+  if (t.id === 'bSand'){ W.assemble.sand = !W.assemble.sand; SFX.click(); renderAssemble(); paintArt(); guide(); return; }
+  if (t.dataset.aslot != null && t.matches('.slot')){ const i = +t.dataset.aslot; if (W.assemble.slots[i] != null){ W.assemble.slots[i] = null; SFX.click(); renderAssemble(); renderLShelf(); paintArt(); guide(); } return; }
+  if (t.id === 'btnAsm'){ doAssemble(); return; }
   if (t.id === 'btnCodex'){ SFX.click(); showCodex(); return; }
   if (t.id === 'btnSound'){ S.sound = !S.sound; save(); renderHud(); SFX.click(); return; }
 });
@@ -1782,6 +2234,7 @@ function renderIntro(){
 }
 function startGame(){
   show('game');
+  if (S.shop === 'metal' && S.mcleared){ S.shop = 'lab'; S.order = null; save(); }
   if (!S.order) newOrder();
   W.station = STATIONS[S.shop][0][0];
   renderAll();
@@ -1805,19 +2258,20 @@ function showTeacher(){
     $('#mOk').onclick = closeModal; setTimeout(() => $('#tPin') && $('#tPin').focus(), 50);
     return;
   }
-  const all = [MATS, FAILS, PRODUCTS, ALLOYS, MFAILS, MPRODUCTS].reduce((a, o) => a + Object.keys(o).length, 0);
+  const all = [MATS, FAILS, PRODUCTS, ALLOYS, MFAILS, MPRODUCTS, LMATS, LFAILS, LPRODUCTS].reduce((a, o) => a + Object.keys(o).length, 0);
   const got = Object.keys(S.found).filter(k => S.found[k]).length;
   openModal(`<h2>교사용</h2>
     <h3>진행 현황</h3>
     <div class="stat4">
-      <div>등급<b>${RANKS[S.rank]}</b></div><div>지금 공방<b>${isMetal() ? '대장간' : '목공방'}</b></div>
-      <div>목공방 납품<b>${S.done}건</b></div><div>대장간 납품<b>${S.mdone}건</b></div>
-      <div>평판<b>★ ${S.rep}</b></div><div>돈<b>${S.money}</b></div><div>도감<b>${got} / ${all}</b></div><div>승급 시험<b>${S.promo || S.mpromo ? '진행 중' : '-'}</b></div>
+      <div>등급<b>${RANKS[S.rank]}</b></div><div>지금 공방<b>${isLab() ? '연구소' : isMetal() ? '대장간' : '목공방'}</b></div>
+      <div>목공방 납품<b>${S.done}건</b></div><div>대장간 납품<b>${S.mdone}건</b></div><div>연구소 납품<b>${S.ldone}건</b></div>
+      <div>평판<b>★ ${S.rep}</b></div><div>돈<b>${S.money}</b></div><div>도감<b>${got} / ${all}</b></div><div>승급 시험<b>${S.promo || S.mpromo || S.lpromo ? '진행 중' : '-'}</b></div>
     </div>
     <h3>단계 바로 가기</h3>
     <div class="tgrid">
       <button type="button" class="btn alt" data-t="wood">목공방 처음</button><button type="button" class="btn alt" data-t="woodPromo">목공방 승급 시험</button>
       <button type="button" class="btn alt" data-t="forge">대장간 처음</button><button type="button" class="btn alt" data-t="forgePromo">대장간 승급 시험</button>
+      <button type="button" class="btn alt" data-t="lab">연구소 처음</button><button type="button" class="btn alt" data-t="labPromo">연구소 명장 시험</button>
     </div>
     <h3>수업 도움</h3>
     <div class="tgrid">
@@ -1843,6 +2297,9 @@ function resetWork(){
   W.furnace = {slots:[null,null,null], busy:false};
   W.anvil = {piece:null, tool:null, gear:{goggles:false, hgloves:false, vise:false}, heat:false, run:null};
   W.finish = {slots:[null,null], join:null, file:false};
+  W.synth = {slots:[null,null,null], proc:null, busy:false};
+  W.shape = {piece:null, tool:null, gear:{goggles:false, mask:false, hgloves:false}, run:null};
+  W.assemble = {slots:[null,null], join:null, sand:false};
 }
 function teacherAction(k){
   SFX.click();
@@ -1855,10 +2312,15 @@ function teacherAction(k){
     if (k === 'forgePromo'){ S.mtut = false; S.mdone = MPROMO_AT; Object.keys(MRAW).forEach(r => S.mraws[r] += 6); }
     return jump();
   }
+  if (k === 'lab' || k === 'labPromo'){
+    S = Object.assign(fresh(), keep, {tut:false, done:PROMO_AT, rank:2, cleared:true, mtut:false, mdone:MPROMO_AT, mcleared:true, shop:'lab', money:150});
+    if (k === 'labPromo'){ S.ltut = false; S.ldone = LPROMO_AT; Object.keys(LRAW).forEach(r => S.lraws[r] += 6); }
+    return jump();
+  }
   if (k === 'money') S.money += 100;
-  if (k === 'mats'){ Object.keys(RAW).forEach(r => S.raws[r] += 6); Object.keys(MRAW).forEach(r => S.mraws[r] += 6); }
-  if (k === 'codex') [MATS, FAILS, PRODUCTS, ALLOYS, MFAILS, MPRODUCTS].forEach(o => Object.keys(o).forEach(x => S.found[x] = true));
-  if (k === 'nextOrder'){ resetWork(); S.order = null; if (isMetal()) S.mseq++; else S.seq++; }
+  if (k === 'mats'){ Object.keys(RAW).forEach(r => S.raws[r] += 6); Object.keys(MRAW).forEach(r => S.mraws[r] += 6); Object.keys(LRAW).forEach(r => S.lraws[r] += 6); }
+  if (k === 'codex') [MATS, FAILS, PRODUCTS, ALLOYS, MFAILS, MPRODUCTS, LMATS, LFAILS, LPRODUCTS].forEach(o => Object.keys(o).forEach(x => S.found[x] = true));
+  if (k === 'nextOrder'){ resetWork(); S.order = null; if (isLab()) S.lseq++; else if (isMetal()) S.mseq++; else S.seq++; }
   if (k === 'guide') S.guideAll = !S.guideAll;
   if (k === 'timer') S.noTimer = !S.noTimer;
   if (k === 'reset'){ S = fresh(); save(); teacherOk = false; closeModal(); show('title'); $('#btnCont').hidden = true; return; }
@@ -1871,7 +2333,7 @@ $('#btnTeacher').onclick = () => { SFX.click(); showTeacher(); };
 
 // 시작
 drawAll(); paintArt(); loadOverrides(); fit();
-(() => { const s = load(); if (s && s.order !== undefined){ S = Object.assign(fresh(), s); S.mraws = Object.assign(fresh().mraws, s.mraws); $('#btnCont').hidden = false; } })();
+(() => { const s = load(); if (s && s.order !== undefined){ S = Object.assign(fresh(), s); S.mraws = Object.assign(fresh().mraws, s.mraws); S.lraws = Object.assign(fresh().lraws, s.lraws); $('#btnCont').hidden = false; } })();
 show('title');
 </script>
 </body>
