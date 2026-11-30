@@ -408,6 +408,7 @@ h2.pt{font-family:var(--display);font-weight:400;font-size:clamp(25.5px,2.6cqw,3
 .it .pr{color:#b85c00;font-weight:700}
 .it:disabled{opacity:.45}
 .it .own{font-size:16px;color:#2f86c9}
+.keepnote{margin:6px 12px 0;padding:6px 10px;border-radius:8px;background:#fff3c4;border:1px solid #f0cf6a;color:#6b4a00;font-size:17px}.keepnote[hidden]{display:none}.it.soft{opacity:.55}
 .items2.bgmgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.bgmit{align-content:start}.bgmit .mini{border:1px solid #f0c690;background:#fff3e2;border-radius:6px;padding:3px 8px;font-family:var(--retro);font-size:17px;color:#7a4a12;width:100%;min-height:30px}.bgmit .buyb{background:#ff8a1f;color:#fff;border-color:#ff8a1f}.bgmit .own2{background:#eaf5fd;color:#2f86c9;border-color:#9bc9e8}.bgmit .mini:disabled{opacity:.45}
 .ilform{display:grid;gap:8px;font-size:19px}
 .ilform .pair{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center}
@@ -1685,7 +1686,7 @@ const FRIENDS46={hajun:{n:'하준',pic:'hajun_06.webp',mini:'mini_hajun',mood:'�
 async function pc46(st){
   const x=sub(st);x.dotori=x.dotori??30;x.inv=x.inv||[];x.room=x.room||{};x.wall=x.wall||'pink';x.ilchon=x.ilchon||[];x.photos=x.photos||[{f:'selfie',t:'새 학기 첫날 셀카',s:'일촌 공개',d:'2006.03.02'}];x.gb=x.gb||0;x.today=x.today||0;
   const root=openDevice();await bootPC(root,{os:'2000년대 컴퓨터'});setClock('오후 8:30');
-  let m=x.m||0;const setM=v=>{if(v<=m)return;m=v;x.m=v;save();mission(M46,v)};mission(M46,m);
+  let m=x.m||0;const setM=v=>{if(v<=m)return;m=v;x.m=v;save();mission(M46,v)};mission(M46,m);rescue();
   const done=new Promise(res=>{D.onShutdown=()=>{if(m<5){toast('알림','미션 메모를 먼저 끝내 보세요.','bad');return}endTune();D.root.replaceChildren(h('div',{class:'boot'},'이제 컴퓨터를 꺼도 됩니다.'));setTimeout(()=>{closeDevice();res()},REDUCE?50:1200)}});
   const me={n:pname(),mini:'mini_player_'+(S.gender||'m')};
   addIcon('ie','인터넷','🌐',openBrowser);
@@ -1807,26 +1808,30 @@ async function pc46(st){
     if(who==='me'&&x.bgm&&soundOn)playTune(x.bgm);
   }
   function star2(){if(x.mood&&x.mood!=='(기분 선택)'&&(x.intro||'').trim().length>=4){x.star2=true;save()}}
+  /* 배경음악을 사기 전에는 도토리 5개를 남겨 두게 하고, 혹시 모자라면 에이미가 채워 줍니다(미션이 막히지 않게) */
+  const keepFor=()=>x.bgm?0:5;
+  const canSpend=p=>x.dotori-p>=keepFor();
+  function rescue(){if(!x.bgm&&x.dotori<5){x.dotori=5;save();setTimeout(()=>toast('에이미','도토리가 모자라네! 내가 5개 선물할게. 이걸로 배경음악을 꼭 사 보자.'),700);return true}return false}
   function checkDeco(){
     const furn=Object.keys(x.room).length;
     if(m===1&&furn>=2&&x.bgm){setM(2);toast('에이미','예쁜 미니룸 완성! 친구들이 곧 놀러 올 거야.');friendsVisit()}
   }
   /* ----- shop ----- */
   function openShop(){
-    let tab='room';const bal=h('span',{class:'acorn'});const grid=h('div',{class:'items2'});const stabs=h('div',{class:'stabs'});
+    let tab='room';const note=h('div',{class:'keepnote'},'🎵 배경음악을 살 도토리 ',h('b',{},'5개'),'는 꼭 남겨 두세요! (미션에 꼭 필요해요)');const bal=h('span',{class:'acorn'});const grid=h('div',{class:'items2'});const stabs=h('div',{class:'stabs'});
     const tabsDef=[['room','미니룸'],['bgm','배경음악'],['wall','벽지']];
-    const paint=()=>{bal.textContent=`🌰 내 도토리 ${x.dotori}개`;stabs.replaceChildren(...tabsDef.map(([k,n])=>h('button',{type:'button',class:tab===k?'on':'',onclick:()=>{tab=k;paint()}},n)));
+    const paint=()=>{rescue();note.hidden=!!x.bgm;bal.textContent=`🌰 내 도토리 ${x.dotori}개`;stabs.replaceChildren(...tabsDef.map(([k,n])=>h('button',{type:'button',class:tab===k?'on':'',onclick:()=>{tab=k;paint()}},n)));
       let list=[];
-      if(tab==='room')list=ITEMS.map(it=>h('button',{class:'it',type:'button',disabled:x.dotori<it.p,onclick:()=>buy(it)},h('span',{class:'pv'},h('img',{src:CY+it.k+'.png',alt:''})),it.n,h('span',{class:'pr'},`🌰 ${it.p}`)));
+      if(tab==='room')list=ITEMS.map(it=>h('button',{class:'it'+(x.dotori>=it.p&&!canSpend(it.p)?' soft':''),type:'button',disabled:x.dotori<it.p,onclick:()=>buy(it)},h('span',{class:'pv'},h('img',{src:CY+it.k+'.png',alt:''})),it.n,h('span',{class:'pr'},`🌰 ${it.p}`)));
       if(tab==='bgm')list=Object.entries(TUNES).map(([k,t])=>{const own=x.bgm===k,pv=pvKey===k;return h('div',{class:'it bgmit'},h('span',{class:'pv',style:'font-size:36px'},pv?'🔊':'🎵'),h('b',{},t.name),
         h('button',{type:'button',class:'mini pvb','aria-label':t.name+(pv?' 미리듣기 멈추기':' 미리듣기'),onclick:()=>{previewTune(k);paint()}},pv?'■ 멈춤':'▶ 미리듣기'),
         own?h('button',{type:'button',class:'mini own2',onclick:()=>{playTune(k);paint()}},'✔ 내 BGM'):h('button',{type:'button',class:'mini buyb',disabled:x.dotori<5,onclick:()=>buyBgm(k)},'🌰 5 구매'))});
-      if(tab==='wall')list=Object.entries(WALLS).map(([k,v])=>{const own=(x.walls||['pink']).includes(k);return h('button',{class:'it',type:'button',disabled:!own&&x.dotori<4,onclick:()=>{if(!own){x.dotori-=4;x.walls=[...(x.walls||['pink']),k];beep('ok')}x.wall=k;save();paint();if(H&&H.who==='me')H.show(0)}},h('span',{class:'pv'},h('img',{src:CY+'room_'+k+'.png',alt:''})),v.n,own?h('span',{class:'own'},x.wall===k?'사용 중':'적용하기'):h('span',{class:'pr'},'🌰 4'))});
+      if(tab==='wall')list=Object.entries(WALLS).map(([k,v])=>{const own=(x.walls||['pink']).includes(k);return h('button',{class:'it',type:'button',disabled:!own&&x.dotori<4,onclick:()=>{if(!own){if(!canSpend(4)){beep('bad');toast('선물가게','배경음악을 살 도토리 5개는 남겨 두어야 해요.','bad');return}x.dotori-=4;x.walls=[...(x.walls||['pink']),k];beep('ok')}x.wall=k;save();paint();if(H&&H.who==='me')H.show(0)}},h('span',{class:'pv'},h('img',{src:CY+'room_'+k+'.png',alt:''})),v.n,own?h('span',{class:'own'},x.wall===k?'사용 중':'적용하기'):h('span',{class:'pr'},'🌰 4'))});
       grid.className='items2'+(tab==='bgm'?' bgmgrid':'');grid.replaceChildren(...list);if(H&&H.who==='me')H.paintLeft()};
-    function buy(it){if(x.dotori<it.p){beep('bad');return}x.dotori-=it.p;x.inv.push(it.k);save();beep('ok');toast('선물가게',`${it.n}을(를) 샀어요! 미니룸 [꾸미기]에서 놓아 보세요.`,'ok');paint();if(H&&H.who==='me'){H.edit=true;H.show(0)}}
+    function buy(it){if(x.dotori<it.p){beep('bad');return}if(!canSpend(it.p)){beep('bad');toast('선물가게','배경음악을 살 도토리 5개는 남겨 두어야 해요. 배경음악을 먼저 사거나 더 싼 물건을 골라 보세요.','bad');return}x.dotori-=it.p;x.inv.push(it.k);save();beep('ok');toast('선물가게',`${it.n}을(를) 샀어요! 미니룸 [꾸미기]에서 놓아 보세요.`,'ok');paint();if(H&&H.who==='me'){H.edit=true;H.show(0)}}
     function buyBgm(k){if(x.dotori<5){beep('bad');return}x.dotori-=5;x.bgm=k;save();playTune(k);toast('선물가게',`배경음악 “${TUNES[k].name}”을(를) 샀어요! 이 컴퓨터 화면이 끝날 때까지 계속 흘러나와요.`,'ok');paint();if(H&&H.who==='me')H.paintBgm();checkDeco()}
     paint();pvDone=()=>{if(grid.isConnected)paint();else{pvDone=null}};
-    openWin('shop',{title:'도토리 선물가게',w:560,h:470,body:h('div',{class:'shop2'},h('div',{class:'head'},'🎁 선물가게',bal),stabs,grid),x:Math.max(10,D.desk.clientWidth-memoRoom()-590),y:40});
+    openWin('shop',{title:'도토리 선물가게',w:560,h:470,body:h('div',{class:'shop2'},h('div',{class:'head'},'🎁 선물가게',bal),stabs,note,grid),x:Math.max(10,D.desk.clientWidth-memoRoom()-590),y:40});
   }
   /* ----- 일촌 ----- */
   const REQ=[{k:'hajun',n:'하준',me:'축구 메이트',them:'절친',msg:'우리 같은 반이다! 일촌 하자~',said:'올해도 잘 부탁해 ㅋㅋ'},{k:'minseo',n:'민서',me:'2반 친구',them:'2반 친구',msg:'방명록 보고 신청해! 반가워~',said:'반가워 친하게 지내자^^'}];
