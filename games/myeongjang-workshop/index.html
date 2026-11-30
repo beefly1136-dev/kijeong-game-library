@@ -243,7 +243,7 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
 .slot .mpl{position:absolute;top:-24px;left:0;right:0;text-align:center;font-family:var(--f-head);font-size:14px;color:var(--bad)}
 .furnace-wrap{display:flex;gap:22px;align-items:flex-start;margin-top:22px}
 .furnace-wrap .machine{width:150px;height:186px;flex:none;position:relative}
-.furnace-wrap .machine img{width:150px;height:186px}
+.furnace-wrap .machine img{width:150px;height:186px;object-fit:contain}
 .furnace-wrap .machine .glow{position:absolute;left:30px;right:30px;bottom:36px;height:40px;background:var(--forge);filter:blur(10px);opacity:0;mix-blend-mode:screen}
 .metalbar{position:absolute;left:40px;right:40px;top:22px;height:68px}
 #game.lab .bgart{filter:brightness(.6) saturate(.5) hue-rotate(170deg)}
@@ -354,11 +354,11 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
    ========================================================= */
 const ART = {};
 // assets/ 폴더의 그림 파일 (없으면 코드로 그린 임시 그림을 씀)
-const ART_FILES = {bg:'bg.jpg', bg_forge:'bg_forge.jpg', glue_wood:'glue.png'};
+const ART_FILES = {bg:'bg.jpg', bg_forge:'bg_forge.jpg', bg_lab:'bg_lab.jpg', glue_wood:'glue.png'};
 // assets/ 폴더에 있는 png 이름 (이름 = 그림 키)
 'aluminum bike bolt box brass bronze cafe carbon chair chef chime chips chrome clamp coin copper cyclist dural emote_happy emote_meh emote_wow fail_chip fail_cold fail_crack fail_dross fail_dust fail_mess fail_mmix fail_rough fail_split fail_warp farmer file flame forge_locked furnace gloves glue glue_instant glue_multi glue_spray gluegun glulam goggles grandma grandpa hammer heroine heroine_safe hgloves hoe iron key knob letter librarian lumber magnesium mayor mdf mpart_brass_cut mpart_brass_forge mpart_bronze_cut mpart_bronze_forge mpart_dural_cut mpart_dural_forge mpart_stainless_cut mpart_stainless_forge mpart_steel_cut mpart_steel_forge musician nickel p_curve p_easy p_flat p_light p_pattern p_ring p_rust p_sound p_strong p_work part_glulam_curve part_glulam_straight part_mdf_curve part_mdf_straight part_particle_curve part_particle_straight part_plywood_curve part_plywood_straight particle plywood press rivet rot saw_curve saw_metal saw_straight sawdust solder speaker spoon st_anvil st_build st_finish st_furnace st_press stainless star steel table teahouse tin trophy ui_book ui_clock ui_hand ui_help ui_mute ui_sound veneer vise zinc'.split(' ').forEach(k => ART_FILES[k] = k + '.png');
-// 대장간 그림이 생기면 여기에 이름을 더하면 됨
-const ART_EXTRA = '';
+// 신소재 연구소 그림
+const ART_EXTRA = 'optician pilot reactor lpart_acrylic_bend lpart_phenol_bend lpart_cfrp_bend lpart_ceramic_bend lpart_sma_bend lpart_acrylic_cut lpart_phenol_cut lpart_cfrp_cut lpart_ceramic_cut lpart_sma_cut acrylic phenol cfrp ceramic sma naphtha hardener cfiber alumina titanium fail_lmix fail_lproc fail_snap fail_shatter case drone glasses handle knife heatgun laser mask epoxy acrylic_glue sandpaper p_clear p_hard p_heat p_memory st_synth st_shape st_assemble proc_poly proc_layer proc_sinter proc_melt';
 ART_EXTRA.split(' ').filter(Boolean).forEach(k => ART_FILES[k] = k + '.png');
 const HI = new Set();
 const O = '#2a1a10';
