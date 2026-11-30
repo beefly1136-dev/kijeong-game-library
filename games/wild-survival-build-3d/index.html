@@ -22,6 +22,13 @@ canvas#gl{display:block}
 #mapbox canvas{display:block;width:150px;height:150px;border-radius:6px;margin-bottom:3px}
 #guide{right:12px;top:200px;width:230px;background:rgba(20,28,36,.72);border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.6;pointer-events:auto}
 #quest{left:50%;top:46px;transform:translateX(-50%);width:min(560px,calc(100vw - 420px));min-width:300px;background:rgba(18,24,32,.86);border:3px solid #ffd25a;border-radius:14px;padding:9px 16px 10px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.45),0 0 0 0 rgba(255,210,90,.6);animation:qglow 2.4s infinite}
+#quest{pointer-events:auto;cursor:pointer}
+#quest .qfold{float:right;font-size:12px;color:#cfe3ef;font-weight:normal;background:rgba(255,255,255,.12);border-radius:8px;padding:1px 8px;letter-spacing:0}
+#quest.mini{width:auto;min-width:0;padding:4px 12px;border-width:2px;animation:none}
+#quest.mini .qt{font-size:14px;margin:0;display:inline}
+#quest.mini .qh{display:inline;font-size:12px;margin-right:6px}
+#quest.mini .qd,#quest.mini .qbar{display:none}
+#quest.mini .qfold{float:none;margin-left:8px}
 #quest .qh{font-size:14px;font-weight:bold;color:#ffd25a;letter-spacing:1px}
 #quest .qh span{color:#cfe3ef;font-weight:normal;margin-left:6px}
 #quest .qt{font-size:22px;font-weight:bold;margin:3px 0 2px;text-shadow:0 2px 4px rgba(0,0,0,.6)}
@@ -1773,6 +1780,9 @@ $('bPeace').onclick=()=>{ S.peace=!S.peace; refreshPeaceBtn();
   toast(S.peace?'🕊️ 평화 모드: 배고픔·목마름이 줄지 않고, 늑대가 나오지 않아요':'⚔️ 생존 모드: 배고픔·목마름을 챙기고, 3일차 밤부터는 늑대를 조심하세요'); };
 let guideHidden=false;
 $('guideHead').onclick=()=>{ guideHidden=!guideHidden; guideDirty=true; };
+// '지금 할 일' 카드: 누르면 한 줄로 접고 다시 누르면 펼쳐요 (설정은 기억해요)
+let questMini=false; try{ questMini=localStorage.getItem('wild_quest_mini')==='1'; }catch(e){}
+$('quest').onclick=e=>{ e.stopPropagation(); questMini=!questMini; try{ localStorage.setItem('wild_quest_mini',questMini?'1':'0'); }catch(_){} guideDirty=true; beep(700,.03,'sine',.02); };
 function toast(msg){ const d=document.createElement('div'); d.textContent=msg; const t=$('toast'); t.appendChild(d); while(t.children.length>4) t.firstChild.remove(); setTimeout(()=>d.remove(),3000); }
 const toastOnce=(()=>{const s={};return(k,m)=>{const n=performance.now(); if(s[k]&&n-s[k]<2500) return; s[k]=n; toast(m);};})();
 
@@ -2711,6 +2721,8 @@ function updateCamera(){
     const pos=dd=>[tgt.x+Math.sin(yaw)*Math.cos(cp)*dd, tgt.y+Math.sin(cp)*dd, tgt.z+Math.cos(yaw)*Math.cos(cp)*dd];
     for(let k=0;k<12;k++){ const [x,y,z]=pos(d); if(y>=heightAt(x,z)+.5) break; d*=.85; }
     const [x0,y0,z0]=pos(d), blk=camBlock(tgt.x,tgt.y,tgt.z,x0,y0,z0); if(blk<1) d=Math.max(1.4,d*blk-.25);
+    // 구덩이(지하 공간) 안에서는 카메라가 흙벽 속으로 들어가지 않게, 플레이어와 카메라 사이에 땅이 있으면 그 앞까지 당겨요
+    if(holeCount){ const [x1,y1,z1]=pos(d); for(let s=.3;s<d;s+=.15){ const k=s/d, px=tgt.x+(x1-tgt.x)*k, py=tgt.y+(y1-tgt.y)*k, pz=tgt.z+(z1-tgt.z)*k; if(py<heightAt(px,pz)+.15){ d=Math.max(.6,s-.25); break; } } }
     if(blocks.size){ const [x1,y1,z1]=pos(d); for(let s=.4;s<d;s+=.2){ const k=s/d; if(solidAtPoint(tgt.x+(x1-tgt.x)*k,tgt.y+(y1-tgt.y)*k,tgt.z+(z1-tgt.z)*k)){ d=Math.max(1,s-.3); break; } } }
     let [x,y,z]=pos(d); const gh=heightAt(x,z)+.5; if(y<gh) y=gh;
     camera.position.set(x,y,z); camera.lookAt(tgt);
@@ -2770,7 +2782,9 @@ function renderGuide(){
   // 화면 위 가운데 큰 "지금 할 일" 카드
   const qb=$('quest');
   if(!cur){ qb.innerHTML=`<div class="qh">🎉 가이드 완료 ${done}/${GUIDE.length}</div><div class="qt">이제 자유롭게 섬을 가꿔 보세요!</div>`; }
-  else qb.innerHTML=`<div class="qh">🎯 지금 할 일 <span>${done+1} / ${GUIDE.length}</span></div><div class="qt">${cur.t}</div><div class="qd">💡 ${cur.h||''}</div><div class="qbar"><u style="width:${(done/GUIDE.length*100).toFixed(0)}%"></u></div>`;
+  else if(questMini) qb.innerHTML=`<span class="qh">🎯 ${done+1}/${GUIDE.length}</span><span class="qt">${cur.t}</span><span class="qfold">펼치기 ▼</span>`;
+  else qb.innerHTML=`<div class="qh">🎯 지금 할 일 <span>${done+1} / ${GUIDE.length}</span><span class="qfold">접기 ▲</span></div><div class="qt">${cur.t}</div><div class="qd">💡 ${cur.h||''}</div><div class="qbar"><u style="width:${(done/GUIDE.length*100).toFixed(0)}%"></u></div>`;
+  qb.classList.toggle('mini',questMini&&!!cur);
   if(questCur && questCur!==cur && P.ready){ // 방금 목표를 끝냈어요
     qb.classList.remove('pop'); void qb.offsetWidth; qb.classList.add('pop');
     const qd=$('questDone'); qd.innerHTML=`✅ 잘했어요! <b>${questCur.t}</b> 완료${cur?`<br><small>다음 할 일 ▶ ${cur.t}</small>`:''}`;
