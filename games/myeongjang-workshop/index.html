@@ -353,7 +353,7 @@ const ART = {};
 // assets/ 폴더의 그림 파일 (없으면 코드로 그린 임시 그림을 씀)
 const ART_FILES = {bg:'bg.jpg', bg_forge:'bg_forge.jpg', glue_wood:'glue.png'};
 // assets/ 폴더에 있는 png 이름 (이름 = 그림 키)
-'aluminum bike bolt box brass bronze cafe carbon chair chef chime chips chrome clamp coin copper cyclist dural emote_happy emote_meh emote_wow fail_chip fail_cold fail_crack fail_dross fail_dust fail_mess fail_mmix fail_rough fail_split fail_warp farmer file flame forge_locked furnace gloves glue glue_instant glue_multi glue_spray gluegun glulam goggles grandma grandpa hammer heroine heroine_safe hgloves hoe iron key knob letter librarian lumber mayor mdf mpart_brass_cut mpart_brass_forge mpart_bronze_cut mpart_bronze_forge mpart_dural_cut mpart_dural_forge mpart_stainless_cut mpart_stainless_forge mpart_steel_cut mpart_steel_forge musician p_curve p_easy p_flat p_light p_pattern p_ring p_rust p_sound p_strong p_work part_glulam_curve part_glulam_straight part_mdf_curve part_mdf_straight part_particle_curve part_particle_straight part_plywood_curve part_plywood_straight particle plywood press rivet rot saw_curve saw_metal saw_straight sawdust solder speaker spoon st_anvil st_build st_finish st_furnace st_press stainless star steel table teahouse tin trophy ui_book ui_clock ui_hand ui_help ui_mute ui_sound veneer vise zinc'.split(' ').forEach(k => ART_FILES[k] = k + '.png');
+'aluminum bike bolt box brass bronze cafe carbon chair chef chime chips chrome clamp coin copper cyclist dural emote_happy emote_meh emote_wow fail_chip fail_cold fail_crack fail_dross fail_dust fail_mess fail_mmix fail_rough fail_split fail_warp farmer file flame forge_locked furnace gloves glue glue_instant glue_multi glue_spray gluegun glulam goggles grandma grandpa hammer heroine heroine_safe hgloves hoe iron key knob letter librarian lumber magnesium mayor mdf mpart_brass_cut mpart_brass_forge mpart_bronze_cut mpart_bronze_forge mpart_dural_cut mpart_dural_forge mpart_stainless_cut mpart_stainless_forge mpart_steel_cut mpart_steel_forge musician p_curve p_easy p_flat p_light p_pattern p_ring p_rust p_sound p_strong p_work part_glulam_curve part_glulam_straight part_mdf_curve part_mdf_straight part_particle_curve part_particle_straight part_plywood_curve part_plywood_straight particle plywood press rivet rot saw_curve saw_metal saw_straight sawdust solder speaker spoon st_anvil st_build st_finish st_furnace st_press stainless star steel table teahouse tin trophy ui_book ui_clock ui_hand ui_help ui_mute ui_sound veneer vise zinc'.split(' ').forEach(k => ART_FILES[k] = k + '.png');
 // 대장간 그림이 생기면 여기에 이름을 더하면 됨
 const ART_EXTRA = '';
 ART_EXTRA.split(' ').filter(Boolean).forEach(k => ART_FILES[k] = k + '.png');
@@ -451,11 +451,11 @@ function drawAll(){
   drawMetal();
 }
 // ---- 대장간 임시 그림 ----
-const METCOL = {iron:['#8a939b','#5f676e'], copper:['#d9824a','#a85a2c'], aluminum:['#d4d9de','#a9b0b7'], zinc:['#a9b8c4','#7f8f9c'], tin:['#e6e8ea','#b8bcc0'], chrome:['#c6d8ea','#8aa4bf'], magnesium:['#e4e6dc','#b4b8a8'], manganese:['#9a9488','#6e695f'],
+const METCOL = {iron:['#8a939b','#5f676e'], copper:['#d9824a','#a85a2c'], aluminum:['#d4d9de','#a9b0b7'], zinc:['#a9b8c4','#7f8f9c'], tin:['#e6e8ea','#b8bcc0'], chrome:['#c6d8ea','#8aa4bf'], magnesium:['#e4e6dc','#b4b8a8'], nickel:['#cfcab8','#9d9784'],
   steel:['#9aa4ad','#6b747c'], stainless:['#e2e8ee','#aab4bd'], brass:['#e0b84a','#b08a2a'], bronze:['#b9773a','#8a5424'], dural:['#cfd4da','#9da5ad']};
 function ingot(R, c, big){ const [a, b] = c; const y = big ? 6 : 8; R(3, y + 2, 18, 12, O); R(5, y, 14, 3, O); R(4, y + 3, 16, 10, a); R(6, y + 1, 12, 2, a); R(5, y + 3, 14, 2, '#ffffff55'); R(4, y + 11, 16, 2, b); if (big){ R(9, y + 6, 6, 3, b); } }
 function drawMetal(){
-  ['iron','copper','aluminum','zinc','tin','chrome','magnesium','manganese'].forEach(k => ART[k] = sprite(24, 24, R => ingot(R, METCOL[k])));
+  ['iron','copper','aluminum','zinc','tin','chrome','magnesium','nickel'].forEach(k => ART[k] = sprite(24, 24, R => ingot(R, METCOL[k])));
   ART.carbon = sprite(24, 24, R => { [[3,12,8,7],[10,9,9,8],[12,15,9,6],[5,6,7,6]].forEach(([x,y,w,h]) => { R(x, y, w, h, O); R(x + 1, y + 1, w - 2, h - 2, '#3a3a3a'); R(x + 1, y + 1, 2, 1, '#777'); }); });
   ['steel','stainless','brass','bronze','dural'].forEach(k => {
     ART[k] = sprite(24, 24, R => ingot(R, METCOL[k], true));
@@ -636,14 +636,14 @@ const MATRAW = {plywood:'veneer', glulam:'lumber', mdf:'sawdust', particle:'chip
 const MRAW = {
   iron:{name:'철', price:5, mp:1538}, copper:{name:'구리', price:5, mp:1085}, aluminum:{name:'알루미늄', price:5, mp:660},
   zinc:{name:'아연', price:3, mp:420}, tin:{name:'주석', price:3, mp:232}, carbon:{name:'숯(탄소)', price:2}, chrome:{name:'크롬', price:4, mp:1907},
-  magnesium:{name:'마그네슘', price:3, mp:650}, manganese:{name:'망가니즈', price:3, mp:1246},
+  magnesium:{name:'마그네슘', price:3, mp:650}, nickel:{name:'니켈', price:4, mp:1455},
 };
 const ALLOYS = {
   steel:{name:'강철', base:'iron', adds:['carbon'], formula:'철 + 탄소 · 철의 녹는점(1538℃) 조금 위', line:'철에 탄소를 조금 섞으면 단단하고 질겨져요. 대신 녹이 잘 슬어요.', props:{strong:3, rust:0, light:0, ring:1, work:2}},
-  stainless:{name:'스테인리스강', base:'iron', adds:['chrome'], formula:'철 + 크롬 · 철의 녹는점(1538℃) 조금 위', line:'크롬이 얇은 막을 만들어 녹이 거의 슬지 않아요.', props:{strong:3, rust:3, light:0, ring:1, work:0}},
+  stainless:{name:'스테인리스강', base:'iron', adds:['chrome','nickel'], formula:'철 + 크롬 + 니켈 · 철의 녹는점(1538℃) 조금 위', line:'크롬이 얇은 막을 만들어 녹이 거의 슬지 않아요.', props:{strong:3, rust:3, light:0, ring:1, work:0}},
   brass:{name:'황동', base:'copper', adds:['zinc'], formula:'구리 + 아연 · 구리의 녹는점(1085℃) 조금 위', line:'금빛이 나고 가공이 쉬워 장식품·문고리에 많이 써요.', props:{strong:1, rust:2, light:0, ring:2, work:3}},
   bronze:{name:'청동', base:'copper', adds:['tin'], formula:'구리 + 주석 · 구리의 녹는점(1085℃) 조금 위', line:'소리가 맑게 울려 종·풍경·악기에 써요.', props:{strong:2, rust:2, light:0, ring:3, work:1}},
-  dural:{name:'두랄루민', base:'aluminum', adds:['copper','magnesium','manganese'], formula:'알루미늄 + 구리 + 마그네슘 + 망가니즈 · 알루미늄의 녹는점(660℃) 조금 위', line:'가볍고 튼튼해서 비행기·자전거에 써요.', props:{strong:2, rust:1, light:3, ring:1, work:2}},
+  dural:{name:'두랄루민', base:'aluminum', adds:['copper','magnesium'], formula:'알루미늄 + 구리 + 마그네슘 · 알루미늄의 녹는점(660℃) 조금 위', line:'가볍고 튼튼해서 비행기·자전거에 써요.', props:{strong:2, rust:1, light:3, ring:1, work:2}},
 };
 const MFAILS = {
   fail_cold:{name:'덜 녹은 덩어리', formula:'녹는점보다 낮은 온도', line:'녹는점에 못 미치면 금속이 고르게 섞이지 않아요.'},
@@ -683,7 +683,7 @@ const SAVE_KEY = 'myeongjang-workshop-v1';
 function fresh(){
   return {money:40, raws:{veneer:6, lumber:3, sawdust:3, chips:3, glue:4}, mats:[], parts:[], found:{},
     seq:0, done:0, rep:0, rank:0, tut:true, order:null, promo:null, sound:true, cleared:false,
-    guideAll:false, noTimer:false, shop:'wood', mraws:{iron:4, copper:4, aluminum:4, zinc:2, tin:2, carbon:2, chrome:2, magnesium:2, manganese:2}, alloys:[], mparts:[],
+    guideAll:false, noTimer:false, shop:'wood', mraws:{iron:4, copper:4, aluminum:4, zinc:2, tin:2, carbon:2, chrome:2, magnesium:2, nickel:2}, alloys:[], mparts:[],
     mseq:0, mdone:0, mtut:true, mpromo:null, mcleared:false};
 }
 let S = fresh();
@@ -694,7 +694,7 @@ function load(){ try { const t = localStorage.getItem(SAVE_KEY); return t ? JSON
 const W = {station:'press', press:{slots:[null,null,null], dirs:['h','h','h'], glue:false, heat:false, busy:false},
   cut:{piece:null, saw:null, gear:{goggles:false, gloves:false, clamp:false}, run:null},
   build:{slots:[null,null], glue:null, clamp:false, place:[null,null], rot:['h','h'], miss:0},
-  furnace:{slots:[null,null,null,null], busy:false},
+  furnace:{slots:[null,null,null], busy:false},
   anvil:{piece:null, tool:null, gear:{goggles:false, hgloves:false, vise:false}, heat:false, run:null},
   finish:{slots:[null,null], join:null, file:false}};
 
@@ -1221,7 +1221,7 @@ function renderFurnace(){
     <div class="furnace-wrap">
       <div class="machine">${artImg('furnace')}<div class="glow" id="fGlow"></div></div>
       <div style="display:flex;flex-direction:column;gap:52px;padding-top:24px">
-        <div class="row fslots" style="gap:10px">${slot(0)}<span class="op">+</span>${slot(1)}${slot(2)}${slot(3)}</div>
+        <div class="row fslots" style="gap:10px">${slot(0)}<span class="op">+</span>${slot(1)}${slot(2)}</div>
         <div class="row" style="gap:14px">
           <div class="tgauge" id="tGauge">${base ? `<i class="mp" style="left:${base / TMAX * 100}%"><span>녹는점</span></i>` : ''}<div class="nd" id="tNd" style="left:0%"></div>${ticks}</div>
           <button type="button" class="btn" id="btnFurnace" ${F.busy ? 'disabled' : ''}>가열 시작</button>
@@ -1234,7 +1234,7 @@ function furnaceAdd(k){
   const F = W.furnace; if (F.busy) return;
   const left = S.mraws[k] - F.slots.filter(x => x === k).length;
   if (left <= 0){ shake($('#mraw-' + k)); toast('재료가 부족해요. 재료 가게를 이용하세요'); SFX.bad(); return; }
-  const i = F.slots.indexOf(null); if (i < 0){ shake($('#fslot-3')); toast('칸이 가득 찼어요'); SFX.bad(); return; }
+  const i = F.slots.indexOf(null); if (i < 0){ shake($('#fslot-2')); toast('칸이 가득 찼어요'); SFX.bad(); return; }
   F.slots[i] = k; SFX.put(); renderMShelf(); renderFurnace(); paintArt(); guide();
 }
 function doFurnace(){
@@ -1266,7 +1266,7 @@ function finishFurnace(res, q, T){
   F.slots.forEach(k => { if (k) S.mraws[k]--; });
   const isNew = discover(res);
   if (ALLOYS[res]) S.alloys.push({m:res, q}, {m:res, q});
-  F.slots = [null, null, null, null]; F.busy = false;
+  F.slots = [null, null, null]; F.busy = false;
   save(); renderMShelf(); renderFurnace(); paintArt();
   const strip = $('#fResult');
   if (ALLOYS[res]){ strip.innerHTML = `${artImg(res)}<span>${T}℃ · ${ALLOYS[res].name} 2개 완성${q < 1 ? ' · 조금 과열' : ''}</span>`; SFX.found(); }
@@ -1840,7 +1840,7 @@ function resetWork(){
   W.press = {slots:[null,null,null], dirs:['h','h','h'], glue:false, heat:false, busy:false};
   W.cut = {piece:null, saw:null, gear:{goggles:false, gloves:false, clamp:false}, run:null};
   W.build = {slots:[null,null], glue:null, clamp:false, place:[null,null], rot:['h','h'], miss:0};
-  W.furnace = {slots:[null,null,null,null], busy:false};
+  W.furnace = {slots:[null,null,null], busy:false};
   W.anvil = {piece:null, tool:null, gear:{goggles:false, hgloves:false, vise:false}, heat:false, run:null};
   W.finish = {slots:[null,null], join:null, file:false};
 }
