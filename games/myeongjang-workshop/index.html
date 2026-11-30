@@ -118,6 +118,7 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
 .press-wrap{display:flex;gap:22px;align-items:flex-start;margin-top:14px}
 .press-machine{width:150px;height:186px;position:relative;flex:none}
 .press-machine canvas{width:150px;height:186px}
+.press-machine .pressimg{position:absolute;inset:0;width:150px;height:186px;transform-origin:50% 100%;transition:transform .05s}
 .press-machine .heatglow{position:absolute;left:16px;right:16px;bottom:24px;height:24px;background:var(--forge);opacity:0;transition:opacity .3s;mix-blend-mode:screen;filter:blur(6px)}
 .press-machine.hot .heatglow{opacity:.9}
 .controls{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
@@ -234,7 +235,7 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
   <!-- 타이틀 -->
   <section id="title" class="screen">
     <img class="bgart px" data-art="bg" alt="">
-    <div class="logo"><h1>명장의 공방</h1><div class="sub">재료를 조합해 무엇이든 만드는 견습 제작자</div></div>
+    <div class="logo"><h1>명장의 공방</h1><div class="sub">재료를 알고, 도구를 다루고, 쓸모 있는 물건을 만든다</div></div>
     <img class="hero px" data-art="heroine" alt="견습 제작자">
     <div class="menu">
       <button class="btn" id="btnNew" type="button">새로 시작</button>
@@ -306,7 +307,9 @@ const ART_FILES = {bg:'bg.jpg', heroine:'heroine.png', heroine_safe:'heroine.png
   grandma:'grandma.png', librarian:'librarian.png', cafe:'cafe.png', musician:'musician.png',
   veneer:'veneer.png', lumber:'lumber.png', sawdust:'sawdust.png', chips:'chips.png', glue:'glue.png', glue_wood:'glue.png',
   plywood:'plywood.png', glulam:'glulam.png', mdf:'mdf.png', particle:'particle.png',
-  chair:'chair.png', table:'table.png', box:'box.png', speaker:'speaker.png'};
+  chair:'chair.png', table:'table.png', box:'box.png', speaker:'speaker.png',
+  mayor:'mayor.png', grandpa:'grandpa.png', saw_straight:'saw_straight.png', saw_curve:'saw_curve.png', saw_metal:'saw_metal.png',
+  goggles:'goggles.png', gloves:'gloves.png', clamp:'clamp.png'};
 const HI = new Set();
 const O = '#2a1a10';
 function sprite(w, h, fn){
@@ -504,13 +507,13 @@ const FAILS = {
   fail_split:{name:'들뜬 각재', formula:'각재의 결이 엇갈림', line:'결이 엇갈리면 붙인 면이 들떠 갈라져요.'},
   fail_dust:{name:'흩어진 가루', formula:'가루·조각 + 접착제, 열 없음', line:'열과 압력이 없으면 단단히 뭉쳐지지 않아요.'},
   fail_mess:{name:'수상한 덩어리', formula:'서로 다른 재료 섞기', line:'같은 재료 3개를 모아야 해요.'},
-  fail_rough:{name:'거친 부재', formula:'나무를 쇠톱으로 자르기', line:'쇠톱은 금속용! 나무는 등대기톱·꼬리톱으로.'},
+  fail_rough:{name:'거친 부재', formula:'나무를 쇠톱으로 자르기', line:'쇠톱은 금속용이에요. 나무는 등대기톱·꼬리톱으로 잘라요.'},
 };
 const PRODUCTS = {
-  chair:{name:'곡면 의자', cut:'curve', need:['curve','strong'], price:60, cust:'grandma', say:'편안한 곡면 의자!'},
-  box:{name:'수납함', cut:'straight', need:['easy','strong'], price:50, cust:'librarian', say:'칸칸 수납함 부탁해요'},
-  table:{name:'카페 탁자', cut:'straight', need:['pattern','strong'], price:70, cust:'cafe', say:'무늬 예쁜 탁자!'},
-  speaker:{name:'스피커 상자', cut:'straight', need:['sound','flat'], price:60, cust:'musician', say:'울림 없는 스피커 상자!'},
+  chair:{name:'곡면 의자', cut:'curve', need:['curve','strong'], price:60, cust:'grandma', say:'허리가 편한 곡면 의자가 필요해요.'},
+  box:{name:'수납함', cut:'straight', need:['easy','strong'], price:50, cust:'librarian', say:'책을 정리할 튼튼한 수납함이 필요해요.'},
+  table:{name:'카페 탁자', cut:'straight', need:['pattern','strong'], price:70, cust:'cafe', say:'나뭇결 무늬가 살아 있는 탁자를 원해요.'},
+  speaker:{name:'스피커 상자', cut:'straight', need:['sound','flat'], price:60, cust:'musician', say:'잡음 없이 소리가 깨끗한 스피커 상자가 필요해요.'},
 };
 const CUSTS = {grandma:'순자 할머니', librarian:'사서 하늘', cafe:'카페 사장 도윤', musician:'음악가 리오', mayor:'촌장님'};
 const SAWS = {
@@ -609,7 +612,7 @@ function newOrder(){
   if (S.promo){
     const left = PROMO.filter(p => !S.promo.got.includes(p));
     const p = left[0];
-    S.order = {p, cust:'mayor', say:'도서관에 ' + PRODUCTS[p].name + '!', price:Math.round(PRODUCTS[p].price * 1.5), t0:Date.now(), promo:true};
+    S.order = {p, cust:'mayor', say:'도서관에 둘 ' + PRODUCTS[p].name + ', 맡겨도 될까요?', price:Math.round(PRODUCTS[p].price * 1.5), t0:Date.now(), promo:true};
   } else {
     const p = ORDER_SEQ[S.seq % ORDER_SEQ.length];
     const lap = Math.floor(S.seq / ORDER_SEQ.length);
@@ -704,7 +707,7 @@ function renderPress(){
   $('#station').innerHTML = `
     <div class="st-title">${artImg('st_press')}같은 재료 3개 + 접착제를 넣고 꾹 누르면 판이 2장 나와요</div>
     <div class="press-wrap">
-      <div class="press-machine ${P.heat ? 'hot' : ''}"><canvas class="px" id="pressCv" width="50" height="62"></canvas><div class="heatglow"></div></div>
+      <div class="press-machine ${P.heat ? 'hot' : ''}"><canvas class="px" id="pressCv" width="50" height="62"></canvas><img class="px pressimg" data-art="press" alt="" hidden><div class="heatglow"></div></div>
       <div style="display:flex;flex-direction:column;gap:30px">
         <div class="row" style="gap:12px">${slots}<span class="op">+</span>
           <div class="slot small ${P.glue ? 'filled' : ''}" data-pslot="glue" id="pslot-glue">${P.glue ? `<img class="px it" src="${ART.glue}" alt="접착제">` : ''}<span class="lab">접착제</span></div>
@@ -713,7 +716,7 @@ function renderPress(){
           <button type="button" class="ibtn ${P.heat ? 'on' : ''}" id="btnHeat" title="열 켜기">${artImg('flame')}</button>
           <span style="font-family:var(--f-head);font-size:19px;width:62px">열 ${P.heat ? '켜짐' : '꺼짐'}</span>
           <div class="gauge" id="pGauge"><div class="zone" style="left:62%;width:20%"></div><div class="nd" id="pNd" style="left:0%"></div></div>
-          <button type="button" class="btn" id="btnPress" ${P.busy ? 'disabled' : ''}>꾹 누르기</button>
+          <button type="button" class="btn" id="btnPress" ${P.busy ? 'disabled' : ''}>압축하기</button>
         </div>
         <div class="result-strip" id="pResult"></div>
       </div>
@@ -721,7 +724,10 @@ function renderPress(){
   drawPressMachine(0);
 }
 function drawPressMachine(t){
-  const cv = $('#pressCv'); if (!cv) return; const g = cv.getContext('2d'); g.clearRect(0, 0, 50, 62);
+  const cv = $('#pressCv'); if (!cv) return;
+  const im = $('.pressimg');
+  if (HI.has('press') && im){ cv.style.display = 'none'; im.hidden = false; im.src = ART.press; im.style.transform = `scaleY(${1 - t * .07})`; return; }
+  const g = cv.getContext('2d'); g.clearRect(0, 0, 50, 62);
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   R(2, 2, 46, 6, O); R(3, 3, 44, 4, '#777'); R(2, 2, 6, 56, O); R(42, 2, 6, 56, O); R(3, 3, 4, 54, '#666'); R(43, 3, 4, 54, '#666');
   const y = 10 + t * 26; R(22, 8, 6, y - 8, O); R(23, 8, 4, y - 8, '#bbb');
@@ -733,7 +739,7 @@ function drawPressMachine(t){
 function pressAdd(k){
   const P = W.press; if (P.busy) return;
   const left = S.raws[k] - P.slots.filter(x => x === k).length - (k === 'glue' && P.glue ? 1 : 0);
-  if (left <= 0){ shake($('#raw-' + k)); toast('재료가 없어요. 재료 사기!'); SFX.bad(); return; }
+  if (left <= 0){ shake($('#raw-' + k)); toast('재료가 부족해요. 재료 가게를 이용하세요'); SFX.bad(); return; }
   if (k === 'glue'){ if (P.glue){ toast('접착제는 하나면 돼요'); return; } P.glue = true; }
   else { const i = P.slots.indexOf(null); if (i < 0){ shake($('#pslot-2')); toast('칸이 가득 찼어요'); SFX.bad(); return; } P.slots[i] = k; P.dirs[i] = 'h'; }
   SFX.put(); renderShelf(); renderPress(); paintArt(); guide();
@@ -742,8 +748,8 @@ function doPress(){
   const P = W.press; if (P.busy) return;
   const res = pressResult();
   if (!res){ shake($('#pslot-' + P.slots.indexOf(null))); toast('재료 칸 3개를 채워요'); SFX.bad(); return; }
-  if (!P.glue){ shake($('#pslot-glue')); toast('접착제가 없으면 안 붙어요!'); SFX.bad(); return; }
-  P.busy = true; $('#btnPress').textContent = '지금!'; $('#btnPress').disabled = false;
+  if (!P.glue){ shake($('#pslot-glue')); toast('접착제를 넣어야 붙어요'); SFX.bad(); return; }
+  P.busy = true; $('#btnPress').textContent = '지금 누르기'; $('#btnPress').disabled = false;
   // 게이지 미니게임
   let x = 0, dir = 1, last = performance.now(), stopped = false;
   const nd = $('#pNd');
@@ -773,7 +779,7 @@ function finishPress(res, q){
   P.slots = [null,null,null]; P.dirs = ['h','h','h']; P.glue = false; P.busy = false;
   save(); renderShelf(); renderPress(); paintArt();
   const strip = $('#pResult');
-  const qWord = q === 1 ? '완벽한 압력!' : q > .5 ? '괜찮은 압력' : '압력이 아쉬워요';
+  const qWord = q === 1 ? '압력이 정확해요' : q > .5 ? '괜찮은 압력' : '압력이 아쉬워요';
   if (MATS[res]){ strip.innerHTML = `${artImg(res)}<span>${MATS[res].name} 2장 완성 · ${qWord}</span>`; SFX.found(); }
   else { strip.innerHTML = `${artImg(res)}<span>${FAILS[res].name}... 재료만 날아갔어요</span>`; SFX.bad(); }
   paintArt(strip);
@@ -829,9 +835,9 @@ function startCut(){
       <button type="button" class="notch" id="notch" style="left:42px;top:${curve ? 70 : 39}px" title="톱길 내기"></button>
       <img class="px sawimg" id="sawImg" src="${ART[C.saw]}" alt="" style="left:-20px;top:10px">
     </div>
-    <div class="row" style="gap:18px"><div class="strokebar" id="sbar"><div class="zone" style="left:${curve ? 42 : 36}%;width:${curve ? 16 : 28}%"></div><div class="nd" id="sNd"></div></div><button type="button" class="btn" id="btnStroke">톱질!</button><div class="pips" id="pips">${'<i></i>'.repeat(5)}</div></div>`;
+    <div class="row" style="gap:18px"><div class="strokebar" id="sbar"><div class="zone" style="left:${curve ? 42 : 36}%;width:${curve ? 16 : 28}%"></div><div class="nd" id="sNd"></div></div><button type="button" class="btn" id="btnStroke">톱질</button><div class="pips" id="pips">${'<i></i>'.repeat(5)}</div></div>`;
   drawPlank(); guide();
-  $('#notch').onclick = () => { C.run.notch = true; $('#notch').remove(); SFX.put(); toast('톱길 완성!'); guide(); };
+  $('#notch').onclick = () => { C.run.notch = true; $('#notch').remove(); SFX.put(); toast('톱길을 냈어요'); guide(); };
   let last = performance.now();
   const speed = curve ? 120 : 95;
   const loop = now => {
@@ -847,7 +853,7 @@ function stroke(){
   const C = W.cut, r = C.run; if (!r || r.stopped) return;
   const lo = r.curve ? 42 : 36, hi = r.curve ? 58 : 64;
   let ok = r.x >= lo && r.x <= hi;
-  if (!r.notch && r.strokes === 0){ ok = false; r.wob = 1; toast('톱길을 먼저 내야 해요!'); const n = $('#notch'); if (n) n.remove(); r.notch = true; }
+  if (!r.notch && r.strokes === 0){ ok = false; r.wob = 1; toast('톱길을 먼저 내야 해요'); const n = $('#notch'); if (n) n.remove(); r.notch = true; }
   SFX.saw();
   r.strokes++; if (ok) r.good++;
   const pip = $('#pips').children[r.strokes - 1]; if (pip) pip.className = ok ? 'g' : 'b';
@@ -870,7 +876,7 @@ function finishCut(){
   C.run = null; if (!left) C.piece = null;
   C.gear.clamp = false; // 다음 판은 다시 고정
   save(); renderShelf(); renderCut(); paintArt();
-  const word = q >= .8 ? '깔끔하게 잘랐어요!' : q >= .5 ? '조금 삐뚤어요' : '많이 삐뚤어요';
+  const word = q >= .8 ? '단면이 깔끔해요' : q >= .5 ? '조금 삐뚤어요' : '많이 삐뚤어요';
   const area = $('#cutMsg');
   if (res === 'fail_rough'){ SFX.bad(); area.innerHTML = '쇠톱 때문에 단면이 거칠어요'; if (isNew) showFound(res); }
   else { SFX.found(); area.innerHTML = `${MATS[done].name} ${sawInfo.cut === 'curve' ? '곡선' : '직선'} 부재 2개 · ${word}`; }
@@ -893,7 +899,7 @@ function renderBuild(){
       <div><div class="st-title">접착제 고르기</div><div class="glues" style="margin-top:6px;padding-bottom:24px">${glues}</div></div>
       <div><div class="st-title">마를 때까지</div><div class="safety" style="margin-top:6px"><button type="button" class="tool ${B.clamp ? 'on' : ''}" id="bClamp">${artImg('clamp')}<span class="nm">클램프</span></button></div></div>
     </div>
-    <button type="button" class="btn green" id="btnBuild" ${ready ? '' : 'disabled'} style="font-size:26px">조립 완성!</button>`;
+    <button type="button" class="btn green" id="btnBuild" ${ready ? '' : 'disabled'} style="font-size:26px">조립 완성</button>`;
 }
 function buildAdd(k){
   const B = W.build, P = PRODUCTS[S.order.p];
@@ -945,7 +951,7 @@ function showFound(key){
   const d = MATS[key] || FAILS[key];
   const fail = !!FAILS[key];
   SFX.found();
-  openModal(`<h2>${fail ? '실패작 발견!' : '새 소재 발견!'}</h2>${artImg(key, 'big')}
+  openModal(`<h2>${fail ? '실패작 기록' : '새 소재 기록'}</h2>${artImg(key, 'big')}
     <div style="font-family:var(--f-head);font-size:34px">${d.name}</div>
     <div class="formula">${d.formula}</div><div class="line">${d.line}</div>
     <button type="button" class="btn" id="mOk">도감에 기록</button>`);
@@ -953,17 +959,17 @@ function showFound(key){
 }
 function showDelivery(r){
   const face = r.stars === 3 ? 'emote_wow' : r.stars === 2 ? 'emote_happy' : 'emote_meh';
-  const reacts = ['', '음... 쓰긴 할게요.', '고마워요! 잘 쓸게요.', '우와, 최고예요!'];
+  const reacts = ['', '조금 아쉽지만 쓸게요.', '좋네요. 잘 쓸게요.', '훌륭한 솜씨예요.'];
   let tip = '';
   if (r.usedMat !== r.best){
     tip = S.found[r.best] ? `<div class="tip">${artImg(r.best)}<span>${MATS[r.best].name}로 만들면 더 좋았을 거예요</span></div>`
       : `<div class="tip"><img class="px" src="${ART[r.best]}" style="filter:brightness(0);opacity:.4" alt=""><span>아직 못 만든 판이 더 잘 맞아요</span></div>`;
   }
-  const promo = r.promoNote === 'retry' ? '<div class="tip">승급 시험은 별 2개 이상이어야 해요. 다시 도전!</div>' : '';
+  const promo = r.promoNote === 'retry' ? '<div class="tip">승급 시험은 별 2개 이상이어야 통과해요.</div>' : '';
   openModal(`<div class="row" style="gap:18px"><div style="position:relative">${artImg(r.o.cust, '', '')}</div>${artImg(r.o.p, 'big')}</div>
     <h2>${reacts[r.stars]}</h2>
     <div class="stars">${[1,2,3].map(i => `<img class="px ${i <= r.stars ? 'in' : 'off'}" style="animation-delay:${i * .18}s" src="${ART.star}" alt="">`).join('')}</div>
-    <div class="row" style="font-family:var(--f-head);font-size:30px">${artImg('coin')}<span>+${r.pay}</span>${r.late ? '<span style="font-size:18px;color:var(--ink-soft)">(늦어서 조금 깎였어요)</span>' : ''}</div>
+    <div class="row" style="font-family:var(--f-head);font-size:30px">${artImg('coin')}<span>+${r.pay}</span>${r.late ? '<span style="font-size:18px;color:var(--ink-soft)">(납기가 늦어 20% 감액)</span>' : ''}</div>
     ${tip}${promo}
     <button type="button" class="btn" id="mOk">다음 손님</button>`);
   const m = $('#modal'); m.querySelectorAll('.row img').forEach(im => { if (!im.closest('.stars') && im.dataset.art !== 'coin'){ im.style.width = '120px'; im.style.height = '120px'; } });
@@ -977,7 +983,7 @@ function showDelivery(r){
 }
 function showPromotion(){
   SFX.win();
-  openModal(`<h2>숙련공 승급!</h2>${artImg('trophy', 'big')}
+  openModal(`<h2>숙련공 승급</h2>${artImg('trophy', 'big')}
     <div class="line">마을 도서관이 새 가구로 가득 찼어요.<br>촌장님이 낡은 대장간 열쇠를 건네줍니다.</div>
     <div class="tip">${artImg('key')}<span>다음 공방: 대장간 (준비 중)</span></div>
     <button type="button" class="btn" id="mOk">계속 주문 받기</button>`);
@@ -1027,8 +1033,8 @@ function checkStuck(){
   const cheapest = Math.min(...Object.values(RAW).map(r => r.price * 3));
   if (!canPress && !S.mats.length && S.parts.length < 2 && S.money < cheapest + 6){
     S.money += 30; save(); renderHud();
-    openModal(`<h2>할아버지의 편지</h2>${artImg('letter', 'big')}<div class="line">"재료가 떨어졌구나. 조금 보낸다.<br>실패도 공부란다!"</div>
-      <div class="row" style="font-family:var(--f-head);font-size:30px">${artImg('coin')}<span>+30</span></div><button type="button" class="btn" id="mOk">고마워요!</button>`);
+    openModal(`<h2>할아버지의 편지</h2>${artImg('letter', 'big')}<div class="line">"재료가 떨어졌구나. 조금 보낸다.<br>실패한 것도 다 공부가 된단다."</div>
+      <div class="row" style="font-family:var(--f-head);font-size:30px">${artImg('coin')}<span>+30</span></div><button type="button" class="btn" id="mOk">감사히 받기</button>`);
     $('#mOk').onclick = closeModal;
   }
 }
@@ -1061,29 +1067,29 @@ function nextStep(){
   const inBuild = W.build.slots.filter(x => x != null).length;
   // 1) 부재가 있으면 조립
   if (fitsPart >= 2 || inBuild){
-    if (W.station !== 'build') return ['.tab[data-st="build"]', '조립대로!'];
+    if (W.station !== 'build') return ['.tab[data-st="build"]', '조립대로 이동'];
     const B = W.build;
     if (B.slots.includes(null)){ const k = Object.keys(MATS).map(m => m + '_' + P.cut).find(k => $('#part-' + k)); return k ? ['#part-' + k, '부재 넣기'] : null; }
     if (!B.glue) return ['#glue-glue_wood', '나무엔 목공용'];
-    if (!B.clamp) return ['#bClamp', '꽉 고정!'];
-    return ['#btnBuild', '완성!'];
+    if (!B.clamp) return ['#bClamp', '클램프로 고정'];
+    return ['#btnBuild', '조립 완료'];
   }
   // 2) 판이 있으면 톱질
   const matOk = m => countMat(m) > 0 && (!target || m === target);
   const haveMat = Object.keys(MATS).find(matOk);
   if (haveMat || W.cut.run){
-    if (W.station !== 'cut') return ['.tab[data-st="cut"]', '톱질대로!'];
+    if (W.station !== 'cut') return ['.tab[data-st="cut"]', '톱질대로 이동'];
     const C = W.cut;
-    if (C.run){ if (!C.run.notch) return ['#notch', '톱길 먼저']; return ['#btnStroke', '초록에서 톱질!']; }
+    if (C.run){ if (!C.run.notch) return ['#notch', '톱길 먼저']; return ['#btnStroke', '초록 구간에서 톱질']; }
     if (!C.piece) return ['#mat-' + haveMat, '판 올리기'];
     const want = P.cut === 'curve' ? 'saw_curve' : 'saw_straight';
     if (C.saw !== want) return ['#saw-' + want, P.cut === 'curve' ? '곡선은 꼬리톱' : '직선은 등대기톱'];
     for (const k of ['goggles','gloves','clamp']) if (!C.gear[k]) return ['#gear-' + k, k === 'goggles' ? '보안경 쓰기' : k === 'gloves' ? '장갑 끼기' : '판 고정'];
-    return ['#btnCut', '자르기!'];
+    return ['#btnCut', '자르기'];
   }
   // 3) 압축대
-  if (W.station !== 'press') return ['.tab[data-st="press"]', '압축대로!'];
-  const Pr = W.press; if (Pr.busy) return ['#btnPress', '초록에서 누르기!'];
+  if (W.station !== 'press') return ['.tab[data-st="press"]', '압축대로 이동'];
+  const Pr = W.press; if (Pr.busy) return ['#btnPress', '초록 구간에서 누르기'];
   const kind = Pr.slots.find(Boolean) || (target === 'plywood' ? 'veneer' : null);
   const wrong = Pr.slots.findIndex(k => k && kind && k !== kind);
   if (wrong >= 0) return ['#pslot-' + wrong, '빼기'];
@@ -1096,7 +1102,7 @@ function nextStep(){
   if (kind === 'lumber' && !(Pr.dirs[0] === Pr.dirs[1] && Pr.dirs[1] === Pr.dirs[2])) return ['#rot-' + Pr.dirs.findIndex(d => d !== Pr.dirs[0]), '결을 나란히'];
   if (!Pr.glue) return ['#raw-glue', '접착제'];
   if ((kind === 'sawdust' || kind === 'chips') && !Pr.heat) return ['#btnHeat', '열 켜기'];
-  return ['#btnPress', '꾹 누르기'];
+  return ['#btnPress', '압축하기'];
 }
 
 /* =========================================================
@@ -1144,10 +1150,10 @@ document.addEventListener('click', e => {
 
 // 인트로
 const INTRO = [
-  {cap:'할아버지의 낡은 공방을 물려받았어요', draw:'p1'},
-  {cap:'마을 사람들이 물건을 부탁해요', draw:'p2'},
-  {cap:'재료를 조합해 무엇이든 만들어요', draw:'p3'},
-  {cap:'명장이 되어 박람회에서 우승하자!', draw:'p4'},
+  {cap:'할아버지가 운영하던 목공방을 물려받았다.', draw:'p1'},
+  {cap:'마을 사람들의 주문이 하나둘 들어온다.', draw:'p2'},
+  {cap:'재료의 성질을 알면 필요한 물건을 만들 수 있다.', draw:'p3'},
+  {cap:'견습생에서 명장까지, 실력을 한 단계씩 쌓아 간다.', draw:'p4'},
 ];
 let introI = 0;
 function renderIntro(){
