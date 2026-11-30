@@ -1947,7 +1947,7 @@ function act(){
     return;
   }
   if(t.pet){ const p=t.pet, d=PETDEF[p.kind];
-    if(p.mode==='wild'){ toastOnce('wild'+p.kind,`${d.i} ${d.n}이(가) 아직 낯을 가려요. ${ITEMS[d.food[0]].i} ${ITEMS[d.food[0]].n}을(를) 좋아해요`); }
+    if(p.mode==='wild'){ toastOnce('wild'+p.kind,`${d.i} ${d.n}이(가) 아직 낯을 가려요. ${d.food.map(f=>ITEMS[f].i+' '+ITEMS[f].n).join(' / ')}을(를) 손에 들고 오른쪽 클릭으로 주세요`); }
     else { heartFx(p.x,p.y,p.z); beep(880,.06,'sine'); if(p.kind==='dog') bark(); toastOnce('pat'+p.name,`${d.i} ${p.name}이(가) 좋아해요!`); }
     return; }
   if(t.obj){
@@ -2074,7 +2074,11 @@ function eatHeld(){
   updateBars(); return true;
 }
 function use(){
-  const t=target, held=heldId(), it=held&&ITEMS[held];
+  let t=target; const held=heldId(), it=held&&ITEMS[held];
+  // 먹이를 들고 있으면 가까이 있는 야생 펫(좋아하는 먹이일 때)에게 먼저 줘요 — 겨냥이 살짝 빗나가도 내가 먹지 않게
+  if(it && !(t&&(t.pet||t.animal))){ let best=null, bd=3.8;
+    for(const q of pets){ if(q.mode!=='wild'||!PETDEF[q.kind].food.includes(held)) continue; const d=Math.hypot(q.x-P.x,q.z-P.z); if(d<bd){ bd=d; best=q; } }
+    if(best) t={pet:best}; }
   if(t&&t.animal&&t.animal.kind==='lizard'&&PETDEF.lizard.food.includes(held)){   // 사냥용 도마뱀에게 먹이를 줘도 펫 친구가 돼요
     const a=t.animal, x=a.x, z=a.z; removeAnimal(a); removeItem(held,1); swing();
     const p=addPet('lizard',x,z); if(p){ p.mode='follow'; setTag(p); S.tamed.lizard=1; heartFx(x,p.y+.3,z,'💖'); banner('🦎 새 친구가 생겼어요!',`도마뱀 "${p.name}" — ${PETDEF.lizard.ab}`); guideDirty=true; }
@@ -2383,7 +2387,7 @@ const ANIMDEF = {
   deer:{n:'사슴',i:'🦌',hp:6,sp:5.6,col:'#a86e3c',col2:'#b87a46',bw:.34,bh:.4,bl:.85,legH:.62,hs:.26,home:[B.FOREST],flee:1,drop:{meat:2}},
   boar:{n:'멧돼지',i:'🐗',hp:10,sp:4.4,col:'#5a4334',col2:'#4a3628',bw:.46,bh:.44,bl:.85,legH:.24,hs:.34,home:[B.FOREST],angry:1,dmg:8,drop:{meat:3}},
   goat:{n:'산양',i:'🐐',hp:5,sp:4.6,col:'#e8e2d6',col2:'#d8d0c0',bw:.34,bh:.36,bl:.62,legH:.42,hs:.24,home:[B.STONE,B.SNOW],flee:1,drop:{meat:2}},
-  lizard:{n:'도마뱀',i:'🦎',hp:2,sp:5,col:'#7fae4a',col2:'#8fbe5a',bw:.14,bh:.08,bl:.4,legH:.06,hs:.12,home:[B.DESERT],flee:1,drop:{meat:1}},
+  lizard:{n:'도마뱀',i:'🦎',hp:2,sp:5,col:'#7fae4a',col2:'#8fbe5a',bw:.14,bh:.08,bl:.4,legH:.06,hs:.12,home:[],flee:1,drop:{meat:1}},
   crab:{n:'게',i:'🦀',hp:2,sp:1.6,col:'#e0563a',home:[B.SAND,B.CLAY],drop:{meat:1}},
   bear:{n:'곰',i:'🐻',hp:16,sp:4.6,col:'#5b3a22',col2:'#3e2715',bw:.6,bh:.6,bl:1.1,legH:.36,hs:.4,hostile:1,dmg:6,home:[],drop:{meat:3}},
   wolf:{n:'늑대',i:'🐺',hp:8,sp:5.6,col:'#6f7178',col2:'#8a8c93',bw:.34,bh:.36,bl:.85,legH:.42,hs:.3,hostile:1,dmg:4,drop:{meat:1}},
@@ -2419,6 +2423,7 @@ function makeAnimalMesh(kind){
 }
 const animals=[];
 function spawnAnimal(kind,x,z){
+  if(kind==='lizard') return null;   // 도마뱀은 펫 전용
   const D=ANIMDEF[kind], m=makeAnimalMesh(kind);
   const a={kind,x,z,y:heightAt(x,z),face:Math.random()*6.28,hp:D.hp,mesh:m,walk:0,wt:0,wx:null,wz:null,cd:0,hitT:0,angry:!!D.hostile,isAnimal:true,alive:true,pr:Math.max(.6,(D.bl||.4)*.8),hy:(D.legH||.1)+(D.bh||.2)*.5};
   scene.add(m.g); animals.push(a); return a;
