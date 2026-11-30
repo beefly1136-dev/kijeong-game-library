@@ -199,7 +199,11 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
 #shelf .shead{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:96px}
 #shelf .shead b{font-family:var(--f-head);font-weight:400;font-size:20px;color:var(--paper);text-shadow:2px 2px 0 var(--ink)}
 #shelf .shead .btn{font-size:18px;padding:6px 10px}
-#shelf .group{display:flex;gap:8px;align-items:center;padding:0 8px;border-left:4px solid rgba(0,0,0,.25)}
+#shelf .group{display:flex;gap:var(--ig,8px);align-items:center;padding:0 8px;border-left:4px solid rgba(0,0,0,.25);min-width:0;flex:none}
+#shelf .group .item,#shelf .group .empty{width:var(--iw,84px);flex:none}
+#shelf .group .item img{width:min(58px,calc(var(--iw,84px) - 18px));height:min(58px,calc(var(--iw,84px) - 18px))}
+#shelf .group .item .n{font-size:var(--in,14px);white-space:nowrap;letter-spacing:-.5px}
+#shelf.tight .group:last-child{flex:1 1 auto;overflow-x:auto;overflow-y:hidden;padding-top:10px;margin-top:-10px;scrollbar-width:thin}
 #shelf .glab{writing-mode:vertical-rl;font-family:var(--f-head);font-size:16px;color:var(--paper-dk);letter-spacing:2px}
 .empty{width:84px;height:100px;border:3px dashed rgba(244,228,196,.4);display:grid;place-items:center;font-family:var(--f-head);font-size:15px;color:rgba(244,228,196,.55)}
 .item{width:84px;height:100px;background:var(--paper);border:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;padding:0;gap:2px}
@@ -447,11 +451,11 @@ function drawAll(){
   drawMetal();
 }
 // ---- 대장간 임시 그림 ----
-const METCOL = {iron:['#8a939b','#5f676e'], copper:['#d9824a','#a85a2c'], aluminum:['#d4d9de','#a9b0b7'], zinc:['#a9b8c4','#7f8f9c'], tin:['#e6e8ea','#b8bcc0'], chrome:['#c6d8ea','#8aa4bf'],
+const METCOL = {iron:['#8a939b','#5f676e'], copper:['#d9824a','#a85a2c'], aluminum:['#d4d9de','#a9b0b7'], zinc:['#a9b8c4','#7f8f9c'], tin:['#e6e8ea','#b8bcc0'], chrome:['#c6d8ea','#8aa4bf'], magnesium:['#e4e6dc','#b4b8a8'], manganese:['#9a9488','#6e695f'],
   steel:['#9aa4ad','#6b747c'], stainless:['#e2e8ee','#aab4bd'], brass:['#e0b84a','#b08a2a'], bronze:['#b9773a','#8a5424'], dural:['#cfd4da','#9da5ad']};
 function ingot(R, c, big){ const [a, b] = c; const y = big ? 6 : 8; R(3, y + 2, 18, 12, O); R(5, y, 14, 3, O); R(4, y + 3, 16, 10, a); R(6, y + 1, 12, 2, a); R(5, y + 3, 14, 2, '#ffffff55'); R(4, y + 11, 16, 2, b); if (big){ R(9, y + 6, 6, 3, b); } }
 function drawMetal(){
-  ['iron','copper','aluminum','zinc','tin','chrome'].forEach(k => ART[k] = sprite(24, 24, R => ingot(R, METCOL[k])));
+  ['iron','copper','aluminum','zinc','tin','chrome','magnesium','manganese'].forEach(k => ART[k] = sprite(24, 24, R => ingot(R, METCOL[k])));
   ART.carbon = sprite(24, 24, R => { [[3,12,8,7],[10,9,9,8],[12,15,9,6],[5,6,7,6]].forEach(([x,y,w,h]) => { R(x, y, w, h, O); R(x + 1, y + 1, w - 2, h - 2, '#3a3a3a'); R(x + 1, y + 1, 2, 1, '#777'); }); });
   ['steel','stainless','brass','bronze','dural'].forEach(k => {
     ART[k] = sprite(24, 24, R => ingot(R, METCOL[k], true));
@@ -583,7 +587,7 @@ const RAW = {
   glue:{name:'접착제', price:2},
 };
 const PROPS = {strong:'튼튼함', curve:'곡면', easy:'복잡한 모양', pattern:'예쁜 무늬', sound:'소리 흡수', flat:'뒤틀림 적음',
-  rust:'녹 안 슮', light:'가벼움', ring:'맑은 소리', work:'가공 쉬움'};
+  rust:'녹슬지 않음', light:'가벼움', ring:'맑은 소리', work:'가공 쉬움'};
 const MATS = {
   plywood:{name:'합판', formula:'얇은 판 3 (결 엇갈리게) + 접착제', line:'휨이 적고, 넓은 판과 곡면을 만들 수 있어요.', props:{strong:2, curve:3, easy:1, pattern:1, sound:1, flat:3}},
   glulam:{name:'집성목', formula:'각재 3 (결 나란히) + 접착제', line:'무늬가 아름답고 뒤틀림·갈라짐이 적어요.', props:{strong:3, curve:0, easy:1, pattern:3, sound:1, flat:2}},
@@ -632,18 +636,19 @@ const MATRAW = {plywood:'veneer', glulam:'lumber', mdf:'sawdust', particle:'chip
 const MRAW = {
   iron:{name:'철', price:5, mp:1538}, copper:{name:'구리', price:5, mp:1085}, aluminum:{name:'알루미늄', price:5, mp:660},
   zinc:{name:'아연', price:3, mp:420}, tin:{name:'주석', price:3, mp:232}, carbon:{name:'숯(탄소)', price:2}, chrome:{name:'크롬', price:4, mp:1907},
+  magnesium:{name:'마그네슘', price:3, mp:650}, manganese:{name:'망가니즈', price:3, mp:1246},
 };
 const ALLOYS = {
-  steel:{name:'강철', base:'iron', add:'carbon', formula:'철 2 + 숯(탄소) 1 · 철의 녹는점(1538℃) 조금 위', line:'철에 탄소를 조금 섞으면 단단하고 질겨져요. 대신 녹이 잘 슬어요.', props:{strong:3, rust:0, light:0, ring:1, work:2}},
-  stainless:{name:'스테인리스강', base:'iron', add:'chrome', formula:'철 2 + 크롬 1 · 철의 녹는점(1538℃) 조금 위', line:'크롬이 얇은 막을 만들어 녹이 거의 슬지 않아요.', props:{strong:3, rust:3, light:0, ring:1, work:0}},
-  brass:{name:'황동', base:'copper', add:'zinc', formula:'구리 2 + 아연 1 · 구리의 녹는점(1085℃) 조금 위', line:'금빛이 나고 가공이 쉬워 장식품·문고리에 많이 써요.', props:{strong:1, rust:2, light:0, ring:2, work:3}},
-  bronze:{name:'청동', base:'copper', add:'tin', formula:'구리 2 + 주석 1 · 구리의 녹는점(1085℃) 조금 위', line:'소리가 맑게 울려 종·풍경·악기에 써요.', props:{strong:2, rust:2, light:0, ring:3, work:1}},
-  dural:{name:'두랄루민', base:'aluminum', add:'copper', formula:'알루미늄 2 + 구리 1 · 알루미늄의 녹는점(660℃) 조금 위', line:'가볍고 튼튼해서 비행기·자전거에 써요.', props:{strong:2, rust:1, light:3, ring:1, work:2}},
+  steel:{name:'강철', base:'iron', adds:['carbon'], formula:'철 + 탄소 · 철의 녹는점(1538℃) 조금 위', line:'철에 탄소를 조금 섞으면 단단하고 질겨져요. 대신 녹이 잘 슬어요.', props:{strong:3, rust:0, light:0, ring:1, work:2}},
+  stainless:{name:'스테인리스강', base:'iron', adds:['chrome'], formula:'철 + 크롬 · 철의 녹는점(1538℃) 조금 위', line:'크롬이 얇은 막을 만들어 녹이 거의 슬지 않아요.', props:{strong:3, rust:3, light:0, ring:1, work:0}},
+  brass:{name:'황동', base:'copper', adds:['zinc'], formula:'구리 + 아연 · 구리의 녹는점(1085℃) 조금 위', line:'금빛이 나고 가공이 쉬워 장식품·문고리에 많이 써요.', props:{strong:1, rust:2, light:0, ring:2, work:3}},
+  bronze:{name:'청동', base:'copper', adds:['tin'], formula:'구리 + 주석 · 구리의 녹는점(1085℃) 조금 위', line:'소리가 맑게 울려 종·풍경·악기에 써요.', props:{strong:2, rust:2, light:0, ring:3, work:1}},
+  dural:{name:'두랄루민', base:'aluminum', adds:['copper','magnesium','manganese'], formula:'알루미늄 + 구리 + 마그네슘 + 망가니즈 · 알루미늄의 녹는점(660℃) 조금 위', line:'가볍고 튼튼해서 비행기·자전거에 써요.', props:{strong:2, rust:1, light:3, ring:1, work:2}},
 };
 const MFAILS = {
   fail_cold:{name:'덜 녹은 덩어리', formula:'녹는점보다 낮은 온도', line:'녹는점에 못 미치면 금속이 고르게 섞이지 않아요.'},
   fail_dross:{name:'산화된 찌꺼기', formula:'지나치게 높은 온도', line:'너무 뜨거우면 금속이 산소와 만나 찌꺼기가 돼요.'},
-  fail_mmix:{name:'부서지는 덩어리', formula:'맞지 않는 금속 조합', line:'주재료 2칸은 같은 금속, 첨가재는 알맞은 것 1개를 넣어요.'},
+  fail_mmix:{name:'부서지는 덩어리', formula:'맞지 않는 금속 조합', line:'주재료 1개에 그 합금에 맞는 첨가재만 넣어요.'},
   fail_crack:{name:'금 간 막대', formula:'달구지 않고 두드리기', line:'식은 금속을 두드리면 갈라져요. 먼저 달궈요.'},
   fail_chip:{name:'이 빠진 톱', formula:'금속을 나무용 톱으로 자르기', line:'금속은 쇠톱으로 잘라요. 나무용 톱은 이가 빠져요.'},
 };
@@ -678,7 +683,7 @@ const SAVE_KEY = 'myeongjang-workshop-v1';
 function fresh(){
   return {money:40, raws:{veneer:6, lumber:3, sawdust:3, chips:3, glue:4}, mats:[], parts:[], found:{},
     seq:0, done:0, rep:0, rank:0, tut:true, order:null, promo:null, sound:true, cleared:false,
-    guideAll:false, noTimer:false, shop:'wood', mraws:{iron:4, copper:4, aluminum:4, zinc:2, tin:2, carbon:2, chrome:2}, alloys:[], mparts:[],
+    guideAll:false, noTimer:false, shop:'wood', mraws:{iron:4, copper:4, aluminum:4, zinc:2, tin:2, carbon:2, chrome:2, magnesium:2, manganese:2}, alloys:[], mparts:[],
     mseq:0, mdone:0, mtut:true, mpromo:null, mcleared:false};
 }
 let S = fresh();
@@ -689,7 +694,7 @@ function load(){ try { const t = localStorage.getItem(SAVE_KEY); return t ? JSON
 const W = {station:'press', press:{slots:[null,null,null], dirs:['h','h','h'], glue:false, heat:false, busy:false},
   cut:{piece:null, saw:null, gear:{goggles:false, gloves:false, clamp:false}, run:null},
   build:{slots:[null,null], glue:null, clamp:false, place:[null,null], rot:['h','h'], miss:0},
-  furnace:{slots:[null,null,null], busy:false},
+  furnace:{slots:[null,null,null,null], busy:false},
   anvil:{piece:null, tool:null, gear:{goggles:false, hgloves:false, vise:false}, heat:false, run:null},
   finish:{slots:[null,null], join:null, file:false}};
 
@@ -836,8 +841,20 @@ function renderShelf(){
     <div class="group"><span class="glab">재료</span>${raws}</div>
     <div class="group"><span class="glab">판</span>${mats || '<span class="empty">비어 있음</span>'}</div>
     <div class="group"><span class="glab">부재</span>${parts || '<span class="empty">비어 있음</span>'}</div>`;
+  fitShelf();
 }
 
+function fitShelf(){
+  const sh = $('#shelf'); if (!sh) return;
+  sh.classList.remove('tight'); sh.style.setProperty('--iw', '84px'); sh.style.setProperty('--ig', '8px'); sh.style.setProperty('--in', '14px');
+  const n = sh.querySelectorAll('.group .item, .group .empty').length, g = sh.querySelectorAll('.group').length;
+  const fixed = sh.querySelector('.shead').offsetWidth + g * 46 + 24 + 10 * g;
+  const avail = sh.clientWidth - fixed;
+  if (n * 92 <= avail) return;
+  const iw = Math.max(62, Math.floor(avail / n - 6));
+  sh.style.setProperty('--iw', iw + 'px'); sh.style.setProperty('--ig', '6px'); sh.style.setProperty('--in', iw < 74 ? '12px' : '13px');
+  if (sh.scrollWidth > sh.clientWidth + 1) sh.classList.add('tight');
+}
 function renderMShelf(){
   const used = {}; W.furnace.slots.forEach(k => { if (k) used[k] = (used[k] || 0) + 1; });
   const raws = Object.keys(MRAW).map(k => { const c = S.mraws[k] - (used[k] || 0); return `<button type="button" class="item ${c <= 0 ? 'zero' : ''}" data-mraw="${k}" id="mraw-${k}">${artImg(k)}<span class="n">${MRAW[k].name}</span><span class="c">${c}</span></button>`; }).join('');
@@ -849,6 +866,7 @@ function renderMShelf(){
     <div class="group"><span class="glab">재료</span>${raws}</div>
     <div class="group"><span class="glab">합금</span>${al || '<span class="empty">비어 있음</span>'}</div>
     <div class="group"><span class="glab">부재</span>${parts || '<span class="empty">비어 있음</span>'}</div>`;
+  fitShelf();
 }
 
 /* =========================================================
@@ -1187,22 +1205,23 @@ function doBuild(){
 const TMAX = 1800;
 function furnaceResult(){
   const s = W.furnace.slots;
-  if (!s[0] || !s[1] || !s[2]) return null;
-  if (s[0] !== s[1]) return 'fail_mmix';
-  return Object.keys(ALLOYS).find(a => ALLOYS[a].base === s[0] && ALLOYS[a].add === s[2]) || 'fail_mmix';
+  const adds = s.slice(1).filter(Boolean);
+  if (!s[0] || !adds.length) return null;
+  const key = adds.slice().sort().join('+');
+  return Object.keys(ALLOYS).find(a => ALLOYS[a].base === s[0] && ALLOYS[a].adds.slice().sort().join('+') === key) || 'fail_mmix';
 }
 function renderFurnace(){
   const F = W.furnace;
   const slot = i => { const k = F.slots[i];
-    return `<div class="slot ${k ? 'filled' : ''}" data-fslot="${i}" id="fslot-${i}">${k ? `${artImg(k, 'it', MRAW[k].name)}${MRAW[k].mp && i < 2 ? `<span class="mpl">녹는점 ${MRAW[k].mp}℃</span>` : ''}` : ''}<span class="lab">${k ? MRAW[k].name : (i < 2 ? '주재료' : '첨가재')}</span></div>`; };
+    return `<div class="slot ${k ? 'filled' : ''}" data-fslot="${i}" id="fslot-${i}">${k ? `${artImg(k, 'it', MRAW[k].name)}${MRAW[k].mp && i === 0 ? `<span class="mpl">녹는점 ${MRAW[k].mp}℃</span>` : ''}` : ''}<span class="lab">${k ? MRAW[k].name : (i === 0 ? '주재료' : '첨가재')}</span></div>`; };
   const base = F.slots[0] && MRAW[F.slots[0]].mp;
   const ticks = [0, 500, 1000, 1500].map(t => `<span class="tk" style="left:${t / TMAX * 100}%">${t}℃</span>`).join('');
   $('#station').innerHTML = `
-    <div class="st-title">${artImg('st_furnace')}주재료 2개 + 첨가재 1개를 녹여 섞으면 합금이 2개 나와요</div>
+    <div class="st-title">${artImg('st_furnace')}주재료 1개에 첨가재를 알맞게 넣고 녹이면 합금이 2개 나와요</div>
     <div class="furnace-wrap">
       <div class="machine">${artImg('furnace')}<div class="glow" id="fGlow"></div></div>
       <div style="display:flex;flex-direction:column;gap:52px;padding-top:24px">
-        <div class="row" style="gap:12px">${slot(0)}<span class="op">+</span>${slot(1)}<span class="op">+</span>${slot(2)}</div>
+        <div class="row fslots" style="gap:10px">${slot(0)}<span class="op">+</span>${slot(1)}${slot(2)}${slot(3)}</div>
         <div class="row" style="gap:14px">
           <div class="tgauge" id="tGauge">${base ? `<i class="mp" style="left:${base / TMAX * 100}%"><span>녹는점</span></i>` : ''}<div class="nd" id="tNd" style="left:0%"></div>${ticks}</div>
           <button type="button" class="btn" id="btnFurnace" ${F.busy ? 'disabled' : ''}>가열 시작</button>
@@ -1215,13 +1234,13 @@ function furnaceAdd(k){
   const F = W.furnace; if (F.busy) return;
   const left = S.mraws[k] - F.slots.filter(x => x === k).length;
   if (left <= 0){ shake($('#mraw-' + k)); toast('재료가 부족해요. 재료 가게를 이용하세요'); SFX.bad(); return; }
-  const i = F.slots.indexOf(null); if (i < 0){ shake($('#fslot-2')); toast('칸이 가득 찼어요'); SFX.bad(); return; }
+  const i = F.slots.indexOf(null); if (i < 0){ shake($('#fslot-3')); toast('칸이 가득 찼어요'); SFX.bad(); return; }
   F.slots[i] = k; SFX.put(); renderMShelf(); renderFurnace(); paintArt(); guide();
 }
 function doFurnace(){
   const F = W.furnace; if (F.busy) return;
-  if (!F.slots[0] || !F.slots[1]){ shake($('#fslot-' + (F.slots[0] ? 1 : 0))); toast('주재료 칸 2개를 채워요'); SFX.bad(); return; }
-  if (!F.slots[2]){ shake($('#fslot-2')); toast('첨가재를 넣어야 합금이 돼요'); SFX.bad(); return; }
+  if (!F.slots[0]){ shake($('#fslot-0')); toast('주재료 칸을 채워요'); SFX.bad(); return; }
+  if (!F.slots.slice(1).some(Boolean)){ shake($('#fslot-1')); toast('첨가재를 넣어야 합금이 돼요'); SFX.bad(); return; }
   const res = furnaceResult();
   F.busy = true; const btn = $('#btnFurnace'); btn.textContent = '불 멈추기'; btn.disabled = false;
   $('#heroine').classList.add('work');
@@ -1244,10 +1263,10 @@ function doFurnace(){
 }
 function finishFurnace(res, q, T){
   const F = W.furnace;
-  F.slots.forEach(k => S.mraws[k]--);
+  F.slots.forEach(k => { if (k) S.mraws[k]--; });
   const isNew = discover(res);
   if (ALLOYS[res]) S.alloys.push({m:res, q}, {m:res, q});
-  F.slots = [null, null, null]; F.busy = false;
+  F.slots = [null, null, null, null]; F.busy = false;
   save(); renderMShelf(); renderFurnace(); paintArt();
   const strip = $('#fResult');
   if (ALLOYS[res]){ strip.innerHTML = `${artImg(res)}<span>${T}℃ · ${ALLOYS[res].name} 2개 완성${q < 1 ? ' · 조금 과열' : ''}</span>`; SFX.found(); }
@@ -1506,7 +1525,7 @@ function showCodex(){
 }
 function checkStuck(){
   if (isMetal()){
-    const canF = ['iron','copper','aluminum'].some(k => S.mraws[k] >= 2) && ['carbon','chrome','zinc','tin','copper'].some(k => S.mraws[k] >= 1);
+    const canF = Object.values(ALLOYS).some(a => S.mraws[a.base] >= 1 && a.adds.every(k => S.mraws[k] >= (k === a.base ? 2 : 1)));
     if (!canF && !S.alloys.length && S.mparts.length < 2 && S.money < 15){
       S.money += 40; save(); renderHud();
       openModal(`<h2>할아버지의 편지</h2>${artImg('letter', 'big')}<div class="line">"쇠는 실수를 많이 먹고 단단해진단다.<br>화로 옆 서랍에 조금 남겨 두었다."</div>
@@ -1616,14 +1635,14 @@ function nextMetalStep(){
   }
   if (W.station !== 'furnace') return ['.tab[data-st="furnace"]', '합금로로 이동', 'go_furnace'];
   const F = W.furnace; if (F.busy) return ['#btnFurnace', '녹는점 조금 위에서 멈추기', 'temp'];
-  const al = ALLOYS[target], want = [al.base, al.base, al.add];
-  const wrong = F.slots.findIndex((k, i) => k && k !== want[i]);
+  const al = ALLOYS[target];
+  if (F.slots[0] && F.slots[0] !== al.base) return ['#fslot-0', '빼기', 'mwrong'];
+  const wrong = F.slots.findIndex((k, i) => i > 0 && k && (!al.adds.includes(k) || F.slots.indexOf(k, 1) !== i));
   if (wrong >= 0) return ['#fslot-' + wrong, '빼기', 'mwrong'];
-  const i = F.slots.indexOf(null);
-  if (i >= 0){
-    const k = want[i];
+  const k = !F.slots[0] ? al.base : al.adds.find(a => !F.slots.slice(1).includes(a));
+  if (k){
     if (S.mraws[k] - F.slots.filter(x => x === k).length <= 0) return ['#btnShop', '재료 사기', 'buy'];
-    return ['#mraw-' + k, MRAW[k].name + ' 넣기', i < 2 ? 'base_in' : 'add_in'];
+    return ['#mraw-' + k, MRAW[k].name + ' 넣기', !F.slots[0] ? 'base_in' : 'add_in'];
   }
   return ['#btnFurnace', '가열 시작', 'furnace_go'];
 }
@@ -1655,9 +1674,9 @@ const HINTS = {
   heat:['flame', '가루나 조각은 접착제만으로 단단히 뭉쳐질까요?', '불꽃 버튼으로 열을 켜고 눌러요.'],
   press_go:['press', '준비가 끝났어요.', '압축하기를 누르고, 바늘이 초록 구간일 때 한 번 더 눌러요.'],
   go_furnace:['st_furnace', '합금부터 만들어야 해요. 금속을 녹이는 곳은 어디일까요?', '합금로 탭으로 가 보세요.'],
-  base_in:['ui_book', '합금은 주재료 금속에 다른 원소를 조금 섞어 만들어요. 필요한 합금의 주재료는?', '도감 > 소재·합금에서 필요한 합금을 눌러 확인하고, 주재료 칸 2개를 같은 금속으로 채워요.'],
-  add_in:['carbon', '주재료만 녹이면 합금이 아니에요.', '첨가재 칸에 섞을 재료 1개를 넣어요.'],
-  mwrong:['fail_mmix', '칸에 들어간 금속을 다시 살펴보세요.', '잘못 넣은 칸을 눌러 빼요. 주재료 2칸은 같은 금속이어야 해요.'],
+  base_in:['ui_book', '합금은 주재료 금속에 다른 원소를 조금 섞어 만들어요. 필요한 합금의 주재료는?', '도감 > 소재·합금에서 필요한 합금을 눌러 확인하고, 주재료 칸에 그 금속 1개를 넣어요.'],
+  add_in:['carbon', '주재료만 녹이면 합금이 아니에요. 무엇을 섞어야 할까요?', '도감에서 합금의 조합을 확인하고, 필요한 첨가재를 모두 첨가재 칸에 넣어요.'],
+  mwrong:['fail_mmix', '칸에 들어간 금속을 다시 살펴보세요.', '잘못 넣은 칸을 눌러 빼요. 필요 없는 첨가재가 섞여도 실패해요.'],
   temp:['flame', '금속마다 녹는점이 달라요. 너무 낮으면 덜 녹고, 너무 높으면 타 버려요.', '빨간 녹는점 표시를 살짝 넘었을 때 멈춰요.'],
   furnace_go:['furnace', '준비가 끝났어요.', '가열 시작을 누르고, 알맞은 온도에서 불 멈추기를 눌러요.'],
   go_anvil:['st_anvil', '합금 덩어리를 물건 모양으로 바꿀 차례예요.', '성형대 탭으로 가 보세요.'],
@@ -1821,7 +1840,7 @@ function resetWork(){
   W.press = {slots:[null,null,null], dirs:['h','h','h'], glue:false, heat:false, busy:false};
   W.cut = {piece:null, saw:null, gear:{goggles:false, gloves:false, clamp:false}, run:null};
   W.build = {slots:[null,null], glue:null, clamp:false, place:[null,null], rot:['h','h'], miss:0};
-  W.furnace = {slots:[null,null,null], busy:false};
+  W.furnace = {slots:[null,null,null,null], busy:false};
   W.anvil = {piece:null, tool:null, gear:{goggles:false, hgloves:false, vise:false}, heat:false, run:null};
   W.finish = {slots:[null,null], join:null, file:false};
 }
@@ -1852,7 +1871,7 @@ $('#btnTeacher').onclick = () => { SFX.click(); showTeacher(); };
 
 // 시작
 drawAll(); paintArt(); loadOverrides(); fit();
-(() => { const s = load(); if (s && s.order !== undefined){ S = Object.assign(fresh(), s); $('#btnCont').hidden = false; } })();
+(() => { const s = load(); if (s && s.order !== undefined){ S = Object.assign(fresh(), s); S.mraws = Object.assign(fresh().mraws, s.mraws); $('#btnCont').hidden = false; } })();
 show('title');
 </script>
 </body>
