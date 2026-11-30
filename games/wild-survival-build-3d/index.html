@@ -1176,7 +1176,12 @@ function computePlace(t){
   if(fillTarget(t)) return null;   // 흙 블록으로 구덩이를 겨누면 블록 대신 땅을 메워요
   let x,y,z;
   if(t.block){ if(t.far) return null; x=t.block.x+t.block.n[0]; y=t.block.y+t.block.n[1]; z=t.block.z+t.block.n[2]; }
-  else if(t.ground && t.kind!=='water'){ x=Math.floor(t.x); z=Math.floor(t.z); y=Math.floor(heightAt(x+.5,z+.5)+.25); }
+  else if(t.ground && t.kind!=='water'){ x=Math.floor(t.x); z=Math.floor(t.z); y=Math.floor(heightAt(x+.5,z+.5)+.25);
+    // 구덩이 옆벽(흙벽)을 겨눴으면: 벽 앞 구덩이 칸의 그 높이에 블록을 붙여 놓아요 → 지하 공간·지하실을 만들 수 있어요
+    if(t.ry!==undefined && t.ry<y-.05){ for(let b=.12;b<=1.2;b+=.12){ const bx=Math.floor(t.x-camDir.x*b), bz=Math.floor(t.z-camDir.z*b);
+        if(bx===x&&bz===z) continue; const hf=holeAt(bx,bz);
+        if(hf>-999){ const yy=Math.floor(t.ry-camDir.y*b); if(yy>=hf && yy<cellTop0(bx,bz)+1){ x=bx; z=bz; y=yy; } }
+        break; } } }
   else if(t.obj && !t.obj.r){ x=Math.floor(t.obj.x); z=Math.floor(t.obj.z); y=Math.floor(heightAt(x+.5,z+.5)+.25); }
   else return null;
   const tall=held==='door'?2:1; let why='';
@@ -1195,7 +1200,7 @@ function computePlace(t){
   }
   if(!why && wH(x+.5,z+.5)<-.05 && y<0) why='물속에는 지을 수 없어요';
   // 집 터 평탄화 검사: 땅 위에 바로 닿는 블록은 그 자리 땅이 평평해야 놓을 수 있음 (가구·횃불 제외)
-  if(!why && !BLK[held].furn && !getB(x,y-1,z) && holeAt(x,z)!==y){
+  if(!why && !BLK[held].furn && !getB(x,y-1,z) && holeAt(x,z)===-999){   // 구덩이 안(지하 공간)에서는 벽에 붙여 자유롭게 놓아요
     const hs=[heightAt(x,z),heightAt(x+1,z),heightAt(x,z+1),heightAt(x+1,z+1),heightAt(x+.5,z+.5)];
     const hi=Math.max(...hs), lo=Math.min(...hs);
     if(y-hi<1 && hi-lo>.1) why='땅이 울퉁불퉁해요. 🪏 삽을 들고 오른쪽 클릭으로 먼저 평평하게 골라 주세요';
@@ -1384,7 +1389,7 @@ function addPet(kind,x,z,opt={}){
 function setTag(p){ if(p.tag) p.mesh.g.remove(p.tag); p.tag=nameTag(`${PETDEF[p.kind].i} ${p.name}`); p.tag.position.y=PETDEF[p.kind].fly?.9:1.15; p.mesh.g.add(p.tag); }
 function spawnWildPets(tamedCount){
   for(const kind in PETDEF){
-    const want=(kind==='lizard'?4:2)-(tamedCount[kind]||0);
+    const want=(kind==='lizard'?4:kind==='cat'?3:2)-(tamedCount[kind]||0);
     for(let n=0;n<want;n++){
       let pos=null;
       for(let t=0;t<3000&&!pos;t++){
@@ -1845,7 +1850,7 @@ function findTarget(){
     if(d<=REACH+.6 && dockHeight(gp.x,gp.z)<0){
       const b=biomeAt(gp.x,gp.z);
       const dry=dryHole(gp.x,gp.z), fl=fluidAt(gp.x,gp.z), kind=fl===2?'lava':fl===1?'water':!dry&&gp.h<-0.05?'water':(b===B.SAND||b===B.DESERT)?'sand':b===B.CLAY?'clay':'ground';
-      gt={ground:true,kind,x:gp.x,y:dry?gp.h:Math.max(gp.h,0),z:gp.z,h:gp.h};
+      gt={ground:true,kind,x:gp.x,y:dry?gp.h:Math.max(gp.h,0),z:gp.z,h:gp.h,ry:gp.y};
       if(kind!=='ground' && !best) return gt;
     }
   }
@@ -2563,14 +2568,16 @@ function howl(){ if(!soundOn) return; const a=ac(); if(!a) return; try{ const o=
 // 배고픔·목마름 (평화 모드에서는 줄지 않아요)
 let starveT=0, regenT=0, warnFood=false, warnWater=false;
 function survival(dt,moving,running){
-  if(isPeace()||deadT>0) return;
+  if(deadT>0) return;
+  // 생명력 회복: 배고픔·목마름이 넉넉하면(절반 이상) 생명력이 조금씩 차올라요 (평화 모드에서도)
+  if(P.hp<100 && P.food>=50 && P.water>=50){ regenT-=dt; if(regenT<=0){ regenT=1.5; P.hp=Math.min(100,P.hp+2); updateBars(); } }
+  if(isPeace()) return;
   const k=(running&&moving?1.6:1)*(petNear('lizard',12)?.7:1);
   P.food=Math.max(0,P.food-dt*100/600*k);
   P.water=Math.max(0,P.water-dt*100/480*k);
   if(P.food<25 && !warnFood){ warnFood=true; toast('🍗 배가 고파요! 열매나 구운 음식을 먹어요 (음식을 손에 들고 클릭)'); } if(P.food>40) warnFood=false;
   if(P.water<25 && !warnWater){ warnWater=true; toast('💧 목이 말라요! 물가에서 물을 마시거나 그릇에 물을 떠 와요'); } if(P.water>40) warnWater=false;
   if(P.food<=0||P.water<=0){ starveT-=dt; if(starveT<=0){ starveT=2; hurtPlayer(2,P.food<=0?'배고픔':'목마름'); } }
-  else if(P.food>60&&P.water>60&&P.hp<100){ regenT-=dt; if(regenT<=0){ regenT=2.5; P.hp=Math.min(100,P.hp+2); } }
 }
 
 // ===================== 지도 안개 =====================
@@ -2837,6 +2844,8 @@ function drawMapLayer(c,sc){
   for(const s of stations) c.fillText(ITEMS[s.type].i,s.x*sc,s.z*sc);
   for(const ch of chests) if(ch.state==='open'||FOG[Math.floor(ch.z/CS)*N+Math.floor(ch.x/CS)]&&Math.hypot(ch.x-P.x,ch.z-P.z)<25) c.fillText(ch.state==='open'?'📭':'🎁',ch.x*sc,ch.z*sc);
   for(const p of pets) if(p.mode!=='wild') c.fillText(PETDEF[p.kind].i,p.x*sc,p.z*sc);
+  // 아직 친구가 아닌 펫도, 내가 가 본 곳(지도에서 밝은 곳)에 있으면 지도에 흐리게 보여요
+  c.globalAlpha=.75; for(const p of pets) if(p.mode==='wild' && !S.tamed[p.kind] && FOG[Math.max(0,Math.min(N-1,Math.floor(p.z/CS)))*N+Math.max(0,Math.min(N-1,Math.floor(p.x/CS)))]) c.fillText(PETDEF[p.kind].i,p.x*sc,p.z*sc); c.globalAlpha=1;
   if(dogHint){ c.strokeStyle='#ffd23a'; c.lineWidth=2*sc; c.beginPath(); c.arc(dogHint.x*sc,dogHint.z*sc,(6+Math.sin(gameClock*6)*2)*sc,0,6.28); c.stroke(); c.fillText('❓',dogHint.x*sc,dogHint.z*sc); }
   drawArrow(c,P.x*sc,P.z*sc,1.6*sc);
 }
