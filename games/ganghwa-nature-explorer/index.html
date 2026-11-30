@@ -1466,17 +1466,13 @@ function sndInit(){
   SND.L.wind=layer(loopNoise('white'),[wd]);
   // 매미: 좁은 대역 잡음을 빠르게 떨리게
   const cb=c.createBiquadFilter();cb.type='bandpass';cb.frequency.value=4600;cb.Q.value=6;const ca=c.createGain();ca.gain.value=.5;
-  const am=c.createOscillator();am.type='square';am.frequency.value=48;const amg=c.createGain();amg.gain.value=.5;am.connect(amg).connect(ca.gain);am.start();
+  const am=c.createOscillator();am.type='sine';am.frequency.value=48;const amg=c.createGain();amg.gain.value=.5;am.connect(amg).connect(ca.gain);am.start();
   SND.L.cicada=layer(loopNoise('white'),[cb,ca]);
   // 개천·논·연못: 졸졸 흐르는 물 (대역 잡음을 두 개의 느린 떨림으로 출렁이게)
   const sb=c.createBiquadFilter();sb.type='bandpass';sb.frequency.value=1100;sb.Q.value=.9;const sl=c.createBiquadFilter();sl.type='lowpass';sl.frequency.value=3200;
-  const sa=c.createGain();sa.gain.value=.55;for(const [fr,dp] of [[3.1,.22],[7.3,.14],[.37,.18]]){const o=c.createOscillator();o.frequency.value=fr;const og=c.createGain();og.gain.value=dp;o.connect(og).connect(sa.gain);o.start();}
+  const sa=c.createGain();sa.gain.value=.55;for(const [fr,dp] of [[1.7,.2],[.37,.18]]){const o=c.createOscillator();o.frequency.value=fr;const og=c.createGain();og.gain.value=dp;o.connect(og).connect(sa.gain);o.start();}
   const sfm=c.createOscillator();sfm.frequency.value=.6;const sfg=c.createGain();sfg.gain.value=260;sfm.connect(sfg).connect(sb.frequency);sfm.start();
   SND.L.stream=layer(loopNoise('white'),[sb,sl,sa]);
-  // 숲 풀벌레: 높은 대역 잡음을 빠르게 떨리게 (낮에도 은은하게)
-  const fb=c.createBiquadFilter();fb.type='bandpass';fb.frequency.value=6200;fb.Q.value=3;const fa=c.createGain();fa.gain.value=.5;
-  const fam=c.createOscillator();fam.type='triangle';fam.frequency.value=27;const famg=c.createGain();famg.gain.value=.45;fam.connect(famg).connect(fa.gain);fam.start();
-  SND.L.bugs=layer(loopNoise('white'),[fb,fa]);
   addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hidden?SND.ctx.suspend():SND.on&&SND.ctx.resume();});
   SND.ready=true;sndApply();
 }
@@ -1497,8 +1493,6 @@ function sndTick(dt){
   set('rain',rain&&!snow?.32*quiet:0);
   set('wave',((E.sea||0)*.75)*quiet);
   set('stream',(Math.max(E.water||0,(E.sea||0)*.35)*(se===3?.35:.65))*quiet);   // 겨울엔 물이 얼어 작게
-  const bugOn=[.6,1,.85,0][se]*(rain?.35:1)*(p==='N'?1:p==='E'?.9:p==='D'?.55:.35);
-  set('bugs',((E.forest||0)*.24+(E.grass||0)*.08)*bugOn*quiet);
   set('wind',(se===3?.22:S.weather==='cloud'?.08:.03)*quiet);
   set('cicada',se===1&&(p==='D'||p==='M')&&!rain?(.02+(E.forest||0)*.3)*quiet:0);
   if(quiet<1)return;
@@ -1507,7 +1501,7 @@ function sndTick(dt){
   if(t>N.bird){const rate=(p==='M'?1.6:p==='D'?.9:p==='E'?.4:0)*(rain?.15:1)*(se===3?.4:1)*(.5+(E.forest||0)+(E.grass||0)*.5);
     if(rate>0&&Math.random()<rate*.5)chirp();N.bird=t+.7+Math.random()*2.5;}
   // 풀벌레: 저녁·밤, 봄~가을(가을에 가장 많음)
-  if(t>N.cricket){const rate=(p==='N'?1:p==='E'?.6:p==='D'?.12:0)*[.4,.7,1.2,0][se]*(rain?.3:1)*(.25+(E.forest||0)*1.3+(E.grass||0)*.7);if(rate>0&&Math.random()<rate)cricket();N.cricket=t+.5+Math.random()*.6;}
+  if(t>N.cricket){const rate=(p==='N'?1:p==='E'?.7:p==='D'?.25:.1)*[.4,.7,1.2,0][se]*(rain?.3:1)*(.15+(E.forest||0)*1.6+(E.grass||0)*.5);if(rate>0&&Math.random()<rate)cricket();N.cricket=t+.5+Math.random()*.6;}
   // 개구리: 봄·여름 밤, 물가·논, 비 오면 더 많이
   // 물가: 퐁당·찰박 소리, 갯벌: 뽀글뽀글 거품
   if(t>(N.plop||0)){const w=(E.water||0)*(se===3?.2:1),m=(E.sea||0);if(Math.random()<w*.55)plop();if(Math.random()<m*.5)bubble();N.plop=t+.35+Math.random()*1.1;}
