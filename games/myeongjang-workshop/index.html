@@ -279,7 +279,7 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
 .teacher .stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
 .teacher .stat4 div{background:#fff;border:3px solid var(--ink);padding:6px 8px;font-family:var(--f-head);font-size:16px;color:var(--ink-soft)}
 .teacher .stat4 b{display:block;font-weight:400;font-size:24px;color:var(--ink)}
-.teacher .pin{font-family:var(--f-head);font-size:30px;width:160px;text-align:center;border:4px solid var(--ink);padding:6px;letter-spacing:8px}
+.teacher .pin{font-family:var(--f-head);font-size:28px;width:240px;text-align:center;border:4px solid var(--ink);padding:6px;letter-spacing:4px}
 .teacher .btn.on{background:var(--leaf)}
 </style>
 </head>
@@ -1773,12 +1773,12 @@ $('#btnIntroNext').onclick = () => { SFX.click(); if (introI < INTRO.length - 1)
 $('#btnSkip').onclick = () => { SFX.click(); startGame(); };
 
 // ---- 교사용 (타이틀의 '교사용' 버튼 또는 Ctrl+Shift+A) ----
-const TEACHER_PIN = '1004';
+const TEACHER_PIN = 'tech30';
 let teacherOk = false;
 function showTeacher(){
   if (!teacherOk){
-    openModal(`<h2>교사용</h2><div class="line">교사용 비밀번호 4자리를 입력하세요.</div>
-      <input class="pin" id="tPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+    openModal(`<h2>교사용</h2><div class="line">교사용 비밀번호를 입력하세요.</div>
+      <input class="pin" id="tPin" type="password" maxlength="20" autocomplete="off">
       <div class="row"><button type="button" class="btn" id="tGo">확인</button><button type="button" class="btn alt" id="mOk">닫기</button></div>`);
     $('#modal').classList.add('teacher');
     const go = () => { if ($('#tPin').value === TEACHER_PIN){ teacherOk = true; showTeacher(); } else { shake($('#tPin')); $('#tPin').value = ''; } };
