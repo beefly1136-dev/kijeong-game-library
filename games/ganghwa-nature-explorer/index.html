@@ -36,6 +36,21 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .toast.gold{background:var(--gold-2);border-color:var(--gold)}
 .toast.bad{border-color:var(--danger)}
 @keyframes tin{from{transform:translateY(-8px);opacity:0}}
+#spPop{position:absolute;top:22%;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;width:min(92%,440px)}
+#spPop .sp-in{display:flex;gap:14px;align-items:center;padding:14px 20px;border-radius:16px;background:linear-gradient(135deg,#fff8dc,#ffe9a8 55%,#fff4c4);border:3px solid var(--gold);box-shadow:0 0 0 4px rgba(255,236,160,.55),0 0 34px rgba(255,210,70,.85),0 6px 0 rgba(0,0,0,.22);animation:spIn .5s cubic-bezier(.2,1.6,.4,1),spGlow 1.2s ease-in-out .5s infinite alternate}
+#spPop .sp-ico{font-family:var(--emoji);font-size:2.4rem;animation:spSpin 1.6s ease-in-out infinite}
+#spPop b{display:block;font-family:var(--display);font-weight:400;font-size:1.35rem;color:#7a5200}
+#spPop span{display:block;font-size:.9rem;color:var(--ink)}
+#spPop i{position:absolute;width:10px;height:10px;background:radial-gradient(circle,#fff 0 30%,#ffd84a 60%,transparent 70%);border-radius:50%;animation:spark 1.1s ease-out infinite}
+#spPop i:nth-of-type(1){left:4%;top:-8px}#spPop i:nth-of-type(2){left:30%;top:-14px;animation-delay:.2s}#spPop i:nth-of-type(3){right:8%;top:-6px;animation-delay:.45s}
+#spPop i:nth-of-type(4){left:12%;bottom:-10px;animation-delay:.6s}#spPop i:nth-of-type(5){right:26%;bottom:-12px;animation-delay:.3s}#spPop i:nth-of-type(6){right:-6px;top:40%;animation-delay:.8s}
+#spPop.out{animation:spOut .45s ease-in forwards}
+@keyframes spIn{from{transform:scale(.4);opacity:0}}
+@keyframes spOut{to{opacity:0;transform:translateX(-50%) translateY(-14px)}}
+@keyframes spGlow{to{box-shadow:0 0 0 6px rgba(255,236,160,.75),0 0 52px rgba(255,200,40,1),0 6px 0 rgba(0,0,0,.22)}}
+@keyframes spSpin{50%{transform:rotate(18deg) scale(1.18)}}
+@keyframes spark{0%{transform:scale(0);opacity:1}60%{transform:scale(1.6);opacity:1}100%{transform:scale(.2) translateY(-10px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#spPop .sp-in,#spPop .sp-ico,#spPop i{animation:none}}
 .dock{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding-block:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--card);border-top:2px solid var(--line)}
 .dock button{border:0;background:none;padding:6px 2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.82rem;position:relative}
 .dock button:hover{background:var(--leaf-2)}
@@ -205,6 +220,7 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
   <main class="stage">
     <canvas id="map" aria-label="학교 주변 지도"></canvas>
     <div id="toasts" aria-live="polite"></div>
+    <div id="spPop" hidden aria-live="assertive"><div class="sp-in"><div class="sp-ico">✨</div><div><b id="spPopT">특별한 기운이 반짝여요!</b><span id="spPopS">근처 풀숲 어딘가에 특별 개체가 숨었어요. 천천히 살펴보세요.</span></div></div><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <button id="prompt" hidden>🔍 풀숲 살펴보기 <span class="muted">[E]</span></button>
     <div class="keys">이동 WASD·방향키 / 화면 탭<br>Shift 달리기(생물이 놀라요) · E·Space 관찰</div>
     <div class="fab"><button id="bRun" aria-pressed="false">달리기</button></div>
@@ -769,7 +785,13 @@ function spawn(){
   const v=rollVariant(sp);
   const s={host,x:host.x,y:host.y-8,sp,v,z,size:rollSize(sp,v),age:0,life:rnd(60,95),state:'idle',ft:0,rt:rnd(.5,2),ph:Math.random()*6};
   host.spot=s;spots.push(s);
-  if(v==='special')toast('✨ 근처 어딘가에서 특별한 기운이 반짝여요!','gold');
+  if(v==='special')specialAlert();
+}
+let spPopT=null;
+function specialAlert(){
+  const el=$('#spPop');clearTimeout(spPopT);el.classList.remove('out');el.hidden=true;void el.offsetWidth;el.hidden=false;
+  sfx('sparkle');
+  spPopT=setTimeout(()=>{el.classList.add('out');spPopT=setTimeout(()=>{el.hidden=true;el.classList.remove('out')},460)},3200);
 }
 function dropSpot(s){if(s.host&&s.host.spot===s)s.host.spot=null;}
 
@@ -1446,32 +1468,49 @@ function sndInit(){
   const cb=c.createBiquadFilter();cb.type='bandpass';cb.frequency.value=4600;cb.Q.value=6;const ca=c.createGain();ca.gain.value=.5;
   const am=c.createOscillator();am.type='square';am.frequency.value=48;const amg=c.createGain();amg.gain.value=.5;am.connect(amg).connect(ca.gain);am.start();
   SND.L.cicada=layer(loopNoise('white'),[cb,ca]);
+  // 개천·논·연못: 졸졸 흐르는 물 (대역 잡음을 두 개의 느린 떨림으로 출렁이게)
+  const sb=c.createBiquadFilter();sb.type='bandpass';sb.frequency.value=1100;sb.Q.value=.9;const sl=c.createBiquadFilter();sl.type='lowpass';sl.frequency.value=3200;
+  const sa=c.createGain();sa.gain.value=.55;for(const [fr,dp] of [[3.1,.22],[7.3,.14],[.37,.18]]){const o=c.createOscillator();o.frequency.value=fr;const og=c.createGain();og.gain.value=dp;o.connect(og).connect(sa.gain);o.start();}
+  const sfm=c.createOscillator();sfm.frequency.value=.6;const sfg=c.createGain();sfg.gain.value=260;sfm.connect(sfg).connect(sb.frequency);sfm.start();
+  SND.L.stream=layer(loopNoise('white'),[sb,sl,sa]);
+  // 숲 풀벌레: 높은 대역 잡음을 빠르게 떨리게 (낮에도 은은하게)
+  const fb=c.createBiquadFilter();fb.type='bandpass';fb.frequency.value=6200;fb.Q.value=3;const fa=c.createGain();fa.gain.value=.5;
+  const fam=c.createOscillator();fam.type='triangle';fam.frequency.value=27;const famg=c.createGain();famg.gain.value=.45;fam.connect(famg).connect(fa.gain);fam.start();
+  SND.L.bugs=layer(loopNoise('white'),[fb,fa]);
   addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hidden?SND.ctx.suspend():SND.on&&SND.ctx.resume();});
   SND.ready=true;sndApply();
 }
 function sndApply(){if(!SND.ctx)return;const t=SND.ctx.currentTime;SND.master.gain.setTargetAtTime(SND.on?.55:0,t,.4);if(SND.on)SND.ctx.resume();}
 function sndToggle(){SND.on=!SND.on;try{localStorage.setItem('sbr_sound',SND.on?'1':'0')}catch(e){}const b=$('#bSnd');b.setAttribute('aria-pressed',SND.on);b.firstChild.nodeValue=SND.on?'🔊':'🔇';if(SND.on&&!SND.ctx)sndInit();sndApply();}
-// 주변 환경 읽기: 플레이어 근처 6칸 안의 구역 비율
-function sndEnv(){const tx=Math.floor(player.x/T),ty=Math.floor(player.y/T),cnt={};let n=0;
-  for(let y=ty-6;y<=ty+6;y+=2)for(let x=tx-6;x<=tx+6;x+=2){if(x<0||y<0||x>=W||y>=H)continue;const t=tile[y*W+x];const k=t===TL.SEA||t===TL.MUD?'sea':t===TL.WATER||t===TL.STREAM||t===TL.BANK||t===TL.PADDY?'water':t===TL.FOREST||t===TL.TREE?'forest':t===TL.TALL||t===TL.GRASS?'grass':'other';cnt[k]=(cnt[k]||0)+1;n++;}
-  for(const k in cnt)cnt[k]/=n;return cnt;}
+// 주변 환경 읽기: 플레이어 근처 7칸 안의 땅 종류를 가까울수록 크게 쳐서 비율로
+function sndEnv(){const tx=Math.floor(player.x/T),ty=Math.floor(player.y/T),cnt={sea:0,water:0,forest:0,grass:0,other:0};let n=0;
+  for(let y=ty-7;y<=ty+7;y++)for(let x=tx-7;x<=tx+7;x++){const d=Math.hypot(x-tx,y-ty);if(d>7.5)continue;const w=1/(1+d*.45);n+=w;if(x<0||y<0||x>=W||y>=H){cnt.other+=w;continue;}
+    const t=tile[y*W+x];const k=t===TL.SEA||t===TL.MUD?'sea':t===TL.WATER||t===TL.STREAM||t===TL.BANK||t===TL.PADDY?'water':t===TL.FOREST||t===TL.TREE?'forest':t===TL.TALL||t===TL.GRASS||t===TL.FLOWER?'grass':'other';cnt[k]+=w;}
+  for(const k in cnt)cnt[k]/=n;
+  // 비율이 조금만 있어도 들리도록 부드럽게 키움 (0~1)
+  const up=v=>Math.min(1,Math.sqrt(v)*1.25);return{sea:up(cnt.sea),water:up(cnt.water),forest:up(cnt.forest),grass:up(cnt.grass)};}
 function sndTick(dt){
   if(!SND.ready||!SND.on||SND.ctx.state!=='running')return;
   const c=SND.ctx,t=c.currentTime,p=period(),se=season(),rain=S.weather==='rain',snow=rain&&se===3;
-  SND.tm-=dt;if(SND.tm<=0){SND.tm=1;SND.env=sndEnv();}const E=SND.env,set=(k,v)=>SND.L[k].gain.setTargetAtTime(v,t,1.2);
+  SND.tm-=dt;if(SND.tm<=0){SND.tm=.4;SND.env=sndEnv();}const E=SND.env,set=(k,v)=>SND.L[k].gain.setTargetAtTime(v,t,1.2);
   const quiet=mode==='cut'||mode==='end'?.35:1;
   set('rain',rain&&!snow?.32*quiet:0);
-  set('wave',((E.sea||0)*.9+(E.water||0)*.15)*quiet);
+  set('wave',((E.sea||0)*.75)*quiet);
+  set('stream',(Math.max(E.water||0,(E.sea||0)*.35)*(se===3?.35:.65))*quiet);   // 겨울엔 물이 얼어 작게
+  const bugOn=[.6,1,.85,0][se]*(rain?.35:1)*(p==='N'?1:p==='E'?.9:p==='D'?.55:.35);
+  set('bugs',((E.forest||0)*.24+(E.grass||0)*.08)*bugOn*quiet);
   set('wind',(se===3?.22:S.weather==='cloud'?.08:.03)*quiet);
-  set('cicada',se===1&&(p==='D'||p==='M')&&!rain?(.05+(E.forest||0)*.25)*quiet:0);
+  set('cicada',se===1&&(p==='D'||p==='M')&&!rain?(.02+(E.forest||0)*.3)*quiet:0);
   if(quiet<1)return;
   const N=SND.next;
   // 새소리: 아침·낮, 비·밤·겨울엔 줄어듦
   if(t>N.bird){const rate=(p==='M'?1.6:p==='D'?.9:p==='E'?.4:0)*(rain?.15:1)*(se===3?.4:1)*(.5+(E.forest||0)+(E.grass||0)*.5);
     if(rate>0&&Math.random()<rate*.5)chirp();N.bird=t+.7+Math.random()*2.5;}
   // 풀벌레: 저녁·밤, 봄~가을(가을에 가장 많음)
-  if(t>N.cricket){const rate=(p==='N'?1:p==='E'?.6:0)*[.4,.7,1.2,0][se]*(rain?.3:1);if(rate>0&&Math.random()<rate)cricket();N.cricket=t+.5+Math.random()*.6;}
+  if(t>N.cricket){const rate=(p==='N'?1:p==='E'?.6:p==='D'?.12:0)*[.4,.7,1.2,0][se]*(rain?.3:1)*(.25+(E.forest||0)*1.3+(E.grass||0)*.7);if(rate>0&&Math.random()<rate)cricket();N.cricket=t+.5+Math.random()*.6;}
   // 개구리: 봄·여름 밤, 물가·논, 비 오면 더 많이
+  // 물가: 퐁당·찰박 소리, 갯벌: 뽀글뽀글 거품
+  if(t>(N.plop||0)){const w=(E.water||0)*(se===3?.2:1),m=(E.sea||0);if(Math.random()<w*.55)plop();if(Math.random()<m*.5)bubble();N.plop=t+.35+Math.random()*1.1;}
   if(t>N.frog){const rate=(p==='N'||p==='E'?1:0)*[.8,1,0,0][se]*((E.water||0)*2)*(rain?2:1);if(rate>0&&Math.random()<rate*.6)frog();N.frog=t+.4+Math.random()*1.2;}
   // 빗방울 톡톡
   if(rain&&!snow&&t>N.drip){drip();N.drip=t+.05+Math.random()*.25;}
@@ -1486,8 +1525,17 @@ function cricket(){const f=4000+Math.random()*900,pan=Math.random()*1.8-.9,{o,g,
   for(let i=0;i<3+Math.floor(Math.random()*2);i++){const t0=t+i*.055;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.018,t0+.006);g.gain.linearRampToValueAtTime(0,t0+.03);}}
 function frog(){const f=150+Math.random()*120,{o,g,t}=voice('square',f,.35,0);const lp=SND.ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;o.disconnect();o.connect(lp).connect(g);
   for(let i=0;i<2;i++){const t0=t+i*.14;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.03,t0+.02);g.gain.exponentialRampToValueAtTime(.0005,t0+.11);}}
+function plop(){const f=500+Math.random()*700,{o,g,t}=voice('sine',f,.2,0);o.frequency.exponentialRampToValueAtTime(f*2.2,t+.07);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.01);g.gain.exponentialRampToValueAtTime(.0004,t+.12);}
+function bubble(){const k=2+Math.floor(Math.random()*4);for(let i=0;i<k;i++){const f=700+Math.random()*900,{o,g,t}=voice('sine',f,.12,0),s=t+i*(.04+Math.random()*.05);o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(f*1.8,s+.04);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.02,s+.005);g.gain.exponentialRampToValueAtTime(.0003,s+.05);}}
 function drip(){const {o,g,t}=voice('sine',1400+Math.random()*1600,.06,0);o.frequency.exponentialRampToValueAtTime(400,t+.05);g.gain.setValueAtTime(.012,t);g.gain.exponentialRampToValueAtTime(.0002,t+.05);}
-function sfx(k){if(!SND.ready||!SND.on)return;const seq={ok:[[784,0],[1175,.09]],new:[[784,0],[988,.08],[1319,.16]],special:[[1047,0],[1319,.07],[1568,.14],[2093,.21],[2637,.3]],fail:[[392,0],[294,.12]],season:[[523,0],[659,.25],[784,.5],[1047,.8]],end:[[523,0],[659,.3],[784,.6],[1047,.9],[1319,1.3],[1568,1.7]]}[k];if(!seq)return;
+function sparkle(){const c=SND.ctx,t0=c.currentTime;
+  // 위로 올라가는 종소리 아르페지오 + 무작위 반짝임
+  const notes=[1568,2093,2637,3136,4186];notes.forEach((f,i)=>{for(const [mul,vol] of [[1,.07],[2.01,.025]]){const {o,g,t}=voice('sine',f*mul,1.6,0,(i-2)*.25),s=t0+i*.075;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.008);g.gain.exponentialRampToValueAtTime(.0004,s+1.1);o.stop(s+1.2);}});
+  for(let i=0;i<14;i++){const f=3000+Math.random()*4200,s=t0+.3+Math.random()*1.1,{o,g}=voice('sine',f,.3,0);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.022,s+.004);g.gain.exponentialRampToValueAtTime(.0003,s+.18);o.stop(s+.25);}
+  // 살짝 '샤라랑' 하는 고음 잡음
+  const n=c.createBufferSource();n.buffer=SND.white||(SND.white=noiseBuf(c,'white'));const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=4;bp.frequency.setValueAtTime(5000,t0);bp.frequency.exponentialRampToValueAtTime(9000,t0+.9);
+  const ng=c.createGain();ng.gain.setValueAtTime(0,t0);ng.gain.linearRampToValueAtTime(.05,t0+.15);ng.gain.exponentialRampToValueAtTime(.0005,t0+1.2);n.connect(bp).connect(ng).connect(SND.master);n.start(t0);n.stop(t0+1.3);}
+function sfx(k){if(!SND.ready||!SND.on)return;if(k==='sparkle'){sparkle();return;}const seq={ok:[[784,0],[1175,.09]],new:[[784,0],[988,.08],[1319,.16]],special:[[1047,0],[1319,.07],[1568,.14],[2093,.21],[2637,.3]],fail:[[392,0],[294,.12]],season:[[523,0],[659,.25],[784,.5],[1047,.8]],end:[[523,0],[659,.3],[784,.6],[1047,.9],[1319,1.3],[1568,1.7]]}[k];if(!seq)return;
   for(const [f,d] of seq){const {o,g,t}=voice(k==='fail'?'triangle':'sine',f,1.2,0,0),t0=t+d;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(k==='fail'?.08:.09,t0+.02);g.gain.exponentialRampToValueAtTime(.0005,t0+(k==='season'||k==='end'?1.4:.5));o.stop(t0+1.5);}}
 $('#bSnd').onclick=sndToggle;
 if(!SND.on){$('#bSnd').setAttribute('aria-pressed','false');$('#bSnd').firstChild.nodeValue='🔇';}
