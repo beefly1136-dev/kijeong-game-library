@@ -21,6 +21,9 @@ body{font-family:var(--f-body);color:var(--ink);-webkit-user-select:none;user-se
 #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--wall-dk)}
 #stage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center center;overflow:hidden;background:var(--wall)}
 img.px,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
+img{object-fit:contain}
+img.px.hi{image-rendering:auto}
+.bgart{object-fit:cover}
 button{font-family:var(--f-head);color:var(--ink)}
 button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
 .screen{position:absolute;inset:0}
@@ -298,7 +301,13 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
    1. 픽셀 그림 (임시 그림. assets/ 폴더에 같은 이름의 png를 넣으면 교체됨)
    ========================================================= */
 const ART = {};
-const ART_FILES = []; // 예: ['heroine','bg','grandma'] → assets/heroine.png 등을 불러와 교체
+// assets/ 폴더의 그림 파일 (없으면 코드로 그린 임시 그림을 씀)
+const ART_FILES = {bg:'bg.jpg', heroine:'heroine.png', heroine_safe:'heroine.png',
+  grandma:'grandma.png', librarian:'librarian.png', cafe:'cafe.png', musician:'musician.png',
+  veneer:'veneer.png', lumber:'lumber.png', sawdust:'sawdust.png', chips:'chips.png', glue:'glue.png', glue_wood:'glue.png',
+  plywood:'plywood.png', glulam:'glulam.png', mdf:'mdf.png', particle:'particle.png',
+  chair:'chair.png', table:'table.png', box:'box.png', speaker:'speaker.png'};
+const HI = new Set();
 const O = '#2a1a10';
 function sprite(w, h, fn){
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -465,9 +474,12 @@ function drawBg(){
   });
 }
 function artImg(key, cls = '', alt = ''){ return `<img class="px ${cls}" data-art="${key}" src="${ART[key] || ''}" alt="${alt}">`; }
-function paintArt(root = document){ root.querySelectorAll('img[data-art]').forEach(im => { const k = im.dataset.art; if (ART[k] && im.src !== ART[k]) im.src = ART[k]; }); }
+function paintArt(root = document){
+  root.querySelectorAll('img[data-art]').forEach(im => { const k = im.dataset.art; if (ART[k] && im.src !== ART[k]) im.src = ART[k]; im.classList.toggle('hi', HI.has(k)); });
+  root.querySelectorAll('img:not([data-art])').forEach(im => { const k = Object.keys(ART).find(a => HI.has(a) && im.getAttribute('src') === ART[a]); if (k) im.classList.add('hi'); });
+}
 function loadOverrides(){
-  ART_FILES.forEach(k => { const im = new Image(); im.onload = () => { ART[k] = im.src; paintArt(); }; im.src = 'assets/' + k + '.png'; });
+  Object.entries(ART_FILES).forEach(([k, f]) => { const im = new Image(); im.onload = () => { ART[k] = im.src; HI.add(k); paintArt(); }; im.src = 'assets/' + f; });
 }
 
 /* =========================================================
@@ -1142,10 +1154,10 @@ function renderIntro(){
   const f = $('#introFrame'), it = INTRO[introI];
   let html = `<img class="px big" src="${ART.bg}" alt="">`;
   const pos = (k, l, t, w) => `<img class="px" src="${ART[k]}" style="position:absolute;left:${l}px;top:${t}px;width:${w}px;height:auto" alt="">`;
-  if (it.draw === 'p1') html += pos('heroine', 330, 110, 200) + pos('key', 560, 150, 110) + pos('letter', 180, 170, 110);
+  if (it.draw === 'p1') html += pos('heroine', 370, 50, 140) + pos('key', 560, 150, 110) + pos('letter', 180, 170, 110);
   if (it.draw === 'p2') html += ['grandma','librarian','cafe','musician'].map((k, i) => pos(k, 80 + i * 190, 130, 150)).join('');
   if (it.draw === 'p3') html += pos('veneer', 120, 160, 120) + `<span class="op" style="position:absolute;left:265px;top:190px;color:#fff;font-size:60px">+</span>` + pos('glue', 320, 160, 120) + `<span class="op" style="position:absolute;left:465px;top:190px;color:#fff;font-size:60px">→</span>` + pos('chair', 540, 120, 200);
-  if (it.draw === 'p4') html += pos('trophy', 360, 90, 180) + pos('heroine', 140, 130, 160) + pos('mayor', 600, 150, 140);
+  if (it.draw === 'p4') html += pos('trophy', 360, 90, 180) + pos('heroine', 160, 100, 130) + pos('mayor', 600, 150, 140);
   f.innerHTML = html;
   $('#introCap').textContent = it.cap;
   $('#introDots').innerHTML = INTRO.map((_, i) => `<i class="${i === introI ? 'on' : ''}"></i>`).join('');
