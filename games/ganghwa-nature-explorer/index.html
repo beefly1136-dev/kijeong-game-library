@@ -113,6 +113,7 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
 .spline .ic{font-family:var(--emoji);font-size:1.6rem;width:40px;text-align:center}
 .spline .ic img{width:36px;height:36px;object-fit:contain}
 .prot{color:var(--danger)}
+.wbtns{display:flex;gap:6px;flex-wrap:wrap}.wbtns .btn{padding-inline:10px;font-size:.9rem}
 .seasonbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 8px}
 .seasonbar button{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
 .seasonbar button[aria-pressed="true"]{background:var(--leaf-2);border-color:var(--leaf);box-shadow:inset 0 0 0 1px var(--leaf)}
@@ -721,6 +722,8 @@ const upCost=k=>(UPG[k].cost||UPG_COST)[S.up[k]];
 const UPG_MAX=3;
 // 소모 도구: 살 때마다 바로 사용
 const SEASON_SKIP_COST=2500;
+const WEATHER_COST=800;
+function setWeather(w){S.weather=w;spawnTimer=0;updateDots();saveNow();}
 function skipSeason(){
   const ps=season();S.day+=3-((S.day-1)%3);S.clock=0;rollWeather();S.missions=makeMissions();
   spots.forEach(dropSpot);spots=[];chain=0;
@@ -1247,10 +1250,13 @@ function renderShop(b){
   b.innerHTML=`<p class="muted" style="margin-top:0">보유 점수 <b>${S.points.toLocaleString()}</b>점 · 장비를 사도 랭킹 점수(누적)는 줄지 않아요. · 장비 단계 ${owned} / ${all}</p>
   <h4 style="margin:4px 0 8px">⏳ 특별 도구 <span class="muted" style="font-weight:400;font-size:.85rem">살 때마다 바로 사용돼요</span></h4>
   <div class="list"><div class="row"><span style="font-family:var(--emoji);font-size:1.8rem">⏳</span><div class="grow"><div class="ttl">계절 모래시계</div><div class="muted">바로 다음 계절(${ns.ico} ${ns.n})의 첫날 아침으로 넘어가요. 오늘 미션과 지도에 숨은 생물은 새로 바뀌고, 체인은 0이 돼요.</div></div>
-   ${skipAsk?`<button class="btn gold" id="skipYes">${ns.n}으로 넘기기</button><button class="btn" id="skipNo" style="background:var(--card);color:var(--ink)">취소</button>`:`<button class="btn" id="skipBuy" ${S.points>=SEASON_SKIP_COST?'':'disabled'}>${SEASON_SKIP_COST.toLocaleString()}점</button>`}</div></div>
+   ${skipAsk?`<button class="btn gold" id="skipYes">${ns.n}으로 넘기기</button><button class="btn" id="skipNo" style="background:var(--card);color:var(--ink)">취소</button>`:`<button class="btn" id="skipBuy" ${S.points>=SEASON_SKIP_COST?'':'disabled'}>${SEASON_SKIP_COST.toLocaleString()}점</button>`}</div>
+  <div class="row"><span style="font-family:var(--emoji);font-size:1.8rem">🌦️</span><div class="grow"><div class="ttl">날씨 리모컨 <span class="muted">지금: ${WEATHER[S.weather]}</span></div><div class="muted">오늘 날씨를 골라서 바꿔요. ${season()===3?'겨울에는 비 대신 눈이 와요. ':''}비 오는 날에만 나오는 생물도 있어요. 다음 날 아침이 되면 날씨는 다시 새로 정해져요.</div></div>
+   <div class="wbtns">${['sun','cloud','rain'].map(w=>w===S.weather?`<button class="btn" disabled>${WEATHER[w]} · 지금</button>`:`<button class="btn" data-w="${w}" ${S.points>=WEATHER_COST?'':'disabled'}>${WEATHER[w]} · ${WEATHER_COST}점</button>`).join('')}</div></div></div>
   <h4 style="margin:16px 0 8px">🎒 탐험 장비 <span class="muted" style="font-weight:400;font-size:.85rem">한 번 사면 계속 효과가 있어요</span></h4>
   <div class="list">${Object.entries(UPG).map(gear).join('')}</div>`;
   b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;if(S.up[k]>=UPG_MAX)return;const c=upCost(k);if(S.points<c)return;S.points-=c;S.up[k]++;toast(`${UPG[k].ico} ${UPG[k].name} Lv.${S.up[k]}!`);saveSoon();renderShop(b)});
+  b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{const w=x.dataset.w;if(S.points<WEATHER_COST||S.weather===w)return;S.points-=WEATHER_COST;setWeather(w);toast(`🌦️ 날씨가 바뀌었어요: ${WEATHER[w]}`,'gold');renderShop(b)});
   const sb=$('#skipBuy');if(sb)sb.onclick=()=>{skipAsk=true;renderShop(b)};
   const sn=$('#skipNo');if(sn)sn.onclick=()=>{skipAsk=false;renderShop(b)};
   const sy=$('#skipYes');if(sy)sy.onclick=()=>{skipAsk=false;if(S.points<SEASON_SKIP_COST){renderShop(b);return}S.points-=SEASON_SKIP_COST;toast(`⏳ 모래시계를 뒤집었어요!`,'gold');skipSeason();};
