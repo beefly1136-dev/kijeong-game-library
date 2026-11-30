@@ -382,7 +382,7 @@ const BINFO = [
   {n:'호수·얕은 물', k:'water', info:'💧 물(🥣그릇) · 🐟 물고기(🎣낚싯대)'},
   {n:'모래사장', k:'sand', info:'🟨 모래(🪏삽) · 🪨 돌멩이 · 🐢 거북이'},
   {n:'진흙 강가', k:'sand', info:'🟧 점토(🪏삽) → 화로에서 벽돌'},
-  {n:'평원', k:'grass', info:'🌿 풀 · 🍓 산딸기 · 🪨 돌멩이 · 🐶 강아지'},
+  {n:'평원', k:'grass', info:'🌿 풀 · 🍓 산딸기 · 🪨 돌멩이 · 🐶 강아지 · 3칸 깊이 파면 🟧 점토'},
   {n:'숲', k:'forest', info:'🌳 나무(🪓도끼) · 🍄 버섯 · 🐱 고양이'},
   {n:'사막', k:'desert', info:'🌵 선인장(🪓도끼) · 🟨 모래(🪏삽)'},
   {n:'바위산', k:'stone', info:'⬛ 석재 · 🟤 철광석(⛏️곡괭이) · 🦅 독수리'},
@@ -394,10 +394,13 @@ const ITEMS = {
   stick:{n:'나뭇가지',i:'',img:'stick',d:'숲 바닥에서 주워요'}, pebble:{n:'돌멩이',i:'🪨',d:'평원·바위산에서 주워요'},
   fiber:{n:'풀',i:'🌿',d:'풀숲에서 뜯어요'}, rope:{n:'끈',i:'🧵',d:'풀을 꼬아 만든 끈 — 도구를 묶어요'},
   log:{n:'통나무',i:'🪵',d:'나무를 베어 얻어요'}, plank:{n:'판자',i:'🟫',d:'통나무를 켜서 만든 건축 재료'},
-  stone:{n:'석재',i:'⬛',d:'바위를 캐서 얻는 돌'}, ore:{n:'철광석',i:'🟤',d:'화로에서 녹이면 철이 돼요'},
+  stone:{n:'석재',i:'⬛',d:'바위를 캐서 얻는 돌 · 땅속 6칸 아래 암석층을 곡괭이로 파도 나와요'},
+  obsidian:{n:'흑요석',i:'🌑',d:'용암에 물을 부으면 식어서 생겨요 · 작업대에서 흑요석 블록으로 만들어요'},
+  fossil:{n:'화석',i:'🦴',d:'땅속 깊은 암석층에서 가끔 나와요 — 아주 옛날 생물의 흔적'},
+  well:{n:'우물(지하수)',i:'💦',d:'땅을 깊이 파면 솟아나는 지하수'}, ore:{n:'철광석',i:'🟤',d:'화로에서 녹이면 철이 돼요'},
   iron:{n:'철괴',i:'🔩',d:'철광석을 제련해 얻은 금속'},
   tore:{n:'티타늄 광석',i:'🔷',d:'눈 덮인 산·바위산의 푸른 광석 · 철곡괭이 이상으로 캐요 · 화로에서 녹이면 티타늄이 돼요'}, ti:{n:'티타늄 괴',i:'🔹',d:'가볍고 아주 단단한 금속 — 최고급 도구의 재료'}, sand:{n:'모래',i:'🟨',d:'화로에서 녹이면 유리가 돼요 · 들고 구덩이를 왼쪽 클릭하면 메울 수 있어요'},
-  clay:{n:'점토',i:'🟧',d:'화로에서 구우면 벽돌이 돼요 · 들고 구덩이를 왼쪽 클릭하면 메울 수 있어요'}, brick:{n:'벽돌',i:'🧱',d:'점토를 구워 만든 단단한 건축 재료'},
+  clay:{n:'점토',i:'🟧',d:'물가 진흙 땅이나 땅속 3칸 아래 점토층에서 나와요 · 화로에서 구우면 벽돌이 돼요 · 들고 구덩이를 왼쪽 클릭하면 메울 수 있어요'}, brick:{n:'벽돌',i:'🧱',d:'점토를 구워 만든 단단한 건축 재료'},
   glass:{n:'유리',i:'💠',d:'모래를 녹여 만든 투명한 재료'},
   berry:{n:'산딸기',i:'🍓',food:12,water:3,d:'달콤한 열매'}, mush:{n:'버섯',i:'🍄',food:8,d:'숲에서 주운 버섯'},
   fish:{n:'생선',i:'🐟',food:6,hp:-4,d:'날생선 · 고양이가 좋아해요'}, cfish:{n:'구운 생선',i:'🍣',food:28,hp:4,d:'든든한 음식 · 강아지가 좋아해요'},
@@ -428,6 +431,7 @@ const ITEMS = {
   sblock:{n:'돌 블록',i:'⬜',block:1,sw:'stone',d:'불에 타지 않는 튼튼한 블록'},
   bblock:{n:'벽돌 블록',i:'🧱',block:1,sw:'brick',d:'가지런히 쌓기 좋은 튼튼한 블록'},
   dirt:{n:'흙 블록',i:'🟫',block:1,sw:'dirt',d:'잔디 땅을 삽으로 파면 나와요 · 구덩이를 메우거나 쌓을 수 있어요'},
+  oblock:{n:'흑요석 블록',i:'⬛',block:1,sw:'obsidian',d:'용암이 식어 생긴 검은 유리 돌 — 가장 단단한 블록'},
   woolb:{n:'양털 블록',i:'⬜',block:1,sw:'wool',d:'푹신한 흰 블록 — 카펫·이불·장식에 좋아요'},
   window:{n:'유리창',i:'🪟',block:1,sw:'glass',d:'빛이 들어오는 벽 블록'},
   stair:{n:'나무 계단',i:'📐',block:1,sw:'wood',d:'오르내리거나 경사 지붕을 만들어요 (바라보는 쪽으로 높아져요)'},
@@ -437,11 +441,11 @@ const ITEMS = {
 };
 const BLK = {
   wblock:{mat:'wood',solid:1,hits:3,tool:'axe'}, thatch:{mat:'thatch',solid:1,hits:1}, dirt:{mat:'dirt',solid:1,hits:2,tool:'shovel'}, woolb:{mat:'wool',solid:1,hits:1},
-  sblock:{mat:'stone',solid:1,hits:4,tool:'pick'}, bblock:{mat:'brick',solid:1,hits:4,tool:'pick'},
+  sblock:{mat:'stone',solid:1,hits:4,tool:'pick'}, oblock:{mat:'obsidian',solid:1,hits:6,tool:'pick'}, bblock:{mat:'brick',solid:1,hits:4,tool:'pick'},
   window:{mat:'glass',solid:1,hits:1}, stair:{mat:'wood',solid:1,half:1,hits:2,tool:'axe'},
   door:{solid:1,door:1,hits:2,tool:'axe'}, torch:{solid:0,furn:1,hits:1}, bed:{solid:1,half:1,furn:1,hits:2,tool:'axe'},
 };
-const BCOLR={wood:'#c99a62',stone:'#9a9ea3',brick:'#b5523b',thatch:'#d9b45a',glass:'#bfe4f5'};
+const BCOLR={obsidian:'#2a2433',wood:'#c99a62',stone:'#9a9ea3',brick:'#b5523b',thatch:'#d9b45a',glass:'#bfe4f5'};
 
 // ===================== 제작법 =====================
 const CATS=[{k:'mat',n:'재료',i:'🧵'},{k:'tool',n:'도구',i:'🪓'},{k:'build',n:'건축',i:'🏠'},{k:'place',n:'설치물',i:'🔥'},{k:'food',n:'요리',i:'🍣'},{k:'smelt',n:'제련',i:'⚗️'}];
@@ -473,6 +477,7 @@ const RECIPES = [
   {o:'window',q:2, need:{glass:1,plank:1}, st:'bench', cat:'build'},
   {o:'bblock',q:4, need:{brick:2}, st:'bench', cat:'build'},
   {o:'woolb', q:2, need:{wool:2}, cat:'build'},
+  {o:'oblock', q:2, need:{obsidian:1}, st:'bench', cat:'build'},
   {o:'bench', q:1, need:{plank:4}, cat:'place'},
   {o:'fire',  q:1, need:{stick:3,log:1,pebble:3}, cat:'place'},
   {o:'furnace',q:1,need:{stone:6}, st:'bench', cat:'place'},
@@ -488,6 +493,9 @@ const STOK = {bench:['bench'], fire:['fire','furnace'], furnace:['furnace']};
 
 // ===================== 기술 도감 (학습 카드) =====================
 const TECH = {
+  well:{t:'지하수와 우물', how:'땅을 4칸 넘게 깊이 파다 보면 열려요', d:'빗물은 땅속 모래·자갈 틈으로 스며들어 지하수가 돼요. 지하수가 고인 층(대수층)까지 땅을 파면 물이 스며 나와 우물이 돼요. 옛날 마을은 우물 둘레에 모여 살았어요.', q:'우물 옆에 화장실이나 쓰레기를 두면 왜 안 될까?'},
+  fossil:{t:'화석과 지층', how:'땅속 깊은 암석층을 곡괭이로 파다 보면 열려요', d:'흙과 모래가 오랜 세월 차곡차곡 쌓여 굳으면 줄무늬 같은 지층이 돼요. 그 속에 묻힌 생물의 흔적이 화석이에요. 아래층일수록 더 오래전에 쌓였어요.', q:'높은 산에서 조개 화석이 나온다면 그곳은 옛날에 어땠을까?'},
+  obsidian:{t:'용암과 흑요석', how:'땅속 깊은 곳의 용암에 물 한 그릇을 부으면 열려요', d:'땅속 깊은 곳은 아주 뜨거워 암석이 녹은 마그마가 있어요. 용암이 물을 만나 아주 빨리 식으면 결정이 자랄 틈이 없어 검은 유리 같은 흑요석이 돼요. 옛사람들은 흑요석을 깨뜨려 날카로운 칼과 화살촉을 만들었어요.', q:'천천히 식은 돌과 빨리 식은 돌은 무엇이 다를까?'},
   rope:{t:'섬유 꼬기', d:'가는 풀 섬유도 여러 가닥을 꼬면 섬유끼리 마찰이 생겨 잘 풀리지 않고 훨씬 큰 힘을 견뎌요. 다리를 매다는 강철 케이블도 가는 철선을 꼬아 만들어요.', q:'한 가닥보다 여러 가닥을 꼰 줄이 더 튼튼한 까닭은 무엇일까?'},
   plank:{t:'제재 — 통나무를 판재로', d:'통나무를 길이 방향으로 켜서 판재를 만드는 일을 제재라고 해요. 나무는 결 방향으로는 강하지만 결과 직각 방향으로는 쉽게 쪼개져요.', q:'집의 기둥과 바닥 판자는 나뭇결을 어느 방향으로 놓아야 할까?'},
   axe:{t:'조립 도구 — 돌도끼', d:'날(돌)·자루(나무)·결속(끈) 세 부품을 조립한 도구예요. 긴 자루 끝의 날은 손보다 빠르게 움직여 큰 충격을 주고, 쐐기 모양 날이 힘을 모아 나무를 쪼개요.', q:'자루가 길면 왜 더 세게 찍을 수 있을까?'},
@@ -565,7 +573,7 @@ const PETDEF = {
   dog:{n:'강아지',i:'🐶',food:['cfish','cmeat'],need:2,home:[B.GRASS],sp:5.6,name:'멍멍이',guard:{dmg:2,cd:1,r:14},ab:'냄새를 맡아 숨은 보물 상자·철광석을 찾아 짖어 알려 주고, 늑대·곰이 오면 달려가 물어요',hint:'평원, 표지판 근처를 돌아다녀요'},
   cat:{n:'고양이',i:'🐱',food:['fish'],need:3,home:[B.FOREST],sp:5.2,name:'나비',guard:{dmg:1,cd:.7,r:12},ab:'곁에 있으면 낚시가 2배 빨라지고 더 잘 잡히며, 늑대·곰이 오면 할퀴어 쫓아내요',hint:'숲속 그늘을 좋아해요'},
   eagle:{n:'독수리',i:'🦅',food:['meat'],need:2,home:[B.STONE,B.SNOW],sp:7,fly:1,name:'하늘이',guard:{dmg:2,cd:1.3,r:20},ab:'머리 위를 날며 정찰해 지도를 2배 넓게 밝혀 주고, 사나운 동물이 오면 급강하해 공격해요',hint:'높은 바위산 위를 맴돌아요'},
-  lizard:{n:'도마뱀',i:'🦎',food:['cactus'],need:2,home:[B.DESERT],sp:4.8,name:'꼬리',ab:'사막 생존의 달인! 곁에 있으면 배고픔·목마름이 30% 천천히 줄어요',hint:'뜨거운 사막의 선인장 근처에 숨어 있어요'},
+  lizard:{n:'도마뱀',i:'🦎',food:['cactus','berry','mush'],need:1,home:[B.DESERT,B.SAND],sp:4.8,name:'꼬리',ab:'사막 생존의 달인! 곁에 있으면 배고픔·목마름이 30% 천천히 줄어요',hint:'사막이나 바닷가 모래사장에서 쉬고 있어요 · 🌵선인장 조각, 🍓산딸기, 🍄버섯 중 하나를 1번만 주면 친구가 돼요'},
   turtle:{n:'거북이',i:'🐢',food:['fiber'],need:1,home:[B.SAND],sp:2.6,swim:1,name:'느림보',ab:'함께라면 깊은 물에서도 헤엄칠 수 있어요',hint:'바닷가 모래사장에서 쉬고 있어요'},
 };
 
@@ -615,6 +623,14 @@ function genTerrain(){
     let w=false; for(const n of [k-1,k+1,k-V,k+V]) if(bio[n]<=B.WATER) w=true;
     if(w && rnd()<(bio[k]===B.SAND?.3:.12)) bio[k]=B.CLAY;
   }
+  // 진흙 강가 넓히기: 물가 모래·잔디를 조금 더 점토로 바꾸고, 점토 옆 칸도 함께 점토로 (rnd 순서는 그대로 유지)
+  { const hr=(i,j,s)=>{ let h=(i*374761393+j*668265263+seed*2654435761+s*1013904223)>>>0; h=Math.imul(h^(h>>>13),1274126177)>>>0; return ((h^(h>>>16))>>>0)/4294967296; };
+    for(let j=1;j<N;j++) for(let i=1;i<N;i++){ const k=vid(i,j); if(bio[k]!==B.SAND&&bio[k]!==B.GRASS) continue;
+      let w=false; for(const n of [k-1,k+1,k-V,k+V]) if(bio[n]<=B.WATER) w=true;
+      if(w && hr(i,j,1)<(bio[k]===B.SAND?.25:.15)) bio[k]=B.CLAY; }
+    const grow=[]; for(let j=1;j<N;j++) for(let i=1;i<N;i++){ const k=vid(i,j); if(bio[k]!==B.CLAY) continue;
+      for(const n of [k-1,k+1,k-V,k+V]) if((bio[n]===B.SAND||bio[n]===B.GRASS) && hr(n%V,(n/V)|0,2)<.55) grow.push(n); }
+    for(const n of grow) bio[n]=B.CLAY; }
   // 시작 장소: 숲과 물이 가까운 평원 후보 중에서 섬마다 무작위로 고름 (매번 다른 곳에서 시작)
   let best=null, bd=1e9; const cand=[];
   for(let j=14;j<N-14;j+=2) for(let i=14;i<N-14;i+=2){
@@ -642,7 +658,16 @@ const HOLE=new Int16Array(SIZE*SIZE).fill(-999); let holeCount=0, holeTex=null, 
 function holeAt(ix,iz){ return ix<0||iz<0||ix>=SIZE||iz>=SIZE ? -999 : HOLE[iz*SIZE+ix]; }
 // 물높이(0)보다 깊은 구덩이라도 바다·강·물찬 구덩이와 옆으로 붙어 있을 때만 물이 차요 (마인크래프트처럼)
 const WET=new Uint8Array(SIZE*SIZE), DIG_MIN=-16;   // DIG_MIN: 이보다 아래는 단단한 암반
-function dryHole(x,z){ const ix=Math.floor(x), iz=Math.floor(z); if(ix<0||iz<0||ix>=SIZE||iz>=SIZE) return false; const k=iz*SIZE+ix; return HOLE[k]>-999 && !WET[k]; }
+// 땅속 층: 깊이(파 내려간 칸 수)에 따라 흙 → 점토층(3~5) → 암석층(6~, 곡괭이) · 지하수(4~8칸, 대수층이 있는 곳) · 용암(10칸~, 마그마가 있는 곳)
+const FLUID=new Uint8Array(SIZE*SIZE);   // 1 = 지하수(우물), 2 = 용암
+function fluidAt(x,z){ const ix=Math.floor(x), iz=Math.floor(z); return ix<0||iz<0||ix>=SIZE||iz>=SIZE||HOLE[iz*SIZE+ix]===-999 ? 0 : FLUID[iz*SIZE+ix]; }
+function ugHash(a,b,c){ let h=(a*374761393+b*668265263+seed*2654435761+c*1013904223)>>>0; h=Math.imul(h^(h>>>13),1274126177)>>>0; return ((h^(h>>>16))>>>0)/4294967296; }
+const hasAquifer=(ix,iz)=>ugHash(ix>>3,iz>>3,7)<.45;     // 8×8칸 구역마다 지하수층이 있거나 없어요
+const hasMagma=(ix,iz)=>ugHash(ix>>4,iz>>4,9)<.6;       // 16×16칸 구역마다 깊은 곳에 마그마가 있거나 없어요
+const cellTop0=(ix,iz)=>Math.floor(terrainH(ix+.5,iz+.5)+.25);
+const digDepth=(ix,iz,f)=>cellTop0(ix,iz)-f;
+const lavaCells=new Set();
+function dryHole(x,z){ const ix=Math.floor(x), iz=Math.floor(z); if(ix<0||iz<0||ix>=SIZE||iz>=SIZE) return false; const k=iz*SIZE+ix; return HOLE[k]>-999 && !WET[k] && FLUID[k]!==1; }
 // 물 판정용 높이: 마른 구덩이는 땅으로 취급 (헤엄·물 마시기·설치 금지 판정에 사용)
 function wH(x,z){ return dryHole(x,z) ? 1 : heightAt(x,z); }
 function updateWet(){
@@ -722,17 +747,19 @@ function holeCut(sh,lim){ sh.uniforms.holeTex={value:holeTex};
 }
 // ===== 땅 고르기 (삽): 지형 꼭짓점 높이를 바꾸고 해당 칸들의 메시를 다시 그림 =====
 let terrainMesh=null; const leveled=new Map();
-function setHole(ix,iz,f){ const k=iz*SIZE+ix; if(HOLE[k]===-999&&f>-999) holeCount++; else if(HOLE[k]>-999&&f===-999) holeCount--; HOLE[k]=f; if(f===-999) WET[k]=0; holeTex.image.data[k]=f===-999?0:WET[k]?128:255; holeTex.needsUpdate=true; }   // 물이 차는지는 updateWet()이 정해요
+function setHole(ix,iz,f){ const k=iz*SIZE+ix; if(HOLE[k]===-999&&f>-999) holeCount++; else if(HOLE[k]>-999&&f===-999) holeCount--; HOLE[k]=f; if(f===-999){ WET[k]=0; FLUID[k]=0; lavaCells.delete(k); } holeTex.image.data[k]=f===-999?0:WET[k]?128:255; holeTex.needsUpdate=true; }   // 물이 차는지는 updateWet()이 정해요
 // 구덩이 벽·바닥 메시 다시 만들기
 function rebuildPits(){
   updateWet();
-  const pos=[], col=[], sand=new THREE.Color('#ecd9a0'), clay=new THREE.Color('#c79a7a'), dirt=new THREE.Color('#b08458'), tc=new THREE.Color();
+  const pos=[], col=[], sand=new THREE.Color('#ecd9a0'), clay=new THREE.Color('#c79a7a'), dirt=new THREE.Color('#b08458'), rockC=new THREE.Color('#8d8f93'), deepC=new THREE.Color('#6f6a70'), tc=new THREE.Color();
+  // 깊이에 따라 층 색: 겉흙 → 점토층 → 암석층 → 깊은 암석층 (줄무늬 지층이 보여요)
+  const layerC=(ix,iz,y,base)=>{ const d=cellTop0(ix,iz)-y; return d>=10?deepC:d>=6?rockC:(d>=3&&base===dirt)?clay:base; };
   const quad=(a,b,c,d,cl)=>{ for(const v of [a,b,c,a,c,d]){ pos.push(...v); col.push(cl.r,cl.g,cl.b); } };
   // 한 칸(1m)마다 밝기를 살짝 바꿔서 블록처럼 정육면체 층이 보이게 해요
   const shade=(base,k)=>tc.copy(base).multiplyScalar(k);
   for(let iz=0;iz<SIZE;iz++) for(let ix=0;ix<SIZE;ix++){ const f=HOLE[iz*SIZE+ix]; if(f===-999) continue;
     const bb=biomeAt(ix+.5,iz+.5), base=bb===B.CLAY?clay:(bb===B.GRASS||bb===B.FOREST)?dirt:sand;
-    quad([ix,f,iz],[ix+1,f,iz],[ix+1,f,iz+1],[ix,f,iz+1],shade(base,((ix+iz+f)&1)?1:.92));
+    quad([ix,f,iz],[ix+1,f,iz],[ix+1,f,iz+1],[ix,f,iz+1],shade(layerC(ix,iz,f,base),((ix+iz+f)&1)?1:.92));
     // 벽 4면: 옆 칸이 구덩이가 아니면 땅 높이까지, 옆이 더 얕은 구덩이면 그 바닥까지 (1칸 높이씩 나눠 그려요)
     for(const [dx,dz,ax,az,bx,bz] of [[-1,0,ix,iz,ix,iz+1],[1,0,ix+1,iz,ix+1,iz+1],[0,-1,ix,iz,ix+1,iz],[0,1,ix,iz+1,ix+1,iz+1]]){
       const nf=holeAt(ix+dx,iz+dz); let ta,tb;
@@ -740,14 +767,29 @@ function rebuildPits(){
       if(ta<=f&&tb<=f) continue;
       const hi=Math.max(ta,tb), side=dx?1:.9;
       for(let y=f;y<hi;y++){ const last=y+1>=Math.min(ta,tb)-1e-6, ua=last?Math.max(y,ta):y+1, ub=last?Math.max(y,tb):y+1;
-        quad([ax,y,az],[bx,y,bz],[bx,ub,bz],[ax,ua,az],shade(base,side*(((y-f)&1)?.8:.92)));
+        quad([ax,y,az],[bx,y,bz],[bx,ub,bz],[ax,ua,az],shade(layerC(ix,iz,y,base),side*(((y-f)&1)?.8:.92)));
         if(last) break; } } }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); g.computeVertexNormals();
   pitMesh.geometry.dispose(); pitMesh.geometry=g;
+  rebuildFluids();
 }
+// 우물 물·용암 표면 (구덩이 바닥에서 0.8칸 높이)
+let wellMesh=null, lavaMesh=null;
+function rebuildFluids(){
+  if(!wellMesh){ wellMesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshLambertMaterial({color:'#3f93d8',transparent:true,opacity:.82,side:THREE.DoubleSide})); scene.add(wellMesh);
+    lavaMesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:'#ff6a1a',side:THREE.DoubleSide})); scene.add(lavaMesh); }
+  const wp=[], lp=[]; lavaCells.clear();
+  for(let k=0;k<SIZE*SIZE;k++){ const fl=FLUID[k]; if(!fl) continue; const f=HOLE[k]; if(f===-999){ FLUID[k]=0; continue; }
+    const ix=k%SIZE, iz=(k-ix)/SIZE, y=f+.8, a=fl===1?wp:lp; if(fl===2) lavaCells.add(k);
+    a.push(ix,y,iz, ix+1,y,iz, ix+1,y,iz+1, ix,y,iz, ix+1,y,iz+1, ix,y,iz+1); }
+  for(const [m,a] of [[wellMesh,wp],[lavaMesh,lp]]){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(a,3)); g.computeVertexNormals(); m.geometry.dispose(); m.geometry=g; }
+}
+function nearLava(r){ for(const k of lavaCells){ const ix=k%SIZE, iz=(k-ix)/SIZE; if(Math.hypot(ix+.5-P.x,iz+.5-P.z)<r) return true; } return false; }
 // 삽으로 한 칸 파기: 블록 격자에 맞춘 1×1×1 정육면체 구덩이. 같은 칸을 또 파면 1칸씩 계속 아래로 깊어져요 (마인크래프트처럼)
 function digCell(x,z){
   const ix=Math.floor(x), iz=Math.floor(z), cur=holeAt(ix,iz), top=Math.floor(terrainH(ix+.5,iz+.5)+.25);
+  if(cur>-999 && FLUID[iz*SIZE+ix]===1){ toastOnce('digwell','💦 지하수가 솟는 우물이에요. 그릇으로 물을 뜨거나, 흙·블록으로 메울 수 있어요'); return false; }
+  if(cur>-999 && FLUID[iz*SIZE+ix]===2){ toastOnce('diglava','🌋 용암이에요! 물 한 그릇을 부으면 식어서 흑요석이 돼요'); return false; }
   if(cur>-999 && WET[iz*SIZE+ix]){ toastOnce('digwet','💧 물이 찬 구덩이는 더 팔 수 없어요. 블록으로 메워 보세요'); return false; }
   if((cur>-999?cur:top)-1<DIG_MIN){ toastOnce('deepest','🪨 단단한 암반이라 더 깊이 팔 수 없어요'); return false; }
   for(const o of nearObjs(ix+.5,iz+.5,1)) if(o.alive && o.r && Math.abs(o.x-ix-.5)<o.r+.5 && Math.abs(o.z-iz-.5)<o.r+.5){ toastOnce('digobj',`${ONAME[o.type]||'물체'}을(를) 먼저 치워 주세요`); return false; }
@@ -770,6 +812,7 @@ function fillTarget(t){
 }
 function fillCell(fi,mat){
   const {ix,iz,f}=fi, top=Math.floor(terrainH(ix+.5,iz+.5)+.25), nf=f+1;
+  { const k=iz*SIZE+ix; if(FLUID[k]){ FLUID[k]=0; lavaCells.delete(k); } }
   setHole(ix,iz,nf>=top?-999:nf); groundHits.delete(ix*1000+iz); rebuildPits();
   return nf>=top;
 }
@@ -1009,13 +1052,14 @@ function texCanvas(kind){
     x.fillStyle='#74787d'; x.fillRect(0,15,32,1); x.fillRect(15,0,1,15); x.fillRect(7,16,1,16); x.fillRect(24,16,1,16); x.fillRect(0,31,32,1); }
   else if(kind==='brick'){ x.fillStyle='#e3d6c4'; x.fillRect(0,0,32,32); for(let r=0;r<4;r++) for(let k=-1;k<2;k++){ x.fillStyle=R()<.5?'#b5523b':'#a84a34'; x.fillRect(k*16+(r%2?8:0)+1,r*8+1,14,6); } }
   else if(kind==='thatch'){ x.fillStyle='#d9b45a'; x.fillRect(0,0,32,32); for(let k=0;k<80;k++){ x.fillStyle=R()<.5?'#c49c42':'#e8c875'; x.fillRect(R()*32|0,R()*32|0,1,3+R()*6|0); } x.fillStyle='#b08a38'; x.fillRect(0,10,32,1); x.fillRect(0,21,32,1); }
+  else if(kind==='obsidian'){ x.fillStyle='#231d2b'; x.fillRect(0,0,32,32); for(let k=0;k<40;k++){ x.fillStyle=R()<.5?'#3a2f4a':'#141019'; x.fillRect(R()*30|0,R()*30|0,2+R()*4|0,1+R()*2|0); } x.fillStyle='rgba(170,140,230,.35)'; x.fillRect(4,5,6,2); x.fillRect(20,18,5,2); }
   else if(kind==='dirt'){ x.fillStyle='#8a6440'; x.fillRect(0,0,32,32); for(let k=0;k<70;k++){ x.fillStyle=R()<.5?'#7a5636':'#9c7550'; x.fillRect(R()*31|0,R()*31|0,1+R()*3|0,1+R()*2|0); } }
   else if(kind==='wool'){ x.fillStyle='#f4f1ea'; x.fillRect(0,0,32,32); for(let k=0;k<60;k++){ x.fillStyle=R()<.5?'#e6e1d6':'#ffffff'; x.beginPath(); x.arc(R()*32,R()*32,1.5+R()*2.5,0,6.3); x.fill(); } }
   else if(kind==='glass'){ x.fillStyle='rgba(190,228,245,.38)'; x.fillRect(0,0,32,32); x.fillStyle='#a87849'; x.fillRect(0,0,32,3); x.fillRect(0,29,32,3); x.fillRect(0,0,3,32); x.fillRect(29,0,3,32); x.fillRect(15,0,2,32); x.fillRect(0,15,32,2); x.fillStyle='rgba(255,255,255,.7)'; x.fillRect(6,6,6,2); x.fillRect(19,19,5,2); }
   return c;
 }
 const TEXURL={}, BMAT={};
-for(const k of ['wood','stone','brick','thatch','glass','wool','dirt']){
+for(const k of ['wood','stone','brick','thatch','glass','wool','dirt','obsidian']){
   const c=texCanvas(k), t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace;
   TEXURL[k]=c.toDataURL(); BMAT[k]=new THREE.MeshLambertMaterial(k==='glass'?{map:t,transparent:true,depthWrite:false}:{map:t});
 }
@@ -1026,7 +1070,7 @@ let doorsDirty=true, blocksDirty=true, houseDirty=true, cutLevel=null, cutCenter
 const BMESH={};
 function initBlockMeshes(){
   const box=new THREE.BoxGeometry(1,1,1); box.translate(.5,.5,.5);
-  for(const t of ['wblock','sblock','bblock','thatch','window','woolb','dirt']){ const m=new THREE.InstancedMesh(box,BMAT[BLK[t].mat],4000); m.count=0; m.castShadow=t!=='window'; m.receiveShadow=true; m.frustumCulled=false; scene.add(m); BMESH[t]=m; }
+  for(const t of ['wblock','sblock','bblock','thatch','window','woolb','dirt','oblock']){ const m=new THREE.InstancedMesh(box,BMAT[BLK[t].mat],4000); m.count=0; m.castShadow=t!=='window'; m.receiveShadow=true; m.frustumCulled=false; scene.add(m); BMESH[t]=m; }
   const sh=new THREE.Shape(); sh.moveTo(0,0); sh.lineTo(1,0); sh.lineTo(1,.5); sh.lineTo(.5,.5); sh.lineTo(.5,1); sh.lineTo(0,1); sh.lineTo(0,0);
   const sg=new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false}); sg.translate(-.5,0,-.5);
   BMESH.stair=new THREE.InstancedMesh(sg,BMAT.wood,2000);
@@ -1334,13 +1378,13 @@ function nameTag(text){
 const pets=[];
 function addPet(kind,x,z,opt={}){
   const d=PETDEF[kind], m=makePetMesh(kind);
-  const p=Object.assign({kind,x,z,y:heightAt(x,z),face:Math.random()*6,mode:'wild',aff:0,name:d.name,mesh:m,walk:0,wt:0,wx:null,wz:null,homeX:x,homeZ:z,isPet:true,alive:true,pr:.75,hy:.35,idle:0},opt);
+  const p=Object.assign({kind,x,z,y:heightAt(x,z),face:Math.random()*6,mode:'wild',aff:0,name:d.name,mesh:m,walk:0,wt:0,wx:null,wz:null,homeX:x,homeZ:z,isPet:true,alive:true,pr:kind==='lizard'?1.1:.75,hy:.35,idle:0},opt);
   scene.add(m.g); pets.push(p); if(p.mode!=='wild') setTag(p); return p;
 }
 function setTag(p){ if(p.tag) p.mesh.g.remove(p.tag); p.tag=nameTag(`${PETDEF[p.kind].i} ${p.name}`); p.tag.position.y=PETDEF[p.kind].fly?.9:1.15; p.mesh.g.add(p.tag); }
 function spawnWildPets(tamedCount){
   for(const kind in PETDEF){
-    const want=2-(tamedCount[kind]||0);
+    const want=(kind==='lizard'?4:2)-(tamedCount[kind]||0);
     for(let n=0;n<want;n++){
       let pos=null;
       for(let t=0;t<3000&&!pos;t++){
@@ -1388,7 +1432,7 @@ function wearTool(){
   s.dur--; if(s.dur<=0){ inv[selSlot]=null; toast(`💥 ${ITEMS[s.id].i} ${ITEMS[s.id].n}이(가) 부서졌어요! 다시 만들어야 해요`); beep(110,.25,'sawtooth',.06); }
   refreshInv();
 }
-function nearStation(st){ return stations.some(o=>o.alive && STOK[st].includes(o.type) && Math.hypot(o.x-P.x,o.z-P.z)<3.5); }
+function nearStation(st){ return stations.some(o=>o.alive && STOK[st].includes(o.type) && Math.hypot(o.x-P.x,o.z-P.z)<3.5) || ((st==='fire'||st==='furnace') && lavaCells.size>0 && nearLava(3.5)); }
 // 직접 그린 아이콘 (이모지에 알맞은 것이 없는 아이템)
 const ICONIMG={stick:(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'); x.lineCap='round';
   const line=(w,col,pts)=>{ x.strokeStyle=col; x.lineWidth=w; x.beginPath(); x.moveTo(pts[0],pts[1]); for(let k=2;k<pts.length;k+=2) x.lineTo(pts[k],pts[k+1]); x.stroke(); };
@@ -1479,8 +1523,8 @@ function renderPanel(){
       inner=has?`<div class="bigic">${T.i}</div><div class="nm">${T.t}</div><div class="codexText">${T.d}<div class="q">🤔 ${T.q}</div></div>`
                :`<div class="bigic locked">${T.i}</div><div class="nm">🔒 ???</div><div class="ds">${key==='house'?'벽·문·지붕으로 집을 완성하면 열려요':`내 집에 '${cr.n}'를 해내면 열려요`}</div>`;
     } else if(codexSub==='tech'){ const T=TECH[key], it=ITEMS[key], has=codex.has('c:'+key);
-      inner=has?`<div class="bigic">${it.i}</div><div class="nm">${T.t}</div><div class="ds">${it.n}을(를) 만들며 발견</div><div class="codexText">${T.d}<div class="q">🤔 ${T.q}</div></div>`
-               :`<div class="bigic locked">${it.i}</div><div class="nm">🔒 ???</div><div class="ds">${it.n}을(를) 처음 만들면 열려요</div>`;
+      inner=has?`<div class="bigic">${it.i}</div><div class="nm">${T.t}</div><div class="ds">${T.how?'땅속에서 발견':it.n+'을(를) 만들며 발견'}</div><div class="codexText">${T.d}<div class="q">🤔 ${T.q}</div></div>`
+               :`<div class="bigic locked">${it.i}</div><div class="nm">🔒 ???</div><div class="ds">${T.how||it.n+'을(를) 처음 만들면 열려요'}</div>`;
     } else { const Hh=HERITAGE[key], has=codex.has('h:'+key);
       inner=has?`<div class="bigic">${Hh.i}</div><div class="nm">${Hh.t}</div><div class="codexText">${Hh.d}<div class="q">🤔 ${Hh.q}</div></div>`
                :`<div class="bigic locked">🎁</div><div class="nm">🔒 ???</div><div class="ds">섬 어딘가의 보물 상자에 잠들어 있어요</div>`; }
@@ -1739,6 +1783,7 @@ function bark(){ beep(420,.07,'sawtooth',.05); setTimeout(()=>beep(380,.09,'sawt
 
 // ===================== 조준 =====================
 const isShovel=id=>!!(id&&ITEMS[id]&&ITEMS[id].tool==='shovel');
+const isPickId=id=>!!(id&&ITEMS[id]&&ITEMS[id].tool==='pick');
 const NEED={tree:'axe',stump:'axe',cactus:'axe',rock:'pick',ore:'pick',tore:'pick'};
 const HITS={tree:4,stump:1,rock:5,ore:6,tore:10,cactus:2,bench:3,fire:2,furnace:4};
 const ONAME={tree:'🌳 나무',stump:'🪵 그루터기',rock:'🪨 바위',ore:'🟤 철광석 바위',tore:'🔷 티타늄 광석 바위',bush:'🍓 산딸기 덤불',grass:'🌿 풀',pebble:'🪨 돌멩이',stick:'🍂 나뭇가지',mush:'🍄 버섯',cactus:'🌵 선인장',bench:'🛠️ 작업대',fire:'🔥 모닥불',furnace:'🏭 화로',chest:'🎁 보물 상자',sign:'🪧 표지판'};
@@ -1773,7 +1818,7 @@ function findTarget(){
     const swingMode=!(it&&(it.block||it.place||FILLMAT[h]||['bowl','rod','shovel','bow'].includes(it.tool)));
     if(swingMode){ const nf=nearFront(); if(nf) return nf.isAnimal?{animal:nf,near:true}:{obj:nf,near:true}; } }
   let gp=null, gt=null;
-  for(let t=.3;t<40;t+=.2){ const x=o.x+camDir.x*t, y=o.y+camDir.y*t, z=o.z+camDir.z*t, h=heightAt(x,z); if(y<(dryHole(x,z)?h:Math.max(h,0.02))){ gp={x,y,z,h,t}; break; } }
+  for(let t=.3;t<40;t+=.2){ const x=o.x+camDir.x*t, y=o.y+camDir.y*t, z=o.z+camDir.z*t, h=heightAt(x,z)+(fluidAt(x,z)?.8:0); if(y<(dryHole(x,z)||fluidAt(x,z)?h:Math.max(h,0.02))){ gp={x,y,z,h,t}; break; } }
   let best=null, bt=1e9;
   const cands=nearObjs(P.x,P.z,1); for(const p of pets) if(Math.abs(p.x-P.x)<8&&Math.abs(p.z-P.z)<8) cands.push(p);
   for(const a of animals) if(Math.abs(a.x-P.x)<8&&Math.abs(a.z-P.z)<8) cands.push(a);
@@ -1799,7 +1844,7 @@ function findTarget(){
     const d=Math.hypot(gp.x-P.x,gp.z-P.z);
     if(d<=REACH+.6 && dockHeight(gp.x,gp.z)<0){
       const b=biomeAt(gp.x,gp.z);
-      const dry=dryHole(gp.x,gp.z), kind=!dry&&gp.h<-0.05?'water':(b===B.SAND||b===B.DESERT)?'sand':b===B.CLAY?'clay':'ground';
+      const dry=dryHole(gp.x,gp.z), fl=fluidAt(gp.x,gp.z), kind=fl===2?'lava':fl===1?'water':!dry&&gp.h<-0.05?'water':(b===B.SAND||b===B.DESERT)?'sand':b===B.CLAY?'clay':'ground';
       gt={ground:true,kind,x:gp.x,y:dry?gp.h:Math.max(gp.h,0),z:gp.z,h:gp.h};
       if(kind!=='ground' && !best) return gt;
     }
@@ -1828,11 +1873,12 @@ function describe(t){
     if(held&&ITEMS[held].block) return placeInfo&&placeInfo.ok?{txt:`왼쪽 클릭: ${ITEMS[held].n} 놓기 · 왼쪽 길게: ${it.n} 회수`}:{txt:`🚫 ${placeInfo?placeInfo.why:'놓을 수 없어요'} · 왼쪽 길게: ${it.n} 회수`,bad:true};
     return {txt:`${it.i} ${it.n} — 왼쪽 꾹: 부수기${BLK[b.type].tool?` (${BLK[b.type].tool==='axe'?'🪓 도끼':'⛏️ 곡괭이'}가 있으면 빨라요)`:''}`}; }
   if(held && ITEMS[held].block && placeInfo && !t.pet) return placeInfo.ok?{txt:`왼쪽 클릭: ${ITEMS[held].n} 놓기 · 왼쪽 길게: 블록 회수`}:{txt:`🚫 ${placeInfo.why}`,bad:true};
+  if(t.animal&&t.animal.kind==='lizard'&&PETDEF.lizard.food.includes(held)) return {txt:'🦎 도마뱀 — 오른쪽 클릭으로 먹이 주고 친구 되기'};
   if(t.animal){ const a=t.animal, D=ANIMDEF[a.kind], w=weaponDmg(), danger=(D.hostile||a.angry)&&!isPeace();
     return {txt:`${D.i} ${D.n}${danger?' ⚠️ 위험!':''} — ${w||danger?'클릭해서 공격':'🔱 돌창 같은 무기를 들면 사냥할 수 있어요'} (체력 ${a.hp}/${D.hp})`,bad:!w&&!danger}; }
   if(t.pet){ const p=t.pet, d=PETDEF[p.kind];
     if(p.mode==='wild'){ const likes=d.food.includes(held);
-      return {txt:`${d.i} ${d.n} — ${likes?'오른쪽 클릭으로 먹이 주기':`좋아하는 먹이: ${ITEMS[d.food[0]].i} ${ITEMS[d.food[0]].n}`} (♥ ${p.aff}/${d.need})`,bad:!likes}; }
+      return {txt:`${d.i} ${d.n} — ${likes?'오른쪽 클릭으로 먹이 주기':`좋아하는 먹이: ${d.food.map(f=>ITEMS[f].i+' '+ITEMS[f].n).join(' / ')}`} (♥ ${p.aff}/${d.need})`,bad:!likes}; }
     return {txt:`${d.i} ${p.name} — 왼쪽: 쓰다듬기 · 오른쪽: ${p.mode==='follow'?'기다려':'따라와'}`}; }
   if(t.obj){
     const o=t.obj, need=NEED[o.type];
@@ -1849,6 +1895,8 @@ function describe(t){
     if(held==='rod') return {txt:'💧 물 — 클릭해서 낚싯대 던지기'};
     return {txt:'💧 물 — 클릭: 손으로 마시기'};
   }
+  if(t.kind==='lava') return held==='water'?{txt:'🌋 용암 — 클릭: 물을 부어 식히기 (흑요석 얻기)'}:{txt:'🌋 용암 — 아주 뜨거워요! 💧 물 한 그릇을 들고 클릭하면 식어요 · 곁에서 굽기·제련 가능',bad:true};
+  if(t.ground && isPickId(held) && holeAt(Math.floor(t.x),Math.floor(t.z))>-999 && digDepth(Math.floor(t.x),Math.floor(t.z),holeAt(Math.floor(t.x),Math.floor(t.z))-1)>=6) return {txt:'🪨 암석층 — 클릭: 곡괭이로 캐 내려가기 (석재·광석·화석)'};
   if(t.kind==='ground' && isShovel(held)){ const bb=biomeAt(t.x,t.z); return {txt:(bb===B.GRASS||bb===B.FOREST?'🪏 잔디 땅 — 왼쪽: 파기(1칸 구덩이) · ':'⛰️ 바위 땅 — ')+'오른쪽: 평평하게 고르기'}; }
   if(t.kind==='sand'||t.kind==='clay'){ const nm=t.kind==='clay'?'🟧 진흙 땅':'🟨 모래 땅';
     return isShovel(held)?{txt:`${nm} — 클릭: 아래로 한 칸 파기 (계속 파면 더 깊어져요)`}:{txt:`${nm} — 🪏 나무삽을 들면 팔 수 있어요`,bad:true}; }
@@ -1871,6 +1919,15 @@ function act(){
   target=findTarget();
   const t=target; swing();
   if(t && t.ground && !firstPerson && cursorAim()) P.face=Math.atan2(t.x-P.x,t.z-P.z);   // 커서로 고른 곳을 바라보며 파요
+  if(t && t.kind==='lava'){ lastHitPos={x:t.x,y:t.y+.8,z:t.z};
+    if(heldId()==='water'){ const ix=Math.floor(t.x), iz=Math.floor(t.z), k=iz*SIZE+ix;
+      FLUID[k]=0; rebuildFluids(); removeItem('water',1); addItem('bowl',1,true); addItem('obsidian',2,false,lastHitPos); S.made.obsidian=1;
+      burst(ix+.5,HOLE[k]+1,iz+.5,'water'); burst(ix+.5,HOLE[k]+1,iz+.5,'obsidian'); noise(.5,.1,2500); beep(200,.2,'triangle',.05);
+      toast('💨 치이익! 용암이 식어 🌑 흑요석이 되었어요'); unlock('c:obsidian'); guideDirty=true; return; }
+    toastOnce('lavaclick','🌋 용암은 너무 뜨거워요! 🥣 그릇에 물을 떠 와서 부어 보세요'); return; }
+  if(t && t.ground && isPickId(heldId())){   // 곡괭이로 구덩이 바닥의 암석층 캐기
+    const ix=Math.floor(t.x), iz=Math.floor(t.z), cur=holeAt(ix,iz);
+    if(cur>-999 && digDepth(ix,iz,cur-1)>=6){ lastHitPos={x:t.x,y:t.y+.2,z:t.z}; digHit(t,'rock','stone'); return; } }
   if(t && t.kind==='ground' && isShovel(heldId())){   // 삽으로 잔디 땅 파기 (땅 고르기는 오른쪽 클릭)
     lastHitPos={x:t.x,y:t.y+.2,z:t.z};
     const bb=biomeAt(t.x,t.z);
@@ -1910,7 +1967,11 @@ function act(){
   }
   lastHitPos={x:t.x,y:t.y+.2,z:t.z};
   if(t.kind==='water'){
-    if(held==='bowl'){ addItem('water',1); wearTool(); noise(.2,.05,900); burst(t.x,0,t.z,'water'); return; }
+    if(held==='bowl'){   // 빈 그릇 1개 → 물 한 그릇 1개 (마시면 그릇이 돌아와요). 그릇이 남지 않으니 복사되지 않아요
+      const ws=inv.find(s=>s&&s.id==='water'&&s.n<STACK);
+      if(ws){ inv[selSlot]=null; ws.n++; } else inv[selSlot]={id:'water',n:1};
+      S.got.water=1; toast('+1 💧 물 한 그릇'); flyIcon('water',lastHitPos); refreshInv();
+      noise(.2,.05,900); burst(t.x,0,t.z,'water'); return; }
     if(held==='rod'){
       if(fishing){ toastOnce('fishing','🎣 기다리는 중…'); return; }
       const fast=petNear('cat',10); fishing={t:(1.5+Math.random()*2.5)*(fast?.5:1), x:t.x, z:t.z, cat:fast};
@@ -1928,10 +1989,35 @@ function act(){
 function digTopY(ix,iz){ const f=holeAt(ix,iz); return f>-999?f:Math.floor(terrainH(ix+.5,iz+.5)+.25); }
 function digHit(t,fx,item){
   const ix=Math.floor(t.x), iz=Math.floor(t.z), k=ix*1000+iz, h=(groundHits.get(k)||0)+1, yTop=digTopY(ix,iz);
+  // 흙을 3칸 이상 깊이 파 내려가면 점토층이 나와요 (어디서든 점토를 구할 수 있는 길)
+  let clayLayer=false; const nd=digDepth(ix,iz,yTop-1);   // 이번에 파면 몇 칸 깊이가 되는지
+  if(nd>=6 && item!=='stone'){ toastOnce('rocklayer','🪨 단단한 암석층이에요! ⛏️ 곡괭이를 들고 구덩이 바닥을 왼쪽 클릭해 더 깊이 캐요'); return; }
+  if(item==='dirt' && nd>=3){ item='clay'; fx='clay'; clayLayer=true; }
   digFx(ix,iz,yTop,fx,false); noise(.08,.06,700); wearTool();
   if(h<2){ groundHits.set(k,h); return; }
   groundHits.delete(k);
-  if(digCell(t.x,t.z)){ digFx(ix,iz,yTop,fx,true); noise(.18,.09,500); beep(140,.08,'triangle',.04); addItem(item,1); S.dug=(S.dug||0)+1; if(S.dug===1) toast('🕳️ 구덩이를 팠어요! 같은 칸을 또 파면 한 칸씩 계속 깊어져요. 파낸 흙·모래·점토를 들고 구덩이를 왼쪽 클릭하면 다시 메울 수 있어요. 깊이 팠다면 옆 벽을 한 칸씩 파서 계단을 만들고 점프(Space)로 올라오세요'); }
+  if(digCell(t.x,t.z)){ digFx(ix,iz,yTop,fx,true); noise(.18,.09,500); beep(140,.08,'triangle',.04); addItem(item,1); digFind(ix,iz,nd,item); if(clayLayer) toastOnce('claylayer','🟧 깊은 땅속에서 점토층이 나왔어요! 점토 2개를 화로에서 구우면 벽돌이 돼요'); S.dug=(S.dug||0)+1; if(S.dug===1) toast('🕳️ 구덩이를 팠어요! 같은 칸을 또 파면 한 칸씩 계속 깊어져요. 파낸 흙·모래·점토를 들고 구덩이를 왼쪽 클릭하면 다시 메울 수 있어요. 깊이 팠다면 옆 벽을 한 칸씩 파서 계단을 만들고 점프(Space)로 올라오세요'); }
+}
+// 깊이 판 칸에서 생기는 일: 암석층의 광석·화석, 지하수, 용암
+function digFind(ix,iz,d,item){
+  const k=iz*SIZE+ix, f=HOLE[k], from={x:ix+.5,y:f+.5,z:iz+.5};
+  if(item==='stone'){ const r=Math.random();
+    if(r<.06){ addItem('fossil',1,false,from); S.got.fossil=1; unlock('c:fossil'); }
+    else if(r<.2){ addItem('ore',1,false,from); toastOnce('deepore','🟤 암석층에서 철광석을 찾았어요!'); }
+    else if(d>=9 && r<.26){ addItem('tore',1,false,from); } }
+  if(d>=4 && d<=8 && hasAquifer(ix,iz) && !WET[k]){
+    FLUID[k]=1; rebuildFluids(); burst(ix+.5,f+1,iz+.5,'water'); noise(.5,.06,900); beep(520,.12,'sine',.04);
+    toast('💦 지하수가 솟아났어요! 우물이 되었어요 — 🥣 그릇으로 물을 뜨거나 손으로 마셔요'); S.wells=(S.wells||0)+1; unlock('c:well'); guideDirty=true; }
+  else if(d>=10 && hasMagma(ix,iz)){
+    FLUID[k]=2; rebuildFluids(); burst(ix+.5,f+1,iz+.5,'lava'); noise(.6,.1,300); beep(70,.4,'sawtooth',.06);
+    toast('🌋 용암이 솟았어요! 들어가면 다쳐요. 곁에서는 화로처럼 굽고 녹일 수 있고, 💧 물 한 그릇을 부으면 흑요석이 돼요'); S.lava=(S.lava||0)+1; guideDirty=true; }
+}
+// 용암 위에 서면 뜨거워요
+let lavaHurtT=0;
+function lavaTick(dt){
+  if(!lavaCells.size||deadT>0) return; lavaHurtT-=dt;
+  const ix=Math.floor(P.x), iz=Math.floor(P.z), k=iz*SIZE+ix;
+  if(lavaCells.has(k) && P.y<HOLE[k]+1.3 && lavaHurtT<=0){ lavaHurtT=.6; hurtPlayer(8,'용암',null,true); toastOnce('lavahot','🔥 앗 뜨거워! 용암 밖으로 빨리 나와요'); }
 }
 const regrowList=[];
 function harvest(o){
@@ -1989,9 +2075,13 @@ function eatHeld(){
 }
 function use(){
   const t=target, held=heldId(), it=held&&ITEMS[held];
+  if(t&&t.animal&&t.animal.kind==='lizard'&&PETDEF.lizard.food.includes(held)){   // 사냥용 도마뱀에게 먹이를 줘도 펫 친구가 돼요
+    const a=t.animal, x=a.x, z=a.z; removeAnimal(a); removeItem(held,1); swing();
+    const p=addPet('lizard',x,z); if(p){ p.mode='follow'; setTag(p); S.tamed.lizard=1; heartFx(x,p.y+.3,z,'💖'); banner('🦎 새 친구가 생겼어요!',`도마뱀 "${p.name}" — ${PETDEF.lizard.ab}`); guideDirty=true; }
+    return; }
   if(t&&t.pet&&!(t.pet.mode!=='wild'&&it&&(it.food||it.water))){ const p=t.pet, d=PETDEF[p.kind];
     if(p.mode==='wild'){
-      if(!d.food.includes(held)) return toastOnce('food'+p.kind,`${d.i} ${d.n}은(는) ${ITEMS[d.food[0]].i} ${ITEMS[d.food[0]].n}을(를) 좋아해요. 손에 들고 주세요`);
+      if(!d.food.includes(held)) return toastOnce('food'+p.kind,`${d.i} ${d.n}은(는) ${d.food.map(f=>ITEMS[f].i+' '+ITEMS[f].n).join(' / ')}을(를) 좋아해요. 손에 들고 주세요`);
       removeItem(held,1); p.aff++; heartFx(p.x,p.y,p.z); beep(700,.08,'sine'); swing();
       if(p.aff>=d.need){ p.mode='follow'; setTag(p); S.tamed[p.kind]=1; heartFx(p.x,p.y+.3,p.z,'💖');
         banner(`${d.i} 새 친구가 생겼어요!`,`${d.n} "${p.name}" — ${d.ab}`); if(p.kind==='dog') bark(); guideDirty=true; }
@@ -2132,7 +2222,7 @@ function placeHeld(){
 }
 
 // 효과: 파편 · 흔들림
-const PCOL={crit:'#ffe066',meat:'#b03030',b_wool:'#ffffff',b_wood:'#c99a62',b_stone:'#9a9ea3',b_brick:'#b5523b',b_thatch:'#d9b45a',b_glass:'#dff4ff',b_dirt:'#8a6440',dirt:'#8a6440',tree:'#7a5232',stump:'#7a5232',rock:'#9a9da1',ore:'#e8892e',tore:'#4fd2f0',bush:'#3f8a3a',grass:'#5fa844',pebble:'#8a8d91',stick:'#7a5232',mush:'#d9382e',cactus:'#4f9a45',water:'#bfe6ff',sand:'#efe0a8',clay:'#c09474',bench:'#b98450',fire:'#ff8a1f',furnace:'#7c7f83'};
+const PCOL={lava:'#ff6a1a',rock:'#8d8f93',obsidian:'#2a2433',b_obsidian:'#2a2433',fossil:'#e8dcc0',crit:'#ffe066',meat:'#b03030',b_wool:'#ffffff',b_wood:'#c99a62',b_stone:'#9a9ea3',b_brick:'#b5523b',b_thatch:'#d9b45a',b_glass:'#dff4ff',b_dirt:'#8a6440',dirt:'#8a6440',tree:'#7a5232',stump:'#7a5232',rock:'#9a9da1',ore:'#e8892e',tore:'#4fd2f0',bush:'#3f8a3a',grass:'#5fa844',pebble:'#8a8d91',stick:'#7a5232',mush:'#d9382e',cactus:'#4f9a45',water:'#bfe6ff',sand:'#efe0a8',clay:'#c09474',bench:'#b98450',fire:'#ff8a1f',furnace:'#7c7f83'};
 const pool=[]; for(let k=0;k<160;k++){ const m=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,.09),new THREE.MeshLambertMaterial()); m.visible=false; scene.add(m); pool.push({m,vx:0,vy:0,vz:0,t:0}); }
 let pi=0;
 function burst(x,y,z,type){ for(let k=0;k<8;k++){ const p=pool[pi++%pool.length]; p.m.visible=true; p.m.position.set(x,y,z); p.m.scale.setScalar(1); p.m.material.color.set(PCOL[type]||'#ccc');
@@ -2574,7 +2664,7 @@ function update(dt){
   ambT-=dt; if(ambT<=0){ ambT=3+Math.random()*7; if(gtime<2/3) chirp(); else cricket(); }
   updPets(dt,ml>0); updWobble(dt); updParticles(dt);
   if(P.ready && deadT<=0 && !(P.hp>0)) die();   // 어떤 이유로든 생명력이 0이면 반드시 쓰러짐
-  updAnimals(dt); updArrows(dt); updBowFP(dt); survival(dt,ml>0,run);
+  updAnimals(dt); updArrows(dt); updBowFP(dt); survival(dt,ml>0,run); lavaTick(dt);
   if(terrainDirty){ terrainNormT-=dt; if(terrainNormT<=0){ terrainNormT=.2; terrainMesh.geometry.computeVertexNormals(); terrainDirty=false; } }
   if(hurtT>0) hurtT-=dt; $('hurt').style.opacity=hurtT>0?1:(P.hp<25&&!isPeace()?.35+Math.sin(gameClock*4)*.15:0);
   // 건축
@@ -2647,9 +2737,11 @@ const GUIDE=[
   {t:'🐾 펫과 친구 되기 (P)', h:'동물 친구에게 먹이를 들고 다가가 오른쪽 클릭 (P: 펫 창)', f:()=>Object.keys(S.tamed).length>0},
   {t:'⛏️ 곡괭이로 석재 캐기', h:'돌곡괭이를 만들어 들고 큰 바위를 왼쪽 클릭', f:()=>S.got.stone},
   {t:'🔥 모닥불에 생선 굽기', h:'낚싯대로 물고기를 잡고 모닥불 옆에서 E 키 → 요리', f:()=>S.made.cfish},
-  {t:'🏭 화로에서 벽돌 굽기', h:'석재 6개로 화로 설치 → 점토 2개로 벽돌 굽기', f:()=>S.made.brick},
+  {t:'🏭 화로에서 벽돌 굽기', h:'점토는 물가의 붉은 갈색 🟧진흙 땅을 🪏삽으로 파거나, 잔디 땅을 3칸 깊이 파면 나와요 → 석재 6개로 화로 설치 → 점토 2개로 벽돌 굽기', f:()=>S.made.brick},
   {t:'⚙️ 철기 시대 도달', h:'철광석을 캐서 화로에서 통나무와 함께 철로 제련', f:()=>S.made.iron},
   {t:'🔹 티타늄 제련', h:'눈 덮인 산의 🔷 티타늄 광석을 철곡괭이로 캐서 화로에서 제련', f:()=>S.made.ti},
+  {t:'💦 땅을 깊이 파서 지하수 찾기', h:'🪏삽으로 한 칸을 4~8칸 깊이까지 계속 파 보세요. 지하수층이 있는 곳에서는 물이 솟아 우물이 돼요 (안 나오면 다른 곳에서)', f:()=>S.wells>0},
+  {t:'🌋 용암을 식혀 흑요석 만들기', h:'6칸 아래 암석층은 ⛏️곡괭이로 캐요. 10칸 넘게 파면 용암이 나올 수 있어요 → 🥣그릇에 물을 떠 와서 부어요', f:()=>S.made.obsidian},
   {t:'⭐ 집 평가 별 5개 받기', h:'G 키로 집 평가를 보고 부족한 점을 채워 보세요', f:()=>(S.houseStars||0)>=5},
 ];
 let guideDirty=true, questCur=null, questDoneT=null;
@@ -2756,7 +2848,7 @@ function save(){
       else if(o.type==='bush'&&o.state==='empty') objs.push([i,2,Math.round(o.regrowAt-gameClock)]); }
     let fog=''; for(let k=0;k<N*N;k+=8){ let v=0; for(let b=0;b<8;b++) if(FOG[k+b]) v|=1<<b; fog+=String.fromCharCode(v); }
     const data={v:1,seed,P:{x:P.x,y:P.y,z:P.z,face:P.face,hp:P.hp,food:P.food,water:P.water},inv,S,gtime,day,visited:[...visited],codex:[...codex],eraIdx,
-      objs,stations:stations.map(s=>({type:s.type,x:s.x,z:s.z,rot:s.rot})),blocks:[...new Set(blocks.values())].map(b=>[b.type,b.x,b.y,b.z,b.rot,b.open?1:0]),leveled:[...leveled].map(([k,h])=>[k,Math.round(h*100)/100]),holes:(()=>{const a=[]; if(holeCount) for(let k=0;k<SIZE*SIZE;k++) if(HOLE[k]>-999) a.push([k,HOLE[k]]); return a;})(),chests:chests.filter(c=>c.state==='open').map(c=>c.card),
+      objs,stations:stations.map(s=>({type:s.type,x:s.x,z:s.z,rot:s.rot})),blocks:[...new Set(blocks.values())].map(b=>[b.type,b.x,b.y,b.z,b.rot,b.open?1:0]),leveled:[...leveled].map(([k,h])=>[k,Math.round(h*100)/100]),holes:(()=>{const a=[]; if(holeCount) for(let k=0;k<SIZE*SIZE;k++) if(HOLE[k]>-999) a.push(FLUID[k]?[k,HOLE[k],FLUID[k]]:[k,HOLE[k]]); return a;})(),chests:chests.filter(c=>c.state==='open').map(c=>c.card),
       pets:pets.filter(p=>p.mode!=='wild').map(p=>({kind:p.kind,name:p.name,x:p.x,z:p.z,mode:p.mode})),fog:btoa(fog),time:Date.now()};
     localStorage.setItem(SAVEKEY,JSON.stringify(data));
   }catch(e){}
@@ -2772,7 +2864,7 @@ function applySave(d){
   for(const k of d.chests||[]){ const c=chests.find(c=>c.card===k); if(c) openChest(c,true); }
   for(const [k,h] of d.leveled||[]) setVertexHeight(k%V,Math.floor(k/V),h);
   if(d.leveled&&d.leveled.length) terrainMesh.geometry.computeVertexNormals();
-  for(const [k,f] of d.holes||[]) setHole(k%SIZE,Math.floor(k/SIZE),f);
+  for(const [k,f,fl] of d.holes||[]){ setHole(k%SIZE,Math.floor(k/SIZE),f); if(fl) FLUID[k]=fl; }
   if(holeCount) rebuildPits();
   for(const a of d.blocks||[]) addBlock(a[0],a[1],a[2],a[3],a[4],!!a[5]);
   for(const p of d.pets||[]) addPet(p.kind,p.x,p.z,{name:p.name,mode:p.mode,aff:PETDEF[p.kind].need});
