@@ -415,7 +415,9 @@ const ITEMS = {
   tpick:{n:'티타늄 곡괭이',i:'⛏️',tool:'pick',pow:3,dur:500,d:'가장 단단한 곡괭이 — 무엇이든 빠르게 캐요',ti:1},
   tshovel:{n:'티타늄 삽',i:'🪏',tool:'shovel',pow:3,dur:500,d:'나무삽보다 10배 오래가는 튼튼한 삽',ti:1},
   tsword:{n:'티타늄 검',i:'🗡️',tool:'spear',pow:3,dur:400,d:'가장 강한 근거리 무기',ti:1},
-  shovel:{n:'나무삽',i:'🪏',tool:'shovel',pow:1,dur:50,d:'모래·점토를 팔 수 있어요'},
+  shovel:{n:'나무삽',i:'🪏',tool:'shovel',pow:1,dur:50,d:'모래·점토를 팔 수 있어요 (두 번 쳐야 한 칸)'},
+  sshovel:{n:'돌삽',i:'🪏',tool:'shovel',pow:2,dur:120,d:'한 번에 한 칸씩 파요 · 나무삽보다 2배 넘게 오래가요'},
+  ishovel:{n:'철삽',i:'🪏',tool:'shovel',pow:2,dur:300,d:'한 번에 한 칸씩 파고 아주 오래가요',iron:1},
   bowl:{n:'나무 그릇',i:'🥣',tool:'bowl',pow:1,dur:40,d:'물을 떠서 담아 가요'},
   rod:{n:'낚싯대',i:'🎣',tool:'rod',pow:1,dur:30,d:'물에서 물고기를 낚아요'},
   spear:{n:'돌창',i:'🔱',tool:'spear',pow:1,dur:50,d:'가까이 다가가 휘둘러 사냥해요'},
@@ -457,6 +459,8 @@ const RECIPES = [
   {o:'rod',   q:1, need:{stick:3,rope:2}, cat:'tool'},
   {o:'spear', q:1, need:{pebble:1,stick:2,rope:1}, cat:'tool'},
   {o:'shovel',q:1, need:{plank:2,stick:1}, st:'bench', cat:'tool'},
+  {o:'sshovel',q:1, need:{stone:2,stick:2,rope:1}, st:'bench', cat:'tool'},
+  {o:'ishovel',q:1, need:{iron:2,stick:2}, st:'bench', cat:'tool'},
   {o:'bowl',  q:1, need:{plank:2}, st:'bench', cat:'tool'},
   {o:'bow',   q:1, need:{stick:3,rope:2}, st:'bench', cat:'tool'},
   {o:'arrow', q:4, need:{stick:1,pebble:1}, cat:'tool'},
@@ -1304,7 +1308,7 @@ function makeHeld(id){
   switch(id){
     case 'axe': case 'iaxe': case 'taxe': handle(); m(new THREE.BoxGeometry(.07,.17,.26),grey,0,.55,.1); m(new THREE.BoxGeometry(.05,.05,.12),lam('#d8c08a'),0,.55,-.03); break;
     case 'pick': case 'ipick': case 'tpick': handle(); m(new THREE.BoxGeometry(.06,.07,.6),grey,0,.6,0); break;
-    case 'shovel': case 'tshovel': handle(.8); m(new THREE.BoxGeometry(.2,.28,.04),id==='tshovel'?grey:lam('#c49a62'),0,.82,0); break;
+    case 'shovel': case 'sshovel': case 'ishovel': case 'tshovel': handle(.8); m(new THREE.BoxGeometry(.2,.28,.04),id==='shovel'?lam('#c49a62'):grey,0,.82,0); break;
     case 'spear': m(new THREE.CylinderGeometry(.025,.03,1.3,6),brown,0,.45,0); m(new THREE.ConeGeometry(.06,.24,5),grey,0,1.2,0); break;
     case 'sword': case 'tsword': m(new THREE.BoxGeometry(.05,.16,.06),brown,0,0,0); m(new THREE.BoxGeometry(.24,.04,.07),grey,0,.1,0); m(new THREE.BoxGeometry(.05,.62,.015),lam('#dfe5ea'),0,.43,0); break;
     case 'rod': m(new THREE.CylinderGeometry(.014,.025,1.4,5),brown,0,.6,0); break;
@@ -1999,7 +2003,7 @@ function digHit(t,fx,item){
   if(nd>=6 && item!=='stone'){ toastOnce('rocklayer','🪨 단단한 암석층이에요! ⛏️ 곡괭이를 들고 구덩이 바닥을 왼쪽 클릭해 더 깊이 캐요'); return; }
   if(item==='dirt' && nd>=3){ item='clay'; fx='clay'; clayLayer=true; }
   digFx(ix,iz,yTop,fx,false); noise(.08,.06,700); wearTool();
-  if(h<2){ groundHits.set(k,h); return; }
+  const ht=heldTool(); if(h<((ht&&ht.tool==='shovel'&&ht.pow>=2)?1:2)){ groundHits.set(k,h); return; }   // 돌삽·철삽·티타늄 삽은 한 번에 한 칸
   groundHits.delete(k);
   if(digCell(t.x,t.z)){ digFx(ix,iz,yTop,fx,true); noise(.18,.09,500); beep(140,.08,'triangle',.04); addItem(item,1); digFind(ix,iz,nd,item); if(clayLayer) toastOnce('claylayer','🟧 깊은 땅속에서 점토층이 나왔어요! 점토 2개를 화로에서 구우면 벽돌이 돼요'); S.dug=(S.dug||0)+1; if(S.dug===1) toast('🕳️ 구덩이를 팠어요! 같은 칸을 또 파면 한 칸씩 계속 깊어져요. 파낸 흙·모래·점토를 들고 구덩이를 왼쪽 클릭하면 다시 메울 수 있어요. 깊이 팠다면 옆 벽을 한 칸씩 파서 계단을 만들고 점프(Space)로 올라오세요'); }
 }
