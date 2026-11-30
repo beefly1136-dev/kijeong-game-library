@@ -741,6 +741,9 @@ const UPG_MAX=3;
 // 소모 도구: 살 때마다 바로 사용
 const SEASON_SKIP_COST=2500;
 const WEATHER_COST=800;
+const TIME_COST=500;
+const TIME_SLOTS=[['M',0],['D',300],['E',560],['N',740]];   // 07:00 · 12:00 · 16:20 · 19:20
+function setTimeSlot(c){S.clock=c;spawnTimer=0;updateDots();saveNow();}
 function setWeather(w){S.weather=w;spawnTimer=0;updateDots();saveNow();}
 function skipSeason(){
   const ps=season();S.day+=3-((S.day-1)%3);S.clock=0;rollWeather();S.missions=makeMissions();
@@ -1278,11 +1281,14 @@ function renderShop(b){
   <div class="list"><div class="row"><span style="font-family:var(--emoji);font-size:1.8rem">⏳</span><div class="grow"><div class="ttl">계절 모래시계</div><div class="muted">바로 다음 계절(${ns.ico} ${ns.n})의 첫날 아침으로 넘어가요. 오늘 미션과 지도에 숨은 생물은 새로 바뀌고, 체인은 0이 돼요.</div></div>
    ${skipAsk?`<button class="btn gold" id="skipYes">${ns.n}으로 넘기기</button><button class="btn" id="skipNo" style="background:var(--card);color:var(--ink)">취소</button>`:`<button class="btn" id="skipBuy" ${S.points>=SEASON_SKIP_COST?'':'disabled'}>${SEASON_SKIP_COST.toLocaleString()}점</button>`}</div>
   <div class="row"><span style="font-family:var(--emoji);font-size:1.8rem">🌦️</span><div class="grow"><div class="ttl">날씨 리모컨 <span class="muted">지금: ${WEATHER[S.weather]}</span></div><div class="muted">오늘 날씨를 골라서 바꿔요. ${season()===3?'겨울에는 비 대신 눈이 와요. ':''}비 오는 날에만 나오는 생물도 있어요. 다음 날 아침이 되면 날씨는 다시 새로 정해져요.</div></div>
-   <div class="wbtns">${['sun','cloud','rain'].map(w=>w===S.weather?`<button class="btn" disabled>${WEATHER[w]} · 지금</button>`:`<button class="btn" data-w="${w}" ${S.points>=WEATHER_COST?'':'disabled'}>${WEATHER[w]} · ${WEATHER_COST}점</button>`).join('')}</div></div></div>
+   <div class="wbtns">${['sun','cloud','rain'].map(w=>w===S.weather?`<button class="btn" disabled>${WEATHER[w]} · 지금</button>`:`<button class="btn" data-w="${w}" ${S.points>=WEATHER_COST?'':'disabled'}>${WEATHER[w]} · ${WEATHER_COST}점</button>`).join('')}</div></div>
+  <div class="row"><span style="font-family:var(--emoji);font-size:1.8rem">🕰️</span><div class="grow"><div class="ttl">시간 태엽 <span class="muted">지금: ${clockText()}</span></div><div class="muted">오늘 시간을 아침·낮·저녁·밤 중 원하는 때로 돌려요. 밤에만 나오는 생물(부엉이·장수풍뎅이·맹꽁이 등)을 만나러 갈 때 써 보세요. 23시가 지나면 다음 날 아침이 돼요.</div></div>
+   <div class="wbtns">${TIME_SLOTS.map(([k,c])=>period()===k?`<button class="btn" disabled>${PERIODS[k]} · 지금</button>`:`<button class="btn" data-tm="${c}" ${S.points>=TIME_COST?'':'disabled'}>${PERIODS[k]} · ${TIME_COST}점</button>`).join('')}</div></div></div>
   <h4 style="margin:16px 0 8px">🎒 탐험 장비 <span class="muted" style="font-weight:400;font-size:.85rem">한 번 사면 계속 효과가 있어요</span></h4>
   <div class="list">${Object.entries(UPG).map(gear).join('')}</div>`;
   b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;if(S.up[k]>=UPG_MAX)return;const c=upCost(k);if(S.points<c)return;S.points-=c;S.up[k]++;toast(`${UPG[k].ico} ${UPG[k].name} Lv.${S.up[k]}!`);saveSoon();renderShop(b)});
   b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{const w=x.dataset.w;if(S.points<WEATHER_COST||S.weather===w)return;S.points-=WEATHER_COST;setWeather(w);toast(`🌦️ 날씨가 바뀌었어요: ${WEATHER[w]}`,'gold');renderShop(b)});
+  b.querySelectorAll('[data-tm]').forEach(x=>x.onclick=()=>{if(S.points<TIME_COST)return;S.points-=TIME_COST;setTimeSlot(+x.dataset.tm);toast(`🕰️ 시간을 돌렸어요: ${clockText()}`,'gold');renderShop(b)});
   const sb=$('#skipBuy');if(sb)sb.onclick=()=>{skipAsk=true;renderShop(b)};
   const sn=$('#skipNo');if(sn)sn.onclick=()=>{skipAsk=false;renderShop(b)};
   const sy=$('#skipYes');if(sy)sy.onclick=()=>{skipAsk=false;if(S.points<SEASON_SKIP_COST){renderShop(b);return}S.points-=SEASON_SKIP_COST;toast(`⏳ 모래시계를 뒤집었어요!`,'gold');skipSeason();};
@@ -1465,9 +1471,11 @@ function sndInit(){
   const lfo2=c.createOscillator();lfo2.frequency.value=.05;const lg2=c.createGain();lg2.gain.value=180;lfo2.connect(lg2).connect(wd.frequency);lfo2.start();
   SND.L.wind=layer(loopNoise('white'),[wd]);
   // 매미: 좁은 대역 잡음을 빠르게 떨리게
-  const cb=c.createBiquadFilter();cb.type='bandpass';cb.frequency.value=4600;cb.Q.value=6;const ca=c.createGain();ca.gain.value=.5;
-  const am=c.createOscillator();am.type='square';am.frequency.value=48;const amg=c.createGain();amg.gain.value=.5;am.connect(amg).connect(ca.gain);am.start();
-  SND.L.cicada=layer(loopNoise('white'),[cb,ca]);
+  const cb=c.createBiquadFilter();cb.type='bandpass';cb.frequency.value=4600;cb.Q.value=4;const ca=c.createGain();ca.gain.value=.5;
+  const am=c.createOscillator();am.type='sine';am.frequency.value=48;const amg=c.createGain();amg.gain.value=.35;am.connect(amg).connect(ca.gain);am.start();
+  // 매미는 계속 울지 않고 커졌다 잦아들기를 되풀이
+  const csw=c.createGain();csw.gain.value=.55;const cl=c.createOscillator();cl.frequency.value=.06;const clg=c.createGain();clg.gain.value=.45;cl.connect(clg).connect(csw.gain);cl.start();
+  SND.L.cicada=layer(loopNoise('white'),[cb,ca,csw]);
   addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hidden?SND.ctx.suspend():SND.on&&SND.ctx.resume();});
   SND.ready=true;sndApply();
 }
@@ -1484,13 +1492,17 @@ function sndTick(dt){
   const quiet=mode==='cut'||mode==='end'?.35:1;
   set('rain',rain&&!snow?.32*quiet:0);
   set('wave',((E.sea||0)*.9+(E.water||0)*.15)*quiet);
-  set('wind',(se===3?.22:S.weather==='cloud'?.08:.03)*quiet);
-  set('cicada',se===1&&(p==='D'||p==='M')&&!rain?(.05+(E.forest||0)*.25)*quiet:0);
+  set('wind',(se===3?.18:S.weather==='cloud'?.06:.02)*quiet);
+  set('cicada',se===1&&(p==='D'||p==='M')&&!rain?(.025+(E.forest||0)*.12)*quiet:0);
   if(quiet<1)return;
   const N=SND.next;
   // 새소리: 아침·낮, 비·밤·겨울엔 줄어듦
   if(t>N.bird){const rate=(p==='M'?1.6:p==='D'?.9:p==='E'?.4:0)*(rain?.15:1)*(se===3?.4:1)*(.5+(E.forest||0)+(E.grass||0)*.5);
-    if(rate>0&&Math.random()<rate*.5)chirp();N.bird=t+.7+Math.random()*2.5;}
+    if(rate>0&&Math.random()<rate*.65)chirp();N.bird=t+.6+Math.random()*2.2;}
+  // 멧비둘기 '구-구우': 아침·낮, 숲·풀밭 근처
+  if(t>(N.dove||0)){const rate=(p==='M'?1:p==='D'?.7:0)*(rain?.2:1)*(se===3?.5:1)*(.3+(E.forest||0)+(E.grass||0)*.6);if(rate>0&&Math.random()<rate*.35)coo();N.dove=t+4+Math.random()*6;}
+  // 멀리서 들리는 휘파람 같은 새 노래(꾀꼬리·휘파람새 느낌): 봄·여름 아침
+  if(t>(N.song||0)){const rate=(p==='M'?1:p==='D'?.5:0)*[1,1,.3,0][se]*(rain?.1:1)*(.4+(E.forest||0));if(rate>0&&Math.random()<rate*.4)warble();N.song=t+5+Math.random()*8;}
   // 풀벌레: 저녁·밤, 봄~가을(가을에 가장 많음)
   if(t>N.cricket){const rate=(p==='N'?1:p==='E'?.6:0)*[.4,.7,1.2,0][se]*(rain?.3:1);if(rate>0&&Math.random()<rate)cricket();N.cricket=t+.5+Math.random()*.6;}
   // 개구리: 봄·여름 밤, 물가·논, 비 오면 더 많이
@@ -1500,6 +1512,12 @@ function sndTick(dt){
 }
 function voice(type,f,dur,vol,pan){const c=SND.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),pn=c.createStereoPanner?c.createStereoPanner():null;
   o.type=type;o.frequency.value=f;g.gain.value=0;o.connect(g);if(pn){pn.pan.value=pan??(Math.random()*1.6-.8);g.connect(pn).connect(SND.master);}else g.connect(SND.master);o.start(t);o.stop(t+dur+.05);return{o,g,t};}
+function coo(){const pan=Math.random()*1.2-.6,c=SND.ctx;const seq=[[0,.32,430,400],[.42,.6,460,380]];
+  for(const [d,len,f0,f1] of seq){const {o,g,t}=voice('sine',f0,len+.1,0,pan),s=t+d;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;o.disconnect();o.connect(lp).connect(g);
+    o.frequency.setValueAtTime(f0,s);o.frequency.linearRampToValueAtTime(f1,s+len);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.045,s+.08);g.gain.setValueAtTime(.045,s+len*.6);g.gain.exponentialRampToValueAtTime(.0005,s+len);o.stop(s+len+.05);}}
+function warble(){const pan=Math.random()*1.4-.7,base=1500+Math.random()*700,n=4+Math.floor(Math.random()*4);let s0=0;
+  for(let i=0;i<n;i++){const len=.12+Math.random()*.16,f=base*[1,1.26,1.12,1.5,1.33,.9][i%6],{o,g,t}=voice('sine',f,len+.05,0,pan),s=t+s0;
+    o.frequency.setValueAtTime(f,s);o.frequency.linearRampToValueAtTime(f*(Math.random()<.5?1.08:.94),s+len);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.03,s+.03);g.gain.exponentialRampToValueAtTime(.0005,s+len);o.stop(s+len+.05);s0+=len+.03;}}
 function chirp(){const base=2600+Math.random()*1800,notes=2+Math.floor(Math.random()*4),pan=Math.random()*1.6-.8,sp=Math.random()<.5;
   for(let i=0;i<notes;i++){const {o,g,t}=voice('sine',base,.14,0,pan),t0=t+i*(.11+Math.random()*.05),d=.06+Math.random()*.05;
     o.frequency.setValueAtTime(base*(sp?1:1.25),t0);o.frequency.exponentialRampToValueAtTime(base*(sp?1.35+Math.random()*.3:.8),t0+d);
