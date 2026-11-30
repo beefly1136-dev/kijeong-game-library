@@ -174,6 +174,26 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
 .glues{display:flex;gap:10px}
 .glues .tool .nm{color:var(--ink-soft);text-shadow:none}
 
+/* 조립 위치 맞추기 */
+.bp .bslots{display:flex;flex-direction:column;gap:10px}
+.bp .bslots .slot{width:84px;height:84px}
+.bp .bslots .slot img.it{width:60px;height:60px}
+.bp .bslots .slot .lab{display:none}
+.aboard{position:relative;width:520px;height:200px;background:rgba(255,255,255,.08);border:3px solid #cfe6ff;flex:none}
+.aboard .tray{position:absolute;right:0;top:0;bottom:0;width:140px;border-left:3px dashed #cfe6ff;background:rgba(0,0,0,.12)}
+.aboard .tray b{position:absolute;top:4px;left:0;right:0;text-align:center;font-family:var(--f-head);font-weight:400;font-size:15px;color:#cfe6ff}
+.aboard .zone{position:absolute;border:3px dashed #ffd23f;box-sizing:border-box;background:rgba(255,210,63,.12)}
+.aboard .zone span{position:absolute;white-space:nowrap;font-family:var(--f-head);font-size:15px;color:#ffd23f;left:50%;top:50%;transform:translate(-50%,-50%)}
+.aboard .zone.v span{writing-mode:vertical-rl}
+.aboard .zone.done{border-style:solid;border-color:var(--leaf);background:transparent}
+.aboard .zone.done span{display:none}
+.piece{position:absolute;box-sizing:border-box;border:3px solid var(--ink);cursor:grab;touch-action:none;z-index:3;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.piece.curve.h{border-radius:60px 60px 4px 4px}
+.piece.curve.v{border-radius:60px 4px 4px 60px}
+.piece.drag{cursor:grabbing;z-index:9;box-shadow:0 8px 12px rgba(0,0,0,.45)}
+.piece.ok{box-shadow:0 0 0 3px var(--leaf)}
+.aboard .amsg{position:absolute;left:6px;bottom:4px;font-family:var(--f-head);font-size:15px;color:#fff;text-shadow:1px 1px 0 var(--ink)}
+
 /* 선반 */
 #shelf{position:absolute;left:16px;right:16px;bottom:14px;height:138px;display:flex;align-items:stretch;gap:10px;padding:10px 12px;box-sizing:border-box;background:var(--wood);border:4px solid var(--ink);box-shadow:inset 0 -10px 0 rgba(0,0,0,.25),0 6px 0 rgba(0,0,0,.35)}
 #shelf .shead{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:96px}
@@ -252,9 +272,15 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
 #rotate{position:fixed;inset:0;background:var(--wall-dk);color:var(--paper);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-family:var(--f-head);font-size:24px;z-index:100;text-align:center;padding:0 24px}
 @media (orientation:portrait) and (max-width:820px){#rotate{display:flex}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
-#admin{position:absolute;right:20px;bottom:170px;z-index:80;padding:16px;display:flex;flex-direction:column;gap:10px}
-#admin[hidden]{display:none!important}
-#admin .btn{font-size:18px}
+.teacher{width:900px;max-width:none;gap:12px}
+.teacher h3{font-family:var(--f-head);font-weight:400;font-size:22px;margin:4px 0 0;align-self:flex-start}
+.teacher .tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.teacher .tgrid .btn{font-size:18px;justify-content:center;padding:8px 6px}
+.teacher .stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.teacher .stat4 div{background:#fff;border:3px solid var(--ink);padding:6px 8px;font-family:var(--f-head);font-size:16px;color:var(--ink-soft)}
+.teacher .stat4 b{display:block;font-weight:400;font-size:24px;color:var(--ink)}
+.teacher .pin{font-family:var(--f-head);font-size:30px;width:160px;text-align:center;border:4px solid var(--ink);padding:6px;letter-spacing:8px}
+.teacher .btn.on{background:var(--leaf)}
 </style>
 </head>
 <body>
@@ -270,6 +296,7 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
       <button class="btn" id="btnNew" type="button">새로 시작</button>
       <button class="btn alt" id="btnCont" type="button" hidden>이어 하기</button>
     </div>
+    <button class="btn alt" id="btnTeacher" type="button" style="position:absolute;right:24px;bottom:22px;font-size:18px">교사용</button>
   </section>
 
   <!-- 인트로 -->
@@ -309,15 +336,6 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
   <div id="veil" hidden><div class="modal panel" id="modal"></div></div>
   <div id="toast"></div>
   <div id="hand" hidden><img class="px" data-art="ui_hand" alt=""><span id="handTxt"></span></div>
-  <div id="admin" class="panel" hidden>
-    <b style="font-family:var(--f-head);font-size:20px">교사용</b>
-    <button class="btn alt" type="button" data-adm="money">돈 +100</button>
-    <button class="btn alt" type="button" data-adm="mats">재료 채우기</button>
-    <button class="btn alt" type="button" data-adm="promo">승급 주문 바로</button>
-    <button class="btn alt" type="button" data-adm="forge">대장간 바로</button>
-    <button class="btn alt" type="button" data-adm="reset">처음부터</button>
-    <button class="btn" type="button" data-adm="close">닫기</button>
-  </div>
 </div>
 </div>
 <div id="rotate"><div>휴대폰을 가로로 돌려 주세요</div></div>
@@ -329,9 +347,9 @@ button:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
    ========================================================= */
 const ART = {};
 // assets/ 폴더의 그림 파일 (없으면 코드로 그린 임시 그림을 씀)
-const ART_FILES = {bg:'bg.jpg', glue_wood:'glue.png'};
+const ART_FILES = {bg:'bg.jpg', bg_forge:'bg_forge.jpg', glue_wood:'glue.png'};
 // assets/ 폴더에 있는 png 이름 (이름 = 그림 키)
-'box cafe chair chips clamp coin emote_happy emote_meh emote_wow fail_dust fail_mess fail_rough fail_split fail_warp flame forge_locked gloves glue glue_instant glue_multi glue_spray gluegun glulam goggles grandma grandpa hammer heroine heroine_safe key letter librarian lumber mayor mdf musician p_curve p_easy p_flat p_pattern p_sound p_strong part_glulam_curve part_glulam_straight part_mdf_curve part_mdf_straight part_particle_curve part_particle_straight part_plywood_curve part_plywood_straight particle plywood press rot saw_curve saw_metal saw_straight sawdust speaker st_build st_press star table trophy ui_book ui_clock ui_hand ui_help ui_mute ui_sound veneer'.split(' ').forEach(k => ART_FILES[k] = k + '.png');
+'aluminum bike box brass bronze cafe carbon chair chime chips chrome clamp coin copper dural emote_happy emote_meh emote_wow fail_dust fail_mess fail_rough fail_split fail_warp flame forge_locked furnace gloves glue glue_instant glue_multi glue_spray gluegun glulam goggles grandma grandpa hammer heroine heroine_safe hoe iron key knob letter librarian lumber mayor mdf mpart_brass_cut mpart_brass_forge mpart_bronze_cut mpart_bronze_forge mpart_dural_cut mpart_dural_forge mpart_stainless_cut mpart_stainless_forge mpart_steel_cut mpart_steel_forge musician p_curve p_easy p_flat p_pattern p_sound p_strong part_glulam_curve part_glulam_straight part_mdf_curve part_mdf_straight part_particle_curve part_particle_straight part_plywood_curve part_plywood_straight particle plywood press rot saw_curve saw_metal saw_straight sawdust speaker spoon st_build st_press stainless star steel table tin trophy ui_book ui_clock ui_hand ui_help ui_mute ui_sound veneer zinc'.split(' ').forEach(k => ART_FILES[k] = k + '.png');
 // 대장간 그림이 생기면 여기에 이름을 더하면 됨
 const ART_EXTRA = '';
 ART_EXTRA.split(' ').filter(Boolean).forEach(k => ART_FILES[k] = k + '.png');
@@ -551,7 +569,7 @@ function paintArt(root = document){
   root.querySelectorAll('img:not([data-art])').forEach(im => { const k = Object.keys(ART).find(a => HI.has(a) && im.getAttribute('src') === ART[a]); if (k) im.classList.add('hi'); });
 }
 function loadOverrides(){
-  Object.entries(ART_FILES).forEach(([k, f]) => { const im = new Image(); im.onload = () => { ART[k] = im.src; HI.add(k); paintArt(); }; im.src = 'assets/' + f; });
+  Object.entries(ART_FILES).forEach(([k, f]) => { const im = new Image(); im.onload = () => { ART[k] = im.src; HI.add(k); if (k === 'bg_forge' && typeof S !== 'undefined' && S.shop === 'metal' && !$('#game').hidden) renderAll(); paintArt(); }; im.src = 'assets/' + f; });
 }
 
 /* =========================================================
@@ -594,6 +612,14 @@ const SAWS = {
 const GLUES = {
   glue_wood:{name:'목공용', fit:1}, glue_multi:{name:'다용도', fit:.7}, gluegun:{name:'글루 건', fit:.6},
   glue_spray:{name:'스프레이', fit:.5}, glue_instant:{name:'순간', fit:.3},
+};
+// 조립도: 점선 칸 (가로 h / 세로 v, 중심 좌표)
+const PL = 120, PT = 22;
+const LAYOUT = {
+  chair:[{r:'h', x:200, y:150, n:'좌판'}, {r:'v', x:128, y:95, n:'등받이'}],
+  box:[{r:'h', x:200, y:170, n:'밑판'}, {r:'v', x:129, y:104, n:'옆판'}],
+  table:[{r:'h', x:190, y:40, n:'상판'}, {r:'v', x:190, y:111, n:'다리'}],
+  speaker:[{r:'h', x:222, y:34, n:'윗판'}, {r:'v', x:150, y:105, n:'앞판'}],
 };
 const ORDER_SEQ = ['chair','box','table','speaker','box','chair','speaker','table'];
 const PROMO_AT = 6;
@@ -652,7 +678,7 @@ const SAVE_KEY = 'myeongjang-workshop-v1';
 function fresh(){
   return {money:40, raws:{veneer:6, lumber:3, sawdust:3, chips:3, glue:4}, mats:[], parts:[], found:{},
     seq:0, done:0, rep:0, rank:0, tut:true, order:null, promo:null, sound:true, cleared:false,
-    shop:'wood', mraws:{iron:4, copper:4, aluminum:4, zinc:2, tin:2, carbon:2, chrome:2}, alloys:[], mparts:[],
+    guideAll:false, noTimer:false, shop:'wood', mraws:{iron:4, copper:4, aluminum:4, zinc:2, tin:2, carbon:2, chrome:2}, alloys:[], mparts:[],
     mseq:0, mdone:0, mtut:true, mpromo:null, mcleared:false};
 }
 let S = fresh();
@@ -662,7 +688,7 @@ function load(){ try { const t = localStorage.getItem(SAVE_KEY); return t ? JSON
 // 작업대별 임시 상태(저장 안 함)
 const W = {station:'press', press:{slots:[null,null,null], dirs:['h','h','h'], glue:false, heat:false, busy:false},
   cut:{piece:null, saw:null, gear:{goggles:false, gloves:false, clamp:false}, run:null},
-  build:{slots:[null,null], glue:null, clamp:false},
+  build:{slots:[null,null], glue:null, clamp:false, place:[null,null], rot:['h','h'], miss:0},
   furnace:{slots:[null,null,null], busy:false},
   anvil:{piece:null, tool:null, gear:{goggles:false, hgloves:false, vise:false}, heat:false, run:null},
   finish:{slots:[null,null], join:null, file:false}};
@@ -753,7 +779,7 @@ function newMetalOrder(){
   }
   save();
 }
-function patienceLeft(){ if (!S.order) return 1; return Math.max(0, 1 - (Date.now() - S.order.t0) / 1000 / PATIENCE); }
+function patienceLeft(){ if (!S.order || S.noTimer) return 1; return Math.max(0, 1 - (Date.now() - S.order.t0) / 1000 / PATIENCE); }
 
 function renderCust(){
   const o = S.order, P = PROD(o.p), el = $('#cust');
@@ -1049,21 +1075,71 @@ function finishCut(){
 
 // ---- 조립대 ----
 function renderBuild(){
-  const B = W.build, P = PRODUCTS[S.order.p];
+  const B = W.build, P = PRODUCTS[S.order.p], L = LAYOUT[S.order.p];
   const slot = i => { const pi = B.slots[i]; const p = pi != null ? S.parts[pi] : null;
     return `<div class="slot ${p ? 'filled' : ''}" data-bslot="${i}" id="bslot-${i}">${p ? `<img class="px it" src="${ART['part_' + p.m + '_' + p.cut]}" alt="">` : `<img class="px it" src="${ART['part_plywood_' + P.cut]}" style="opacity:.25;filter:brightness(3)" alt="">`}<span class="lab">${P.cut === 'curve' ? '곡선 부재' : '직선 부재'}</span></div>`; };
   const glues = Object.keys(GLUES).map(k => `<button type="button" class="tool ${B.glue === k ? 'on' : ''}" data-glue="${k}" id="glue-${k}">${artImg(k)}<span class="nm">${GLUES[k].name}</span></button>`).join('');
-  const ready = B.slots[0] != null && B.slots[1] != null && B.glue;
+  const placed = B.place.every(x => x);
+  const ready = B.slots[0] != null && B.slots[1] != null && placed && B.glue;
+  const zones = L.map((z, i) => { const w = z.r === 'h' ? PL : PT, h = z.r === 'h' ? PT : PL;
+    return `<div class="zone ${z.r} ${B.place.some(p => p && p.zone === i) ? 'done' : ''}" id="zone-${i}" style="left:${z.x - w / 2}px;top:${z.y - h / 2}px;width:${w}px;height:${h}px"><span>${z.n}</span></div>`; }).join('');
   $('#station').innerHTML = `
-    <div class="bp">
-      <div class="goal">${artImg(S.order.p)}<div class="gname">${P.name} 설계도</div></div>
-      <div class="row" style="gap:22px;padding-bottom:22px">${slot(0)}<span class="op" style="color:#cfe6ff">+</span>${slot(1)}</div>
+    <div class="bp" style="gap:16px;padding:12px 14px">
+      <div class="goal">${artImg(S.order.p)}<div class="gname">${P.name}<br>조립도</div></div>
+      <div class="bslots">${slot(0)}${slot(1)}</div>
+      <div class="aboard" id="aboard">${zones}<div class="tray"><b>부재 놓는 곳</b></div><span class="amsg" id="amsg">${B.slots.includes(null) ? '부재 2개를 먼저 넣어요' : placed ? '조립 위치 완성' : '부재를 끌어 점선 칸에 맞춰요 · 한 번 누르면 회전'}</span></div>
     </div>
-    <div class="row" style="margin-top:18px;gap:26px;align-items:flex-start">
+    <div class="row" style="margin-top:14px;gap:22px;align-items:flex-start">
       <div><div class="st-title">접착제 고르기</div><div class="glues" style="margin-top:6px;padding-bottom:24px">${glues}</div></div>
       <div><div class="st-title">마를 때까지</div><div class="safety" style="margin-top:6px"><button type="button" class="tool ${B.clamp ? 'on' : ''}" id="bClamp">${artImg('clamp')}<span class="nm">클램프</span></button></div></div>
-    </div>
-    <button type="button" class="btn green" id="btnBuild" ${ready ? '' : 'disabled'} style="font-size:26px">조립 완성</button>`;
+      <button type="button" class="btn green" id="btnBuild" ${ready ? '' : 'disabled'} style="font-size:26px;margin-top:36px">조립 완성</button>
+    </div>`;
+  B.slots.forEach((pi, i) => { if (pi != null) addPiece(i); });
+}
+function piecePos(i){
+  const B = W.build, pl = B.place[i];
+  if (pl){ const z = LAYOUT[S.order.p][pl.zone]; return {x:z.x + pl.dx, y:z.y + pl.dy}; }
+  return {x:450, y:i ? 140 : 70};
+}
+function addPiece(i){
+  const B = W.build, p = S.parts[B.slots[i]], board = $('#aboard'); if (!board || !p) return;
+  const el = document.createElement('div');
+  el.id = 'piece-' + i; el.className = 'piece ' + B.rot[i] + (p.cut === 'curve' ? ' curve' : '') + (B.place[i] ? ' ok' : '');
+  const [c1, c2] = MATCOL[p.m];
+  el.style.background = `repeating-linear-gradient(${B.rot[i] === 'h' ? 90 : 0}deg, ${c1} 0 10px, ${c2} 10px 12px)`;
+  const setPos = (x, y) => { const w = B.rot[i] === 'h' ? PL : PT, h = B.rot[i] === 'h' ? PT : PL; el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = (x - w / 2) + 'px'; el.style.top = (y - h / 2) + 'px'; };
+  let pos = piecePos(i); setPos(pos.x, pos.y);
+  board.appendChild(el);
+  let start = null;
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); start = {cx:e.clientX, cy:e.clientY, x:pos.x, y:pos.y, moved:false}; el.classList.add('drag'); });
+  el.addEventListener('pointermove', e => {
+    if (!start) return;
+    const dx = (e.clientX - start.cx) / SCALE, dy = (e.clientY - start.cy) / SCALE;
+    if (Math.abs(dx) + Math.abs(dy) > 6) start.moved = true;
+    if (start.moved){ pos = {x:start.x + dx, y:start.y + dy}; setPos(pos.x, pos.y); }
+  });
+  const end = () => {
+    if (!start) return; const st = start; start = null; el.classList.remove('drag');
+    if (!st.moved){ // 누르면 회전
+      B.rot[i] = B.rot[i] === 'h' ? 'v' : 'h'; B.place[i] = null; SFX.click(); renderBuild(); paintArt(); guide(); return;
+    }
+    dropPiece(i, pos);
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+function dropPiece(i, pos){
+  const B = W.build, L = LAYOUT[S.order.p];
+  let best = -1, bd = 1e9;
+  L.forEach((z, zi) => { if (B.place.some((p, j) => p && j !== i && p.zone === zi)) return; const d = Math.hypot(pos.x - z.x, pos.y - z.y); if (d < bd){ bd = d; best = zi; } });
+  const msg = t => { const m = $('#amsg'); if (m) m.textContent = t; };
+  if (best < 0 || bd > 40){ B.place[i] = null; B.miss++; SFX.bad(); renderBuild(); paintArt(); msg('조립도의 점선 칸 위에 놓아야 해요'); guide(); return; }
+  if (L[best].r !== B.rot[i]){ B.place[i] = null; B.miss++; SFX.bad(); renderBuild(); paintArt(); shake($('#zone-' + best)); msg('방향이 달라요. 부재를 한 번 눌러 돌려요'); guide(); return; }
+  const q = bd <= 8 ? 1 : bd <= 18 ? .75 : .5;
+  // 칸 안에서는 살짝 어긋난 만큼만 남겨 보여 줌
+  const z = L[best]; B.place[i] = {zone:best, q, dx:Math.round((pos.x - z.x) * .4), dy:Math.round((pos.y - z.y) * .4)};
+  SFX.put(); renderBuild(); paintArt();
+  msg(B.place.every(x => x) ? '조립 위치 완성' : (q === 1 ? '딱 맞아요' : q > .5 ? '조금 어긋났어요' : '많이 어긋났어요. 다시 끌어 맞출 수 있어요'));
+  guide();
 }
 function buildAdd(k){
   const B = W.build, P = PRODUCTS[S.order.p];
@@ -1072,7 +1148,7 @@ function buildAdd(k){
   const i = B.slots.indexOf(null); if (i < 0){ toast('칸이 가득 찼어요'); return; }
   const pi = S.parts.findIndex((p, j) => p.m === m && p.cut === cut && !B.slots.includes(j));
   if (pi < 0) return;
-  B.slots[i] = pi; SFX.put(); renderShelf(); renderBuild(); paintArt(); guide();
+  B.slots[i] = pi; B.place[i] = null; B.rot[i] = 'h'; SFX.put(); renderShelf(); renderBuild(); paintArt(); guide();
 }
 function doBuild(){
   const B = W.build, o = S.order, P = PRODUCTS[o.p];
@@ -1081,14 +1157,15 @@ function doBuild(){
   const cq = parts.reduce((a, p) => a + p.cq, 0) / parts.length;
   const pq = parts.reduce((a, p) => a + p.pq, 0) / parts.length;
   const gq = GLUES[B.glue].fit * (B.clamp ? 1 : .7);
-  const score = .55 * fit + .2 * cq + .15 * pq + .1 * gq;
+  const aq = Math.max(0, B.place.reduce((a, p) => a + (p ? p.q : 0), 0) / 2 - B.miss * .05);
+  const score = .5 * fit + .15 * cq + .1 * pq + .1 * gq + .15 * aq;
   const stars = score >= .8 ? 3 : score >= .55 ? 2 : 1;
   // 가장 잘 맞는 재료
   const best = Object.keys(MATS).sort((a, b) => P.need.reduce((s, n) => s + MATS[b].props[n] - MATS[a].props[n], 0))[0];
   const usedMat = parts[0].m;
   // 부재 사용
   B.slots.slice().sort((a, b) => b - a).forEach(i => S.parts.splice(i, 1));
-  B.slots = [null, null]; B.glue = null; B.clamp = false;
+  B.slots = [null, null]; B.glue = null; B.clamp = false; B.place = [null, null]; B.rot = ['h', 'h']; B.miss = 0;
   const late = patienceLeft() <= 0;
   const mult = [0, .6, .9, 1.25][stars] * (late ? .8 : 1);
   const pay = Math.round(o.price * mult);
@@ -1465,7 +1542,7 @@ function placeHand(){
   const x = (r.left + r.width / 2 - sr.left) / SCALE, y = (r.top + r.height / 2 - sr.top) / SCALE;
   const h = $('#hand'); h.style.left = (x - 6) + 'px'; h.style.top = (y - 4) + 'px';
 }
-function tutOn(){ return isMetal() ? S.mtut : S.tut; }
+function tutOn(){ return S.guideAll || (isMetal() ? S.mtut : S.tut); }
 function guide(){
   if (!$('#veil').hidden || $('#game').hidden || !S.order || !tutOn()){ hideHand(); return; }
   const g = nextStep(); if (g) pointAt(g[0], g[1]); else hideHand();
@@ -1480,6 +1557,10 @@ function nextWoodStep(){
     if (W.station !== 'build') return ['.tab[data-st="build"]', '조립대로 이동', 'go_build'];
     const B = W.build;
     if (B.slots.includes(null)){ const k = Object.keys(MATS).map(m => m + '_' + P.cut).find(k => $('#part-' + k)); return k ? ['#part-' + k, '부재 넣기', 'part_in'] : null; }
+    const L = LAYOUT[S.order.p];
+    for (let i = 0; i < 2; i++){ if (B.place[i]) continue; const zi = [0, 1].find(z => !B.place.some(p => p && p.zone === z)); if (zi == null) break;
+      if (B.rot[i] !== L[zi].r) return ['#piece-' + i, '한 번 눌러 돌리기', 'rotate'];
+      return ['#piece-' + i, '끌어서 ' + L[zi].n + ' 칸에', 'place']; }
     if (B.glue !== 'glue_wood') return ['#glue-glue_wood', '나무엔 목공용', 'glue_pick'];
     if (!B.clamp) return ['#bClamp', '클램프로 고정', 'clamp_b'];
     return ['#btnBuild', '조립 완료', 'build_go'];
@@ -1550,6 +1631,8 @@ function nextMetalStep(){
 const HINTS = {
   go_build:['st_build', '만든 부재로 물건을 완성할 차례예요. 어느 작업대일까요?', '위쪽 탭에서 조립대를 눌러 보세요.'],
   part_in:['st_build', '설계도의 빈칸과 모양이 같은 부재가 들어가야 해요.', '아래 선반의 부재 칸에서 곡선인지 직선인지 확인해 넣어요.'],
+  rotate:['st_build', '이 부재는 조립도에서 어떤 방향으로 놓여야 할까요?', '부재를 한 번 누르면 90° 돌아가요. 점선 칸의 방향(가로·세로)과 맞춰요.'],
+  place:['st_build', '조립도는 부재가 놓일 자리를 알려 줘요. 어디에 놓아야 할까요?', '부재를 끌어 같은 방향의 점선 칸에 정확히 겹치게 놓아요. 정확할수록 튼튼해요.'],
   glue_pick:['glue', '나무와 나무를 붙일 때 가장 알맞은 접착제는 무엇일까요?', '접착제마다 쓰임이 달라요. 나무 전용 접착제를 찾아보세요.'],
   clamp_b:['clamp', '접착제가 마르는 동안 부재가 움직이면 어떻게 될까요?', '꽉 조여 고정하는 공구를 써요.'],
   build_go:['chair', '준비가 끝났어요. 완성해 볼까요?', '초록색 버튼을 눌러요.'],
@@ -1639,7 +1722,7 @@ document.addEventListener('click', e => {
   if (t.id === 'btnCut'){ startCut(); return; }
   if (t.dataset.glue){ W.build.glue = t.dataset.glue; SFX.click(); renderBuild(); paintArt(); guide(); return; }
   if (t.id === 'bClamp'){ W.build.clamp = !W.build.clamp; SFX.click(); renderBuild(); paintArt(); guide(); return; }
-  if (t.dataset.bslot != null && t.matches('.slot')){ const i = +t.dataset.bslot; if (W.build.slots[i] != null){ W.build.slots[i] = null; SFX.click(); renderBuild(); renderShelf(); paintArt(); guide(); } return; }
+  if (t.dataset.bslot != null && t.matches('.slot')){ const i = +t.dataset.bslot; if (W.build.slots[i] != null){ W.build.slots[i] = null; W.build.place[i] = null; W.build.rot[i] = 'h'; SFX.click(); renderBuild(); renderShelf(); paintArt(); guide(); } return; }
   if (t.id === 'btnBuild'){ doBuild(); return; }
   if (t.id === 'btnHelp'){ SFX.click(); showHint(); return; }
   // ---- 대장간 ----
@@ -1689,19 +1772,83 @@ $('#btnCont').onclick = () => { SFX.click(); startGame(); };
 $('#btnIntroNext').onclick = () => { SFX.click(); if (introI < INTRO.length - 1){ introI++; renderIntro(); } else startGame(); };
 $('#btnSkip').onclick = () => { SFX.click(); startGame(); };
 
-// 교사용 (Ctrl+Shift+A)
-document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')){ e.preventDefault(); $('#admin').hidden = !$('#admin').hidden; } });
-$('#admin').addEventListener('click', e => {
-  const a = e.target.closest('[data-adm]'); if (!a) return; const k = a.dataset.adm;
-  if (k === 'money'){ S.money += 100; }
-  if (k === 'mats'){ Object.keys(RAW).forEach(r => S.raws[r] += 6); }
-  if (k === 'promo'){ if (isMetal()){ S.mdone = Math.max(S.mdone, MPROMO_AT); S.mtut = false; } else { S.done = Math.max(S.done, PROMO_AT); S.tut = false; } S.order = null; newOrder(); }
-  if (k === 'forge'){ S.rank = Math.max(S.rank, 1); S.cleared = true; S.promo = null; S.tut = false; S.shop = 'metal'; S.order = null; W.station = 'furnace'; if ($('#game').hidden) show('game'); }
-  if (k === 'mats'){ Object.keys(MRAW).forEach(r => S.mraws[r] += 6); }
-  if (k === 'reset'){ S = fresh(); }
-  if (k === 'close'){ $('#admin').hidden = true; }
-  save(); if (!$('#game').hidden){ if (!S.order) newOrder(); renderAll(); }
-});
+// ---- 교사용 (타이틀의 '교사용' 버튼 또는 Ctrl+Shift+A) ----
+const TEACHER_PIN = '1004';
+let teacherOk = false;
+function showTeacher(){
+  if (!teacherOk){
+    openModal(`<h2>교사용</h2><div class="line">교사용 비밀번호 4자리를 입력하세요.</div>
+      <input class="pin" id="tPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+      <div class="row"><button type="button" class="btn" id="tGo">확인</button><button type="button" class="btn alt" id="mOk">닫기</button></div>`);
+    $('#modal').classList.add('teacher');
+    const go = () => { if ($('#tPin').value === TEACHER_PIN){ teacherOk = true; showTeacher(); } else { shake($('#tPin')); $('#tPin').value = ''; } };
+    $('#tGo').onclick = go; $('#tPin').onkeydown = e => { if (e.key === 'Enter') go(); };
+    $('#mOk').onclick = closeModal; setTimeout(() => $('#tPin') && $('#tPin').focus(), 50);
+    return;
+  }
+  const all = [MATS, FAILS, PRODUCTS, ALLOYS, MFAILS, MPRODUCTS].reduce((a, o) => a + Object.keys(o).length, 0);
+  const got = Object.keys(S.found).filter(k => S.found[k]).length;
+  openModal(`<h2>교사용</h2>
+    <h3>진행 현황</h3>
+    <div class="stat4">
+      <div>등급<b>${RANKS[S.rank]}</b></div><div>지금 공방<b>${isMetal() ? '대장간' : '목공방'}</b></div>
+      <div>목공방 납품<b>${S.done}건</b></div><div>대장간 납품<b>${S.mdone}건</b></div>
+      <div>평판<b>★ ${S.rep}</b></div><div>돈<b>${S.money}</b></div><div>도감<b>${got} / ${all}</b></div><div>승급 시험<b>${S.promo || S.mpromo ? '진행 중' : '-'}</b></div>
+    </div>
+    <h3>단계 바로 가기</h3>
+    <div class="tgrid">
+      <button type="button" class="btn alt" data-t="wood">목공방 처음</button><button type="button" class="btn alt" data-t="woodPromo">목공방 승급 시험</button>
+      <button type="button" class="btn alt" data-t="forge">대장간 처음</button><button type="button" class="btn alt" data-t="forgePromo">대장간 승급 시험</button>
+    </div>
+    <h3>수업 도움</h3>
+    <div class="tgrid">
+      <button type="button" class="btn alt" data-t="money">돈 +100</button><button type="button" class="btn alt" data-t="mats">재료 채우기</button>
+      <button type="button" class="btn alt" data-t="codex">도감 모두 열기</button><button type="button" class="btn alt" data-t="nextOrder">다음 손님으로</button>
+      <button type="button" class="btn ${S.guideAll ? 'on' : 'alt'}" data-t="guide">안내 손가락 ${S.guideAll ? '켬' : '끔'}</button>
+      <button type="button" class="btn ${S.noTimer ? 'on' : 'alt'}" data-t="timer">기다림 시간 ${S.noTimer ? '없음' : '있음'}</button>
+      <button type="button" class="btn alt" data-t="reset" id="tReset">처음부터 지우기</button>
+    </div>
+    <button type="button" class="btn" id="mOk">닫기</button>`);
+  $('#modal').classList.add('teacher');
+  $('#mOk').onclick = closeModal;
+  $('#modal').querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    const k = b.dataset.t;
+    if (k === 'reset' && b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 지워져요'; return; }
+    teacherAction(k);
+  });
+}
+function resetWork(){
+  W.press = {slots:[null,null,null], dirs:['h','h','h'], glue:false, heat:false, busy:false};
+  W.cut = {piece:null, saw:null, gear:{goggles:false, gloves:false, clamp:false}, run:null};
+  W.build = {slots:[null,null], glue:null, clamp:false, place:[null,null], rot:['h','h'], miss:0};
+  W.furnace = {slots:[null,null,null], busy:false};
+  W.anvil = {piece:null, tool:null, gear:{goggles:false, hgloves:false, vise:false}, heat:false, run:null};
+  W.finish = {slots:[null,null], join:null, file:false};
+}
+function teacherAction(k){
+  SFX.click();
+  const keep = {sound:S.sound, guideAll:S.guideAll, noTimer:S.noTimer};
+  const jump = () => { resetWork(); S.order = null; save(); closeModal(); startGame(); };
+  if (k === 'wood'){ S = Object.assign(fresh(), keep); return jump(); }
+  if (k === 'woodPromo'){ S = Object.assign(fresh(), keep, {tut:false, done:PROMO_AT}); Object.keys(RAW).forEach(r => S.raws[r] += 9); return jump(); }
+  if (k === 'forge' || k === 'forgePromo'){
+    S = Object.assign(fresh(), keep, {tut:false, done:PROMO_AT, rank:1, cleared:true, shop:'metal', money:120});
+    if (k === 'forgePromo'){ S.mtut = false; S.mdone = MPROMO_AT; Object.keys(MRAW).forEach(r => S.mraws[r] += 6); }
+    return jump();
+  }
+  if (k === 'money') S.money += 100;
+  if (k === 'mats'){ Object.keys(RAW).forEach(r => S.raws[r] += 6); Object.keys(MRAW).forEach(r => S.mraws[r] += 6); }
+  if (k === 'codex') [MATS, FAILS, PRODUCTS, ALLOYS, MFAILS, MPRODUCTS].forEach(o => Object.keys(o).forEach(x => S.found[x] = true));
+  if (k === 'nextOrder'){ resetWork(); S.order = null; if (isMetal()) S.mseq++; else S.seq++; }
+  if (k === 'guide') S.guideAll = !S.guideAll;
+  if (k === 'timer') S.noTimer = !S.noTimer;
+  if (k === 'reset'){ S = fresh(); save(); teacherOk = false; closeModal(); show('title'); $('#btnCont').hidden = true; return; }
+  save();
+  if (!$('#game').hidden){ if (!S.order) newOrder(); renderAll(); }
+  showTeacher();
+}
+document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')){ e.preventDefault(); showTeacher(); } });
+$('#btnTeacher').onclick = () => { SFX.click(); showTeacher(); };
 
 // 시작
 drawAll(); paintArt(); loadOverrides(); fit();
