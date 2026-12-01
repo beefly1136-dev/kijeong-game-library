@@ -69,6 +69,15 @@
     room_stage2: [["assembly-bench", "조립대", "🛠️"], ["filing-terminal", "특허 출원 단말기", "📜"]],
   };
 
+  // 화면 끝 통로: [쪽, 갈 구역 순서(0=1구역 … 3=4구역)]
+  // 2구역은 배경의 나무 문(ip-door)을 눌러 1구역으로 돌아갑니다.
+  const EXITS = {
+    room_center: [["left", 1], ["right", 2]],
+    room_left: [],
+    room_right: [["left", 0], ["right", 3]],
+    room_stage2: [["left", 2]],
+  };
+
   const MISSIONS = [
     { key: "m1", icon: "💡", name: "미션 1", sub: "발명과 발견, SCAMPER 기법", zone: 1 },
     { key: "m2", icon: "⚖️", name: "미션 2", sub: "지식재산권 5가지 구별하기", zone: 2 },
@@ -228,7 +237,7 @@
   const el = {
     bg: $("#scene-bg"), spots: $("#spots"), zone: $("#tb-zone"), count: $("#mission-count"),
     timer: $("#timer"), tLabel: $("#timer-label"), tValue: $("#timer-value"),
-    todo: $("#todo-text"), todoGo: $("#todo-go"), hint: $("#btn-hint"), zones: $("#zones"), bag: $("#bag"), bagCount: $("#bag-count"),
+    hint: $("#btn-hint"), bagCount: $("#bag-count"),
     talk: $("#talk"), face: $("#talk-face"), tIcon: $("#talk-icon"), tName: $("#talk-name"), tText: $("#talk-text"), tNext: $("#talk-next"),
     sheet: $("#sheet"), sIcon: $("#sheet-icon"), sTitle: $("#sheet-title"), sBody: $("#sheet-body"), sFoot: $("#sheet-foot"), sX: $("#sheet-x"),
     pop: $("#pop"), pIcon: $("#pop-icon"), pTitle: $("#pop-title"), pBody: $("#pop-body"), pAct: $("#pop-actions"),
@@ -237,12 +246,12 @@
 
   /* ---------- 알림 ---------- */
   let toastId = null;
-  const toast = (msg, bad = false) => {
+  const toast = (msg, bad = false, ms = 3200) => {
     el.toast.innerHTML = msg;
     el.toast.classList.toggle("bad", bad);
     el.toast.hidden = false;
     clearTimeout(toastId);
-    toastId = setTimeout(() => { el.toast.hidden = true; }, 3200);
+    toastId = setTimeout(() => { el.toast.hidden = true; }, ms);
   };
 
   /* ---------- 대화 ---------- */
@@ -390,6 +399,18 @@
       b.onclick = () => clickSpot(id);
       el.spots.appendChild(b);
     });
+    (EXITS[z.id] || []).forEach(([side, to]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const locked = to === 3 && zone4Missing().length > 0;
+      b.className = "exit " + side + (locked ? " locked" : "") + (step && step[1] === to ? " target" : "");
+      b.dataset.exit = String(to);
+      b.setAttribute("aria-label", `${ZONES[to].no}구역 ${ZONES[to].name}으로 가기`);
+      const name = `${ZONES[to].no}구역 ${ZONES[to].short}${locked ? " 🔒" : ""}`;
+      b.innerHTML = `<span class="arrow">${side === "left" ? "‹" : "›"}</span><span class="tag">${side === "left" ? "◀ " + name : name + " ▶"}</span>`;
+      b.onclick = () => goZone(to);
+      el.spots.appendChild(b);
+    });
     $$(".dbg", el.spots).forEach((d) => { d.hidden = !document.body.classList.contains("debug"); });
   };
 
@@ -401,42 +422,19 @@
     document.body.classList.toggle("show-tags", hintOn());
     el.hint.hidden = !step || alwaysTags;
     el.hint.classList.toggle("on", hintLeft > 0);
-    el.hint.innerHTML = hintLeft > 0 ? `💡 힌트 보는 중 · ${hintLeft}초` : `💡 힌트 보기 <small>(${S.hints || 0}번 사용)</small>`;
-    if (step) {
-      el.todo.innerHTML = hintOn() ? step[3] : step[4];
-      if (hintOn() && step[1] !== S.zone) {
-        const tz = ZONES[step[1]];
-        el.todoGo.hidden = false;
-        el.todoGo.textContent = `${tz.no}구역 ${tz.name}으로 가기 ▶`;
-        el.todoGo.onclick = () => goZone(step[1]);
-      } else el.todoGo.hidden = true;
-    } else { el.todo.innerHTML = "탈출 성공! 🎉"; el.todoGo.hidden = true; }
+    el.hint.innerHTML = hintLeft > 0 ? `💡<span>힌트</span> <b>${hintLeft}</b>` : `💡<span>힌트</span>`;
+    el.bagCount.textContent = `${BAG_ORDER.filter(has).length}/6`;
+  };
 
-    el.zones.innerHTML = "";
-    ZONES.forEach((zz, i) => {
-      const locked = i === 3 && zone4Missing().length > 0;
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "zone-btn" + (i === S.zone ? " on" : "") + (locked ? " locked" : "");
-      b.innerHTML = `<span class="zn">${locked ? "🔒" : zz.no}</span><span>${zz.short}</span>`;
-      b.onclick = () => goZone(i);
-      el.zones.appendChild(b);
-    });
-
-    el.bag.innerHTML = "";
-    let n = 0;
-    BAG_ORDER.forEach((k) => {
+  const bag = () => {
+    const box = openSheet({ icon: "🎒", title: `가방 · 모은 물건 ${BAG_ORDER.filter(has).length} / 6` });
+    box.innerHTML = `<div class="bag-grid">${BAG_ORDER.map((k) => {
       const it = ITEMS[k];
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "slot" + (has(k) ? " has" : "");
-      b.title = has(k) ? it.name : "아직 없어요";
-      b.setAttribute("aria-label", has(k) ? it.name : "빈 칸");
-      if (has(k)) { n++; b.innerHTML = `<img src="${IMG + it.img}" alt="">`; b.onclick = () => pop({ img: it.img, title: it.name, html: `<p>${it.desc}</p>` }); }
-      else { b.innerHTML = `<span class="q">?</span>`; b.onclick = () => toast("아직 찾지 못한 물건이에요."); }
-      el.bag.appendChild(b);
-    });
-    el.bagCount.textContent = `${n} / 6`;
+      return has(k)
+        ? `<div class="bag-item"><img src="${IMG + it.img}" alt=""><div><b>${it.name}</b><small>${it.desc}</small></div></div>`
+        : `<div class="bag-item empty"><div class="q">?</div><div><b>아직 못 찾았어요</b><small>방 안을 더 살펴보세요.</small></div></div>`;
+    }).join("")}</div>`;
+    footBtns([{ label: "닫기", fn: closeSheet }]);
   };
 
   const renderTimer = () => {
@@ -501,7 +499,7 @@
       if (!F("blueprint")) { snd.err(); return say([sys("3D 프린터", "🖨️", "출력할 도면이 없어요. 작업대의 <b>설계 도면</b>을 먼저 확인하세요.")]); }
       say([sys("3D 프린터", "🖨️", "도면을 받았어요. 친환경 소재로 우산 뼈대를 출력합니다... 완료!")], () => {
         addClue("🖨️ 3D 우산 뼈대", "실습실 3D 프린터로 출력했어요.");
-        getItem("frame", () => say([mj("뼈대 완성! 이제 <b>2구역 지식재산권 심사실</b>로 가 보자. 오른쪽 '구역 이동'에서 갈 수 있어.")]));
+        getItem("frame", () => say([mj("뼈대 완성! 이제 <b>2구역 지식재산권 심사실</b>로 가 보자. 화면 <b>왼쪽 끝</b>을 누르면 옆 구역으로 갈 수 있어.")]));
       });
     },
     drawers() { say([mj("이 서랍장은 비어 있어. 신소재 부품은 <b>3구역 특허 조사실</b>의 <b>신소재 보관함</b>에 있대.")]); },
@@ -553,7 +551,7 @@
     if (zone4Missing().length === 0 && !F("z4ready")) {
       S.f.z4ready = true;
       save();
-      say([mj("부품 4개를 모두 모았어! 이제 <b>4구역 시제품 제작소</b>가 열렸어. 오른쪽 '구역 이동'에서 가 보자!")]);
+      say([mj("부품 4개를 모두 모았어! 이제 <b>4구역 시제품 제작소</b>가 열렸어. 3구역 화면의 <b>오른쪽 끝</b>으로 가 보자!")]);
     }
   };
 
@@ -1097,7 +1095,8 @@
   const missionList = () => {
     const box = openSheet({ icon: "🎯", title: `미션 ${missionCount()} / 7` });
     const nowKey = (MISSIONS.find((m) => !done(m.key)) || {}).key;
-    box.innerHTML = `<div class="mlist">${MISSIONS.map((m) => `
+    const st = currentStep();
+    box.innerHTML = `${st ? `<p class="now-todo">📍 <b>지금 할 일</b> · ${st[4]}</p>` : ""}<div class="mlist">${MISSIONS.map((m) => `
       <div class="mrow ${done(m.key) ? "done" : m.key === nowKey ? "now" : ""}">
         <div class="ic">${m.icon}</div>
         <div><b>${m.name}</b><small>${m.sub} · ${m.zone}구역</small></div>
@@ -1143,7 +1142,7 @@
               <li>폭우 때문에 버려진 <b>일회용 우산 비닐</b>이 배수구를 막아서, 센터의 모든 문이 잠겼어요.</li>
               <li>비닐이 필요 없는 <b>친환경 우산</b>을 발명하고 <b>특허를 출원</b>해야 문이 열려요.</li>
               <li>4개 구역에서 <b>미션 7개</b>를 풀고, 마지막에 <b>도어락 암호</b>를 맞혀 탈출하세요.</li>
-              <li>장면 속 물건을 직접 눌러 단서를 찾으세요. 막히면 <b>💡 힌트</b>를 누르면 잠깐 위치가 보여요. (힌트 횟수는 기록돼요)</li>
+              <li>장면 속 물건을 직접 눌러 단서를 찾으세요. 다른 구역은 화면 양쪽 끝이나 문을 눌러 이동해요. 막히면 위쪽 <b>💡 힌트</b>를 누르면 잠깐 위치가 보여요. (힌트 횟수는 기록돼요)</li>
             </ul>
             ${first ? `<div class="label">⏱ 제한 시간</div>
             <div class="times">${[[45, "45분 (기본)"], [30, "30분 (도전)"], [0, "시간 제한 없음"]].map(([m, t]) => `<button type="button" class="time-btn ${minutes === m ? "on" : ""}" data-m="${m}">${t}</button>`).join("")}</div>` : ""}
@@ -1164,7 +1163,7 @@
         say([
           sys("비상 안내 방송", "🚨", "비상! 비상! 배수구가 막혀 센터의 모든 출입문이 잠겼습니다."),
           mj("문이 다 잠겼어! 친환경 우산을 발명하고 특허를 내야 나갈 수 있대."),
-          mj("방 안을 구석구석 눌러 보면서 단서를 찾아보자. 오른쪽 <b>📍 지금 할 일</b>을 보고, 정말 막히면 <b>💡 힌트</b>를 눌러!"),
+          mj("방 안을 구석구석 눌러 보면서 단서를 찾아보자. 화면 <b>양쪽 끝</b>이나 <b>문</b>을 누르면 다른 구역으로 갈 수 있어. 정말 막히면 위쪽 <b>💡 힌트</b>를 눌러!"),
         ]);
       } else closeSheet();
     } }]);
@@ -1286,6 +1285,8 @@
     save();
     hintLeft = HINT_SECONDS;
     render();
+    const st = currentStep();
+    if (st) toast("💡 " + st[3] + (st[1] !== S.zone ? ` (${ZONES[st[1]].no}구역)` : ""), false, HINT_SECONDS * 1000);
     clearInterval(hintId);
     hintId = setInterval(() => {
       hintLeft--;
@@ -1296,6 +1297,7 @@
 
   /* ================= 버튼, 키보드 ================= */
   el.hint.onclick = useHint;
+  $("#btn-bag").onclick = () => { if (talking()) return; snd.click(); bag(); };
   el.talk.onclick = nextLine;
   el.sX.onclick = () => { snd.click(); closeSheet(); };
   $("#btn-clues").onclick = () => { if (!talking()) { snd.click(); clues(); } };

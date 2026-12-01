@@ -30,7 +30,7 @@ window.HOTSPOT_LAYOUT = {
     printer: [9.5, 41, 13, 19], // 3D 프린터
     drawers: [10, 60.5, 10.5, 22.5], // 서랍장 (3구역 안내)
     "drawers-right": [63, 59, 8, 14], // 오른쪽 서랍 (3구역 안내)
-    doorlock: [80, 21, 19, 56], // 출입문 도어락 (최종 탈출)
+    doorlock: [80, 21, 15, 56], // 출입문 도어락 (최종 탈출)
   },
   // ZONE 02 · 2구역 지식재산권 심사실
   room_left: {
@@ -44,7 +44,7 @@ window.HOTSPOT_LAYOUT = {
     "stage3-materials": [4, 26.5, 25, 63], // 신소재 보관함 (서랍 퀴즈)
     "kipris-terminal": [31.5, 16, 32.5, 36], // KIPRIS 검색 화면 (미션 3)
     "invention-notebook": [36.5, 63, 8, 8.5], // 책상 위 발명 노트
-    "vault-door": [68, 15, 31, 70], // 보안 금고
+    "vault-door": [68, 15, 26.5, 70], // 보안 금고
   },
   // ZONE 04 · 4구역 시제품 제작소
   room_stage2: {

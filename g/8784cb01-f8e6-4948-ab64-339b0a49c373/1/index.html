@@ -29,8 +29,10 @@
         <div class="tb-chip timer" id="timer"><span id="timer-label">남은 시간</span> <b id="timer-value">45:00</b></div>
       </div>
       <div class="tb-right">
-        <button class="tb-btn" id="btn-clues" type="button">📒<span>단서 수첩</span></button>
-        <button class="tb-btn" id="btn-concepts" type="button">📘<span>개념 정리</span></button>
+        <button class="tb-btn hint" id="btn-hint" type="button">💡<span>힌트</span></button>
+        <button class="tb-btn" id="btn-bag" type="button">🎒<span>가방</span> <b id="bag-count">0/6</b></button>
+        <button class="tb-btn" id="btn-clues" type="button">📒<span>단서</span></button>
+        <button class="tb-btn" id="btn-concepts" type="button">📘<span>개념</span></button>
         <button class="tb-btn icon" id="btn-sound" type="button" aria-label="소리 켜기/끄기">🔊</button>
       </div>
     </header>
@@ -53,22 +55,6 @@
         </div>
       </section>
 
-      <aside class="side">
-        <div class="todo">
-          <div class="todo-head">📍 지금 할 일</div>
-          <div class="todo-text" id="todo-text">칠판을 눌러 미션 1을 풀어요.</div>
-          <button class="todo-go" id="todo-go" type="button" hidden>이동하기</button>
-        </div>
-        <button class="hint-btn" id="btn-hint" type="button">💡 힌트 보기</button>
-        <div class="side-block">
-          <div class="side-label">구역 이동</div>
-          <div class="zones" id="zones"></div>
-        </div>
-        <div class="side-block">
-          <div class="side-label">모은 물건 <b id="bag-count">0 / 6</b></div>
-          <div class="bag" id="bag"></div>
-        </div>
-      </aside>
     </main>
   </div>
 
