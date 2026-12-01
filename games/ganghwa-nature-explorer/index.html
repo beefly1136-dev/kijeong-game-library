@@ -1029,7 +1029,7 @@ function frame(now){
   sndTick(dt);
   render(now);
   const ns=mode==='map'?nearSpot():null,nn=!ns&&mode==='map'?nearNPC():null;$('#prompt').hidden=!(ns||nn);
-  const pk=ns?'s':nn?'n':'';if(pk!==promptKind){promptKind=pk;$('#prompt').innerHTML=pk==='n'?'💬 말 걸기 <span class="muted">[E]</span>':'🔍 풀숲 살펴보기 <span class="muted">[E]</span>';}
+  const pk=ns||(nn&&isDisguised(nn))?'s':nn?'n':'';if(pk!==promptKind){promptKind=pk;$('#prompt').innerHTML=pk==='n'?'💬 말 걸기 <span class="muted">[E]</span>':'🔍 풀숲 살펴보기 <span class="muted">[E]</span>';}
   hud();
   requestAnimationFrame(frame);
 }
@@ -1612,6 +1612,7 @@ function spawnNPC(def,near,forceSp){const ts=npcTiles(def);if(!ts.length)return 
 function npcRoll(){if(npc)return;if(Math.random()>.016)return;   // 하루(시간대 4번)에 약 6%
   const p=period(),el=NPCS.filter(d=>d.periods.includes(p));if(el.length)spawnNPC(pick(el),false);}
 function npcUpdate(dt){if(!npc)return;const n=npc;n.age+=dt;n.fade=Math.min(1,n.fade+dt*1.5);
+  if(isDisguised(n)&&!n.leaving&&Math.random()<dt*14)particles.push({x:n.x+rnd(-16,16),y:n.y-6+rnd(-18,4),vy:-rnd(14,30),life:1,c:'#ffd54a'});
   if(n.age>n.life&&!n.leaving)n.leaving=true;if(n.leaving){n.fade-=dt*2.2;if(n.fade<=0){npc=null;}return;}
   if(n.def.still||n.talking){n.moving=false;return;}
   const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);
@@ -1621,7 +1622,17 @@ function npcUpdate(dt){if(!npc)return;const n=npc;n.age+=dt;n.fade=Math.min(1,n.
   n.moving=true;n.step+=dt*7;if(Math.abs(ux)>.2)n.face=ux>0?1:-1;
   if(Math.hypot(n.x-ox,n.y-oy)<sp*.2){n.stuck+=dt;if(n.stuck>.6){n.tx=n.x;n.ty=n.y;n.stuck=0;}}else n.stuck=0;}
 function nearNPC(){return npc&&!npc.leaving&&Math.hypot(npc.x-player.x,npc.y-player.y)<T*1.7?npc:null;}
-function drawNPC(g,n,t){const def=nInfo(n),wk=def.walk&&ART[def.walk],one=ART[def.img];
+// 허수아비는 가까이 가기 전까지 특별 개체처럼 보이게 위장: 금빛 반짝임 + 동물 같은 작은 검은 실루엣 + ! 표시
+const isDisguised=n=>n.def.id==='scarecrow'&&!n.revealed;
+function drawDisguise(g,n,t){const d=Math.hypot(n.x-player.x,n.y-player.y),reveal=(3.2+.8*S.up.luck+(period()==='N'?S.up.light:0))*T;
+  g.save();g.globalAlpha=clamp(n.fade,0,1);glow(g,n.x,n.y-14,34,'#ffd54a',.45);g.restore();
+  const a=ARTT[n.def.img||'npc_scarecrow']||ART.npc_scarecrow;
+  if(a&&d<reveal){const k=clamp(1-(d-T*1.5)/(reveal-T*1.5),0,1),h=30,w=h*a.width/a.height,sw=Math.sin(t/260+n.x)*.06;
+    g.save();g.globalAlpha=(.3+.5*k)*clamp(n.fade,0,1);g.translate(n.x,n.y+2);g.rotate(sw);g.drawImage(silhouette(a),-w/2,-h,w,h);g.restore();}
+  if(d<T*1.8){const by=n.y-46+Math.sin(t/200)*2;g.fillStyle='#fff2c9';g.strokeStyle='#1d3327';g.lineWidth=2;g.beginPath();g.arc(n.x,by,10,0,7);g.fill();g.stroke();
+    g.fillStyle='#1d3327';g.font='bold 14px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('!',n.x,by+1);}}
+function drawNPC(g,n,t){if(isDisguised(n)){drawDisguise(g,n,t);return;}
+  const def=nInfo(n),wk=def.walk&&ART[def.walk],one=ART[def.img];
   g.save();g.globalAlpha=clamp(n.fade,0,1);
   g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(n.x,n.y+5,def.still?8:11,4,0,0,7);g.fill();
   g.translate(n.x,n.y+6);
@@ -1646,7 +1657,7 @@ function npcGift(n){const g=nInfo(n).gift;
     S.points+=60;S.total+=60;return '🔭 오늘은 귀한 녀석이 안 보이네. 대신 +60점을 받았어요.';}
   if(g==='points'){S.points+=50;S.total+=50;return '🍫 +50점! 밤 탐험을 응원받았어요.';}
   return '';}
-function talkNPC(n){if(mode!=='map')return;mode='talk';n.talking=true;player.target=null;player.pending=null;for(const k in keys)keys[k]=false;
+function talkNPC(n){if(mode!=='map')return;n.revealed=true;mode='talk';n.talking=true;player.target=null;player.pending=null;for(const k in keys)keys[k]=false;
   const def=nInfo(n),key=n.def.id+(n.sp?'_sp':''),first=!S.neighbors[key];let giftTxt='';
   if(!n.gifted){n.gifted=true;S.neighbors[key]=(S.neighbors[key]||0)+1;giftTxt=npcGift(n);saveNow();}
   const met=NPCS.filter(d=>S.neighbors[d.id]||S.neighbors[d.id+'_sp']).length,one=ART[def.img];
