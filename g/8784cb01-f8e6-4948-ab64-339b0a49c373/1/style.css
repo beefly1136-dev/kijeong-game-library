@@ -161,7 +161,14 @@ button.tb-chip:hover { border-color: #7ff0dd; }
   border: 3px solid transparent;
   transition: border-color 0.15s, background 0.15s;
 }
-.spot:hover::before, .spot:focus-visible::before { border-color: rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.12); }
+.spot { cursor: pointer; }
+.spot:focus-visible::before { border-color: rgba(255, 255, 255, 0.9); }
+/* 평소에는 이름표를 숨기고, 힌트를 누르면 잠깐 보여 줍니다 */
+.spot .tag { opacity: 0; transform: scale(0.9); transition: opacity 0.2s, transform 0.2s; }
+body.show-tags .spot .tag { opacity: 1; transform: none; }
+body.show-tags .spot:hover::before { border-color: rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.12); }
+body:not(.show-tags) .spot.target::before { border-color: transparent; box-shadow: none; animation: none; }
+body:not(.show-tags) .spot.target .tag { animation: none; }
 .spot .tag {
   position: relative;
   display: inline-flex;
@@ -261,6 +268,19 @@ body.debug .spot .dbg { position: absolute; left: 2px; top: 2px; background: #ff
   padding: 0.45rem 0.6rem;
   font-weight: 800;
 }
+.hint-btn {
+  width: 100%;
+  border: 3px solid #e2b33c;
+  background: #fffaf0;
+  color: #7a4a00;
+  border-radius: var(--radius);
+  padding: 0.5rem 0.6rem;
+  font-weight: 900;
+  font-size: 1rem;
+}
+.hint-btn small { font-weight: 700; color: #9a7a3a; }
+.hint-btn:hover { background: var(--amber-soft); }
+.hint-btn.on { background: var(--amber); color: #2a1700; border-color: #7a4a00; }
 .side-label { font-weight: 900; color: var(--ink-2); font-size: 0.9rem; margin-bottom: 0.35rem; display: flex; justify-content: space-between; }
 .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
 .zone-btn {
@@ -606,6 +626,7 @@ body.debug .spot .dbg { position: absolute; left: 2px; top: 2px; background: #ff
   .side { padding: 0.5rem; gap: 0.5rem; }
   .todo { padding: 0.45rem 0.6rem 0.55rem; }
   .todo-text { font-size: 1rem; }
+  .hint-btn { padding: 0.3rem 0.5rem; font-size: 0.92rem; }
   .zone-btn { padding: 0.3rem 0.4rem; font-size: 0.86rem; }
   .zone-btn .zn { width: 1.35rem; height: 1.35rem; font-size: 0.8rem; }
   .bag { grid-template-columns: repeat(6, 1fr); gap: 0.25rem; }

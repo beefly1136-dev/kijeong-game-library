@@ -174,11 +174,18 @@
   const fresh = () => ({
     v: 3, started: false, zone: 0,
     f: {}, it: {}, clues: [], wrong: {},
-    limit: 45 * 60, elapsed: 0, practice: false, escape: 0,
+    limit: 45 * 60, elapsed: 0, practice: false, escape: 0, hints: 0,
     report: { name: "", school: "", learned: "", feeling: "" },
   });
   let S = fresh();
   let timerId = null;
+  // 힌트: 누르면 몇 초 동안만 물건 이름표와 정확한 위치가 보입니다.
+  const HINT_SECONDS = 8;
+  const TAGS_KEY = "IP_ESCAPE_ALWAYS_TAGS";
+  let hintLeft = 0, hintId = null;
+  let alwaysTags = false;
+  try { alwaysTags = localStorage.getItem(TAGS_KEY) === "1"; } catch (e) { /* 무시 */ }
+  const hintOn = () => hintLeft > 0 || alwaysTags;
 
   const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* 저장 못 해도 계속 */ } };
   const load = () => { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); return d && d.v === 3 ? d : null; } catch (e) { return null; } };
@@ -202,18 +209,18 @@
   };
 
   const STEPS = [
-    [() => F("m1"), 0, "blackboard", "1구역 <b>칠판</b>을 눌러 미션 1을 풀어요."],
-    [() => F("blueprint"), 0, "blueprint", "작업대 위 <b>설계 도면</b>을 살펴봐요."],
-    [() => has("frame"), 0, "printer", "<b>3D 프린터</b>로 우산 뼈대를 뽑아요."],
-    [() => F("boards"), 1, "ip-boards", "2구역 벽의 <b>권리 현판</b>을 읽어요."],
-    [() => F("m2"), 1, "ip-desk", "<b>심사대</b>에서 미션 2를 풀어요."],
-    [() => has("gasket"), 2, "vault-door", "3구역 <b>보안 금고</b>를 열어 가스켓을 꺼내요."],
-    [() => F("notebook"), 2, "invention-notebook", "책상 위 <b>발명 노트</b>를 읽어요."],
-    [() => F("m3"), 2, "kipris-terminal", "<b>KIPRIS 검색 화면</b>에서 미션 3을 풀어요."],
-    [() => has("cap") && has("cup"), 2, "stage3-materials", "<b>신소재 보관함</b> 서랍 2개를 열어요."],
-    [() => F("m4"), 3, "assembly-bench", "4구역 <b>조립대</b>에서 시제품을 만들어요."],
-    [() => F("m5"), 3, "filing-terminal", "<b>특허 출원 단말기</b>에서 출원서를 내요."],
-    [() => F("door"), 0, "doorlock", "1구역 <b>출입문 도어락</b>에 암호를 넣고 탈출해요!"],
+    [() => F("m1"), 0, "blackboard", "1구역 <b>칠판</b>을 눌러 미션 1을 풀어요.", "실습실 어딘가에 선생님이 남긴 <b>문제</b>가 있어요."],
+    [() => F("blueprint"), 0, "blueprint", "작업대 위 <b>설계 도면</b>을 살펴봐요.", "무엇을 만들지 알려 주는 <b>자료</b>를 실습실에서 찾아보세요."],
+    [() => has("frame"), 0, "printer", "<b>3D 프린터</b>로 우산 뼈대를 뽑아요.", "도면대로 <b>부품을 만들어 줄 기계</b>를 실습실에서 찾아보세요."],
+    [() => F("boards"), 1, "ip-boards", "2구역 벽의 <b>권리 현판</b>을 읽어요.", "2구역에서 <b>지식재산권을 공부할 자료</b>를 찾아보세요."],
+    [() => F("m2"), 1, "ip-desk", "<b>심사대</b>에서 미션 2를 풀어요.", "2구역에서 <b>사례를 심사하는 곳</b>을 찾아보세요."],
+    [() => has("gasket"), 2, "vault-door", "3구역 <b>보안 금고</b>를 열어 가스켓을 꺼내요.", "<b>마스터 키</b>로 열 수 있는 곳을 3구역에서 찾아보세요."],
+    [() => F("notebook"), 2, "invention-notebook", "책상 위 <b>발명 노트</b>를 읽어요.", "3구역에서 <b>누군가 남긴 기록</b>을 찾아보세요."],
+    [() => F("m3"), 2, "kipris-terminal", "<b>KIPRIS 검색 화면</b>에서 미션 3을 풀어요.", "<b>기존 특허를 검색할 수 있는 곳</b>을 찾아보세요."],
+    [() => has("cap") && has("cup"), 2, "stage3-materials", "<b>신소재 보관함</b> 서랍 2개를 열어요.", "남은 부품 2개가 <b>보관된 곳</b>을 3구역에서 찾아보세요."],
+    [() => F("m4"), 3, "assembly-bench", "4구역 <b>조립대</b>에서 시제품을 만들어요.", "4구역에서 <b>부품을 조립할 곳</b>을 찾아보세요."],
+    [() => F("m5"), 3, "filing-terminal", "<b>특허 출원 단말기</b>에서 출원서를 내요.", "<b>특허를 출원할 수 있는 기계</b>를 찾아보세요."],
+    [() => F("door"), 0, "doorlock", "1구역 <b>출입문 도어락</b>에 암호를 넣고 탈출해요!", "<b>밖으로 나가는 문</b>을 찾아 암호를 넣어요!"],
   ];
   const currentStep = () => STEPS.find((s) => !s[0]()) || null;
 
@@ -221,7 +228,7 @@
   const el = {
     bg: $("#scene-bg"), spots: $("#spots"), zone: $("#tb-zone"), count: $("#mission-count"),
     timer: $("#timer"), tLabel: $("#timer-label"), tValue: $("#timer-value"),
-    todo: $("#todo-text"), todoGo: $("#todo-go"), zones: $("#zones"), bag: $("#bag"), bagCount: $("#bag-count"),
+    todo: $("#todo-text"), todoGo: $("#todo-go"), hint: $("#btn-hint"), zones: $("#zones"), bag: $("#bag"), bagCount: $("#bag-count"),
     talk: $("#talk"), face: $("#talk-face"), tIcon: $("#talk-icon"), tName: $("#talk-name"), tText: $("#talk-text"), tNext: $("#talk-next"),
     sheet: $("#sheet"), sIcon: $("#sheet-icon"), sTitle: $("#sheet-title"), sBody: $("#sheet-body"), sFoot: $("#sheet-foot"), sX: $("#sheet-x"),
     pop: $("#pop"), pIcon: $("#pop-icon"), pTitle: $("#pop-title"), pBody: $("#pop-body"), pAct: $("#pop-actions"),
@@ -391,9 +398,13 @@
     el.zone.textContent = `${z.no}구역 · ${z.name}`;
     el.count.textContent = `${missionCount()} / 7`;
     const step = currentStep();
+    document.body.classList.toggle("show-tags", hintOn());
+    el.hint.hidden = !step || alwaysTags;
+    el.hint.classList.toggle("on", hintLeft > 0);
+    el.hint.innerHTML = hintLeft > 0 ? `💡 힌트 보는 중 · ${hintLeft}초` : `💡 힌트 보기 <small>(${S.hints || 0}번 사용)</small>`;
     if (step) {
-      el.todo.innerHTML = step[3];
-      if (step[1] !== S.zone) {
+      el.todo.innerHTML = hintOn() ? step[3] : step[4];
+      if (hintOn() && step[1] !== S.zone) {
         const tz = ZONES[step[1]];
         el.todoGo.hidden = false;
         el.todoGo.textContent = `${tz.no}구역 ${tz.name}으로 가기 ▶`;
@@ -456,7 +467,7 @@
     if (i === 3 && !F("z4intro")) {
       S.f.z4intro = true;
       save();
-      say([mj("드디어 시제품 제작소야! 부품 4개가 다 모였으니 <b>조립대</b>에서 우산을 만들고, <b>특허 출원 단말기</b>에서 출원서를 내자.")]);
+      say([mj("드디어 시제품 제작소야! 부품을 조립해서 우산을 만들고, 특허 출원까지 해 보자.")]);
     }
   };
 
@@ -478,7 +489,7 @@
       say([
         mj("작업대 위에 친환경 우산 설계 도면이 있어!"),
         sys("설계 도면", "📐", "① <b>탄성 가스켓</b>: 우산 천을 훑어 빗물을 짜내요.\n② <b>규조토 캡</b>: 남은 물기를 빨아들여요.\n③ <b>자석 물받이 컵</b>: 흘러내린 빗물을 모아요.\n④ <b>3D 우산 뼈대</b>: 3D 프린터로 출력해요."),
-        mj("비닐 없이도 빗물이 떨어지지 않는 우산이야! 먼저 왼쪽 <b>3D 프린터</b>로 뼈대를 뽑자."),
+        mj("비닐 없이도 빗물이 떨어지지 않는 우산이야! 먼저 도면대로 <b>뼈대를 만들어 줄 기계</b>를 찾자."),
       ], () => {
         S.f.blueprint = true;
         addClue("📐 친환경 우산 설계 도면", "부품 4개: 3D 우산 뼈대, 탄성 가스켓, 규조토 캡, 자석 물받이 컵");
@@ -617,7 +628,7 @@
           closeSheet();
           say([
             mj("미션 1 성공! SCAMPER를 쓰면 우산도 바꿀 수 있어. 비닐을 <b>없애고(E)</b>, 물을 빨아들이는 재료로 <b>바꾸고(S)</b>, 자석 컵을 <b>합치는(C)</b> 거야!"),
-            mj("기억해 둬. SCAMPER 기법은 모두 <b>7가지</b>야. 이제 작업대 위 <b>설계 도면</b>을 보자."),
+            mj("기억해 둬. SCAMPER 기법은 모두 <b>7가지</b>야. 이제 무엇을 만들지 알려 줄 <b>도면</b>을 찾아보자."),
           ]);
         },
       });
@@ -714,7 +725,7 @@
         save();
         closeSheet();
         say([sys("심사 결과", "⚖️", "5개 사례를 모두 바르게 판정했어요. 심사 통과! 보안 금고 <b>마스터 키</b>를 드립니다.")], () => {
-          getItem("key", () => say([mj("지식재산권은 모두 <b>5가지</b>였어. 이 키로 <b>3구역 특허 조사실</b>의 보안 금고를 열자!")]));
+          getItem("key", () => say([mj("지식재산권은 모두 <b>5가지</b>였어. 이 키로 열 수 있는 곳이 <b>3구역</b>에 있대!")]));
         });
       },
     });
@@ -727,7 +738,7 @@
         S.f.notebook = true;
         addClue("📓 발명 노트의 검색 단서", "① 발명 대상: 우산\n② 해결할 문제: 빗물\n③ 빼야 할 것(NOT): 비닐");
         save();
-        say([mj("검색할 낱말을 알았어! 이제 <b>KIPRIS 검색 화면</b>에서 우리 우산과 같은 특허가 있는지 찾아보자.")]);
+        say([mj("검색할 낱말을 알았어! 이제 우리 우산과 같은 특허가 있는지 <b>검색할 수 있는 곳</b>을 찾자.")]);
       }
     } });
     box.innerHTML = `
@@ -872,7 +883,7 @@
         save();
         closeSheet();
         snd.item();
-        pop({ img: ITEMS.proto.img, title: "친환경 우산 시제품 완성!", html: "<p>비닐 없이도 빗물이 떨어지지 않는 우산이 만들어졌어요.</p>", buttons: [{ label: "좋아요!", fn: () => say([mj("이제 오른쪽 <b>특허 출원 단말기</b>에서 특허 출원서를 쓰자!")]) }] });
+        pop({ img: ITEMS.proto.img, title: "친환경 우산 시제품 완성!", html: "<p>비닐 없이도 빗물이 떨어지지 않는 우산이 만들어졌어요.</p>", buttons: [{ label: "좋아요!", fn: () => say([mj("이제 특허 출원서를 써서 낼 곳을 찾자!")]) }] });
       },
     });
   };
@@ -912,7 +923,7 @@
             closeSheet();
             say([
               sys("특허청", "🏛️", `특허 출원이 접수되었습니다. 출원번호는 <b>${PATENT_NO}</b>입니다.`),
-              mj("해냈다! 이제 <b>1구역 출입문 도어락</b>으로 가자. 암호는 각 구역에서 배운 <b>숫자</b>로 만들어져 있어. <b>📒 단서 수첩</b>을 보면 도움이 될 거야!"),
+              mj("해냈다! 이제 <b>1구역</b>으로 돌아가 밖으로 나가는 문을 열자. 암호는 각 구역에서 배운 <b>숫자</b>로 만들어져 있어. <b>📒 단서 수첩</b>을 보면 도움이 될 거야!"),
             ]);
           };
         };
@@ -982,6 +993,7 @@
             <div class="stat"><small>걸린 시간</small><b>${mmss(S.escape)}</b></div>
             <div class="stat"><small>해결한 미션</small><b>${missionCount()} / 7</b></div>
             <div class="stat"><small>다시 생각한 횟수</small><b>${wrongTotal()}번</b></div>
+            <div class="stat"><small>힌트 사용</small><b>${S.hints || 0}번</b></div>
             <div class="stat"><small>기록</small><b>${resultMode()}</b></div>
           </div>
         </div>
@@ -1032,7 +1044,7 @@
     const now = new Date();
     const dateText = `${now.getFullYear()}. ${now.getMonth() + 1}. ${now.getDate()}.`;
     g.fillStyle = "#172033";
-    const info = [["이름", r.name], ["학교 / 학번", r.school || "-"], ["날짜", dateText], ["걸린 시간", mmss(S.escape)], ["기록", resultMode()], ["다시 생각한 횟수", `${wrongTotal()}번`]];
+    const info = [["이름", r.name], ["학교 / 학번", r.school || "-"], ["날짜", dateText], ["걸린 시간", mmss(S.escape)], ["기록", resultMode()], ["다시 생각 / 힌트", `${wrongTotal()}번 / ${S.hints || 0}번`]];
     info.forEach(([k, v], i) => {
       const x = 70 + (i % 2) * 560, y = 270 + Math.floor(i / 2) * 70;
       font(800, 26); g.fillStyle = "#44506a"; g.fillText(k, x, y);
@@ -1131,7 +1143,7 @@
               <li>폭우 때문에 버려진 <b>일회용 우산 비닐</b>이 배수구를 막아서, 센터의 모든 문이 잠겼어요.</li>
               <li>비닐이 필요 없는 <b>친환경 우산</b>을 발명하고 <b>특허를 출원</b>해야 문이 열려요.</li>
               <li>4개 구역에서 <b>미션 7개</b>를 풀고, 마지막에 <b>도어락 암호</b>를 맞혀 탈출하세요.</li>
-              <li>반짝이는 <b style="background:#f59e0b;padding:0 .3rem;border-radius:.3rem">노란 이름표</b>가 지금 눌러야 할 곳이에요.</li>
+              <li>장면 속 물건을 직접 눌러 단서를 찾으세요. 막히면 <b>💡 힌트</b>를 누르면 잠깐 위치가 보여요. (힌트 횟수는 기록돼요)</li>
             </ul>
             ${first ? `<div class="label">⏱ 제한 시간</div>
             <div class="times">${[[45, "45분 (기본)"], [30, "30분 (도전)"], [0, "시간 제한 없음"]].map(([m, t]) => `<button type="button" class="time-btn ${minutes === m ? "on" : ""}" data-m="${m}">${t}</button>`).join("")}</div>` : ""}
@@ -1152,7 +1164,7 @@
         say([
           sys("비상 안내 방송", "🚨", "비상! 비상! 배수구가 막혀 센터의 모든 출입문이 잠겼습니다."),
           mj("문이 다 잠겼어! 친환경 우산을 발명하고 특허를 내야 나갈 수 있대."),
-          mj("오른쪽 <b>📍 지금 할 일</b>을 보고, 반짝이는 <b>노란 이름표</b>를 눌러 봐. 먼저 <b>칠판</b>부터 보자!"),
+          mj("방 안을 구석구석 눌러 보면서 단서를 찾아보자. 오른쪽 <b>📍 지금 할 일</b>을 보고, 정말 막히면 <b>💡 힌트</b>를 눌러!"),
         ]);
       } else closeSheet();
     } }]);
@@ -1228,6 +1240,7 @@
       </div></div>
       <div class="sec"><h3>도구</h3><div class="admin-grid">
         <button type="button" class="btn ghost" id="adm-debug">클릭 영역 표시 ${document.body.classList.contains("debug") ? "끄기" : "켜기"}</button>
+        <button type="button" class="btn ghost" id="adm-tags">이름표 항상 보이기 ${alwaysTags ? "끄기" : "켜기"}</button>
         <button type="button" class="btn ghost" id="adm-timer">${timerId ? "타이머 멈추기" : "타이머 다시 켜기"}</button>
         <button type="button" class="btn ghost" id="adm-time">남은 시간 5분 더하기</button>
         <button type="button" class="btn red" id="adm-reset">처음부터 다시</button>
@@ -1253,13 +1266,36 @@
       };
     });
     $("#adm-debug", box).onclick = () => { document.body.classList.toggle("debug"); render(); adminPanel(); };
+    $("#adm-tags", box).onclick = () => {
+      alwaysTags = !alwaysTags;
+      try { localStorage.setItem(TAGS_KEY, alwaysTags ? "1" : "0"); } catch (e) { /* 무시 */ }
+      render(); adminPanel();
+      toast(alwaysTags ? "이 기기에서 이름표가 항상 보여요." : "이름표를 숨겼어요. 힌트 단추로만 보여요.");
+    };
     $("#adm-timer", box).onclick = () => { if (timerId) stopTimer(); else startTimer(); adminPanel(); };
     $("#adm-time", box).onclick = () => { S.elapsed = Math.max(0, S.elapsed - 300); save(); renderTimer(); toast("5분을 더했어요."); };
     $("#adm-reset", box).onclick = () => { closeSheet(); restart(); };
     footBtns([{ label: "닫기", fn: closeSheet }]);
   };
 
+  /* ================= 힌트 ================= */
+  const useHint = () => {
+    if (talking() || hintLeft > 0 || !currentStep()) return;
+    snd.ok();
+    S.hints = (S.hints || 0) + 1;
+    save();
+    hintLeft = HINT_SECONDS;
+    render();
+    clearInterval(hintId);
+    hintId = setInterval(() => {
+      hintLeft--;
+      if (hintLeft <= 0) { hintLeft = 0; clearInterval(hintId); }
+      render();
+    }, 1000);
+  };
+
   /* ================= 버튼, 키보드 ================= */
+  el.hint.onclick = useHint;
   el.talk.onclick = nextLine;
   el.sX.onclick = () => { snd.click(); closeSheet(); };
   $("#btn-clues").onclick = () => { if (!talking()) { snd.click(); clues(); } };
