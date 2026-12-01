@@ -2,18 +2,14 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>발명과 지식재산권(IP) 실전 2D 방탈출 | Invention &amp; IP Escape</title>
-  <meta name="description" content="중·고등학교 기술 교과서 '발명과 지식재산권' 단원 100% 직결 실전 2D 방탈출 게임. 발명 10대 기법, 지식재산권 4대 권리, KIPRIS 선행기술조사, 발명 시제품 조립, 특허 전자출원을 마스터하고 탈출하세요." />
-  <!-- Open Graph / SNS Thumbnail Preview -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>지식재산 방탈출 게임</title>
+  <meta name="description" content="기술 교과 '발명과 지식재산권' 단원 방탈출 게임. 발명과 발견, SCAMPER 기법, 지식재산권 5가지, KIPRIS 선행기술조사, 시제품 조립, 특허 출원서 작성을 해결하고 탈출하세요." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="친환경 스마트 우산 발명·특허 방탈출 게임" />
-  <meta property="og:description" content="중·고등학교 기술 교과 연계! 5대 발명·특허 미션을 완수하고 실습실을 탈출하세요!" />
-  <meta property="og:image" content="./thumbnail.jpg" />
+  <meta property="og:title" content="지식재산 방탈출 게임" />
+  <meta property="og:description" content="친환경 우산을 발명하고 특허를 출원해 잠긴 발명센터를 탈출하세요." />
+  <meta property="og:image" content="../../../covers/11fa3831d8a3f46c9b40e7675164ff1c3e223133f196b40fa8169d82fb3173a9.webp" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="친환경 스마트 우산 발명·특허 방탈출 게임" />
-  <meta name="twitter:description" content="중·고등학교 기술 교과 연계! 5대 발명·특허 미션을 완수하고 실습실을 탈출하세요!" />
-  <meta name="twitter:image" content="./thumbnail.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   
@@ -33,7 +29,8 @@
   
   
 <link rel="stylesheet" href="game.css">
-<link rel="preload" as="image" href="assets/fast-e6245845519b8088b4c2d298.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/fast-2c58134b189ee9be0ac0371d.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/fast-b525707099ec508b069dcd6e.webp" fetchpriority="high"><style id="gc-fullscreen-only">
+<link rel="stylesheet" href="game-fix.css">
+<link rel="preload" as="image" href="images/minji-fullbody.webp" fetchpriority="high"><link rel="preload" as="image" href="images/minji-portrait.webp" fetchpriority="high"><link rel="preload" as="image" href="images/room-zone1-lab.webp" fetchpriority="high"><style id="gc-fullscreen-only">
 html.gc-fullscreen,html.gc-fullscreen body{width:100%;min-height:100%;min-height:100dvh;margin:0!important;padding:0!important;box-sizing:border-box}
 html.gc-fullscreen #app,html.gc-fullscreen #root{width:100%;min-height:100dvh}
 html.gc-fullscreen .wrapper,html.gc-fullscreen .dashboard,html.gc-fullscreen main{max-width:none}
@@ -51,47 +48,42 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     <!-- Top Header HUD -->
     <header class="hud-header">
       <div class="header-left">
-        <div class="tech-badge">기술 교과: 발명과 지식재산권</div>
-        <h1 class="game-title">창의발명 &amp; 특허 출원 방탈출</h1>
-        <button id="btn-go-home" class="hud-btn btn-home" title="중앙 발명 창작실(홈)으로 이동">
+        <h1 class="game-title">지식재산 방탈출</h1>
+        <button id="btn-go-home" class="hud-btn btn-home" title="중앙 실습실로 이동">
           <span>🏠</span>
-          <span class="btn-text">발명 실습실 (홈)</span>
+          <span class="btn-text">실습실</span>
         </button>
       </div>
 
       <div class="header-center">
-        <div class="mission-progress-box">
-          <span class="progress-label">발명·특허 미션:</span>
-          <span class="progress-counter" id="mission-progress-count">0 / 5 완수</span>
+        <div class="mission-progress-box" title="해결한 미션 수">
+          <span class="progress-label">미션</span>
+          <span class="progress-counter" id="mission-progress-count">0 / 7</span>
         </div>
         <div class="timer-box" id="timer-box">
           <span class="timer-icon">⏱️</span>
-          <span class="timer-label">특허 출원 마감:</span>
-          <span class="timer-display" id="timer-display">40:00</span>
+          <span class="timer-label" id="timer-label">남은 시간</span>
+          <span class="timer-display" id="timer-display">45:00</span>
         </div>
       </div>
 
       <div class="header-right">
-        <button id="btn-story-briefing" class="hud-btn" title="방탈출 배경 상황 및 탈출 지침서 열기" style="border-color: rgba(239, 68, 68, 0.5); color: #fca5a5;">
+        <button id="btn-story-briefing" class="hud-btn" title="상황 브리핑 다시 보기">
           <span>🚨</span>
-          <span class="btn-text">상황 브리핑</span>
+          <span class="btn-text">브리핑</span>
         </button>
-        <button id="btn-clues" class="hud-btn" title="발명가 탐색 저널 &amp; 단서 수첩 열기">
+        <button id="btn-clues" class="hud-btn" title="단서 수첩 열기">
           <span class="btn-icon">📋</span>
-          <span class="btn-text">단서 저널 (수첩)</span>
+          <span class="btn-text">단서 수첩</span>
           <span class="badge-count" id="clue-count">0</span>
         </button>
-        <button id="btn-sound" class="hud-btn" title="사운드 온/오프">
-          <span id="sound-icon">🔊</span>
-          <span id="sound-text">SOUND ON</span>
-        </button>
-        <button id="btn-curriculum" class="hud-btn" title="기술 교과서 개념 요약">
+        <button id="btn-curriculum" class="hud-btn" title="발명과 지식재산권 개념 정리">
           <span>💡</span>
-          <span>교육과정 개념</span>
+          <span class="btn-text">개념 정리</span>
         </button>
-        <button id="btn-admin-mode" class="hud-btn btn-admin" title="교사용 관리자 콘솔 (Ctrl+Shift+A)" style="border-color: rgba(168, 85, 247, 0.6); color: #d8b4fe;">
-          <span>⚙️</span>
-          <span class="btn-text">관리자</span>
+        <button id="btn-sound" class="hud-btn hud-btn-icon" title="소리 켜기/끄기">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-text" class="sr-only">소리 켜짐</span>
         </button>
       </div>
     </header>
@@ -111,7 +103,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
               <span class="live-dot"></span>
               <span>📡 예비 발명가 민지 (현장 브리핑)</span>
             </div>
-            <img src="assets/fast-e6245845519b8088b4c2d298.webp" alt="예비 발명가 민지 전신" class="minji-standee-img" />
+            <img src="images/minji-fullbody.webp" alt="예비 발명가 민지 전신" class="minji-standee-img" />
             <div class="minji-standee-glow"></div>
           </div>
         </div>
@@ -122,7 +114,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
         <div class="dialog-window">
           <div class="dialog-portrait-column">
             <div class="dialog-avatar" id="dialog-speaker-avatar">
-              <img src="assets/fast-2c58134b189ee9be0ac0371d.webp" alt="예비 발명가 민지" class="dialog-avatar-img" />
+              <img src="images/minji-portrait.webp" alt="예비 발명가 민지" class="dialog-avatar-img" />
             </div>
           </div>
           <div class="dialog-body-column">
@@ -148,7 +140,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       
       
       <div class="room-container" id="room-container">
-        <img id="room-bg-img" class="room-background" src="assets/fast-b525707099ec508b069dcd6e.webp" alt="발명 실습실 배경" />
+        <img id="room-bg-img" class="room-background" src="images/room-zone1-lab.webp" alt="발명 실습실 배경" />
         
         <!-- Room Indicator Banner -->
         <div class="room-indicator">
@@ -359,25 +351,39 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     </div>
 
     <div class="modal-backdrop active" id="modal-briefing">
-      <div class="modal-window" style="max-width: 960px; max-height: 94vh; overflow-y: auto; background: rgba(8, 12, 22, 0.98); border: 2px solid rgba(239, 68, 68, 0.6); box-shadow: 0 0 50px rgba(239, 68, 68, 0.4), 0 20px 60px rgba(0,0,0,0.95);">
-        <div class="modal-header" style="background: rgba(220, 38, 38, 0.15); border-bottom: 1.5px solid rgba(239, 68, 68, 0.4); padding: 12px 20px;">
+      <div class="modal-window briefing-window">
+        <div class="modal-header briefing-header">
           <div class="modal-header-title">
             <span class="modal-icon">🚨</span>
-            <span class="modal-title-text" style="color: #fca5a5; font-size: 16px; font-weight: 900;">[비상 상황] 한국발명진흥 창의발명센터 출입문 전면 폐쇄</span>
-            <span class="modal-badge" style="background: #ef4444; color: #fff; font-weight: 800;">보안 1급</span>
+            <span class="modal-title-text">[비상 상황] 창의발명센터 출입문 전면 폐쇄</span>
+            <span class="modal-badge briefing-badge">보안 1급</span>
           </div>
           <button class="btn-close" data-close="modal-briefing">&times;</button>
         </div>
-        <div class="modal-body" style="padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;">
-          
-          <!-- 사용자 공식 비상 상황 브리핑 포스터 이미지 (크고 선명하게 전면 단독 노출) -->
-          <div class="briefing-poster-wrapper" style="width: 100%; border-radius: 8px; overflow: hidden; border: 2.5px solid #ef4444; box-shadow: 0 0 35px rgba(239, 68, 68, 0.5); background: #000; display: flex; justify-content: center; align-items: center;">
-            <img id="briefing-poster-img" src="assets/fast-0ae23f48016ed81e3cc7cc1b.webp" onerror="this.src='assets/fast-0ae23f48016ed81e3cc7cc1b.webp'" style="width: 100%; max-height: 72vh; object-fit: contain; display: block;" alt="[비상 상황] 한국발명진흥 창의발명센터 출입문 전면 폐쇄!" /></div>
-
+        <div class="modal-body briefing-body">
+          <div class="briefing-poster-wrapper">
+            <img id="briefing-poster-img" src="images/briefing-lockdown.webp" alt="잠긴 철문 앞에서 놀란 발명 캠프 참가자들" />
+          </div>
+          <div class="briefing-text">
+            <p class="briefing-lead">여러분은 청소년 발명 캠프 참가자입니다. 중앙 관제 시스템 오류로 센터의 모든 출입문이 잠겼어요.</p>
+            <ul class="briefing-steps">
+              <li>폭우로 버려진 <strong>일회용 우산 비닐</strong>이 배수구를 막아 비상 잠금이 걸렸습니다.</li>
+              <li>비닐이 필요 없는 <strong>친환경 우산</strong>을 발명하고 <strong>특허를 출원</strong>해야 문이 열립니다.</li>
+              <li>4개 구역의 미션을 풀고 단서를 모아 <strong>도어락 암호</strong>를 알아내세요.</li>
+            </ul>
+            <div class="briefing-time">
+              <div class="briefing-time-label">⏱️ 제한 시간 선택</div>
+              <div class="briefing-time-options" id="briefing-time-options">
+                <button type="button" class="time-opt active" data-minutes="45">45분 (기본)</button>
+                <button type="button" class="time-opt" data-minutes="30">30분 (도전)</button>
+                <button type="button" class="time-opt" data-minutes="0">시간 제한 없음</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="modal-footer" style="justify-content: center; padding: 12px 20px 18px 20px; background: rgba(15, 23, 42, 0.9); border-top: 1px solid rgba(239, 68, 68, 0.3);">
-          <button class="btn-primary" id="btn-start-game" style="font-size: 16.5px; font-weight: 800; padding: 14px 36px; border-radius: 8px; width: 100%; max-width: 600px; justify-content: center; background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 4px 25px rgba(239, 68, 68, 0.5); cursor: pointer; border: none; color: #ffffff;">
-            <span>🚨 비상 상황 확인 완료 &amp; 연구실 진입 시작!</span>
+        <div class="modal-footer briefing-footer">
+          <button class="btn-primary" id="btn-start-game">
+            <span>🚨 상황 확인 완료, 실습실로 들어가기</span>
           </button>
         </div>
       </div>
@@ -416,7 +422,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
           <div class="modal-header-title">
             <span class="modal-icon">📜</span>
             <span class="modal-title-text">지식재산권 5대 권리 종합 안내 현판 (KIPO Official Guide)</span>
-            <span class="modal-badge">특허청 공인 권리 기준</span>
+            <span class="modal-badge">권리 기준</span>
           </div>
           <button class="btn-close" data-close="modal-ip-boards">&times;</button>
         </div>
@@ -472,7 +478,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
               <div class="board-card-badge">물품의 독창적 심미적 외관</div>
               <ul class="board-card-list">
                 <li><strong>보호 대상:</strong> 물품의 형상·모양·색채가 시각을 통해 일으키는 미감</li>
-                <li><strong>존속 기간:</strong> <strong>설정등록일로부터 20년</strong></li>
+                <li><strong>존속 기간:</strong> <strong>설정등록 후 출원일부터 20년</strong></li>
                 <li><strong>본 발명 예시:</strong> 빗방울 형상을 본떠 유려하고 세련되게 다듬은 규조토 캡 외관</li>
               </ul>
               <div class="zoom-badge-pill" style="margin-top: auto;">🔍 클릭하여 디자인권 상세 확대</div>
@@ -592,13 +598,13 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
           <div class="modal-header-title">
             <span class="modal-icon">⚖️</span>
             <span class="modal-title-text">[미션 2] 지식재산권 5대 권리 판별 심사국</span>
-            <span class="modal-badge">특허청 공인 심사관</span>
+            <span class="modal-badge">심사관 체험</span>
           </div>
           <button class="btn-close" data-close="modal-mission2">&times;</button>
         </div>
         <div class="modal-body">
           <div style="display: flex; align-items: center; gap: 14px; background: rgba(15, 23, 42, 0.6); padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.3);">
-            <img src="assets/bd6ef1077981a37d51ae8bcb.svg" style="width: 50px; height: 50px; object-fit: contain; flex-shrink: 0;" alt="심사관 저울" />
+            <img src="images/icon-judge-scale.svg" style="width: 50px; height: 50px; object-fit: contain; flex-shrink: 0;" alt="심사관 저울" />
             <div style="font-size: 12.5px; color: #cbd5e1; line-height: 1.4;">
               🎯 <strong>심사 단서:</strong> 사례별 핵심 키워드(대발명, 소발명, 외관, 브랜드 표장, 저작물)를 보고 권리를 판별하세요.
             </div>
@@ -655,9 +661,9 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
               </div>
 
               <div class="drawer-preview-box">
-                <img src="assets/fast-4366c3654ecf20a2f8f3dadf.webp" alt="규조토 캡" class="drawer-part-thumb" />
+                <img src="images/item-diatomite-cap.webp" alt="규조토 캡" class="drawer-part-thumb" />
                 <div class="drawer-problem-desc">
-                  <strong>⚠️ 해결 과제:</strong> 우산 표면을 훑은 뒤 끝부분에 맺히는 잔여 물방울을 10초 만에 흡수하고 자연 건조시키고자 한다.
+                  <strong>⚠️ 해결 과제:</strong> 우산 표면을 훑은 뒤 끝부분에 맺히는 잔여 물방울을 빠르게 흡수하고 자연 건조시키고자 한다.
                 </div>
               </div>
 
@@ -666,7 +672,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
                 <div class="drawer-options-list">
                   <label class="drawer-opt-label">
                     <input type="radio" name="opt-drawer3" value="A" />
-                    <span><strong>[재료 바꾸기(Substitute)]</strong> 플라스틱 대신 무수한 초미세 다공질 광물(규조토)을 적용하여 10초 만에 수분 급속 흡수 및 자연 건조</span>
+                    <span><strong>[재료 바꾸기(Substitute)]</strong> 플라스틱 대신 무수한 초미세 다공질 광물(규조토)을 적용하여 빠르게 수분 급속 흡수 및 자연 건조</span>
                   </label>
                   <label class="drawer-opt-label">
                     <input type="radio" name="opt-drawer3" value="B" />
@@ -703,7 +709,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
               </div>
 
               <div class="drawer-preview-box">
-                <img src="assets/fast-6ce3143b06e4f7d5ee3a8f4e.webp" alt="자석 컵" class="drawer-part-thumb" />
+                <img src="images/item-magnetic-cup.webp" alt="자석 컵" class="drawer-part-thumb" />
                 <div class="drawer-problem-desc">
                   <strong>⚠️ 해결 과제:</strong> 모인 빗물이 넘치지 않도록 간편하게 떼어내어 물을 버리고 다시 결합할 수 있는 기구가 필요하다.
                 </div>
@@ -946,151 +952,131 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
         <div class="modal-header">
           <div class="modal-header-title">
             <span class="modal-icon">🛠️</span>
-            <span class="modal-title-text">[미션 4] 친환경 빗물받이 스마트 우산 시제품(Prototype) 조립</span>
-            <span class="modal-badge">TRIZ 생활문제 해결</span>
+            <span class="modal-title-text">[미션 4] 친환경 우산 시제품 조립</span>
+            <span class="modal-badge">시제품 제작</span>
           </div>
           <button class="btn-close" data-close="modal-mission4">&times;</button>
         </div>
         <div class="modal-body">
           <div class="clue-tag-banner" style="margin-bottom: 12px;">
-            🛠️ <strong>조립 단서:</strong> 수집한 3대 핵심 부품(탄성 가스켓, 규조토 캡, 자석 컵)을 슬롯에 장착하여 시제품을 완성하세요.
+            🛠️ <strong>조립 방법:</strong> 오른쪽에서 부품을 고른 뒤, 도면에서 그 부품이 들어갈 자리(A, B, C)를 누르세요. 부품이 하는 일을 생각하면 자리가 보여요.
           </div>
-
           <div class="assembly-layout">
             <div class="blueprint-display">
-              <div class="blueprint-title">친환경 빗물 압착 스마트 우산 설계 도면 (CAD)</div>
-              <!-- Visual Umbrella Blueprint SVG -->
-              <svg class="umbrella-assembly-svg" id="m4-blueprint-svg" viewBox="0 0 200 200">
-                <!-- Umbrella Canopy -->
-                <path d="M 30 110 Q 100 30 170 110 Z" fill="none" stroke="#38bdf8" stroke-width="3" />
-                <line x1="100" y1="35" x2="100" y2="175" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
-                <!-- Handle -->
-                <path d="M 100 175 C 100 190 75 190 75 175" fill="none" stroke="#38bdf8" stroke-width="4" />
-                <!-- Part 1 Slot: Gasket ring -->
-                <ellipse id="svg-part-gasket" cx="100" cy="90" rx="30" ry="10" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4" />
-                <!-- Part 2 Slot: Diatomite cap -->
-                <rect id="svg-part-cap" x="90" y="160" width="20" height="15" rx="3" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4" />
-                <!-- Part 3 Slot: Magnetic Cup -->
-                <path id="svg-part-cup" d="M 92 35 L 108 35 L 105 20 L 95 20 Z" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="4" />
+              <div class="blueprint-title">친환경 빗물받이 우산 설계 도면</div>
+              <svg class="umbrella-assembly-svg" id="m4-blueprint-svg" viewBox="0 0 220 210">
+                <path d="M 30 110 Q 110 30 190 110 Z" fill="none" stroke="#38bdf8" stroke-width="3" />
+                <line x1="110" y1="35" x2="110" y2="178" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+                <path d="M 110 178 C 110 196 85 196 85 180" fill="none" stroke="#38bdf8" stroke-width="4" />
+                <g class="m4-pos" data-pos="cup" id="svg-part-cup" tabindex="0" role="button" aria-label="자리 A: 우산 꼭지 끝">
+                  <rect x="94" y="8" width="32" height="28" rx="5" class="m4-pos-box" />
+                  <text x="136" y="27" class="m4-pos-label">A 꼭지 끝</text>
+                </g>
+                <g class="m4-pos" data-pos="gasket" id="svg-part-gasket" tabindex="0" role="button" aria-label="자리 B: 우산대 가운데">
+                  <ellipse cx="110" cy="128" rx="30" ry="11" class="m4-pos-box" />
+                  <text x="146" y="133" class="m4-pos-label">B 우산대</text>
+                </g>
+                <g class="m4-pos" data-pos="cap" id="svg-part-cap" tabindex="0" role="button" aria-label="자리 C: 손잡이 끝">
+                  <rect x="70" y="182" width="30" height="22" rx="5" class="m4-pos-box" />
+                  <text x="106" y="199" class="m4-pos-label">C 손잡이</text>
+                </g>
               </svg>
-              <!-- Completed Prototype Device Illustration -->
-              <img id="m4-prototype-device-img" src="assets/229228a4c97b7c25cde84ea7.svg" style="max-height: 200px; width: 200px; object-fit: contain; display: none; margin: 0 auto; filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.4));" alt="조립 완성 시제품" />
-              <div id="assembly-visual-msg" style="font-size: 12px; color: #94a3b8; margin-top: 10px;">부품 3개를 슬롯에 결합하세요.</div>
+              <img id="m4-prototype-device-img" src="images/prototype-complete.svg" alt="조립 완성 시제품" />
+              <div id="assembly-visual-msg" class="assembly-visual-msg">부품을 고르고 자리를 눌러 보세요.</div>
             </div>
-
             <div class="part-slots-container">
-              <div class="assembly-slot" id="slot-gasket" data-part="elastic_gasket">
-                <div>
-                  <div class="slot-label">부품 ① 빗물 압착 가스켓</div>
-                  <div style="font-size: 11px; color: #94a3b8;">단서: 상하 슬라이딩 훑기 링</div>
-                </div>
-                <div class="slot-state">미결합 ❌</div>
-              </div>
-
-              <div class="assembly-slot" id="slot-cap" data-part="diatomite_cap">
-                <div>
-                  <div class="slot-label">부품 ② 규조토 흡수 캡</div>
-                  <div style="font-size: 11px; color: #94a3b8;">단서: 손잡이 미세 수분 급속 건조</div>
-                </div>
-                <div class="slot-state">미결합 ❌</div>
-              </div>
-
-              <div class="assembly-slot" id="slot-cup" data-part="magnetic_cup">
-                <div>
-                  <div class="slot-label">부품 ③ 자석 물받이 컵</div>
-                  <div style="font-size: 11px; color: #94a3b8;">단서: 빗물 포집 및 원터치 배수</div>
-                </div>
-                <div class="slot-state">미결합 ❌</div>
-              </div>
+              <button type="button" class="assembly-slot" id="slot-gasket" data-part="elastic_gasket">
+                <span class="slot-label">탄성 압착 가스켓</span>
+                <span class="slot-desc">우산을 접은 뒤 위아래로 움직이며 천에 묻은 빗물을 훑어 내요.</span>
+                <span class="slot-state">자리 고르기</span>
+              </button>
+              <button type="button" class="assembly-slot" id="slot-cap" data-part="diatomite_cap">
+                <span class="slot-label">천연 규조토 캡</span>
+                <span class="slot-desc">손에 닿는 부분에 남은 물기를 빨아들여 금방 마르게 해요.</span>
+                <span class="slot-state">자리 고르기</span>
+              </button>
+              <button type="button" class="assembly-slot" id="slot-cup" data-part="magnetic_cup">
+                <span class="slot-label">자석형 물받이 컵</span>
+                <span class="slot-desc">우산을 세웠을 때 아래로 흘러내린 빗물을 모아 두었다가 떼어서 버려요.</span>
+                <span class="slot-state">자리 고르기</span>
+              </button>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <div id="m4-status-msg" style="font-size: 12px; color: #94a3b8;">인벤토리에서 부품을 클릭하여 슬롯에 장착하세요.</div>
-          <button class="btn-primary" id="btn-complete-prototype" disabled>시제품 조립 및 기능 검증 완료</button>
+          <div id="m4-status-msg" class="m4-status">0 / 3 결합</div>
+          <button class="btn-primary" id="btn-complete-prototype" disabled>시제품 완성하기</button>
         </div>
       </div>
     </div>
 
-    <!-- ==================== MODAL 5: 특허 명세서 작성 & KIPRIS 전자출원 ==================== -->
     <div class="modal-backdrop" id="modal-mission5">
       <div class="modal-window">
         <div class="modal-header">
           <div class="modal-header-title">
             <span class="modal-icon">📜</span>
-            <span class="modal-title-text">[미션 5] 특허 명세서 완성 및 KIPRIS 최종 전자출원</span>
-            <span class="modal-badge">대한민국 특허청 KIPO</span>
+            <span class="modal-title-text">[미션 5] 특허 출원서 작성과 전자출원</span>
+            <span class="modal-badge">특허로 전자출원</span>
           </div>
           <button class="btn-close" data-close="modal-mission5">&times;</button>
         </div>
         <div class="modal-body">
           <div class="clue-tag-banner" style="margin-bottom: 12px;">
-            📜 <strong>출원 단서:</strong> 완성한 친환경 우산의 특허 4대 필수 기재 항목을 작성하고 전자서명 날인하세요.
+            📜 <strong>출원 방법:</strong> 우리가 만든 우산에 맞게 출원서의 <strong>4가지 항목</strong>을 고르고, 발명자 전자서명을 한 뒤 제출하세요.
           </div>
-
           <div class="patent-doc">
             <div class="patent-doc-header">
               <div>
-                <div class="patent-doc-title">특 허 출 원 서 (명 세 서)</div>
-                <div style="font-size: 11px; color: #64748b;">특허법 제42조에 따른 정식 산업재산권 출원서류</div>
+                <div class="patent-doc-title">특 허 출 원 서</div>
+                <div class="patent-doc-sub">명세서에 발명의 내용을 정확하게 적어야 권리를 인정받을 수 있어요.</div>
               </div>
-              <div class="patent-doc-seal">특허청<br>출원관인</div>
+              <div class="patent-doc-seal">특허청<br>접수</div>
             </div>
-
-            <!-- Title -->
             <div class="patent-section-field">
-              <span class="section-tag">【발명의 명칭】</span>
+              <span class="section-tag">① 발명의 명칭 <small>발명을 간단하고 정확하게 나타내는 이름</small></span>
               <select class="patent-select" id="spec-title">
-                <option value="">-- [발명의 명칭]을 선택하세요 --</option>
-                <option value="일반 우산의 제조 방법">일반 우산의 단순 제조 방법</option>
-                <option value="슬라이딩 압착 링을 구비한 친환경 빗물받이 우산">슬라이딩 압착 링을 구비한 친환경 빗물받이 우산</option>
-                <option value="빗물을 막아주는 비닐 커버">빗물을 막아주는 일회용 비닐 커버</option>
+                <option value="">선택하세요</option>
+                <option value="w1">세상에서 가장 편리한 최고의 우산</option>
+                <option value="ok">슬라이딩 압착 링을 구비한 친환경 빗물받이 우산</option>
+                <option value="w2">빗물이 떨어지지 않게 씌우는 일회용 우산 비닐</option>
               </select>
             </div>
-
-            <!-- Field -->
             <div class="patent-section-field">
-              <span class="section-tag">【기술분야】</span>
+              <span class="section-tag">② 기술분야 <small>발명이 속하는 산업·기술 분야</small></span>
               <select class="patent-select" id="spec-field">
-                <option value="">-- [기술분야]를 선택하세요 --</option>
-                <option value="생활 편의용품 및 자원 재활용 친환경 기술">생활 편의용품 및 자원 재활용 친환경 기술</option>
-                <option value="우주 항공 추진체 및 로켓 엔진 분야">우주 항공 추진체 및 로켓 엔진 분야</option>
-                <option value="초전도 양자 컴퓨팅 알고리즘">초전도 양자 컴퓨팅 알고리즘</option>
+                <option value="">선택하세요</option>
+                <option value="w1">비닐 포장재 제조 분야</option>
+                <option value="w2">빗물 재활용 정수 처리 분야</option>
+                <option value="ok">생활용품(우산) 분야</option>
               </select>
             </div>
-
-            <!-- Effect -->
             <div class="patent-section-field">
-              <span class="section-tag">【발명의 효과】</span>
+              <span class="section-tag">③ 발명의 효과 <small>발명으로 좋아지는 점</small></span>
               <select class="patent-select" id="spec-effect">
-                <option value="">-- [발명의 효과]를 선택하세요 --</option>
-                <option value="일회용 비닐 쓰레기 제로화 및 빗물 누수 방지">일회용 비닐 쓰레기 제로화 및 빗물 누수 방지</option>
-                <option value="제품 무게의 무한대 증가 및 조작 불편">제품 무게의 무한대 증가 및 조작 불편</option>
-                <option value="기존 우산과 아무런 차이 없음">기존 우산과 아무런 차이 없음</option>
+                <option value="">선택하세요</option>
+                <option value="ok">일회용 비닐 사용을 줄이고 빗물이 바닥에 떨어지지 않음</option>
+                <option value="w1">우산 천의 색깔과 무늬가 아름다워짐</option>
+                <option value="w2">우산 브랜드를 소비자가 쉽게 구별할 수 있음</option>
               </select>
             </div>
-
-            <!-- Claim 1 -->
             <div class="patent-section-field">
-              <span class="section-tag">【특허청구범위 (청구항 1)】</span>
+              <span class="section-tag">④ 청구항 <small>보호받고 싶은 기술의 범위</small></span>
               <select class="patent-select" id="spec-claim">
-                <option value="">-- [청구항 1 (독립항)]을 선택하세요 --</option>
-                <option value="우산 포와 결합되어 상하로 슬라이딩하며 빗물을 훑어내는 탄성 가스켓을 포함하는 것을 특징으로 하는 우산">우산 포와 결합되어 상하로 슬라이딩하며 빗물을 훑어내는 탄성 가스켓을 포함하는 것을 특징으로 하는 우산</option>
-                <option value="그냥 일반적인 우산 살대와 천으로만 이루어진 우산">그냥 일반적인 우산 살대와 천으로만 이루어진 우산</option>
-                <option value="비닐을 여러 겹 씌워 버리는 구조의 우산">비닐을 여러 겹 씌워 버리는 구조의 우산</option>
+                <option value="">선택하세요</option>
+                <option value="w1">빗물을 처리하는 모든 방법</option>
+                <option value="ok">우산대를 따라 위아래로 움직이며 빗물을 훑어내는 탄성 가스켓을 포함하는 우산</option>
+                <option value="w2">초록색 물방울 모양의 우산 손잡이</option>
               </select>
             </div>
-
-            <!-- Electronic Signature -->
             <div class="signature-box">
-              <span style="font-size: 12px; font-weight: 700; color: #1e293b;">발명자 공인 전자서명: <strong id="sig-status-text" style="color:#ef4444;">[미서명]</strong></span>
-              <button class="btn-sign" id="btn-sign-doc">✍️ 발명자 전자서명 날인</button>
+              <span class="sig-text">발명자 전자서명: <strong id="sig-status-text">미서명</strong></span>
+              <button class="btn-sign" id="btn-sign-doc" type="button">✍️ 전자서명 하기</button>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <div id="m5-status-msg" style="font-size: 12px; color: #94a3b8;">4대 항목을 알맞게 작성하고 전자서명을 완료하세요.</div>
-          <button class="btn-primary" id="btn-submit-patent">🚀 KIPRIS 특허청 전자출원 전송 및 탈출</button>
+          <div id="m5-status-msg" class="m5-status">4개 항목을 고르고 서명하세요.</div>
+          <button class="btn-primary" id="btn-submit-patent">🚀 특허청에 전자출원 제출</button>
         </div>
       </div>
     </div>
@@ -1139,7 +1125,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
               <strong>💡 [핵심 발명 과제 도출]:</strong>
               <ul style="margin-left: 18px; margin-top: 4px; line-height: 1.5;">
                 <li>문제점 1: 우산 겉면에 묻은 빗물 ➔ 비닐을 씌우는 대신, 와이퍼처럼 훑어내는 <strong>탄성 실리콘 가스켓 링</strong> 고안 (발명기법: 빼기).</li>
-                <li>문제점 2: 끝부분 잔여 물방울 ➔ 10초 만에 수분을 빨아들이는 <strong>천연 규조토 캡</strong> 장착 (발명기법: 재료 바꾸기).</li>
+                <li>문제점 2: 끝부분 잔여 물방울 ➔ 빠르게 수분을 빨아들이는 <strong>천연 규조토 캡</strong> 장착 (발명기법: 재료 바꾸기).</li>
                 <li>문제점 3: 모인 물이 새어 나오는 현상 ➔ 우산 꼭지에 <strong>자석 탈착식 컵</strong>을 결합해 깔끔히 비우도록 설계 (발명기법: 더하기 & 분리하기).</li>
                 <li>문제점 4: 강풍에 뒤집혀 부러지는 문제 ➔ 3D 프린터로 <strong>고탄성 친환경 프레임</strong> 적층 출력.</li>
               </ul>
@@ -1199,7 +1185,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
           <div class="modal-header-title">
             <span class="modal-icon">💡</span>
             <span class="modal-title-text" style="font-size: 18px; font-weight: 900; color: #f8fafc; letter-spacing: -0.3px;">기술 교과서: '발명과 지식재산권' 핵심 정리</span>
-            <span class="modal-badge" style="background: rgba(56, 189, 248, 0.25); border: 1px solid #38bdf8; color: #38bdf8; font-weight: 800;">특허청 공인 교육과정</span>
+            <span class="modal-badge" style="background: rgba(56, 189, 248, 0.25); border: 1px solid #38bdf8; color: #38bdf8; font-weight: 800;">기술 교과 연계</span>
           </div>
           <button class="btn-close" data-close="modal-curriculum">&times;</button>
         </div>
@@ -1415,9 +1401,9 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
                 <div class="doorlock-clue-item">
                   <div class="clue-step-badge">4번째 자리 [일의 자리]</div>
                   <div class="clue-step-desc">
-                    ☂️ <strong>시제품 제작소 (미션 4):</strong> 우리가 개발한 친환경 스마트 빗물받이 우산을 조립한 <strong>핵심 부품의 총 개수</strong>는?
+                    📜 <strong>4구역 특허 출원 (미션 5):</strong> 특허 출원서에 작성한 <strong>필수 항목의 개수</strong>는?
                   </div>
-                  <div class="clue-step-hint">(우산 살대 프레임·탄성 가스켓·규조토 캡·자석 물받이 컵)</div>
+                  <div class="clue-step-hint">(발명의 명칭·기술분야·발명의 효과·청구항)</div>
                 </div>
               </div>
 
@@ -1565,7 +1551,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
 
         <div class="modal-body admin-modal-body">
           <div class="admin-banner">
-            🛠️ <strong>수업 및 시연 전용 관리 도구:</strong> 원하는 구역으로 즉시 이동하거나 특정 미션을 원클릭으로 클리어하고, 전체 정답표를 열람할 수 있습니다. (단축키: <code>Ctrl + Shift + A</code> 또는 <code>Alt + A</code>)
+            🛠️ <strong>수업 및 시연 전용 관리 도구:</strong> 원하는 구역으로 즉시 이동하거나 특정 미션을 원클릭으로 클리어하고, 전체 정답표를 열람할 수 있습니다. (여는 방법: <code>Ctrl + Shift + A</code>, Mac은 <code>⌘ + Shift + A</code>)
           </div>
 
           <!-- Section 1: Room Warp -->
@@ -1580,6 +1566,9 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
               </button>
               <button type="button" class="admin-btn btn-warp" data-warp="2">
                 <span>🔍 [3구역] 선행기술 조사실</span>
+              </button>
+              <button type="button" class="admin-btn btn-warp" data-warp="3">
+                <span>🛠️ [4구역] 시제품 제작소</span>
               </button>
             </div>
           </div>
@@ -1599,6 +1588,12 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
               </button>
               <button type="button" class="admin-btn" id="admin-solve-drawers">
                 <span>🧪 신소재 서랍 2개 해제 &amp; 부품 획득</span>
+              </button>
+              <button type="button" class="admin-btn" id="admin-solve-m4">
+                <span>🛠️ 미션 4 (시제품 조립) 완료</span>
+              </button>
+              <button type="button" class="admin-btn" id="admin-solve-m5">
+                <span>📜 미션 5 (특허 출원서) 완료</span>
               </button>
               <button type="button" class="admin-btn" id="admin-solve-doorlock">
                 <span>🔐 비상 도어락 해제 &amp; 탈출 성공 점프</span>
@@ -1624,6 +1619,9 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
               </button>
               <button type="button" class="admin-btn" id="admin-warning-time">
                 <span>⚠️ 3분 남음 (경고등 테스트)</span>
+              </button>
+              <button type="button" class="admin-btn" id="admin-toggle-hotspots">
+                <span>🎯 클릭 영역 표시 켜기/끄기 (새 그림 위치 맞추기)</span>
               </button>
               <button type="button" class="admin-btn" id="admin-reset-progress" style="background: rgba(239, 68, 68, 0.25); border-color: #ef4444; color: #fca5a5;">
                 <span>🔄 저장 데이터 초기화 (새로 시작)</span>
@@ -1655,20 +1653,24 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
               </div>
               <div class="answer-item">
                 <strong>[미션 3] KIPRIS 선행기술조사 검색식:</strong><br/>
-                • 발명 대상: <strong>우산</strong> | 연산자: <strong>AND (*)</strong> | 해결 대상: <strong>빗물</strong> | NOT 제외어: <strong>화학물질</strong><br/>
-                • 완성 검색식: <code>(( 우산 * 빗물 ) ! 화학물질)</code>
+                • 발명 대상: <strong>우산</strong> | 연산자: <strong>AND (*)</strong> | 해결 대상: <strong>빗물</strong> | NOT 제외어: <strong>비닐</strong><br/>
+                • 완성 검색식: <code>(( 우산 * 빗물 ) ! 비닐)</code> (가스켓 * 압착도 정답)
               </div>
               <div class="answer-item">
                 <strong>[신소재 보관함] 서랍 퀴즈 정답:</strong><br/>
                 • 3번 서랍 (천연 규조토 캡): <strong>A [재료 바꾸기(Substitute)]</strong><br/>
                 • 4번 서랍 (자석형 물받이 컵): <strong>A [더하기(Combine)]</strong>
               </div>
+              <div class="answer-item">
+                <strong>[미션 4] 시제품 조립:</strong> 가스켓 → 우산대 가운데, 규조토 캡 → 손잡이 끝, 자석 컵 → 우산 꼭지 끝<br/>
+                <strong>[미션 5] 특허 출원서:</strong> 명칭 "슬라이딩 압착 링을 구비한 친환경 빗물받이 우산" · 기술분야 "생활용품(우산) 분야" · 효과 "일회용 비닐 사용을 줄이고 빗물이 떨어지지 않음" · 청구항 "우산대를 따라 위아래로 움직이며 빗물을 훑어내는 탄성 가스켓을 포함하는 우산" + 전자서명
+              </div>
               <div class="answer-item highlight">
                 <strong>[최종 탈출 도어락 PIN 번호]:</strong><br/>
                 • 1번째 자리(천의 자리): SCAMPER 발명 기법 수 ➔ <strong>7</strong><br/>
                 • 2번째 자리(백의 자리): 지식재산권 핵심 권리 수 ➔ <strong>5</strong><br/>
                 • 3번째 자리(십의 자리): 특허 등록 필수 요건 수 ➔ <strong>3</strong><br/>
-                • 4번째 자리(일의 자리): 조립한 핵심 부품 수 ➔ <strong>4</strong><br/>
+                • 4번째 자리(일의 자리): 특허 출원서 필수 기재 항목 수(명칭·기술분야·효과·청구항) ➔ <strong>4</strong><br/>
                 • 🔑 <strong>최종 도어락 마스터 비밀번호: [ 7 5 3 4 ]</strong>
               </div>
             </div>
@@ -1683,12 +1685,39 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     </div>
 
 
+    <div class="modal-backdrop" id="modal-timeup">
+      <div class="modal-window timeup-window">
+        <div class="modal-header">
+          <div class="modal-header-title">
+            <span class="modal-icon">⏰</span>
+            <span class="modal-title-text">시간 초과!</span>
+          </div>
+        </div>
+        <div class="modal-body">
+          <p class="timeup-lead">제한 시간 안에 탈출하지 못했어요. 지금까지 해결한 미션은 <strong id="timeup-progress">0 / 7</strong>개예요.</p>
+          <p class="timeup-sub">연습 모드로 이어서 끝까지 해결할 수 있어요. 결과 보고서에는 '시간 초과 후 완료'로 기록됩니다.</p>
+        </div>
+        <div class="modal-footer timeup-actions">
+          <button type="button" class="btn-secondary" id="btn-timeup-restart">처음부터 다시</button>
+          <button type="button" class="btn-primary" id="btn-timeup-practice">연습 모드로 이어 하기</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="rotate-overlay" class="rotate-overlay" aria-live="polite">
+      <div class="rotate-box">
+        <div class="rotate-icon">📱↻</div>
+        <div class="rotate-title">휴대폰을 가로로 돌려 주세요</div>
+        <div class="rotate-sub">이 게임은 가로 화면에서만 할 수 있어요.</div>
+      </div>
+    </div>
+
     <div class="modal-backdrop" id="modal-victory">
       <div class="modal-window victory-modal-window" style="max-width: 860px;">
         <div class="modal-header victory-header">
           <div class="modal-header-title">
             <span class="modal-icon">🎉</span>
-            <span class="modal-title-text">[실습실 탈출 성공!] 발명왕 민지의 귀환</span>
+            <span class="modal-title-text">탈출 성공! 발명가 민지와 친구들</span>
             <span class="modal-badge success">탈출 성공</span>
           </div>
           <button class="btn-close" data-close="modal-victory">&times;</button>
@@ -1696,35 +1725,34 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
         <div class="modal-body" style="padding: 24px;">
           <!-- Celebration Illustration: Minji joyfully reunited with friends outside -->
           <div class="victory-image-container">
-            <img src="assets/fast-05547b70d68490bd0af464b7.webp" alt="친구들과 기뻐하며 재회하는 예비 발명가 민지" class="victory-illustration" id="victory-celebration-img" />
+            <img src="images/ending-victory.webp" alt="친구들과 기뻐하며 재회하는 예비 발명가 민지" class="victory-illustration" id="victory-celebration-img" />
             <div class="victory-image-caption">
-              ✨ <strong>"친구들아! 우리가 만든 친환경 스마트 우산과 지식재산권 지식으로 실습실을 무사히 탈출했어!"</strong>
+              ✨ <strong>"우리가 만든 친환경 우산과 지식재산권 지식으로 무사히 탈출했어!"</strong>
             </div>
           </div>
 
           <div class="victory-certificate">
             <div class="cert-medal">🏆</div>
-            <div class="cert-title">대한민국 특허청 공인 청소년 발명왕 인증서</div>
+            <div class="cert-title">청소년 발명가 탈출 인증서</div>
             <div class="cert-desc">
-              축하합니다! 귀하는 일상생활의 문제를 창의적 발명 사고(TRIZ)로 해결하고, 지식재산권 5대 권리 판별, KIPRIS 선행기술조사, 친환경 시제품 제작, 그리고 정규 특허 전자출원을 완벽히 수행하여 인큐베이팅 센터를 당당히 탈출하였습니다.
+              생활 속 문제를 발명으로 해결하고, 지식재산권 판별, KIPRIS 선행기술조사, 시제품 조립, 특허 출원서 작성까지 해냈어요.
             </div>
-
             <div class="cert-stats-grid">
               <div class="cert-stat-card">
-                <span class="stat-name">탈출 소요 시간</span>
-                <span class="stat-score" id="stat-escape-time">14:28</span>
+                <span class="stat-name">탈출 시간</span>
+                <span class="stat-score" id="stat-escape-time">00:00</span>
               </div>
               <div class="cert-stat-card">
-                <span class="stat-name">발명 10대 기법</span>
-                <span class="stat-score">100점</span>
+                <span class="stat-name">해결한 미션</span>
+                <span class="stat-score" id="stat-missions">7 / 7</span>
               </div>
               <div class="cert-stat-card">
-                <span class="stat-name">지식재산권 판별력</span>
-                <span class="stat-score">100점</span>
+                <span class="stat-name">다시 도전한 횟수</span>
+                <span class="stat-score" id="stat-wrong">0회</span>
               </div>
               <div class="cert-stat-card">
-                <span class="stat-name">특허 출원 명세서</span>
-                <span class="stat-score">등록 승인</span>
+                <span class="stat-name">기록</span>
+                <span class="stat-score" id="stat-mode">시간 안에 탈출</span>
               </div>
             </div>
 
@@ -1733,8 +1761,8 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
               <div class="reflection-form-header">
                 <span class="reflection-form-icon">📝</span>
                 <div class="reflection-form-titles">
-                  <div class="reflection-form-title">방탈출 탐구 활동 성찰 일지 &amp; 포트폴리오 작성</div>
-                  <div class="reflection-form-subtitle">작성하신 내용은 [공식 탐구 활동 결과 보고서]에 수록되어 PDF/인쇄 및 파일로 저장됩니다.</div>
+                  <div class="reflection-form-title">활동 소감 쓰기</div>
+                  <div class="reflection-form-subtitle">쓴 내용은 결과 보고서 이미지(PNG)에 함께 저장됩니다.</div>
                 </div>
               </div>
 
@@ -1768,7 +1796,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
 
             <div class="victory-actions-row">
               <button type="button" class="btn-primary btn-download-report" id="btn-download-report">
-                <span>📄 공식 활동 결과지 다운로드 및 인쇄 (PDF)</span>
+                <span>🖼️ 결과 보고서 이미지로 저장 (PNG)</span>
               </button>
               <button type="button" class="btn-secondary" id="btn-restart">
                 <span>🔄 처음부터 다시 도전하기</span>
@@ -1780,6 +1808,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     </div>
   </div>
 
+<script src="game-config.js"></script>
 <script src="game.js"></script>
 <script>(()=>{let embedded=false;const apply=()=>{document.documentElement.classList.toggle('gc-fullscreen',embedded||!!document.fullscreenElement);dispatchEvent(new Event('resize'))};addEventListener('message',e=>{if(e.source===parent&&e.origin==='https://game-center-site.beefly1136.workers.dev'&&e.data?.type==='game-center:fullscreen'){embedded=!!e.data.active;apply()}});document.addEventListener('fullscreenchange',apply);apply()})();</script></body>
 </html>

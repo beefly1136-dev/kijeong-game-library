@@ -207,6 +207,7 @@ class $ {
   }
 }
 const a = new $();
+const MISSION_TOTAL = 7;
 function R(A) {
   const t = [...A];
   for (let e = t.length - 1; e > 0; e--) {
@@ -220,7 +221,7 @@ const M = [
       id: "room_left",
       code: "ZONE 02",
       name: "지식재산권 연구 & 권리 심사실",
-      bg: "assets/fast-997aa3d8f2cfe86d2f4bf3ff.webp",
+      bg: "images/room-zone2-ip-office.webp",
       subtitle:
         "특허·실용신안·디자인·상표·저작권 5대 권리를 판별하는 심사 구역",
     },
@@ -228,15 +229,15 @@ const M = [
       id: "room_center",
       code: "ZONE 01",
       name: "한국발명진흥 창의발명센터 실습실",
-      bg: "assets/fast-b525707099ec508b069dcd6e.webp",
+      bg: "images/room-zone1-lab.webp",
       subtitle:
-        "발명 vs 발견 분류, 발명 10대 기법 탐색 및 시제품 설계 메인 실습실",
+        "발명과 발견 구분, SCAMPER 발명 기법 탐색, 설계 도면 확인",
     },
     {
       id: "room_right",
       code: "ZONE 03",
       name: "KIPRIS 선행기술조사국 & 특허청 금고실",
-      bg: "assets/fast-8aaa87557715a458341f3113.webp",
+      bg: "images/room-zone3-kipris-vault.webp",
       subtitle:
         "특허정보검색서비스(KIPRIS)로 기존 특허를 조사하고 신규성을 검증하는 구역",
     },
@@ -244,7 +245,7 @@ const M = [
       id: "room_stage2",
       code: "ZONE 04",
       name: "첨단 발명 시제품 제작소 & 특허 전자출원 관제실",
-      bg: "assets/ada4fe512cedf04d0b9c0ce6.svg",
+      bg: "images/room-zone4-prototype.svg",
       subtitle:
         "친환경 발명품 시제품(Prototype) 조립 및 특허청 최종 전자출원 전송 구역",
     },
@@ -253,31 +254,31 @@ const M = [
     umbrella_frame: {
       id: "umbrella_frame",
       name: "3D 우산 프레임",
-      icon: "assets/fast-77f548dfde4461dde0aa7631.webp",
+      icon: "images/item-umbrella-frame.webp",
       desc: "3D 프린터로 출력한 친환경 스마트 빗물받이 우산의 뼈대 프레임.",
     },
     master_key: {
       id: "master_key",
       name: "특허청 보안 마스터 키",
-      icon: "assets/fast-b51434610cfbb264f31f052f.webp",
+      icon: "images/item-master-key.webp",
       desc: "지식재산권 5대 권리 심사를 통과하여 발급받은 특허청 보안 금고 접근 승인 황금 마스터 키카드!",
     },
     elastic_gasket: {
       id: "elastic_gasket",
       name: "탄성 압착 가스켓",
-      icon: "assets/fast-40dfd2ee898e18f11c1155c5.webp",
+      icon: "images/item-elastic-gasket.webp",
       desc: "특허청 보안 금고에서 획득한 실리콘 탄성 링. 상하 슬라이딩하여 우산의 빗물을 훑어냅니다.",
     },
     diatomite_cap: {
       id: "diatomite_cap",
       name: "천연 규조토 캡",
-      icon: "assets/fast-4366c3654ecf20a2f8f3dadf.webp",
-      desc: "신소재 보관함 서랍에서 찾은 규조토 캡. 잔여 수분을 10초 만에 급속 흡수합니다.",
+      icon: "images/item-diatomite-cap.webp",
+      desc: "신소재 보관함 서랍에서 찾은 규조토 캡. 잔여 수분을 빠르게 흡수합니다.",
     },
     magnetic_cup: {
       id: "magnetic_cup",
       name: "자석형 물받이 컵",
-      icon: "assets/fast-6ce3143b06e4f7d5ee3a8f4e.webp",
+      icon: "images/item-magnetic-cup.webp",
       desc: "신소재 보관함 서랍에서 찾은 탈착형 네오디뮴 컵. 모인 물을 손쉽게 비웁니다.",
     },
   };
@@ -324,8 +325,11 @@ class N {
         magnetic_cup: !1,
       }),
       (this.m5IsSigned = !1),
-      (this.timeRemaining = 40 * 60),
+      (this.timeLimit = 45 * 60),
+      (this.timeRemaining = 45 * 60),
       (this.timerInterval = null),
+      (this.practiceMode = !1),
+      (this.stats = { wrong: {}, hints: 0 }),
       (this.gameStartTime = Date.now()),
       (this.dialogQueue = []),
       (this.currentDialog = null),
@@ -341,7 +345,6 @@ class N {
       if (
         !this.gameStarted &&
         !this.timerInterval &&
-        this.timeRemaining === 40 * 60 &&
         !this.story.whiteboardSolved
       )
         return;
@@ -367,6 +370,9 @@ class N {
           m4FittedParts: { ...this.m4FittedParts },
           m5IsSigned: !!this.m5IsSigned,
           timeRemaining: this.timeRemaining,
+          timeLimit: this.timeLimit,
+          practiceMode: !!this.practiceMode,
+          stats: this.stats,
           gameStartTime: this.gameStartTime || Date.now(),
           studentName: s
             ? s.value
@@ -381,7 +387,8 @@ class N {
             ? l.value
             : ((o = this.savedStudentData) == null ? void 0 : o.feeling) || "",
         };
-      localStorage.setItem("TECH_ESCAPE_GAME_SAVE_V1", JSON.stringify(h));
+      ((h.version = 2),
+        localStorage.setItem("TECH_ESCAPE_GAME_SAVE_V1", JSON.stringify(h)));
     } catch (s) {
       console.warn("[Storage] saveProgress failed:", s);
     }
@@ -415,24 +422,16 @@ class N {
     o && (o.textContent = `${i.name} (${i.code})`);
     const s = document.getElementById("resume-stat-time");
     if (s) {
-      const I = Math.floor((t.timeRemaining || 2400) / 60),
-        w = (t.timeRemaining || 2400) % 60;
-      s.textContent = `${I}분 ${String(w).padStart(2, "0")}초`;
+      if (t.timeLimit === 0 || t.practiceMode) s.textContent = "시간 제한 없음";
+      else {
+        const I = Math.floor((t.timeRemaining || 0) / 60),
+          w = (t.timeRemaining || 0) % 60;
+        s.textContent = `${I}분 ${String(w).padStart(2, "0")}초`;
+      }
     }
-    let n = 0;
-    ((((E = t.story) != null && E.whiteboardSolved) ||
-      ((k = t.story) != null && k.m1Solved)) &&
-      n++,
-      (d = t.story) != null && d.m2Solved && n++,
-      (p = t.story) != null && p.m3Solved && n++,
-      (g = t.pickedItems) != null &&
-        g.diatomite_cap &&
-        (c = t.pickedItems) != null &&
-        c.magnetic_cup &&
-        n++,
-      (b = t.story) != null && b.doorUnlocked && n++);
+    const n = this.countMissions(t.story || {}, t.pickedItems || {});
     const r = document.getElementById("resume-stat-progress");
-    r && (r.textContent = `${n} / 5 완수`);
+    r && (r.textContent = `${n} / ${MISSION_TOTAL} 완수`);
     const h = [
         { id: "umbrella_frame", name: "3D 우산 프레임" },
         { id: "master_key", name: "특허청 마스터키" },
@@ -495,9 +494,13 @@ class N {
           typeof t.m4FittedParts == "object" &&
           (this.m4FittedParts = { ...t.m4FittedParts }),
         typeof t.m5IsSigned == "boolean" && (this.m5IsSigned = t.m5IsSigned),
+        typeof t.timeLimit == "number" && (this.timeLimit = t.timeLimit),
         typeof t.timeRemaining == "number" &&
-          t.timeRemaining > 0 &&
-          (this.timeRemaining = t.timeRemaining),
+          (this.timeRemaining = Math.max(0, t.timeRemaining)),
+        (this.practiceMode = !!t.practiceMode),
+        t.stats &&
+          typeof t.stats == "object" &&
+          (this.stats = { wrong: {}, hints: 0, ...t.stats }),
         typeof t.gameStartTime == "number" &&
           (this.gameStartTime = t.gameStartTime),
         (this.gameStarted = !0),
@@ -512,7 +515,7 @@ class N {
         this.updateProgressHUD(),
         this.updateQuestDisplayBasedOnStory(),
         this.updateMaterialsLockerUI(),
-        this.startTimer());
+        this.story.doorUnlocked || this.startTimer());
       const e = document.getElementById("student-name"),
         i = document.getElementById("student-school"),
         o = document.getElementById("reflection-learned"),
@@ -533,10 +536,10 @@ class N {
               "실습실",
             r = Math.floor(this.timeRemaining / 60),
             l = this.timeRemaining % 60,
-            h = `${r}분 ${String(l).padStart(2, "0")}초`;
-          this.showToast(
-            `🔄 [이어하기] 이전 플레이 지점에서 게임을 재개합니다! (${n} • 남은 시간: ${h})`,
-          );
+            h = this.hasTimeLimit()
+              ? ` • 남은 시간: ${r}분 ${String(l).padStart(2, "0")}초`
+              : "";
+          this.showToast(`🔄 이전에 하던 곳(${n})에서 이어서 시작합니다.${h}`);
         }, 250));
     } catch (e) {
       console.warn("[Resume] applyResumeGame failed:", e);
@@ -585,15 +588,17 @@ class N {
         magnetic_cup: !1,
       }),
       (this.m5IsSigned = !1),
-      (this.timeRemaining = 40 * 60),
+      (this.timeLimit = 45 * 60),
+      (this.timeRemaining = 45 * 60),
+      (this.practiceMode = !1),
+      (this.stats = { wrong: {}, hints: 0 }),
       (this.gameStartTime = Date.now()),
       (this.gameStarted = !1),
       this.timerInterval &&
         (clearInterval(this.timerInterval), (this.timerInterval = null)));
-    const t = document.getElementById("timer-display");
-    t && (t.textContent = "40:00");
+    this.renderTimer();
     const e = document.getElementById("timer-box");
-    (e && e.classList.remove("warning"),
+    (e && e.classList.remove("warning", "practice"),
       this.renderInventory(),
       this.updateTargetPartsWidget(),
       this.renderHotspots(),
@@ -601,7 +606,7 @@ class N {
       this.updateProgressHUD(),
       this.renderJournalClues(),
       this.updateMaterialsLockerUI(),
-      this.updateQuestDisplay(
+      this.updateQuestDisplayBasedOnStory(
         "STAGE 1",
         "재난 인지 및 칠판 발명 개념 조사",
         "실습실 중앙 칠판을 클릭하여 발명과 발견의 차이를 정리하고 조합 발명기법 아이디어를 도출하세요.",
@@ -629,67 +634,28 @@ class N {
       this.updateJournalPartsChecklist());
   }
   updateQuestDisplayBasedOnStory() {
-    this.story.doorUnlocked
-      ? this.updateQuestDisplay(
-          "탈출 성공",
-          "실습실 비상 탈출 완료!",
-          "모든 미션을 완수하고 탈출에 성공했습니다! 활동 결과 보고서를 작성하고 다운로드하세요.",
-        )
-      : this.isAllContentCompleted()
-        ? this.updateQuestDisplay(
-            "FINAL STAGE",
-            "비상 도어락 암호 해제 및 탈출",
-            "모든 부품과 단서를 확보했습니다! 중앙 실습실 출입문 도어락(7534)을 열고 탈출하세요!",
-          )
-        : this.story.patentApproved
-          ? this.updateQuestDisplay(
-              "FINAL STAGE",
-              "비상 탈출문 개방",
-              "특허청 정식 출원 번호가 교부되었습니다. 우측 개방된 탈출문으로 나가세요!",
-            )
-          : this.story.prototypeAssembled
-            ? this.updateQuestDisplay(
-                "STAGE 4",
-                "특허청 KIPO 전자출원 전송 & 탈출",
-                "특허청 전자출원 터미널에서 4대 명세서를 작성하고 전자서명을 날인하여 정식 출원번호를 발급받으세요.",
-              )
-            : this.story.m3Solved &&
-                this.pickedItems.diatomite_cap &&
-                this.pickedItems.magnetic_cup
-              ? this.updateQuestDisplay(
-                  "STAGE 3-3",
-                  "4대 발명 부품 수집 완료",
-                  "모든 발명 부품을 모았습니다! 중앙 실습실로 돌아가 도어락을 열고 탈출을 준비하세요.",
-                )
-              : this.story.m3Solved
-                ? this.updateQuestDisplay(
-                    "STAGE 3-2",
-                    "신소재 보관함 잠금 해제",
-                    "3구역 신소재 보관함 서랍 퀴즈를 풀고 규조토 캡과 자석 물받이 컵을 획득하세요.",
-                  )
-                : this.story.m2Solved
-                  ? this.updateQuestDisplay(
-                      "STAGE 3-1",
-                      "보안 금고 해제 & 선행기술조사",
-                      "우측 KIPRIS 선행기술조사국(ZONE 03)으로 이동하여 보안 금고를 열어 가스켓을 획득하고 KIPRIS 조사를 진행하세요.",
-                    )
-                  : this.story.blueprintFound
-                    ? this.updateQuestDisplay(
-                        "STAGE 2-2",
-                        "부품 탐색 & 3D 프린터 프레임 출력",
-                        "3D 프린터에서 우산 살대를 출력하고, 신소재 보관함 서랍과 보안 금고에서 4대 부품을 찾으세요.",
-                      )
-                    : this.story.whiteboardSolved || this.story.m1Solved
-                      ? this.updateQuestDisplay(
-                          "STAGE 2-1",
-                          "작업대 도면 조사 & 3D 프린터 프레임 출력",
-                          "실습실 중앙 작업대(📐)를 클릭하여 스마트 우산의 3대 핵심 구조 도면을 확보하세요.",
-                        )
-                      : this.updateQuestDisplay(
-                          "STAGE 1",
-                          "재난 인지 및 칠판 발명 개념 조사",
-                          "실습실 중앙 칠판을 클릭하여 발명과 발견의 차이를 정리하고 조합 발명기법 아이디어를 도출하세요.",
-                        );
+    const t = this.story,
+      e = this.pickedItems,
+      q = (i, o, n) => this.updateQuestDisplay(i, o, n);
+    t.doorUnlocked
+      ? q("탈출 성공", "실습실 탈출 완료!", "결과 보고서에 이름과 소감을 쓰고 이미지로 저장하세요.")
+      : t.patentApproved
+        ? q("FINAL", "도어락 암호를 풀고 탈출", "1구역 실습실 오른쪽 도어락을 누르고, 구역마다 배운 숫자 4개로 암호를 맞히세요.")
+        : t.prototypeAssembled
+          ? q("STAGE 5", "특허 출원서 작성과 전자출원", "4구역 특허 전자출원 단말기에서 출원서 4가지 항목을 작성하고 서명 후 제출하세요.")
+          : this.getZone4Missing().length === 0
+            ? q("STAGE 4", "4구역에서 시제품 조립", "3구역에서 오른쪽으로 이동해 4구역 시제품 제작소의 조립대를 누르세요.")
+            : t.m3Solved
+              ? q("STAGE 3", "남은 부품 모으기", "3구역 보안 금고와 신소재 보관함에서 남은 부품을 모으세요.")
+              : t.m2Solved
+                ? q("STAGE 3", "3구역 선행기술조사", "3구역에서 발명 노트를 읽고 KIPRIS 검색 단말기로 비슷한 특허가 있는지 조사하세요. 금고와 보관함에서 부품도 찾으세요.")
+                : e.umbrella_frame
+                  ? q("STAGE 2", "2구역 지식재산권 심사", "왼쪽 2구역으로 가서 안내 현판과 책장을 읽고, 심사대에서 5가지 권리를 판별하세요.")
+                  : t.blueprintFound
+                    ? q("STAGE 1-3", "3D 프린터로 살대 출력", "실습실 왼쪽 3D 프린터를 눌러 우산 살대 프레임을 출력하세요.")
+                    : t.whiteboardSolved || t.m1Solved
+                      ? q("STAGE 1-2", "작업대 도면 확인", "실습실 바닥 작업대의 설계 도면을 눌러 확인하세요.")
+                      : q("STAGE 1", "칠판의 발명 강의 정리", "실습실 가운데 칠판을 눌러 발명과 발견을 구분하고 SCAMPER 기법을 연결하세요.");
   }
   setupReflectionAutoSave() {
     [
@@ -703,6 +669,11 @@ class N {
     });
   }
   init() {
+    if (window.innerHeight <= 540) {
+      const w = document.getElementById("target-parts-widget"),
+        b = document.getElementById("btn-toggle-parts-widget");
+      (w && w.classList.add("collapsed"), b && (b.textContent = "▲"));
+    }
     (a.init(),
       this.renderInventory(),
       this.updateTargetPartsWidget(),
@@ -787,7 +758,7 @@ class N {
       (e &&
         (n
           ? (e.innerHTML =
-              '<img src="assets/fast-2c58134b189ee9be0ac0371d.webp" alt="예비 발명가 민지" class="dialog-avatar-img" />')
+              '<img src="images/minji-portrait.webp" alt="예비 발명가 민지" class="dialog-avatar-img" />')
           : (e.innerHTML =
               '<span class="dialog-avatar-emoji">' +
               (t.avatar || "🤖") +
@@ -872,7 +843,7 @@ class N {
                 "🚨 긴급 재난 보고: 우산 비닐 락다운",
                 "집중호우로 로비에 버려진 수천 장의 우산 비닐이 배수구를 막아 락다운 발령! 탈출을 위해 친환경 스마트 우산을 제작하고 특허를 출원해야 합니다.",
               ),
-              this.updateQuestDisplay(
+              this.updateQuestDisplayBasedOnStory(
                 "STAGE 1",
                 "재난 인지 및 칠판 발명 개념 조사",
                 "실습실 중앙 칠판을 클릭하여 발명과 발견의 차이를 정리하고 조합 발명기법 아이디어를 도출하세요.",
@@ -948,30 +919,87 @@ class N {
       }
     });
   }
-  startTimer() {
-    if (this.timerInterval) return;
+  hasTimeLimit() {
+    return this.timeLimit > 0 && !this.practiceMode;
+  }
+  renderTimer() {
     const t = document.getElementById("timer-display"),
       e = document.getElementById("timer-box"),
-      i = Math.floor(this.timeRemaining / 60),
-      o = this.timeRemaining % 60;
-    (t &&
-      (t.textContent = `${String(i).padStart(2, "0")}:${String(o).padStart(2, "0")}`),
+      i = document.getElementById("timer-label");
+    if (!t) return;
+    const fmt = (x) =>
+      `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
+    if (this.hasTimeLimit())
+      ((t.textContent = fmt(Math.max(0, this.timeRemaining))),
+        i && (i.textContent = "남은 시간"),
+        e &&
+          (e.classList.remove("practice"),
+          e.classList.toggle("warning", this.timeRemaining < 300)));
+    else {
+      const el = Math.max(
+        0,
+        Math.floor((Date.now() - (this.gameStartTime || Date.now())) / 1e3),
+      );
+      ((t.textContent = fmt(Math.min(el, 5999))),
+        i && (i.textContent = this.practiceMode ? "연습 모드" : "경과 시간"),
+        e &&
+          (e.classList.remove("warning"),
+          e.classList.toggle("practice", this.practiceMode)));
+    }
+  }
+  startTimer() {
+    if (this.timerInterval || this.story.doorUnlocked) return;
+    (this.renderTimer(),
       (this.timerInterval = setInterval(() => {
-        (this.timeRemaining--,
-          this.timeRemaining % 5 === 0 && this.saveProgress(),
-          this.timeRemaining <= 0 &&
-            (clearInterval(this.timerInterval),
-            (this.timeRemaining = 0),
-            a.playError(),
-            alert(
-              "시간 초과! 특허 출원 마감 시간이 종료되어 탈락 처리되었습니다.",
-            )));
-        const s = Math.floor(this.timeRemaining / 60),
-          n = this.timeRemaining % 60;
-        (t &&
-          (t.textContent = `${String(s).padStart(2, "0")}:${String(n).padStart(2, "0")}`),
-          this.timeRemaining < 300 && e && e.classList.add("warning"));
+        if (this.hasTimeLimit()) {
+          (this.timeRemaining--,
+            this.timeRemaining % 5 === 0 && this.saveProgress());
+          if (this.timeRemaining <= 0) {
+            ((this.timeRemaining = 0), this.renderTimer(), this.onTimeUp());
+            return;
+          }
+        } else
+          Math.floor(Date.now() / 1e3) % 10 === 0 && this.saveProgress();
+        this.renderTimer();
       }, 1e3)));
+  }
+  stopTimer() {
+    (clearInterval(this.timerInterval), (this.timerInterval = null));
+  }
+  onTimeUp() {
+    (this.stopTimer(), a.playError(), this.saveProgress());
+    const t = document.getElementById("timeup-progress");
+    t &&
+      (t.textContent = `${this.countMissions(this.story, this.pickedItems)} / ${MISSION_TOTAL}`);
+    (document
+      .querySelectorAll(".modal-backdrop.active")
+      .forEach((e) => this.closeModal(e.id)),
+      this.openModal("modal-timeup"));
+  }
+  continueAsPractice() {
+    ((this.practiceMode = !0),
+      this.closeModal("modal-timeup"),
+      this.saveProgress(),
+      this.startTimer(),
+      this.showToast(
+        "연습 모드로 이어서 합니다. 결과 보고서에 '시간 초과 후 완료'로 기록됩니다.",
+      ));
+  }
+  recordWrong(t) {
+    ((this.stats.wrong[t] = (this.stats.wrong[t] || 0) + 1), this.saveProgress());
+  }
+  countMissions(t, e) {
+    let i = 0;
+    return (
+      (t.whiteboardSolved || t.m1Solved) && i++,
+      t.m2Solved && i++,
+      t.m3Solved && i++,
+      e.diatomite_cap && e.magnetic_cup && i++,
+      t.prototypeAssembled && i++,
+      t.patentApproved && i++,
+      t.doorUnlocked && i++,
+      i
+    );
   }
   showProblemZoomModal({
     badge: t = "발명·특허 문제 상세 분석",
@@ -1043,17 +1071,10 @@ class N {
     (m && (m.onclick = f), C && (C.onclick = f));
   }
   updateProgressHUD() {
-    let t = 0;
-    ((this.story.whiteboardSolved || this.story.m1Solved) && t++,
-      this.story.m2Solved && t++,
-      this.story.m3Solved && t++,
-      this.pickedItems &&
-        this.pickedItems.diatomite_cap &&
-        this.pickedItems.magnetic_cup &&
-        t++,
-      this.story.doorUnlocked && t++);
+    const t = this.countMissions(this.story, this.pickedItems || {});
     const e = document.getElementById("mission-progress-count");
-    e && (e.textContent = `${t} / 5 완수`);
+    (e && (e.textContent = `${t} / ${MISSION_TOTAL}`),
+      this.updateQuestDisplayBasedOnStory());
   }
   changeRoom(t) {
     if (!this.isDialogueActive()) {
@@ -1135,11 +1156,32 @@ class N {
           }
           (a.playKeypadClick(400), (this.currentRoomIndex = 1));
         }
+      } else if (this.currentRoomIndex === 2) {
+        if (t === "prev") (a.playKeypadClick(400), (this.currentRoomIndex = 1));
+        else if (t === "next") {
+          const miss = this.getZone4Missing();
+          if (miss.length > 0) {
+            (a.playError(),
+              this.showDialog([
+                {
+                  speaker: "예비 발명가 민지",
+                  avatar: "🧑‍🔬",
+                  text:
+                    `4구역 시제품 제작소는 아직 잠겨 있어. 먼저 이것부터 끝내자!
+` + miss.map((i) => "• " + i).join(`
+`),
+                },
+              ]));
+            return;
+          }
+          (a.playKeypadClick(400), (this.currentRoomIndex = 3));
+        }
       } else
-        this.currentRoomIndex === 2 &&
+        this.currentRoomIndex === 3 &&
           t === "prev" &&
-          (a.playKeypadClick(400), (this.currentRoomIndex = 1));
-      (this.updateRoomDisplay(),
+          (a.playKeypadClick(400), (this.currentRoomIndex = 2));
+      (this.saveProgress(),
+        this.updateRoomDisplay(),
         this.renderHotspots(),
         this.checkEscapeReady());
     }
@@ -1156,7 +1198,7 @@ class N {
       e = document.getElementById("room-bg-img"),
       i = document.getElementById("room-code-badge"),
       o = document.getElementById("room-name-display");
-    (e && (e.src = t.bg),
+    (e && (e.src = (window.ROOM_IMAGES && window.ROOM_IMAGES[t.id]) || t.bg),
       i && (i.textContent = t.code),
       o && (o.textContent = t.name));
     const s = document.getElementById("nav-prev"),
@@ -1171,11 +1213,22 @@ class N {
       : this.currentRoomIndex === 0
         ? (s && (s.style.display = "none"),
           n && (n.style.display = "flex"),
-          l && (l.textContent = "중앙 실습실 ▶"))
-        : this.currentRoomIndex === 2 &&
-          (s && (s.style.display = "flex"),
-          n && (n.style.display = "none"),
-          r && (r.textContent = "◀ 중앙 실습실"));
+          l && (l.textContent = "1구역 실습실 ▶"))
+        : this.currentRoomIndex === 2
+          ? (s && (s.style.display = "flex"),
+            n && (n.style.display = "flex"),
+            r && (r.textContent = "◀ 1구역 실습실"),
+            l &&
+              (l.textContent =
+                this.getZone4Missing().length > 0
+                  ? "🔒 4구역 제작소"
+                  : "4구역 제작소 ▶"))
+          : this.currentRoomIndex === 3 &&
+            (s && (s.style.display = "flex"),
+            n && (n.style.display = "none"),
+            r && (r.textContent = "◀ 3구역 조사실"));
+    const rc = document.getElementById("room-container");
+    rc && (rc.dataset.room = t.id);
   }
   createComponentPin({
     left: t,
@@ -1257,7 +1310,7 @@ class N {
                         avatar: "📐",
                         text: `① 빗물 탄성 가스켓: 우산 포를 훑어내어 빗물 95% 압착 분리 (실리콘 링)
 
-② 천연 규조토 캡: 잔여 수분을 10초 만에 급속 흡수하는 천연 광물
+② 천연 규조토 캡: 잔여 수분을 빠르게 흡수하는 천연 광물
 
 ③ 자석 배출 컵: 네오디뮴 자석으로 탈착되는 빗물 회수 컵`,
                       },
@@ -1276,7 +1329,7 @@ class N {
                           `① 탄성 가스켓 링(빗물 압착) + ② 규조토 캡(수분 건조) + ③ 자석형 컵(빗물 배출).
 도면 데이터를 확보했으므로 3D 프린터를 가동할 수 있습니다.`,
                         ),
-                        this.updateQuestDisplay(
+                        this.updateQuestDisplayBasedOnStory(
                           "STAGE 2",
                           "부품 탐색 & 3D 프린터 프레임 출력",
                           "3D 프린터에서 우산 살대를 출력하고, 신소재 보관함 서랍과 보안 금고에서 4대 부품을 찾으세요.",
@@ -1552,62 +1605,81 @@ class N {
         }),
         t.appendChild(n));
     } else if (e.id === "room_stage2") {
-      const i = this.createComponentPin({
-        left: "26%",
-        top: "58%",
-        iconImg: "./assets/items/assembly_bench.svg",
-        status: this.pickedItems.smart_umbrella_prototype ? "green" : "gold",
-        onClick: () => {
-          (a.playLightbulb(),
-            this.pickedItems.umbrella_frame &&
-            this.pickedItems.elastic_gasket &&
-            this.pickedItems.diatomite_cap &&
-            this.pickedItems.magnetic_cup
-              ? this.openModal("modal-mission4")
-              : this.showDialog([
-                  {
-                    speaker: "예비 발명가 민지",
-                    avatar: "🧑‍🔬",
-                    text: "스마트 우산을 조립하려면 4대 부품(살대 프레임, 가스켓, 규조토 캡, 자석 컵)이 모두 필요해. 아직 부품이 부족해!",
-                  },
-                ]));
-        },
-      });
-      t.appendChild(i);
-      const o = this.createComponentPin({
-        left: "68%",
-        top: "49%",
-        iconImg: "./assets/items/patent_filing_terminal.svg",
-        status: this.story.patentApproved
-          ? "green"
-          : this.pickedItems.smart_umbrella_prototype
-            ? "gold"
-            : "red",
-        onClick: () => {
-          (a.playLightbulb(),
-            this.pickedItems.smart_umbrella_prototype
-              ? this.openModal("modal-mission5")
-              : this.showDialog([
-                  {
-                    speaker: "KIPO 전자출원 단말기",
-                    avatar: "📜",
-                    text: "⚠️ [출원 불가] 출원 대상인 친환경 스마트 우산 시제품(Prototype)이 조립되지 않았습니다. 좌측 조립대에서 시제품을 먼저 완성하세요.",
-                  },
-                ]));
-        },
-      });
-      t.appendChild(o);
-      const s = this.createComponentPin({
-        left: "94%",
-        top: "47%",
-        icon: "🚪",
-        status: this.story.patentApproved ? "green" : "gold",
-        onClick: () => {
-          (a.playLightbulb(), this.openDoorlockEscapeModal());
-        },
-      });
-      t.appendChild(s);
+      const i = document.createElement("div");
+      ((i.className = "hotspot-assembly-bench"),
+        (i.title = "시제품 조립대 (미션 4)"),
+        (i.onclick = (u) => {
+          (u && u.stopPropagation(),
+            !this.isDialogueActive() &&
+              (a.playLightbulb(),
+              this.story.prototypeAssembled
+                ? this.showToast("시제품은 이미 완성했어요. 오른쪽 특허 출원 단말기로 가세요.")
+                : (this.renderMission4(), this.openModal("modal-mission4"))));
+        }),
+        t.appendChild(i));
+      const o = document.createElement("div");
+      ((o.className = "hotspot-filing-terminal"),
+        (o.title = "특허 전자출원 단말기 (미션 5)"),
+        (o.onclick = (u) => {
+          (u && u.stopPropagation(),
+            !this.isDialogueActive() &&
+              (a.playLightbulb(),
+              this.story.patentApproved
+                ? this.showToast(
+                    `출원번호 ${this.story.patentAppNumber}을 이미 받았어요. 1구역 도어락으로 가세요.`,
+                  )
+                : this.story.prototypeAssembled
+                  ? this.openModal("modal-mission5")
+                  : this.showDialog([
+                      {
+                        speaker: "특허 전자출원 단말기",
+                        avatar: "📜",
+                        text: "출원할 발명품이 아직 없습니다. 왼쪽 조립대에서 시제품을 먼저 완성하세요.",
+                      },
+                    ])));
+        }),
+        t.appendChild(o));
     }
+    this.applyHotspotLayout(t, e.id);
+  }
+  applyHotspotLayout(t, e) {
+    const i = (window.HOTSPOT_LAYOUT || {})[e] || {};
+    [...t.children].forEach((o) => {
+      const s = [...o.classList].find((n) => n.startsWith("hotspot-")),
+        n = s && i[s.replace("hotspot-", "")];
+      if (
+        (s &&
+          !o.querySelector(".hs-marker") &&
+          (o.insertAdjacentHTML(
+            "beforeend",
+            '<span class="hs-marker" aria-hidden="true"></span><span class="hs-debug-label">' +
+              s.replace("hotspot-", "") +
+              "</span>",
+          ),
+          o.setAttribute("role", "button"),
+          o.setAttribute("aria-label", o.title || s)),
+        n)
+      ) {
+        const [l, r, h, u] = n;
+        Object.assign(o.style, {
+          left: l + "%",
+          top: r + "%",
+          width: h + "%",
+          height: u + "%",
+        });
+      }
+    });
+  }
+  getZone4Missing() {
+    const t = [];
+    return (
+      this.story.m3Solved || t.push("3구역 KIPRIS 선행기술조사 (미션 3)"),
+      this.pickedItems.umbrella_frame || t.push("부품: 3D 우산 살대 프레임 (1구역 3D 프린터)"),
+      this.pickedItems.elastic_gasket || t.push("부품: 탄성 압착 가스켓 (3구역 보안 금고)"),
+      this.pickedItems.diatomite_cap || t.push("부품: 천연 규조토 캡 (3구역 신소재 보관함)"),
+      this.pickedItems.magnetic_cup || t.push("부품: 자석형 물받이 컵 (3구역 신소재 보관함)"),
+      t
+    );
   }
   pickupItem(t) {
     const e = T[t];
@@ -1648,7 +1720,7 @@ class N {
           ? `🔍 [도면 상세 확대] ${e}`
           : "도면 상세 확대 보기"),
       r && (r.textContent = i || ""),
-      o && o.classList.add("active"));
+      o && this.openModal(o.id));
   }
   showItemPickupModal(t) {
     a.playSuccess();
@@ -1659,7 +1731,7 @@ class N {
     (i && (i.src = t.icon || ""),
       o && (o.textContent = t.name || ""),
       s && (s.textContent = t.desc || ""),
-      e && e.classList.add("active"));
+      e && this.openModal(e.id));
   }
   renderInventory() {
     const t = document.querySelectorAll(".inv-slot"),
@@ -1734,7 +1806,11 @@ class N {
     });
     const i = document.getElementById("parts-collected-badge");
     i &&
-      ((i.textContent = `${e} / 4`),
+      (e === 4 &&
+        !this._partsAutoCollapsed &&
+        ((this._partsAutoCollapsed = !0),
+        document.getElementById("target-parts-widget")?.classList.add("collapsed")),
+      (i.textContent = `${e} / 4`),
       e === 4
         ? ((i.style.background = "rgba(16, 185, 129, 0.3)"),
           (i.style.borderColor = "#10b981"),
@@ -2149,10 +2225,20 @@ class N {
                   "🎉 [1단계 통과] 10개 예시 분류 완벽 정답! 2단계 스캠퍼(SCAMPER) 7대 기법으로 이동합니다.",
                 ),
                 e && e.click())
-              : (a.playError(),
-                this.showToast(
-                  "오답: 발명과 발견 구분에 오류가 있습니다. 자연 법칙/물질은 [발견], 새로운 기술 창작물은 [발명]입니다.",
-                ));
+              : (() => {
+                  (a.playError(), this.recordWrong("m1"));
+                  let wc = 0;
+                  (h.forEach((f) => {
+                    const el = document.querySelector(
+                      `.classify-drag-item[data-id="${f.id}"]`,
+                    );
+                    const bad = this.m1Classification[f.id] !== f.answer;
+                    (bad && wc++, el && el.classList.toggle("wrong", bad));
+                  }),
+                    this.showToast(
+                      `❌ ${wc}개가 잘못 분류됐어요(빨간 카드). 자연에 원래 있던 것은 [발견], 사람이 새로 만든 것은 [발명]이에요.`,
+                    ));
+                })();
           } else {
             const m = Object.keys(this.m1Techniques).length;
             if (m < I.length) {
@@ -2169,9 +2255,17 @@ class N {
               }),
               !C)
             ) {
-              (a.playError(),
+              (a.playError(), this.recordWrong("m1"));
+              let wc = 0;
+              (I.forEach((y) => {
+                const el = document.querySelector(
+                  `.technique-row[data-case="${y.id}"]`,
+                );
+                const bad = this.m1Techniques[y.id] !== y.answer;
+                (bad && wc++, el && el.classList.toggle("wrong", bad));
+              }),
                 this.showToast(
-                  "스캠퍼 기법 매칭 오류: S(대체), C(결합), A(응용), M(변형), P(용도변경), E(제거), R(반대로) 원리를 다시 확인하세요.",
+                  `❌ ${wc}개가 맞지 않아요(빨간 줄). 사례를 눌러 SCAMPER 설명을 다시 읽어 보세요.`,
                 ));
               return;
             }
@@ -2216,7 +2310,7 @@ class N {
 • 발명: 없던 새 기술 창작 (지우개연필, 벨크로)
 • 스캠퍼 조합: E(비닐 제거) + S(규조토 대체) + C(자석 컵 결합) + M(가스켓 변형)`,
                   ),
-                    this.updateQuestDisplay(
+                    this.updateQuestDisplayBasedOnStory(
                       "STAGE 2",
                       "작업대 도면 조사 & 3D 프린터 프레임 출력",
                       "실습실 중앙 작업대(📐)를 클릭하여 스마트 우산의 3대 핵심 구조 도면을 확보하세요.",
@@ -2242,7 +2336,7 @@ class N {
             title: "사례: 슬라이딩 가스켓 링 구조",
             tech: "우산 천 표면에 밀착하여 상하로 슬라이딩하면서 빗물을 95% 이상 압착 분리하는 고도한 메커니즘 기술 (대발명)",
             hint: "자연법칙을 이용한 기술적 사상의 창작으로서 고도(高度)한 것 (대발명)",
-            img: "assets/fast-f669c34d69217e6628176293.webp",
+            img: "images/case1-patent-gasket.webp",
             imgCaption: "📜 [특허청 명세서 제1도: 압착 가스켓 기술 메커니즘]",
             answer: "patent",
           },
@@ -2251,7 +2345,7 @@ class N {
             title: "사례: 자석식 탈착 물받이 컵",
             tech: "우산 꼭지 끝부분에 네오디뮴 자석으로 탈부착하여 모인 물을 손쉽게 비울 수 있도록 고안한 물품의 형상 및 구조적 개량 (소발명)",
             hint: "물품의 형상, 구조 또는 조합에 관한 실용적인 고안 (소발명)",
-            img: "assets/fast-5f8048d199104c044f7dce47.webp",
+            img: "images/case2-utility-cup.webp",
             imgCaption: "🔧 [실용신안 분해도: 자석 탈착식 컵 결합 구조]",
             answer: "utility",
           },
@@ -2260,7 +2354,7 @@ class N {
             title: "사례: 물방울 형상 규조토 캡 외관",
             tech: "빗방울의 유려한 곡선미를 시각적으로 형상화하여 소비자에게 세련된 심미감을 주는 우산 끝단 캡의 독창적인 외관 형상",
             hint: "물품의 형상·모양·색채가 시각을 통해 미감을 느끼게 하는 것 (외관)",
-            img: "assets/fast-f43fb163746bcb722d45a72e.webp",
+            img: "images/case3-design-cap.webp",
             imgCaption: "🎨 [디자인 등록 출원서: 우산 캡 6면도 외관 형상]",
             answer: "design",
           },
@@ -2269,7 +2363,7 @@ class N {
             title: '사례: 친환경 우산 브랜드 로고 "AquaShield"',
             tech: "타사 제품과의 식별을 위해 우산 원단과 손잡이에 인쇄하는 독창적인 브랜드 명칭 및 특허청 등록 심볼 표장",
             hint: "상품을 타인의 상품과 식별시키기 위하여 사용하는 기호·문자·도형 (브랜드)",
-            img: "assets/fast-148007ee6bfd82e5897fb3f7.webp",
+            img: "images/case4-trademark-logo.webp",
             imgCaption: "🏷️ [상표 등록 출원서: AquaShield 식별 표장]",
             answer: "trademark",
           },
@@ -2278,7 +2372,7 @@ class N {
             title: "사례: 발명 홍보 웹툰 및 연구 설명서",
             tech: "민지와 연구팀이 직접 창작한 친환경 빗물 우산 제품 홍보 웹툰 캐릭터 스토리 및 발명 해설 문학 창작물",
             hint: "인간의 사상 또는 감정을 표현한 창작물 (창작 즉시 자연 발생, 무방식주의)",
-            img: "assets/fast-f2753af96207d1f82b39b565.webp",
+            img: "images/case5-copyright-webtoon.webp",
             imgCaption: "📖 [창작 저작물: 발명 홍보 웹툰 일러스트 패널]",
             answer: "copyright",
           },
@@ -2298,7 +2392,7 @@ class N {
         {
           choice: "design",
           title: "🎨 디자인권 (Design)",
-          period: "심미적 외관 / 등록일 20년",
+          period: "심미적 외관 / 출원일부터 20년",
         },
         {
           choice: "trademark",
@@ -2468,10 +2562,13 @@ class N {
             }),
             !g)
           ) {
-            (a.playError(),
-              this.showToast(
-                "권리 심사 오류: 벽면의 5대 권리 안내판(고도기술 20년, 형상구조 10년, 외관 20년, 브랜드 10년갱신, 저작물 사후70년)을 다시 확인하세요.",
-              ));
+            (a.playError(), this.recordWrong("m2"));
+            const wl = i
+              .map((c, idx) => (this.m2Judgments[c.id] !== c.answer ? idx + 1 : 0))
+              .filter(Boolean);
+            this.showToast(
+              `❌ 사례 ${wl.join(", ")}번의 판정이 맞지 않아요. 기술(특허·실용신안), 겉모양(디자인), 이름·로고(상표), 창작 표현(저작권)을 구분해 보세요.`,
+            );
             return;
           }
           ((this.story.m2Solved = !0),
@@ -2498,7 +2595,7 @@ class N {
                   `• 특허권(고도기술, 20년), 실용신안권(물품구조, 10년), 디자인권(외관, 20년), 상표권(식별표장, 10년갱신), 저작권(표현창작, 사후70년)
 • ZONE 03 보안 금고 잠금 해제 권한 획득 완료! 금고를 열어 탄성 가스켓을 획득하세요.`,
                 ),
-                  this.updateQuestDisplay(
+                  this.updateQuestDisplayBasedOnStory(
                     "STAGE 3",
                     "보안 금고 해제 & 선행기술조사",
                     "우측 KIPRIS 선행기술조사국(ZONE 03)으로 이동하여 보안 금고를 열어 [탄성 압착 가스켓]을 획득하고 KIPRIS 조사를 진행하세요.",
@@ -2572,15 +2669,15 @@ class N {
         this.showProblemZoomModal({
           badge: "신소재 보관함: 서랍 ③ 천연 규조토 흡수 캡",
           title: "🧪 천연 규조토 흡수 캡의 원리와 발명 과제",
-          img: "assets/fast-4366c3654ecf20a2f8f3dadf.webp",
+          img: "images/item-diatomite-cap.webp",
           caption: "천연 규조토 다공질 급속 흡수 캡",
           desc: `
             <strong>[해결 과제]</strong><br/>
-            우산 표면을 훑은 뒤 끝부분에 맺히는 잔여 물방울을 10초 만에 흡수하고 자연 건조시키고자 한다.<br/><br/>
+            우산 표면을 훑은 뒤 끝부분에 맺히는 잔여 물방울을 빠르게 흡수하고 자연 건조시키고자 한다.<br/><br/>
             💡 <strong>적용된 SCAMPER 발명 기법:</strong><br/>
             플라스틱 대신 무수한 초미세 다공질 광물인 <strong>규조토(Diatomite)</strong>를 적용하여 <strong>[재료 바꾸기 (Substitute)]</strong>를 수행했습니다.
           `,
-          hint: "규조토는 숯의 5000배가 넘는 초미세 기공을 지녀 10초 만에 수분을 흡수하고 자연 건조되는 특성이 있습니다.",
+          hint: "규조토는 아주 작은 구멍이 무수히 많아 물을 빠르게 빨아들이고 쉽게 마르는 성질이 있습니다. (규조토 발매트를 떠올려 보세요.)",
         });
       };
     }
@@ -2601,7 +2698,7 @@ class N {
         this.showProblemZoomModal({
           badge: "신소재 보관함: 서랍 ④ 자석형 물받이 컵",
           title: "🧲 자석형 물받이 컵의 원리와 발명 과제",
-          img: "assets/fast-6ce3143b06e4f7d5ee3a8f4e.webp",
+          img: "images/item-magnetic-cup.webp",
           caption: "네오디뮴 자석 탈착식 물받이 컵",
           desc: `
             <strong>[해결 과제]</strong><br/>
@@ -2641,10 +2738,10 @@ class N {
             ),
             this.addJournalClue(
               "🧪 천연 규조토 캡 획득 (3번 서랍)",
-              "SCAMPER [재료 바꾸기] 기법을 적용하여 10초 만에 수분을 흡수하는 천연 규조토 캡을 확보했습니다.",
+              "SCAMPER [재료 바꾸기] 기법을 적용하여 빠르게 수분을 흡수하는 천연 규조토 캡을 확보했습니다.",
             ),
             this.checkBothLockerItems())
-          : (a.playError(),
+          : (a.playError(), this.recordWrong("drawers"),
             this.showToast(
               "❌ 잘못된 발명 기법입니다. 규조토의 다공질 급속 흡수 특성을 고려해 다시 풀어보세요.",
             ));
@@ -2680,7 +2777,7 @@ class N {
               "SCAMPER [더하기(+)] 기법을 적용하여 네오디뮴 자석으로 손쉽게 탈착되는 물받이 컵을 확보했습니다.",
             ),
             this.checkBothLockerItems())
-          : (a.playError(),
+          : (a.playError(), this.recordWrong("drawers"),
             this.showToast(
               "❌ 잘못된 발명 기법입니다. 네오디뮴 자석의 원터치 탈착 결합 원리를 고려해 다시 풀어보세요.",
             ));
@@ -2813,21 +2910,21 @@ class N {
             this.saveProgress());
         } else
           w && !P
-            ? (a.playError(),
+            ? (a.playError(), this.recordWrong("m3"),
               (h.innerHTML = `
             <div class="result-card conflict">
-              <div class="result-title">⚠️ [선행특허 저촉 발견: 신규성 상실 위험] 빗물 흡수 일회용 우산 비닐 포장재</div>
-              <div class="result-meta">특허등록 제10-2018-0098712호 | 상태: 유효 존속 중</div>
+              <div class="result-title">⚠️ 검색 결과가 너무 많아요: 일회용 우산 비닐 커버 특허가 대부분이에요</div>
+              <div class="result-meta">예시 검색 결과 | 비닐 방식 우산 커버 특허 다수</div>
               <div class="result-abstract">
-                <span style="color: #fca5a5;">경고:</span> 일회용 비닐 포장 방식의 기존 우산 특허에 저촉됩니다!<br>
-                비닐 쓰레기를 원천 배제하는 친환경 발명이므로, NOT 제외 키워드에 <strong>[비닐]</strong>을 입력하여 선행특허를 회피하세요!
+                우리 발명은 비닐을 쓰지 않으므로 비닐 방식 특허는 비교 대상이 아니에요.<br>
+                NOT(제외)에 <strong>[비닐]</strong>을 넣어 우리 발명과 <strong>비슷한 기술만</strong> 골라 보세요.
               </div>
             </div>
           `),
               k &&
                 (k.innerHTML =
-                  '<span style="color: #f87171; font-weight: 700;">⚠️ 기존 비닐 특허에 저촉됩니다. NOT(제외)에 [비닐]을 입력하세요.</span>'))
-            : (a.playError(),
+                  '<span style="color: #f87171; font-weight: 700;">⚠️ 비닐 방식 특허가 섞여 있어요. NOT(제외)에 [비닐]을 넣어 보세요.</span>'))
+            : (a.playError(), this.recordWrong("m3"),
               (h.innerHTML = `
             <div class="result-card warning">
               <div class="result-title">⚠️ 부적절한 검색식 또는 무관한 키워드</div>
@@ -2875,10 +2972,82 @@ class N {
             ));
         }));
   }
+  renderMission4() {
+    const t = { elastic_gasket: "gasket", diatomite_cap: "cap", magnetic_cup: "cup" };
+    let e = 0;
+    (Object.keys(t).forEach((i) => {
+      const o = document.querySelector(`.assembly-slot[data-part="${i}"]`),
+        s = document.querySelector(`.m4-pos[data-pos="${t[i]}"]`),
+        n = !!this.m4FittedParts[i];
+      (n && e++,
+        o &&
+          (o.classList.toggle("fitted", n),
+          o.classList.toggle("selected", this.m4Selected === i && !n),
+          (o.querySelector(".slot-state").textContent = n
+            ? "✅ 결합 완료"
+            : this.m4Selected === i
+              ? "👉 도면에서 자리를 누르세요"
+              : "자리 고르기")),
+        s && s.classList.toggle("fitted", n));
+    }),
+      document
+        .querySelectorAll(".m4-pos")
+        .forEach((i) => i.classList.toggle("armed", !!this.m4Selected)));
+    const i = document.getElementById("m4-status-msg"),
+      o = document.getElementById("btn-complete-prototype"),
+      s = document.getElementById("m4-prototype-device-img"),
+      n = document.getElementById("m4-blueprint-svg");
+    (i && (i.textContent = `${e} / 3 결합`),
+      o && (o.disabled = e < 3 || this.story.prototypeAssembled),
+      s && (s.style.display = this.story.prototypeAssembled ? "block" : "none"),
+      n && (n.style.display = this.story.prototypeAssembled ? "none" : "block"));
+  }
   initMission4() {
-    const t = document.getElementById("btn-assemble-prototype");
+    const pos = { elastic_gasket: "gasket", diatomite_cap: "cap", magnetic_cup: "cup" },
+      why = {
+        gasket: "B 우산대 자리는 우산 천을 훑으며 위아래로 움직이는 부품이 들어갈 곳이에요.",
+        cap: "C 손잡이 자리는 손에 닿는 물기를 빨아들이는 부품이 들어갈 곳이에요.",
+        cup: "A 꼭지 끝 자리는 우산을 세웠을 때 흘러내린 빗물이 모이는 곳이에요.",
+      },
+      msg = document.getElementById("assembly-visual-msg");
+    (this.m4Selected = null,
+      document.querySelectorAll(".assembly-slot").forEach((t) => {
+        t.onclick = () => {
+          const e = t.dataset.part;
+          this.m4FittedParts[e] ||
+            (a.playKeypadClick(700),
+            (this.m4Selected = this.m4Selected === e ? null : e),
+            this.renderMission4());
+        };
+      }),
+      document.querySelectorAll(".m4-pos").forEach((t) => {
+        const e = () => {
+          const i = this.m4Selected;
+          if (!i) {
+            this.showToast("먼저 오른쪽에서 부품을 고르세요.");
+            return;
+          }
+          const o = t.dataset.pos;
+          pos[i] === o
+            ? (a.playItemPickup(),
+              (this.m4FittedParts[i] = !0),
+              (this.m4Selected = null),
+              msg && (msg.textContent = `✅ ${T[i].name} 결합! ${why[o]}`),
+              this.saveProgress())
+            : (a.playError(),
+              this.recordWrong("m4"),
+              msg && (msg.textContent = `❌ 그 자리가 아니에요. ${why[o]}`));
+          this.renderMission4();
+        };
+        ((t.onclick = e),
+          (t.onkeydown = (i) => {
+            (i.key === "Enter" || i.key === " ") && (i.preventDefault(), e());
+          }));
+      }));
+    const t = document.getElementById("btn-complete-prototype");
     t &&
       (t.onclick = () => {
+        if (Object.values(this.m4FittedParts).filter(Boolean).length < 3) return;
         (a.playStamp(),
           (this.pickedItems.smart_umbrella_prototype = !0),
           (this.story.prototypeAssembled = !0),
@@ -2892,23 +3061,23 @@ class N {
               {
                 speaker: "예비 발명가 민지",
                 avatar: "🛠️",
-                text: "와! 3D 살대 프레임에 탄성 가스켓, 규조토 캡, 자석 컵이 결합되어 [친환경 스마트 우산 시제품]이 완성되었어!",
+                text: "와! 살대 프레임에 탄성 가스켓, 규조토 캡, 자석 컵을 결합해서 [친환경 빗물받이 우산 시제품]이 완성됐어!",
               },
               {
                 speaker: "예비 발명가 민지",
                 avatar: "🧑‍🔬",
-                text: "이제 우측 KIPO 특허청 전자출원 터미널로 가서 4대 필수 명세서를 작성하고 최종 전송하자!",
+                text: "이제 오른쪽 특허 전자출원 단말기에서 출원서를 써서 제출하자! 실제로는 특허청의 '특허로' 누리집에서 전자출원을 해.",
               },
             ],
             () => {
               (this.addJournalClue(
-                "🛠️ 친환경 스마트 우산 시제품(Prototype) 조립 완성",
-                "4대 핵심 부품 결합 완료! 특허청 정식 전자출원 콘솔에 명세서를 제출할 수 있습니다.",
+                "🛠️ 친환경 우산 시제품 완성",
+                "살대 프레임에 가스켓(우산대), 규조토 캡(손잡이), 자석 컵(꼭지 끝)을 결합했습니다. 이제 특허 출원서를 작성할 수 있습니다.",
               ),
-                this.updateQuestDisplay(
-                  "STAGE 3",
-                  "특허청 KIPO 전자출원 전송 & 탈출",
-                  "특허청 전자출원 터미널에서 4대 명세서를 작성하고 전자서명을 날인하여 정식 출원번호를 발급받으세요.",
+                this.updateQuestDisplayBasedOnStory(
+                  "STAGE 5",
+                  "특허 출원서 작성과 전자출원",
+                  "4구역 오른쪽 특허 전자출원 단말기에서 출원서 4가지 항목을 작성하고 전자서명 후 제출하세요.",
                 ),
                 this.renderHotspots());
             },
@@ -2927,35 +3096,54 @@ class N {
       (s.onclick = () => {
         (a.playStamp(),
           (this.m5IsSigned = !0),
-          (n.textContent = "✅ [인증 서명 날인 완료: 발명가 민지 (인)]"),
-          (n.style.color = "#16a34a"),
-          this.showToast(
-            "✍️ [발명자 전자서명] 특허출원 전자서명이 완료되었습니다.",
-          ));
+          (n.textContent = "✅ 서명 완료"),
+          n.classList.add("signed"));
       }),
       r &&
         (r.onclick = () => {
-          const l =
-              t.value === "슬라이딩 압착 링을 구비한 친환경 빗물받이 우산",
-            h = e.value === "생활 편의용품 및 자원 재활용 친환경 기술",
-            u = i.value === "일회용 비닐 쓰레기 제로화 및 빗물 누수 방지",
-            v =
-              o.value ===
-              "우산 포와 결합되어 상하로 슬라이딩하며 빗물을 훑어내는 탄성 가스켓을 포함하는 것을 특징으로 하는 우산";
-          if (!l || !h || !u || !v) {
+          const fb = {
+              "spec-title": {
+                w1: "명칭에는 '최고', '가장' 같은 꾸밈말 대신 발명의 구조가 드러나야 해요.",
+                w2: "우리 발명은 비닐을 쓰지 않아요. 우리가 만든 물건의 이름을 고르세요.",
+              },
+              "spec-field": {
+                w1: "우리 발명은 비닐을 만드는 기술이 아니에요.",
+                w2: "빗물을 깨끗하게 만드는 기술이 아니라 우산이라는 생활용품이에요.",
+              },
+              "spec-effect": {
+                w1: "보기에 아름다운 것은 디자인권과 관련 있어요. 기술적 효과를 고르세요.",
+                w2: "브랜드를 구별하는 것은 상표권의 역할이에요.",
+              },
+              "spec-claim": {
+                w1: "청구 범위가 너무 넓으면 신규성이 없어 등록될 수 없어요. 우리 발명의 핵심 구조를 적어야 해요.",
+                w2: "손잡이 모양은 디자인권의 대상이에요. 기술적 구조를 고르세요.",
+              },
+            },
+            sel = [t, e, i, o];
+          (sel.forEach((c) => c.classList.remove("wrong", "right")),
+            document.getElementById("m5-status-msg"));
+          const empty = sel.filter((c) => !c.value);
+          if (empty.length) {
             (a.playError(),
-              this.showToast(
-                "특허 명세서 기재 오류: 4대 핵심 항목 중 부적절한 항목이 있습니다.",
-              ));
+              this.showToast(`아직 고르지 않은 항목이 ${empty.length}개 있어요.`));
+            return;
+          }
+          const bad = sel.filter((c) => c.value !== "ok");
+          if (
+            (sel.forEach((c) => c.classList.add(c.value === "ok" ? "right" : "wrong")),
+            bad.length)
+          ) {
+            (a.playError(), this.recordWrong("m5"));
+            const c = document.getElementById("m5-status-msg");
+            c && (c.textContent = "❌ " + fb[bad[0].id][bad[0].value]);
             return;
           }
           if (!this.m5IsSigned) {
             (a.playError(),
-              this.showToast("발명자 공인 전자서명 날인이 필요합니다."));
+              this.showToast("발명자 전자서명을 해야 제출할 수 있어요."));
             return;
           }
           ((this.story.patentApproved = !0),
-            (this.story.doorUnlocked = !0),
             this.saveProgress(),
             (this.pickedItems.patent_certificate = !0),
             a.playStamp(),
@@ -2965,33 +3153,25 @@ class N {
             this.showDialog(
               [
                 {
-                  speaker: "KIPO 특허청 전자출원 서버",
+                  speaker: "특허청 전자출원 시스템",
                   avatar: "📜",
-                  text: `🎉 [대한민국 특허청 정식 전자출원 접수 완료]
-출원 번호: ${this.story.patentAppNumber} 발급 완료!
-특허권자: 청소년 발명 캠프 예비 발명가 민지`,
-                },
-                {
-                  speaker: "중앙 관제 AI 넥서스",
-                  avatar: "🔓",
-                  text: "유효한 친환경 특허 출원 데이터 수신 완료. 비상 락다운 프로토콜을 해제합니다. 외부 메인 방화 철문을 개방합니다.",
+                  text: `🎉 특허 출원이 접수되었습니다.
+출원번호: ${this.story.patentAppNumber}
+(출원은 '신청'이에요. 심사를 통과해 등록되어야 특허권이 생겨요.)`,
                 },
                 {
                   speaker: "예비 발명가 민지",
                   avatar: "🧑‍🔬",
-                  text: "우와! 붉은 비상등이 녹색으로 바뀌고 철문 잠금이 풀렸어! 어서 우측 탈출 철문으로 나가자!",
+                  text: "출원서의 필수 항목이 몇 개였는지 기억해 둬! 도어락 암호의 마지막 자리야. 이제 1구역 실습실로 돌아가서 도어락을 열자!",
                 },
               ],
               () => {
                 (this.addJournalClue(
-                  `🎉 특허청 전자출원 성공 (출원번호: ${this.story.patentAppNumber})`,
-                  "정규 특허 명세서 4대 항목 작성 및 전자서명으로 특허 출원 번호를 교부받았습니다. 우측 탈출문이 개방되었습니다!",
+                  `📜 특허 출원 완료 (출원번호 ${this.story.patentAppNumber})`,
+                  "출원서 필수 항목(발명의 명칭, 기술분야, 발명의 효과, 청구항)을 작성하고 전자서명으로 제출했습니다.",
                 ),
-                  this.updateQuestDisplay(
-                    "FINAL STAGE",
-                    "비상 철문 개방 & 센터 탈출",
-                    "녹색 안전등으로 전환된 우측 비상 철문(🚪)을 클릭하여 당당히 탈출하세요!",
-                  ),
+                  this.checkEscapeReady(),
+                  this.updateQuestDisplayBasedOnStory(),
                   this.renderHotspots());
               },
             ));
@@ -3001,7 +3181,7 @@ class N {
     this.addJournalClue(t, e);
   }
   triggerVictory() {
-    (clearInterval(this.timerInterval), a.playVictory());
+    (this.stopTimer(), a.playVictory(), this.prepareReportForm());
     const t = Math.floor(
         (Date.now() - (this.gameStartTime || Date.now())) / 1e3,
       ),
@@ -3014,7 +3194,10 @@ class N {
   }
   openModal(t) {
     const e = document.getElementById(t);
-    e && ((e.style.display = "flex"), e.classList.add("active"));
+    (t === "modal-briefing" &&
+      e &&
+      e.classList.toggle("started", !!this.gameStarted),
+      e && ((e.style.display = "flex"), e.classList.add("active")));
   }
   closeModal(t) {
     const e = document.getElementById(t);
@@ -3060,7 +3243,7 @@ class N {
           • 물품의 <strong>형상, 모양, 색채</strong> 또는 이들의 결합으로 시각을 통하여 <strong>미감(美感)</strong>을 느끼게 하는 것을 보호합니다.<br/>
           • 기능이나 기술적 원리가 아닌, 오직 겉으로 드러나는 '외관과 심미성'이 보호 대상입니다.<br/><br/>
           <strong>[존속 기간 및 등록 요건]</strong><br/>
-          • 존속기간: <strong>설정등록일로부터 20년</strong><br/>
+          • 존속기간: <strong>설정등록 후 출원일부터 20년</strong><br/>
           • 심사 기준: 형태의 심미성, 창작성, 신규성 (도면 6면도 제출 필수)<br/><br/>
           <strong>[우리 발명 적용 사례]</strong><br/>
           • 빗방울의 유려한 곡선미를 시각적으로 형상화하여 소비자에게 세련된 감성 디자인을 선사하는 <strong>규조토 흡수 캡의 독창적인 외관 디자인</strong>
@@ -3123,7 +3306,7 @@ class N {
             <strong>[지식재산권 5대 권리 핵심 비교표]</strong><br/><br/>
             • <strong>📜 특허권:</strong> 고도한 기술적 창작 (대발명) | 존속기간 <strong>출원일 20년</strong><br/>
             • <strong>🔧 실용신안권:</strong> 물품 형상·구조의 실용적 개량 (소발명) | 존속기간 <strong>출원일 10년</strong><br/>
-            • <strong>🎨 디자인권:</strong> 물품의 독창적 심미적 외관 형상·색채 | 존속기간 <strong>등록일 20년</strong><br/>
+            • <strong>🎨 디자인권:</strong> 물품의 독창적 심미적 외관 형상·색채 | 존속기간 <strong>출원일부터 20년</strong><br/>
             • <strong>🏷️ 상표권:</strong> 자타 상품 식별 브랜드 표장 | 존속기간 <strong>10년 (영구 갱신 가능)</strong><br/>
             • <strong>📖 저작권:</strong> 사상·감정 표현 창작물 | <strong>창작 즉시 자동 발생 (사후 70년)</strong>
           `,
@@ -3131,384 +3314,202 @@ class N {
           }));
       });
   }
+  wrongTotal() {
+    return Object.values(this.stats.wrong || {}).reduce((t, e) => t + e, 0);
+  }
+  escapeTimeText() {
+    const t =
+        this.story.escapeSeconds ??
+        Math.floor((Date.now() - (this.gameStartTime || Date.now())) / 1e3),
+      e = Math.floor(t / 60),
+      i = t % 60;
+    return `${String(e).padStart(2, "0")}:${String(i).padStart(2, "0")}`;
+  }
+  modeText() {
+    return this.practiceMode
+      ? "시간 초과 후 연습 모드로 완료"
+      : this.timeLimit > 0
+        ? `제한 시간 ${this.timeLimit / 60}분 안에 탈출`
+        : "시간 제한 없이 완료";
+  }
+  prepareReportForm() {
+    const t = (e, i) => {
+      const o = document.getElementById(e);
+      o && (o.textContent = i);
+    };
+    (t("stat-escape-time", this.escapeTimeText()),
+      t("stat-missions", `${this.countMissions(this.story, this.pickedItems)} / ${MISSION_TOTAL}`),
+      t("stat-wrong", `${this.wrongTotal()}회`),
+      t("stat-mode", this.practiceMode ? "연습 모드 완료" : "시간 안에 탈출"));
+  }
   generateAndDownloadReport() {
     a.playStamp();
-    const t = document.getElementById("student-name"),
-      e = document.getElementById("student-school"),
-      i = document.getElementById("reflection-learned"),
-      o = document.getElementById("reflection-feeling"),
-      s = document.getElementById("stat-escape-time"),
-      n = t && t.value.trim() ? t.value.trim() : "",
-      r = e && e.value.trim() ? e.value.trim() : "",
-      l = s && s.textContent ? s.textContent : "완수",
-      h = i && i.value.trim() ? i.value.trim() : "",
-      u = o && o.value.trim() ? o.value.trim() : "",
-      v = new Date(),
-      x = `${v.getFullYear()}년 ${v.getMonth() + 1}월 ${v.getDate()}일`,
-      E = "KIPO-INV-2026-" + Math.floor(1e5 + Math.random() * 9e5),
-      k = `<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <title>발명과 지식재산권 탐구 활동 결과 보고서 - ${n}</title>
-  <style>
-    @page {
-      size: A4 portrait;
-      margin: 8mm 10mm;
+    const val = (id) => {
+        const e = document.getElementById(id);
+        return e ? e.value.trim() : "";
+      },
+      name = val("student-name"),
+      school = val("student-school"),
+      learned = val("reflection-learned"),
+      feeling = val("reflection-feeling");
+    if (!name) {
+      (this.showToast("이름을 먼저 써 주세요."),
+        document.getElementById("student-name")?.focus());
+      return;
     }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #ffffff;
-      font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
-      color: #0f172a;
-      line-height: 1.4;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    body {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .no-print-bar {
-      margin-bottom: 8px;
-      text-align: center;
-      width: 100%;
-      max-width: 780px;
-    }
-    .btn-print-now {
-      background: #1e3a8a;
-      color: #ffffff;
-      border: none;
-      padding: 8px 20px;
-      font-size: 14px;
-      font-weight: 800;
-      border-radius: 6px;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-    }
-    .report-container {
-      width: 100%;
-      max-width: 780px;
-      height: auto;
-      max-height: 275mm;
-      border: 2px solid #1e3a8a;
-      padding: 16px 20px;
-      position: relative;
-      background: #ffffff;
-      page-break-inside: avoid !important;
-      page-break-after: avoid !important;
-    }
-    .watermark {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) rotate(-25deg);
-      font-size: 65px;
-      font-weight: 900;
-      color: rgba(30, 58, 138, 0.035);
-      white-space: nowrap;
-      pointer-events: none;
-      user-select: none;
-    }
-    .report-header {
-      text-align: center;
-      border-bottom: 2px solid #1e3a8a;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-    }
-    .kipo-badge {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #1e3a8a;
-      letter-spacing: 1.5px;
-      margin-bottom: 2px;
-    }
-    .report-title {
-      font-size: 21px;
-      font-weight: 900;
-      color: #0f172a;
-      letter-spacing: -0.5px;
-      margin-bottom: 2px;
-    }
-    .report-subtitle {
-      font-size: 12px;
-      color: #475569;
-      font-weight: 700;
-    }
-    .report-meta-bar {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: #64748b;
-      margin-top: 4px;
-      padding-top: 4px;
-      border-top: 1px dashed #cbd5e1;
-    }
-    .section-title {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: #1e3a8a;
-      margin: 7px 0 4px 0;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .info-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 7px;
-      background: #ffffff;
-    }
-    .info-table th, .info-table td {
-      border: 1px solid #cbd5e1;
-      padding: 5px 8px;
-      font-size: 12px;
-    }
-    .info-table th {
-      background: #f8fafc;
-      color: #1e293b;
-      font-weight: 700;
-      width: 18%;
-      text-align: center;
-    }
-    .info-table td {
-      color: #334155;
-    }
-    .info-table td.highlight {
-      font-weight: 800;
-      color: #0369a1;
-    }
-    .eval-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-bottom: 7px;
-    }
-    .eval-card {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 5px 4px;
-      text-align: center;
-    }
-    .eval-name {
-      font-size: 11px;
-      color: #64748b;
-      margin-bottom: 2px;
-      font-weight: 600;
-    }
-    .eval-score {
-      font-size: 13px;
-      font-weight: 800;
-      color: #15803d;
-    }
-    .reflection-box {
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 8px 12px;
-      margin-bottom: 6px;
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: #1e293b;
-      white-space: pre-wrap;
-      word-break: keep-all;
-      min-height: 70px;
-    }
-    .reflection-box.learned {
-      border-left: 4px solid #0284c7;
-    }
-    .reflection-box.feeling {
-      border-left: 4px solid #d97706;
-    }
-    .report-footer {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1.5px solid #e2e8f0;
-      text-align: center;
-      position: relative;
-    }
-    .confirm-text {
-      font-size: 11px;
-      color: #334155;
-      line-height: 1.45;
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-    .seal-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      padding: 0 16px;
-    }
-    .seal-left {
-      text-align: left;
-      font-size: 12px;
-      color: #64748b;
-    }
-    .seal-right {
-      position: relative;
-      text-align: right;
-    }
-    .authority-title {
-      font-size: 13.5px;
-      font-weight: 900;
-      color: #0f172a;
-      letter-spacing: 0.5px;
-    }
-    .official-stamp {
-      position: absolute;
-      right: -8px;
-      top: -20px;
-      width: 62px;
-      height: 62px;
-      border: 2.5px dashed #dc2626;
-      border-radius: 50%;
-      color: #dc2626;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: 10.5px;
-      font-weight: 900;
-      line-height: 1.2;
-      transform: rotate(-10deg);
-      background: rgba(239, 68, 68, 0.04);
-      user-select: none;
-      pointer-events: none;
-    }
-    @media print {
-      .no-print-bar {
-        display: none !important;
+    this.saveProgress();
+    const W = 1240,
+      H = 1754,
+      c = document.createElement("canvas");
+    ((c.width = W), (c.height = H));
+    const g = c.getContext("2d"),
+      F = '"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif',
+      font = (w, sz) => (g.font = `${w} ${sz}px ${F}`),
+      wrap = (txt, x, y, maxW, lh, maxLines) => {
+        const lines = [];
+        (txt || "").split("\n").forEach((para) => {
+          let line = "";
+          for (const ch of para) {
+            const test = line + ch;
+            g.measureText(test).width > maxW && line
+              ? (lines.push(line), (line = ch))
+              : (line = test);
+          }
+          lines.push(line);
+        });
+        const out = lines.slice(0, maxLines);
+        return (
+          lines.length > maxLines && (out[maxLines - 1] = out[maxLines - 1].slice(0, -1) + "…"),
+          out.forEach((l, i) => g.fillText(l, x, y + i * lh)),
+          y + out.length * lh
+        );
+      };
+    ((g.fillStyle = "#ffffff"),
+      g.fillRect(0, 0, W, H),
+      (g.fillStyle = "#0f172a"),
+      g.fillRect(0, 0, W, 190),
+      (g.fillStyle = "#fbbf24"),
+      font(800, 26),
+      g.fillText("기술 교과 · 발명과 지식재산권", 70, 72),
+      (g.fillStyle = "#ffffff"),
+      font(900, 50),
+      g.fillText("지식재산 방탈출 활동 결과 보고서", 70, 140));
+    const d = new Date(),
+      dateText = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
+    let y = 250;
+    const info = [
+      ["이름", name],
+      ["학교 / 학번", school || "-"],
+      ["날짜", dateText],
+      ["탈출 시간", this.escapeTimeText()],
+      ["기록", this.modeText()],
+      ["다시 도전한 횟수", `${this.wrongTotal()}회`],
+    ];
+    (font(700, 24),
+      info.forEach(([k, v], i) => {
+        const col = i % 2,
+          x = 70 + col * 560,
+          yy = y + Math.floor(i / 2) * 58;
+        ((g.fillStyle = "#64748b"), font(700, 22), g.fillText(k, x, yy));
+        ((g.fillStyle = "#0f172a"), font(800, 26));
+        const vv = v.length > 18 ? v.slice(0, 17) + "…" : v;
+        g.fillText(vv, x + 190, yy);
+      }),
+      (y += 3 * 58 + 20),
+      (g.fillStyle = "#e2e8f0"),
+      g.fillRect(70, y, W - 140, 2),
+      (y += 56),
+      (g.fillStyle = "#0f172a"),
+      font(900, 32),
+      g.fillText("미션 결과", 70, y),
+      (y += 24));
+    const w = this.stats.wrong || {},
+      rows = [
+        ["1구역", "발명과 발견 구분 · SCAMPER 기법", this.story.m1Solved || this.story.whiteboardSolved, w.m1],
+        ["2구역", "지식재산권 5가지 판별", this.story.m2Solved, w.m2],
+        ["3구역", "KIPRIS 선행기술조사", this.story.m3Solved, w.m3],
+        ["3구역", "신소재 보관함 (SCAMPER 적용)", this.pickedItems.diatomite_cap && this.pickedItems.magnetic_cup, w.drawers],
+        ["4구역", "시제품 조립", this.story.prototypeAssembled, w.m4],
+        ["4구역", "특허 출원서 작성", this.story.patentApproved, w.m5],
+        ["1구역", "도어락 암호 해제", this.story.doorUnlocked, w.doorlock],
+      ];
+    ((g.fillStyle = "#f1f5f9"),
+      g.fillRect(70, y, W - 140, 54),
+      (g.fillStyle = "#475569"),
+      font(800, 22),
+      g.fillText("구역", 92, y + 36),
+      g.fillText("미션", 230, y + 36),
+      g.fillText("결과", 860, y + 36),
+      g.fillText("다시 도전", 1000, y + 36),
+      (y += 54),
+      rows.forEach(([z, m, ok, n], i) => {
+        (i % 2 && ((g.fillStyle = "#f8fafc"), g.fillRect(70, y, W - 140, 56)),
+          (g.fillStyle = "#334155"),
+          font(700, 23),
+          g.fillText(z, 92, y + 37),
+          (g.fillStyle = "#0f172a"),
+          font(700, 24),
+          g.fillText(m, 230, y + 37),
+          (g.fillStyle = ok ? "#059669" : "#dc2626"),
+          font(800, 24),
+          g.fillText(ok ? "해결" : "미해결", 860, y + 37),
+          (g.fillStyle = "#334155"),
+          font(700, 24),
+          g.fillText(`${n || 0}회`, 1000, y + 37),
+          (y += 56));
+      }),
+      (y += 50),
+      (g.fillStyle = "#0f172a"),
+      font(900, 32),
+      g.fillText("핵심 개념 정리", 70, y),
+      (y += 46),
+      (g.fillStyle = "#334155"),
+      font(500, 23));
+    [
+      "· 발견은 자연에 이미 있던 것을 찾아낸 것, 발명은 자연법칙을 이용해 새로운 것을 만든 것",
+      "· SCAMPER: 대체, 결합, 응용, 변형, 다른 용도, 제거, 반대로 하기 (7가지)",
+      "· 지식재산권: 특허권, 실용신안권, 디자인권, 상표권, 저작권",
+      "· 특허 요건: 신규성, 진보성, 산업상 이용 가능성 (3가지)",
+      "· 출원서 항목: 발명의 명칭, 기술분야, 발명의 효과, 청구항",
+    ].forEach((t) => {
+      y = wrap(t, 70, y, W - 140, 34, 2) + 6;
+    });
+    const box = (title, txt) => {
+      ((y += 34),
+        (g.fillStyle = "#0f172a"),
+        font(900, 30),
+        g.fillText(title, 70, y),
+        (y += 18));
+      const top = y;
+      ((g.strokeStyle = "#cbd5e1"),
+        (g.lineWidth = 2),
+        g.strokeRect(70, top, W - 140, 160),
+        (g.fillStyle = txt ? "#0f172a" : "#94a3b8"),
+        font(500, 24),
+        wrap(txt || "(작성하지 않음)", 94, top + 42, W - 188, 34, 4),
+        (y = top + 160));
+    };
+    (box("새롭게 배운 점", learned),
+      box("느낀 점과 다짐", feeling),
+      (g.fillStyle = "#94a3b8"),
+      font(600, 20),
+      g.fillText("기정T의 기술가정 놀이터 · 지식재산 방탈출 게임", 70, H - 40));
+    const fn = `IP-escape-report-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}.png`;
+    c.toBlob((b) => {
+      if (!b) {
+        this.showToast("이미지를 만들지 못했어요. 다시 눌러 주세요.");
+        return;
       }
-      body {
-        padding: 0;
-        margin: 0;
-        background: none;
-      }
-      .report-container {
-        border: 2px solid #1e3a8a;
-        box-shadow: none;
-        background: #ffffff;
-        max-height: 275mm !important;
-        overflow: hidden !important;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="no-print-bar">
-    <button type="button" class="btn-print-now" onclick="window.print()">🖨️ 이 보고서 인쇄하기 / PDF로 저장 (1페이지 규격)</button>
-  </div>
-
-  <div class="report-container">
-    <div class="watermark">KIPO CERTIFIED</div>
-
-    <div class="report-header">
-      <div class="kipo-badge">대한민국 특허청 &amp; 기술 교과서 공인 교육과정 연계</div>
-      <h1 class="report-title">발명과 지식재산권 탐구 활동 결과 보고서</h1>
-      <div class="report-subtitle">[ 청소년 창의발명가 실전 2D 방탈출 완수 인증서 겸용 ]</div>
-      <div class="report-meta-bar">
-        <span>문서 등록번호: <strong>${E}</strong></span>
-        <span>발행 일시: <strong>${x}</strong></span>
-      </div>
-    </div>
-
-    <div class="section-title">📌 1. 탐구자 인적 사항 및 과제 개요</div>
-    <table class="info-table">
-      <tr>
-        <th>성 명</th>
-        <td class="highlight">${n || "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"}</td>
-        <th>소속 / 학번</th>
-        <td>${r || "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"}</td>
-      </tr>
-      <tr>
-        <th>탐구 주제</th>
-        <td colspan="3">친환경 스마트 빗물받이 우산 발명 설계 및 지식재산권 5대 권리·특허 출원 전 과정 탐구</td>
-      </tr>
-      <tr>
-        <th>탈출 소요 시간</th>
-        <td class="highlight">${l || "완수"}</td>
-        <th>종합 평가 등급</th>
-        <td class="highlight">S등급 (100% 미션 완수 특허청 인증)</td>
-      </tr>
-    </table>
-
-    <div class="section-title">📊 2. 5대 핵심 발명·특허 미션 수행 평가</div>
-    <div class="eval-grid">
-      <div class="eval-card">
-        <div class="eval-name">1구역 아이디어 랩</div>
-        <div class="eval-score">100점 (완수)</div>
-      </div>
-      <div class="eval-card">
-        <div class="eval-name">2구역 5대 권리 심사</div>
-        <div class="eval-score">100점 (완수)</div>
-      </div>
-      <div class="eval-card">
-        <div class="eval-name">3구역 KIPRIS 특허</div>
-        <div class="eval-score">100점 (완수)</div>
-      </div>
-      <div class="eval-card">
-        <div class="eval-name">신소재 부품 분석</div>
-        <div class="eval-score">100점 (완수)</div>
-      </div>
-      <div class="eval-card">
-        <div class="eval-name">도어락 비상 탈출</div>
-        <div class="eval-score">100점 (완수)</div>
-      </div>
-    </div>
-
-    <div class="section-title">💡 3. 탐구를 통해 새롭게 배운 점 (학생 성찰 기록)</div>
-    <div class="reflection-box learned">${h || "&nbsp;"}</div>
-
-    <div class="section-title">💭 4. 느낀 점 및 앞으로의 발명 다짐 (학생 소감 기록)</div>
-    <div class="reflection-box feeling">${u || "&nbsp;"}</div>
-
-    <div class="report-footer">
-      <p class="confirm-text">
-        위 학생은 기술 교과 '발명과 지식재산권' 단원의 실전 방탈출 탐구 활동을 성실히 수행하고,<br/>
-        창의적 문제 해결 능력과 지식재산권 보호 및 특허 출원 소양을 우수하게 입증하였으므로<br/>
-        본 공식 탐구 활동 결과 보고서 및 청소년 발명왕 인증서를 발급합니다.
-      </p>
-
-      <div class="seal-row">
-        <div class="seal-left">
-          지도교사 확인: __________________ (서명/인)
-        </div>
-        <div class="seal-right">
-          <div class="authority-title">대한민국 특허청 청소년 발명인큐베이팅센터장</div>
-          <div class="official-stamp">대한민국<br/>특허청<br/>발명인증</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</body>
-</html>`,
-      d = window.open("", "_blank");
-    d &&
-      (d.document.write(k),
-      d.document.close(),
-      setTimeout(() => {
-        (d.focus(), d.print());
-      }, 500));
-    const p = new Blob([k], { type: "text/html;charset=utf-8" }),
-      g = document.createElement("a");
-    ((g.href = URL.createObjectURL(p)),
-      (g.download = `발명과지식재산권_탐구활동결과보고서_${n || "학생"}.html`),
-      document.body.appendChild(g),
-      g.click(),
-      document.body.removeChild(g),
-      this.showToast(
-        `📄 [${n || "학생"}] 님의 1페이지 활동 결과 보고서 발급 완료!`,
-      ));
+      const u = URL.createObjectURL(b),
+        l = document.createElement("a");
+      ((l.href = u),
+        (l.download = fn),
+        document.body.appendChild(l),
+        l.click(),
+        l.remove(),
+        setTimeout(() => URL.revokeObjectURL(u), 4e3),
+        this.showToast("🖼️ 결과 보고서 이미지를 저장했어요."));
+    }, "image/png");
   }
   initAdminConsole() {
     ((this.isAdminTimerPaused = !1),
@@ -3543,10 +3544,25 @@ class N {
             this.goToRoom(g),
             this.closeModal("modal-admin-console"),
             this.showToast(
-              `🚀 [관리자] ${g === 1 ? "1구역 실습실" : g === 0 ? "2구역 심사실" : "3구역 조사실"}로 강제 이동 완료!`,
+              `🚀 [관리자] ${M[g] ? M[g].code + " " + M[g].name : ""}(으)로 이동했습니다.`,
             ));
         };
       }));
+    const am4 = document.getElementById("admin-solve-m4"),
+      am5 = document.getElementById("admin-solve-m5"),
+      ahs = document.getElementById("admin-toggle-hotspots");
+    (am4 && (am4.onclick = () => this.adminSolveM4()),
+      am5 && (am5.onclick = () => this.adminSolveM5()),
+      ahs &&
+        (ahs.onclick = () => {
+          const on = document.body.classList.toggle("debug-hotspots");
+          (this.closeModal("modal-admin-console"),
+            this.showToast(
+              on
+                ? "🎯 클릭 영역을 표시합니다. 영역 위치는 game-config.js에서 고칠 수 있어요."
+                : "클릭 영역 표시를 껐습니다.",
+            ));
+        }));
     const o = document.getElementById("admin-solve-m1");
     o && (o.onclick = () => this.adminSolveM1());
     const s = document.getElementById("admin-solve-m2");
@@ -3618,8 +3634,7 @@ class N {
       : (a.playError(),
         e &&
           ((e.style.display = "block"),
-          (e.textContent =
-            "❌ 관리자 암호가 일치하지 않습니다. (암호: tech30)")),
+          (e.textContent = "❌ 관리자 암호가 일치하지 않습니다.")),
         i &&
           (i.classList.add("input-shake"),
           setTimeout(() => i.classList.remove("input-shake"), 400)),
@@ -3723,14 +3738,39 @@ class N {
         "🎉 [관리자] 도어락 암호(7534) 인증 완료! 최종 탈출 화면으로 이동했습니다.",
       ));
   }
+  adminSolveM4() {
+    (a.playSuccess(),
+      ["elastic_gasket", "diatomite_cap", "magnetic_cup"].forEach(
+        (t) => (this.m4FittedParts[t] = !0),
+      ),
+      (this.pickedItems.smart_umbrella_prototype = !0),
+      (this.story.prototypeAssembled = !0),
+      this.renderMission4(),
+      this.updateProgressHUD(),
+      this.renderHotspots(),
+      this.saveProgress(),
+      this.showToast("✅ [관리자] 미션 4 시제품 조립 완료"));
+  }
+  adminSolveM5() {
+    (a.playSuccess(),
+      (this.story.patentApproved = !0),
+      (this.m5IsSigned = !0),
+      this.updateProgressHUD(),
+      this.renderHotspots(),
+      this.saveProgress(),
+      this.showToast("✅ [관리자] 미션 5 특허 출원 완료"));
+  }
   adminSolveAll() {
     (setTimeout(() => this.saveProgress(), 100),
       a.playVictory(),
       this.adminSolveM1(),
+      (this.story.blueprintFound = !0),
       this.adminSolveM2(),
       this.adminSolveM3(),
       this.adminSolveDrawers(),
       this.adminGiveAllParts(),
+      this.adminSolveM4(),
+      this.adminSolveM5(),
       this.updateProgressHUD(),
       this.showToast(
         "🔥 [관리자] 모든 미션 & 부품 100% 완료 완료! 이제 도어락을 열거나 탈출할 수 있습니다.",
@@ -3807,7 +3847,7 @@ class N {
           b = document.getElementById("sound-icon"),
           I = document.getElementById("sound-text");
         (b && (b.textContent = c ? "🔊" : "🔇"),
-          I && (I.textContent = c ? "SOUND ON" : "MUTED"));
+          I && (I.textContent = c ? "소리 켜짐" : "소리 꺼짐"));
       });
     const l = document.getElementById("btn-curriculum");
     l &&
@@ -3832,13 +3872,38 @@ class N {
     v && (v.onclick = () => this.openJournal());
     const x = document.getElementById("btn-close-journal");
     x && (x.onclick = () => this.closeJournal());
+    document.querySelectorAll("#briefing-time-options .time-opt").forEach((c) => {
+      c.onclick = () => {
+        (a.playKeypadClick(700),
+          document
+            .querySelectorAll("#briefing-time-options .time-opt")
+            .forEach((b) => b.classList.toggle("active", b === c)),
+          (this.timeLimit = parseInt(c.dataset.minutes, 10) * 60),
+          (this.timeRemaining = this.timeLimit),
+          this.renderTimer());
+      };
+    });
+    const tu1 = document.getElementById("btn-timeup-practice"),
+      tu2 = document.getElementById("btn-timeup-restart");
+    (tu1 && (tu1.onclick = () => this.continueAsPractice()),
+      tu2 &&
+        (tu2.onclick = () => {
+          (this.clearSaveProgress(), window.location.reload());
+        }));
     const E = document.getElementById("btn-start-game");
     (E &&
       (E.onclick = () => {
+        if (this.gameStarted) {
+          this.closeModal("modal-briefing");
+          return;
+        }
         (a.playSuccess(),
           (this.gameStarted = !0),
+          (this.gameStartTime = Date.now()),
+          (this.timeRemaining = this.timeLimit),
           this.saveProgress(),
           this.closeModal("modal-briefing"));
+        const tl = this.timeLimit > 0 ? `남은 시간은 ${this.timeLimit / 60}분!` : "시간은 넉넉해!";
         const c = document.getElementById("minji-cutin-container");
         (c && (c.style.display = "flex"),
           this.showDialog(
@@ -3856,7 +3921,7 @@ class N {
               {
                 speaker: "예비 발명가 민지",
                 avatar: "minji",
-                text: "남은 시간은 단 40분! 우선 실습실 중앙 칠판의 [발명 강의 메모]를 확인하고, 4대 발명 부품을 모으러 가자!",
+                text: `${tl} 우선 실습실 가운데 칠판의 [발명 강의 메모]부터 확인하고, 우산 부품 4개를 모으러 가자!`,
               },
             ],
             () => {
@@ -3864,13 +3929,15 @@ class N {
                 this.timerInterval ||
                   (this.startTimer(),
                   this.showToast(
-                    "🚨 [비상 락다운 시작] 40분 카운트다운 개시! 칠판을 먼저 확인하세요.",
+                    this.timeLimit > 0
+                      ? `🚨 ${this.timeLimit / 60}분 카운트다운 시작! 칠판을 먼저 눌러 보세요.`
+                      : "🚨 탐험 시작! 칠판을 먼저 눌러 보세요.",
                   )),
                 this.addJournalClue(
                   "🚨 비상 락다운 발령: 우산 비닐 재난",
                   "폭우로 버려진 우산 비닐이 배수구를 막아 락다운 발령! 친환경 스마트 우산을 제작하고 특허를 출원해야 탈출할 수 있습니다.",
                 ),
-                this.updateQuestDisplay(
+                this.updateQuestDisplayBasedOnStory(
                   "STAGE 1",
                   "재난 인지 및 칠판 발명 개념 조사",
                   "실습실 중앙 칠판을 클릭하여 발명과 발견의 차이를 정리하고 조합 발명기법 아이디어를 도출하세요.",
@@ -3885,18 +3952,13 @@ class N {
           const b =
             c.getAttribute("data-close") ||
             ((I = c.closest(".modal-backdrop")) == null ? void 0 : I.id);
-          b &&
-            (this.closeModal(b),
-            b === "modal-briefing" &&
-              !this.timerInterval &&
-              (this.startTimer(),
-              this.showToast("🚨 [비상 락다운 시작] 40분 카운트다운 개시!")));
+          if (b === "modal-briefing" && !this.gameStarted) {
+            const st = document.getElementById("btn-start-game");
+            st && st.click();
+            return;
+          }
+          b && this.closeModal(b);
         };
-      }),
-      document.querySelectorAll(".modal-backdrop").forEach((c) => {
-        c.addEventListener("click", (b) => {
-          b.target === c && c.classList.remove("active");
-        });
       }));
     const k = document.querySelector(".dialog-window");
     k &&
@@ -3921,21 +3983,28 @@ class N {
         ) && (this.clearSaveProgress(), window.location.reload());
       }),
       window.addEventListener("keydown", (c) => {
-        if (
-          (c.key === "ArrowLeft" && this.changeRoom("prev"),
-          c.key === "ArrowRight" && this.changeRoom("next"),
-          c.key === " " || c.key === "Enter")
-        ) {
+        const tg = c.target && c.target.tagName;
+        if (tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT") return;
+        const open = [
+          ...document.querySelectorAll(".modal-backdrop.active"),
+        ].filter((b) => b.style.display !== "none");
+        if (c.key === "Escape") {
+          const top = open[open.length - 1];
+          (top &&
+            !["modal-briefing", "modal-resume-choice", "modal-timeup", "modal-victory"].includes(top.id) &&
+            this.closeModal(top.id),
+            this.closeJournal());
+          return;
+        }
+        if (open.length > 0) return;
+        if (c.key === "ArrowLeft") this.changeRoom("prev");
+        if (c.key === "ArrowRight") this.changeRoom("next");
+        if (c.key === " " || c.key === "Enter") {
           const b = document.getElementById("dialog-box-container");
           b &&
             b.style.display !== "none" &&
             (c.preventDefault(), this.advanceDialog());
         }
-        c.key === "Escape" &&
-          (document
-            .querySelectorAll(".modal-backdrop.active")
-            .forEach((b) => b.classList.remove("active")),
-          this.closeJournal());
       }));
   }
   checkStage2StudyStatus() {
@@ -3961,7 +4030,9 @@ class N {
         this.story.curriculumViewed &&
         this.story.m2Solved &&
         this.story.m3Solved &&
-        this.story.notebookRead
+        this.story.notebookRead &&
+        this.story.prototypeAssembled &&
+        this.story.patentApproved
       ),
       e = !!(
         this.pickedItems.umbrella_frame &&
@@ -3997,6 +4068,10 @@ class N {
         t.push("3구역 신소재함 3번 서랍: [천연 규조토 캡] 획득"),
       this.pickedItems.magnetic_cup ||
         t.push("3구역 신소재함 4번 서랍: [자석형 물받이 컵] 획득"),
+      this.story.prototypeAssembled ||
+        t.push("4구역 조립대: 시제품 조립 (미션 4)"),
+      this.story.patentApproved ||
+        t.push("4구역 단말기: 특허 출원서 제출 (미션 5)"),
       t
     );
   }
@@ -4010,7 +4085,7 @@ class N {
           {
             speaker: "예비 발명가 민지",
             avatar: "🧑‍🔬",
-            text: "🎉 모든 미션을 해결하고 부품도 전부 모았어! 이제 중앙 실습실로 가서 도어락을 열고 탈출하자!",
+            text: "🎉 모든 미션을 해결했어! 이제 1구역 실습실 도어락으로 가자. 각 구역에서 배운 숫자 4개가 암호야!",
           },
         ],
         () => {
@@ -4026,7 +4101,7 @@ class N {
         {
           speaker: "중앙 관제 AI 넥서스",
           avatar: "🚨",
-          text: "🔒 [비상 방화문 도어락 시스템 잠금] 아직 실습실의 모든 발명 활동과 부품 수집이 완료되지 않아 도어락 키패드가 비활성화되어 있습니다.",
+          text: "🔒 도어락이 잠겨 있습니다. 모든 미션을 마쳐야 키패드가 켜집니다.",
         },
         {
           speaker: "예비 발명가 민지",
@@ -4042,14 +4117,14 @@ class N {
 `) +
             `
 
-모든 구역의 미션을 해결하고 4대 핵심 부품과 마스터키를 모두 모아야 도어락을 작동시킬 수 있어!`,
+모든 구역의 미션을 끝내야 도어락이 작동해!`,
         },
       ]);
       return;
     }
     (a.playLightbulb(), (this.doorlockCode = ""), this.updateDoorlockDisplay());
     const t = document.getElementById("modal-doorlock-escape");
-    t && t.classList.add("active");
+    t && this.openModal(t.id);
   }
   updateDoorlockDisplay(t = "normal", e = "ENTER 4-DIGIT CODE") {
     const i = [
@@ -4089,26 +4164,26 @@ class N {
         {
           badge: "1번째 자리 [천의 자리] 단서 상세 분석",
           title: "💡 1구역 칠판: SCAMPER 발명 기법의 총 개수",
-          desc: "아이디어 발상 혁신을 위해 1구역 칠판에서 탐구한 <strong>스캠퍼(SCAMPER) 발명 기법의 총 개수</strong>는 <strong>7가지</strong>입니다.<br/>(대체 S, 결합 C, 응용 A, 변형 M, 다른용도 P, 제거 E, 반대로 R)",
-          hint: "따라서 천의 자리는 숫자 7입니다.",
+          desc: "1구역 칠판 미션에서 발명품마다 연결했던 <strong>SCAMPER 발명 기법</strong>을 떠올려 보세요. 영어 머리글자 하나가 기법 하나예요.",
+          hint: "S·C·A·M·P·E·R 글자 수를 세어 보세요.",
         },
         {
           badge: "2번째 자리 [백의 자리] 단서 상세 분석",
           title: "⚖️ 2구역 심사대: 지식재산권 핵심 권리의 총 개수",
-          desc: "2구역 심사대에서 특허청 심사관이 판별한 <strong>지식재산권 핵심 권리의 총 개수</strong>는 <strong>5가지</strong>입니다.<br/>(특허권, 실용신안권, 디자인권, 상표권, 저작권)",
-          hint: "따라서 백의 자리는 숫자 5입니다.",
+          desc: "2구역 심사대에서 사례마다 판별했던 <strong>지식재산권의 종류</strong>를 떠올려 보세요.",
+          hint: "단서 수첩의 '지식재산권 심사 승인' 기록을 다시 읽어 보세요.",
         },
         {
           badge: "3번째 자리 [십의 자리] 단서 상세 분석",
           title: "🔍 3구역 KIPRIS: 특허 등록 필수 요건의 총 개수",
-          desc: "3구역 KIPRIS 선행기술조사에서 특허 등록을 통과하기 위해 필수적으로 입증해야 하는 <strong>특허 등록 요건의 총 개수</strong>는 <strong>3가지</strong>입니다.<br/>(신규성, 진보성, 산업상 이용가능성)",
-          hint: "따라서 십의 자리는 숫자 3입니다.",
+          desc: "3구역 KIPRIS 조사 화면에서 확인했던 <strong>특허를 받기 위한 조건</strong>을 떠올려 보세요.",
+          hint: "새로운가? 쉽게 생각할 수 없는가? 산업에 쓸 수 있는가?",
         },
         {
           badge: "4번째 자리 [일의 자리] 단서 상세 분석",
-          title: "☂️ 친환경 스마트 빗물받이 우산 핵심 부품의 총 개수",
-          desc: "우리가 실습실에서 제작하고 조립한 친환경 스마트 빗물받이 우산의 <strong>핵심 부품 총 개수</strong>는 <strong>4가지</strong>입니다.<br/>(우산 살대 프레임, 탄성 가스켓, 천연 규조토 캡, 자석형 물받이 컵)",
-          hint: "따라서 일의 자리는 숫자 4입니다.",
+          title: "📜 4구역: 특허 출원서의 필수 항목 수",
+          desc: "4구역에서 작성한 <strong>특허 출원서의 항목</strong>을 떠올려 보세요.",
+          hint: "명칭부터 청구항까지 몇 칸을 채웠나요?",
         },
       ];
     (t.forEach((n, r) => {
@@ -4188,6 +4263,11 @@ class N {
       (a.playVictory(),
         this.updateDoorlockDisplay("success", "ACCESS GRANTED! GATE OPENING"),
         (this.story.doorUnlocked = !0),
+        this.stopTimer(),
+        (this.escapeSeconds = Math.floor(
+          (Date.now() - (this.gameStartTime || Date.now())) / 1e3,
+        )),
+        (this.story.escapeSeconds = this.escapeSeconds),
         this.updateProgressHUD(),
         this.saveProgress());
       const e = document.getElementById("doorlock-badge");
@@ -4202,7 +4282,7 @@ class N {
                 {
                   speaker: "중앙 관제 AI 넥서스",
                   avatar: "🔓",
-                  text: "🎉 [보안 도어락 암호 인증 성공!] SCAMPER(7)·지식재산권(5)·특허등록요건(3)·친환경부품(4) 코드가 확인되었습니다. 비상 격리 철문을 전면 개방합니다.",
+                  text: "🎉 암호 확인! SCAMPER 기법 7가지, 지식재산권 5가지, 특허 요건 3가지, 출원서 항목 4가지. 출입문을 엽니다.",
                 },
                 {
                   speaker: "예비 발명가 민지",
@@ -4217,9 +4297,10 @@ class N {
         }, 900));
     } else
       (a.playError(),
+        this.recordWrong("doorlock"),
         this.updateDoorlockDisplay("error", "CODE MISMATCH - ACCESS DENIED"),
         this.showToast(
-          "❌ 잘못된 암호입니다! 4개 구역의 핵심 활동 숫자를 다시 확인하세요.",
+          "❌ 암호가 틀렸어요. 왼쪽 단서 카드를 눌러 구역마다 배운 숫자를 다시 확인하세요.",
         ),
         setTimeout(() => {
           ((this.doorlockCode = ""),

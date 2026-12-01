@@ -66,12 +66,6 @@
   <line x1="100" y1="20" x2="1100" y2="20" stroke="#10b981" stroke-width="3" filter="url(#neonGreenBlur)"/>
   <line x1="120" y1="40" x2="1080" y2="40" stroke="#38bdf8" stroke-width="2" opacity="0.6"/>
 
-  <!-- Header Banner -->
-  <rect x="300" y="50" width="600" height="42" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2" filter="url(#neonGreenBlur)"/>
-  <text x="600" y="78" font-size="18" font-family="Pretendard, sans-serif" font-weight="900" fill="#34d399" text-anchor="middle" letter-spacing="1">
-    🛠️ 첨단 발명 시제품 제작소 &amp; 특허 전자출원 관제실
-  </text>
-
   <!-- ==================== 1. LEFT: PROTOTYPE ASSEMBLY JIG WORKBENCH ==================== -->
   <g transform="translate(140, 160)">
     <!-- Bench Platform -->
@@ -117,7 +111,7 @@
     <!-- Transmission Header -->
     <rect x="25" y="25" width="170" height="22" rx="3" fill="#0369a1"/>
     <text x="110" y="40" font-size="9" font-family="Pretendard, sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">
-      KIPRIS 특허청 전자출원국
+      특허 전자출원 단말기
     </text>
 
     <!-- Patent Document Preview on Screen -->
@@ -142,30 +136,8 @@
     <!-- Filing Status Badge -->
     <rect x="25" y="235" width="170" height="24" rx="4" fill="#0284c7"/>
     <text x="110" y="251" font-size="10" font-family="Pretendard, sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">
-      [미션 5] 특허청 전자출원 전송
+      [미션 5] 특허 출원서 제출
     </text>
   </g>
 
-  <!-- ==================== 3. FAR RIGHT: GRAND ESCAPE EXIT GATE ==================== -->
-  <g transform="translate(940, 130)">
-    <!-- Gate Frame -->
-    <rect x="0" y="0" width="220" height="370" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="4" filter="url(#neonGreenBlur)"/>
-    <!-- Gate Steel Doors -->
-    <rect x="15" y="15" width="90" height="340" rx="4" fill="url(#gateSteel)" stroke="#334155" stroke-width="2"/>
-    <rect x="115" y="15" width="90" height="340" rx="4" fill="url(#gateSteel)" stroke="#334155" stroke-width="2"/>
-
-    <!-- Sign above Exit Gate -->
-    <rect x="10" y="-40" width="200" height="30" rx="4" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
-    <text x="110" y="-20" font-size="13" font-family="Pretendard, sans-serif" font-weight="900" fill="#a7f3d0" text-anchor="middle" letter-spacing="1">
-      🏛️ 특허센터 정문 (EXIT)
-    </text>
-
-    <!-- Central Neon Strip (Turns Green when cleared) -->
-    <line x1="105" y1="20" x2="105" y2="350" stroke="#10b981" stroke-width="4" filter="url(#neonGreenBlur)"/>
-
-    <!-- Access Sensor Panel -->
-    <rect x="160" y="160" width="30" height="50" rx="4" fill="#020617" stroke="#10b981" stroke-width="1.5"/>
-    <circle cx="175" cy="180" r="8" fill="#10b981" filter="url(#neonGreenBlur)"/>
-    <text x="175" y="184" font-size="9" font-family="Pretendard, sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">✓</text>
-  </g>
 </svg>
