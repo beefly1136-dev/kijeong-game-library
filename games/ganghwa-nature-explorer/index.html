@@ -675,7 +675,7 @@ function paintBase(){
 
 /* ================= 상태 ================= */
 const SAVE_KEY='sbr_save_v1';
-function newState(){return{points:0,total:0,dex:{},up:{net:0,cam:0,shoe:0,luck:0,light:0,feeder:0,journal:0,compass:0,glove:0},day:1,clock:0,weather:'sun',missions:[],bestChain:0,gold:0,awarded:[],intro:false,version:1,neighbors:{},luckSpawns:0}}
+function newState(){return{points:0,total:0,dex:{},up:{net:0,cam:0,shoe:0,luck:0,light:0,feeder:0,journal:0,compass:0,glove:0},day:1,clock:0,weather:'sun',missions:[],bestChain:0,gold:0,awarded:[],intro:false,version:1,neighbors:{},luckSpawns:0,spCnt:{}}}
 let S=newState();
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw)S=Object.assign(newState(),JSON.parse(raw));}catch(e){}
 S.up=Object.assign(newState().up,S.up||{});  // 예전 저장에는 새 장비 칸이 없음
@@ -766,10 +766,13 @@ function skipSeason(){
 function breakChain(){chain=Math.floor(chain*[0,.3,.5,.7][S.up.glove||0]);return chain;}
 function eligible(z){const p=period(),w=S.weather,sc=seasonInfo().c;
   return ALL.filter(s=>s.zones.includes(z)&&s.periods.includes(p)&&(s.rain!=='only'||w==='rain')&&(!s.seasons||s.seasons.includes(sc)));}
+const SP_MAX=3;
 function rollVariant(sp){
   const lb=S.luckSpawns>0?2:1;if(S.luckSpawns>0)S.luckSpawns--;
   const luck=1+.35*S.up.luck,cb=1+Math.min(chain,10)*.08,r=Math.random(),ps=VARIANTS.special.p*luck*cb*lb;
-  if(r<ps)return'special';
+  // 특별 개체는 종마다 최대 3번까지만 등장 (단, 아직 한 번도 관찰 못 했으면 계속 나올 수 있어서 도감 완성이 막히지 않음)
+  const spCap=(S.spCnt[sp.id]||0)>=SP_MAX&&S.dex[sp.id]?.v?.special;
+  if(r<ps&&!spCap)return'special';
   if(r<ps+VARIANTS.giant.p*luck)return'giant';
   return null;
 }
@@ -798,7 +801,7 @@ function spawn(){
   const o=weighted(opts,o=>spawnWeight(o.sp)/zc[o.sp.id]);if(!o)return;
   const sp=o.sp,z=o.z,host=pick(o.hs);
   for(const k in recent)recent[k]*=.93;recent[sp.id]=(recent[sp.id]||0)+1;
-  const v=rollVariant(sp);
+  const v=rollVariant(sp);if(v==='special')S.spCnt[sp.id]=(S.spCnt[sp.id]||0)+1;
   const s={host,x:host.x,y:host.y-8,sp,v,z,size:rollSize(sp,v),age:0,life:rnd(60,95),state:'idle',ft:0,rt:rnd(.5,2),ph:Math.random()*6};
   host.spot=s;spots.push(s);
   if(v==='special')specialAlert();
