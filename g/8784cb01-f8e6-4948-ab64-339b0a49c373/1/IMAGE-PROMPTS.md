@@ -125,11 +125,7 @@ Wide front view of a patent research room with a security vault, 16:9. Left: a g
 [공통 스타일 문장]
 ```
 
-### 4) 4구역 시제품 제작소 (현재 SVG, 새로 만들면 WEBP로)
-지금은 직접 그린 SVG 그림이라 글자 깨짐이 없습니다. 바꾸고 싶을 때만 만드세요.
-새 파일을 `room-zone4-prototype.webp`로 저장하고, `game-config.js`의 `ROOM_IMAGES`에서
-`room_stage2` 줄 앞의 `//`를 지우면 적용됩니다.
-
+### 4) `room-zone4-prototype.webp` · 4구역 시제품 제작소
 배치:
 - 왼쪽: 넓은 **조립 작업대** 와 그 위에 놓인 우산 뼈대 (가로 13~46%, 세로 22~77%)
 - 가운데 오른쪽: 화면이 달린 **전자 출원 단말기** (가로 52~70%, 세로 26~68%)
@@ -197,11 +193,22 @@ Single object centered, three-quarter view, plain dark navy background, soft stu
 |---|---|
 | `prototype-complete.svg` | 직접 그린 벡터 그림. 글자 깨짐 없음 |
 | `icon-judge-scale.svg` | 작은 아이콘. 글자 없음 |
-| `room-zone4-prototype.svg` | 직접 그린 벡터 그림(글자는 웹 글꼴이라 깨지지 않음). 원하면 4번 항목대로 교체 |
 
 ---
 
-## 8. 다 바꾼 뒤 확인 목록
+## 8. 게임 썸네일 (게임 목록 카드)
+
+- 크기: **1920×1080 (16:9)**. 사이트에는 960×540으로 줄여 올립니다.
+- 제목 글자는 그림을 만든 뒤 따로 얹으므로, 왼쪽 위 3분의 1은 비워 둡니다.
+```
+Game cover thumbnail, 16:9, 1920x1080. Minji stands on the right third of the frame, three-quarter view, holding a transparent umbrella prototype in one hand and looking back at the viewer with a confident, excited smile.
+Behind her: a dim high-tech invention lab locked down, a heavy steel door with a glowing red keypad lock, red emergency lights, faint blueprint lines and floating teal hologram icons (gear, light bulb, shield, water drop) around her.
+Composition: the upper-left third is a clean, dark navy area with soft gradient and no objects, reserved for a title. Strong rim light on Minji, cinematic depth, eye-catching at small size.
+[민지 고정 설정]
+[공통 스타일 문장]
+```
+
+## 9. 다 바꾼 뒤 확인 목록
 
 - [ ] 모든 파일 이름이 표와 똑같은가 (소문자, 하이픈)
 - [ ] 배경 4장이 16:9인가

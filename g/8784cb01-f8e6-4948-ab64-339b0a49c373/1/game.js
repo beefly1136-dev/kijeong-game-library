@@ -245,7 +245,7 @@ const M = [
       id: "room_stage2",
       code: "ZONE 04",
       name: "첨단 발명 시제품 제작소 & 특허 전자출원 관제실",
-      bg: "images/room-zone4-prototype.svg",
+      bg: "images/room-zone4-prototype.webp",
       subtitle:
         "친환경 발명품 시제품(Prototype) 조립 및 특허청 최종 전자출원 전송 구역",
     },
