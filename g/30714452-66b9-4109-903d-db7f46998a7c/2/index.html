@@ -722,7 +722,7 @@ Object.assign(window.GAME_CONTENT.dialogue, {
   hubReport:{speaker:'윤미',pages:['세 가지 기록을 모두 확인했어요. 시설들이 같은 시각에 멈췄고, 점검도 몇 달째 빠져 있었네요.','연구소에 가면 더 많은 자료가 있을 거예요. 기록을 정리하고 연구소 문을 열까요?'],choices:['기록을 정리한다','조금 더 살펴본다']},
   labReport:{speaker:'윤미',pages:['연구소 자료를 모두 모았어요. 교량은 설계를 바꾸면서 구조 검토와 감리 확인을 건너뛰었어요.','끊어진 연결로로 가서 주영 연구원과 다리를 다시 설계해 주세요. 기록을 정리할까요?'],choices:['기록을 정리한다','조금 더 살펴본다']},
   labAfter:{speaker:'윤미',pages:['끊어진 연결로가 열렸어요. 주영 연구원과 함께 트러스 다리를 설계해 주세요.']},
-  bridgeArrival:{speaker:'주영',pages:['나는 구조기술 연구원 주영이야. 15톤 구호 트럭이 건너가야 하는데 다리가 끊어졌어!\n상판만 걸쳐 놓으면 트럭 무게를 버티지 못해.','삼각형 부재로 상판을 받치는 트러스 다리를 설계해 줘. 예산 안에서 만들어야 해!'],choices:['교량 설계를 시작한다','잠시 둘러본다']},
+  bridgeArrival:{speaker:'주영',pages:['나는 구조기술 연구원 주영이야. 15톤 구호 트럭이 건너가야 하는데 다리가 끊어졌어!\n상판만 걸쳐 놓으면 트럭 무게를 버티지 못해.','삼각형 부재로 상판을 받치는 트러스 다리를 설계해 줘. 칸마다 삼각형이 생기게 연결하면 돼!'],choices:['교량 설계를 시작한다','잠시 둘러본다']},
   homeIntro:{speaker:'지수',pages:['건축설계 연구원 지수예요. 이 구역 건물들은 도면을 잘못 읽어서 엉뚱하게 지어졌어요.','도면 기록 세 곳을 조사해서 바른 도면으로 고쳐 주세요.'],choices:['도면 기록을 찾는다','잠시 둘러본다']},
   homeActive:{speaker:'지수',pages:['표시된 도면 기록 세 곳을 조사해 주세요.\n투상도, 3면도, 평면도 기호를 확인해야 해요.']},
   homeReport:{speaker:'지수',pages:['도면 종류를 헷갈리고, 3면도가 뒤섞이고, 출입문 기호까지 빠져 있었네요.','바른 도면이 있어야 바르게 지을 수 있어요. 건설 현장에서도 문제가 있었는지 확인해 봐요.'],choices:['기록을 정리한다','조금 더 살펴본다']},
@@ -2806,20 +2806,19 @@ window.LEARNING_CONTENT = [
   const markBad = (b) => { b.style.background = '#4a1d22'; b.style.borderColor = '#f06a6a'; setTimeout(() => { if (b.isConnected && b.dataset.good !== '1') { b.style.background = '#172a3b'; b.style.borderColor = '#33506b'; } }, 1400); };
 
   // ---------------------------------------------------------------------
-  // 2장 트러스 교량 시뮬레이터 (삼각형 판정 + 예산 + 부재 삭제 + 터치 지원)
+  // 2장 트러스 교량 시뮬레이터 (삼각형 판정 + 부재 삭제 + 실패 칸 힌트 + 터치 지원)
   // ---------------------------------------------------------------------
   M.createBridgeSimulator = function (container, onComplete) {
     container.innerHTML = '';
-    const BUDGET = 14000, COST_PER_PX = 10;
     const wrap = h('div', 'background:#141e28; border:1px solid #3d586e; user-select:none; color:#eef3f7;');
     wrap.className = 'mg-wrap';
     const head = h('div', 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 18px; background:#16232f; border-bottom:1px solid #283e52;', `
       <div style="display:flex; align-items:center; gap:10px;"><span style="background:#e67e22; color:#fff; font-size:13px; font-weight:800; padding:4px 10px; border-radius:6px;">2장 핵심 과제</span><strong style="font-size:18px; color:#ffd89b;">트러스 교량 설계: 15톤 구호 트럭을 건너게 하라</strong></div>
-      <div style="display:flex; align-items:center; gap:10px;"><span style="background:#0e1720; border:1px solid #324c5e; padding:5px 11px; border-radius:7px; font-size:14px; font-weight:800; color:#ffd89b;">남은 예산 <b data-k="budget">0</b> G</span><span data-k="status" style="font-size:14px; font-weight:800; color:#f0c674;">설계 중</span></div>`);
+      <div style="display:flex; align-items:center; gap:10px;"><span style="background:#0e1720; border:1px solid #324c5e; padding:5px 11px; border-radius:7px; font-size:14px; font-weight:800; color:#ffd89b;">받친 칸 <b data-k="spans">0</b> / 6</span><span data-k="status" style="font-size:14px; font-weight:800; color:#f0c674;">설계 중</span></div>`);
     head.className = 'mg-head';
     wrap.appendChild(head);
     const guide = h('div', 'padding:10px 18px; background:#15222e; border-bottom:1px solid #233647; font-size:15px; line-height:1.6; color:#c3d6e4;',
-      '💡 <b>점을 하나 클릭한 뒤 다른 점을 클릭</b>하면 부재(막대)가 생깁니다. 다리 상판의 <b>칸마다 삼각형</b>이 생기도록 부재를 연결하세요. 잘못 놓은 부재는 <b>부재를 클릭하면 삭제</b>됩니다. 예산을 넘기면 시험에 실패합니다.');
+      '💡 <b>점을 하나 클릭한 뒤 다른 점을 클릭</b>하면 부재(막대)가 생깁니다. 다리 상판의 <b>칸마다 삼각형</b>이 생기도록 부재를 연결하세요. 노란 점선 칸은 아직 받쳐지지 않은 칸, 초록 칸은 완성된 칸입니다. 잘못 놓은 부재는 <b>부재를 클릭하면 삭제</b>됩니다.');
     wrap.appendChild(guide);
     const cwrap = h('div', 'position:relative; background:#0f171e;');
     const canvas = h('canvas', 'display:block; margin:0 auto; width:min(100%, max(460px, calc((100dvh - 330px) * 720 / 380))); height:auto; aspect-ratio:720/380; cursor:crosshair; touch-action:none;');
@@ -2847,19 +2846,20 @@ window.LEARNING_CONTENT = [
     let members = [];
     let history = [];
     let sel = null, hover = null, hoverMember = -1, mouse = { x: 0, y: 0 };
-    let truck = null, passed = false, failedSpan = -1, particles = [];
+    let truck = null, passed = false, failedSpan = -1, hintSpan = -1, particles = [];
+    if (!document.getElementById('v3pulse-style')) { const st = document.createElement('style'); st.id = 'v3pulse-style'; st.textContent = '@keyframes v3pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}'; document.head.appendChild(st); }
     const key = (a, b) => a < b ? `${a}-${b}` : `${b}-${a}`;
     const has = (a, b) => members.some(m => key(m.a, m.b) === key(a, b));
     const len = (m) => Math.hypot(node(m.a).x - node(m.b).x, node(m.a).y - node(m.b).y);
-    const cost = () => Math.round(members.reduce((s, m) => s + len(m), 0) * COST_PER_PX / 10) * 10;
     const spanOk = ([a, b]) => N.some(t => !DECK.includes(t.id) && has(a, t.id) && has(b, t.id));
     const okSpans = () => SPANS.map(spanOk);
 
     function updateUI() {
-      const left = BUDGET - cost();
-      const b = $k('budget'); b.textContent = left.toLocaleString(); b.style.color = left < 0 ? '#ff6b6b' : '#ffd89b';
-      const ok = okSpans().filter(Boolean).length;
-      if (!truck && !passed) setFeedback(`삼각형으로 받친 칸: ${ok} / ${SPANS.length}` + (left < 0 ? ' · 예산 초과!' : ''), left < 0 ? '#ff8a8a' : '#f6c274');
+      const ok = okSpans().filter(Boolean).length, all = ok === SPANS.length;
+      const b = $k('spans'); b.textContent = ok; b.style.color = all ? '#6be39b' : '#ffd89b';
+      $k('test').style.animation = all && !passed ? 'v3pulse 1s ease-in-out infinite' : '';
+      if (hintSpan >= 0 && okSpans()[hintSpan]) hintSpan = -1;
+      if (!truck && !passed) setFeedback(all ? '모든 칸에 삼각형이 생겼어요! <b>하중 시험</b>을 눌러 트럭을 보내 보세요.' : `삼각형으로 받친 칸: ${ok} / ${SPANS.length}`, all ? '#6be39b' : '#f6c274');
     }
     function setFeedback(t, c = '#f6c274') { const f = $k('feedback'); f.innerHTML = t; f.style.color = c; }
     function setStatus(t, c) { const s = $k('status'); s.textContent = t; s.style.color = c; }
@@ -2889,11 +2889,11 @@ window.LEARNING_CONTENT = [
       sel = null;
     });
     $k('undo').addEventListener('click', () => { if (truck && truck.state === 'moving') return; truck = null; failedSpan = -1; members.pop(); passed = false; $k('done').style.display = 'none'; updateUI(); });
-    $k('reset').addEventListener('click', () => { if (truck && truck.state === 'moving') return; truck = null; members = []; history = []; passed = false; failedSpan = -1; $k('done').style.display = 'none'; setStatus('설계 중', '#f0c674'); updateUI(); });
+    $k('reset').addEventListener('click', () => { if (truck && truck.state === 'moving') return; truck = null; hintSpan = -1; members = []; history = []; passed = false; failedSpan = -1; $k('done').style.display = 'none'; setStatus('설계 중', '#f0c674'); updateUI(); });
     $k('test').addEventListener('click', () => {
       if (truck && truck.state === 'moving') return;
       failedSpan = -1; passed = false; $k('done').style.display = 'none';
-      truck = { x: 40, y: 220, state: 'moving', over: cost() > BUDGET };
+      truck = { x: 40, y: 220, state: 'moving' };
       setStatus('하중 시험 중…', '#7dd3fc'); setFeedback('트럭이 다리를 건너는 중입니다…', '#7dd3fc');
     });
     $k('done').addEventListener('click', () => { if (passed && typeof onComplete === 'function') onComplete(); });
@@ -2904,17 +2904,16 @@ window.LEARNING_CONTENT = [
     }
     function step() {
       if (!truck || truck.state !== 'moving') return;
-      truck.x += 2.6;
-      if (truck.over && truck.x > 120) return fail(`예산을 ${(cost() - BUDGET).toLocaleString()} G 초과했습니다. 꼭 필요한 부재만 남기고 다시 시험하세요.`);
+      truck.x += 3.6;
       const oks = okSpans();
       for (let i = 0; i < SPANS.length; i++) {
         const [a, b] = SPANS[i]; const xa = node(a).x, xb = node(b).x;
-        if (truck.x > xa + 10 && truck.x < xb && !oks[i]) { failedSpan = i; return fail(`${i + 1}번째 칸에 삼각형이 없어 상판이 휘어 무너졌습니다. 이 칸의 양 끝 점을 위나 아래의 같은 점에 연결해 삼각형을 만드세요.`); }
+        if (truck.x > xa + 10 && truck.x < xb && !oks[i]) { failedSpan = i; hintSpan = i; return fail(`${i + 1}번째 칸에 삼각형이 없어 상판이 휘어 무너졌습니다. <b>점선으로 보이는 두 부재</b>처럼 이 칸의 양 끝 점을 같은 점에 이어 삼각형을 만드세요.`); }
       }
       if (truck.x >= 650) {
         truck.state = 'passed'; passed = true;
         setStatus('🎉 시험 통과', '#6be39b');
-        setFeedback(`통과! 삼각형 부재가 트럭의 무게를 양쪽 땅으로 나누어 전달했습니다. (사용 예산 ${cost().toLocaleString()} G)`, '#6be39b');
+        setFeedback('통과! 삼각형 부재가 트럭의 무게를 양쪽 땅으로 나누어 전달했습니다.', '#6be39b'); $k('test').style.animation = '';
         $k('done').style.display = '';
         for (let i = 0; i < 40; i++) particles.push({ x: 640, y: 190, vx: (Math.random() - .5) * 7, vy: -Math.random() * 6 - 2, c: ['#f1c40f', '#e67e22', '#2ecc71', '#3498db'][i % 4], life: 50 });
       }
@@ -2943,6 +2942,11 @@ window.LEARNING_CONTENT = [
         ctx.beginPath(); ctx.moveTo(A.x, A.y); if (broken) ctx.lineTo((A.x + B.x) / 2, A.y + 40); ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.setLineDash([]);
       });
       members.forEach((m, i) => { const A = node(m.a), B = node(m.b); ctx.lineWidth = i === hoverMember ? 7 : 5; ctx.strokeStyle = i === hoverMember ? '#ff6b6b' : (truck && truck.state === 'moving' ? '#f39c12' : '#d35400'); ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); });
+      if (hintSpan >= 0 && !(truck && truck.state === 'moving')) {
+        const [a, b] = SPANS[hintSpan], A = node(a), B = node(b), mx = (A.x + B.x) / 2;
+        const t = N.filter(n => !n.deck && !n.fixed && n.y < A.y).sort((p, q) => Math.abs(p.x - mx) - Math.abs(q.x - mx))[0];
+        if (t) { ctx.save(); ctx.globalAlpha = 0.55 + 0.35 * Math.sin(performance.now() / 250); ctx.setLineDash([10, 7]); ctx.lineWidth = 5; ctx.strokeStyle = '#38e0a0'; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(t.x, t.y); ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.restore(); }
+      }
       if (sel) { ctx.setLineDash([6, 6]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sel.x, sel.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); ctx.setLineDash([]); }
       N.forEach(n => { ctx.beginPath(); ctx.arc(n.x, n.y, n.fixed ? 10 : 8, 0, Math.PI * 2); ctx.fillStyle = n.fixed ? '#e74c3c' : n.deck ? '#3498db' : '#f39c12'; ctx.fill(); ctx.lineWidth = (sel && sel.id === n.id) || (hover && hover.id === n.id) ? 4 : 2; ctx.strokeStyle = sel && sel.id === n.id ? '#38bdf8' : hover && hover.id === n.id ? '#fff' : '#1e293b'; ctx.stroke(); });
       if (truck) {
@@ -3332,7 +3336,7 @@ window.LEARNING_CONTENT = [
   function saveSnapshot(){return {version:1,profile,currentMap,player:{x:player.x,y:player.y,face:player.face},missions:Object.fromEntries(Object.entries(missions).map(([id,state])=>[id,{status:state.status,records:[...state.records]}])),inventory:[...inventory],storyClues:[...storyClues],unlockedRegions:[...unlockedRegions],visitedRegions:[...visitedRegions],learnedConcepts:[...learnedConcepts],bridgeIntroSeen,experience,planChoices,ending,mgStats,adminUsed,rebuildOutcome,report:reportDraft(),savedAt:Date.now()};}
   function saveGame(){if(!saveEnabled||!gameStarted)return false;try{const storage=window.localStorage;if(!storage){setSaveStatus('저장 기능을 사용할 수 없음');return false;}storage.setItem(saveKeyFor(profile),JSON.stringify(saveSnapshot()));setSaveStatus('저장 완료');return true;}catch(error){setSaveStatus('저장 실패');toastMessage('저장 공간에 접근할 수 없습니다. 브라우저 설정을 확인하세요.');return false;}}
   function loadGame(){try{const storage=window.localStorage,raw=storage?.getItem(saveKeyFor(profile));if(!raw)return false;const data=JSON.parse(raw);if(data.version!==1||!maps[data.currentMap]||!data.missions||!data.player)throw new Error('unsupported save');
-    currentMap=data.currentMap;player.x=clamp(Number(data.player.x)||7.5,1.5,cols-1.5);player.y=clamp(Number(data.player.y)||16.5,1.5,rows-1.5);if(currentMap!=='bridge'&&player.y<17.2)player.y=GROUND_Y;player.face=['up','down','left','right'].includes(data.player.face)?data.player.face:'down';
+    currentMap=data.currentMap;player.x=clamp(Number(data.player.x)||7.5,1.5,cols-1.5);player.y=clamp(Number(data.player.y)||16.5,1.5,rows-1.5);{const f=MAP_FLOOR[currentMap];if(f&&(player.y<f[1]||player.y>f[2]))player.y=f[0];}player.face=['up','down','left','right'].includes(data.player.face)?data.player.face:'down';
     pet.x=player.x+(player.face==='right'?-1.1:1.1);pet.y=player.y;pet.face=player.face;pet.moving=false;birdPet.x=player.x+(player.face==='right'?-0.6:0.6);birdPet.y=player.y-3.4;birdPet.face=player.face;birdPet.flying=false;
     for(const [id,state] of Object.entries(data.missions)){if(!missions[id]||!['locked','offered','active','available','complete'].includes(state.status))continue;missions[id].status=state.status;missions[id].records=new Set(Array.isArray(state.records)?state.records.filter(record=>content.missions[id].recordIds.includes(record)):[]);}
     inventory.clear();for(const [name,count] of Array.isArray(data.inventory)?data.inventory:[])if(typeof name==='string'&&Number(count)>0)inventory.set(name,Number(count));
@@ -3343,7 +3347,7 @@ window.LEARNING_CONTENT = [
     bridgeIntroSeen=Boolean(data.bridgeIntroSeen);experience=Math.max(0,Number(data.experience)||0);planChoices=Array.isArray(data.planChoices)&&data.planChoices.length===4?data.planChoices.map(value=>value===0||value===1?value:-1):[-1,-1,-1,-1];ending=typeof data.ending==='string'?data.ending:'';
     mgStats=data.mgStats&&typeof data.mgStats==='object'?data.mgStats:{};adminUsed=Boolean(data.adminUsed);rebuildOutcome=data.rebuildOutcome&&typeof data.rebuildOutcome==='object'?data.rebuildOutcome:null;window.__rebuildOutcome=rebuildOutcome;clearReportDraft();applyReportDraft(data.report);syncHubFinalExit();return true;
     }catch(error){try{saveRecoveryRaw=window.localStorage?.getItem(saveKeyFor(profile))||null;}catch{}if(saveRecoveryRaw&&recoveryEl){recoveryEl.hidden=false;setSaveStatus('저장 파일 복구 필요');}else setSaveStatus('저장 기능을 사용할 수 없음');return false;}}
-  function resetProgress(){for(const id of Object.keys(missions)){missions[id].status=id==='hub'?'offered':'locked';missions[id].records.clear();}inventory.clear();storyClues.clear();visitedRegions.clear();visitedRegions.add('HUB');unlockedRegions.clear();unlockedRegions.add('HUB');learnedConcepts.clear();currentMap='hub';player.x=5.0;player.y=GROUND_Y;player.face='right';player.step=0;player.moving=false;pet.x=player.x-1.1;pet.y=player.y;pet.face='right';pet.step=0;pet.moving=false;birdPet.x=player.x-0.6;birdPet.y=player.y-3.4;birdPet.face='right';birdPet.wingStep=0;birdPet.flying=false;gameStarted=false;bridgeIntroSeen=false;experience=0;planChoices=[-1,-1,-1,-1];ending='';saveEnabled=true;mgStats={};adminUsed=false;rebuildOutcome=null;window.__rebuildOutcome=null;clearReportDraft();syncHubFinalExit();}
+  function resetProgress(){for(const id of Object.keys(missions)){missions[id].status=id==='hub'?'offered':'locked';missions[id].records.clear();}inventory.clear();storyClues.clear();visitedRegions.clear();visitedRegions.add('HUB');unlockedRegions.clear();unlockedRegions.add('HUB');learnedConcepts.clear();currentMap='hub';player.x=5.0;player.y=groundOf('hub');player.face='right';player.step=0;player.moving=false;pet.x=player.x-1.1;pet.y=player.y;pet.face='right';pet.step=0;pet.moving=false;birdPet.x=player.x-0.6;birdPet.y=player.y-3.4;birdPet.face='right';birdPet.wingStep=0;birdPet.flying=false;gameStarted=false;bridgeIntroSeen=false;experience=0;planChoices=[-1,-1,-1,-1];ending='';saveEnabled=true;mgStats={};adminUsed=false;rebuildOutcome=null;window.__rebuildOutcome=null;clearReportDraft();syncHubFinalExit();}
   function acceptCorruptRecovery(backup){resetProgress();gameStarted=true;if(backup&&saveRecoveryRaw){try{window.localStorage?.setItem(SAVE_BACKUP_KEY,saveRecoveryRaw);}catch{}}else if(!backup)saveEnabled=false;if(recoveryEl)recoveryEl.hidden=true;mapLabel.textContent=maps[currentMap].name;mapStamp.textContent=maps[currentMap].stamp;updateCamera();updateGoal();render();if(backup)saveGame();beginDialog('opening');}
   function planScore(){return planChoices.reduce((sum,value)=>sum+(value===0?2:0),0);}
   function renderFinalPlan(){panelType='finalPlan';panelBody.innerHTML='';panelKicker.textContent='최종장 · 도시 재건';
@@ -3361,7 +3365,11 @@ window.LEARNING_CONTENT = [
     exits:[{x:3.5,y:GROUND_Y,to:'eco',region:'ECO',label:'미래도시 구역 출입구'},{x:56.5,y:GROUND_Y,to:'hub',region:'HUB',label:'중앙 복구 본부 출입구'}]
   };
   // 최종장이 열리면 본부 왼쪽에 최종 재건 구역 바로가기를 둔다
-  function syncHubFinalExit(){const hub=maps.hub;if(!hub)return;const has=hub.exits.some(e=>e.to==='final');if(unlockedRegions.has('FINAL')&&!has)hub.exits.push({x:3.5,y:GROUND_Y,to:'final',region:'FINAL',label:'최종 재건 구역'});if(!unlockedRegions.has('FINAL')&&has)hub.exits=hub.exits.filter(e=>e.to!=='final');}
+  // 지역마다 배경 그림의 바닥 높이: [서는 줄, 위 한계, 아래 한계] (타일 단위)
+  const MAP_FLOOR={hub:[19.2,18.8,22.0],lab:[19.8,19.4,22.5],home:[23.0,22.6,25.6],site:[18.8,18.3,21.5],safe:[20.4,20.0,23.4],eco:[18.5,17.8,21.5],final:[19.0,18.6,22.0]};
+  function groundOf(id){return MAP_FLOOR[id]?.[0]??GROUND_Y;}
+  for(const [id,[g]] of Object.entries(MAP_FLOOR)){const m=maps[id];if(!m)continue;for(const list of [m.npcs,m.objects,m.exits])for(const item of list||[])item.y=g;}
+  function syncHubFinalExit(){const hub=maps.hub;if(!hub)return;const has=hub.exits.some(e=>e.to==='final');if(unlockedRegions.has('FINAL')&&!has)hub.exits.push({x:3.5,y:groundOf('hub'),to:'final',region:'FINAL',label:'최종 재건 구역'});if(!unlockedRegions.has('FINAL')&&has)hub.exits=hub.exits.filter(e=>e.to!=='final');}
   const mapBackgrounds={},mapAtlases={};
   const bridgeRepairImage=gcScenes.image(window.__ASSETS__['assets/maps/castnchill/bridge-repaired-span.png'],()=>render());
   for(const id of Object.keys(maps)){
@@ -3438,7 +3446,7 @@ window.LEARNING_CONTENT = [
     if(type==='console'){rect(px+1,py+2,ww-2,hh-3,'#31484b');rect(px+3,py+3,ww-6,Math.max(5,hh-8),'#82a99a');}
   }
   function drawNpc(n){
-    const character=content.characters[n.id],x=n.x*tile,y=n.y*tile;rect(x-8,y-3,16,4,'#26312c');
+    const character=content.characters[n.id],x=n.x*tile,y=n.y*tile;softShadow(x,y);
     if(drawCharacterSprite(n.id,x,y,'down',-1)){drawLabelPill(x,y+3,`${character.name}\n${character.role}`,n.kind==='ai'?'#68d4cc':'#efb658');return;}
     if(n.kind==='ai'){rect(x-5,y-8,10,13,character.color);rect(x-5,y-11,10,7,'#a6cbca');rect(x-3,y-9,2,2,'#173539');rect(x+1,y-9,2,2,'#173539');rect(x-2,y-5,4,1,'#d5e9df');rect(x-4,y+5,3,3,'#47666a');rect(x+1,y+5,3,3,'#47666a');}
     else if(n.id==='jisu'){rect(x-4,y-7,8,13,'#ffffff');rect(x-2,y-7,4,6,'#b58db9');rect(x-4,y-12,8,7,'#ffebd4');rect(x-5,y-13,10,5,'#26252b');rect(x-3,y-9,2,2,'#1e1b2e');rect(x+1,y-9,2,2,'#1e1b2e');rect(x-3,y+5,3,4,'#1e293b');rect(x+1,y+5,3,4,'#1e293b');}
@@ -3446,11 +3454,14 @@ window.LEARNING_CONTENT = [
     else if(n.id==='susan'){rect(x-4,y-7,8,13,'#4d6865');rect(x-4,y-12,8,7,'#ddb995');rect(x-5,y-13,10,4,'#51483d');rect(x-3,y-9,2,2,'#302d29');rect(x+1,y-9,2,2,'#302d29');rect(x-1,y-6,2,9,'#e09a48');rect(x-3,y+5,3,4,'#414c41');rect(x+1,y+5,3,4,'#414c41');}
     else{rect(x-4,y-7,8,13,character.color);rect(x-4,y-12,8,7,'#ddbc96');rect(x-5,y-13,10,4,'#51483d');rect(x-3,y-9,2,2,'#302d29');rect(x+1,y-9,2,2,'#302d29');rect(x-3,y+5,3,4,'#414c41');rect(x+1,y+5,3,4,'#414c41');}
   }
+  const V3_WALK_DX=[[-2,0,1,-2,0,1,-2,0,2,-2,0,1],[-2,0,3,-2,0,2,-2,0,1,-2,0,1],[-2,0,2,-1,0,2,-2,0,1,-1,0,3],[0,0,0,1,0,0,0,0,1,1,0,1],[-2,0,1,-2,0,2,-2,0,1,-2,0,1],[-1,0,3,-2,0,2,-1,0,2,-2,0,3],[-3,0,3,-3,0,4,-3,0,3,-3,0,3]];
   function drawCharacterSprite(id,x,y,face,step){
     const v3Row={player:0,nara:1,yunmi:2,susan:3,jooyoung:4,jisu:5,gijeong:6}[id];
     if(v3Row!==undefined&&v3Sprites&&v3Sprites.complete&&v3Sprites.naturalWidth){
-      const dir={down:0,up:1,left:2,right:3}[face]??0,col=step<0?1:(Math.floor(step)%2?2:0);
-      ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(v3Sprites,(dir*3+col)*90,v3Row*144,90,144,Math.round(x-15),Math.round(y-48),30,48);ctx.restore();return true;
+      // 걷기: 왼발-서기-오른발-서기 4박자로 돌리고, 장면마다 몸 중심이 흔들리지 않게 맞춘다
+      const dir={down:0,up:1,left:2,right:3}[face]??0,phase=step<0?-1:Math.floor(step)%4,col=phase<0?1:[0,1,2,1][phase];
+      const cell=dir*3+col,dx=(V3_WALK_DX[v3Row]?.[cell]||0)/3,bob=phase===1||phase===3?-0.7:0;
+      ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(v3Sprites,cell*90,v3Row*144,90,144,x-15+dx,y-48+bob,30,48);ctx.restore();return true;
     }
     const newCharacterRows={jisu:0,susan:1,gijeong:2};
     if(newCharacterRows[id]!==undefined){
@@ -3470,7 +3481,8 @@ window.LEARNING_CONTENT = [
     const idle={down:0,up:1,right:2,left:3}[face]??0,sx=column*384+28+idle*88;
     ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(sheet,sx,266,84,121,Math.round(x-15),Math.round(y-48),30,48);ctx.restore();return true;
   }
-  function drawPlayer(){const x=player.x*tile,y=player.y*tile,walking=player.moving&&dialogEl.hidden&&panelEl.hidden;rect(x-8,y-3,16,4,'#27312c');if(drawCharacterSprite('player',x,y,player.face,walking?player.step:-1))return;const bob=walking&&Math.floor(player.step)%2?1:0;rect(x-4,y-7+bob,8,13,'#91b89b');rect(x-4,y-12+bob,8,7,'#e0bd99');rect(x-5,y-13+bob,10,4,'#d8e7d5');rect(x-3,y+5,3,4,'#3e493f');rect(x+1,y+5,3,4,'#3e493f');const ex=player.face==='left'?-3:player.face==='right'?2:0,ey=player.face==='up'?-11:-8;rect(x+ex,y+ey+bob,2,2,'#29322d');}
+  function softShadow(x,y){ctx.save();ctx.fillStyle='rgba(20,16,12,0.28)';ctx.beginPath();ctx.ellipse(x,y-1,7.5,2.2,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+  function drawPlayer(){const x=player.x*tile,y=player.y*tile,walking=player.moving&&dialogEl.hidden&&panelEl.hidden;softShadow(x,y);if(drawCharacterSprite('player',x,y,player.face,walking?player.step:-1))return;const bob=walking&&Math.floor(player.step)%2?1:0;rect(x-4,y-7+bob,8,13,'#91b89b');rect(x-4,y-12+bob,8,7,'#e0bd99');rect(x-5,y-13+bob,10,4,'#d8e7d5');rect(x-3,y+5,3,4,'#3e493f');rect(x+1,y+5,3,4,'#3e493f');const ex=player.face==='left'?-3:player.face==='right'?2:0,ey=player.face==='up'?-11:-8;rect(x+ex,y+ey+bob,2,2,'#29322d');}
   function drawPetMonkey(x,y,face,step,moving){
     if(v3PetMonkey&&v3PetMonkey.complete&&v3PetMonkey.naturalWidth){
       const hop=moving?Math.round(Math.abs(Math.sin(step*4))*-3):Math.round(Math.abs(Math.sin(step*1.5))*-1),w=17,h=21;
@@ -3626,7 +3638,7 @@ window.LEARNING_CONTENT = [
     ctx.globalAlpha=.24;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x*tile,y*tile+2,11,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
     rect(px-6,py-21,12,12,'#241a12');rect(px-5,py-20,10,10,color);rect(px-4,py-19,8,1,'#fff6d6');rect(px-1,py-18,2,4,'#1d140c');rect(px-1,py-13,2,2,'#1d140c');
   }
-  function updateCamera(){camera.x=Math.round(clamp(player.x*tile-viewW/2,0,cols*tile-viewW));camera.y=Math.round(clamp(GROUND_Y*tile-viewH*CAMERA_FOCUS,0,rows*tile-viewH));}
+  function updateCamera(){camera.x=Math.round(clamp(player.x*tile-viewW/2,0,cols*tile-viewW));camera.y=Math.round(clamp(groundOf(currentMap)*tile-viewH*CAMERA_FOCUS,0,rows*tile-viewH));}
 
   function render(){
     gcScenes.need(mapBackgrounds[currentMap]);
@@ -3664,7 +3676,8 @@ window.LEARNING_CONTENT = [
       return false;
     }
     const minY = isTestHarness ? 8 : 16; // 칸 단위 판정이라 y가 17.2보다 위(벽·건물 앞)로는 못 올라간다
-    if(x<1 || y<=minY || x>=cols-1 || y>=(isTestHarness ? 22 : 20)) return true;
+    if(x<1 || x>=cols-1) return true;
+    if(isTestHarness ? (y<=minY || y>=22) : (!MAP_FLOOR[currentMap] && (y<=minY || y>=20))) return true;
     const map=maps[currentMap];
     if(map?.walls){
       const solidWalls=map.walls;
@@ -3672,7 +3685,7 @@ window.LEARNING_CONTENT = [
     }
     return map?.blocks?.some(([bx,by,bw,bh])=>x>=bx&&x<bx+bw&&y>=by&&y<by+bh)||false;
   }
-  function blocked(x,y){const r=.2;for(const [cx,cy] of [[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]])if(solidTile(Math.floor(cx),Math.floor(cy)))return true;return false;}
+  function blocked(x,y){const f=MAP_FLOOR[currentMap];if(f&&!window.__build5Actions&&(y<f[1]||y>f[2]))return true;const r=.2;for(const [cx,cy] of [[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]])if(solidTile(Math.floor(cx),Math.floor(cy)))return true;return false;}
 
   function missionForMap(){return missions[currentMap];}
   function updateExperience(){if(experienceEl)experienceEl.textContent=`Lv ${Math.floor(experience/50)+1} \u00b7 ${experience} XP`; }
@@ -3843,7 +3856,7 @@ window.LEARNING_CONTENT = [
 
   function setMap(id){
     const previous=currentMap,entry=maps[id].exits.find(exit=>exit.to===previous);currentMap=id;visitedRegions.add(maps[id].id);
-    player.x=entry?entry.x:(id==='hub'?5.0:4.0);player.y=entry?entry.y:GROUND_Y;player.face=player.x>cols/2?'left':'right';
+    player.x=entry?entry.x:(id==='hub'?5.0:4.0);player.y=entry?entry.y:groundOf(id);player.face=player.x>cols/2?'left':'right';
     pet.x=player.x+(player.face==='right'?-1.1:1.1);pet.y=player.y;pet.face=player.face;pet.moving=false;birdPet.x=player.x+(player.face==='right'?-0.6:0.6);birdPet.y=player.y-3.4;birdPet.face=player.face;birdPet.flying=false;
     if(missions[id]?.status==='locked')missions[id].status=id==='bridge'?'available':'offered';
     mapLabel.textContent=maps[id].name;mapStamp.textContent=maps[id].stamp;updateGoal();updateCamera();render();toastMessage(`${maps[id].name}에 도착했습니다.`);saveGame();
@@ -4206,7 +4219,7 @@ window.LEARNING_CONTENT = [
     else{const gap=autoMove.x-player.x;if(Math.abs(gap)<0.25){const target=autoMove.target;autoMove=null;player.moving=false;render();if(target){const near=nearby();if(near&&near.id===target.id&&near.type===target.type)interact();}return;}dx=Math.sign(gap);player.face=dx<0?'left':'right';}
     const oldX=player.x,oldY=player.y,speed=4.6*dt,nx=player.x+dx*speed,ny=player.y+dy*speed;
     if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;
-    player.moving=player.x!==oldX||player.y!==oldY;if(player.moving)player.step+=dt*8;
+    player.moving=player.x!==oldX||player.y!==oldY;if(player.moving)player.step+=dt*9;
     updateCamera();render();
   }
   let autoMove=null;
