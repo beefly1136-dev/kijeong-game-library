@@ -63,19 +63,20 @@
 
   // [클릭 영역 이름, 이름표, 아이콘]
   const SPOTS = {
-    room_center: [["blackboard", "칠판", "🧑‍🏫"], ["blueprint", "설계 도면", "📐"], ["printer", "3D 프린터", "🖨️"], ["drawers", "서랍장", "🗄️"], ["drawers-right", "서랍", "🗄️"], ["doorlock", "출입문 도어락", "🔐"]],
-    room_left: [["ip-boards", "권리 현판", "🖼️"], ["ip-bookshelf", "책장", "📚"], ["ip-desk", "심사대", "⚖️"], ["ip-door", "실습실 문", "🚪"]],
-    room_right: [["stage3-materials", "신소재 보관함", "🧪"], ["kipris-terminal", "KIPRIS 검색 화면", "🔎"], ["invention-notebook", "발명 노트", "📓"], ["vault-door", "보안 금고", "🔒"]],
-    room_stage2: [["assembly-bench", "조립대", "🛠️"], ["filing-terminal", "특허 출원 단말기", "📜"]],
+    room_center: [["blackboard", "칠판", "🧑‍🏫"], ["blueprint", "설계 도면", "📐"], ["printer", "3D 프린터", "🖨️"], ["drawers", "서랍장", "🗄️"], ["drawers-right", "서랍", "🗄️"], ["door-wood", "2구역 문", "🚪"], ["door-glass", "3구역 문", "🚪"], ["doorlock", "출입문 도어락", "🔐"]],
+    room_left: [["ip-boards", "권리 현판", "🖼️"], ["ip-bookshelf", "책장", "📚"], ["ip-desk", "심사대", "⚖️"], ["ip-door", "1구역 문", "🚪"]],
+    room_right: [["stage3-materials", "신소재 보관함", "🧪"], ["kipris-terminal", "KIPRIS 검색 화면", "🔎"], ["invention-notebook", "발명 노트", "📓"], ["vault-door", "보안 금고", "🔒"], ["door-glass-back", "1구역 문", "🚪"], ["door-stripe", "4구역 문", "🚪"]],
+    room_stage2: [["assembly-bench", "조립대", "🛠️"], ["filing-terminal", "특허 출원 단말기", "📜"], ["door-stripe-back", "3구역 문", "🚪"]],
   };
 
-  // 화면 끝 통로: [쪽, 갈 구역 순서(0=1구역 … 3=4구역)]
-  // 2구역은 배경의 나무 문(ip-door)을 눌러 1구역으로 돌아갑니다.
-  const EXITS = {
-    room_center: [["left", 1], ["right", 2]],
-    room_left: [],
-    room_right: [["left", 0], ["right", 3]],
-    room_stage2: [["left", 2]],
+  // 구역 사이 문: [문 이름] = 가는 구역 순서(0=1구역 … 3=4구역)
+  // 방 연결: 2구역 ─나무 문─ 1구역 ─유리문─ 3구역 ─줄무늬 철문─ 4구역
+  const DOORS = { "ip-door": 0, "door-wood": 1, "door-glass": 2, "door-glass-back": 0, "door-stripe": 3, "door-stripe-back": 2 };
+  const CHAIN = [1, 0, 2, 3];
+  // 목표 구역으로 가려면 지금 방에서 어느 쪽 문으로 나가야 하는지
+  const nextHop = (from, to) => {
+    const a = CHAIN.indexOf(from), b = CHAIN.indexOf(to);
+    return a === b ? from : CHAIN[a + Math.sign(b - a)];
   };
 
   const MISSIONS = [
@@ -361,6 +362,7 @@
       case "blueprint": return F("blueprint") ? "done" : F("m1") ? "" : "locked";
       case "printer": return has("frame") ? "done" : F("blueprint") ? "" : "locked";
       case "doorlock": return F("door") ? "done" : F("m5") ? "" : "locked";
+      case "door-stripe": return zone4Missing().length ? "locked" : "";
       case "ip-boards": return F("boards") ? "done" : "";
       case "ip-bookshelf": return F("shelf") ? "done" : "";
       case "ip-desk": return F("m2") ? "done" : F("boards") ? "" : "locked";
@@ -387,7 +389,8 @@
       const st = spotState(id);
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "spot " + st + (step && step[1] === S.zone && step[2] === id ? " target" : "");
+      const isTarget = step && (step[1] === S.zone ? step[2] === id : DOORS[id] === nextHop(S.zone, step[1]));
+      b.className = "spot " + st + (id in DOORS ? " door" : "") + (isTarget ? " target" : "");
       b.dataset.spot = id;
       b.style.left = r[0] + "%";
       b.style.top = r[1] + "%";
@@ -397,18 +400,6 @@
       b.innerHTML = `<span class="tag">${icon} ${label}${mark}</span><span class="dbg" hidden>${id}</span>`;
       b.setAttribute("aria-label", label);
       b.onclick = () => clickSpot(id);
-      el.spots.appendChild(b);
-    });
-    (EXITS[z.id] || []).forEach(([side, to]) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      const locked = to === 3 && zone4Missing().length > 0;
-      b.className = "exit " + side + (locked ? " locked" : "") + (step && step[1] === to ? " target" : "");
-      b.dataset.exit = String(to);
-      b.setAttribute("aria-label", `${ZONES[to].no}구역 ${ZONES[to].name}으로 가기`);
-      const name = `${ZONES[to].no}구역 ${ZONES[to].short}${locked ? " 🔒" : ""}`;
-      b.innerHTML = `<span class="arrow">${side === "left" ? "‹" : "›"}</span><span class="tag">${side === "left" ? "◀ " + name : name + " ▶"}</span>`;
-      b.onclick = () => goZone(to);
       el.spots.appendChild(b);
     });
     $$(".dbg", el.spots).forEach((d) => { d.hidden = !document.body.classList.contains("debug"); });
@@ -499,7 +490,7 @@
       if (!F("blueprint")) { snd.err(); return say([sys("3D 프린터", "🖨️", "출력할 도면이 없어요. 작업대의 <b>설계 도면</b>을 먼저 확인하세요.")]); }
       say([sys("3D 프린터", "🖨️", "도면을 받았어요. 친환경 소재로 우산 뼈대를 출력합니다... 완료!")], () => {
         addClue("🖨️ 3D 우산 뼈대", "실습실 3D 프린터로 출력했어요.");
-        getItem("frame", () => say([mj("뼈대 완성! 이제 <b>2구역 지식재산권 심사실</b>로 가 보자. 화면 <b>왼쪽 끝</b>을 누르면 옆 구역으로 갈 수 있어.")]));
+        getItem("frame", () => say([mj("뼈대 완성! 이제 <b>2구역 지식재산권 심사실</b>로 가 보자. 실습실 왼쪽의 <b>나무 문</b>으로 가면 돼.")]));
       });
     },
     drawers() { say([mj("이 서랍장은 비어 있어. 신소재 부품은 <b>3구역 특허 조사실</b>의 <b>신소재 보관함</b>에 있대.")]); },
@@ -520,7 +511,12 @@
       if (!F("boards")) return say([mj("심사를 하려면 권리마다 무엇을 보호하는지 알아야 해. 먼저 벽의 <b>권리 현판</b>을 읽자.")]);
       say([mj("심사대에 사례 5개가 올라와 있어. 어떤 권리로 보호받아야 할지 골라 보자!")], mission2);
     },
-    "ip-door"() { say([mj("실습실로 가는 문이야.")], () => goZone(0)); },
+    "ip-door"() { goZone(0); },
+    "door-wood"() { goZone(1); },
+    "door-glass"() { goZone(2); },
+    "door-glass-back"() { goZone(0); },
+    "door-stripe"() { goZone(3); },
+    "door-stripe-back"() { goZone(2); },
     "invention-notebook"() { notebook(); },
     "kipris-terminal"() {
       if (F("m3")) return say([sys("KIPRIS", "🔎", "조사가 끝났어요. 우리 발명과 같은 특허는 없어요.")]);
@@ -551,7 +547,7 @@
     if (zone4Missing().length === 0 && !F("z4ready")) {
       S.f.z4ready = true;
       save();
-      say([mj("부품 4개를 모두 모았어! 이제 <b>4구역 시제품 제작소</b>가 열렸어. 3구역 화면의 <b>오른쪽 끝</b>으로 가 보자!")]);
+      say([mj("부품 4개를 모두 모았어! 이제 <b>4구역 시제품 제작소</b>가 열렸어. 3구역의 <b>노랑·검정 줄무늬 철문</b>으로 가 보자!")]);
     }
   };
 
@@ -1142,7 +1138,7 @@
               <li>폭우 때문에 버려진 <b>일회용 우산 비닐</b>이 배수구를 막아서, 센터의 모든 문이 잠겼어요.</li>
               <li>비닐이 필요 없는 <b>친환경 우산</b>을 발명하고 <b>특허를 출원</b>해야 문이 열려요.</li>
               <li>4개 구역에서 <b>미션 7개</b>를 풀고, 마지막에 <b>도어락 암호</b>를 맞혀 탈출하세요.</li>
-              <li>장면 속 물건을 직접 눌러 단서를 찾으세요. 다른 구역은 화면 양쪽 끝이나 문을 눌러 이동해요. 막히면 위쪽 <b>💡 힌트</b>를 누르면 잠깐 위치가 보여요. (힌트 횟수는 기록돼요)</li>
+              <li>장면 속 물건을 직접 눌러 단서를 찾으세요. 다른 구역은 그림 속 <b>문</b>을 눌러 이동해요. 막히면 위쪽 <b>💡 힌트</b>를 누르면 잠깐 위치가 보여요. (힌트 횟수는 기록돼요)</li>
             </ul>
             ${first ? `<div class="label">⏱ 제한 시간</div>
             <div class="times">${[[45, "45분 (기본)"], [30, "30분 (도전)"], [0, "시간 제한 없음"]].map(([m, t]) => `<button type="button" class="time-btn ${minutes === m ? "on" : ""}" data-m="${m}">${t}</button>`).join("")}</div>` : ""}
@@ -1163,7 +1159,7 @@
         say([
           sys("비상 안내 방송", "🚨", "비상! 비상! 배수구가 막혀 센터의 모든 출입문이 잠겼습니다."),
           mj("문이 다 잠겼어! 친환경 우산을 발명하고 특허를 내야 나갈 수 있대."),
-          mj("방 안을 구석구석 눌러 보면서 단서를 찾아보자. 화면 <b>양쪽 끝</b>이나 <b>문</b>을 누르면 다른 구역으로 갈 수 있어. 정말 막히면 위쪽 <b>💡 힌트</b>를 눌러!"),
+          mj("방 안을 구석구석 눌러 보면서 단서를 찾아보자. 방 안의 <b>문</b>을 누르면 다른 구역으로 갈 수 있어. 정말 막히면 위쪽 <b>💡 힌트</b>를 눌러!"),
         ]);
       } else closeSheet();
     } }]);
