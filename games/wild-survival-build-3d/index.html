@@ -93,6 +93,14 @@ button{font-family:inherit;font-size:13px;border:0;border-radius:8px;padding:7px
 button:hover{filter:brightness(1.15)}
 button.on{background:#c9832a}
 button:disabled{opacity:.4;cursor:default;filter:none}
+#chatlog{left:12px;bottom:330px;width:min(360px,40vw);display:flex;flex-direction:column;gap:3px;font-size:14px}
+#chatlog div{background:rgba(0,0,0,.55);padding:4px 10px;border-radius:10px;transition:opacity 1.5s;word-break:break-all}
+#chatlog div.sys{color:#ffe08a}
+#chatlog div.old{opacity:0}
+#chatin{position:absolute;left:12px;bottom:296px;width:min(360px,40vw);display:none;font-size:15px;padding:6px 10px;border-radius:10px;border:2px solid #ffd25a;background:rgba(18,24,32,.9);color:#fff;z-index:20}
+#mpBadge{margin-bottom:4px;font-size:12px;color:#dff1ff}
+body.touch #chatlog{bottom:auto;top:200px;font-size:12px}
+body.touch #chatin{bottom:auto;top:170px}
 #toast{left:50%;bottom:100px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
 #toast div{background:rgba(0,0,0,.65);padding:6px 14px;border-radius:14px;font-size:14px;animation:fd 3s forwards}
 @keyframes fd{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
@@ -269,10 +277,12 @@ kbd{background:#3b4652;border-radius:4px;padding:1px 6px;font-family:inherit;fon
 <canvas id="gl"></canvas>
 
 <div id="status" class="hud"><div class="row" id="hearts"></div><div class="row" id="foods"></div><div class="row" id="waters"></div></div>
+<div id="chatlog" class="hud"></div>
+<input id="chatin" maxlength="60" placeholder="채팅 (Enter 보내기 · Esc 닫기)" autocomplete="off">
 <div id="info" class="hud"><div id="region"></div><div id="coord"></div></div>
 <div id="clock" class="hud"></div>
 <div id="houseBadge" class="hud"></div>
-<div id="mapbox" class="hud"><canvas id="mm" width="256" height="256"></canvas><span id="explorePct">섬 탐험 0%</span></div>
+<div id="mapbox" class="hud"><div id="mpBadge" style="display:none"></div><canvas id="mm" width="256" height="256"></canvas><span id="explorePct">섬 탐험 0%</span></div>
 <div id="quest" class="hud"></div>
 <div id="questDone" class="hud"></div>
 <div id="guide" class="hud"><h4 id="guideHead">🧭 가이드 <small>숨기기 ▲</small></h4><div id="glist"></div></div>
@@ -312,6 +322,7 @@ kbd{background:#3b4652;border-radius:4px;padding:1px 6px;font-family:inherit;fon
   <button id="bTouch">📱 터치 조작 켜기</button>
   <button id="bLock">🖱️ 마우스 고정 꺼짐</button>
   <button id="bLow">⚡ 저사양 모드</button>
+  <button id="bChat" style="display:none">💬 채팅 (T)</button>
   <button id="bHelp">❓ 도움말·저장 (H)</button>
   <button id="bmCodex" class="tonly">📖 도감</button>
   <button id="bmPets" class="tonly">🐾 펫</button>
@@ -366,6 +377,15 @@ kbd{background:#3b4652;border-radius:4px;padding:1px 6px;font-family:inherit;fon
     <div class="startbtns">
       <button id="bStart" style="background:#2f9a55" disabled>🌱 월드 만드는 중…</button>
       <button id="bNew" style="display:none">🌱 새 섬 만들기</button>
+      <button id="bJoin" style="background:#2f6fb0">👥 함께 하기</button>
+    </div>
+    <div id="mpInfo" style="display:none;margin-top:10px;font-size:14px;color:#dff1ff"></div>
+    <div id="joinBox" style="display:none;margin-top:12px;background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;text-align:left;font-size:14px;line-height:1.6">
+      <b>👥 함께 하기</b> — 같은 <b>방 코드</b>를 입력한 친구들이 같은 섬에서 만나 함께 지어요 (2명부터 30명까지)<br>
+      방 코드 <input id="jRoom" maxlength="20" placeholder="예: 3-2-1모둠 / 우리팀7" style="width:170px"> · 별명 <input id="jName" maxlength="10" placeholder="실명 말고 별명" style="width:110px"><br>
+      옷 색 <span id="jColors"></span><br>
+      <small style="color:#cfe3ef">가방·체력·제작·펫·도감은 각자 따로, 블록·설치물·땅 파기·나무 베기 등 섬의 변화는 모두 함께 보여요</small><br>
+      <button id="jGo" style="background:#2f9a55;margin-top:6px">▶ 방에 들어가기</button> <button id="jCancel" style="margin-top:6px">취소</button>
     </div>
     <div id="loading"></div>
   </div>
@@ -381,7 +401,15 @@ const $ = id => document.getElementById(id);
 // ===================== 기본 설정 =====================
 const N = 128, CS = 2, SIZE = N*CS;
 const DAY = 360, REACH = 3.3;
-const SAVEKEY = 'wild_build3d_save_v2';   // 섬 만드는 방법이 바뀌어 예전 저장과 섞이지 않도록 v2
+// 👥 함께 하기: 주소의 ?room=방코드&name=별명 으로 들어와요
+const MP_SERVER='wss://wild-survival-mp.beefly1136.workers.dev';
+const _qs=new URLSearchParams(location.search);
+const MPROOM=(_qs.get('room')||'').trim().slice(0,20);
+const MPNAME=(_qs.get('name')||(()=>{try{return localStorage.getItem('wild_mp_name')}catch(e){return ''}})()||'친구').trim().slice(0,10);
+const MPCOLOR=(+(_qs.get('color')||0))|0;
+const SHIRTS=['#3f5fae','#c0392b','#2e8b57','#8e44ad','#e67e22','#16a085','#d35400','#2c3e50','#e84393','#6c5ce7','#00a8a8','#b8860b'];
+const roomSeed=code=>{ let h=2166136261; for(const ch of code.toLowerCase()) { h^=ch.codePointAt(0); h=Math.imul(h,16777619)>>>0; } return h%1000000000; };
+const SAVEKEY = MPROOM ? 'wild_mp1_'+MPROOM.toLowerCase() : 'wild_build3d_save_v2';   // 섬 만드는 방법이 바뀌어 예전 저장과 섞이지 않도록 v2
 const B = {DEEP:0, WATER:1, SAND:2, CLAY:3, GRASS:4, FOREST:5, DESERT:6, STONE:7, SNOW:8};
 const BCOL = ['#6e9aa8','#93b8a6','#efe0a8','#c09474','#9ad874','#68b552','#f2cf86','#a3a6a9','#f5f8fb'];
 const BINFO = [
@@ -603,7 +631,7 @@ try{ if(location.hash==='#new'){ localStorage.removeItem(SAVEKEY); history.repla
 // ===================== 지형 =====================
 const V = N+1, vid = (i,j) => j*V+i;
 const hgt = new Float32Array(V*V), bio = new Uint8Array(V*V);
-let seed = SAVE ? SAVE.seed : (Math.random()*1e9)|0;
+let seed = MPROOM ? roomSeed(MPROOM) : SAVE ? SAVE.seed : (Math.random()*1e9)|0;   // 같은 방 코드 = 같은 섬
 const rnd = mulberry32(seed);
 let spawn = {x:SIZE/2, z:SIZE/2}, dockInfo = null;
 
@@ -758,7 +786,7 @@ function holeCut(sh,lim){ sh.uniforms.holeTex={value:holeTex};
 }
 // ===== 땅 고르기 (삽): 지형 꼭짓점 높이를 바꾸고 해당 칸들의 메시를 다시 그림 =====
 let terrainMesh=null; const leveled=new Map();
-function setHole(ix,iz,f){ const k=iz*SIZE+ix; if(HOLE[k]===-999&&f>-999) holeCount++; else if(HOLE[k]>-999&&f===-999) holeCount--; HOLE[k]=f; if(f===-999){ WET[k]=0; FLUID[k]=0; lavaCells.delete(k); } holeTex.image.data[k]=f===-999?0:WET[k]?128:255; holeTex.needsUpdate=true; }   // 물이 차는지는 updateWet()이 정해요
+function setHole(ix,iz,f){ const k=iz*SIZE+ix; if(typeof netHole==='function') netHole(ix,iz); if(HOLE[k]===-999&&f>-999) holeCount++; else if(HOLE[k]>-999&&f===-999) holeCount--; HOLE[k]=f; if(f===-999){ WET[k]=0; FLUID[k]=0; lavaCells.delete(k); } holeTex.image.data[k]=f===-999?0:WET[k]?128:255; holeTex.needsUpdate=true; }   // 물이 차는지는 updateWet()이 정해요
 // 구덩이 벽·바닥 메시 다시 만들기
 function rebuildPits(){
   updateWet();
@@ -834,7 +862,7 @@ function refreshCell(i,j){
   vs.forEach(([x,z],n)=>{ a[base+n*3+1]=hgt[vid(x,z)]; });
 }
 function setVertexHeight(vi,vj,h){
-  hgt[vid(vi,vj)]=h; leveled.set(vid(vi,vj),h);
+  hgt[vid(vi,vj)]=h; leveled.set(vid(vi,vj),h); if(typeof netLevel==='function') netLevel(vi,vj,h);
   for(const [di,dj] of [[0,0],[-1,0],[0,-1],[-1,-1]]) refreshCell(vi+di,vj+dj);
   terrainMesh.geometry.attributes.position.needsUpdate=true; terrainDirty=true;
 }
@@ -1220,7 +1248,7 @@ function computePlace(t){
 }
 const ghost=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02,1.02,1.02)),new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.9,depthTest:false}));
 ghost.renderOrder=11; ghost.visible=false; scene.add(ghost);
-function toggleDoor(b){ b.open=!b.open; noise(.15,.06,600); beep(b.open?220:180,.06,'triangle'); houseDirty=true; }
+function toggleDoor(b){ b.open=!b.open; netDoor(b); noise(.15,.06,600); beep(b.open?220:180,.06,'triangle'); houseDirty=true; }
 const tLights=[]; for(let k=0;k<6;k++){ const l=new THREE.PointLight('#ffb050',0,9,1.6); scene.add(l); tLights.push(l); }
 function updTorchLights(){
   const ts=[]; for(const b of blocks.values()) if(b.type==='torch'&&!b.hidden) ts.push(b);
@@ -1277,13 +1305,14 @@ function trySleep(b){
   if(!curHouse||curHouse.open) return toast('🛏️ 집(벽·문·지붕으로 둘러싸인 곳) 안에 있는 침대에서만 잘 수 있어요');
   S.bed={x:b.x+.5,y:b.y+.5,z:b.z+.5};
   if(gtime<0.6) return toast('🛏️ 침대 위치를 기억했어요. 해가 지면 잘 수 있어요');
+  if(MP.on){ P.hp=Math.min(100,P.hp+20); updateBars(); return toast('🛏️ 함께 하기에서는 모두의 시간이 같아서 밤을 건너뛸 수 없어요. 침대 위치를 기억하고 조금 쉬었어요 (❤️ +20)'); }
   gtime=0.02; day++; S.slept=1; guideDirty=true; banner('☀️ 푹 잤어요!',`${day}일차 아침이 밝았어요`);
 }
 
 // ===================== 캐릭터 =====================
-function makeChar(){
+function makeChar(shirtCol){
   const g=new THREE.Group();
-  const skin=lam('#f6d3b6'), shirt=lam('#3f5fae'), pants=lam('#2c3550'), hair=lam('#1f1a1a'), black=lam('#111');
+  const skin=lam('#f6d3b6'), shirt=lam(shirtCol||'#3f5fae'), pants=lam('#2c3550'), hair=lam('#1f1a1a'), black=lam('#111');
   const add=(geo,mat,x,y,z,parent=g)=>{const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; parent.add(m); return m;};
   const body=add(new THREE.BoxGeometry(.62,.66,.42),shirt,0,.98,0);
   add(new THREE.BoxGeometry(.12,.12,.04),lam('#f2c443'),.14,1.1,.22);
@@ -1300,7 +1329,7 @@ function makeChar(){
   const hand=new THREE.Group(); hand.position.set(0,-.6,.04); hand.rotation.x=Math.PI/2; armR.add(hand);
   return {g,head,body,armL,armR,legL,legR,hand};
 }
-const ch=makeChar(); scene.add(ch.g);
+const ch=makeChar(MPROOM?SHIRTS[MPCOLOR%SHIRTS.length]:undefined); scene.add(ch.g);
 const fpArm=new THREE.Group();
 { const a=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.6),lam('#3f5fae')); fpArm.add(a);
   const h=new THREE.Mesh(new THREE.BoxGeometry(.15,.15,.16),lam('#f6d3b6')); h.position.set(0,0,-.36); fpArm.add(h);
@@ -1426,6 +1455,7 @@ const codex=new Set();
 const STACK=64;
 function count(id){ let n=0; for(const s of inv) if(s&&s.id===id) n+=s.n; return n; }
 function addItem(id,n=1,quiet,from){
+  if(netApplying&&!quiet) return 0;
   const it=ITEMS[id], start=n;
   if(!it.tool){ for(const s of inv) if(n>0&&s&&s.id===id&&s.n<STACK){ const a=Math.min(n,STACK-s.n); s.n+=a; n-=a; } }
   for(let i=0;i<36&&n>0;i++) if(!inv[i]){ if(it.tool){ inv[i]={id,n:1,dur:it.dur}; n--; } else { const a=Math.min(n,STACK); inv[i]={id,n:a}; n-=a; } }
@@ -1655,6 +1685,8 @@ document.addEventListener('pointerlockerror',()=>{ noLock=true; if(lockPref) toa
 // 한글 입력 상태·Shift 등에서 keydown/keyup 글자가 달라 키가 '눌린 채' 남던 문제: 실제 키 위치(e.code)로 판단
 function keyName(e){ const c=e.code||''; if(c.startsWith('Key')) return c.slice(3).toLowerCase(); if(c.startsWith('Digit')) return c.slice(5); if(c==='Space') return ' '; return (e.key||'').toLowerCase(); }
 addEventListener('keydown',e=>{
+  if(document.activeElement && (document.activeElement.id==='chatin' || document.activeElement.tagName==='INPUT')) return;
+  if(MP.on && playing && !panelOpen && !e.repeat && (e.code==='KeyT'||e.key==='Enter')){ e.preventDefault(); chatOpen(); return; }
   if(e.isComposing && !e.code) return;
   const k=keyName(e); keys[k]=true; if(e.code) keys[e.code]=true;
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();
@@ -1783,7 +1815,7 @@ $('guideHead').onclick=()=>{ guideHidden=!guideHidden; guideDirty=true; };
 // '지금 할 일' 카드: 누르면 한 줄로 접고 다시 누르면 펼쳐요 (설정은 기억해요)
 let questMini=false; try{ questMini=localStorage.getItem('wild_quest_mini')==='1'; }catch(e){}
 $('quest').onclick=e=>{ e.stopPropagation(); questMini=!questMini; try{ localStorage.setItem('wild_quest_mini',questMini?'1':'0'); }catch(_){} guideDirty=true; beep(700,.03,'sine',.02); };
-function toast(msg){ const d=document.createElement('div'); d.textContent=msg; const t=$('toast'); t.appendChild(d); while(t.children.length>4) t.firstChild.remove(); setTimeout(()=>d.remove(),3000); }
+function toast(msg){ if(netApplying) return; const d=document.createElement('div'); d.textContent=msg; const t=$('toast'); t.appendChild(d); while(t.children.length>4) t.firstChild.remove(); setTimeout(()=>d.remove(),3000); }
 const toastOnce=(()=>{const s={};return(k,m)=>{const n=performance.now(); if(s[k]&&n-s[k]<2500) return; s[k]=n; toast(m);};})();
 
 // ===================== 소리 =====================
@@ -1940,7 +1972,7 @@ function act(){
   if(t && t.ground && !firstPerson && cursorAim()) P.face=Math.atan2(t.x-P.x,t.z-P.z);   // 커서로 고른 곳을 바라보며 파요
   if(t && t.kind==='lava'){ lastHitPos={x:t.x,y:t.y+.8,z:t.z};
     if(heldId()==='water'){ const ix=Math.floor(t.x), iz=Math.floor(t.z), k=iz*SIZE+ix;
-      FLUID[k]=0; rebuildFluids(); removeItem('water',1); addItem('bowl',1,true); addItem('obsidian',2,false,lastHitPos); S.made.obsidian=1;
+      FLUID[k]=0; netHole(ix,iz); rebuildFluids(); removeItem('water',1); addItem('bowl',1,true); addItem('obsidian',2,false,lastHitPos); S.made.obsidian=1;
       burst(ix+.5,HOLE[k]+1,iz+.5,'water'); burst(ix+.5,HOLE[k]+1,iz+.5,'obsidian'); noise(.5,.1,2500); beep(200,.2,'triangle',.05);
       toast('💨 치이익! 용암이 식어 🌑 흑요석이 되었어요'); unlock('c:obsidian'); guideDirty=true; return; }
     toastOnce('lavaclick','🌋 용암은 너무 뜨거워요! 🥣 그릇에 물을 떠 와서 부어 보세요'); return; }
@@ -1962,7 +1994,7 @@ function act(){
     b.hits=(b.hits||0)+1; burst(lastHitPos.x,lastHitPos.y,lastHitPos.z,'b_'+(d.mat||'wood'));
     if(d.mat==='stone'||d.mat==='brick') beep(380+Math.random()*60,.05,'triangle'); else if(d.mat==='glass') beep(1400,.04,'sine'); else noise(.08,.07,600);
     if(good) wearTool();
-    if(b.hits>=need){ holdTgt=null; removeBlock(b); addItem(b.type,1); if(d.mat==='glass') noise(.25,.06,3000); }
+    if(b.hits>=need){ holdTgt=null; netBlockDel(b); removeBlock(b); addItem(b.type,1); if(d.mat==='glass') noise(.25,.06,3000); }
     return;
   }
   if(t.pet){ const p=t.pet, d=PETDEF[p.kind];
@@ -1981,7 +2013,7 @@ function act(){
     o.hits++; burst(o.x,lastHitPos.y,o.z,o.type); wobble(o);
     if(o.type==='rock'||o.type==='ore'||o.type==='tore') beep(420+Math.random()*60,.06,'triangle'); else if(o.type==='tree'||o.type==='stump') { noise(.09,.08,500); beep(160,.05); } else noise(.05,.04,1500);
     if(need) wearTool();
-    if(o.hits>=hitsNeed){ o.hits=0; if(holdTgt===o) holdTgt=null; harvest(o); }
+    if(o.hits>=hitsNeed){ o.hits=0; if(holdTgt===o) holdTgt=null; harvest(o); netObj(o); }
     return;
   }
   lastHitPos={x:t.x,y:t.y+.2,z:t.z};
@@ -2025,10 +2057,10 @@ function digFind(ix,iz,d,item){
     else if(r<.2){ addItem('ore',1,false,from); toastOnce('deepore','🟤 암석층에서 철광석을 찾았어요!'); }
     else if(d>=9 && r<.26){ addItem('tore',1,false,from); } }
   if(d>=4 && d<=8 && hasAquifer(ix,iz) && !WET[k]){
-    FLUID[k]=1; rebuildFluids(); burst(ix+.5,f+1,iz+.5,'water'); noise(.5,.06,900); beep(520,.12,'sine',.04);
+    FLUID[k]=1; netHole(ix,iz); rebuildFluids(); burst(ix+.5,f+1,iz+.5,'water'); noise(.5,.06,900); beep(520,.12,'sine',.04);
     toast('💦 지하수가 솟아났어요! 우물이 되었어요 — 🥣 그릇으로 물을 뜨거나 손으로 마셔요'); S.wells=(S.wells||0)+1; unlock('c:well'); guideDirty=true; }
   else if(d>=10 && hasMagma(ix,iz)){
-    FLUID[k]=2; rebuildFluids(); burst(ix+.5,f+1,iz+.5,'lava'); noise(.6,.1,300); beep(70,.4,'sawtooth',.06);
+    FLUID[k]=2; netHole(ix,iz); rebuildFluids(); burst(ix+.5,f+1,iz+.5,'lava'); noise(.6,.1,300); beep(70,.4,'sawtooth',.06);
     toast('🌋 용암이 솟았어요! 들어가면 다쳐요. 곁에서는 화로처럼 굽고 녹일 수 있고, 💧 물 한 그릇을 부으면 흑요석이 돼요'); S.lava=(S.lava||0)+1; guideDirty=true; }
 }
 // 용암 위에 서면 뜨거워요
@@ -2057,7 +2089,7 @@ function harvest(o){
     case 'pebble': case 'stick': case 'mush': o.parts.forEach(hidePart); o.alive=false; o.dead=1; addItem(o.type,1); later(180); break;
     case 'cactus': o.parts.forEach(hidePart); o.alive=false; o.dead=1; addItem('cactus',2); later(240); break;
     case 'bench': case 'fire': case 'furnace':
-      scene.remove(o.group); o.alive=false; gridRemove(o); stations.splice(stations.indexOf(o),1); addItem(o.type,1); break;
+      netStationDel(o); scene.remove(o.group); o.alive=false; gridRemove(o); stations.splice(stations.indexOf(o),1); addItem(o.type,1); break;
   }
 }
 function setStump(o){ o.parts.slice(1).forEach(hidePart); showPart(o.parts[0],.22); o.type='stump'; o.top=o.y+.45; o.cr=.2; o.hy=.25; o.pr=.6; o.regrowAt=gameClock+200; if(!regrowList.includes(o)) regrowList.push(o); }
@@ -2071,7 +2103,7 @@ function builtNear(o){
 function regrowTick(){
   for(let i=regrowList.length-1;i>=0;i--){
     const o=regrowList[i]; if(gameClock<o.regrowAt) continue;
-    if(Math.hypot(o.x-P.x,o.z-P.z)<14) continue;
+    if(!MP.on && Math.hypot(o.x-P.x,o.z-P.z)<14) continue;
     if(o.dead && builtNear(o)) continue;   // 집터로 치운 땅(블록·설치물·구덩이 근처)에는 다시 자라지 않아요
     regrowList.splice(i,1);
     if(o.type==='stump'){ o.type='tree'; o.parts.forEach(p=>showPart(p)); o.top=o.y+4*o.s; o.cr=1.25*o.s; o.hy=1.1; o.pr=.85; }
@@ -2203,7 +2235,7 @@ function blockForRemoval(){
 function retrieveBlock(){
   const b=blockForRemoval();
   if(!b) return toastOnce('noret','회수할 블록을 바라보세요');
-  removeBlock(b); addItem(b.type,1,true); burst(b.x+.5,b.y+.5,b.z+.5,'b_'+(BLK[b.type].mat||'wood'));
+  netBlockDel(b); removeBlock(b); addItem(b.type,1,true); burst(b.x+.5,b.y+.5,b.z+.5,'b_'+(BLK[b.type].mat||'wood'));
   noise(.08,.07,700); swing(); toastOnce('ret','↩️ 블록을 회수했어요 (누르고 있으면 계속 회수)');
 }
 // 손에 든 흙·모래·점토를 겨눈 구덩이에 한 칸 넣기 (누르고 있으면 계속)
@@ -2226,7 +2258,7 @@ function placeHeld(){
     if(!pl) return toastOnce('noplace','🧱 블록을 놓을 땅이나 블록 면을 바라보세요');
     if(!pl.ok) return toastOnce('pl'+pl.why,'🚫 '+pl.why);
     if(t&&t.obj&&!t.obj.r&&t.obj.parts.length){ t.obj.parts.forEach(hidePart); t.obj.alive=false; t.obj.dead=1; t.obj.regrowAt=1e9; }
-    removeItem(held,1); addBlock(held,pl.x,pl.y,pl.z,rotFromFacing()); S.placedBlocks=(S.placedBlocks||0)+1; guideDirty=true;
+    removeItem(held,1); netBlockAdd(addBlock(held,pl.x,pl.y,pl.z,rotFromFacing())); S.placedBlocks=(S.placedBlocks||0)+1; guideDirty=true;
     placeInfo=null;   // 다음 화면에서 새 자리를 다시 계산
     noise(.07,.07,BLK[held].mat==='stone'||BLK[held].mat==='brick'?1600:500); swing();
     if(S.placedBlocks===1) toast('🧱 첫 블록! 꾹 누른 채 둘러보면 연달아 놓여요. 잘못 놓으면 왼쪽을 꾹 눌러 회수 (G: 집 짓는 법)');
@@ -2240,7 +2272,7 @@ function placeHeld(){
   if(wH(x,z)<.1 && !(dryHole(x,z)) && blockTopBelow(x,z,P.y+1.2)<0) return toastOnce('pw','물 위에는 설치할 수 없어요');
   if(Math.hypot(x-P.x,z-P.z)<1) return toastOnce('pp','너무 가까워요. 한 걸음 떨어져서 설치하세요');
   for(const o of nearObjs(x,z,1)) if(o.alive && o.r && Math.hypot(o.x-x,o.z-z)<o.r+.75) return toastOnce('po','다른 물체와 너무 가까워요');
-  removeItem(held,1); placeStation(held,x,z); S.placed[held]=1; beep(240,.08,'triangle'); noise(.15,.06,400); swing();
+  removeItem(held,1); netStationAdd(placeStation(held,x,z)); S.placed[held]=1; beep(240,.08,'triangle'); noise(.15,.06,400); swing();
   toast(`${it.i} ${it.n} 설치 완료!`); if(TECH[held]) unlock('c:'+held); checkEra();
 }
 
@@ -2679,7 +2711,8 @@ function update(dt){
   const b=biomeAt(P.x,P.z), k=inWater?'water':BINFO[b].k;
   if(!visited.has(k)){ visited.add(k); toast(`🧭 새 지역 발견: ${BINFO[inWater?B.WATER:b].n}`); guideDirty=true; }
   revealT-=dt; if(revealT<=0){ revealT=.25; reveal(P.x,P.z,petNear('eagle',20)?36:18); }
-  gtime+=dt/DAY; if(gtime>=1){ gtime-=1; day++; toast(`☀️ ${day}일차 아침이에요`); }
+  if(MP.on&&MP.start){ const tt=.06+(netNow()-MP.start)/1000/DAY, nd=1+Math.floor(tt); gtime=tt-Math.floor(tt); if(nd!==day){ if(nd>day&&P.ready) toast(`☀️ ${nd}일차 아침이에요`); day=nd; } }
+  else { gtime+=dt/DAY; if(gtime>=1){ gtime-=1; day++; toast(`☀️ ${day}일차 아침이에요`); } }
   if(!isPeace() && day===BEAR_DAY && gtime>.04 && gtime<.5 && !S.bearWarn){ S.bearWarn=1; banner('🐻 오늘부터 낮에 곰이 나와요!','곰은 불빛을 싫어해요. 무기를 챙기고, 펫 친구들과 함께 다니세요'); }
   if(!isPeace() && day===WOLF_DAY && gtime>.55 && !S.wolfWarn){ S.wolfWarn=1; banner('🐺 오늘 밤부터 늑대가 나와요!','해가 지기 전에 집 안이나 불빛(모닥불·횃불) 가까이로 가세요'); }
   if(Math.floor(gameClock)!==Math.floor(gameClock-dt)) regrowTick();
@@ -2862,6 +2895,7 @@ function drawMapLayer(c,sc){
   for(const s of stations) c.fillText(ITEMS[s.type].i,s.x*sc,s.z*sc);
   for(const ch of chests) if(ch.state==='open'||FOG[Math.floor(ch.z/CS)*N+Math.floor(ch.x/CS)]&&Math.hypot(ch.x-P.x,ch.z-P.z)<25) c.fillText(ch.state==='open'?'📭':'🎁',ch.x*sc,ch.z*sc);
   for(const p of pets) if(p.mode!=='wild') c.fillText(PETDEF[p.kind].i,p.x*sc,p.z*sc);
+  if(MP.on) for(const f of MP.players.values()) if(f.has){ c.fillStyle=SHIRTS[(f.color|0)%SHIRTS.length]; c.beginPath(); c.arc(f.x*sc,f.z*sc,3.2*sc,0,6.28); c.fill(); c.strokeStyle='#fff'; c.lineWidth=1.2*sc; c.stroke(); c.fillStyle='#fff'; }
   // 아직 친구가 아닌 펫도, 내가 가 본 곳(지도에서 밝은 곳)에 있으면 지도에 흐리게 보여요
   c.globalAlpha=.75; for(const p of pets) if(p.mode==='wild' && !S.tamed[p.kind] && FOG[Math.max(0,Math.min(N-1,Math.floor(p.z/CS)))*N+Math.max(0,Math.min(N-1,Math.floor(p.x/CS)))]) c.fillText(PETDEF[p.kind].i,p.x*sc,p.z*sc); c.globalAlpha=1;
   if(dogHint){ c.strokeStyle='#ffd23a'; c.lineWidth=2*sc; c.beginPath(); c.arc(dogHint.x*sc,dogHint.z*sc,(6+Math.sin(gameClock*6)*2)*sc,0,6.28); c.stroke(); c.fillText('❓',dogHint.x*sc,dogHint.z*sc); }
@@ -2874,13 +2908,13 @@ let saveT=0;
 function save(){
   if(!P.ready) return;
   try{
-    const objs=[]; for(let i=0;i<natCount;i++){ const o=objects[i];
+    const objs=[]; if(!MP.on) for(let i=0;i<natCount;i++){ const o=objects[i];
       if(o.type==='stump') objs.push([i,1,Math.round(o.regrowAt-gameClock)]);
       else if(o.dead) objs.push([i,0,Math.round(o.regrowAt-gameClock)]);
       else if(o.type==='bush'&&o.state==='empty') objs.push([i,2,Math.round(o.regrowAt-gameClock)]); }
     let fog=''; for(let k=0;k<N*N;k+=8){ let v=0; for(let b=0;b<8;b++) if(FOG[k+b]) v|=1<<b; fog+=String.fromCharCode(v); }
     const data={v:1,seed,P:{x:P.x,y:P.y,z:P.z,face:P.face,hp:P.hp,food:P.food,water:P.water},inv,S,gtime,day,visited:[...visited],codex:[...codex],eraIdx,
-      objs,stations:stations.map(s=>({type:s.type,x:s.x,z:s.z,rot:s.rot})),blocks:[...new Set(blocks.values())].map(b=>[b.type,b.x,b.y,b.z,b.rot,b.open?1:0]),leveled:[...leveled].map(([k,h])=>[k,Math.round(h*100)/100]),holes:(()=>{const a=[]; if(holeCount) for(let k=0;k<SIZE*SIZE;k++) if(HOLE[k]>-999) a.push(FLUID[k]?[k,HOLE[k],FLUID[k]]:[k,HOLE[k]]); return a;})(),chests:chests.filter(c=>c.state==='open').map(c=>c.card),
+      objs,stations:MP.on?[]:stations.map(s=>({type:s.type,x:s.x,z:s.z,rot:s.rot})),blocks:MP.on?[]:[...new Set(blocks.values())].map(b=>[b.type,b.x,b.y,b.z,b.rot,b.open?1:0]),leveled:MP.on?[]:[...leveled].map(([k,h])=>[k,Math.round(h*100)/100]),holes:(()=>{const a=[]; if(holeCount&&!MP.on) for(let k=0;k<SIZE*SIZE;k++) if(HOLE[k]>-999) a.push(FLUID[k]?[k,HOLE[k],FLUID[k]]:[k,HOLE[k]]); return a;})(),chests:chests.filter(c=>c.state==='open').map(c=>c.card),
       pets:pets.filter(p=>p.mode!=='wild').map(p=>({kind:p.kind,name:p.name,x:p.x,z:p.z,mode:p.mode})),fog:btoa(fog),time:Date.now()};
     localStorage.setItem(SAVEKEY,JSON.stringify(data));
   }catch(e){}
@@ -2903,11 +2937,173 @@ function applySave(d){
   if(d.fog){ const s=atob(d.fog); for(let k=0;k<s.length;k++){ const v=s.charCodeAt(k); for(let b=0;b<8;b++) if(v&(1<<b)) FOG[k*8+b]=1; } }
 }
 
+
+// ===================== 👥 멀티플레이 (함께 하기) =====================
+// 같은 방 코드로 들어온 친구들과 같은 섬에서 함께 지어요.
+// 공유: 친구 캐릭터·채팅·낮밤 시간·블록 놓기/회수·문·설치물·땅 파기/메우기·땅 고르기·우물/용암·나무 베기·바위 캐기·풀 뜯기 등 세계 변화
+// 각자: 가방·체력·배고픔·제작·펫·도감·가이드·보물 상자
+const MP={on:!!MPROOM, room:MPROOM, name:MPNAME, color:MPCOLOR, ws:null, id:null, ready:false, offset:0, start:0, queue:[], pend:new Map(), seq:0, known:new Map(), players:new Map(),
+  retry:0, lastSend:0, lastP:'', swingN:0, wasSwing:false, holeDirty:new Set(), sentAt:0, count:1};
+const netNow=()=>Date.now()+MP.offset;
+var netApplying=false;
+// --- 세계 변화 보내기 ---
+function netOp(k,v,add){ if(!MP.on||netApplying) return; MP.known.set(k,v); const op={k,v:v===undefined?null:v}; if(add) op.add=1; MP.queue.push(op); }
+const bKey=b=>`b:${b.x},${b.y},${b.z}`;
+const bVal=b=>[b.type,b.x,b.y,b.z,b.rot||0,b.open?1:0];
+const sKey=o=>`s:${o.x.toFixed(2)},${o.z.toFixed(2)}`;
+function netBlockAdd(b){ netOp(bKey(b),bVal(b),true); }
+function netBlockDel(b){ netOp(bKey(b),null); }
+function netDoor(b){ netOp(bKey(b),bVal(b)); }
+function netStationAdd(o){ netOp(sKey(o),[o.type,+o.x.toFixed(2),+o.z.toFixed(2),+(o.rot||0).toFixed(3)]); }
+function netStationDel(o){ netOp(sKey(o),null); }
+function netHole(ix,iz){ if(MP.on&&!netApplying) MP.holeDirty.add(iz*SIZE+ix); }
+function netLevel(vi,vj,h){ netOp('l:'+vid(vi,vj),Math.round(h*100)/100); }
+function netObj(o){
+  if(!MP.on||netApplying) return; const i=objects.indexOf(o); if(i<0||i>=natCount) return;
+  let st=null; if(o.dead) st=0; else if(o.type==='stump') st=1; else if(o.type==='bush'&&o.state==='empty') st=2;
+  netOp('o:'+i, st===null?null:[st, Math.round(netNow()+Math.max(0,o.regrowAt-gameClock)*1000)]);
+}
+function netFlush(){
+  if(!MP.on) return;
+  for(const k of MP.holeDirty){ const f=HOLE[k]; netOp('h:'+k, f===-999?null:[f,FLUID[k]||0]); } MP.holeDirty.clear();
+  if(!MP.queue.length || !MP.ready) return;
+  const ops=MP.queue.splice(0,200), seq=++MP.seq; MP.pend.set(seq,ops);
+  wsSend({t:'op',ops,seq});
+}
+function wsSend(o){ try{ if(MP.ws&&MP.ws.readyState===1){ MP.ws.send(JSON.stringify(o)); return true; } }catch(e){} return false; }
+// --- 세계 변화 받기 ---
+function objRestore(o){
+  const i=regrowList.indexOf(o); if(i>=0) regrowList.splice(i,1);
+  if(o.type==='stump'){ o.type='tree'; o.top=o.y+4*o.s; o.cr=1.25*o.s; o.hy=1.1; o.pr=.85; }
+  o.parts.forEach(p=>showPart(p)); if(o.berries){ o.berries.forEach(p=>showPart(p)); o.state='full'; }
+  o.alive=true; o.dead=0; o.hits=0;
+}
+function applyKey(k,v){
+  const c=k.indexOf(':'), kind=k.slice(0,c), rest=k.slice(c+1);
+  if(v===null||v===undefined) MP.known.delete(k); else MP.known.set(k,v);
+  if(kind==='b'){ const [x,y,z]=rest.split(',').map(Number), ex=getB(x,y,z), anchor=ex&&ex.x===x&&ex.y===y&&ex.z===z?ex:null;
+    if(v==null){ if(anchor) removeBlock(anchor); return; }
+    if(anchor && anchor.type===v[0] && (anchor.rot||0)===v[4]){ if(!!anchor.open!==!!v[5]){ anchor.open=!!v[5]; houseDirty=true; } return; }
+    if(anchor) removeBlock(anchor); else if(ex) removeBlock(ex);
+    if(!BLK[v[0]]) return; addBlock(v[0],v[1],v[2],v[3],v[4]||0,!!v[5]); return; }
+  if(kind==='s'){ const st=stations.find(o=>sKey(o)===k);
+    if(v==null){ if(st){ scene.remove(st.group); st.alive=false; gridRemove(st); stations.splice(stations.indexOf(st),1); } return; }
+    if(!st && ITEMS[v[0]]) placeStation(v[0],v[1],v[2],v[3]); return; }
+  if(kind==='h'){ const kk=+rest, ix=kk%SIZE, iz=(kk-ix)/SIZE;
+    setHole(ix,iz,v==null?-999:v[0]); FLUID[kk]=v==null?0:(v[1]|0); MP.pitsDirty=true; return; }
+  if(kind==='l'){ const kk=+rest; setVertexHeight(kk%V,Math.floor(kk/V),+v||0); MP.pitsDirty=true; return; }
+  if(kind==='o'){ const o=objects[+rest]; if(!o||+rest>=natCount) return;
+    objRestore(o); if(v==null) return;
+    const [st,until]=v; if(until<=netNow()-1000 && st!==0) return;   // 이미 다시 자랐어요
+    if(st===2 && o.type==='bush'){ o.berries.forEach(hidePart); o.state='empty'; }
+    else if(st===1 && o.type==='tree') setStump(o);
+    else if(st===0){ if(o.type==='tree'){ setStump(o); hidePart(o.parts[0]); } else { o.parts.forEach(hidePart); if(o.berries) o.berries.forEach(hidePart); } o.alive=false; o.dead=1; }
+    o.regrowAt=gameClock+Math.max(0,(until-netNow())/1000); if(!regrowList.includes(o)) regrowList.push(o); return; }
+}
+function applyOps(ops){
+  netApplying=true;
+  try{ for(const op of ops){ try{ applyKey(op.k,op.v); }catch(e){ console.warn('op',op,e); } } }
+  finally{ netApplying=false; }
+  if(MP.pitsDirty){ MP.pitsDirty=false; rebuildPits(); }
+}
+// --- 친구 캐릭터 ---
+function friendAdd(id,name,color){
+  let f=MP.players.get(id); if(f){ f.name=name; return f; }
+  const c=makeChar(SHIRTS[(color|0)%SHIRTS.length]); scene.add(c.g); c.g.visible=false;
+  const tag=nameTag('👤 '+name); tag.position.y=2.45; c.g.add(tag);
+  f={id,name,color,c,x:0,y:0,z:0,face:0,tx:0,ty:0,tz:0,tf:0,held:null,heldShown:undefined,moving:0,walk:0,swingN:0,swingT:0,last:performance.now(),has:false};
+  MP.players.set(id,f); mpBadge(); return f;
+}
+function friendDel(id){ const f=MP.players.get(id); if(!f) return; scene.remove(f.c.g); MP.players.delete(id); mpBadge(); }
+function friendPos(f,p){ if(!Array.isArray(p)) return; const [x,y,z,face,held,moving,sw]=p;
+  f.tx=+x||0; f.ty=+y||0; f.tz=+z||0; f.tf=+face||0; f.held=held||null; f.moving=moving?1:0;
+  if(!f.has){ f.x=f.tx; f.y=f.ty; f.z=f.tz; f.face=f.tf; f.has=true; f.c.g.visible=true; }
+  if((sw|0)!==f.swingN){ if(f.swingN) f.swingT=.28; f.swingN=sw|0; } f.last=performance.now(); }
+function friendsTick(dt){
+  const k=Math.min(1,dt*10);
+  for(const f of MP.players.values()){ if(!f.has) continue;
+    if(performance.now()-f.last>30000){ f.c.g.visible=false; continue; } f.c.g.visible=true;
+    const d=Math.hypot(f.tx-f.x,f.tz-f.z); if(d>12){ f.x=f.tx; f.z=f.tz; f.y=f.ty; }
+    f.x+=(f.tx-f.x)*k; f.y+=(f.ty-f.y)*k; f.z+=(f.tz-f.z)*k;
+    let df=f.tf-f.face; df=Math.atan2(Math.sin(df),Math.cos(df)); f.face+=df*k;
+    f.c.g.position.set(f.x,f.y,f.z); f.c.g.rotation.y=f.face;
+    if(f.moving) f.walk+=dt*9; const sw=f.moving?Math.sin(f.walk)*.7:0;
+    f.c.armL.rotation.x=sw; f.c.legL.rotation.x=-sw*.9; f.c.legR.rotation.x=sw*.9;
+    if(f.swingT>0){ f.swingT-=dt; const s=Math.sin((1-f.swingT/.28)*Math.PI); f.c.armR.rotation.x=-1.9*s-.3; } else f.c.armR.rotation.x=-sw-(f.held?.35:0);
+    if(f.held!==f.heldShown){ f.heldShown=f.held; f.c.hand.clear(); if(f.held&&ITEMS[f.held]) try{ f.c.hand.add(makeHeld(f.held)); }catch(e){} }
+  }
+}
+// --- 내 위치 보내기 (움직일 때 1초에 4번, 가만히 있으면 3초마다) ---
+function mpSendPos(){
+  if(!MP.ready) return; const now=performance.now();
+  if(P.swing>0 && !MP.wasSwing) MP.swingN++; MP.wasSwing=P.swing>0;
+  const mv=Math.hypot(P.x-(MP.px??P.x),P.z-(MP.pz??P.z))>.004; MP.px=P.x; MP.pz=P.z; if(mv) MP.mvT=.3; else MP.mvT=(MP.mvT||0)-.016;
+  const p=[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2),+P.face.toFixed(2),heldId()||0,MP.mvT>0?1:0,MP.swingN];
+  const s=JSON.stringify(p);
+  if(now-MP.lastSend<250) return;
+  if(s===MP.lastP && now-MP.lastSend<3000) return;
+  MP.lastSend=now; MP.lastP=s; wsSend({t:'p',p});
+}
+// --- 연결 ---
+function mpConnect(){
+  if(!MP.on) return;
+  const base=(new URLSearchParams(location.search).get('mpserver')||MP_SERVER).replace(/\/$/,'');
+  let ws; try{ ws=new WebSocket(base+'/room/'+encodeURIComponent(MP.room)); }catch(e){ mpRetry(); return; }
+  MP.ws=ws; mpBadge('연결 중…');
+  ws.onopen=()=>{ ws.send(JSON.stringify({t:'hello',name:MP.name,color:MP.color})); };
+  ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(_){ return; } mpMsg(m); };
+  ws.onclose=ev=>{ if(MP.ws!==ws) return; MP.ready=false; MP.ws=null;
+    for(const f of MP.players.values()) f.c.g.visible=false;
+    if(ev.code===1006&&MP.retry===0) toast('📡 방 서버와 연결이 끊겼어요. 다시 연결하는 중… (혼자서는 계속할 수 있어요)');
+    mpRetry(); };
+  ws.onerror=()=>{};
+}
+function mpRetry(){ MP.retry++; mpBadge('다시 연결 중…'); setTimeout(mpConnect,Math.min(15000,1500*MP.retry)); }
+function mpMsg(m){
+  if(m.t==='welcome'){
+    MP.id=m.id; MP.offset=m.now-Date.now(); MP.start=m.start; MP.ready=true; MP.retry=0;
+    for(const id of [...MP.players.keys()]) friendDel(id);
+    for(const p of m.players||[]){ const f=friendAdd(p.id,p.name,p.color); if(p.p) friendPos(f,p.p); }
+    // 서버의 세계 = 정답. 내가 알던 것 중 서버에 없는 건 지우고, 서버 것을 적용한 뒤, 끊긴 동안 내가 한 일을 다시 보내요
+    const srv=new Map(m.world||[]), ops=[];
+    for(const k of MP.known.keys()) if(!srv.has(k)) ops.push({k,v:null});
+    for(const [k,v] of srv) if(JSON.stringify(MP.known.get(k))!==JSON.stringify(v)) ops.push({k,v});
+    const mine=[...MP.pend.values()].flat().concat(MP.queue); MP.pend.clear(); MP.queue=[];
+    applyOps(ops);
+    if(mine.length){ applyOps(mine); MP.queue=mine; }
+    MP.lastP=''; mpBadge();
+    if(!MP.welcomed){ MP.welcomed=1; const n=MP.players.size; toast(`👥 「${MP.room}」 방에 들어왔어요! ${n?`친구 ${n}명이 함께 있어요`:'친구가 오면 여기 함께 보여요'} · T: 채팅`); }
+    return; }
+  if(m.t==='join'){ friendAdd(m.id,m.name,m.color); chatLine(`👋 ${m.name} 님이 들어왔어요`,true); MP.lastP=''; return; }
+  if(m.t==='leave'){ const f=MP.players.get(m.id); if(f) chatLine(`🚪 ${f.name} 님이 나갔어요`,true); friendDel(m.id); return; }
+  if(m.t==='p'){ let f=MP.players.get(m.id); if(!f) f=friendAdd(m.id,'친구',0); friendPos(f,m.p); return; }
+  if(m.t==='op'){ if(m.id===MP.id){ MP.pend.delete(m.seq); return; } applyOps(m.ops); return; }
+  if(m.t==='rej'){ netApplying=true; try{ for(const op of m.ops){ const v=op.v; if(!v||!op.k.startsWith('b:')) continue; const b=getB(v[1],v[2],v[3]);
+      if(b&&b.type===v[0]&&b.x===v[1]&&b.y===v[2]&&b.z===v[3]){ removeBlock(b); addItem(v[0],1,true); } } }finally{ netApplying=false; }
+    toastOnce('rej','🧱 친구가 먼저 그 자리에 블록을 놓았어요'); return; }
+  if(m.t==='chat'){ chatLine(`${m.id===MP.id?'🙂':'💬'} ${m.name}: ${m.text}`); if(m.id!==MP.id) beep(880,.04,'sine',.02); return; }
+  if(m.t==='sys'){ chatLine('⚙️ '+m.text,true); return; }
+  if(m.t==='reset'){ banner('🔄 선생님이 방을 초기화했어요','잠시 후 새 섬으로 다시 시작해요'); MP.known.clear(); setTimeout(()=>{ try{ save(); }catch(e){} location.reload(); },1800); return; }
+}
+// --- 채팅 ---
+function chatLine(text,sys){ const box=$('chatlog'); if(!box) return; const d=document.createElement('div'); d.textContent=text; if(sys) d.className='sys';
+  box.appendChild(d); while(box.children.length>7) box.firstChild.remove(); setTimeout(()=>d.classList.add('old'),12000); }
+function chatOpen(){ if(!MP.on) return; const i=$('chatin'); i.style.display='block'; i.value=''; i.focus(); for(const k in keys) keys[k]=false; if(document.pointerLockElement) document.exitPointerLock(); }
+function chatClose(send){ const i=$('chatin'); const t=i.value.trim(); i.blur(); i.style.display='none';
+  if(!send||!t) return;
+  if(t.startsWith('/초기화')){ const pw=t.replace('/초기화','').trim(); if(!pw) return chatLine('⚙️ 사용법: /초기화 선생님비밀번호',true);
+    if(confirm(`「${MP.room}」 방의 모든 건물·구덩이를 지우고 처음 섬으로 되돌릴까요?`)) wsSend({t:'reset',pw}); return; }
+  if(!wsSend({t:'chat',text:t.slice(0,60)})) chatLine('⚙️ 아직 방 서버와 연결되지 않았어요',true); }
+function mpBadge(state){ const b=$('mpBadge'); if(!b||!MP.on) return; MP.count=MP.players.size+1;
+  b.style.display='block'; b.innerHTML=MP.ready?`👥 ${MP.room} · <b>${MP.count}명</b>`:`👥 ${MP.room} · <span style="color:#ffb3a7">${state||'연결 중…'}</span>`; }
+function mpTick(dt){ if(!MP.on) return; friendsTick(dt); mpSendPos(); MP.flushT=(MP.flushT||0)-dt; if(MP.flushT<=0){ MP.flushT=.12; netFlush(); } }
+
 // ===================== 메인 루프 =====================
 let playing=false, last=performance.now(), wt=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000); last=now; wt+=dt;
   if(playing) update(dt);
+  if(MP.on) mpTick(dt);
   updateCamera(); updateSky();
   if(!lowSpec || (Math.floor(wt*30)%2===0)) animWater(wt);
   updHUD(dt); drawMinimap();
@@ -2920,6 +3116,20 @@ $('bStart').onclick=()=>{ $('overlay').style.display='none'; playing=true; last=
   if(!touchMode && noLock){ $('hint').style.display='block'; setTimeout(()=>{ if(noLock) $('hint').style.display='none'; },9000); }
   if(!$('bStart').dataset.go){ $('bStart').dataset.go=1; if(!SAVE) toast('🪧 주변의 나뭇가지·돌멩이·풀을 클릭해서 모아 보세요!'); else toast(`▶ ${day}일차부터 이어서 시작해요`); }
   if(questCur) setTimeout(()=>banner('🎯 '+questCur.t, '화면 위 노란 칸의 「지금 할 일」을 따라 해 보세요!'),400); };
+$('bJoin').onclick=()=>{ const jb=$('joinBox'); jb.style.display=jb.style.display==='none'?'block':'none';
+  try{ $('jName').value=localStorage.getItem('wild_mp_name')||''; $('jRoom').value=localStorage.getItem('wild_mp_room')||''; }catch(e){}
+  if(!$('jColors').dataset.ok){ $('jColors').dataset.ok=1; SHIRTS.forEach((c,i)=>{ const b=document.createElement('span'); b.dataset.i=i; b.style.cssText=`display:inline-block;width:20px;height:20px;border-radius:50%;background:${c};margin:0 3px;vertical-align:middle;cursor:pointer;border:3px solid ${i===MPCOLOR?'#fff':'transparent'}`;
+    b.onclick=()=>{ $('jColors').dataset.sel=i; [...$('jColors').children].forEach(x=>x.style.borderColor=x===b?'#fff':'transparent'); }; $('jColors').appendChild(b); }); $('jColors').dataset.sel=MPCOLOR; } };
+$('jCancel').onclick=()=>{ $('joinBox').style.display='none'; };
+$('jGo').onclick=()=>{ const room=$('jRoom').value.trim().replace(/\s+/g,''), name=$('jName').value.trim();
+  if(!/^[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ_-]{1,20}$/.test(room)) return alert('방 코드는 한글·영문·숫자·하이픈(-)으로 1~20자로 정해 주세요 (띄어쓰기 없이)');
+  if(!name) return alert('별명을 입력해 주세요 (실명 말고 별명)');
+  try{ localStorage.setItem('wild_mp_name',name); localStorage.setItem('wild_mp_room',room); }catch(e){}
+  try{ save(); }catch(e){}
+  location.href=location.pathname+'?room='+encodeURIComponent(room)+'&name='+encodeURIComponent(name)+'&color='+($('jColors').dataset.sel||0); };
+$('bChat').onclick=()=>chatOpen();
+$('chatin').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); chatClose(true); } else if(e.key==='Escape'){ chatClose(false); } });
+$('chatin').addEventListener('blur',()=>{ setTimeout(()=>{ if(document.activeElement!==$('chatin')) $('chatin').style.display='none'; },100); });
 $('bNew').onclick=()=>{ if(confirm('지금 섬을 지우고 새 섬을 만들까요?\n(저장된 진행 상황이 모두 사라져요)')){ location.hash='new'; location.reload(); } };
 addEventListener('beforeunload',save);
 
@@ -2930,6 +3140,7 @@ setTimeout(()=>{
   let tamedCount={};
   if(SAVE){ try{ applySave(SAVE); (SAVE.pets||[]).forEach(p=>tamedCount[p.kind]=(tamedCount[p.kind]||0)+1); }catch(e){ console.warn('저장 불러오기 실패',e); } }
   spawnWildPets(tamedCount);
+  if(MP.on){ $('mpInfo').innerHTML=`👥 <b>함께 하기</b> · 방 「${MP.room.replace(/</g,'')}」 · 별명 ${MP.name.replace(/</g,'')} <a href="${location.pathname}" style="color:#ffd25a;margin-left:6px">혼자 하기로 나가기</a>`; $('mpInfo').style.display='block'; $('bJoin').style.display='none'; $('bChat').style.display='block'; mpConnect(); }
   initFog(); reveal(P.x,P.z,18);
   P.ready=true; updateBars(); refreshInv(); checkEra(true); renderGuide(); refreshPeaceBtn(); populateAnimals();
   $('bStart').disabled=false; $('bStart').textContent=SAVE?`▶ 이어하기 (${day}일차)`:'🌱 시작하기';
