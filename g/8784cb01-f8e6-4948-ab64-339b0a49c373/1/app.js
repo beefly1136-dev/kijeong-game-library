@@ -147,6 +147,21 @@
     { icon: "🍅", name: "거꾸로 세우는 케첩 통", desc: "입구를 아래로 뒤집어서 남은 케첩도 쉽게 짜요.", a: "R" },
   ];
 
+  // SCAMPER 문제 그림 (없으면 이모지로 보여요). 새 그림은 scamper-*.webp 이름으로 넣고 여기를 바꿔요.
+  const M1B_IMG = {
+    "지우개 달린 연필": ["m1-eraser-pencil.webp"], "벨크로(찍찍이)": ["m1-velcro.webp"], "주름 빨대": ["m1-bendy-straw.webp"],
+    "포스트잇": ["m1-sticky-note.webp"], "날개 없는 선풍기": ["m1-bladeless-fan.webp"],
+  };
+  M1B.forEach((q) => { const m = M1B_IMG[q.name] || []; q.img = m[0]; q.fb = m[1]; });
+  window.__imgFallback = (im) => {
+    const fb = im.dataset.fb;
+    if (fb) { im.dataset.fb = ""; im.src = IMG + fb; return; }
+    const d = document.createElement("div");
+    d.className = "q-emoji";
+    d.textContent = im.dataset.icon || "💡";
+    im.replaceWith(d);
+  };
+
   const RIGHTS = [
     { v: "patent", cls: "c-patent", icon: "📜", name: "특허권", sub: "수준 높은 기술 발명 · 출원일부터 20년", what: "자연법칙을 이용한 기술 아이디어 중 수준이 높은 것(대발명)", period: "20년", ex: "빗물을 훑어 짜내는 탄성 가스켓 기술" },
     { v: "utility", cls: "c-utility", icon: "🔧", name: "실용신안권", sub: "물건의 모양·구조를 편리하게 고친 것 · 10년", what: "물건의 모양, 구조, 조합을 편리하게 고친 아이디어(소발명)", period: "10년", ex: "자석으로 붙였다 떼는 물받이 컵 구조" },
@@ -163,10 +178,10 @@
   ];
 
   const DRAWERS = [
-    { key: "cap", no: 3, img: "item-diatomite-cap.webp", name: "서랍 ③ 규조토 캡", desc: "해결할 문제: 우산을 훑고 나서 끝에 남은 물방울을 빨리 없애고 싶어요.", ask: "규조토 캡에 쓰인 발명 기법은 무엇일까요?", a: "S",
+    { key: "cap", no: 3, img: "item-diatomite-cap.webp", name: "서랍 ③ 규조토 캡", desc: "해결할 문제: 우산을 훑고 나서 끝에 남은 물방울을 빨리 없애고 싶어요.", story: "민지는 욕실의 <b>규조토 발 매트</b>가 젖은 발의 물기를 금방 빨아들이고 바로 마르는 것을 보았어요. 그래서 우산 끝 캡을 원래 쓰던 <b>플라스틱 대신 규조토</b>로 만들었어요.", ask: "규조토 캡에 쓰인 발명 기법은 무엇일까요?", a: "S",
       opts: [{ v: "S", html: "<span>S 대체하기</span><small>플라스틱 대신 물을 잘 빨아들이는 규조토로 재료를 바꿔요</small>" }, { v: "M", html: "<span>M 확대하기</span><small>캡을 10배로 크게 만들어 우산을 무겁게 해요</small>" }, { v: "R", html: "<span>R 반대로 하기</span><small>우산을 거꾸로 뒤집어 빗물을 받아요</small>" }],
       right: "규조토에는 아주 작은 구멍이 많아서 물을 빨리 빨아들이고 금방 말라요. 재료를 바꾼 <b>대체하기(S)</b>예요.", wrong: "규조토 발 매트를 떠올려 보세요. 무엇을 '바꿨는지' 생각해요." },
-    { key: "cup", no: 4, img: "item-magnetic-cup.webp", name: "서랍 ④ 자석 물받이 컵", desc: "해결할 문제: 모인 빗물이 넘치지 않게, 컵을 쉽게 떼서 물을 버리고 다시 붙이고 싶어요.", ask: "자석 물받이 컵에 쓰인 발명 기법은 무엇일까요?", a: "C",
+    { key: "cup", no: 4, img: "item-magnetic-cup.webp", name: "서랍 ④ 자석 물받이 컵", desc: "해결할 문제: 모인 빗물이 넘치지 않게, 컵을 쉽게 떼서 물을 버리고 다시 붙이고 싶어요.", story: "우산 꼭지 끝과 물받이 컵 바닥에 각각 <b>자석</b>을 달아, 우산과 컵이 <b>하나처럼</b> 딱 붙게 만들었어요.", ask: "자석 물받이 컵에 쓰인 발명 기법은 무엇일까요?", a: "C",
       opts: [{ v: "C", html: "<span>C 결합하기</span><small>우산 꼭지에 자석을 합쳐서 컵을 한 번에 붙였다 떼요</small>" }, { v: "E", html: "<span>E 제거하기</span><small>컵 바닥에 구멍을 뚫어 물이 신발에 쏟아지게 해요</small>" }, { v: "P", html: "<span>P 다른 용도</span><small>컵을 빼서 커피잔으로만 써요</small>" }],
       right: "우산 꼭지와 자석 컵을 하나로 합쳤어요. <b>결합하기(C)</b>예요.", wrong: "우산에 무엇을 '더해서 합쳤는지' 생각해 보세요." },
   ];
@@ -217,7 +232,7 @@
   let S = fresh();
   let timerId = null;
   // 힌트: 누르면 몇 초 동안만 물건 이름표와 정확한 위치가 보입니다.
-  const HINT_SECONDS = 8;
+  const HINT_SECONDS = 3;
   const TAGS_KEY = "IP_ESCAPE_ALWAYS_TAGS";
   let hintLeft = 0, hintId = null;
   let alwaysTags = false;
@@ -295,6 +310,8 @@
     [() => F("door"), 0, "doorlock", "1구역 <b>출입문 도어락</b>에 암호를 넣고 탈출해요!", "<b>밖으로 나가는 문</b>을 찾아 암호를 넣어요!"],
   ];
   const currentStep = () => STEPS.find((s) => !s[0]()) || null;
+  // i구역에 들어가려면 앞 구역(1구역 → 2구역 → 3구역)의 할 일을 모두 끝내야 해요.
+  const zoneMissing = (i) => STEPS.filter((s) => s[2] !== "doorlock" && s[1] < i && !s[0]());
 
   /* ================= 화면 요소 ================= */
   const el = {
@@ -507,6 +524,8 @@
       case "drawers-right": return F("memo") ? "done" : "";
       case "doorlock": return F("door") ? "done" : F("m5") ? "" : "locked";
       case "door-stripe": return zone4Missing().length ? "locked" : "";
+      case "door-wood": return zoneMissing(1).length ? "locked" : "";
+      case "door-glass": return zoneMissing(2).length ? "locked" : "";
       case "ip-boards": return F("boards") ? "done" : "";
       case "ip-bookshelf": return F("shelf") ? "done" : "";
       case "ip-desk": return has("key") ? "done" : F("m2") || F("boards") ? "" : "locked";
@@ -613,6 +632,12 @@
   const goZone = (i) => {
     if (talking()) return;
     if (i === S.zone) return;
+    const before = zoneMissing(i);
+    if (i < 3 && before.length) {
+      snd.err();
+      const z = before[0][1];
+      return say([mj(`${ZONES[i].no}구역 문이 잠겨 있어. 먼저 <b>${ZONES[z].no}구역</b>을 모두 해결해야 열려.`), mj(`다음 단서: ${before[0][4]}`)]);
+    }
     if (i === 3) {
       const miss = zone4Missing();
       if (miss.length) {
@@ -632,8 +657,32 @@
   };
 
   /* ================= 클릭 영역 동작 ================= */
+  // 다시 읽을 수 있는 자료는 그대로 열어요.
+  const REREAD = ["ip-boards", "ip-bookshelf", "invention-notebook", "drawers-right"];
+  const DONE_LINES = {
+    blackboard: "칠판 미션은 끝냈어. 발명은 <b>사람이 새로 만든 것</b>, 발견은 <b>원래 있던 것을 찾아낸 것</b>!",
+    blueprint: "도면은 이미 확인했어. 부품은 <b>뼈대, 가스켓, 규조토 캡, 자석 컵</b> 4개야.",
+    printer: "우산 뼈대는 이미 출력했어.",
+    drawers: "서랍장은 이제 비어 있어.",
+    "ip-desk": "심사는 통과했고 <b>마스터 키</b>도 받았어.",
+    "vault-door": "금고는 이미 열었어. 가스켓은 가방에 있어.",
+    "kipris-terminal": "KIPRIS 조사는 끝났어. 우리 발명과 같은 특허는 없었어.",
+    "stage3-materials": "신소재 보관함 서랍은 다 열었어.",
+    "assembly-bench": "시제품은 이미 완성했어.",
+    "filing-terminal": `특허 출원은 끝났어. 출원번호는 <b>${PATENT_NO}</b>야.`,
+  };
+  const nextTip = () => {
+    const st = currentStep();
+    if (!st) return mj("모든 미션을 끝냈어!");
+    const where = st[1] !== S.zone ? ` <b>${ZONES[st[1]].no}구역</b>으로 가 보자.` : "";
+    return mj(`그럼 다음은? ${st[4]}${where}`, "thinking");
+  };
   const clickSpot = (id) => {
     if (talking() || !el.sheet.hidden || !el.pop.hidden) return;
+    if (spotState(id) === "done" && DONE_LINES[id]) {
+      snd.click();
+      return say([mj(DONE_LINES[id], "happy"), nextTip()]);
+    }
     snd.click();
     const h = SPOT_ACTIONS[id];
     if (h) h();
@@ -789,10 +838,11 @@
         key: "m1",
         intro: `<p class="lead">SCAMPER는 새로운 아이디어를 떠올리는 <b>7가지 질문</b>이에요. 각 발명품에 쓰인 기법을 골라 보세요.</p>`,
         items: shuffle(M1B),
-        question: (it) => `<div class="q-emoji">${it.icon}</div><div class="q-title">${it.name}</div><div class="q-desc">${it.desc}</div>`,
+        question: (it) => !it.img ? `<div class="q-emoji">${it.icon}</div><div class="q-title">${it.name}</div><div class="q-desc">${it.desc}</div>` : `<img class="q-img sq" src="${IMG + it.img}" alt="${it.name}" data-fb="${it.fb || ""}" data-icon="${it.icon}" onerror="window.__imgFallback && window.__imgFallback(this)"><div class="q-title">${it.name}</div><div class="q-desc">${it.desc}</div>`,
         ask: () => "어떤 SCAMPER 기법일까요?",
         options: () => SCAMPER.map((s) => ({ v: s.v, html: `<span>${s.v} ${s.name}</span><small>${s.sub}</small>` })),
         cols: 2,
+        keepOrder: true,
         answer: (it) => it.a,
         right: (it) => { const s = SCAMPER.find((x) => x.v === it.a); return `<b>${s.v} ${s.name}</b>: ${s.sub}.`; },
         wrongMsg: (it, v) => { const s = SCAMPER.find((x) => x.v === v); return `<b>${s.name}</b>는 '${s.sub}'예요. 발명품이 무엇을 바꿨는지 다시 읽어 봐요.`; },
@@ -819,6 +869,7 @@
       ask: () => "발명일까요, 발견일까요?",
       options: () => [{ v: "discovery", html: "<span>🔍 발견</span><small>원래 있던 것을 찾았어요</small>" }, { v: "invention", html: "<span>💡 발명</span><small>사람이 새로 만들었어요</small>" }],
       big: true,
+      keepOrder: true,
       answer: (it) => it.a,
       right: (it) => (it.a === "discovery" ? "원래 자연에 있던 것을 찾아낸 <b>발견</b>이에요." : "사람이 새로 만든 <b>발명</b>이에요."),
       wrongMsg: (it) => (it.a === "discovery" ? "이건 사람이 만든 게 아니라 원래 자연에 있던 거예요." : "자연에 원래 있던 게 아니라 사람이 새로 만든 거예요."),
@@ -892,6 +943,7 @@
       question: (it) => `<img class="q-img" src="${IMG + it.img}" alt="${it.name}"><div class="q-title">${it.name}</div><div class="q-desc">${it.desc}</div>`,
       ask: () => "어떤 권리로 보호해야 할까요?",
       options: () => RIGHTS.map((r) => ({ v: r.v, html: `<span>${r.icon} ${r.name}</span><small>${r.sub}</small>` })),
+      keepOrder: true,
       answer: (it) => it.a,
       right: (it) => { const r = RIGHTS.find((x) => x.v === it.a); return `<b>${r.name}</b>: ${r.what}.`; },
       wrongMsg: (it) => it.tip,
@@ -1008,7 +1060,7 @@
       intro: `<p class="lead">서랍에 든 부품에 쓰인 <b>SCAMPER 발명 기법</b>을 맞히면 서랍이 열려요.</p>`,
       items: shuffle(left),
       question: (it) => `<img class="q-img" src="${IMG + it.img}" alt=""><div class="q-title">${it.name}</div><div class="q-desc">${it.desc}</div>`,
-      ask: (it) => it.ask,
+      ask: (it) => `<span class="q-story"><b>🛠️ 이렇게 만들었어요</b>${it.story}</span>${it.ask}`,
       options: (it) => it.opts,
       answer: (it) => it.a,
       right: (it) => { S.it[it.key] = true; save(); render(); snd.item(); flyToBag(it.img); return `${it.right}<br>🎁 <b>${ITEMS[it.key].name}</b>을(를) 가방에 넣었어요.`; },
