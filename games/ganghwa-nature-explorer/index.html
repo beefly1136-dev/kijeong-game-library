@@ -1581,8 +1581,8 @@ function sndTick(dt){
   const quiet=mode==='cut'||mode==='end'?.35:1;
   set('rain',rain&&!snow?.32*quiet:0);
   set('wave',((E.sea||0)*.9+(E.water||0)*.15)*quiet);
-  set('wind',(se===3?.18:S.weather==='cloud'?.06:.02)*quiet);
-  set('bcast',bcastOn()?.045*quiet:0);
+  set('wind',0);   // 늘 깔리던 윙윙 바람 소리는 뺌
+  set('bcast',0);   // 대남방송은 알림·효과만, 소리는 뺌
   set('cicada',se===1&&(p==='D'||p==='M')&&!rain?(.025+(E.forest||0)*.12)*quiet:0);
   if(quiet<1)return;
   const N=SND.next;
