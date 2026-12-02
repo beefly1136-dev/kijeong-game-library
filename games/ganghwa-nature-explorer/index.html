@@ -1545,22 +1545,7 @@ function sndInit(){
   if(SND.ctx||!SND.on)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   const c=SND.ctx=new AC(),m=SND.master=c.createGain();m.gain.value=0;const comp=c.createDynamicsCompressor();m.connect(comp).connect(c.destination);
   const layer=(src,chain)=>{const g=c.createGain();g.gain.value=0;let n=src;for(const f of chain){n.connect(f);n=f;}n.connect(g).connect(m);return g;};
-  // 빗소리: 흰 잡음을 고역·저역 필터로 '쏴아' 소리로
-  const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7500;
-  SND.L.rain=layer(loopNoise('white'),[hp,lp]);
-  // 파도·바람: 갈색 잡음 + 느린 출렁임
-  const wl=c.createBiquadFilter();wl.type='lowpass';wl.frequency.value=480;const wv=c.createGain();wv.gain.value=.6;
-  const lfo=c.createOscillator();lfo.frequency.value=.09;const lg=c.createGain();lg.gain.value=.4;lfo.connect(lg).connect(wv.gain);lfo.start();
-  SND.L.wave=layer(loopNoise('brown'),[wl,wv]);
-  const wd=c.createBiquadFilter();wd.type='bandpass';wd.frequency.value=380;wd.Q.value=.7;
-  const lfo2=c.createOscillator();lfo2.frequency.value=.05;const lg2=c.createGain();lg2.gain.value=180;lfo2.connect(lg2).connect(wd.frequency);lfo2.start();
-  SND.L.wind=layer(loopNoise('white'),[wd]);
-  // 매미: 좁은 대역 잡음을 빠르게 떨리게
-  const cb=c.createBiquadFilter();cb.type='bandpass';cb.frequency.value=4600;cb.Q.value=4;const ca=c.createGain();ca.gain.value=.5;
-  const am=c.createOscillator();am.type='sine';am.frequency.value=48;const amg=c.createGain();amg.gain.value=.35;am.connect(amg).connect(ca.gain);am.start();
-  // 매미는 계속 울지 않고 커졌다 잦아들기를 되풀이
-  const csw=c.createGain();csw.gain.value=.55;const cl=c.createOscillator();cl.frequency.value=.06;const clg=c.createGain();clg.gain.value=.45;cl.connect(clg).connect(csw.gain);cl.start();
-  SND.L.cicada=layer(loopNoise('white'),[cb,ca,csw]);
+  // 계속 깔리는 잡음 소리(빗소리·파도·바람·매미)는 '붕붕·윙윙·쏴아'로 들려 모두 뺐어요. 짧게 났다 사라지는 자연 소리와 효과음만 남김
   addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hidden?SND.ctx.suspend():SND.on&&SND.ctx.resume();});
   SND.ready=true;sndApply();
 }
@@ -1573,7 +1558,7 @@ function sndEnv(){const tx=Math.floor(player.x/T),ty=Math.floor(player.y/T),cnt=
 function sndTick(dt){
   if(!SND.ready||!SND.on||SND.ctx.state!=='running')return;
   const c=SND.ctx,t=c.currentTime,p=period(),se=season(),rain=S.weather==='rain',snow=rain&&se===3;
-  SND.tm-=dt;if(SND.tm<=0){SND.tm=1;SND.env=sndEnv();}const E=SND.env,set=(k,v)=>SND.L[k].gain.setTargetAtTime(v,t,1.2);
+  SND.tm-=dt;if(SND.tm<=0){SND.tm=1;SND.env=sndEnv();}const E=SND.env,set=(k,v)=>{if(SND.L[k])SND.L[k].gain.setTargetAtTime(v,t,1.2)};
   const quiet=mode==='cut'||mode==='end'?.35:1;
   set('rain',rain&&!snow?.32*quiet:0);
   set('wave',((E.sea||0)*.9+(E.water||0)*.15)*quiet);
