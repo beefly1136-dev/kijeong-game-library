@@ -44,6 +44,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 #spPop i{position:absolute;width:10px;height:10px;background:radial-gradient(circle,#fff 0 30%,#ffd84a 60%,transparent 70%);border-radius:50%;animation:spark 1.1s ease-out infinite}
 #spPop i:nth-of-type(1){left:4%;top:-8px}#spPop i:nth-of-type(2){left:30%;top:-14px;animation-delay:.2s}#spPop i:nth-of-type(3){right:8%;top:-6px;animation-delay:.45s}
 #spPop i:nth-of-type(4){left:12%;bottom:-10px;animation-delay:.6s}#spPop i:nth-of-type(5){right:26%;bottom:-12px;animation-delay:.3s}#spPop i:nth-of-type(6){right:-6px;top:40%;animation-delay:.8s}
+#spPop.warn .sp-in{background:linear-gradient(135deg,#eef1f6,#d9dee8);border-color:#53607a;box-shadow:0 0 0 4px rgba(200,210,230,.5),0 6px 0 rgba(0,0,0,.22);animation:spIn .5s cubic-bezier(.2,1.6,.4,1)}
+#spPop.warn b{color:#2d3a55}
+#spPop.crash .sp-in{background:linear-gradient(135deg,#fff1ec,#ffd5c8);border-color:var(--danger);box-shadow:0 0 0 4px rgba(255,200,180,.5),0 6px 0 rgba(0,0,0,.22);animation:spIn .5s cubic-bezier(.2,1.6,.4,1),shake .4s .5s 2}
+#spPop.crash b{color:var(--danger)}
+#spPop.warn i,#spPop.crash i{display:none}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#zoom{position:fixed;inset:0;z-index:60;background:rgba(12,24,16,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;cursor:zoom-out;animation:cutIn .25s ease-out}
+#zoom figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;background:radial-gradient(circle,#fbfcf6 0 55%,#e6ecd9 100%);border-radius:24px;padding:24px 28px 18px;max-width:min(92vw,640px)}
+#zoom img{width:min(80vw,64vh,560px);height:min(80vw,64vh,560px);object-fit:contain}
+#zoom figcaption{font-family:var(--display);font-size:1.6rem;color:var(--ink);text-align:center}
+#zoom>.muted{color:#dfe8d8}
+.zoomable{cursor:zoom-in;position:relative}
+.zoomable::after{content:'🔍';position:absolute;right:4px;bottom:4px;font-family:var(--emoji);font-size:1rem;opacity:.75}
 #spPop.out{animation:spOut .45s ease-in forwards}
 @keyframes spIn{from{transform:scale(.4);opacity:0}}
 @keyframes spOut{to{opacity:0;transform:translateX(-50%) translateY(-14px)}}
@@ -137,6 +150,7 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
 .nbst span{display:flex;flex-direction:column;align-items:center;width:58px;font-size:.72rem}
 .nbst i{width:50px;height:50px;border-radius:50%;background:var(--paper);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .nbst img{width:44px;height:44px;object-fit:contain}
+.nbst span{position:relative}.nbst .hid{position:absolute;top:-4px;right:2px;font-family:var(--emoji);font-size:.9rem;font-weight:400}
 .nbst span.sp i{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-2),0 0 10px var(--gold)}
 .nbst span.unk img{filter:brightness(0) opacity(.28)}
 .wbtns{display:flex;gap:6px;flex-wrap:wrap}.wbtns .btn{padding-inline:10px;font-size:.9rem}
@@ -223,6 +237,7 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
     <span class="chip" id="cClock">아침 07:00</span>
     <span class="chip" id="cWeather">맑음</span>
     <span class="chip" title="탐험 점수"><b id="cPts">0</b>점</span>
+    <span class="chip" id="cStolen" hidden title="원숭이에게 빼앗긴 물건">🐒 <b id="cStolenT"></b></span>
     <span class="chip chain" id="cChain" title="연속 관찰 체인: 실패하거나 뛰어서 생물을 놀라게 하면 끊겨요">체인 <b id="cChainN">0</b></span>
     <button class="chip snd" id="bAdmin" hidden title="교사용 관리자 모드">🛠️<span class="sr">교사용 관리</span></button>
     <button class="chip snd" id="bSnd" aria-pressed="true" title="소리 켜기/끄기">🔊<span class="sr">소리</span></button>
@@ -230,6 +245,7 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
   <main class="stage">
     <canvas id="map" aria-label="학교 주변 지도"></canvas>
     <div id="toasts" aria-live="polite"></div>
+    <div id="zoom" hidden role="dialog" aria-modal="true"><figure><img id="zoomImg" alt=""><figcaption id="zoomCap"></figcaption></figure><span class="muted">아무 곳이나 누르면 닫혀요</span></div>
     <div id="spPop" hidden aria-live="assertive"><div class="sp-in"><div class="sp-ico">✨</div><div><b id="spPopT">특별한 기운이 반짝여요!</b><span id="spPopS">근처 풀숲 어딘가에 특별 개체가 숨었어요. 천천히 살펴보세요.</span></div></div><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <button id="prompt" hidden>🔍 풀숲 살펴보기 <span class="muted">[E]</span></button>
     <div class="keys">이동 WASD·방향키 / 화면 탭<br>Shift 달리기(생물이 놀라요) · E·Space 관찰</div>
@@ -437,8 +453,8 @@ for(const [k,n] of Object.entries(OBJ_VARS))for(let i=1;i<=n;i++)art(`obj_${k}${
 art('bld_school','bld/school.png');art('bld_kitchen','bld/kitchen.png');
 art('player','char/player.png');
 ['walk_side','walk_down','walk_up'].forEach(k=>art(k,`char/${k}.png`));
-['gijeong','susan','jinseong','gijeong_sp','susan_sp','jinseong_sp'].forEach(k=>art('npcw_'+k,`char/npc_${k}_walk.png`));
-['gijeong','susan','jinseong','gijeong_sp','susan_sp','jinseong_sp','birder','night','scarecrow'].forEach(k=>art('npc_'+k,`char/npc_${k}.png`));art('logo','ui/logo.png');
+['gijeong','susan','jinseong','gijeong_sp','susan_sp','jinseong_sp','susan_crash','monkey','ghost'].forEach(k=>art('npcw_'+k,`char/npc_${k}_walk.png`));
+['gijeong','susan','jinseong','gijeong_sp','susan_sp','jinseong_sp','susan_crash','birder','night','night_angry','scarecrow','monkey','ghost'].forEach(k=>art('npc_'+k,`char/npc_${k}.png`));art('logo','ui/logo.png');
 Object.keys(ZONES).forEach(z=>art('bg_'+z,`bg/${z}.png`));
 ['spring','summer','autumn','winter'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
 ['ending','ending_true'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
@@ -676,7 +692,7 @@ function paintBase(){
 
 /* ================= 상태 ================= */
 const SAVE_KEY='sbr_save_v1';
-function newState(){return{points:0,total:0,dex:{},up:{net:0,cam:0,shoe:0,luck:0,light:0,feeder:0,journal:0,compass:0,glove:0},day:1,clock:0,weather:'sun',missions:[],bestChain:0,gold:0,awarded:[],intro:false,version:1,neighbors:{},luckSpawns:0,luckMul:0,spCnt:{},chainShield:0,shopDiscount:0}}
+function newState(){return{points:0,total:0,dex:{},up:{net:0,cam:0,shoe:0,luck:0,light:0,feeder:0,journal:0,compass:0,glove:0},day:1,clock:0,weather:'sun',missions:[],bestChain:0,gold:0,awarded:[],intro:false,version:1,neighbors:{},luckSpawns:0,luckMul:0,spCnt:{},chainShield:0,shopDiscount:0,bananas:0,stolen:null,nightEv:null}}
 let S=newState();
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw)S=Object.assign(newState(),JSON.parse(raw));}catch(e){}
 S.up=Object.assign(newState().up,S.up||{});  // 예전 저장에는 새 장비 칸이 없음
@@ -755,6 +771,7 @@ const UPG_MAX=3;
 const SEASON_SKIP_COST=2500;
 const WEATHER_COST=800;
 const TIME_COST=500;
+const BANANA_COST=100,BANANA_MAX=3;
 const TIME_SLOTS=[['M',0],['D',300],['E',560],['N',740]];   // 07:00 · 12:00 · 16:20 · 19:20
 function setTimeSlot(c){S.clock=c;spawnTimer=0;updateDots();saveNow();}
 function setWeather(w){S.weather=w;spawnTimer=0;updateDots();saveNow();}
@@ -790,6 +807,7 @@ function spawnWeight(sp){
   w/=1+(recent[sp.id]||0)*2;                    // 방금 많이 나온 종은 쉬게
   if(!S.dex[sp.id]?.n)w*=1.6;                     // 아직 못 만난 종은 조금 더
   if(sp.tier>=3)w*=1+.4*S.up.compass;            // 희귀종 나침반
+  if(bcastOn()&&(sp.cat==='새'||sp.cat==='포유류'))w*=.35;   // 대남방송 소음에 새·포유류가 숨음
   const on=spots.filter(t=>t.state==='idle'&&t.sp===sp).length;
   return on>=2?0:w*(on?.3:1);                     // 같은 종이 지도에 몰리지 않게
 }
@@ -810,7 +828,14 @@ function spawn(){
   if(v==='special')specialAlert();
 }
 let spPopT=null;
-function specialAlert(){
+function showPop(ico,title,sub,kind,snd){
+  const el=$('#spPop');clearTimeout(spPopT);el.classList.remove('out','warn','crash');if(kind)el.classList.add(kind);
+  el.querySelector('.sp-ico').textContent=ico;$('#spPopT').textContent=title;$('#spPopS').textContent=sub;
+  el.hidden=true;void el.offsetWidth;el.hidden=false;if(snd)sfx(snd);
+  spPopT=setTimeout(()=>{el.classList.add('out');spPopT=setTimeout(()=>{el.hidden=true;el.classList.remove('out')},460)},kind?4200:3200);
+}
+function specialAlert(){showPop('✨','특별한 기운이 반짝여요!','근처 풀숲 어딘가에 특별 개체가 숨었어요. 천천히 살펴보세요.','', 'sparkle');}
+function specialAlertOld(){
   const el=$('#spPop');clearTimeout(spPopT);el.classList.remove('out');el.hidden=true;void el.offsetWidth;el.hidden=false;
   sfx('sparkle');
   spPopT=setTimeout(()=>{el.classList.add('out');spPopT=setTimeout(()=>{el.hidden=true;el.classList.remove('out')},460)},3200);
@@ -850,8 +875,20 @@ addEventListener('resize',resize);
 let last=performance.now(),now0=0;
 function inView(x,y,m){return x>view.cx-m&&x<view.cx+view.w/view.s+m&&y>view.cy-m&&y<view.cy+view.h/view.s+m*2;}
 let lastPeriod=null;
+// 밤 이벤트: 대남방송(약 30%) · 해안 경계 탐조등(매일 밤)
+function nightStart(){const bc=Math.random()<.3;S.nightEv={day:S.day,bc};
+  showPop('🔦','해안 경계 탐조등이 켜졌어요','바닷가를 지키는 국군 경계 조명이에요. 갯벌·논 쪽을 훑는 밝은 빛에 들어가면 근처 생물이 놀라 도망가요!','warn');
+  if(bc)setTimeout(()=>{if(period()==='N')showPop('📢','대남방송 소음','북쪽 해안에서 기괴한 방송 소리가 들려와요. 시끄러운 소리에 놀란 생물들이 숨어 버렸어요. (오늘 밤은 생물이 덜 나와요)','warn');},4800);}
+const bcastOn=()=>period()==='N'&&S.nightEv&&S.nightEv.day===S.day&&S.nightEv.bc;
+const SL={x:(W+2)*T,y:26*T,len:T*19,half:.11,cool:0};
+const slAngle=t=>Math.PI+Math.sin(t/4200)*.75-.15;   // 서쪽(갯벌·논)을 천천히 훑음
+function inBeam(x,y,t){const a=Math.atan2(y-SL.y,x-SL.x),d=Math.hypot(x-SL.x,y-SL.y);if(d>SL.len)return false;let da=Math.abs(a-slAngle(t));da=Math.min(da,Math.PI*2-da);return da<SL.half;}
+function beamCheck(dt){SL.cool-=dt;if(period()!=='N'||SL.cool>0||!inBeam(player.x,player.y,performance.now()))return;SL.cool=6;
+  let n=0;for(const s of spots)if(s.state==='idle'&&s.sp.cat!=='식물'&&Math.hypot(s.x-player.x,s.y-player.y)<T*6){s.state='flee';s.ft=0;dropSpot(s);n++;}
+  const had=chain,k=breakChain();toast(`🔦 눈부신 탐조등 빛에 생물들이 놀라 도망갔어요!${had?(k?' '+keptMsg(k):' 체인이 끊겼어요.'):''}`,'bad');}
 function update(dt,now){
-  {const pd=period();if(pd!==lastPeriod){if(lastPeriod!==null)npcRoll();lastPeriod=pd;}}
+  {const pd=period();if(pd!==lastPeriod){if(lastPeriod!==null){if(pd==='N')nightStart();npcRoll();}lastPeriod=pd;}}
+  beamCheck(dt);
   npcUpdate(dt);
   S.clock+=dt*1.5;
   if(S.clock>=960){const ps=season();S.clock=0;S.day++;rollWeather();S.missions=makeMissions();spots.forEach(dropSpot);spots=[];
@@ -881,7 +918,7 @@ function update(dt,now){
   if(running&&player.moving){const R=(3.4-.7*S.up.shoe)*T;
     for(const s of spots)if(s.state==='idle'&&s.sp.cat!=='식물'&&Math.hypot(s.x-player.x,s.y-player.y)<R){s.state='flee';s.ft=0;dropSpot(s);s.host.sv+=6;
       {const had=chain;const k=breakChain();toast(had>0?(k>0?`💨 발소리에 놀라 무언가 도망쳤어요. `+keptMsg(k):'💨 발소리에 놀라 무언가 풀숲에서 도망쳤어요. 체인이 끊겼어요.'):'💨 발소리에 놀라 무언가 도망쳤어요. 천천히 다가가 보세요.','bad');}}}
-  spawnTimer-=dt;const night=period()==='N',maxS=(S.weather==='rain'?11:9)+2*S.up.feeder;
+  spawnTimer-=dt;const night=period()==='N',maxS=Math.round(((S.weather==='rain'?11:9)+2*S.up.feeder)*(bcastOn()?.5:1));
   if(spawnTimer<=0){spawnTimer=rnd(1.6,3)/(1+.2*S.up.feeder+(night?.15*S.up.light:0));if(spots.filter(s=>s.state==='idle').length<maxS)spawn();}
   for(const s of spots){s.age+=dt;if(s.state==='flee'){s.ft+=dt;continue}
     // 숨어 있는 생물이 가끔 풀숲을 흔든다
@@ -1003,6 +1040,9 @@ function render(t){
   // ! 표시
   for(const sp of spots){if(sp.state!=='idle')continue;if(Math.hypot(sp.x-player.x,sp.y-player.y)<T*1.8){const by=sp.host.y-(SPR[sp.host.type][sp.host.v].h)-14+Math.sin(t/200)*2;g.fillStyle='#fff2c9';g.strokeStyle='#1d3327';g.lineWidth=2;g.beginPath();g.arc(sp.x,by,10,0,7);g.fill();g.stroke();g.fillStyle='#1d3327';g.font='bold 14px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('!',sp.x,by+1);}}
   if(player.target){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.beginPath();g.arc(player.target.x,player.target.y,6+Math.sin(t/120)*2,0,7);g.stroke();}
+  // 해안 경계 탐조등 빛
+  if(period()==='N'){const a=slAngle(t),gg=g.createRadialGradient(SL.x,SL.y,10,SL.x,SL.y,SL.len);gg.addColorStop(0,'rgba(255,250,210,.5)');gg.addColorStop(.7,'rgba(255,250,210,.22)');gg.addColorStop(1,'rgba(255,250,210,0)');
+    g.save();g.globalCompositeOperation='lighter';g.fillStyle=gg;g.beginPath();g.moveTo(SL.x,SL.y);g.arc(SL.x,SL.y,SL.len,a-SL.half,a+SL.half);g.closePath();g.fill();g.restore();}
   // 구름 그림자
   if(S.weather!=='rain')for(const c of clouds){if(!inView(c.x,c.y,c.r))continue;const gg=g.createRadialGradient(c.x,c.y,c.r*.2,c.x,c.y,c.r);gg.addColorStop(0,'rgba(20,40,40,.13)');gg.addColorStop(1,'rgba(20,40,40,0)');g.fillStyle=gg;g.fillRect(c.x-c.r,c.y-c.r,c.r*2,c.r*2);}
   // 구역 이름
@@ -1035,7 +1075,8 @@ function frame(now){
 }
 let lastHud='';
 function hud(){
-  const k=clockText()+S.weather+S.points+chain+S.day;if(k===lastHud)return;lastHud=k;
+  const k=clockText()+S.weather+S.points+chain+S.day+JSON.stringify(S.stolen);if(k===lastHud)return;lastHud=k;
+  $('#cStolen').hidden=!S.stolen;if(S.stolen)$('#cStolenT').textContent=S.stolen.type==='gear'?UPG[S.stolen.k].name:S.stolen.amt.toLocaleString()+'점';
   $('#cClock').textContent=clockText();$('#cWeather').textContent=`${seasonInfo().ico} ${seasonInfo().n} · ${WEATHER[S.weather]}`;
   $('#cPts').textContent=S.points.toLocaleString();$('#cChainN').textContent=chain;
   $('#cChain').classList.toggle('hot',chain>=3);
@@ -1160,7 +1201,7 @@ function showResult(sp,v,pts,isNew,newVar,cm,info){
   const fact=v==='special'?`<b>${esc(sp.special.name)}</b>: ${esc(sp.special.fact)}<br><span class="muted">${esc(sp.fact)}</span>`:esc(sp.fact);
   $('#encBody').innerHTML=`<div class="result ${v==='special'?'glow':''}" style="display:flex;flex-direction:column;align-items:center;gap:8px">
     <div class="muted">${info?.photo?'📷 사진 관찰 성공':'🥅 채집 성공 · 관찰 후 제자리에 놓아줬어요'}</div>
-    <div class="big">${iconHTML(sp,v,110)}</div>
+    <div class="big zoomable" data-zoom-id="${esc(sp.id)}" data-zoom-v="${v||''}">${iconHTML(sp,v,110)}</div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center">${isNew?'<span class="new">NEW</span>':''}${vb}<span class="tag" style="color:${TIERS[sp.tier].col}">${TIERS[sp.tier].name}</span>${sp.prot?`<span class="tag prot">${esc(sp.prot)}</span>`:''}</div>
     <div class="enc-name">${esc(varName(sp,v))}</div>${rep}
     ${info?.size!=null?`<div class="sizebox"><span class="muted">${esc(sizeInfo(sp)[3])}</span> <b>${fmtSize(sp,info.size)}</b> <span class="vtag ${info.pct>=.95?'gold':'white'}">${sizeGrade(info.pct)} · ${pctText(info.pct)}</span>${info.bigRec?' <span class="new">최대 기록!</span>':''}${info.smallRec?' <span class="tag">최소 기록</span>':''}${info.sizeBonus?`<div class="muted" style="font-size:.85rem">큰 개체 보너스 +${info.sizeBonus}점</div>`:''}</div>`:''}
@@ -1202,7 +1243,7 @@ function renderTitle(b){
     ${titleConfirm?`<div class="savecard warn"><div class="ttl">정말 새로 시작할까요?</div><div class="muted">지금까지의 도감, 점수, 장비, 미션이 모두 지워지고 랭킹 점수도 0점부터 다시 시작해요. 되돌릴 수 없어요.</div>
       <div class="titlebtns"><button class="btn" id="tNewYes" style="background:var(--danger)">지우고 새로 시작</button><button class="btn alt" id="tNewNo">취소</button></div></div>`
     :`<div class="titlebtns">${save?'<button class="btn" id="tCont">▶ 이어하기</button><button class="btn alt" id="tNew">새로 시작하기</button>'+(S.ending?'<button class="btn alt" id="tEnd">🏆 엔딩 다시 보기</button>':''):'<button class="btn" id="tStart">▶ 탐험 시작</button>'}</div>`}
-    ${(()=>{const met=NPCS.filter(d=>S.neighbors[d.id]||S.neighbors[d.id+'_sp']).length;return `<div class="nbboard"><div class="muted">🤝 숨은 이웃 ${met} / ${NPCS.length}</div><div class="nbst">${NPCS.map(d=>{const spk=S.neighbors[d.id+'_sp'],k=S.neighbors[d.id]||spk,im=ART['npc_'+d.id];return `<span class="${k?'':'unk'}${spk?' sp':''}" title="${k?esc(d.name)+(spk?' · ✨ '+esc(d.sp.name):''):'???'}"><i>${im?`<img alt="" src="${im.src}">`:'🧑'}</i><small>${k?esc(d.name):'???'}</small></span>`}).join('')}</div></div>`})()}
+    ${(()=>{const met=NPCS.filter(d=>S.neighbors[d.id]||S.neighbors[d.id+'_sp']||S.neighbors[d.id+'_crash']).length;return `<div class="nbboard"><div class="muted">🤝 숨은 이웃 ${met} / ${NPCS.length}</div><div class="nbst">${NPCS.map(d=>{const spk=S.neighbors[d.id+'_sp'],crk=S.neighbors[d.id+'_crash'],k=S.neighbors[d.id]||spk||crk,im=ART['npc_'+d.id];return `<span class="${k?'':'unk'}${spk?' sp':''}" title="${k?esc(d.name)+(spk?' · ✨ '+esc(d.sp.name):'')+(crk?' · 🚗 히든':''):'???'}">${crk?'<b class="hid">🚗</b>':''}<i>${im?`<img alt="" src="${im.src}">`:'🧑'}</i><small>${k?esc(d.name):'???'}</small></span>`}).join('')}</div></div>`})()}
   </div>`;
   const go=()=>{closeSheet(true);last=performance.now();};
   const c=$('#tCont');if(c){c.onclick=go;c.focus();}
@@ -1274,7 +1315,7 @@ function renderDetail(b,s,mode){
   const back=()=>{renderDex(b);};
   if(mode==='special'){
     b.innerHTML=`<button class="x" id="back" style="margin-bottom:12px">← 도감으로</button>
-    <div class="detail"><div class="big" style="${sk?'':'filter:brightness(0) opacity(.35)'}">${iconHTML(s,'special',100)}</div>
+    <div class="detail"><div class="big${sk?' zoomable':''}" data-zoom-id="${esc(s.id)}" data-zoom-v="special" style="${sk?'':'filter:brightness(0) opacity(.35)'}">${iconHTML(s,'special',100)}</div>
     <div style="min-width:0"><h3>${sk?esc(s.special.name):'아직 만나지 못한 특별 개체'}</h3>
     <span class="vtag special" style="background:${s.special.c}">✨ 특별 개체</span> <span class="tag" style="color:${TIERS[s.tier].col}">${TIERS[s.tier].name}</span> <span class="tag muted">${esc(s.cat)}</span>
     <dl class="kv"><dt>원래 생물</dt><dd>${k?`<button class="linkbtn" id="toBase">${esc(s.name)}</button>`:'???'}</dd><dt>만나는 곳</dt><dd>${s.zones.map(z=>esc(ZONES[z])).join(', ')}</dd>
@@ -1285,7 +1326,7 @@ function renderDetail(b,s,mode){
     return;
   }
   b.innerHTML=`<button class="x" id="back" style="margin-bottom:12px">← 도감으로</button>
-  <div class="detail"><div class="big" style="${k?'':'filter:brightness(0) opacity(.35)'}">${iconHTML(s,null,100)}</div>
+  <div class="detail"><div class="big${k?' zoomable':''}" data-zoom-id="${esc(s.id)}" data-zoom-v="" style="${k?'':'filter:brightness(0) opacity(.35)'}">${iconHTML(s,null,100)}</div>
   <div style="min-width:0"><h3>${k?esc(s.name):'아직 만나지 못한 생물'}</h3>
   <span class="tag" style="color:${TIERS[s.tier].col}">${TIERS[s.tier].name}</span> <span class="tag muted">${esc(s.cat)}</span>${s.prot?` <span class="tag prot">${esc(s.prot)}</span>`:''}${s.reporter?' <span class="tag" style="color:var(--gold)">학생 제보</span>':''}
   <dl class="kv"><dt>만나는 곳</dt><dd>${s.zones.map(z=>esc(ZONES[z])).join(', ')}${isTree(s)?' (나무)':''}</dd><dt>시간대</dt><dd>${s.periods.map(p=>PERIODS[p]).join('·')}${s.rain==='only'?' (비 오는 날만)':s.rain==='boost'?' (비 오면 자주)':''}</dd><dt>계절</dt><dd>${seasonText(s)}</dd><dt>관찰 방법</dt><dd>${s.method==='net'?'채집망으로 잡았다 놓아주기':'사진으로 관찰하기'}</dd>
@@ -1319,11 +1360,14 @@ function renderShop(b){
    <div class="wbtns">${['sun','cloud','rain'].map(w=>w===S.weather?`<button class="btn" disabled>${WEATHER[w]} · 지금</button>`:`<button class="btn" data-w="${w}" ${S.points>=WEATHER_COST?'':'disabled'}>${WEATHER[w]} · ${WEATHER_COST}점</button>`).join('')}</div></div>
   <div class="row"><span style="font-family:var(--emoji);font-size:1.8rem">🕰️</span><div class="grow"><div class="ttl">시간 태엽 <span class="muted">지금: ${clockText()}</span></div><div class="muted">오늘 시간을 아침·낮·저녁·밤 중 원하는 때로 돌려요. 밤에만 나오는 생물(부엉이·장수풍뎅이·맹꽁이 등)을 만나러 갈 때 써 보세요. 23시가 지나면 다음 날 아침이 돼요.</div></div>
    <div class="wbtns">${TIME_SLOTS.map(([k,c])=>period()===k?`<button class="btn" disabled>${PERIODS[k]} · 지금</button>`:`<button class="btn" data-tm="${c}" ${S.points>=TIME_COST?'':'disabled'}>${PERIODS[k]} · ${TIME_COST}점</button>`).join('')}</div></div></div>
+  <div class="list" style="margin-top:8px"><div class="row"><span style="font-family:var(--emoji);font-size:1.8rem">🍌</span><div class="grow"><div class="ttl">원숭이 간식 (바나나) <span class="muted">가방에 ${S.bananas} / ${BANANA_MAX}개</span></div><div class="muted">${S.stolen?`<b style="color:var(--danger)">원숭이가 ${esc(stolenName(S.stolen))}을(를) 가져갔어요!</b> `:''}원숭이를 다시 만나면 자동으로 바나나를 주고, 훔쳐 간 것을 돌려받아요.</div></div>
+   <button class="btn" id="banBuy" ${S.points>=BANANA_COST&&S.bananas<BANANA_MAX?'':'disabled'}>${S.bananas>=BANANA_MAX?'가득 참':BANANA_COST+'점'}</button></div></div>
   <h4 style="margin:16px 0 8px">🎒 탐험 장비 <span class="muted" style="font-weight:400;font-size:.85rem">한 번 사면 계속 효과가 있어요</span></h4>
   <div class="list">${Object.entries(UPG).map(gear).join('')}</div>`;
   b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;if(S.up[k]>=UPG_MAX)return;const c=upCost(k);if(S.points<c)return;S.points-=c;S.up[k]++;S.shopDiscount=0;toast(`${UPG[k].ico} ${UPG[k].name} Lv.${S.up[k]}!`);saveSoon();renderShop(b)});
   b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{const w=x.dataset.w;if(S.points<WEATHER_COST||S.weather===w)return;S.points-=WEATHER_COST;setWeather(w);toast(`🌦️ 날씨가 바뀌었어요: ${WEATHER[w]}`,'gold');renderShop(b)});
   b.querySelectorAll('[data-tm]').forEach(x=>x.onclick=()=>{if(S.points<TIME_COST)return;S.points-=TIME_COST;setTimeSlot(+x.dataset.tm);toast(`🕰️ 시간을 돌렸어요: ${clockText()}`,'gold');renderShop(b)});
+  const bb=$('#banBuy');if(bb)bb.onclick=()=>{if(S.points<BANANA_COST||S.bananas>=BANANA_MAX)return;S.points-=BANANA_COST;S.bananas++;toast('🍌 바나나를 가방에 넣었어요!');saveSoon();renderShop(b)};
   const sb=$('#skipBuy');if(sb)sb.onclick=()=>{skipAsk=true;renderShop(b)};
   const sn=$('#skipNo');if(sn)sn.onclick=()=>{skipAsk=false;renderShop(b)};
   const sy=$('#skipYes');if(sy)sy.onclick=()=>{skipAsk=false;if(S.points<SEASON_SKIP_COST){renderShop(b);return}S.points-=SEASON_SKIP_COST;toast(`⏳ 모래시계를 뒤집었어요!`,'gold');skipSeason();};
@@ -1511,6 +1555,10 @@ function sndInit(){
   // 매미는 계속 울지 않고 커졌다 잦아들기를 되풀이
   const csw=c.createGain();csw.gain.value=.55;const cl=c.createOscillator();cl.frequency.value=.06;const clg=c.createGain();clg.gain.value=.45;cl.connect(clg).connect(csw.gain);cl.start();
   SND.L.cicada=layer(loopNoise('white'),[cb,ca,csw]);
+  // 대남방송: 멀리서 들리는 일그러진 웅웅 소리 (아주 작게)
+  {const bl=c.createBiquadFilter();bl.type='lowpass';bl.frequency.value=520;const bg=c.createGain();bg.gain.value=0;bl.connect(bg).connect(m);
+   for(const [f,ty] of [[146,'sawtooth'],[219,'square'],[97,'triangle']]){const o=c.createOscillator();o.type=ty;o.frequency.value=f;const v=c.createOscillator();v.frequency.value=.23+Math.random()*.2;const vg=c.createGain();vg.gain.value=f*.04;v.connect(vg).connect(o.frequency);v.start();const og=c.createGain();og.gain.value=.33;o.connect(og).connect(bl);o.start();}
+   const tr=c.createOscillator();tr.frequency.value=.9;const tg=c.createGain();tg.gain.value=.4;tr.connect(tg).connect(bg.gain);tr.start();SND.L.bcast=bg;}
   addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hidden?SND.ctx.suspend():SND.on&&SND.ctx.resume();});
   SND.ready=true;sndApply();
 }
@@ -1528,6 +1576,7 @@ function sndTick(dt){
   set('rain',rain&&!snow?.32*quiet:0);
   set('wave',((E.sea||0)*.9+(E.water||0)*.15)*quiet);
   set('wind',(se===3?.18:S.weather==='cloud'?.06:.02)*quiet);
+  set('bcast',bcastOn()?.045*quiet:0);
   set('cicada',se===1&&(p==='D'||p==='M')&&!rain?(.025+(E.forest||0)*.12)*quiet:0);
   if(quiet<1)return;
   const N=SND.next;
@@ -1569,7 +1618,9 @@ function sparkle(){const c=SND.ctx,t0=c.currentTime;
   // 살짝 '샤라랑' 하는 고음 잡음
   const n=c.createBufferSource();n.buffer=SND.white||(SND.white=noiseBuf(c,'white'));const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=4;bp.frequency.setValueAtTime(5000,t0);bp.frequency.exponentialRampToValueAtTime(9000,t0+.9);
   const ng=c.createGain();ng.gain.setValueAtTime(0,t0);ng.gain.linearRampToValueAtTime(.05,t0+.15);ng.gain.exponentialRampToValueAtTime(.0005,t0+1.2);n.connect(bp).connect(ng).connect(SND.master);n.start(t0);n.stop(t0+1.3);}
-function sfx(k){if(!SND.ready||!SND.on)return;if(k==='sparkle'){sparkle();return;}const seq={ok:[[784,0],[1175,.09]],new:[[784,0],[988,.08],[1319,.16]],special:[[1047,0],[1319,.07],[1568,.14],[2093,.21],[2637,.3]],fail:[[392,0],[294,.12]],season:[[523,0],[659,.25],[784,.5],[1047,.8]],end:[[523,0],[659,.3],[784,.6],[1047,.9],[1319,1.3],[1568,1.7]]}[k];if(!seq)return;
+function thud(){const c=SND.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.35);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+.45);o.connect(g).connect(SND.master);o.start(t);o.stop(t+.5);
+  const n=c.createBufferSource();n.buffer=SND.white||(SND.white=noiseBuf(c,'white'));const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=1.5;const ng=c.createGain();ng.gain.setValueAtTime(.12,t+.02);ng.gain.exponentialRampToValueAtTime(.0005,t+.3);n.connect(bp).connect(ng).connect(SND.master);n.start(t+.02);n.stop(t+.35);}
+function sfx(k){if(!SND.ready||!SND.on)return;if(k==='sparkle'){sparkle();return;}if(k==='thud'){thud();return;}const seq={ok:[[784,0],[1175,.09]],new:[[784,0],[988,.08],[1319,.16]],special:[[1047,0],[1319,.07],[1568,.14],[2093,.21],[2637,.3]],fail:[[392,0],[294,.12]],season:[[523,0],[659,.25],[784,.5],[1047,.8]],end:[[523,0],[659,.3],[784,.6],[1047,.9],[1319,1.3],[1568,1.7]]}[k];if(!seq)return;
   for(const [f,d] of seq){const {o,g,t}=voice(k==='fail'?'triangle':'sine',f,1.2,0,0),t0=t+d;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(k==='fail'?.08:.09,t0+.02);g.gain.exponentialRampToValueAtTime(.0005,t0+(k==='season'||k==='end'?1.4:.5));o.stop(t0+1.5);}}
 $('#bSnd').onclick=sndToggle;
 if(!SND.on){$('#bSnd').setAttribute('aria-pressed','false');$('#bSnd').firstChild.nodeValue='🔇';}
@@ -1585,6 +1636,8 @@ const NPCS=[
    line:'새는 왜 날까? 날 수 있어서일까, 날고 싶어서일까… 음, 너는 어떻게 생각하니? 생각하는 탐험가에게는 특별한 행운이 따르지.'}},
  {id:'susan',name:'수산T',role:'기술가정 선생님',walk:'npcw_susan',zones:['kitchen','path'],periods:'MD',h:72,
   line:'자연을 관찰한다는 건 결국 질문을 던지는 일이야. "이 생물은 왜 여기 살까?" 오늘은 어떤 질문을 찾았니? 좋은 질문에는 선물이 따라오는 법이지.',gift:'mission',
+  crash:{name:'수산T',role:'…어? 깁스를 하고 있어요!',walk:'npcw_susan_crash',img:'npc_susan_crash',gift:'crash',
+   line:'하하… 놀랐지? 출근길에 차 사고가 났는데, 안전띠 덕분에 팔 하나로 끝났어. 차는 고치면 되지만 사람은 아니잖아? 너희도 차 타면 꼭 안전띠 매기!'},
   sp:{name:'도덕 수산T',role:'오늘은… 도덕 선생님?!',walk:'npcw_susan_sp',img:'npc_susan_sp',gift:'mission2',
    line:'생물을 놓아주는 건 규칙이라서가 아니라, 그 생명을 존중하기 때문이야. 존중은 보이지 않는 곳에서도 지키는 거란다.'}},
  {id:'jinseong',name:'진성T',role:'도덕 선생님',walk:'npcw_jinseong',zones:['flower','meadow'],periods:'DE',h:70,
@@ -1593,35 +1646,74 @@ const NPCS=[
    line:'짜잔, 직접 만든 새집이야! 기정T께 드리려고 했는데… 너도 하나 만들어 볼래? 재료비는 내가 조금 보태 줄게.'}},
  {id:'birder',name:'탐조인 아저씨',role:'새를 찍는 사진가',zones:['paddy','tidal'],periods:'M',h:70,
   line:'쉿… 조용히. 소리 내면 다 날아가 버려. 방금 저쪽에서 귀한 녀석을 봤거든.',gift:'hint'},
- {id:'night',name:'당직 선생님',role:'밤에 학교를 지키는 선생님',zones:['field','flower'],periods:'N',h:70,
-  line:'늦었는데 아직 탐험 중이야? 밤에는 발밑을 조심하고, 손전등 꼭 챙기렴. 자, 힘내라고 주는 거야.',gift:'points'},
+ {id:'night',name:'당직 선생님',role:'밤에 학교를 지키는 선생님',zones:['field','flower'],periods:'N',h:70,hostile:true,angry:'npc_night_angry',
+  line:'아니, 이 시간에 왜 아직 학교에 있어?! 위험하잖아! 당장 집에 가!',gift:'kickout'},
  {id:'scarecrow',name:'허수아비',role:'논을 지키는 허수아비',zones:['paddy'],periods:'MDEN',h:78,still:true,
   line:'…………',gift:null},
 ];
 let npc=null;
-const nInfo=n=>n.sp?Object.assign({},n.def,n.def.sp):Object.assign({img:'npc_'+n.def.id},n.def);
+const nInfo=n=>n.crash?Object.assign({},n.def,n.def.crash):n.sp?Object.assign({},n.def,n.def.sp):Object.assign({img:'npc_'+n.def.id},n.def,n.angry&&ART[n.def.angry]?{img:n.def.angry}:{});
+const MONKEY={id:'monkey',name:'원숭이',role:'어디선가 탈출한 원숭이',walk:'npcw_monkey',img:'npc_monkey',zones:['forest','field','kitchen','meadow'],periods:'MD',h:40,monkey:true};
+const NPC_CRASH_P=.05;   // 수산T가 차 사고 난 모습으로 나올 확률 (히든)
 const NPC_SP_P=.15;   // 선생님이 역할이 바뀐 모습으로 나올 확률
 const npcDef=id=>NPCS.find(d=>d.id===id);
 function npcTiles(def){const out=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!def.zones.includes(zone[i]))continue;
   if(def.id==='night'&&y>19)continue;if(def.still&&tile[i]!==TL.PADDY)continue;const cx=(x+.5)*T,cy=(y+.5)*T;if(!blocked(cx,cy))out.push([cx,cy]);}return out;}
 function spawnNPC(def,near,forceSp){const ts=npcTiles(def);if(!ts.length)return null;
   let pool=ts.filter(([x,y])=>{const d=Math.hypot(x-player.x,y-player.y)/T;return near?d>2&&d<7:d>5&&d<16;});if(!pool.length)pool=ts;
-  const [x,y]=pick(pool);npc={def,x,y,tx:x,ty:y,age:0,life:def.still?150:100,step:0,face:1,moving:false,stuck:0,fade:0,leaving:false,gifted:false,sp:!!def.sp&&(forceSp===true||(forceSp!==false&&Math.random()<NPC_SP_P))};
+  const [x,y]=pick(pool);const crash=!!def.crash&&!!ART[def.crash.img]&&(forceSp==='crash'||(forceSp===undefined&&Math.random()<NPC_CRASH_P));
+  npc={def,x,y,tx:x,ty:y,age:0,life:def.still?150:def.monkey?60:100,step:0,face:1,moving:false,stuck:0,fade:0,leaving:false,gifted:false,crash,sp:!crash&&!!def.sp&&(forceSp===true||(forceSp!==false&&forceSp!=='crash'&&Math.random()<NPC_SP_P))};
   if(def.id==='scarecrow')specialAlert();   // 학생들이 속도록 특별 개체와 똑같은 알림
+  if(crash)showPop('🚗💥','쾅! 어디선가 차 사고 나는 소리가 들려요…','깜짝 놀랐어요. 다친 사람은 없을까요? 주변을 살펴보세요.','crash','thud');
   return npc;}
-function npcRoll(){if(npc)return;if(Math.random()>.016)return;   // 하루(시간대 4번)에 약 6%
-  const p=period(),el=NPCS.filter(d=>d.periods.includes(p));if(el.length)spawnNPC(pick(el),false);}
+function npcRoll(){if(npc)return;const p=period();
+  if(p==='N'&&Math.random()<.25){spawnNPC(npcDef('night'),false);return;}            // 밤에는 당직 선생님이 자주 순찰
+  if((p==='M'||p==='D')&&Math.random()<(S.stolen?.3:.03)){spawnNPC(MONKEY,false);return;}  // 원숭이 (훔쳐 간 게 있으면 자주)
+  if(Math.random()>.016)return;   // 그 밖의 이웃: 하루(시간대 4번)에 약 6%
+  const el=NPCS.filter(d=>d.periods.includes(p)&&!d.hostile);if(el.length)spawnNPC(pick(el),false);}
 function npcUpdate(dt){if(!npc)return;const n=npc;n.age+=dt;n.fade=Math.min(1,n.fade+dt*1.5);
   if(isDisguised(n)&&!n.leaving&&Math.random()<dt*14)particles.push({x:n.x+rnd(-16,16),y:n.y-6+rnd(-18,4),vy:-rnd(14,30),life:1,c:'#ffd54a'});
   if(n.age>n.life&&!n.leaving)n.leaving=true;if(n.leaving){n.fade-=dt*2.2;if(n.fade<=0){npc=null;}return;}
   if(n.def.still||n.talking){n.moving=false;return;}
+  const pd=Math.hypot(player.x-n.x,player.y-n.y);
+  if(n.def.hostile&&!n.caught){   // 손전등 빛(앞쪽 원뿔)이나 아주 가까이서 들키면 쫓아옴
+    const ang=Math.atan2(player.y-n.y,player.x-n.x),face=n.face>0?0:Math.PI,da=Math.abs(((ang-face+Math.PI*3)%(Math.PI*2))-Math.PI);
+    if(pd<T*1.6||(pd<T*4.5&&da<.45)){if(!n.chasing){n.chasing=true;n.angry=true;toast('🔦 "거기 누구야?!" 당직 선생님에게 들켰어요! 도망가요!','bad');}}
+    if(n.chasing){n.tx=player.x;n.ty=player.y;if(pd>T*7){n.chasing=false;toast('휴… 당직 선생님을 따돌렸어요.');}}
+    if(pd<T*.9){n.caught=true;talkNPC(n,true);return;}}
+  if(n.def.monkey&&!n.fleeing&&pd<T*.95){monkeyMeet(n);return;}
   const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);
   if(d<4){n.moving=false;if(Math.random()<dt*.6){const ts=npcTiles(n.def).filter(([x,y])=>Math.hypot(x-n.x,y-n.y)<T*5);if(ts.length){const [x,y]=pick(ts);n.tx=x;n.ty=y;}}return;}
-  const sp=38*dt,ox=n.x,oy=n.y,ux=dx/d,uy=dy/d;
+  const sp=(n.fleeing?150:n.chasing?70:n.def.monkey?62:38)*dt,ox=n.x,oy=n.y,ux=dx/d,uy=dy/d;
   if(!blocked(n.x+ux*sp,n.y))n.x+=ux*sp;if(!blocked(n.x,n.y+uy*sp))n.y+=uy*sp;
-  n.moving=true;n.step+=dt*7;if(Math.abs(ux)>.2)n.face=ux>0?1:-1;
+  n.moving=true;n.step+=dt*(n.def.monkey||n.fleeing||n.chasing?11:7);if(Math.abs(ux)>.2)n.face=ux>0?1:-1;
   if(Math.hypot(n.x-ox,n.y-oy)<sp*.2){n.stuck+=dt;if(n.stuck>.6){n.tx=n.x;n.ty=n.y;n.stuck=0;}}else n.stuck=0;}
-function nearNPC(){return npc&&!npc.leaving&&Math.hypot(npc.x-player.x,npc.y-player.y)<T*1.7?npc:null;}
+function nearNPC(){return npc&&!npc.leaving&&!npc.def.hostile&&!npc.def.monkey&&Math.hypot(npc.x-player.x,npc.y-player.y)<T*1.7?npc:null;}
+// 원숭이: 부딪히면 훔치고, 바나나가 있으면 돌려줌
+const stolenName=st=>st.type==='gear'?`${UPG[st.k].ico} ${UPG[st.k].name}`:`💰 ${st.amt.toLocaleString()}점`;
+function monkeyFlee(n){n.fleeing=true;const a=Math.atan2(n.y-player.y,n.x-player.x);n.tx=n.x+Math.cos(a)*T*12;n.ty=n.y+Math.sin(a)*T*12;n.life=n.age+3.5;}
+function monkeyMeet(n){
+  let title,msg,ok=false;
+  if(S.stolen){
+    if(S.bananas>0){S.bananas--;const st=S.stolen;if(st.type==='gear')S.up[st.k]=Math.max(S.up[st.k],st.lv);else S.points+=st.amt;S.points+=50;S.total+=50;S.stolen=null;ok=true;
+      title='🍌 바나나를 받은 원숭이가 신이 났어요!';msg=`원숭이가 훔쳐 간 ${stolenName(st)}을(를) 돌려줬어요. 고맙다는 듯 +50점도 남기고 갔어요.`;}
+    else{toast('🐒 키키! 바나나가 없네? 원숭이가 약 올리며 도망갔어요. (상점에서 바나나를 사 두세요)','bad');sfx('fail');monkeyFlee(n);updateDots();return;}}
+  else{const gears=Object.keys(UPG).filter(k=>S.up[k]>0),amt=Math.min(500,Math.floor(S.points*.15));
+    if(gears.length&&(Math.random()<.5||amt<10)){const k=pick(gears);S.stolen={type:'gear',k,lv:S.up[k]};S.up[k]=0;}
+    else if(amt>=10){S.stolen={type:'points',amt};S.points-=amt;}
+    else{toast('🐒 원숭이가 가방을 뒤졌지만 가져갈 게 없었어요. 키키!');monkeyFlee(n);return;}
+    title='🐒 원숭이가 가방에서 무언가를 훔쳐 달아났어요!';msg=`${stolenName(S.stolen)}을(를) 빼앗겼어요! 원숭이를 다시 만났을 때 🍌 바나나가 있으면 돌려받을 수 있어요. (상점 → 특별 도구)`;sfx('fail');}
+  saveNow();updateDots();
+  mode='talk';n.talking=true;player.target=null;player.pending=null;for(const k in keys)keys[k]=false;
+  const one=ART.npc_monkey;
+  $('#encBody').innerHTML=`<div class="nbtalk"><div class="big">${one?`<img alt="" src="${one.src}">`:'🐒'}</div>
+    <span class="vtag" style="background:${ok?'var(--leaf-2)':'#f8e3de'}">🐒 말썽꾸러기 원숭이</span>
+    <div class="enc-name">${esc(title)}</div><div class="fact" style="background:${ok?'var(--gold-2)':'var(--paper)'}">${esc(msg)}</div>
+    <div class="muted" style="font-size:.85rem">우리나라에는 야생 원숭이가 살지 않아요. 키우던 동물을 함부로 버리거나 놓치면 사람과 자연 모두 곤란해져요.</div>
+    <div class="titlebtns"><button class="btn" id="nbOk">${ok?'잘 가!':'으악, 알겠어요…'}</button></div></div>`;
+  $('#enc').hidden=false;
+  $('#nbOk').onclick=()=>{$('#enc').hidden=true;mode='map';n.talking=false;last=performance.now();monkeyFlee(n);};$('#nbOk').focus();
+}
 // 허수아비는 가까이 가기 전까지 특별 개체처럼 보이게 위장: 금빛 반짝임 + 동물 같은 작은 검은 실루엣 + ! 표시
 const isDisguised=n=>n.def.id==='scarecrow'&&!n.revealed;
 function drawDisguise(g,n,t){const d=Math.hypot(n.x-player.x,n.y-player.y),reveal=(3.2+.8*S.up.luck+(period()==='N'?S.up.light:0))*T;
@@ -1632,6 +1724,9 @@ function drawDisguise(g,n,t){const d=Math.hypot(n.x-player.x,n.y-player.y),revea
   if(d<T*1.8){const by=n.y-46+Math.sin(t/200)*2;g.fillStyle='#fff2c9';g.strokeStyle='#1d3327';g.lineWidth=2;g.beginPath();g.arc(n.x,by,10,0,7);g.fill();g.stroke();
     g.fillStyle='#1d3327';g.font='bold 14px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('!',n.x,by+1);}}
 function drawNPC(g,n,t){if(isDisguised(n)){drawDisguise(g,n,t);return;}
+  if(n.def.hostile&&!n.leaving){const dir=n.chasing?Math.atan2(player.y-n.y,player.x-n.x):(n.face>0?0:Math.PI),L=T*4.5,ox=n.x+n.face*14,oy=n.y-30;
+    const gg=g.createRadialGradient(ox,oy,4,ox,oy,L);gg.addColorStop(0,'rgba(255,244,170,.8)');gg.addColorStop(1,'rgba(255,244,170,0)');
+    g.save();g.globalAlpha=clamp(n.fade,0,1);g.globalCompositeOperation='lighter';g.fillStyle=gg;g.beginPath();g.moveTo(ox,oy);g.arc(ox,oy,L,dir-.45,dir+.45);g.closePath();g.fill();g.restore();}
   const def=nInfo(n),wk=def.walk&&ART[def.walk],one=ART[def.img];
   g.save();g.globalAlpha=clamp(n.fade,0,1);
   g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(n.x,n.y+5,def.still?8:11,4,0,0,7);g.fill();
@@ -1641,13 +1736,16 @@ function drawNPC(g,n,t){if(isDisguised(n)){drawDisguise(g,n,t);return;}
     if(n.moving)g.rotate(Math.sin(n.step*1.6)*.03);g.drawImage(one,-w/2,-h-bob,w,h);}
   else{g.fillStyle='#53695a';g.beginPath();g.roundRect(-8,-40,16,40,6);g.fill();}
   g.restore();
-  if(!n.leaving&&Math.hypot(n.x-player.x,n.y-player.y)<T*3.5){const by=n.y-def.h-8+Math.sin(t/220)*2;g.fillStyle='#fbfcf6';g.strokeStyle='#1d3327';g.lineWidth=2;
+  if(!n.leaving&&!n.def.hostile&&!n.def.monkey&&Math.hypot(n.x-player.x,n.y-player.y)<T*3.5){const by=n.y-def.h-8+Math.sin(t/220)*2;g.fillStyle='#fbfcf6';g.strokeStyle='#1d3327';g.lineWidth=2;
     g.beginPath();g.roundRect(n.x-14,by-12,28,20,8);g.fill();g.stroke();g.font='13px '+EMOJI_FONT;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1d3327';g.fillText('💬',n.x,by-2);}}
+function kickHome(){S.points=Math.max(0,S.points-50);chain=0;S.clock=959.9;saveNow();updateDots();}
 function npcGift(n){const g=nInfo(n).gift;
   if(g==='luck'){S.luckSpawns=3;S.luckMul=2;return '✨ 다음에 나타나는 생물 3마리는 특별 개체가 나올 확률이 2배예요!';}
   if(g==='luck3'){S.luckSpawns=3;S.luckMul=3;return '✨ 철학적 행운! 다음에 나타나는 생물 3마리는 특별 개체가 나올 확률이 3배예요!';}
   if(g==='mission2'){const ms=S.missions.filter(m=>!m.done).slice(0,2);ms.forEach(m=>{m.prog=m.goal;m.done=true});updateDots();
     if(ms.length)return `🎯 미션 ${ms.length}개를 완료로 바꿔 줬어요. 미션 창에서 보상을 받으세요!`;S.points+=150;S.total+=150;return '🎯 오늘 미션은 이미 다 했구나! 대신 +150점을 받았어요.';}
+  if(g==='kickout'){return '🏠 집으로 쫓겨났어요! 다음 날 아침으로 넘어가요. (−50점, 체인 0)';}
+  if(g==='crash'){S.points+=100;S.total+=100;S.chainShield=1;return '🩹 +100점, 그리고 약속의 배지! 다음 한 번은 실패해도 체인이 끊기지 않아요.';}
   if(g==='promise'){S.chainShield=1;return '🤝 약속의 배지! 다음 한 번은 관찰에 실패하거나 생물이 도망가도 체인이 끊기지 않아요.';}
   if(g==='shop'){S.points+=150;S.total+=150;S.shopDiscount=1;return '🪚 +150점, 그리고 다음 장비를 20% 싸게 살 수 있어요!';}
   if(g==='mission'){const m=S.missions.find(m=>!m.done);if(m){m.prog=m.goal;m.done=true;updateDots();return `🎯 "${m.text}" 미션을 완료로 바꿔 줬어요. 미션 창에서 보상을 받으세요!`;}
@@ -1657,26 +1755,33 @@ function npcGift(n){const g=nInfo(n).gift;
     S.points+=60;S.total+=60;return '🔭 오늘은 귀한 녀석이 안 보이네. 대신 +60점을 받았어요.';}
   if(g==='points'){S.points+=50;S.total+=50;return '🍫 +50점! 밤 탐험을 응원받았어요.';}
   return '';}
-function talkNPC(n){if(mode!=='map')return;n.revealed=true;mode='talk';n.talking=true;player.target=null;player.pending=null;for(const k in keys)keys[k]=false;
-  const def=nInfo(n),key=n.def.id+(n.sp?'_sp':''),first=!S.neighbors[key];let giftTxt='';
+function talkNPC(n,forced){if(mode!=='map')return;n.revealed=true;mode='talk';n.talking=true;player.target=null;player.pending=null;for(const k in keys)keys[k]=false;
+  const def=nInfo(n),key=n.def.id+(n.crash?'_crash':n.sp?'_sp':''),first=!S.neighbors[key];let giftTxt='';
   if(!n.gifted){n.gifted=true;S.neighbors[key]=(S.neighbors[key]||0)+1;giftTxt=npcGift(n);saveNow();}
   const met=NPCS.filter(d=>S.neighbors[d.id]||S.neighbors[d.id+'_sp']).length,one=ART[def.img];
   const sc=def.id==='scarecrow';
   $('#encBody').innerHTML=`<div class="nbtalk">
     <div class="big">${one?`<img alt="" src="${one.src}">`:'🧑'}</div>
-    <span class="vtag" style="background:${n.sp?'var(--gold)':'var(--leaf-2)'}">${n.sp?'✨ 특별한 숨은 이웃':'🤝 숨은 이웃'}</span>
+    <span class="vtag" style="background:${n.def.hostile?'#f8e3de':n.crash?'#ffd5c8':n.sp?'var(--gold)':'var(--leaf-2)'}">${n.def.hostile?'🚨 들켰다!':n.crash?'🚗 히든 이웃':n.sp?'✨ 특별한 숨은 이웃':'🤝 숨은 이웃'}</span>
     <div class="enc-name">${esc(sc?'사람… 인가요?':def.name)}</div><div class="muted">${esc(sc?'논 한가운데 누군가 서 있어요':def.role)}</div>
     <div class="bubble">${esc(def.line)}</div>
     ${sc?'<div class="fact">사람인 줄 알았는데 <b>허수아비</b>였어요! 팔에 앉은 참새가 짹짹거려요. 🌾</div>':''}
     ${giftTxt?`<div class="fact" style="background:var(--gold-2)">${esc(giftTxt)}</div>`:''}
-    ${first?`<div class="muted">${n.sp?'🌟 역할이 바뀐 선생님을 처음 만났어요! 스티커판에 금테가 붙어요.':`🎉 숨은 이웃을 처음 만났어요! 시작 화면 스티커판 ${met} / ${NPCS.length}`}</div>`:''}
+    ${first&&!n.def.hostile?`<div class="muted">${n.crash?'🚗 히든 이웃을 만났어요! 스티커판에 🚗 표시가 붙어요.':n.sp?'🌟 역할이 바뀐 선생님을 처음 만났어요! 스티커판에 금테가 붙어요.':`🎉 숨은 이웃을 처음 만났어요! 시작 화면 스티커판 ${met} / ${NPCS.length}`}</div>`:''}
     <div id="nbPhoto" class="muted"></div>
     <div class="titlebtns"><button class="btn alt" id="nbCam">📷 사진 찍기</button><button class="btn" id="nbOk">고마워요!</button></div></div>`;
   $('#enc').hidden=false;
   $('#nbCam').onclick=()=>{$('#nbPhoto').innerHTML=sc?'📸 찰칵! 허수아비는 사진 찍어도 괜찮대요 😄':'📵 <b>사람은 허락 없이 찍으면 안 돼요!</b> 얼굴이 나온 사진에는 초상권이 있어서, 찍거나 올리기 전에 꼭 허락을 받아야 해요.';sfx(sc?'ok':'fail');};
-  $('#nbOk').onclick=()=>{$('#enc').hidden=true;mode='map';n.talking=false;last=performance.now();if(sc)n.leaving=true;else n.life=Math.min(n.life,n.age+12);};
+  $('#nbOk').onclick=()=>{$('#enc').hidden=true;mode='map';n.talking=false;last=performance.now();if(sc)n.leaving=true;else if(n.def.hostile){n.leaving=true;kickHome();}else n.life=Math.min(n.life,n.age+12);};
   $('#nbOk').focus();
 }
+
+/* ================= 크게 보기 (발견한 생물 그림을 누르면) ================= */
+function openZoom(sp,v){const a=v==='special'&&ART['crs_'+sp.id]||ART['cr_'+sp.id];if(!a&&!sp.src)return;
+  $('#zoomImg').src=a?a.src:sp.src;$('#zoomImg').style.filter=a?'':filterFor(sp,v);$('#zoomCap').textContent=varName(sp,v||null);$('#zoom').hidden=false;}
+document.addEventListener('click',e=>{const z=e.target.closest&&e.target.closest('.zoomable');if(z){const sp=byId(z.dataset.zoomId);if(sp){e.stopPropagation();openZoom(sp,z.dataset.zoomV||null);}}},true);
+$('#zoom').onclick=()=>{$('#zoom').hidden=true;};
+addEventListener('keydown',e=>{if(!$('#zoom').hidden&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();$('#zoom').hidden=true;}},true);
 
 /* ================= 교사용 관리자 모드 ================= */
 // 비밀번호는 해시로만 비교 (정적 사이트라 완전한 보안은 아니고, 학생이 실수로 들어오는 것을 막는 용도)
@@ -1718,7 +1823,7 @@ function renderAdmin(b){
    <select id="adV"><option value="">보통 개체</option><option value="giant" ${adminV==='giant'?'selected':''}>거대 개체</option>${cur.special?`<option value="special" ${adminV==='special'?'selected':''}>✨ 특별: ${esc(cur.special.name)}</option>`:''}</select>
    <button class="btn" id="adSpawn">불러오기</button></div>
   <h4>🤝 숨은 이웃 불러오기 <span class="muted">시간대와 상관없이 근처에 나타나요</span></h4>
-  <div class="arow"><select id="adNpc">${NPCS.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`+(d.sp?`<option value="${d.id}:sp">✨ ${esc(d.sp.name)}</option>`:'')).join('')}</select><button class="btn" id="adNpcGo">불러오기</button></div>
+  <div class="arow"><select id="adNpc">${NPCS.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`+(d.sp?`<option value="${d.id}:sp">✨ ${esc(d.sp.name)}</option>`:'')+(d.crash?`<option value="${d.id}:crash">🚗 차 사고 ${esc(d.name)}</option>`:'')).join('')}<option value="monkey">🐒 원숭이</option></select><button class="btn" id="adNpcGo">불러오기</button></div>
   <h4>🗓️ 계절·날씨·시간 <span class="muted">무료로 바꿔요</span></h4>
   <div class="arow">${SEASONS.map((x,i)=>btn(`data-as="${i}"`,`${x.ico} ${x.n}`,i===season())).join('')}</div>
   <div class="arow">${['sun','cloud','rain'].map(w=>btn(`data-aw="${w}"`,WEATHER[w],w===S.weather)).join('')}</div>
@@ -1745,7 +1850,7 @@ function renderAdmin(b){
   $('#adDexSp').onclick=()=>{fill(true);re('특별 개체까지 모두 발견한 것으로 바꿨어요.')};
   $('#adEnd').onclick=()=>{closeSheet();showEnding(true,false)};
   $('#adEndT').onclick=()=>{closeSheet();showEnding(true,true)};
-  $('#adNpcGo').onclick=()=>{const [id,v]=$('#adNpc').value.split(':'),d=npcDef(id);npc=null;const n=spawnNPC(d,true,v==='sp');if(!n){re('나타날 자리가 없어요.');return}adminMsg='';closeSheet();if(d.id!=='scarecrow')toast(`🤝 근처에 ${nInfo(n).name}이(가) 나타났어요!`,'gold');};
+  $('#adNpcGo').onclick=()=>{const [id,v]=$('#adNpc').value.split(':'),d=id==='monkey'?MONKEY:npcDef(id);npc=null;const n=spawnNPC(d,true,v==='sp'?true:v==='crash'?'crash':false);if(!n){re('나타날 자리가 없어요.');return}adminMsg='';closeSheet();if(d.id!=='scarecrow'&&!n.crash)toast(`🤝 근처에 ${nInfo(n).name}이(가) 나타났어요!`,'gold');};
   $('#adOff').onclick=()=>{setAdmin(false);closeSheet();toast('관리자 모드를 껐어요.')};
 }
 
