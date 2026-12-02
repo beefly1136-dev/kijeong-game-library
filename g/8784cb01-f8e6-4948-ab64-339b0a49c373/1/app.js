@@ -1,5 +1,6 @@
 /* 지식재산 방탈출 게임
- * 흐름: 1구역(미션 1, 도면, 3D 프린터) → 2구역(현판, 미션 2) → 3구역(금고, 발명 노트, 미션 3, 신소재 서랍)
+ * 흐름: 1구역(미션 1, 도면, 방향 자물쇠, 3D 프린터) → 2구역(현판, 미션 2, 색깔 자물쇠)
+ *       → 3구역(금고 다이얼, 발명 노트, 미션 3, 신소재 서랍)
  *       → 4구역(미션 4 조립, 미션 5 출원) → 1구역 도어락 탈출
  * 그림 파일과 클릭 영역은 game-config.js에서 바꿉니다.
  */
@@ -40,6 +41,11 @@
       err() { tone(220, 0.18, "sawtooth", 0.05); },
       item() { [523, 659, 784].forEach((f, i) => tone(f, 0.12, "triangle", 0.08, i * 0.08)); },
       win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, "triangle", 0.09, i * 0.12)); },
+      alarm() { [880, 660, 880, 660].forEach((f, i) => tone(f, 0.18, "square", 0.05, i * 0.2)); },
+      unlock() { tone(392, 0.08, "square", 0.05); tone(784, 0.22, "triangle", 0.09, 0.1); },
+      tick() { tone(1250, 0.03, "square", 0.025); },
+      bulb() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.12, "triangle", 0.07, i * 0.07)); },
+      combo(n) { tone(520 + Math.min(n, 8) * 70, 0.12, "triangle", 0.07); },
     };
   })();
 
@@ -52,7 +58,7 @@
   ];
 
   const ITEMS = {
-    key: { name: "금고 마스터 키", img: "item-master-key.webp", desc: "3구역 보안 금고를 여는 열쇠 카드예요." },
+    key: { name: "금고 마스터 키", img: "item-master-key.webp", desc: "3구역 보안 금고를 여는 열쇠 카드예요. 뒷면에 '금고 다이얼 = 특허권 → 실용신안권 → 디자인권의 보호 기간(년)'이라고 적혀 있어요." },
     frame: { name: "3D 우산 뼈대", img: "item-umbrella-frame.webp", desc: "3D 프린터로 뽑은 튼튼한 우산 뼈대예요." },
     gasket: { name: "탄성 가스켓", img: "item-elastic-gasket.webp", desc: "우산 천을 훑어서 빗물을 짜내는 실리콘 고리예요." },
     cap: { name: "규조토 캡", img: "item-diatomite-cap.webp", desc: "남은 물기를 빠르게 빨아들이는 규조토 캡이에요." },
@@ -101,6 +107,26 @@
     { icon: "🥤", name: "주름 빨대", desc: "주름을 넣어서 원하는 방향으로 꺾을 수 있게 만든 빨대", a: "invention" },
     { icon: "📝", name: "포스트잇", desc: "약한 풀을 발라 붙였다 뗐다 할 수 있게 만든 메모지", a: "invention" },
   ];
+
+  const M1A_IMG = {
+    "만유인력 법칙": "m1-gravity.webp", "산소": "m1-oxygen.webp", "X선": "m1-xray.webp", "페니실린": "m1-penicillin.webp", "공룡 화석": "m1-fossil.webp",
+    "지우개 달린 연필": "m1-eraser-pencil.webp", "벨크로(찍찍이)": "m1-velcro.webp", "날개 없는 선풍기": "m1-bladeless-fan.webp", "주름 빨대": "m1-bendy-straw.webp", "포스트잇": "m1-sticky-note.webp",
+  };
+  M1A.forEach((q) => { q.img = M1A_IMG[q.name]; });
+
+  /* ---------- 자물쇠 ---------- */
+  const PENALTY = 20; // 틀리면 줄어드는 시간(초)
+  const HINT_MAX = 3; // 처음 힌트 개수
+  const DIR_CODE = ["up", "right", "down", "left", "up"]; // 1구역 서랍장 방향 자물쇠
+  const ARW = { up: "↑", right: "→", down: "↓", left: "←" };
+  const COLORS = [
+    { v: "blue", name: "파랑", hex: "#2563eb" }, { v: "green", name: "초록", hex: "#16a34a" }, { v: "purple", name: "보라", hex: "#9333ea" },
+    { v: "orange", name: "주황", hex: "#ea580c" }, { v: "pink", name: "분홍", hex: "#db2777" },
+  ];
+  const COLOR_CODE = ["blue", "green", "purple"]; // 2구역 심사대 색깔 자물쇠: 특허권, 실용신안권, 디자인권 현판 색
+  const DIAL_CODE = [20, 10, 20]; // 3구역 금고 다이얼: 특허권 20년, 실용신안권 10년, 디자인권 20년
+  // 숨은 황금 전구 위치 [가로 %, 세로 %] (game-config.js의 BULB_LAYOUT으로 바꿀 수 있어요)
+  const BULBS = { room_center: [31, 23.5], room_left: [67.5, 51.5], room_right: [30, 24.5], room_stage2: [87.5, 63.5] };
 
   const SCAMPER = [
     { v: "S", name: "대체하기", sub: "재료나 방법을 바꿔요" },
@@ -185,6 +211,7 @@
     v: 3, started: false, zone: 0,
     f: {}, it: {}, clues: [], wrong: {},
     limit: 45 * 60, elapsed: 0, practice: false, escape: 0, hints: 0,
+    hintsLeft: HINT_MAX, bulbs: {}, combo: 0, maxCombo: 0,
     report: { name: "", school: "", learned: "", feeling: "" },
   });
   let S = fresh();
@@ -203,10 +230,43 @@
 
   const F = (k) => !!S.f[k];
   const has = (k) => !!S.it[k];
-  const wrong = (k) => { S.wrong[k] = (S.wrong[k] || 0) + 1; save(); };
+  // 틀리면: 기록 + 콤보 끊김 + 시간 감점 (연습 모드는 감점 없음)
+  const wrong = (k) => {
+    S.wrong[k] = (S.wrong[k] || 0) + 1;
+    S.combo = 0;
+    flashOX(false);
+    if (!S.practice && !F("door")) {
+      S.elapsed += PENALTY;
+      fx(`⏱ -${PENALTY}초`, "fx-penalty", 1500);
+      renderTimer();
+    }
+    save();
+  };
+  // 맞히면: 콤보
+  const good = () => {
+    S.combo = (S.combo || 0) + 1;
+    S.maxCombo = Math.max(S.maxCombo || 0, S.combo);
+    flashOX(true);
+    if (S.combo >= 2) { fx(`🔥 ${S.combo}연속 정답!`, "fx-combo", 1400); snd.combo(S.combo); }
+    save();
+  };
   const wrongTotal = () => Object.values(S.wrong).reduce((a, b) => a + b, 0);
   const done = (k) => (k === "drawers" ? has("cap") && has("cup") : F(k));
   const missionCount = () => MISSIONS.filter((m) => done(m.key)).length;
+  // 별점: 실수 0번 ★3, 1~2번 ★2, 그 이상 ★1
+  const starsFor = (k) => { if (!done(k)) return 0; const w = S.wrong[k] || 0; return w === 0 ? 3 : w <= 2 ? 2 : 1; };
+  const totalStars = () => MISSIONS.reduce((a, m) => a + starsFor(m.key), 0);
+  const grade = () => { const n = totalStars(); return n >= 19 ? "S" : n >= 15 ? "A" : n >= 10 ? "B" : "C"; };
+  const starText = (n) => "★".repeat(n) + "☆".repeat(3 - n);
+  const bulbCount = () => Object.keys(S.bulbs || {}).length;
+  const BADGES = [
+    ["🧠", "힌트 없이 탈출", () => (S.hints || 0) === 0],
+    ["🎯", "실수 0번", () => wrongTotal() === 0],
+    ["💡", "황금 전구 4개", () => bulbCount() >= 4],
+    ["⚡", "20분 안에 탈출", () => !S.practice && S.escape <= 20 * 60],
+    ["🔥", "7연속 정답", () => (S.maxCombo || 0) >= 7],
+    ["🔐", "자물쇠 한 번에 열기", () => ["lockdir", "lockcolor", "lockdial", "door"].every((k) => !S.wrong[k])],
+  ];
   const addClue = (t, d) => { if (!S.clues.some((c) => c.t === t)) S.clues.push({ t, d }); };
   const zone4Missing = () => {
     const m = [];
@@ -221,10 +281,12 @@
   const STEPS = [
     [() => F("m1"), 0, "blackboard", "1구역 <b>칠판</b>을 눌러 미션 1을 풀어요.", "실습실 어딘가에 선생님이 남긴 <b>문제</b>가 있어요."],
     [() => F("blueprint"), 0, "blueprint", "작업대 위 <b>설계 도면</b>을 살펴봐요.", "무엇을 만들지 알려 주는 <b>자료</b>를 실습실에서 찾아보세요."],
+    [() => F("filament"), 0, "drawers", "<b>서랍장</b>의 방향 자물쇠를 열어 필라멘트를 꺼내요. 순서는 오른쪽 작은 <b>서랍</b> 속 쪽지에 있어요.", "3D 프린터에 넣을 <b>재료</b>가 실습실 어딘가에 잠겨 있어요."],
     [() => has("frame"), 0, "printer", "<b>3D 프린터</b>로 우산 뼈대를 뽑아요.", "도면대로 <b>부품을 만들어 줄 기계</b>를 실습실에서 찾아보세요."],
     [() => F("boards"), 1, "ip-boards", "2구역 벽의 <b>권리 현판</b>을 읽어요.", "2구역에서 <b>지식재산권을 공부할 자료</b>를 찾아보세요."],
     [() => F("m2"), 1, "ip-desk", "<b>심사대</b>에서 미션 2를 풀어요.", "2구역에서 <b>사례를 심사하는 곳</b>을 찾아보세요."],
-    [() => has("gasket"), 2, "vault-door", "3구역 <b>보안 금고</b>를 열어 가스켓을 꺼내요.", "<b>마스터 키</b>로 열 수 있는 곳을 3구역에서 찾아보세요."],
+    [() => has("key"), 1, "ip-desk", "심사대 서랍의 <b>색깔 자물쇠</b>를 열어요. 색은 벽 <b>권리 현판</b>의 테두리 색이에요.", "심사대 서랍을 열어 <b>마스터 키</b>를 꺼내요."],
+    [() => has("gasket"), 2, "vault-door", "3구역 <b>보안 금고</b>에 마스터 키를 꽂고 다이얼을 맞춰요. 번호는 키 뒷면에 있어요.", "<b>마스터 키</b>로 열 수 있는 곳을 3구역에서 찾아보세요."],
     [() => F("notebook"), 2, "invention-notebook", "책상 위 <b>발명 노트</b>를 읽어요.", "3구역에서 <b>누군가 남긴 기록</b>을 찾아보세요."],
     [() => F("m3"), 2, "kipris-terminal", "<b>KIPRIS 검색 화면</b>에서 미션 3을 풀어요.", "<b>기존 특허를 검색할 수 있는 곳</b>을 찾아보세요."],
     [() => has("cap") && has("cup"), 2, "stage3-materials", "<b>신소재 보관함</b> 서랍 2개를 열어요.", "남은 부품 2개가 <b>보관된 곳</b>을 3구역에서 찾아보세요."],
@@ -239,7 +301,8 @@
     bg: $("#scene-bg"), spots: $("#spots"), zone: $("#tb-zone"), count: $("#mission-count"),
     timer: $("#timer"), tLabel: $("#timer-label"), tValue: $("#timer-value"),
     hint: $("#btn-hint"), bagCount: $("#bag-count"),
-    talk: $("#talk"), face: $("#talk-face"), tIcon: $("#talk-icon"), tName: $("#talk-name"), tText: $("#talk-text"), tNext: $("#talk-next"),
+    stars: $("#tb-stars"), fx: $("#fx"),
+    talk: $("#talk"), minji: $("#talk-minji"), card: $("#talk-card"), tIcon: $("#talk-icon"), tName: $("#talk-name"), tText: $("#talk-text"), tNext: $("#talk-next"),
     sheet: $("#sheet"), sIcon: $("#sheet-icon"), sTitle: $("#sheet-title"), sBody: $("#sheet-body"), sFoot: $("#sheet-foot"), sX: $("#sheet-x"),
     pop: $("#pop"), pIcon: $("#pop-icon"), pTitle: $("#pop-title"), pBody: $("#pop-body"), pAct: $("#pop-actions"),
     toast: $("#toast"),
@@ -255,6 +318,40 @@
     toastId = setTimeout(() => { el.toast.hidden = true; }, ms);
   };
 
+  /* ---------- 효과 ---------- */
+  const fx = (html, cls, ms = 1200) => {
+    const d = document.createElement("div");
+    d.className = "fx " + cls;
+    d.innerHTML = html;
+    el.fx.appendChild(d);
+    setTimeout(() => d.remove(), ms);
+    return d;
+  };
+  const flashOX = (ok) => fx(ok ? "⭕" : "❌", "fx-ox " + (ok ? "ok" : "bad"), 750);
+  const celebrate = (k) => {
+    const m = MISSIONS.find((x) => x.key === k);
+    snd.win();
+    fx(`<div class="t">${m.icon} ${m.name} 완료!</div><div class="s">${starText(starsFor(k))}</div>`, "fx-banner", 2100);
+  };
+  const flyToBag = (img) => {
+    const bagBtn = $("#btn-bag");
+    const r = bagBtn.getBoundingClientRect();
+    const d = document.createElement("img");
+    d.src = IMG + img;
+    d.alt = "";
+    d.className = "fly";
+    d.style.left = innerWidth / 2 + "px";
+    d.style.top = innerHeight / 2 + "px";
+    document.body.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      d.style.left = r.left + r.width / 2 + "px";
+      d.style.top = r.top + r.height / 2 + "px";
+      d.style.transform = "translate(-50%, -50%) scale(0.25)";
+      d.style.opacity = "0.4";
+    }));
+    setTimeout(() => { d.remove(); bagBtn.classList.remove("bump"); void bagBtn.offsetWidth; bagBtn.classList.add("bump"); }, 700);
+  };
+
   /* ---------- 대화 ---------- */
   let talkQ = null;
   const MINJI = "민지";
@@ -262,19 +359,61 @@
     talkQ = { lines: lines.slice(), cb };
     showLine();
   };
+  const POSES = { normal: "minji-pose-normal.webp", happy: "minji-pose-happy.webp", surprised: "minji-pose-surprised.webp", thinking: "minji-pose-thinking.webp" };
+  const poseOf = (l) => {
+    if (l.pose) return l.pose;
+    const t = l.text;
+    if (/잠겨|잠겼|비상|드디어|남았어/.test(t)) return "surprised";
+    if (/성공|완성|해냈|찾았어|모았어|열렸|통과|알았어|해결|좋아|새로운 발명/.test(t)) return "happy";
+    if (/먼저|모르겠|아직|필요|비어 있|끝내야|다시|어디/.test(t)) return "thinking";
+    return "normal";
+  };
+  // 글자가 한 글자씩 빠르게 나타나요. 누르면 바로 전부 보여요.
+  let typeId = null, typeFinish = null;
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const typeHtml = (node, html) => {
+    clearInterval(typeId);
+    node.innerHTML = html;
+    if (reduceMotion) { typeFinish = null; return; }
+    const texts = [];
+    const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    let t;
+    while ((t = w.nextNode())) { texts.push([t, t.nodeValue]); t.nodeValue = ""; }
+    let i = 0, j = 0;
+    const finish = () => { clearInterval(typeId); typeId = null; typeFinish = null; texts.forEach(([n, v]) => { n.nodeValue = v; }); };
+    typeFinish = finish;
+    typeId = setInterval(() => {
+      for (let k = 0; k < 2; k++) {
+        while (i < texts.length && j >= texts[i][1].length) { i++; j = 0; }
+        if (i >= texts.length) return finish();
+        j++;
+        texts[i][0].nodeValue = texts[i][1].slice(0, j);
+      }
+    }, 22);
+  };
   const showLine = () => {
     const l = talkQ.lines.shift();
     const isMinji = l.who === MINJI || !l.who;
-    el.face.hidden = !isMinji;
+    el.talk.classList.toggle("minji", isMinji);
+    el.talk.classList.toggle("sys", !isMinji);
+    el.minji.hidden = !isMinji;
+    if (isMinji) {
+      const src = IMG + POSES[poseOf(l)];
+      if (el.minji.getAttribute("src") !== src) el.minji.src = src;
+    }
     el.tIcon.hidden = isMinji;
     el.tIcon.textContent = l.icon || "💬";
     el.tName.textContent = l.who || MINJI;
-    el.tText.innerHTML = l.text;
     el.tNext.textContent = talkQ.lines.length ? "다음 ▶" : "확인 ✓";
     el.talk.hidden = false;
+    el.card.classList.remove("in");
+    void el.card.offsetWidth;
+    el.card.classList.add("in");
+    typeHtml(el.tText, l.text);
   };
   const nextLine = () => {
     if (!talkQ) return;
+    if (typeFinish) return typeFinish();
     snd.click();
     if (talkQ.lines.length) return showLine();
     const cb = talkQ.cb;
@@ -284,7 +423,7 @@
     render();
   };
   const talking = () => !!talkQ;
-  const mj = (text) => ({ who: MINJI, text });
+  const mj = (text, pose) => ({ who: MINJI, text, pose });
   const sys = (who, icon, text) => ({ who, icon, text });
 
   /* ---------- 큰 창 ---------- */
@@ -306,9 +445,12 @@
     el.sBody.innerHTML = "";
     const cb = sheetClose;
     sheetClose = null;
+    lockKeys = null;
+    doorKeys = null;
     if (cb) cb();
     render();
   };
+  let lockKeys = null;
   const footBtns = (btns) => {
     el.sFoot.innerHTML = "";
     btns.forEach((b) => {
@@ -350,7 +492,7 @@
     snd.item();
     render();
     const it = ITEMS[k];
-    pop({ img: it.img, title: `<b>${it.name}</b>을(를) 얻었어요!`, html: `<p>${it.desc}</p>`, buttons: [{ label: "가방에 넣기", fn: cb }] });
+    pop({ img: it.img, title: `<b>${it.name}</b>을(를) 얻었어요!`, html: `<p>${it.desc}</p>`, buttons: [{ label: "🎒 가방에 넣기", fn: () => { flyToBag(it.img); if (cb) cb(); } }] });
   };
 
   /* ================= 그리기 ================= */
@@ -360,12 +502,14 @@
     switch (id) {
       case "blackboard": return F("m1") ? "done" : "";
       case "blueprint": return F("blueprint") ? "done" : F("m1") ? "" : "locked";
-      case "printer": return has("frame") ? "done" : F("blueprint") ? "" : "locked";
+      case "printer": return has("frame") ? "done" : F("blueprint") && F("filament") ? "" : "locked";
+      case "drawers": return F("filament") ? "done" : "";
+      case "drawers-right": return F("memo") ? "done" : "";
       case "doorlock": return F("door") ? "done" : F("m5") ? "" : "locked";
       case "door-stripe": return zone4Missing().length ? "locked" : "";
       case "ip-boards": return F("boards") ? "done" : "";
       case "ip-bookshelf": return F("shelf") ? "done" : "";
-      case "ip-desk": return F("m2") ? "done" : F("boards") ? "" : "locked";
+      case "ip-desk": return has("key") ? "done" : F("m2") || F("boards") ? "" : "locked";
       case "stage3-materials": return has("cap") && has("cup") ? "done" : "";
       case "kipris-terminal": return F("m3") ? "done" : F("notebook") ? "" : "locked";
       case "invention-notebook": return F("notebook") ? "done" : "";
@@ -402,18 +546,44 @@
       b.onclick = () => clickSpot(id);
       el.spots.appendChild(b);
     });
+    const bl = (window.BULB_LAYOUT || BULBS)[z.id];
+    if (bl && S.started && !(S.bulbs || {})[z.id]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bulb";
+      b.dataset.bulb = z.id;
+      b.style.left = bl[0] + "%";
+      b.style.top = bl[1] + "%";
+      b.setAttribute("aria-label", "무언가 반짝여요");
+      b.innerHTML = `<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1C6 1 2 5.4 2 10.6c0 3.6 1.9 6 3.6 7.8 1.1 1.2 1.9 2.4 1.9 3.8V24h9v-1.8c0-1.4.8-2.6 1.9-3.8 1.7-1.8 3.6-4.2 3.6-7.8C22 5.4 18 1 12 1z" fill="#ffd34d" stroke="#8a5a00" stroke-width="1.4"/><rect x="7.5" y="24" width="9" height="3" rx="1" fill="#b9c2cf" stroke="#5b6472" stroke-width="1"/><rect x="8.5" y="27" width="7" height="3" rx="1.4" fill="#8c96a5"/><path d="M9 11c1-2 2.6-3 4.5-3" stroke="#fff6c8" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+      b.onclick = (e) => { e.stopPropagation(); findBulb(z.id); };
+      el.spots.appendChild(b);
+    }
     $$(".dbg", el.spots).forEach((d) => { d.hidden = !document.body.classList.contains("debug"); });
+  };
+
+  const findBulb = (id) => {
+    if (talking() || !el.sheet.hidden || !el.pop.hidden || S.bulbs[id]) return;
+    S.bulbs[id] = true;
+    S.hintsLeft = (S.hintsLeft || 0) + 1;
+    save();
+    snd.bulb();
+    fx(`💡 황금 전구 발견! <small>힌트 +1</small>`, "fx-combo gold", 1800);
+    toast(`황금 전구 <b>${bulbCount()} / 4</b>개를 찾았어요. 힌트가 1개 늘었어요!`, false, 3500);
+    render();
   };
 
   const renderSide = () => {
     const z = ZONES[S.zone];
     el.zone.textContent = `${z.no}구역 · ${z.name}`;
     el.count.textContent = `${missionCount()} / 7`;
+    el.stars.textContent = `⭐ ${totalStars()}`;
     const step = currentStep();
     document.body.classList.toggle("show-tags", hintOn());
     el.hint.hidden = !step || alwaysTags;
     el.hint.classList.toggle("on", hintLeft > 0);
-    el.hint.innerHTML = hintLeft > 0 ? `💡<span>힌트</span> <b>${hintLeft}</b>` : `💡<span>힌트</span>`;
+    el.hint.classList.toggle("empty", hintLeft <= 0 && (S.hintsLeft || 0) <= 0);
+    el.hint.innerHTML = hintLeft > 0 ? `💡<span>힌트</span> <b>${hintLeft}초</b>` : `💡<span>힌트</span> <b>${S.hintsLeft || 0}</b>`;
     el.bagCount.textContent = `${BAG_ORDER.filter(has).length}/6`;
   };
 
@@ -431,6 +601,7 @@
   const renderTimer = () => {
     const warn = S.limit && !S.practice && S.limit - S.elapsed <= 300 && !F("door");
     el.timer.classList.toggle("warn", !!warn);
+    document.body.classList.toggle("alarm", !!warn && S.started);
     if (S.practice) { el.tLabel.textContent = "연습 모드"; el.tValue.textContent = mmss(S.elapsed); }
     else if (S.limit) { el.tLabel.textContent = "남은 시간"; el.tValue.textContent = mmss(S.limit - S.elapsed); }
     else { el.tLabel.textContent = "걸린 시간"; el.tValue.textContent = mmss(S.elapsed); }
@@ -488,13 +659,25 @@
     printer() {
       if (has("frame")) return say([sys("3D 프린터", "🖨️", "우산 뼈대는 이미 출력했어요.")]);
       if (!F("blueprint")) { snd.err(); return say([sys("3D 프린터", "🖨️", "출력할 도면이 없어요. 작업대의 <b>설계 도면</b>을 먼저 확인하세요.")]); }
+      if (!F("filament")) { snd.err(); return say([sys("3D 프린터", "🖨️", "도면은 받았는데 <b>필라멘트(출력 재료)</b>가 비어 있어요."), mj("필라멘트는 보통 서랍에 보관해. 실습실 <b>서랍장</b>을 찾아보자!")]); }
       say([sys("3D 프린터", "🖨️", "도면을 받았어요. 친환경 소재로 우산 뼈대를 출력합니다... 완료!")], () => {
         addClue("🖨️ 3D 우산 뼈대", "실습실 3D 프린터로 출력했어요.");
         getItem("frame", () => say([mj("뼈대 완성! 이제 <b>2구역 지식재산권 심사실</b>로 가 보자. 실습실 왼쪽의 <b>나무 문</b>으로 가면 돼.")]));
       });
     },
-    drawers() { say([mj("이 서랍장은 비어 있어. 신소재 부품은 <b>3구역 특허 조사실</b>의 <b>신소재 보관함</b>에 있대.")]); },
-    "drawers-right"() { SPOT_ACTIONS.drawers(); },
+    drawers() {
+      if (F("filament")) return say([mj("서랍장은 이제 비어 있어. 신소재 부품은 <b>3구역 특허 조사실</b>의 <b>신소재 보관함</b>에 있대.")]);
+      dirLock();
+    },
+    "drawers-right"() {
+      say([
+        mj("작은 서랍 안쪽에 쪽지가 붙어 있어!"),
+        sys("쪽지", "📝", "우산 그림 옆에 연필로 쓴 메모\n<b>꼭지 → 오른쪽 살 끝 → 손잡이 → 왼쪽 살 끝 → 다시 꼭지</b>\n(우산 한가운데에서 본 방향)"),
+        mj(F("filament") ? "서랍장은 이미 열었어." : "서랍장 자물쇠를 여는 <b>방향 순서</b> 같아. 우산을 떠올리면서 화살표로 바꿔 보자!"),
+      ], () => {
+        if (!F("memo")) { S.f.memo = true; addClue("📝 서랍장 방향 자물쇠 쪽지", "꼭지 → 오른쪽 살 끝 → 손잡이 → 왼쪽 살 끝 → 다시 꼭지 (우산 한가운데에서 본 방향)"); save(); }
+      });
+    },
     doorlock() {
       if (F("door")) return;
       const miss = MISSIONS.filter((m) => m.key !== "door" && !done(m.key));
@@ -507,7 +690,8 @@
     "ip-boards"() { boards(); },
     "ip-bookshelf"() { S.f.shelf = true; save(); concepts(); },
     "ip-desk"() {
-      if (F("m2")) return say([mj("심사는 통과했어! 받은 <b>마스터 키</b>로 3구역 금고를 열 수 있어.")]);
+      if (has("key")) return say([mj("심사는 통과했어! 받은 <b>마스터 키</b>로 3구역 금고를 열 수 있어.")]);
+      if (F("m2")) return colorLock();
       if (!F("boards")) return say([mj("심사를 하려면 권리마다 무엇을 보호하는지 알아야 해. 먼저 벽의 <b>권리 현판</b>을 읽자.")]);
       say([mj("심사대에 사례 5개가 올라와 있어. 어떤 권리로 보호받아야 할지 골라 보자!")], mission2);
     },
@@ -526,10 +710,7 @@
     "vault-door"() {
       if (has("gasket")) return say([mj("금고는 이미 비어 있어.")]);
       if (!has("key")) { snd.err(); return say([sys("보안 금고", "🔒", "잠겨 있어요. 2구역 <b>미션 2</b>를 통과하면 받는 <b>마스터 키</b>가 필요해요.")]); }
-      say([mj("마스터 키를 대니까 금고가 열렸어!")], () => {
-        addClue("🔒 탄성 가스켓", "3구역 보안 금고에서 꺼냈어요.");
-        getItem("gasket", () => afterPart());
-      });
+      dialLock();
     },
     "stage3-materials"() { drawers(); },
     "assembly-bench"() {
@@ -557,7 +738,7 @@
     let i = 0;
     const draw = () => {
       const it = cfg.items[i];
-      const opts = cfg.options(it);
+      const opts = cfg.keepOrder ? cfg.options(it) : shuffle(cfg.options(it));
       box.innerHTML = `${cfg.intro || ""}
         <div class="quiz ${cfg.layout || ""}">
           <div class="q-card">${cfg.items.length > 1 ? `<div class="q-count">${i + 1} / ${cfg.items.length}</div>` : ""}${cfg.question(it)}</div>
@@ -573,6 +754,7 @@
           const v = b.dataset.v;
           if (v === cfg.answer(it)) {
             snd.ok();
+            good();
             b.classList.add("right");
             $$(".choice", box).forEach((x) => { x.disabled = true; });
             const last = i === cfg.items.length - 1;
@@ -617,6 +799,7 @@
         finishLabel: "미션 1 완료 ✓",
         done: () => {
           S.f.m1 = true;
+          celebrate("m1");
           addClue("💡 미션 1 · 발명과 발견, SCAMPER", "발견: 원래 있던 것을 찾아냄 (산소, X선)\n발명: 사람이 새로 만듦 (지우개 달린 연필)\nSCAMPER 발명 기법: 대체·결합·응용·변형·다른 용도·제거·반대로 = 모두 7가지");
           save();
           closeSheet();
@@ -632,7 +815,7 @@
       key: "m1",
       intro: `<p class="lead">자연에 <b>원래 있던 것을 찾아내면 발견</b>, 사람이 <b>새로 만들면 발명</b>이에요.</p>`,
       items: shuffle(M1A),
-      question: (it) => `<div class="q-emoji">${it.icon}</div><div class="q-title">${it.name}</div><div class="q-desc">${it.desc}</div>`,
+      question: (it) => `<img class="q-img sq" src="${IMG + it.img}" alt="${it.name}"><div class="q-title">${it.name}</div><div class="q-desc">${it.desc}</div>`,
       ask: () => "발명일까요, 발견일까요?",
       options: () => [{ v: "discovery", html: "<span>🔍 발견</span><small>원래 있던 것을 찾았어요</small>" }, { v: "invention", html: "<span>💡 발명</span><small>사람이 새로 만들었어요</small>" }],
       big: true,
@@ -705,7 +888,7 @@
       key: "m2",
       layout: "narrow-q",
       intro: `<p class="lead">사례를 읽고 알맞은 <b>지식재산권</b>을 골라요. 모르겠으면 위쪽 <b>📘 개념 정리</b>를 다시 봐요.</p>`,
-      items: M2,
+      items: shuffle(M2),
       question: (it) => `<img class="q-img" src="${IMG + it.img}" alt="${it.name}"><div class="q-title">${it.name}</div><div class="q-desc">${it.desc}</div>`,
       ask: () => "어떤 권리로 보호해야 할까요?",
       options: () => RIGHTS.map((r) => ({ v: r.v, html: `<span>${r.icon} ${r.name}</span><small>${r.sub}</small>` })),
@@ -715,12 +898,14 @@
       finishLabel: "미션 2 완료 ✓",
       done: () => {
         S.f.m2 = true;
+        celebrate("m2");
         addClue("⚖️ 미션 2 · 지식재산권 5가지", "특허권, 실용신안권, 디자인권, 상표권, 저작권 = 모두 5가지");
         save();
         closeSheet();
-        say([sys("심사 결과", "⚖️", "5개 사례를 모두 바르게 판정했어요. 심사 통과! 보안 금고 <b>마스터 키</b>를 드립니다.")], () => {
-          getItem("key", () => say([mj("지식재산권은 모두 <b>5가지</b>였어. 이 키로 열 수 있는 곳이 <b>3구역</b>에 있대!")]));
-        });
+        say([
+          sys("심사 결과", "⚖️", "5개 사례를 모두 바르게 판정했어요. 심사 통과!\n보안 금고 <b>마스터 키</b>는 심사대 <b>서랍</b>에 넣어 두었어요."),
+          mj("서랍이 <b>색깔 자물쇠</b>로 잠겨 있어! 쪽지에 힌트가 있을 거야."),
+        ], colorLock);
       },
     });
   };
@@ -753,6 +938,7 @@
   const mission3 = () => {
     const box = openSheet({ icon: "🔎", title: "미션 3 · KIPRIS로 기존 특허 찾기" });
     const pick = { k1: "", k2: "", k3: "" };
+    const slots = M3_SLOTS.map((x) => Object.assign({}, x, { opts: shuffle(x.opts) }));
     let solved = false;
     const formula = () => {
       const kw = (v, ph) => `<span class="kw ${v ? "" : "empty"}">${v || ph}</span>`;
@@ -764,7 +950,7 @@
         <p class="lead"><b>발명 노트</b>의 단서로 검색식을 만들어요. 우리 발명과 같은 특허가 없어야 특허를 받을 수 있어요.</p>
         <div class="kipris">
           <div>
-            ${M3_SLOTS.map((s) => `
+            ${slots.map((s) => `
               <div class="k-row">
                 <div class="k-label">${s.label}</div>
                 <div class="chips">${s.opts.map((o) => `<button type="button" class="chip ${pick[s.key] === o ? "on" : ""}" data-k="${s.key}" data-o="${o}" ${solved ? "disabled" : ""}>${o}</button>`).join("")}</div>
@@ -792,6 +978,7 @@
         return draw(`<div class="feedback bad">❌ 검색 결과 <b>1,284건</b>! 대부분 <b>일회용 우산 비닐</b> 특허예요. 우리 발명은 비닐을 쓰지 않으니, 비닐 특허는 <b>NOT</b>으로 빼야 비슷한 특허만 볼 수 있어요.</div>`);
       }
       snd.ok();
+      good();
       solved = true;
       draw(`<div class="feedback ok">⭕ 검색 결과 <b>0건</b>! 우리 우산과 같은 특허가 없어요.
         <ul class="req">
@@ -802,6 +989,7 @@
         <div><button type="button" class="btn" id="k-done">미션 3 완료 ✓</button></div></div>`);
       $("#k-done", box).onclick = () => {
         S.f.m3 = true;
+        celebrate("m3");
         addClue("🔎 미션 3 · 특허를 받기 위한 요건", "검색식: (우산 AND 빗물) NOT 비닐\n특허 요건: 신규성, 진보성, 산업상 이용가능성 = 모두 3가지");
         save();
         closeSheet();
@@ -818,15 +1006,16 @@
     runQuiz(box, {
       key: "drawers",
       intro: `<p class="lead">서랍에 든 부품에 쓰인 <b>SCAMPER 발명 기법</b>을 맞히면 서랍이 열려요.</p>`,
-      items: left,
+      items: shuffle(left),
       question: (it) => `<img class="q-img" src="${IMG + it.img}" alt=""><div class="q-title">${it.name}</div><div class="q-desc">${it.desc}</div>`,
       ask: (it) => it.ask,
       options: (it) => it.opts,
       answer: (it) => it.a,
-      right: (it) => { S.it[it.key] = true; save(); render(); snd.item(); return `${it.right}<br>🎁 <b>${ITEMS[it.key].name}</b>을(를) 가방에 넣었어요.`; },
+      right: (it) => { S.it[it.key] = true; save(); render(); snd.item(); flyToBag(it.img); return `${it.right}<br>🎁 <b>${ITEMS[it.key].name}</b>을(를) 가방에 넣었어요.`; },
       wrongMsg: (it) => it.wrong,
       finishLabel: "서랍 닫기 ✓",
       done: () => {
+        celebrate("drawers");
         addClue("🧪 신소재 서랍", "규조토 캡: 대체하기(S) · 자석 물받이 컵: 결합하기(C)");
         save();
         closeSheet();
@@ -855,31 +1044,99 @@
     </svg>`;
   };
 
+  // 부품을 끌어서 우산 자리에 놓아요. 눌러서 고른 뒤 자리를 눌러도 돼요.
   const mission4 = () => {
     const box = openSheet({ icon: "🛠️", title: "미션 4 · 친환경 우산 시제품 조립" });
     const placed = {};
-    runQuiz(box, {
-      key: "m4",
-      intro: `<p class="lead">부품이 <b>하는 일</b>을 생각하며 우산의 알맞은 자리(A, B, C)를 골라요. 뼈대는 이미 놓여 있어요.</p>`,
-      items: M4,
-      question: (it) => `${umbrellaSvg(placed)}<div class="q-title" style="margin-top:.4rem"><img src="${IMG + ITEMS[it.part].img}" alt="" style="width:3rem;height:3rem;vertical-align:middle;background:#0f1f3a;border-radius:.5rem;padding:.15rem"> ${ITEMS[it.part].name}</div><div class="q-desc">${ITEMS[it.part].desc}</div>`,
-      ask: (it) => it.ask,
-      options: () => ["A", "B", "C"].map((p) => ({ v: p, html: `<span>${p} · ${POS[p]}</span>` })),
-      big: true,
-      answer: (it) => it.a,
-      right: (it) => { placed[it.part] = it.a; return it.right; },
-      wrongMsg: (it) => it.wrong,
-      finishLabel: "시제품 완성하기 ✓",
-      done: () => {
-        S.f.m4 = true;
-        S.it.proto = true;
-        addClue("🛠️ 미션 4 · 시제품", "가스켓: 우산대 · 물받이 컵: 꼭지 끝 · 규조토 캡: 손잡이");
-        save();
-        closeSheet();
-        snd.item();
-        pop({ img: ITEMS.proto.img, title: "친환경 우산 시제품 완성!", html: "<p>비닐 없이도 빗물이 떨어지지 않는 우산이 만들어졌어요.</p>", buttons: [{ label: "좋아요!", fn: () => say([mj("이제 특허 출원서를 써서 낼 곳을 찾자!")]) }] });
-      },
-    });
+    const parts = shuffle(M4);
+    let sel = null;
+    const draw = (fb = "", cls = "") => {
+      box.innerHTML = `
+        <p class="lead">부품을 <b>끌어서</b> 우산의 알맞은 자리(A, B, C)에 놓아요. 부품을 눌러 고른 뒤 자리를 눌러도 돼요.</p>
+        <div class="assemble">
+          <div class="umb-stage">${umbrellaSvg(placed)}${["A", "B", "C"].map((p) => `<button type="button" class="drop drop-${p} ${Object.values(placed).includes(p) ? "filled" : ""} ${sel ? "ready" : ""}" data-p="${p}" aria-label="${p} 자리 ${POS[p]}"></button>`).join("")}</div>
+          <div>
+            <div class="tray">${parts.map((it) => {
+              const k = it.part, on = placed[k];
+              return `<button type="button" class="part ${on ? "done" : ""} ${sel === k ? "sel" : ""}" data-part="${k}" ${on ? "disabled" : ""}>
+                <img src="${IMG + ITEMS[k].img}" alt="" draggable="false"><span><b>${ITEMS[k].name}</b><small>${on ? `✓ ${on} ${POS[on]}에 달았어요` : ITEMS[k].desc}</small></span></button>`;
+            }).join("")}</div>
+            <div class="feedback ${cls}" aria-live="polite">${fb}</div>
+          </div>
+        </div>`;
+      wire();
+    };
+    const attempt = (k, p) => {
+      const it = M4.find((x) => x.part === k);
+      if (placed[k]) return;
+      if (Object.values(placed).includes(p)) { snd.err(); return draw("그 자리에는 이미 다른 부품이 달려 있어요.", "bad"); }
+      if (it.a === p) {
+        placed[k] = p;
+        sel = null;
+        snd.ok();
+        good();
+        if (Object.keys(placed).length === M4.length) return finish();
+        return draw(`⭕ 정답! ${it.right}`, "ok");
+      }
+      snd.err();
+      wrong("m4");
+      sel = null;
+      draw(`❌ 다시 생각해 봐요. ${it.wrong}`, "bad");
+    };
+    const wire = () => {
+      $$(".drop", box).forEach((d) => {
+        d.onclick = () => { if (sel) attempt(sel, d.dataset.p); else { snd.err(); toast("먼저 오른쪽에서 부품을 골라요."); } };
+      });
+      $$(".part:not(:disabled)", box).forEach((b) => {
+        const k = b.dataset.part;
+        let start = null, ghost = null;
+        b.onpointerdown = (e) => {
+          if (e.button !== undefined && e.button > 0) return;
+          start = { x: e.clientX, y: e.clientY };
+          try { b.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+        };
+        b.onpointermove = (e) => {
+          if (!start) return;
+          if (!ghost && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) {
+            ghost = document.createElement("img");
+            ghost.src = IMG + ITEMS[k].img;
+            ghost.className = "drag-ghost";
+            document.body.appendChild(ghost);
+            box.classList.add("dragging");
+          }
+          if (ghost) { ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px"; }
+        };
+        const end = (e, cancel) => {
+          if (!start) return;
+          start = null;
+          if (ghost) {
+            ghost.remove();
+            ghost = null;
+            box.classList.remove("dragging");
+            if (cancel) return;
+            const t = document.elementFromPoint(e.clientX, e.clientY);
+            const d = t && t.closest(".drop");
+            if (d) attempt(k, d.dataset.p);
+            return;
+          }
+          if (!cancel) { snd.click(); sel = sel === k ? null : k; draw(); }
+        };
+        b.onpointerup = (e) => end(e, false);
+        b.onpointercancel = (e) => end(e, true);
+        b.onclick = (e) => e.preventDefault();
+      });
+    };
+    const finish = () => {
+      S.f.m4 = true;
+      S.it.proto = true;
+      celebrate("m4");
+      addClue("🛠️ 미션 4 · 시제품", "가스켓: 우산대 · 물받이 컵: 꼭지 끝 · 규조토 캡: 손잡이");
+      save();
+      closeSheet();
+      snd.item();
+      pop({ img: ITEMS.proto.img, title: "친환경 우산 시제품 완성!", html: "<p>비닐 없이도 빗물이 떨어지지 않는 우산이 만들어졌어요.</p>", buttons: [{ label: "좋아요!", fn: () => { flyToBag(ITEMS.proto.img); say([mj("이제 특허 출원서를 써서 낼 곳을 찾자!")]); } }] });
+    };
+    draw();
   };
 
   /* ================= 미션 5 ================= */
@@ -912,6 +1169,7 @@
           $("#m5-result", box).innerHTML = `<div class="feedback ok" style="text-align:center"><div class="stamp">접수 완료</div><p>출원번호 <b>${PATENT_NO}</b></p><p>출원서에 쓴 항목은 모두 <b>4가지</b>예요.</p><button type="button" class="btn" id="m5-done">미션 5 완료 ✓</button></div>`;
           $("#m5-done", box).onclick = () => {
             S.f.m5 = true;
+            celebrate("m5");
             addClue("📜 미션 5 · 특허 출원", `출원번호 ${PATENT_NO}\n출원서 항목: 발명의 명칭, 기술 분야, 발명의 효과, 청구항 = 모두 4가지`);
             save();
             closeSheet();
@@ -923,6 +1181,211 @@
         };
       },
     });
+  };
+
+  /* ================= 여러 가지 자물쇠 ================= */
+  const lockOpened = (box, msgEl, cb) => {
+    good();
+    snd.unlock();
+    const lb = $(".lockbox", box);
+    if (lb) lb.classList.add("opened");
+    if (msgEl) msgEl.textContent = "🔓 철컥! 열렸어요!";
+    setTimeout(cb, 900);
+  };
+  const lockFailed = (screenEl, msgEl, key) => {
+    snd.err();
+    wrong(key);
+    if (screenEl) { screenEl.classList.remove("bad"); void screenEl.offsetWidth; screenEl.classList.add("bad"); }
+    if (msgEl) msgEl.textContent = "❌ 열리지 않아요. 단서를 다시 확인해 봐요.";
+  };
+
+  // 1구역 서랍장 · 방향 자물쇠 (화살표 5개)
+  const dirLock = () => {
+    const box = openSheet({ icon: "🧭", title: "서랍장 · 방향 자물쇠" });
+    let seq = [], busy = false;
+    box.innerHTML = `
+      <div class="lockbox lock-split">
+        <div>
+          <p class="lead">손잡이를 <b>위·아래·왼쪽·오른쪽</b>으로 5번 밀면 열리는 <b>방향 자물쇠</b>예요.</p>
+          <p class="lock-tip">${F("memo") ? "📝 작은 서랍 속 쪽지: <b>꼭지 → 오른쪽 살 끝 → 손잡이 → 왼쪽 살 끝 → 다시 꼭지</b> (우산 한가운데에서 본 방향)" : "🤔 순서가 적힌 쪽지가 실습실 어딘가에 있을 거예요."}</p>
+          <p class="lock-tip small">키보드 화살표 키로도 밀 수 있어요.</p>
+        </div>
+        <div class="lock-device dir-lock">
+          <div class="dir-screen" id="dir-screen"></div>
+          <div class="dir-pad">
+            <button type="button" class="dir-key up" data-d="up" aria-label="위">↑</button>
+            <button type="button" class="dir-key left" data-d="left" aria-label="왼쪽">←</button>
+            <div class="dir-knob" id="dir-knob">🔒</div>
+            <button type="button" class="dir-key right" data-d="right" aria-label="오른쪽">→</button>
+            <button type="button" class="dir-key down" data-d="down" aria-label="아래">↓</button>
+          </div>
+          <div class="lock-msg" id="dir-msg">화살표 5개를 순서대로 밀어요</div>
+          <button type="button" class="btn ghost" id="dir-clear">처음부터 다시</button>
+        </div>
+      </div>`;
+    const scr = $("#dir-screen", box), msg = $("#dir-msg", box), knob = $("#dir-knob", box);
+    const show = () => { scr.innerHTML = [0, 1, 2, 3, 4].map((i) => `<span class="${seq[i] ? "on" : ""}">${seq[i] ? ARW[seq[i]] : "•"}</span>`).join(""); };
+    const press = (d) => {
+      if (busy || F("filament")) return;
+      seq.push(d);
+      snd.tick();
+      knob.className = "dir-knob go-" + d;
+      setTimeout(() => { knob.className = "dir-knob"; }, 160);
+      show();
+      if (seq.length < 5) { msg.textContent = `${seq.length} / 5`; return; }
+      busy = true;
+      if (seq.join() === DIR_CODE.join()) {
+        knob.textContent = "🔓";
+        lockOpened(box, msg, () => {
+          S.f.filament = true;
+          addClue("🧭 서랍장 방향 자물쇠", "↑ → ↓ ← ↑ 로 열고 3D 프린터 필라멘트를 꺼냈어요.");
+          save();
+          closeSheet();
+          say([mj("열렸다! 서랍 안에 <b>3D 프린터 필라멘트</b>가 있어. 이제 프린터로 뼈대를 뽑을 수 있어!")]);
+        });
+      } else {
+        lockFailed(scr, msg, "lockdir");
+        setTimeout(() => { seq = []; busy = false; show(); }, 900);
+      }
+    };
+    $$(".dir-key", box).forEach((b) => { b.onclick = () => press(b.dataset.d); });
+    $("#dir-clear", box).onclick = () => { if (busy) return; seq = []; snd.click(); show(); msg.textContent = "화살표 5개를 순서대로 밀어요"; };
+    lockKeys = (e) => {
+      const m = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[e.key];
+      if (!m) return false;
+      e.preventDefault();
+      press(m);
+      return true;
+    };
+    show();
+  };
+
+  // 2구역 심사대 서랍 · 색깔 자물쇠 (3칸)
+  const colorLock = () => {
+    const box = openSheet({ icon: "🎨", title: "심사대 서랍 · 색깔 자물쇠" });
+    const pick = [0, 0, 0].map(() => Math.floor(Math.random() * COLORS.length));
+    const ROWS = ["탄성 가스켓 기술", "자석 물받이 컵 구조", "물방울 모양 캡의 겉모습"];
+    let busy = false;
+    const draw = () => {
+      box.innerHTML = `
+        <div class="lockbox lock-split">
+          <div>
+            <p class="lead">서랍 손잡이에 쪽지가 붙어 있어요.</p>
+            <div class="keycard">📝 <b>"우리 우산을 지키는 권리의 현판 색깔을 차례대로!"</b><br>① 탄성 가스켓 기술 → ② 자석 물받이 컵 구조 → ③ 물방울 모양 캡의 겉모습</div>
+            <p class="lock-tip small">현판 색깔이 기억나지 않으면 벽의 <b>권리 현판</b>이나 위쪽 <b>📘 개념</b>을 다시 봐요.</p>
+          </div>
+          <div class="lock-device color-lock">
+            ${ROWS.map((t, i) => `
+              <div class="c-row">
+                <div class="c-name">${i + 1}. ${t}</div>
+                <button type="button" class="c-arrow" data-i="${i}" data-d="-1" aria-label="이전 색">◀</button>
+                <div class="c-chip" style="--c:${COLORS[pick[i]].hex}"><span>${COLORS[pick[i]].name}</span></div>
+                <button type="button" class="c-arrow" data-i="${i}" data-d="1" aria-label="다음 색">▶</button>
+              </div>`).join("")}
+            <div class="lock-msg" id="c-msg">◀ ▶ 로 색을 바꾸고 [열기]를 눌러요</div>
+            <button type="button" class="btn big" id="c-open">🔓 열기</button>
+          </div>
+        </div>`;
+      $$(".c-arrow", box).forEach((b) => {
+        b.onclick = () => { if (busy) return; const i = +b.dataset.i; pick[i] = (pick[i] + +b.dataset.d + COLORS.length) % COLORS.length; snd.tick(); draw(); };
+      });
+      $("#c-open", box).onclick = () => {
+        if (busy) return;
+        const msg = $("#c-msg", box);
+        if (pick.every((p, i) => COLORS[p].v === COLOR_CODE[i])) {
+          busy = true;
+          lockOpened(box, msg, () => {
+            addClue("🎨 심사대 색깔 자물쇠", "파랑(특허권) → 초록(실용신안권) → 보라(디자인권)");
+            addClue("🔑 마스터 키 뒷면", "금고 다이얼 = 특허권 → 실용신안권 → 디자인권의 보호 기간(년)");
+            save();
+            closeSheet();
+            getItem("key", () => say([mj("마스터 키를 찾았어! 뒷면에 <b>금고 다이얼 번호</b> 힌트가 적혀 있어. 3구역 금고로 가자!")]));
+          });
+        } else lockFailed($(".color-lock", box), msg, "lockcolor");
+      };
+    };
+    draw();
+  };
+
+  // 3구역 보안 금고 · 다이얼 자물쇠 (0~39, 숫자 3개)
+  const dialLock = () => {
+    const box = openSheet({ icon: "🔒", title: "3구역 보안 금고 · 다이얼 자물쇠" });
+    let val = 0, got = [], busy = false;
+    const ticks = Array.from({ length: 40 }, (_, i) => {
+      const a = (i * 9 * Math.PI) / 180, long = i % 5 === 0;
+      const r1 = long ? 74 : 80, r2 = 88;
+      const x1 = 100 + r1 * Math.sin(a), y1 = 100 - r1 * Math.cos(a), x2 = 100 + r2 * Math.sin(a), y2 = 100 - r2 * Math.cos(a);
+      const num = long ? `<text x="${100 + 62 * Math.sin(a)}" y="${100 - 62 * Math.cos(a) + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#e7edf7">${i}</text>` : "";
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e7edf7" stroke-width="${long ? 3 : 1.5}"/>${num}`;
+    }).join("");
+    box.innerHTML = `
+      <div class="lockbox lock-split">
+        <div>
+          <p class="lead">마스터 키를 꽂았어요! 이제 다이얼로 숫자 <b>3개</b>를 맞춰야 해요.</p>
+          <div class="keycard">🔑 <b>마스터 키 뒷면</b><br>금고 다이얼 = <b>특허권</b> → <b>실용신안권</b> → <b>디자인권</b>의 보호 기간(년)</div>
+          <div class="dial-slots" id="dial-slots"></div>
+          <p class="lock-tip small">다이얼을 끌어서 돌리거나 ◀ ▶ 를 눌러요. 키보드 ← → 와 Enter도 돼요.</p>
+        </div>
+        <div class="lock-device dial-col">
+          <div class="dial-wrap"><div class="dial-pointer">▼</div>
+            <svg class="dial" id="dial" viewBox="0 0 200 200" role="img" aria-label="금고 다이얼"><circle cx="100" cy="100" r="96" fill="#2b3647" stroke="#a9b4c6" stroke-width="5"/><g id="dial-g">${ticks}</g><circle cx="100" cy="100" r="34" fill="#465469" stroke="#a9b4c6" stroke-width="4"/><circle cx="100" cy="100" r="8" fill="#a9b4c6"/></svg></div>
+          <div class="dial-ctrl">
+            <button type="button" class="key" data-step="-5">«</button><button type="button" class="key" data-step="-1">◀</button>
+            <div class="dial-val" id="dial-val">0</div>
+            <button type="button" class="key" data-step="1">▶</button><button type="button" class="key" data-step="5">»</button>
+          </div>
+          <div class="lock-msg" id="dial-msg">숫자를 맞추고 [이 숫자로]를 눌러요</div>
+          <div class="dial-btns"><button type="button" class="btn ghost" id="dial-reset">처음부터</button><button type="button" class="btn" id="dial-set">이 숫자로 ✓</button></div>
+        </div>
+      </div>`;
+    const g = $("#dial-g", box), vEl = $("#dial-val", box), slots = $("#dial-slots", box), msg = $("#dial-msg", box), dial = $("#dial", box);
+    const show = () => {
+      g.setAttribute("transform", `rotate(${-val * 9} 100 100)`);
+      vEl.textContent = val;
+      slots.innerHTML = [0, 1, 2].map((i) => `<span class="${got[i] !== undefined ? "on" : i === got.length ? "now" : ""}">${got[i] !== undefined ? got[i] : "?"}</span>`).join("<i>-</i>");
+    };
+    const turn = (d) => { if (busy) return; val = (val + d + 400) % 40; snd.tick(); show(); };
+    const set = () => {
+      if (busy) return;
+      got.push(val);
+      snd.click();
+      show();
+      if (got.length < 3) { msg.textContent = `${got.length}번째 숫자 ${val} ✓`; return; }
+      busy = true;
+      if (got.every((n, i) => n === DIAL_CODE[i])) {
+        lockOpened(box, msg, () => {
+          addClue("🔒 보안 금고 다이얼", "20 - 10 - 20 (특허권 20년, 실용신안권 10년, 디자인권 20년)");
+          addClue("🔒 탄성 가스켓", "3구역 보안 금고에서 꺼냈어요.");
+          save();
+          closeSheet();
+          say([mj("금고가 열렸어! 안에 <b>탄성 가스켓</b>이 있어.")], () => getItem("gasket", () => afterPart()));
+        });
+      } else {
+        lockFailed(slots, msg, "lockdial");
+        setTimeout(() => { got = []; busy = false; show(); }, 1000);
+      }
+    };
+    $$("[data-step]", box).forEach((b) => { b.onclick = () => turn(+b.dataset.step); });
+    $("#dial-set", box).onclick = set;
+    $("#dial-reset", box).onclick = () => { if (busy) return; got = []; snd.click(); msg.textContent = "숫자를 맞추고 [이 숫자로]를 눌러요"; show(); };
+    // 끌어서 돌리기
+    const angle = (e) => { const r = dial.getBoundingClientRect(); return (Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180) / Math.PI; };
+    let drag = null;
+    dial.onpointerdown = (e) => { if (busy) return; drag = { a: angle(e), v: val }; try { dial.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } };
+    dial.onpointermove = (e) => {
+      if (!drag) return;
+      let d = angle(e) - drag.a;
+      const nv = (((drag.v - Math.round(d / 9)) % 40) + 40) % 40;
+      if (nv !== val) { val = nv; snd.tick(); show(); }
+    };
+    dial.onpointerup = dial.onpointercancel = () => { drag = null; };
+    lockKeys = (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); turn(-1); return true; }
+      if (e.key === "ArrowRight") { e.preventDefault(); turn(1); return true; }
+      if (e.key === "Enter") { e.preventDefault(); set(); return true; }
+      return false;
+    };
+    show();
   };
 
   /* ================= 도어락 ================= */
@@ -949,7 +1412,7 @@
       if (k === "del") { code = code.slice(0, -1); snd.click(); return show(); }
       if (k === "ok") {
         if (code.length < 4) { snd.err(); msg.textContent = "숫자 4개를 모두 눌러 주세요"; return; }
-        if (code === DOOR_CODE) { screen.className = "pad-screen good"; msg.textContent = "🔓 문이 열렸습니다!"; snd.win(); escape(); return; }
+        if (code === DOOR_CODE) { screen.className = "pad-screen good"; msg.textContent = "🔓 문이 열렸습니다!"; good(); snd.win(); escape(); return; }
         snd.err(); wrong("door");
         screen.className = "pad-screen bad";
         msg.textContent = "❌ 암호가 틀렸어요. 단서를 다시 확인하세요";
@@ -989,7 +1452,12 @@
             <div class="stat"><small>다시 생각한 횟수</small><b>${wrongTotal()}번</b></div>
             <div class="stat"><small>힌트 사용</small><b>${S.hints || 0}번</b></div>
             <div class="stat"><small>기록</small><b>${resultMode()}</b></div>
+            <div class="stat big"><small>모은 별</small><b>⭐ ${totalStars()} / 21</b></div>
+            <div class="stat big"><small>탈출 등급</small><b class="grade g-${grade()}">${grade()}</b></div>
+            <div class="stat"><small>황금 전구</small><b>💡 ${bulbCount()} / 4</b></div>
+            <div class="stat"><small>최고 연속 정답</small><b>🔥 ${S.maxCombo || 0}</b></div>
           </div>
+          <div class="badges">${BADGES.map(([ic, name, ok]) => `<div class="badge ${ok() ? "on" : ""}"><span>${ic}</span><small>${name}</small></div>`).join("")}</div>
         </div>
         <div>
           <h3 style="margin:0 0 .6rem">📝 활동 소감 쓰기</h3>
@@ -1038,13 +1506,13 @@
     const now = new Date();
     const dateText = `${now.getFullYear()}. ${now.getMonth() + 1}. ${now.getDate()}.`;
     g.fillStyle = "#172033";
-    const info = [["이름", r.name], ["학교 / 학번", r.school || "-"], ["날짜", dateText], ["걸린 시간", mmss(S.escape)], ["기록", resultMode()], ["다시 생각 / 힌트", `${wrongTotal()}번 / ${S.hints || 0}번`]];
+    const info = [["이름", r.name], ["학교 / 학번", r.school || "-"], ["날짜", dateText], ["걸린 시간", mmss(S.escape)], ["기록", resultMode()], ["다시 생각 / 힌트", `${wrongTotal()}번 / ${S.hints || 0}번`], ["별 / 등급", `${totalStars()} / 21 · ${grade()}등급`], ["전구 / 연속", `${bulbCount()}개 / ${S.maxCombo || 0}연속`]];
     info.forEach(([k, v], i) => {
       const x = 70 + (i % 2) * 560, y = 270 + Math.floor(i / 2) * 70;
       font(800, 26); g.fillStyle = "#44506a"; g.fillText(k, x, y);
       font(700, 30); g.fillStyle = "#172033"; g.fillText(String(v).slice(0, 22), x + 210, y);
     });
-    let y = 500;
+    let y = 570;
     font(900, 34); g.fillStyle = "#0f1f3a"; g.fillText("해결한 미션", 70, y);
     g.fillStyle = "#0f8f80"; g.fillRect(70, y + 14, 1100, 5);
     y += 60;
@@ -1052,9 +1520,14 @@
       font(700, 27); g.fillStyle = "#172033";
       g.fillText(`${done(m.key) ? "✔" : "✘"}  ${m.name} · ${m.sub}`, 80, y);
       const w = S.wrong[m.key] || 0;
-      font(600, 24); g.fillStyle = "#44506a"; g.fillText(w ? `다시 생각 ${w}번` : "한 번에 해결", 960, y);
-      y += 46;
+      font(600, 24); g.fillStyle = "#44506a"; g.fillText(w ? `다시 생각 ${w}번` : "한 번에 해결", 820, y);
+      g.fillStyle = "#d97706"; g.fillText(starText(starsFor(m.key)), 1040, y);
+      y += 42;
     });
+    const got = BADGES.filter((b) => b[2]()).map((b) => b[1]);
+    font(700, 24); g.fillStyle = "#0b6b60";
+    g.fillText(`획득 배지: ${got.length ? got.join(", ") : "없음"}`.slice(0, 60), 80, y + 6);
+    y += 40;
     y += 30;
     font(900, 34); g.fillStyle = "#0f1f3a"; g.fillText("오늘 배운 핵심", 70, y);
     g.fillStyle = "#0f8f80"; g.fillRect(70, y + 14, 1100, 5);
@@ -1063,12 +1536,12 @@
     ["발명은 사람이 새로 만든 것, 발견은 원래 있던 것을 찾아낸 것", "SCAMPER 발명 기법 7가지 · 지식재산권 5가지", "특허 요건 3가지: 신규성, 진보성, 산업상 이용가능성", "특허 출원서: 발명의 명칭, 기술 분야, 발명의 효과, 청구항"].forEach((t) => { g.fillText("• " + t, 80, y); y += 42; });
     const box = (title, text, top) => {
       font(900, 30); g.fillStyle = "#0f1f3a"; g.fillText(title, 70, top);
-      g.strokeStyle = "#d5dceb"; g.lineWidth = 3; g.strokeRect(70, top + 18, 1100, 210);
+      g.strokeStyle = "#d5dceb"; g.lineWidth = 3; g.strokeRect(70, top + 18, 1100, 180);
       font(600, 26); g.fillStyle = "#172033";
-      wrap(text || "(쓰지 않음)", 95, top + 64, 1050, 40, 5);
+      wrap(text || "(쓰지 않음)", 95, top + 64, 1050, 38, 4);
     };
     box("새롭게 배운 점", r.learned, y + 30);
-    box("느낀 점과 발명 다짐", r.feeling, y + 300);
+    box("느낀 점과 발명 다짐", r.feeling, y + 265);
     font(600, 20); g.fillStyle = "#8a94a8"; g.fillText("지식재산 방탈출 게임", 70, H - 40);
     const a = document.createElement("a");
     a.download = `IP-escape-report-${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}-${pad2(now.getHours())}${pad2(now.getMinutes())}.png`;
@@ -1108,6 +1581,12 @@
     timerId = setInterval(() => {
       S.elapsed++;
       if (S.elapsed % 5 === 0) save();
+      if (S.limit && !S.practice && S.limit - S.elapsed <= 300 && !F("alarm5")) {
+        S.f.alarm5 = true;
+        save();
+        snd.alarm();
+        toast("⏰ 5분 남았어요! 서둘러요!", true, 4000);
+      }
       renderTimer();
       if (S.limit && !S.practice && S.elapsed >= S.limit) timeUp();
     }, 1000);
@@ -1138,7 +1617,9 @@
               <li>폭우 때문에 버려진 <b>일회용 우산 비닐</b>이 배수구를 막아서, 센터의 모든 문이 잠겼어요.</li>
               <li>비닐이 필요 없는 <b>친환경 우산</b>을 발명하고 <b>특허를 출원</b>해야 문이 열려요.</li>
               <li>4개 구역에서 <b>미션 7개</b>를 풀고, 마지막에 <b>도어락 암호</b>를 맞혀 탈출하세요.</li>
-              <li>장면 속 물건을 직접 눌러 단서를 찾으세요. 다른 구역은 그림 속 <b>문</b>을 눌러 이동해요. 막히면 위쪽 <b>💡 힌트</b>를 누르면 잠깐 위치가 보여요. (힌트 횟수는 기록돼요)</li>
+              <li>장면 속 물건을 직접 눌러 단서를 찾고, <b>여러 가지 자물쇠</b>를 열어요. 다른 구역은 그림 속 <b>문</b>을 눌러 이동해요.</li>
+              <li>틀리면 남은 시간이 <b>${PENALTY}초</b> 줄어요. 실수 없이 풀수록 <b>별</b>을 많이 받아요.</li>
+              <li><b>💡 힌트</b>는 <b>${HINT_MAX}번</b>만 쓸 수 있어요. 방 곳곳에 숨은 <b>황금 전구</b>를 찾으면 1번 더 생겨요.</li>
             </ul>
             ${first ? `<div class="label">⏱ 제한 시간</div>
             <div class="times">${[[45, "45분 (기본)"], [30, "30분 (도전)"], [0, "시간 제한 없음"]].map(([m, t]) => `<button type="button" class="time-btn ${minutes === m ? "on" : ""}" data-m="${m}">${t}</button>`).join("")}</div>` : ""}
@@ -1159,7 +1640,8 @@
         say([
           sys("비상 안내 방송", "🚨", "비상! 비상! 배수구가 막혀 센터의 모든 출입문이 잠겼습니다."),
           mj("문이 다 잠겼어! 친환경 우산을 발명하고 특허를 내야 나갈 수 있대."),
-          mj("방 안을 구석구석 눌러 보면서 단서를 찾아보자. 방 안의 <b>문</b>을 누르면 다른 구역으로 갈 수 있어. 정말 막히면 위쪽 <b>💡 힌트</b>를 눌러!"),
+          mj("방 안을 구석구석 눌러 보면서 단서를 찾아보자. 방 안의 <b>문</b>을 누르면 다른 구역으로 갈 수 있어."),
+          mj(`힌트는 <b>${HINT_MAX}번</b>뿐이야. 어딘가 숨어 있는 <b>황금 전구</b>를 찾으면 힌트가 늘어나! 그리고 틀리면 시간이 <b>${PENALTY}초</b> 줄어드니까 신중하게!`, "thinking"),
         ]);
       } else closeSheet();
     } }]);
@@ -1213,10 +1695,10 @@
 
   const solve = {
     m1: () => { S.f.m1a = S.f.m1 = true; addClue("💡 미션 1 · 발명과 발견, SCAMPER", "SCAMPER 발명 기법 = 모두 7가지"); },
-    parts1: () => { S.f.blueprint = true; S.it.frame = true; },
+    parts1: () => { S.f.blueprint = S.f.memo = S.f.filament = true; S.it.frame = true; },
     m2: () => { S.f.boards = S.f.m2 = true; S.it.key = true; addClue("⚖️ 미션 2 · 지식재산권 5가지", "지식재산권 = 모두 5가지"); },
     m3: () => { S.f.notebook = S.f.m3 = true; addClue("🔎 미션 3 · 특허를 받기 위한 요건", "특허 요건 = 모두 3가지"); },
-    parts: () => { ["key", "frame", "gasket", "cap", "cup"].forEach((k) => { S.it[k] = true; }); S.f.blueprint = true; },
+    parts: () => { ["key", "frame", "gasket", "cap", "cup"].forEach((k) => { S.it[k] = true; }); S.f.blueprint = S.f.memo = S.f.filament = true; },
     m4: () => { S.f.m4 = true; S.it.proto = true; },
     m5: () => { S.f.m5 = true; addClue("📜 미션 5 · 특허 출원", "출원서 항목 = 모두 4가지"); },
   };
@@ -1238,11 +1720,15 @@
         <button type="button" class="btn ghost" id="adm-tags">이름표 항상 보이기 ${alwaysTags ? "끄기" : "켜기"}</button>
         <button type="button" class="btn ghost" id="adm-timer">${timerId ? "타이머 멈추기" : "타이머 다시 켜기"}</button>
         <button type="button" class="btn ghost" id="adm-time">남은 시간 5분 더하기</button>
+        <button type="button" class="btn ghost" id="adm-hint">힌트 ${HINT_MAX}개로 채우기</button>
         <button type="button" class="btn red" id="adm-reset">처음부터 다시</button>
       </div></div>
       <div class="sec"><h3>정답표</h3><ul class="answer-key">
         <li>미션 1: 자연에 원래 있던 것 = 발견 / SCAMPER: 페트병 S, 연필 C, 벨크로 A, 주름 빨대 M, 포스트잇 P, 선풍기 E, 케첩 R</li>
+        <li>1구역 서랍장 방향 자물쇠: ↑ → ↓ ← ↑ (오른쪽 작은 서랍 쪽지)</li>
         <li>미션 2: 가스켓 특허권, 자석 컵 실용신안권, 캡 겉모양 디자인권, 로고 상표권, 웹툰 저작권</li>
+        <li>2구역 심사대 색깔 자물쇠: 파랑 → 초록 → 보라 (특허권, 실용신안권, 디자인권 현판 색)</li>
+        <li>3구역 금고 다이얼: 20 - 10 - 20 (특허권 20년, 실용신안권 10년, 디자인권 20년)</li>
         <li>미션 3: (우산 AND 빗물) NOT 비닐</li>
         <li>신소재 서랍: 규조토 캡 S 대체하기, 자석 컵 C 결합하기</li>
         <li>미션 4: 가스켓 B 우산대, 물받이 컵 A 꼭지 끝, 규조토 캡 C 손잡이</li>
@@ -1269,6 +1755,7 @@
     };
     $("#adm-timer", box).onclick = () => { if (timerId) stopTimer(); else startTimer(); adminPanel(); };
     $("#adm-time", box).onclick = () => { S.elapsed = Math.max(0, S.elapsed - 300); save(); renderTimer(); toast("5분을 더했어요."); };
+    $("#adm-hint", box).onclick = () => { S.hintsLeft = Math.max(S.hintsLeft || 0, HINT_MAX); save(); render(); toast(`힌트를 ${HINT_MAX}개로 채웠어요.`); };
     $("#adm-reset", box).onclick = () => { closeSheet(); restart(); };
     footBtns([{ label: "닫기", fn: closeSheet }]);
   };
@@ -1276,7 +1763,9 @@
   /* ================= 힌트 ================= */
   const useHint = () => {
     if (talking() || hintLeft > 0 || !currentStep()) return;
+    if ((S.hintsLeft || 0) <= 0) { snd.err(); return toast("💡 힌트를 다 썼어요. 방 곳곳에 숨은 <b>황금 전구</b>를 찾으면 1개 생겨요.", true, 4000); }
     snd.ok();
+    S.hintsLeft--;
     S.hints = (S.hints || 0) + 1;
     save();
     hintLeft = HINT_SECONDS;
@@ -1295,6 +1784,16 @@
   el.hint.onclick = useHint;
   $("#btn-bag").onclick = () => { if (talking()) return; snd.click(); bag(); };
   el.talk.onclick = nextLine;
+  $("#scene").addEventListener("click", (e) => {
+    if (e.target !== el.spots && e.target !== el.bg) return;
+    const r = $("#scene").getBoundingClientRect();
+    const d = document.createElement("span");
+    d.className = "ripple";
+    d.style.left = e.clientX - r.left + "px";
+    d.style.top = e.clientY - r.top + "px";
+    $("#scene").appendChild(d);
+    setTimeout(() => d.remove(), 500);
+  });
   el.sX.onclick = () => { snd.click(); closeSheet(); };
   $("#btn-clues").onclick = () => { if (!talking()) { snd.click(); clues(); } };
   $("#btn-concepts").onclick = () => { if (!talking()) { snd.click(); concepts(); } };
@@ -1312,7 +1811,8 @@
     if (!el.pop.hidden) return;
     if (talking() && (e.key === "Enter" || e.key === " " || e.key === "ArrowRight")) { e.preventDefault(); return nextLine(); }
     if (!el.sheet.hidden) {
-      if (e.key === "Escape" && !el.sX.hidden) closeSheet();
+      if (e.key === "Escape" && !el.sX.hidden) return closeSheet();
+      if (lockKeys && lockKeys(e)) return;
       if (doorKeys && $("#pad-screen")) {
         if (/^[0-9]$/.test(e.key)) doorKeys(e.key);
         else if (e.key === "Backspace") doorKeys("del");
@@ -1322,7 +1822,7 @@
   });
 
   // 테스트와 관리용
-  window.__ipEscape = { get state() { return S; }, goZone, render, solve, save };
+  window.__ipEscape = { get state() { return S; }, goZone, render, solve, save, codes: { DIR_CODE, COLOR_CODE, DIAL_CODE } };
 
   render();
   resumeOrStart();

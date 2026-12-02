@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="preload" as="image" href="images/room-zone1-lab.webp">
+  <link rel="preload" as="image" href="images/minji-pose-normal.webp">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,11 +26,11 @@
         <span class="tb-zone" id="tb-zone">1구역 · 발명 실습실</span>
       </div>
       <div class="tb-center">
-        <button class="tb-chip" id="btn-missions" type="button">🎯 미션 <b id="mission-count">0 / 7</b></button>
+        <button class="tb-chip" id="btn-missions" type="button">🎯 미션 <b id="mission-count">0 / 7</b> <span class="tb-stars" id="tb-stars">⭐ 0</span></button>
         <div class="tb-chip timer" id="timer"><span id="timer-label">남은 시간</span> <b id="timer-value">45:00</b></div>
       </div>
       <div class="tb-right">
-        <button class="tb-btn hint" id="btn-hint" type="button">💡<span>힌트</span></button>
+        <button class="tb-btn hint" id="btn-hint" type="button">💡<span>힌트</span> <b id="hint-count">3</b></button>
         <button class="tb-btn" id="btn-bag" type="button">🎒<span>가방</span> <b id="bag-count">0/6</b></button>
         <button class="tb-btn" id="btn-clues" type="button">📒<span>단서</span></button>
         <button class="tb-btn" id="btn-concepts" type="button">📘<span>개념</span></button>
@@ -45,14 +46,15 @@
         </div>
 
         <div class="talk" id="talk" hidden>
-          <img class="talk-face" id="talk-face" src="images/minji-portrait.webp" alt="" />
-          <div class="talk-icon" id="talk-icon" hidden></div>
-          <div class="talk-body">
+          <img class="talk-minji" id="talk-minji" src="images/minji-pose-normal.webp" alt="민지" />
+          <div class="talk-card" id="talk-card">
+            <div class="talk-icon" id="talk-icon" hidden></div>
             <div class="talk-name" id="talk-name">민지</div>
             <div class="talk-text" id="talk-text"></div>
+            <button class="talk-next" id="talk-next" type="button">다음 ▶</button>
           </div>
-          <button class="talk-next" id="talk-next" type="button">다음 ▶</button>
         </div>
+        <div class="alarm-glow" aria-hidden="true"></div>
       </section>
 
     </main>
@@ -80,6 +82,7 @@
   </div>
 
   <div class="toast" id="toast" hidden></div>
+  <div class="fx-layer" id="fx" aria-live="polite"></div>
 
   <div class="rotate" id="rotate">
     <div class="rotate-phone">📱</div>
