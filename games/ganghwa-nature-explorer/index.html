@@ -1561,10 +1561,6 @@ function sndInit(){
   // 매미는 계속 울지 않고 커졌다 잦아들기를 되풀이
   const csw=c.createGain();csw.gain.value=.55;const cl=c.createOscillator();cl.frequency.value=.06;const clg=c.createGain();clg.gain.value=.45;cl.connect(clg).connect(csw.gain);cl.start();
   SND.L.cicada=layer(loopNoise('white'),[cb,ca,csw]);
-  // 대남방송: 멀리서 들리는 일그러진 웅웅 소리 (아주 작게)
-  {const bl=c.createBiquadFilter();bl.type='lowpass';bl.frequency.value=520;const trm=c.createGain();trm.gain.value=.6;const bg=c.createGain();bg.gain.value=0;bl.connect(trm).connect(bg).connect(m);
-   for(const [f,ty] of [[146,'sawtooth'],[219,'square'],[97,'triangle']]){const o=c.createOscillator();o.type=ty;o.frequency.value=f;const v=c.createOscillator();v.frequency.value=.23+Math.random()*.2;const vg=c.createGain();vg.gain.value=f*.04;v.connect(vg).connect(o.frequency);v.start();const og=c.createGain();og.gain.value=.33;o.connect(og).connect(bl);o.start();}
-   const tr=c.createOscillator();tr.frequency.value=.9;const tg=c.createGain();tg.gain.value=.4;tr.connect(tg).connect(trm.gain);tr.start();SND.L.bcast=bg;}
   addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hidden?SND.ctx.suspend():SND.on&&SND.ctx.resume();});
   SND.ready=true;sndApply();
 }
@@ -1582,7 +1578,6 @@ function sndTick(dt){
   set('rain',rain&&!snow?.32*quiet:0);
   set('wave',((E.sea||0)*.9+(E.water||0)*.15)*quiet);
   set('wind',0);   // 늘 깔리던 윙윙 바람 소리는 뺌
-  set('bcast',0);   // 대남방송은 알림·효과만, 소리는 뺌
   set('cicada',se===1&&(p==='D'||p==='M')&&!rain?(.025+(E.forest||0)*.12)*quiet:0);
   if(quiet<1)return;
   const N=SND.next;
