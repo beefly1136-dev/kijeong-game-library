@@ -59,6 +59,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 #zoom figcaption{font-family:var(--display);font-size:1.6rem;color:var(--ink);text-align:center}
 #zoom>.muted{color:#dfe8d8}
 .zoomable{cursor:zoom-in;position:relative}
+.nbst i.zoomable::after{display:none}
 .zoomable::after{content:'🔍';position:absolute;right:4px;bottom:4px;font-family:var(--emoji);font-size:1rem;opacity:.75}
 #spPop.out{animation:spOut .45s ease-in forwards}
 @keyframes spIn{from{transform:scale(.4);opacity:0}}
@@ -457,7 +458,7 @@ for(const [k,n] of Object.entries(OBJ_VARS))for(let i=1;i<=n;i++)art(`obj_${k}${
 art('bld_school','bld/school.png');art('bld_kitchen','bld/kitchen.png');
 art('player','char/player.png');
 ['walk_side','walk_down','walk_up'].forEach(k=>art(k,`char/${k}.png`));
-['gijeong','susan','jinseong','gijeong_sp','susan_sp','jinseong_sp','susan_crash','monkey','ghost'].forEach(k=>art('npcw_'+k,`char/npc_${k}_walk.png`));
+['gijeong','susan','jinseong','gijeong_sp','susan_sp','jinseong_sp','susan_crash','monkey'].forEach(k=>art('npcw_'+k,`char/npc_${k}_walk.png`));
 ['gijeong','susan','jinseong','gijeong_sp','susan_sp','jinseong_sp','susan_crash','birder','night','night_angry','scarecrow','monkey','ghost'].forEach(k=>art('npc_'+k,`char/npc_${k}.png`));art('logo','ui/logo.png');
 Object.keys(ZONES).forEach(z=>art('bg_'+z,`bg/${z}.png`));
 ['spring','summer','autumn','winter'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
@@ -769,7 +770,8 @@ const UPG={
   compass:{name:'희귀종 나침반',desc:'희귀·전설 등급 생물이 단계마다 40%씩 더 자주 나타나요.',ico:'🧭',cost:[800,1800,3500]},
 };
 const UPG_COST=[150,400,900];
-const upCost=k=>{const c=(UPG[k].cost||UPG_COST)[S.up[k]];return S.shopDiscount?Math.round(c*.8):c;};
+const isStolenGear=k=>S.stolen&&S.stolen.type==='gear'&&S.stolen.k===k;
+const upCost=k=>{let c=(UPG[k].cost||UPG_COST)[S.up[k]];if(isStolenGear(k))c*=10;return S.shopDiscount?Math.round(c*.8):c;};
 const UPG_MAX=3;
 // 소모 도구: 살 때마다 바로 사용
 const SEASON_SKIP_COST=2500;
@@ -1247,7 +1249,7 @@ function renderTitle(b){
     ${titleConfirm?`<div class="savecard warn"><div class="ttl">정말 새로 시작할까요?</div><div class="muted">지금까지의 도감, 점수, 장비, 미션이 모두 지워지고 랭킹 점수도 0점부터 다시 시작해요. 되돌릴 수 없어요.</div>
       <div class="titlebtns"><button class="btn" id="tNewYes" style="background:var(--danger)">지우고 새로 시작</button><button class="btn alt" id="tNewNo">취소</button></div></div>`
     :`<div class="titlebtns">${save?'<button class="btn" id="tCont">▶ 이어하기</button><button class="btn alt" id="tNew">새로 시작하기</button>'+(S.ending?'<button class="btn alt" id="tEnd">🏆 엔딩 다시 보기</button>':''):'<button class="btn" id="tStart">▶ 탐험 시작</button>'}</div>`}
-    ${(()=>{const met=NPCS.filter(d=>S.neighbors[d.id]||S.neighbors[d.id+'_sp']||S.neighbors[d.id+'_crash']).length;return `<div class="nbboard"><div class="muted">🤝 숨은 이웃 ${met} / ${NPCS.length}</div>${S.neighbors.ghost?'<div class="muted" style="font-size:.8rem">👻 학교 귀신을 만난 적이 있어요…</div>':''}<div class="nbst">${NPCS.map(d=>{const spk=S.neighbors[d.id+'_sp'],crk=S.neighbors[d.id+'_crash'],k=S.neighbors[d.id]||spk||crk,im=ART['npc_'+d.id];return `<span class="${k?'':'unk'}${spk?' sp':''}" title="${k?esc(d.name)+(spk?' · ✨ '+esc(d.sp.name):'')+(crk?' · 🚗 히든':''):'???'}">${crk?'<b class="hid">🚗</b>':''}<i>${im?`<img alt="" src="${im.src}">`:'🧑'}</i><small>${k?esc(d.name):'???'}</small></span>`}).join('')}</div></div>`})()}
+    ${(()=>{const met=NPCS.filter(d=>S.neighbors[d.id]||S.neighbors[d.id+'_sp']||S.neighbors[d.id+'_crash']).length;return `<div class="nbboard"><div class="muted">🤝 숨은 이웃 ${met} / ${NPCS.length}</div>${S.neighbors.ghost?'<div class="muted" style="font-size:.8rem">👻 학교 귀신을 만난 적이 있어요…</div>':''}<div class="nbst">${NPCS.map(d=>{const spk=S.neighbors[d.id+'_sp'],crk=S.neighbors[d.id+'_crash'],k=S.neighbors[d.id]||spk||crk,im=ART['npc_'+d.id];return `<span class="${k?'':'unk'}${spk?' sp':''}" title="${k?esc(d.name)+(spk?' · ✨ '+esc(d.sp.name):'')+(crk?' · 🚗 히든':''):'???'}">${crk?'<b class="hid">🚗</b>':''}<i class="${k&&im?'zoomable':''}" ${k&&im?`data-zoom-src="${im.src}" data-zoom-cap="${esc(d.name)}"`:''}>${im?`<img alt="" src="${im.src}">`:'🧑'}</i><small>${k?esc(d.name):'???'}</small></span>`}).join('')}</div></div>`})()}
   </div>`;
   const go=()=>{closeSheet(true);last=performance.now();};
   const c=$('#tCont');if(c){c.onclick=go;c.focus();}
@@ -1353,7 +1355,7 @@ function renderMissions(b){
 }
 let skipAsk=false;
 function renderShop(b){
-  const gear=([k,u])=>{const lv=S.up[k],cost=lv<UPG_MAX?upCost(k):0;return `<div class="row"><span style="font-family:var(--emoji);font-size:1.8rem">${u.ico}</span><div class="grow"><div class="ttl">${u.name} <span class="muted">Lv.${lv}/${UPG_MAX}</span></div><div class="muted">${u.desc}</div></div>${lv>=UPG_MAX?'<span class="status approved">최대</span>':`<button class="btn" data-k="${k}" ${S.points>=cost?'':'disabled'}>${cost.toLocaleString()}점</button>`}</div>`};
+  const gear=([k,u])=>{const lv=S.up[k],cost=lv<UPG_MAX?upCost(k):0;return `<div class="row"><span style="font-family:var(--emoji);font-size:1.8rem">${u.ico}</span><div class="grow"><div class="ttl">${u.name} <span class="muted">Lv.${lv}/${UPG_MAX}</span>${isStolenGear(k)?' <span class="tag" style="color:var(--danger)">🐒 원숭이가 가져감</span>':''}</div><div class="muted">${u.desc}${isStolenGear(k)?'<br><b style="color:var(--danger)">원숭이를 다시 만나 🍌 바나나를 주면 돌려받을 수 있어요. 그 전에 다시 사려면 10배 가격이에요.</b>':''}</div></div>${lv>=UPG_MAX?'<span class="status approved">최대</span>':`<button class="btn${isStolenGear(k)?' gold':''}" data-k="${k}" ${S.points>=cost?'':'disabled'}>${isStolenGear(k)?'10배 · ':''}${cost.toLocaleString()}점</button>`}</div>`};
   const owned=Object.keys(UPG).reduce((a,k)=>a+S.up[k],0),all=Object.keys(UPG).length*UPG_MAX;
   const ns=SEASONS[(season()+1)%4];
   b.innerHTML=`<p class="muted" style="margin-top:0">보유 점수 <b>${S.points.toLocaleString()}</b>점 · 장비를 사도 랭킹 점수(누적)는 줄지 않아요. · 장비 단계 ${owned} / ${all}${S.shopDiscount?' · <b style="color:var(--gold)">🎟️ 다음 장비 20% 할인 중</b>':''}</p>
@@ -1560,9 +1562,9 @@ function sndInit(){
   const csw=c.createGain();csw.gain.value=.55;const cl=c.createOscillator();cl.frequency.value=.06;const clg=c.createGain();clg.gain.value=.45;cl.connect(clg).connect(csw.gain);cl.start();
   SND.L.cicada=layer(loopNoise('white'),[cb,ca,csw]);
   // 대남방송: 멀리서 들리는 일그러진 웅웅 소리 (아주 작게)
-  {const bl=c.createBiquadFilter();bl.type='lowpass';bl.frequency.value=520;const bg=c.createGain();bg.gain.value=0;bl.connect(bg).connect(m);
+  {const bl=c.createBiquadFilter();bl.type='lowpass';bl.frequency.value=520;const trm=c.createGain();trm.gain.value=.6;const bg=c.createGain();bg.gain.value=0;bl.connect(trm).connect(bg).connect(m);
    for(const [f,ty] of [[146,'sawtooth'],[219,'square'],[97,'triangle']]){const o=c.createOscillator();o.type=ty;o.frequency.value=f;const v=c.createOscillator();v.frequency.value=.23+Math.random()*.2;const vg=c.createGain();vg.gain.value=f*.04;v.connect(vg).connect(o.frequency);v.start();const og=c.createGain();og.gain.value=.33;o.connect(og).connect(bl);o.start();}
-   const tr=c.createOscillator();tr.frequency.value=.9;const tg=c.createGain();tg.gain.value=.4;tr.connect(tg).connect(bg.gain);tr.start();SND.L.bcast=bg;}
+   const tr=c.createOscillator();tr.frequency.value=.9;const tg=c.createGain();tg.gain.value=.4;tr.connect(tg).connect(trm.gain);tr.start();SND.L.bcast=bg;}
   addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hidden?SND.ctx.suspend():SND.on&&SND.ctx.resume();});
   SND.ready=true;sndApply();
 }
@@ -1663,7 +1665,7 @@ const NPCS=[
 let npc=null;
 const nInfo=n=>n.crash?Object.assign({},n.def,n.def.crash):n.sp?Object.assign({},n.def,n.def.sp):Object.assign({img:'npc_'+n.def.id},n.def,n.angry&&ART[n.def.angry]?{img:n.def.angry}:{});
 const MONKEY={id:'monkey',name:'원숭이',role:'어디선가 탈출한 원숭이',walk:'npcw_monkey',img:'npc_monkey',zones:['forest','field','kitchen','meadow'],periods:'MD',h:40,monkey:true};
-const GHOST={id:'ghost',name:'학교 귀신',role:'밤마다 학교를 떠도는…',walk:'npcw_ghost',img:'npc_ghost',zones:['field','flower','path','meadow','forest'],periods:'N',h:74,ghost:true};
+const GHOST={id:'ghost',name:'학교 귀신',role:'밤마다 학교를 떠도는…',img:'npc_ghost',zones:['field','flower','path','meadow','forest'],periods:'N',h:74,ghost:true};
 const NPC_CRASH_P=.05;   // 수산T가 차 사고 난 모습으로 나올 확률 (히든)
 const NPC_SP_P=.15;   // 선생님이 역할이 바뀐 모습으로 나올 확률
 const npcDef=id=>NPCS.find(d=>d.id===id);
@@ -1708,7 +1710,7 @@ function ghostMeet(n){n.leaving=true;S.neighbors.ghost=(S.neighbors.ghost||0)+1;
   const fl=$('#flash');fl.hidden=false;fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');setTimeout(()=>fl.hidden=true,900);
   if(Math.random()<.25){const z=adminSpawn(byId('bueongi'),'special',false);
     mode='talk';player.target=null;player.pending=null;for(const k in keys)keys[k]=false;const one=ART.npc_ghost;
-    $('#encBody').innerHTML=`<div class="nbtalk"><div class="big">${one?`<img alt="" src="${one.src}" style="opacity:.8">`:'👻'}</div>
+    $('#encBody').innerHTML=`<div class="nbtalk"><div class="big${one?' zoomable':''}" ${one?`data-zoom-src="${one.src}" data-zoom-cap="……"`:''}>${one?`<img alt="" src="${one.src}" style="opacity:.8">`:'👻'}</div>
       <span class="vtag" style="background:#dfe6f3">👻 학교 귀신</span><div class="enc-name">…….</div>
       <div class="bubble">…이 학교 뒷산에 사는 부엉이, 아직도 거기 있니? …보고 싶다.</div>
       ${z?`<div class="fact" style="background:#e9eef8">어디선가 커다란 날갯짓 소리가 들렸어요. ${esc(ZONES[z])} 쪽에 무언가 내려앉은 것 같아요…</div>`:''}
@@ -1737,7 +1739,7 @@ function monkeyMeet(n){
   saveNow();updateDots();
   mode='talk';n.talking=true;player.target=null;player.pending=null;for(const k in keys)keys[k]=false;
   const one=ART.npc_monkey;
-  $('#encBody').innerHTML=`<div class="nbtalk"><div class="big">${one?`<img alt="" src="${one.src}">`:'🐒'}</div>
+  $('#encBody').innerHTML=`<div class="nbtalk"><div class="big${one?' zoomable':''}" ${one?`data-zoom-src="${one.src}" data-zoom-cap="원숭이"`:''}>${one?`<img alt="" src="${one.src}">`:'🐒'}</div>
     <span class="vtag" style="background:${ok?'var(--leaf-2)':'#f8e3de'}">🐒 말썽꾸러기 원숭이</span>
     <div class="enc-name">${esc(title)}</div><div class="fact" style="background:${ok?'var(--gold-2)':'var(--paper)'}">${esc(msg)}</div>
     <div class="muted" style="font-size:.85rem">우리나라에는 야생 원숭이가 살지 않아요. 키우던 동물을 함부로 버리거나 놓치면 사람과 자연 모두 곤란해져요.</div>
@@ -1762,9 +1764,9 @@ function drawNPC(g,n,t){if(isDisguised(n)){drawDisguise(g,n,t);return;}
   g.save();g.globalAlpha=clamp(n.fade,0,1)*(def.ghost?.62+.25*Math.sin(t/170)+.08*Math.sin(t/53):1);
   if(!def.ghost){g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(n.x,n.y+5,def.still?8:11,4,0,0,7);g.fill();}
   g.translate(n.x,n.y+6-(def.ghost?10+Math.sin(t/400)*4:0));
-  if(wk&&(n.moving||def.idleWalk||def.ghost)){const fw=wk.width/4,fh=wk.height,fi=n.moving||def.ghost?Math.floor(n.step)%4:1,h=def.h,w=h*fw/fh;if(n.face<0)g.scale(-1,1);g.drawImage(wk,fi*fw,0,fw,fh,-w/2,-h,w,h);}
-  else if(one){const h=def.h,w=h*one.width/one.height,bob=n.moving?Math.abs(Math.sin(n.step*1.6))*2.2:Math.sin(t/600)*.5;if(n.face<0)g.scale(-1,1);
-    if(n.moving)g.rotate(Math.sin(n.step*1.6)*.03);g.drawImage(one,-w/2,-h-bob,w,h);}
+  if(wk&&(n.moving||def.idleWalk)){const fw=wk.width/4,fh=wk.height,fi=n.moving?Math.floor(n.step)%4:1,h=def.h,w=h*fw/fh;if(n.face<0)g.scale(-1,1);g.drawImage(wk,fi*fw,0,fw,fh,-w/2,-h,w,h);}
+  else if(one){const h=def.h,w=h*one.width/one.height,bob=def.ghost?0:n.moving?Math.abs(Math.sin(n.step*1.6))*2.2:Math.sin(t/600)*.5;if(n.face<0)g.scale(-1,1);
+    if(def.ghost)g.rotate(Math.sin(t/700)*.05);else if(n.moving)g.rotate(Math.sin(n.step*1.6)*.03);g.drawImage(one,-w/2,-h-bob,w,h);}
   else{g.fillStyle='#53695a';g.beginPath();g.roundRect(-8,-40,16,40,6);g.fill();}
   g.restore();
   if(!n.leaving&&!n.def.hostile&&!n.def.monkey&&!n.def.ghost&&Math.hypot(n.x-player.x,n.y-player.y)<T*3.5){const by=n.y-def.h-8+Math.sin(t/220)*2;g.fillStyle='#fbfcf6';g.strokeStyle='#1d3327';g.lineWidth=2;
@@ -1792,7 +1794,7 @@ function talkNPC(n,forced){if(mode!=='map')return;n.revealed=true;mode='talk';n.
   const met=NPCS.filter(d=>S.neighbors[d.id]||S.neighbors[d.id+'_sp']).length,one=ART[def.img];
   const sc=def.id==='scarecrow';
   $('#encBody').innerHTML=`<div class="nbtalk">
-    <div class="big">${one?`<img alt="" src="${one.src}">`:'🧑'}</div>
+    <div class="big${one?' zoomable':''}" ${one?`data-zoom-src="${one.src}" data-zoom-cap="${esc(def.name)}"`:''}>${one?`<img alt="" src="${one.src}">`:'🧑'}</div>
     <span class="vtag" style="background:${n.def.hostile?'#f8e3de':n.crash?'#ffd5c8':n.sp?'var(--gold)':'var(--leaf-2)'}">${n.def.hostile?'🚨 들켰다!':n.crash?'🚗 히든 이웃':n.sp?'✨ 특별한 숨은 이웃':'🤝 숨은 이웃'}</span>
     <div class="enc-name">${esc(sc?'사람… 인가요?':def.name)}</div><div class="muted">${esc(sc?'논 한가운데 누군가 서 있어요':def.role)}</div>
     <div class="bubble">${esc(def.line)}</div>
@@ -1808,9 +1810,10 @@ function talkNPC(n,forced){if(mode!=='map')return;n.revealed=true;mode='talk';n.
 }
 
 /* ================= 크게 보기 (발견한 생물 그림을 누르면) ================= */
+function openZoomSrc(src,cap){$('#zoomImg').src=src;$('#zoomImg').style.filter='';$('#zoomCap').textContent=cap||'';$('#zoom').hidden=false;}
 function openZoom(sp,v){const a=v==='special'&&ART['crs_'+sp.id]||ART['cr_'+sp.id];if(!a&&!sp.src)return;
   $('#zoomImg').src=a?a.src:sp.src;$('#zoomImg').style.filter=a?'':filterFor(sp,v);$('#zoomCap').textContent=varName(sp,v||null);$('#zoom').hidden=false;}
-document.addEventListener('click',e=>{const z=e.target.closest&&e.target.closest('.zoomable');if(z){const sp=byId(z.dataset.zoomId);if(sp){e.stopPropagation();openZoom(sp,z.dataset.zoomV||null);}}},true);
+document.addEventListener('click',e=>{const z=e.target.closest&&e.target.closest('.zoomable');if(z&&z.dataset.zoomSrc){e.stopPropagation();openZoomSrc(z.dataset.zoomSrc,z.dataset.zoomCap);return;}if(z){const sp=byId(z.dataset.zoomId);if(sp){e.stopPropagation();openZoom(sp,z.dataset.zoomV||null);}}},true);
 $('#zoom').onclick=()=>{$('#zoom').hidden=true;};
 addEventListener('keydown',e=>{if(!$('#zoom').hidden&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();$('#zoom').hidden=true;}},true);
 
