@@ -625,16 +625,15 @@ const TECH = {
   ti:{t:'티타늄 — 가볍고 강한 금속', d:'티타늄은 철만큼 단단하지만 무게는 절반 정도이고 녹이 잘 슬지 않아요. 산소와 아주 단단히 붙어 있어 꺼내기 어려워서, 사람들은 20세기가 되어서야 많이 쓰기 시작했어요. 지금은 비행기·우주선·인공 관절에 쓰여요.', q:'가볍고 튼튼한 재료가 생기면 건물과 탈것은 어떻게 달라질까?'},
   iron:{t:'제련 — 광석에서 금속으로', d:'철광석은 철과 산소가 결합한 돌이에요. 숯(탄소)과 함께 뜨겁게 가열하면 탄소가 산소를 빼앗아 가고 철만 남아요(환원). 이 게임의 통나무는 연료이자 탄소 역할이에요.', q:'철을 얻은 뒤 사람들의 도구와 건축은 어떻게 바뀌었을까?'},
 };
+// 보물 상자 4개 — 하나씩 열 때마다 큰 보상과 영원히 남는 생존 능력을 얻어요 (각자 따로)
 const HERITAGE = [
-  {i:'🪨', t:'고인돌 — 거대한 돌 옮기기', d:'청동기 시대의 무덤으로, 수십 톤의 덮개돌을 통나무를 깔아 굴리고 지렛대로 들어 올려 세웠다고 추정해요. 강화·고창·화순 고인돌 유적은 세계유산이에요.', q:'통나무를 굴림대로 쓰면 왜 무거운 돌을 쉽게 옮길 수 있을까?'},
-  {i:'🏺', t:'첨성대 — 안정된 돌 쌓기', d:'신라 때 만든 높이 약 9m의 돌 건축물이에요. 아래는 넓고 위는 좁은 병 모양이라 무게중심이 낮아 천 년 넘게 서 있어요.', q:'높은 탑을 쌓을 때 아래를 넓게 만드는 까닭은?'},
-  {i:'⛩️', t:'석굴암 — 돌로 만든 돔', d:'돌을 다듬어 쌓은 인공 석굴로, 둥근 천장(돔)은 돌들이 서로 기대어 누르는 힘으로 지탱돼요. 아치와 돔은 위에서 누르는 무게를 옆으로 나눠 보내요.', q:'아치 모양 다리가 무거운 짐을 잘 견디는 까닭은?'},
-  {i:'🏯', t:'수원 화성 — 거중기', d:'정약용이 설계한 거중기는 여러 개의 도르래로 작은 힘으로 무거운 돌을 들어 올렸어요. 덕분에 성을 쌓는 기간과 비용을 크게 줄였어요.', q:'도르래를 여러 개 쓰면 왜 힘이 덜 들까?'},
-  {i:'♨️', t:'온돌 — 바닥 난방', d:'아궁이에 불을 때면 뜨거운 연기가 방바닥 아래 구들장 사이 길(고래)을 지나며 돌을 데워요. 데워진 돌이 오래도록 열을 내어 방 전체가 따뜻해져요.', q:'돌이 데워진 뒤 오래 따뜻한 까닭은?'},
-  {i:'🏠', t:'한옥의 처마 — 햇빛 조절', d:'길게 뻗은 처마는 여름의 높은 햇빛은 가리고, 겨울의 낮은 햇빛은 방 안까지 들여보내요. 비가 벽에 닿지 않게 막아 주기도 해요.', q:'우리 집이나 학교에서 햇빛을 조절하는 장치를 찾아보자.'},
-  {i:'🪵', t:'짜맞춤 — 못 없는 결구', d:'전통 목조 건축은 못을 거의 쓰지 않고 나무를 깎아 서로 끼워 맞춰 연결해요. 이음부가 조금씩 움직이며 힘을 흡수해 흔들림에도 강해요.', q:'못으로 박은 연결과 끼워 맞춘 연결은 어떻게 다를까?'},
-  {i:'📜', t:'장경판전 — 바람길 설계', d:'해인사 장경판전은 앞뒤 벽의 창 크기를 다르게 만들어 바람이 건물 안을 고루 돌게 했어요. 덕분에 팔만대장경 목판이 오랜 세월 썩지 않고 보존되었어요.', q:'교실의 창문을 어떻게 열면 바람이 잘 통할까?'},
+  {i:'🍖', t:'든든한 도시락 보따리', perk:'food', d:'이제부터 배고픔과 목마름이 40% 천천히 줄어요. 멀리 탐험하거나 오래 집을 지을 때 든든해요.', loot:[['cmeat',8],['cfish',6],['berry',10]]},
+  {i:'🛠️', t:'장인의 도구 상자', perk:'tool', d:'이제부터 모든 도구가 2배 오래가요. 철 도구 세트도 함께 들어 있어요.', loot:[['ipick',1],['iaxe',1],['ishovel',1],['iron',8],['ti',3]]},
+  {i:'🏃', t:'바람의 장화', perk:'speed', d:'이제부터 걷기와 달리기가 20% 빨라져요. 늑대에게서 도망치거나 먼 곳을 오갈 때 좋아요.', loot:[['rope',8],['glass',6],['torch',4],['cfish',4]]},
+  {i:'❤️', t:'생명의 부적', perk:'life', d:'이제부터 생명력이 2배 빨리 차오르고, 받는 피해가 30% 줄어요. 건축 블록 꾸러미도 들어 있어요.', loot:[['wblock',40],['sblock',30],['bblock',20],['door',1],['bed',1]]},
 ];
+HERITAGE.forEach(h=>{ h.q='보상: '+h.loot.map(([k,n])=>`${ITEMS[k].i} ${ITEMS[k].n}${n>1?' ×'+n:''}`).join(' · '); });
+const hasPerk=k=>chests.some(c=>c.state==='open'&&HERITAGE[c.card]&&HERITAGE[c.card].perk===k);
 // 건축 기술 카드 — 집을 짓고 평가 기준을 처음 만족할 때 열려요
 const BTECH = {
   house:{i:'🏠', t:'집의 기본 구조', d:'집은 바닥·벽·지붕으로 이루어져요. 지붕의 무게는 벽(또는 기둥)을 타고 땅으로 전해지고, 벽과 지붕이 함께 비·바람·추위를 막아 줘요.', q:'벽 없이 지붕만 있으면 어떤 문제가 생길까?'},
@@ -1048,7 +1047,7 @@ function buildNature(){
   inst('arm',g(new THREE.CylinderGeometry(.15,.17,.8,6),0), white);
 }
 
-// ===================== 보물 상자 (건축 유산 카드) =====================
+// ===================== 보물 상자 (큰 보상 + 생존 능력) =====================
 const chests=[];
 function emojiTexture(ch){ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const im=iconImg(ch);
@@ -1058,16 +1057,16 @@ function emojiTexture(ch){ const c=document.createElement('canvas'); c.width=c.h
 const emojiTex={}; const getEmojiTex=ch=>emojiTex[ch]||(emojiTex[ch]=emojiTexture(ch));
 function emojiSprite(ch,size=.34){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:getEmojiTex(ch)})); s.scale.set(size,size,size); return s; }
 function buildChests(){
-  const order=[B.GRASS,B.FOREST,B.STONE,B.SNOW,B.DESERT,B.SAND,B.FOREST,B.GRASS];
+  const order=[B.FOREST,B.STONE,B.DESERT,B.SNOW];
   order.forEach((bb,k)=>{
     let pos=null;
     for(let pass=0;pass<3&&!pos;pass++){
-      const minD=[40,25,10][pass];
+      const minD=[60,40,15][pass];
       for(let t=0;t<4000;t++){
         const x=8+rnd()*(SIZE-16), z=8+rnd()*(SIZE-16), y=heightAt(x,z);
         if(y<.3 || (pass<2 && biomeAt(x,z)!==bb)) continue;
         if(Math.hypot(x-spawn.x,z-spawn.z)<minD) continue;
-        if(chests.some(c=>Math.hypot(c.x-x,c.z-z)<25)) continue;
+        if(chests.some(c=>Math.hypot(c.x-x,c.z-z)<(pass<2?60:30))) continue;
         if(nearObjs(x,z,1).some(o=>o.r && Math.hypot(o.x-x,o.z-z)<o.r+1)) continue;
         pos={x,y,z}; break;
       }
@@ -1088,8 +1087,8 @@ function buildChests(){
 function openChest(o,instant){
   o.state='open'; o.sparkle.visible=false; o.openT=instant?1:0;
   if(instant){ o.lid.rotation.x=-1.9; return; }
-  const loot=[['iron',2],['glass',3],['brick',4],['rope',3],['cfish',2],['plank',6],['clay',4],['berry',5]].sort(()=>Math.random()-.5).slice(0,2);
-  setTimeout(()=>{ for(const [id,n] of loot) addItem(id,n,false,{x:o.x,y:o.y+.6,z:o.z}); },350);
+  const T=HERITAGE[o.card]||HERITAGE[0];
+  setTimeout(()=>{ for(const [id,n] of T.loot) addItem(id,n,false,{x:o.x,y:o.y+.6,z:o.z}); toast(`🎁 ${T.i} ${T.t}! ${T.d.split('.')[0]}.`); },350);
   S.chests=(S.chests||0)+1; beep(523,.12,'sine'); setTimeout(()=>beep(659,.12,'sine'),120); setTimeout(()=>beep(784,.2,'sine'),240);
   unlock('h:'+o.card);
 }
@@ -1102,7 +1101,7 @@ function buildLandmarks(){
   const cv=document.createElement('canvas'); cv.width=512; cv.height=256; const c=cv.getContext('2d');
   c.fillStyle='#c79763'; c.fillRect(0,0,512,256); c.strokeStyle='#8a5f36'; c.lineWidth=14; c.strokeRect(7,7,498,242);
   c.fillStyle='#3a2512'; c.textAlign='center'; c.font='bold 44px "Malgun Gothic",sans-serif'; c.fillText('야생 생존 건축',256,76);
-  c.font='30px "Malgun Gothic",sans-serif'; c.fillText('섬 곳곳에 보물 상자 8개가',256,145); c.fillText('숨겨져 있대요!',256,195);
+  c.font='30px "Malgun Gothic",sans-serif'; c.fillText('섬 곳곳에 보물 상자 4개가',256,145); c.fillText('숨겨져 있대요!',256,195);
   const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace;
   const board=new THREE.Mesh(new THREE.BoxGeometry(1.9,.95,.1),[wood,wood,wood,wood,new THREE.MeshLambertMaterial({map:tex}),new THREE.MeshLambertMaterial({map:tex})]);
   board.position.set(sx,sy+1.55,sz); board.lookAt(spawn.x,sy+1.55,spawn.z+3); board.castShadow=true; scene.add(board);
@@ -1546,6 +1545,7 @@ const afford=need=>Object.keys(need).every(k=>count(k)>=need[k]);
 function heldId(){ const s=inv[selSlot]; return s?s.id:null; }
 function wearTool(){
   const s=inv[selSlot]; if(!s||!ITEMS[s.id].tool) return;
+  if(hasPerk('tool') && Math.random()<.5) return;
   s.dur--; if(s.dur<=0){ inv[selSlot]=null; toast(`💥 ${ITEMS[s.id].i} ${ITEMS[s.id].n}이(가) 부서졌어요! 다시 만들어야 해요`); beep(110,.25,'sawtooth',.06); }
   refreshInv();
 }
@@ -1645,7 +1645,7 @@ function renderPanel(){
     const nT=techKeys.filter(k=>codex.has('c:'+k)).length, nB=bKeys.filter(k=>codex.has('b:'+k)).length, nH=HERITAGE.filter((_,k)=>codex.has('h:'+k)).length;
     const list=codexSub==='tech'?techKeys:codexSub==='build'?bKeys:HERITAGE.map((_,k)=>k);
     const got=codexSub==='tech'?nT:codexSub==='build'?nB:nH;
-    h+=`<div class="chips"><span class="chip${codexSub==='tech'?' on':''}" data-sub="tech">🔧 제조 ${nT}/${techKeys.length}</span><span class="chip${codexSub==='build'?' on':''}" data-sub="build">🏗️ 건축 ${nB}/${bKeys.length}</span><span class="chip${codexSub==='heri'?' on':''}" data-sub="heri">🏛️ 유산 ${nH}/${HERITAGE.length}</span></div>`;
+    h+=`<div class="chips"><span class="chip${codexSub==='tech'?' on':''}" data-sub="tech">🔧 제조 ${nT}/${techKeys.length}</span><span class="chip${codexSub==='build'?' on':''}" data-sub="build">🏗️ 건축 ${nB}/${bKeys.length}</span><span class="chip${codexSub==='heri'?' on':''}" data-sub="heri">🎁 보물 ${nH}/${HERITAGE.length}</span></div>`;
     codexIdx=(codexIdx+list.length)%list.length; const key=list[codexIdx];
     let inner;
     if(codexSub==='build'){ const T=BTECH[key], has=codex.has('b:'+key), cr=HCRIT.find(c=>c.k===key);
@@ -1655,8 +1655,8 @@ function renderPanel(){
       inner=has?`<div class="bigic">${it.i}</div><div class="nm">${T.t}</div><div class="ds">${T.how?'땅속에서 발견':it.n+'을(를) 만들며 발견'}</div><div class="codexText">${T.d}<div class="q">🤔 ${T.q}</div></div>`
                :`<div class="bigic locked">${it.i}</div><div class="nm">🔒 ???</div><div class="ds">${T.how||it.n+'을(를) 처음 만들면 열려요'}</div>`;
     } else { const Hh=HERITAGE[key], has=codex.has('h:'+key);
-      inner=has?`<div class="bigic">${Hh.i}</div><div class="nm">${Hh.t}</div><div class="codexText">${Hh.d}<div class="q">🤔 ${Hh.q}</div></div>`
-               :`<div class="bigic locked">🎁</div><div class="nm">🔒 ???</div><div class="ds">섬 어딘가의 보물 상자에 잠들어 있어요</div>`; }
+      inner=has?`<div class="bigic">${Hh.i}</div><div class="nm">${Hh.t}</div><div class="codexText">✨ ${Hh.d}<div class="q">${Hh.q}</div></div>`
+               :`<div class="bigic locked">🎁</div><div class="nm">🔒 ???</div><div class="ds">섬 어딘가의 보물 상자에 잠들어 있어요 · 열면 큰 보상과 생존 능력을 얻어요</div>`; }
     h+=pagerHTML(inner,codexIdx,list.length);
     h+=`<div class="count">${got} / ${list.length} 발견 · ${ERAS[eraIdx].i} 지금은 <b>${ERAS[eraIdx].n}</b></div>`;
   } else if(tab==='pets'){
@@ -1731,14 +1731,14 @@ function unlock(key){
   if(codex.has(key)) return; codex.add(key);
   let c;
   if(key.startsWith('c:')){ const k=key.slice(2), T=TECH[k]; c={tag:'🔧 새 제조 기술',title:T.t,text:T.d,q:T.q,ic:ITEMS[k].i}; }
-  else if(key.startsWith('h:')){ const Hh=HERITAGE[+key.slice(2)]; c={tag:'🏛️ 건축 유산 발견',title:Hh.t,text:Hh.d,q:Hh.q,ic:Hh.i}; }
+  else if(key.startsWith('h:')){ const Hh=HERITAGE[+key.slice(2)]; c={tag:'🎁 보물 발견',title:Hh.t,text:'✨ '+Hh.d,q:Hh.q,ic:Hh.i}; }
   else if(key.startsWith('b:')){ const T=BTECH[key.slice(2)]; c={tag:'🏗️ 새 건축 기술',title:T.t,text:T.d,q:T.q,ic:T.i}; }
   else return;
   guideDirty=true;
   if(cardT>0) cardQ.push(c); else showCard(c);
 }
 function showCard(c){
-  $('cardTag').textContent=c.tag; $('cardT').textContent=c.title; $('cardD').textContent=c.text; $('cardQ').textContent='🤔 '+c.q; $('cardIc').textContent=c.ic;
+  $('cardTag').textContent=c.tag; $('cardT').textContent=c.title; $('cardD').textContent=c.text; $('cardQ').textContent=(c.tag.startsWith('🎁')?'🎁 ':'🤔 ')+c.q; $('cardIc').textContent=c.ic;
   const el=$('card'); el.style.display='none'; void el.offsetWidth; el.style.display='block'; cardT=3;
 }
 function hideCard(){ $('card').style.display='none'; cardT=0; if(cardQ.length) setTimeout(()=>showCard(cardQ.shift()),300); }
@@ -2675,6 +2675,7 @@ function damageAnimal(a,dmg,byDog){
 let hurtT=0, deadT=0;
 function hurtPlayer(dmg,src,from,quiet){
   if(deadT>0) return;
+  if(hasPerk('life')) dmg=Math.max(1,Math.round(dmg*.7));
   P.hp=Math.max(0,P.hp-dmg); hurtT=.4; beep(90,.18,'sawtooth',.07); noise(.12,.08,400);
   if(from){ const dx=P.x-from.x, dz=P.z-from.z, l=Math.hypot(dx,dz)||1; const nx=P.x+dx/l*.8, nz=P.z+dz/l*.8; if(tryMove(nx,nz)){ P.x=nx; P.z=nz; } }
   if(!quiet) toastOnce('hurt'+src,`${src}에게 공격당했어요! (-${dmg})`);
@@ -2706,9 +2707,9 @@ let starveT=0, regenT=0, warnFood=false, warnWater=false;
 function survival(dt,moving,running){
   if(deadT>0) return;
   // 생명력 회복: 배고픔·목마름이 넉넉하면(절반 이상) 생명력이 조금씩 차올라요 (평화 모드에서도)
-  if(P.hp<100 && P.food>=50 && P.water>=50){ regenT-=dt; if(regenT<=0){ regenT=1.5; P.hp=Math.min(100,P.hp+2); updateBars(); } }
+  if(P.hp<100 && P.food>=50 && P.water>=50){ regenT-=dt; if(regenT<=0){ regenT=hasPerk('life')?.75:1.5; P.hp=Math.min(100,P.hp+2); updateBars(); } }
   if(isPeace()) return;
-  const k=(running&&moving?1.6:1)*(petNear('lizard',12)?.7:1);
+  const k=(running&&moving?1.6:1)*(petNear('lizard',12)?.7:1)*(hasPerk('food')?.6:1);
   P.food=Math.max(0,P.food-dt*100/600*k);
   P.water=Math.max(0,P.water-dt*100/480*k);
   if(P.food<25 && !warnFood){ warnFood=true; toast('🍗 배가 고파요! 열매나 구운 음식을 먹어요 (음식을 손에 들고 클릭)'); } if(P.food>40) warnFood=false;
@@ -2764,7 +2765,7 @@ function update(dt){
   let mx=fx*f+rx*s, mz=fz*f+rz*s; const ml=Math.hypot(mx,mz);
   const gh=wH(P.x,P.z), inWater=gh<-0.1 && dockHeight(P.x,P.z)<0, swimming=gh<-0.75;
   const run=keys['shift']||keys['ShiftLeft']||keys['ShiftRight']||touchRun;
-  const speed=(run?8:4.8)*(swimming?.5:inWater?.55:1)*(joy.on?Math.min(1,Math.max(.35,Math.hypot(joy.x,joy.y))):1)*(press&&press.kind==='bow'?.4:1);
+  const speed=(run?8:4.8)*(hasPerk('speed')?1.2:1)*(swimming?.5:inWater?.55:1)*(joy.on?Math.min(1,Math.max(.35,Math.hypot(joy.x,joy.y))):1)*(press&&press.kind==='bow'?.4:1);
   if(ml>0){
     mx/=ml; mz/=ml;
     const nx=P.x+mx*speed*dt, nz=P.z+mz*speed*dt;
