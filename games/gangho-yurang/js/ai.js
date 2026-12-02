@@ -1,0 +1,69 @@
+'use strict';
+// =====================================================================
+//  강호유랑 — ai: CPU 무인 (실력 하 · 중 · 상)
+// =====================================================================
+(function (G) {
+  const LEVELS = [
+    { name: '하', react: 0.035, aggr: 0.5, combo: 0.25, skill: 0.15, anti: 0.1, think: 26, ult: 0.08 },
+    { name: '중', react: 0.075, aggr: 0.65, combo: 0.55, skill: 0.3, anti: 0.3, think: 15, ult: 0.18 },
+    { name: '상', react: 0.14, aggr: 0.8, combo: 0.9, skill: 0.45, anti: 0.55, think: 8, ult: 0.35 },
+  ];
+  G.AI_LEVELS = LEVELS;
+
+  G.AI = class {
+    constructor(level) { this.p = LEVELS[level]; this.cool = 40; this.guardT = 0; this.retreat = false; this.approach = false; }
+    think(me, op, game) {
+      const o = { left: false, right: false, up: false, down: false, upP: false, guard: false, aP: false, sP: false, dashDir: 0, ultP: false };
+      if (game.fstate !== 'fight' || me.state === 'ko' || op.state === 'ko') return o;
+      const p = this.p, dx = op.x - me.x, dist = Math.abs(dx), tw = dx > 0 ? 'right' : 'left', aw = dx > 0 ? 'left' : 'right';
+      const R = Math.random;
+
+      // 공격 중: 연계
+      if (me.state === 'move') {
+        if (me.contact && R() < p.combo * 0.3) {
+          const k = me.moveKey;
+          if (me.qi >= 100 && me.connected && R() < p.ult) o.ultP = true;
+          else if (me.connected && me.qi >= 25 && R() < p.skill * 0.6) { o.sP = true; if (R() < 0.5) o[tw] = true; }
+          else if (['L1', 'L2', 'HI'].includes(k) && R() < 0.75) o.aP = true;
+        }
+        return o;
+      }
+      if (me.state === 'jump') { if (dist < 300 && R() < 0.22) o.aP = true; o[tw] = true; return o; }
+      if (!me.actionable && me.state !== 'land' && me.state !== 'dash') return o;
+
+      // 반응: 상대가 기술을 내는 중
+      const opMove = op.state === 'move' ? op.move : null;
+      if (opMove && opMove.ult && dist < 900 && R() < p.react * 3) this.guardT = 45;
+      if (opMove && !opMove.ult && op.mf < opMove.firstHit && dist < 440 && this.guardT === 0 && R() < p.react * 1.7) {
+        if (me.sect.key === 'jongnam' && me.qi >= 20 && R() < p.skill * 0.9) { o.sP = true; return o; }
+        this.guardT = 14 + ((R() * 12) | 0); this.guardLow = opMove.hits.some((h) => h.lv === 'low'); this.guardHigh = opMove.hits.some((h) => h.lv === 'high');
+      }
+      if (this.guardT > 0) { this.guardT--; o.guard = true; o.down = this.guardLow && !(this.guardHigh && R() < 0.5); return o; }
+
+      // 대공
+      if (op.state === 'jump' && dist < 330 && op.y < -60 && R() < p.anti * 0.15) { o.upP = true; o[tw] = true; this.cool = 6; return o; }
+
+      if (this.cool > 0) { this.cool--; if (this.retreat) o[aw] = true; else if (this.approach) o[tw] = true; return o; }
+      this.retreat = false; this.approach = false;
+
+      // 필살
+      const ultRange = me.sect.key === 'hwasan' ? 600 : 1000;
+      if (me.qi >= 100 && dist < ultRange && op.state !== 'down' && R() < p.ult * 0.5) { o.ultP = true; this.cool = 50; return o; }
+
+      if (dist > 380) {
+        if (me.qi >= 30 && dist < 640 && R() < p.skill * 0.12) { o.sP = true; o[tw] = true; this.cool = 30; return o; }
+        if (R() < 0.05) { o.dashDir = dx > 0 ? 1 : -1; this.cool = 12; return o; }
+        o[tw] = true; if (R() < 0.006) o.upP = true;
+        this.approach = true; this.cool = (R() * p.think) | 0; return o;
+      }
+      const r = R();
+      if (r < p.aggr * 0.45) { o.aP = true; this.cool = 8 + ((R() * p.think) | 0); }
+      else if (r < p.aggr * 0.62) { o.aP = true; o.down = true; this.cool = 14 + ((R() * p.think) | 0); }
+      else if (r < p.aggr * 0.8) { o.aP = true; o.up = true; this.cool = 22 + ((R() * p.think) | 0); }
+      else if (r < p.aggr * 0.8 + 0.08 && me.qi >= 30) { o.sP = true; if (me.sect.key === 'jongnam') o[tw] = true; this.cool = 32; }
+      else if (r < 0.9) { this.retreat = true; this.cool = 12 + ((R() * 20) | 0); if (R() < 0.2) o.dashDir = dx > 0 ? -1 : 1; }
+      else { o.upP = true; o[tw] = true; this.cool = 16; }
+      return o;
+    }
+  };
+})(window.G);

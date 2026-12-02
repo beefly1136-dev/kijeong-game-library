@@ -59,6 +59,24 @@
   ],
   "games": [
     {
+      "number": 30,
+      "title": "강호유랑",
+      "description": "혈월야에 사부를 잃은 제자가 되어 무영루의 원수를 쫓는 수묵화풍 무협 대전 격투 게임이에요. 다섯 문파 중 하나를 골라 갈림길 지도를 따라 결투·객잔·기연을 거치며 복수행을 떠나요.",
+      "how_to": "방향키로 이동·도약, Z 공격(↑+Z 상단, ↓+Z 하단), X 초식(앞+X 둘째 초식), C 막기(↓+C 앉아 막기), Z+X 필살, 앞 두 번 경공이에요. 맞히면서 Z를 이어 누르면 3연계가 나가요. 「둘이서 비무」는 한 키보드로 1P WASD+F·G·H, 2P 방향키+,·.·/ 를 써요. 휴대폰은 화면의 가상 막대와 버튼으로 1인 플레이해요. M 키로 소리를 끄고 켜요.",
+      "tags": "무협,대전 격투,로그라이크,수묵화,복수행,2인 대전",
+      "category_id": 19,
+      "category_name": "기술 전반",
+      "game_type": "기타",
+      "duration": "long",
+      "people": "solo",
+      "play_count": 0,
+      "thumbnail_url": "covers/gangho-yurang-ad73a6c0f2f9b3e69037cba0.webp",
+      "play_url": "games/gangho-yurang/index.html",
+      "is_published": 1,
+      "is_featured": 0,
+      "sort_order": 0
+    },
+    {
       "number": 29,
       "title": "명장의 공방",
       "description": "할아버지의 공방을 물려받아 목공방·대장간·신소재 연구소에서 재료를 만들고 가공해 손님이 원하는 물건을 완성하며 명장이 되는 제작 시뮬레이션이에요.",
