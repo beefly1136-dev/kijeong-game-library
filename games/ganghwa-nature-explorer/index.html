@@ -458,8 +458,8 @@ for(const [k,n] of Object.entries(OBJ_VARS))for(let i=1;i<=n;i++)art(`obj_${k}${
 art('bld_school','bld/school.png');art('bld_kitchen','bld/kitchen.png');
 art('player','char/player.png');
 ['walk_side','walk_down','walk_up'].forEach(k=>art(k,`char/${k}.png`));
-['gijeong','susan','jinseong','gijeong_sp','susan_sp','jinseong_sp','susan_crash','monkey'].forEach(k=>art('npcw_'+k,`char/npc_${k}_walk.png`));
-['gijeong','susan','jinseong','gijeong_sp','susan_sp','jinseong_sp','susan_crash','birder','night','night_angry','scarecrow','monkey','ghost'].forEach(k=>art('npc_'+k,`char/npc_${k}.png`));art('logo','ui/logo.png');
+['gijeong','susan','jinseong','gijeong_sp','jinseong_sp','susan_crash','monkey'].forEach(k=>art('npcw_'+k,`char/npc_${k}_walk.png`));
+['gijeong','susan','jinseong','gijeong_sp','jinseong_sp','susan_crash','birder','night','night_angry','scarecrow','monkey','ghost'].forEach(k=>art('npc_'+k,`char/npc_${k}.png`));art('logo','ui/logo.png');
 Object.keys(ZONES).forEach(z=>art('bg_'+z,`bg/${z}.png`));
 ['spring','summer','autumn','winter'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
 ['ending','ending_true'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
@@ -1249,7 +1249,7 @@ function renderTitle(b){
     ${titleConfirm?`<div class="savecard warn"><div class="ttl">정말 새로 시작할까요?</div><div class="muted">지금까지의 도감, 점수, 장비, 미션이 모두 지워지고 랭킹 점수도 0점부터 다시 시작해요. 되돌릴 수 없어요.</div>
       <div class="titlebtns"><button class="btn" id="tNewYes" style="background:var(--danger)">지우고 새로 시작</button><button class="btn alt" id="tNewNo">취소</button></div></div>`
     :`<div class="titlebtns">${save?'<button class="btn" id="tCont">▶ 이어하기</button><button class="btn alt" id="tNew">새로 시작하기</button>'+(S.ending?'<button class="btn alt" id="tEnd">🏆 엔딩 다시 보기</button>':''):'<button class="btn" id="tStart">▶ 탐험 시작</button>'}</div>`}
-    ${(()=>{const met=NPCS.filter(d=>S.neighbors[d.id]||S.neighbors[d.id+'_sp']||S.neighbors[d.id+'_crash']).length;return `<div class="nbboard"><div class="muted">🤝 숨은 이웃 ${met} / ${NPCS.length}</div>${S.neighbors.ghost?'<div class="muted" style="font-size:.8rem">👻 학교 귀신을 만난 적이 있어요…</div>':''}<div class="nbst">${NPCS.map(d=>{const spk=S.neighbors[d.id+'_sp'],crk=S.neighbors[d.id+'_crash'],k=S.neighbors[d.id]||spk||crk,im=ART['npc_'+d.id];return `<span class="${k?'':'unk'}${spk?' sp':''}" title="${k?esc(d.name)+(spk?' · ✨ '+esc(d.sp.name):'')+(crk?' · 🚗 히든':''):'???'}">${crk?'<b class="hid">🚗</b>':''}<i class="${k&&im?'zoomable':''}" ${k&&im?`data-zoom-src="${im.src}" data-zoom-cap="${esc(d.name)}"`:''}>${im?`<img alt="" src="${im.src}">`:'🧑'}</i><small>${k?esc(d.name):'???'}</small></span>`}).join('')}</div></div>`})()}
+    ${(()=>{const met=NPCS.filter(d=>S.neighbors[d.id]||S.neighbors[d.id+'_sp']||S.neighbors[d.id+'_crash']).length;return `<div class="nbboard"><div class="muted">🤝 숨은 이웃 ${met} / ${NPCS.length}</div>${S.neighbors.ghost?'<div class="muted" style="font-size:.8rem">👻 학교 귀신을 만난 적이 있어요…</div>':''}<div class="nbst">${NPCS.map(d=>{const spk=d.sp&&S.neighbors[d.id+'_sp'],crk=S.neighbors[d.id+'_crash'],k=S.neighbors[d.id]||S.neighbors[d.id+'_sp']||crk,im=ART['npc_'+d.id];return `<span class="${k?'':'unk'}${spk?' sp':''}" title="${k?esc(d.name)+(spk?' · ✨ '+esc(d.sp.name):'')+(crk?' · 🚗 히든':''):'???'}">${crk?'<b class="hid">🚗</b>':''}<i class="${k&&im?'zoomable':''}" ${k&&im?`data-zoom-src="${im.src}" data-zoom-cap="${esc(d.name)}"`:''}>${im?`<img alt="" src="${im.src}">`:'🧑'}</i><small>${k?esc(d.name):'???'}</small></span>`}).join('')}</div></div>`})()}
   </div>`;
   const go=()=>{closeSheet(true);last=performance.now();};
   const c=$('#tCont');if(c){c.onclick=go;c.focus();}
@@ -1628,9 +1628,7 @@ const NPCS=[
  {id:'susan',name:'수산T',role:'기술가정 선생님',walk:'npcw_susan',zones:['kitchen','path'],periods:'MD',h:72,
   line:'자연을 관찰한다는 건 결국 질문을 던지는 일이야. "이 생물은 왜 여기 살까?" 오늘은 어떤 질문을 찾았니? 좋은 질문에는 선물이 따라오는 법이지.',gift:'mission',
   crash:{name:'수산T',role:'…어? 깁스를 하고 있어요!',walk:'npcw_susan_crash',img:'npc_susan_crash',gift:'crash',idleWalk:true,
-   line:'하하… 놀랐지? 출근길에 차 사고가 났는데, 안전띠 덕분에 팔 하나로 끝났어. 차는 고치면 되지만 사람은 아니잖아? 너희도 차 타면 꼭 안전띠 매기!'},
-  sp:{name:'도덕 수산T',role:'오늘은… 도덕 선생님?!',walk:'npcw_susan_sp',img:'npc_susan_sp',gift:'mission2',
-   line:'생물을 놓아주는 건 규칙이라서가 아니라, 그 생명을 존중하기 때문이야. 존중은 보이지 않는 곳에서도 지키는 거란다.'}},
+   line:'하하… 놀랐지? 출근길에 차 사고가 났는데, 안전띠 덕분에 팔 하나로 끝났어. 차는 고치면 되지만 사람은 아니잖아? 너희도 차 타면 꼭 안전띠 매기!'}},
  {id:'jinseong',name:'진성T',role:'도덕 선생님',walk:'npcw_jinseong',zones:['flower','meadow'],periods:'DE',h:70,
   line:'관찰한 생물을 제자리에 놓아주는 것, 그게 자연과의 약속이야. 너는 오늘 그 약속을 잘 지켰니? 약속을 잘 지키는 친구에게 주는 배지야!',gift:'promise',
   sp:{name:'기술가정 진성T',role:'오늘은… 기술가정 선생님?!',walk:'npcw_jinseong_sp',img:'npc_jinseong_sp',gift:'shop',
