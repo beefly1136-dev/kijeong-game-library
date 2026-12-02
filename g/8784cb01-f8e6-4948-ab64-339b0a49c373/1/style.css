@@ -893,3 +893,8 @@ body.alarm .alarm-glow { animation: alarm 1.6s ease-in-out infinite; }
 .q-card .q-count { display: table; margin: 0 auto 0.5rem; }
 .dial-ctrl .key { color: var(--navy); }
 .bulb { width: 1.8%; filter: brightness(0.72) saturate(0.85) drop-shadow(0 0 2px rgba(255, 211, 77, 0.45)); }
+
+/* 서랍 퀴즈: 발명 과정 이야기 */
+.q-story { display: block; margin: 0 0 .7rem; padding: .7rem .9rem; border-radius: .7rem; background: #fff7e6; border: 1px solid #f5d48a; color: #3b2f12; font-weight: 500; font-size: 1rem; line-height: 1.55; }
+.q-story > b:first-child { display: block; margin-bottom: .2rem; color: #9a5b00; }
+.q-story b { color: #9a5b00; }
