@@ -14,7 +14,7 @@
     tiers: [{ z0: 14.6, z1: 16.9, h: .35 }, { z0: 16.9, z1: 19.2, h: .7 }, { z0: 19.2, z1: 21.5, h: 1.05 }]
   };
   function seatPos(i, n) {
-    const cols = Math.min(n > 48 ? 10 : 8, Math.max(1, n)), sx = n > 48 ? 2.1 : 2.4;
+    const cols = n > 48 ? 10 : 8, sx = n > 48 ? 2.1 : 2.4;
     const r = Math.floor(i / cols), c = i % cols;
     return { x: (c - (cols - 1) / 2) * sx, z: -3.6 + r * 2.5 };
   }
@@ -232,7 +232,8 @@
     const g = new T.Group(), body = new T.Group(); g.add(body);
     const col = new T.Color(COLORS[look.c] || COLORS[5]);
     const bodyM = lam(col);
-    for (const s of [-1, 1]) { const l = new T.Mesh(geo.leg, legM); l.position.set(s * .13, .25, 0); body.add(l); }
+    const legs = [];
+    for (const s of [-1, 1]) { const lp = new T.Group(); lp.position.set(s * .13, .5, 0); const l = new T.Mesh(geo.leg, legM); l.position.y = -.25; lp.add(l); body.add(lp); legs.push(lp); }
     const torso = new T.Mesh(geo.body, bodyM); torso.position.y = .9; body.add(torso);
     const head = new T.Group(); head.position.y = 1.65; body.add(head);
     head.add(new T.Mesh(geo.head, skinM));
@@ -288,7 +289,7 @@
     crown.position.set(0, .47, 0); crown.visible = false; head.add(crown);
     if (opts.teacher) { const mic = new T.Mesh(new T.CylinderGeometry(.05, .03, .3, 8), darkM); mic.position.set(0, -.62, .1); arms[1].add(mic); }
     scene.add(g);
-    return { g, body, head, arms, board, faceTex, tag, tagTex, bubble, crown, tagKey: '', faceKey: '', bubbleKey: '', look: JSON.stringify(look), pos: null };
+    return { g, body, head, arms, legs, board, faceTex, tag, tagTex, bubble, crown, tagKey: '', faceKey: '', bubbleKey: '', look: JSON.stringify(look), pos: null };
   }
   function removeChar(v) { scene.remove(v.g); v.g.traverse(o => { if (o === v.bubble) return; if (o.geometry && !Object.values(geo).includes(o.geometry)) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); }
 
@@ -350,6 +351,8 @@
   function animChar(v, st, t) {
     const [aL, aR] = v.arms, b = v.body;
     let la = 0, ra = 0, lz = .08, rz = -.08, by = 0, broty = 0, bx = 0;
+    v.sitK = (v.sitK || 0) + ((st.sit ? 1 : 0) - (v.sitK || 0)) * .15;
+    const sk = v.sitK;
     if (st.walk > .05) { const s = Math.sin(t * 11) * .6 * st.walk; la = s; ra = -s; by = Math.abs(Math.sin(t * 11)) * .07 * st.walk; }
     if (st.board === 'lap') { la = ra = -1.1; lz = .25; rz = -.25; }
     if (st.board === 'up') { la = ra = -2.9; lz = .3; rz = -.3; }
@@ -368,7 +371,9 @@
     const k = .25;
     aL.rotation.x += (la - aL.rotation.x) * k; aR.rotation.x += (ra - aR.rotation.x) * k;
     aL.rotation.z += (lz - aL.rotation.z) * k; aR.rotation.z += (rz - aR.rotation.z) * k;
-    b.position.y += (by - b.position.y) * .4; b.rotation.y += (broty - b.rotation.y) * .3; b.rotation.x += (bx - b.rotation.x) * .3;
+    by -= .45 * sk;
+    b.position.y += (by - b.position.y) * .4;
+    v.legs.forEach((l, i) => { l.rotation.x = -1.5 * sk + (st.walk > .05 ? Math.sin(t * 11 + i * Math.PI) * .5 * st.walk * (1 - sk) : 0); l.rotation.z = (i ? -1 : 1) * -.3 * sk; }); b.rotation.y += (broty - b.rotation.y) * .3; b.rotation.x += (bx - b.rotation.x) * .3;
     // 보드 위치
     const bd = v.board;
     if (st.board === 'none') bd.visible = false;
@@ -377,9 +382,31 @@
       const ty = st.board === 'up' ? 2.55 : 1.05, tz = st.board === 'up' ? .3 : .5, rx = st.board === 'up' ? 0 : -1.9;
       bd.position.y += (ty - bd.position.y) * .25; bd.position.z += (tz - bd.position.z) * .25; bd.rotation.x += (rx - bd.rotation.x) * .25;
     }
-    const tagY = st.board === 'up' ? 3.15 : 2.45;
+    const tagY = (st.board === 'up' ? 3.15 : 2.45) - .45 * sk;
     v.tag.position.y += (tagY - v.tag.position.y) * .3;
     v.bubble.position.y = v.tag.position.y + .6;
+  }
+
+  /* ---------- 학생 자리(번호 방석) ---------- */
+  let seatGrp = null, seatKey = '', myRing = null;
+  const cushM = [lam(0xf4c56a), lam(0xf29e9e), lam(0x8fc3ef), lam(0xa8dc9a)];
+  function setSeats(count, mine) {
+    const n = Math.max(24, Math.ceil(count / 8) * 8), key = n + '|' + (count > 48);
+    if (key !== seatKey) {
+      seatKey = key;
+      if (seatGrp) { scene.remove(seatGrp); seatGrp.traverse(o => { if (o.material && o.material.map) o.material.map.dispose(); }); }
+      seatGrp = new T.Group();
+      const cg = new T.CylinderGeometry(.52, .58, .12, 20), tg = new T.CircleGeometry(.4, 20);
+      for (let i = 0; i < n; i++) {
+        const p = seatPos(i, count);
+        const c = new T.Mesh(cg, cushM[Math.floor(i / 8) % 4]); c.position.set(p.x, .06, p.z); seatGrp.add(c);
+        const tex = canvasTex(128, 128, (x, w, h) => { x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(64, 64, 60, 0, Math.PI * 2); x.fill(); x.fillStyle = '#1d2b53'; x.font = `900 ${i < 9 ? 76 : 62}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), 64, 70); });
+        const t = new T.Mesh(tg, new T.MeshBasicMaterial({ map: tex, transparent: true })); t.rotation.x = -Math.PI / 2; t.position.set(p.x, .125, p.z); seatGrp.add(t);
+      }
+      myRing = new T.Mesh(new T.RingGeometry(.62, .78, 28), new T.MeshBasicMaterial({ color: 0xffd400 })); myRing.rotation.x = -Math.PI / 2; myRing.visible = false; seatGrp.add(myRing);
+      scene.add(seatGrp);
+    }
+    if (mine != null && mine >= 0) { const p = seatPos(mine, count); myRing.position.set(p.x, .13, p.z); myRing.visible = true; } else myRing.visible = false;
   }
 
   /* ---------- 카메라 ---------- */
@@ -491,7 +518,7 @@
   }
 
   window.GBScene = {
-    L, seatPos, cheerPos, groundY, init, resize, makeChar, removeChar, setTag, setBubble, paintFace, animChar,
+    L, seatPos, cheerPos, setSeats, groundY, init, resize, makeChar, removeChar, setTag, setBubble, paintFace, animChar,
     camDist: p => cam ? cam.position.distanceTo(p) : 99,
     aim, camGoal, cam0, input, render, ringBell, startConfetti, preview, pickFloor,
     get sb() { return sb; }, fitText, drawLines, rr, FONT, COLORS, HAIRS, GLASSES, TIES,

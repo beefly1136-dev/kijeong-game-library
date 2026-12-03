@@ -43,7 +43,8 @@ label.f small,.chk small{font-weight:500;color:var(--sub)}
 .tabs{display:flex;gap:6px;background:#eef0f6;padding:5px;border-radius:14px}
 .tab{flex:1;background:transparent;font-size:16px;padding:10px}
 .tab.on{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.1);color:var(--navy)}
-.row2{display:grid;grid-template-columns:120px 1fr;gap:10px}
+.row2{display:grid;grid-template-columns:110px 84px 1fr;gap:8px}
+#inNum{letter-spacing:1px}
 .inp.code{text-align:center;font-size:22px;font-weight:900;letter-spacing:4px}
 .dress{display:flex;gap:12px;align-items:stretch;background:#f7f5ef;border-radius:14px;padding:10px}
 #pv{width:150px;height:177px;border-radius:12px;background:linear-gradient(#dfe7ff,#f7f5ef);flex:none}
@@ -62,7 +63,7 @@ label.f small,.chk small{font-weight:500;color:var(--sub)}
 .mode span small{color:var(--sub);font-size:12.5px}
 .mode input:checked+span{border-color:var(--gold);background:#fff8e1}
 .resume{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;background:#fff8e1;padding:8px 10px;border-radius:10px}
-@media (max-width:480px){.row2{grid-template-columns:96px 1fr}.dress{flex-direction:column;align-items:center}#pv{width:130px;height:153px}.modes{grid-template-columns:1fr}}
+@media (max-width:480px){.row2{grid-template-columns:92px 70px 1fr}.dress{flex-direction:column;align-items:center}#pv{width:130px;height:153px}.modes{grid-template-columns:1fr}}
 
 /* ---------- 게임 화면 ---------- */
 #game{position:fixed;inset:0}
@@ -95,6 +96,7 @@ body.teacher #hint{bottom:78px}
 #floatBtns{position:absolute;right:12px;bottom:46px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .pill{border-radius:999px;padding:12px 18px;font-size:16px;font-weight:900;background:var(--gold);color:#3b2a00;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .pill.pink{background:var(--pink);color:#fff}
+.pill.navyPill{background:var(--navy);color:#fff}
 @media (pointer:coarse){#hint{display:none}}
 @media (max-width:600px){#qText{font-size:15px}#qbar{top:80px}#top .btns button{padding:6px 7px;font-size:14px}#counts{top:44px}}
 
@@ -165,7 +167,8 @@ body.teacher #hint{bottom:78px}
 .seg button{flex:1;min-width:60px}
 .seg button.on{background:var(--navy);color:#fff}
 .bankTop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.bankTop .seg button{flex:none}
+.bankTop .seg button{flex:none;padding:7px 9px;font-size:13.5px}
+.bq.draw .t em{color:#db2777}
 .chk{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;cursor:pointer}
 .chk.big{background:#f7f5ef;border-radius:10px;padding:10px;margin-top:10px;flex-wrap:wrap}
 .chk.big small{flex-basis:100%;padding-left:24px}
