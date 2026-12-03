@@ -153,7 +153,8 @@
     controls.target.copy(target);
     const side=/horse|dog|sailing|bicycle|cart|chariot|carriage|^car$/.test(asset.id);
     const tall=/stork|glider/.test(asset.id);
-    const vector=new T.Vector3(side?6:2.8,tall?6:2.6,side?3.45:5.5).normalize();
+    const direction=asset.camera??[side?6:2.8,tall?6:2.6,side?3.45:5.5];
+    const vector=new T.Vector3(...direction).normalize();
     const start=target.clone().addScaledVector(vector,radius*3.71);
     const reset=()=>{controls.target.copy(target);camera.position.copy(start);controls.update();};
     reset();
