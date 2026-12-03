@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
-  const {models,categories}=window.ASSET_CATALOG;
+  const {models,categories,kinds}=window.ASSET_CATALOG;
   const filters=$('filters'), groups=$('groups'), query=$('query'), dialog=$('viewer');
   const normalize=text=>text.normalize('NFKC').toLocaleLowerCase('ko').replace(/[\s_-]+/g,'');
   const revision=asset=>asset.revision?`?v=${encodeURIComponent(asset.revision)}`:'';
@@ -93,7 +93,7 @@
 
   const entries=models.map(asset=>{
     const card=$('card-template').content.firstElementChild.cloneNode(true);
-    card.dataset.type=asset.category;
+    card.dataset.type=asset.kind;
     setPreview(card.querySelector('img'),card.querySelector('.preview-atlas'),asset);
     card.querySelector('.card-title').textContent=asset.name;
     const motion=card.querySelector('.motion-pill');
@@ -107,7 +107,7 @@
     reference.addEventListener('click',()=>openReferences(asset,reference));
     const download=card.querySelector('a'); download.href=file(asset); download.download=downloadName(asset);
     download.setAttribute('aria-label',`${asset.name} GLB 받기`);
-    const terms=normalize([asset.name,asset.id,downloadName(asset),asset.collection,asset.scene,asset.description,categories[asset.category],...asset.clips.map(name=>clipNames[name]??name)].join(' '));
+    const terms=normalize([asset.name,asset.id,downloadName(asset),asset.collection,asset.scene,asset.description,categories[asset.category],kinds[asset.kind],...asset.clips.map(name=>clipNames[name]??name)].join(' '));
     return {asset,card,terms};
   });
   function render(){
@@ -202,7 +202,7 @@
     renderer.outputEncoding=T.sRGBEncoding;
     stage.append(renderer.domElement);
     const scene=new T.Scene(), model=gltf.scene;
-    const traffic=asset.category==='bridges'?model.getObjectByName('Bridge_Traffic'):null;
+    const traffic=asset.kind==='bridges'?model.getObjectByName('Bridge_Traffic'):null;
     scene.add(model,new T.HemisphereLight(0xfff5e8,0x8c83a9,1.04));
     const key=new T.DirectionalLight(0xfff4de,1.32); key.position.set(3,5,5); scene.add(key);
     const fill=new T.DirectionalLight(0xe0ecff,.45); fill.position.set(-4,3,-4); scene.add(fill);
