@@ -1,0 +1,351 @@
+window.ASSET_CATALOG = {
+  "categories": {
+    "animals": "동물",
+    "people": "인물",
+    "vehicles": "수송 기술",
+    "tools": "도구·생활"
+  },
+  "models": [
+    {
+      "id": "horse_brown",
+      "name": "갈색 말",
+      "category": "animals",
+      "scene": "1장 · 수레와 마차",
+      "description": "어두운 갈기와 튼튼한 다리를 지닌 갈색 견인마입니다. 걷기 동작이 들어 있습니다.",
+      "bytes": 325964,
+      "faces": 2700,
+      "clips": [
+        "walk"
+      ],
+      "parts": []
+    },
+    {
+      "id": "horse_white",
+      "name": "흰 말",
+      "category": "animals",
+      "scene": "1장 · 전차",
+      "description": "밝은 회색 갈기와 가느다란 다리를 지닌 흰 말입니다. 걷기 동작이 들어 있습니다.",
+      "bytes": 325976,
+      "faces": 2700,
+      "clips": [
+        "walk"
+      ],
+      "parts": []
+    },
+    {
+      "id": "stork",
+      "name": "황새",
+      "category": "animals",
+      "scene": "7장 · 글라이더",
+      "description": "검은 날개깃과 긴 붉은 부리로 구별되는 황새입니다. 날갯짓을 볼 수 있습니다.",
+      "bytes": 219544,
+      "faces": 1872,
+      "clips": [
+        "flap"
+      ],
+      "parts": []
+    },
+    {
+      "id": "dog",
+      "name": "골든 리트리버",
+      "category": "animals",
+      "scene": "5장 · 도꼬마리",
+      "description": "도꼬마리 열매가 털에 붙어 있는 골든 리트리버입니다. 걷거나 꼬리를 흔드는 모습을 볼 수 있습니다.",
+      "bytes": 269696,
+      "faces": 2380,
+      "clips": [
+        "walk",
+        "tail_wag"
+      ],
+      "parts": []
+    },
+    {
+      "id": "person_potter",
+      "name": "고대 도공",
+      "category": "people",
+      "scene": "1장 · 도자기 물레",
+      "description": "낮은 나무 의자에 앉아 두 손으로 그릇을 빚는 모습입니다.",
+      "bytes": 200280,
+      "faces": 2032,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "person_charioteer",
+      "name": "전차 기수",
+      "category": "people",
+      "scene": "1장 · 전차",
+      "description": "붉은 튜닉을 입고 서서 두 손으로 고삐를 쥔 기수입니다.",
+      "bytes": 206416,
+      "faces": 2128,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "person_coachman",
+      "name": "마부",
+      "category": "people",
+      "scene": "1장 · 마차",
+      "description": "검은 실크햇과 코트를 차려입고 마부석에 앉은 인물입니다.",
+      "bytes": 202648,
+      "faces": 2232,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "person_galileo",
+      "name": "갈릴레이",
+      "category": "people",
+      "scene": "3장 · 망원경",
+      "description": "흰 깃이 달린 긴 로브 차림으로 관찰 노트를 든 갈릴레이입니다.",
+      "bytes": 229512,
+      "faces": 2160,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "person_demestral",
+      "name": "드 메스트랄",
+      "category": "people",
+      "scene": "5장 · 도꼬마리",
+      "description": "허리를 숙여 손에 든 도꼬마리 열매를 살펴보는 인물입니다.",
+      "bytes": 202468,
+      "faces": 2020,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "person_lilienthal",
+      "name": "릴리엔탈",
+      "category": "people",
+      "scene": "7장 · 글라이더",
+      "description": "글라이더 틀을 잡는 자세로 양팔을 들어 올린 비행가입니다.",
+      "bytes": 198496,
+      "faces": 1988,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "person_mcmillan",
+      "name": "맥밀런",
+      "category": "people",
+      "scene": "7장 · 자전거",
+      "description": "손잡이와 발판에 손과 발을 올리고 자전거에 앉은 자세입니다.",
+      "bytes": 189508,
+      "faces": 1992,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "people_spectators",
+      "name": "19세기 구경꾼",
+      "category": "people",
+      "scene": "7장 · 글라이더",
+      "description": "하늘을 올려다보는 19세기 독일 마을 사람 네 명입니다.",
+      "bytes": 672456,
+      "faces": 7876,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "students",
+      "name": "중학생",
+      "category": "people",
+      "scene": "8장 · 발명의 가치",
+      "description": "교복을 입고 서 있는 학생 세 명입니다. 가운데 학생은 손을 들고 있습니다.",
+      "bytes": 578964,
+      "faces": 6104,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "sailing_ship",
+      "name": "18세기 범선",
+      "category": "vehicles",
+      "scene": "7장 · 해상 시계",
+      "description": "나무 선체에 크림색 돛과 붉은 깃발을 단 세 돛대 범선입니다.",
+      "bytes": 328576,
+      "faces": 7470,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "sneaker_velcro",
+      "name": "붙임띠 운동화",
+      "category": "tools",
+      "scene": "6장 · 붙임띠",
+      "description": "파란 붙임띠 두 개로 고정하는 운동화입니다. 한쪽 띠가 들린 모습을 볼 수 있습니다.",
+      "bytes": 227184,
+      "faces": 2328,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "backpack_velcro",
+      "name": "붙임띠 배낭",
+      "category": "tools",
+      "scene": "6장 · 붙임띠",
+      "description": "파란 붙임띠가 달린 덮개와 앞주머니가 있는 초록색 배낭입니다.",
+      "bytes": 94568,
+      "faces": 1176,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "potters_wheel",
+      "name": "도자기 물레",
+      "category": "tools",
+      "scene": "1장 · 바퀴의 발명",
+      "description": "반쯤 완성된 도자기가 회전판 위에 놓인 고대 물레입니다.",
+      "bytes": 117620,
+      "faces": 2656,
+      "clips": [],
+      "parts": [
+        "kick_wheel",
+        "turntable"
+      ]
+    },
+    {
+      "id": "wooden_cart",
+      "name": "통나무 바퀴 수레",
+      "category": "vehicles",
+      "scene": "1장 · 바퀴의 발명",
+      "description": "자루를 실은 나무 수레입니다. 통판으로 된 바퀴 두 개가 따로 돌아갑니다.",
+      "bytes": 242748,
+      "faces": 3004,
+      "clips": [],
+      "parts": [
+        "wheel_left",
+        "wheel_right"
+      ]
+    },
+    {
+      "id": "chariot",
+      "name": "고대 전차",
+      "category": "vehicles",
+      "scene": "1장 · 바퀴의 발명",
+      "description": "둥근 앞 난간과 여섯 개 바퀴살을 갖춘 두 바퀴 전차입니다.",
+      "bytes": 156704,
+      "faces": 2860,
+      "clips": [],
+      "parts": [
+        "wheel_left",
+        "wheel_right"
+      ]
+    },
+    {
+      "id": "carriage",
+      "name": "19세기 마차",
+      "category": "vehicles",
+      "scene": "1장 · 바퀴의 발명",
+      "description": "창문과 마부석이 달린 검은 여객 마차입니다. 뒷바퀴가 앞바퀴보다 큽니다.",
+      "bytes": 311232,
+      "faces": 5072,
+      "clips": [],
+      "parts": [
+        "wheel_front_left",
+        "wheel_rear_left",
+        "wheel_front_right",
+        "wheel_rear_right"
+      ]
+    },
+    {
+      "id": "car",
+      "name": "소형 해치백 자동차",
+      "category": "vehicles",
+      "scene": "1장 · 바퀴의 발명",
+      "description": "흰 차체와 검은 타이어를 갖춘 소형 자동차입니다.",
+      "bytes": 538884,
+      "faces": 9956,
+      "clips": [],
+      "parts": [
+        "wheel_front_left",
+        "wheel_rear_left",
+        "wheel_front_right",
+        "wheel_rear_right"
+      ]
+    },
+    {
+      "id": "mars_rover",
+      "name": "화성 탐사 로버",
+      "category": "vehicles",
+      "scene": "1장 · 바퀴의 발명",
+      "description": "카메라 기둥과 로봇팔, 험지를 지나기 위한 바퀴 여섯 개가 달린 탐사차입니다.",
+      "bytes": 938620,
+      "faces": 15060,
+      "clips": [],
+      "parts": [
+        "wheel_front_left",
+        "wheel_middle_left",
+        "wheel_rear_left",
+        "wheel_front_right",
+        "wheel_middle_right",
+        "wheel_rear_right"
+      ]
+    },
+    {
+      "id": "galileo_telescope",
+      "name": "갈릴레이 망원경",
+      "category": "tools",
+      "scene": "도입 · 3장 망원경",
+      "description": "황동 띠로 감싼 긴 경통과 나무 삼각대가 있는 굴절 망원경입니다.",
+      "bytes": 186088,
+      "faces": 3292,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "marine_chronometer",
+      "name": "해상 시계",
+      "category": "tools",
+      "scene": "도입 · 7장 해상 시계",
+      "description": "나무 보관함에 놓인 해리슨 H4풍 시계입니다. 시침·분침·초침이 분리되어 있습니다.",
+      "bytes": 285496,
+      "faces": 4452,
+      "clips": [],
+      "parts": [
+        "hour_hand",
+        "minute_hand",
+        "second_hand"
+      ]
+    },
+    {
+      "id": "mcmillan_bicycle",
+      "name": "맥밀런 자전거",
+      "category": "vehicles",
+      "scene": "7장 · 자전거",
+      "description": "나무 프레임과 말 머리 장식, 봉으로 연결된 발판을 갖춘 초기 자전거입니다.",
+      "bytes": 208776,
+      "faces": 3400,
+      "clips": [],
+      "parts": [
+        "wheel_rear",
+        "wheel_front",
+        "treadle_left",
+        "treadle_right"
+      ]
+    },
+    {
+      "id": "lilienthal_glider",
+      "name": "릴리엔탈 글라이더",
+      "category": "vehicles",
+      "scene": "도입 · 7장 글라이더",
+      "description": "부채꼴 꼬리와 박쥐 날개를 닮은 천 날개를 갖춘 활공기입니다.",
+      "bytes": 234712,
+      "faces": 6680,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "brick_kiln",
+      "name": "벽돌 가마",
+      "category": "tools",
+      "scene": "7장 · 연필",
+      "description": "벽돌을 쌓아 만든 둥근 가마입니다. 아치형 입구 안으로 불빛이 보입니다.",
+      "bytes": 245852,
+      "faces": 2508,
+      "clips": [],
+      "parts": []
+    }
+  ]
+};
