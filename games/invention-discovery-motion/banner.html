@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발명과 발견 · 배너</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&family=Noto+Serif+KR:wght@900&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#0d0f14;overflow:hidden;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#fff}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .shade{position:absolute;inset:0;pointer-events:none;background:
+    linear-gradient(90deg,rgba(8,8,12,.8) 0,rgba(8,8,12,.35) 26%,rgba(8,8,12,0) 38%,rgba(8,8,12,0) 62%,rgba(8,8,12,.35) 74%,rgba(8,8,12,.8) 100%),
+    linear-gradient(180deg,rgba(8,8,12,0) 60%,rgba(8,8,12,.75) 100%)}
+  .fade{position:absolute;inset:0;background:#0d0f14;opacity:1;pointer-events:none;transition:opacity .45s ease}
+  .fade.off{opacity:0}
+  .txt{position:absolute;top:24px;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease}
+  .txt.on{opacity:1;transform:none}
+  .left{left:28px;width:min(30%,330px)}
+  .right{right:28px;width:min(26%,300px);text-align:right}
+  .num{display:inline-block;padding:3px 9px;border-radius:13px;font:800 13px "Noto Sans KR",sans-serif;color:#16120a}
+  .tag{margin:12px 0 0;font-size:14px;font-weight:700;color:rgba(255,255,255,.85);text-shadow:0 1px 6px #000}
+  .title{margin:8px 0 0;font:900 clamp(22px,2.6vw,32px)/1.22 "Noto Serif KR","Batang",serif;word-break:keep-all;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+  .ch{margin:0;font-size:13px;font-weight:800}
+  .sub{margin:10px 0 0;font-size:16px;font-weight:600;line-height:1.55;word-break:keep-all;color:rgba(255,255,255,.9);text-shadow:0 1px 8px #000}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;z-index:2}
+  .grp{display:flex;align-items:center;gap:6px}
+  .bar button,.bar a{height:32px;min-width:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(12,12,16,.6);
+    color:#fff;font:700 13px "Noto Sans KR","Malgun Gothic",sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+    text-decoration:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap}
+  .bar button:hover,.bar a:hover{background:rgba(48,48,58,.8)}
+  .bar button:focus-visible,.bar a:focus-visible{outline:2px solid #f4c98a;outline-offset:2px}
+  .segs{flex:1;display:flex;gap:6px;align-items:center;min-width:0}
+  .seg{flex:1;height:32px;padding:0!important;border:0!important;background:none!important;position:relative;min-width:18px!important}
+  .seg i{position:absolute;left:0;right:0;top:50%;height:5px;margin-top:-2.5px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
+  .seg i b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px}
+  .seg span{position:absolute;left:0;right:0;bottom:26px;font-size:12px;font-weight:700;color:rgba(255,255,255,.75);text-align:center;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
+  .seg:hover span,.seg:focus-visible span{opacity:1;color:#fff}
+  .more{background:#f4c98a!important;color:#22170a!important;border-color:#f4c98a!important}
+  .more:hover{background:#ffd9a3!important}
+  @media (max-width:820px){.right{display:none}.left{width:auto;right:20px;left:20px;top:14px}.tag{display:none}.title{font-size:20px;margin-top:6px}}
+  @media (max-width:640px){.bar{gap:6px;padding:0 8px;height:42px}.bar button,.bar a{height:30px;min-width:30px;padding:0 8px;font-size:12px}.more span,.seg span{display:none}}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div class="shade"></div>
+<div class="fade" id="fade"></div>
+<div class="txt left" id="tl"><span class="num" id="num"></span><p class="tag" id="tag"></p><p class="title" id="ttl"></p></div>
+<div class="txt right" id="tr"><p class="ch" id="ch">발명과 발견</p><p class="sub" id="sub"></p></div>
+<div class="bar" role="group" aria-label="배너 조절">
+  <div class="grp">
+    <button id="prev" type="button" title="이전 장면" aria-label="이전 장면">◀</button>
+    <button id="pp" type="button" title="일시정지" aria-label="일시정지">❚❚</button>
+    <button id="next" type="button" title="다음 장면" aria-label="다음 장면">▶</button>
+  </div>
+  <div class="segs" id="segs"></div>
+  <div class="grp">
+    <a class="more" id="more" href="../../play/30/" target="_top" title="전체 영상 보기">▶ <span>전체 영상</span></a>
+  </div>
+</div>
+<script>window.GLB_ONLY=['galileo_telescope','person_galileo','dog','person_demestral','sneaker_velcro','backpack_velcro','stork','lilienthal_glider','person_lilienthal','people_spectators'];</script>
+<script src="three.min.js?v=9274bbcec8"></script>
+<script src="core.js?v=24c4cc4fc1"></script>
+<script src="models.js?v=8fb580bb27"></script>
+<script src="GLTFLoader.js?v=5c15967ba8"></script>
+<script src="glb.js?v=95d3e17f59"></script>
+<script src="scenes-b.js?v=15b273c3f0"></script>
+<script src="scenes-c.js?v=c6304d445f"></script>
+<script>
+(()=>{
+const SC=[
+  {key:'galileo',off:6.5,a:'#f4c98a',name:'망원경의 발명',tag:'발명 · 1610년 갈릴레이',title:'렌즈를 모아 멀리 보다',sub:'갈릴레이는 스스로 개선한 망원경을 밤하늘의 목성으로 향했어요.'},
+  {key:'jupiter',off:7,a:'#7cc4f0',name:'목성 위성의 발견',tag:'발견 · 목성의 네 위성',title:'목성을 도는 작은 빛들',sub:'여러 날 관찰해 네 위성을 찾아냈어요. 망원경의 발명이 발견을 도왔어요.'},
+  {key:'burr',off:7.2,a:'#8fd18a',name:'갈고리의 발견',tag:'발견 · 도꼬마리 열매',title:'열매 끝의 작은 갈고리',sub:'드 메스트랄은 열매가 옷과 털에 잘 붙는 까닭을 확대해 알아냈어요.'},
+  {key:'velcro',off:6,a:'#f4c98a',name:'붙임띠의 발명',tag:'발명 · 붙임띠',title:'발견에서 태어난 잠금장치',sub:'갈고리 띠와 고리 띠를 맞대어 붙였다 떼는 붙임띠를 만들었어요.'},
+  {key:'glider',off:8.4,a:'#f4c98a',name:'글라이더',tag:'발명 · 오토 릴리엔탈',title:'새 날개를 닮은 글라이더',sub:'새 날개의 구조를 연구해 무동력 비행에 성공했어요.'},
+];
+const DUR=8,TOTAL=SC.length*DUR,$=id=>document.getElementById(id);
+const USE3D=!!(window.S3&&S3.ok);
+if(USE3D)$('view').appendChild(S3.canvas);
+let t=0,playing=true,visible=true,active=true,userPaused=false,last=null,cur=-1;
+// 장면 미리 준비(배너가 보이지 않을 때도 조금씩)
+const done=new Set();
+function prepOne(){if(!USE3D)return;if(S3.gate&&!S3.gate()){setTimeout(prepOne,200);return;}
+  const i=Math.floor(t/DUR)%SC.length,order=[...SC.slice(i),...SC.slice(0,i)].map(s=>s.key),k=order.find(x=>!done.has(x));
+  if(!k)return;S3.prepare(k);done.add(k);setTimeout(prepOne,150);}
+setTimeout(prepOne,200);
+const segBtns=[],segFills=[];
+SC.forEach((s,j)=>{const b=document.createElement('button');b.type='button';b.className='seg';b.title=b.ariaLabel=`${j+1}. ${s.name}`;
+  b.innerHTML=`<span>${s.name}</span><i><b></b></i>`;b.onclick=()=>go(j);$('segs').appendChild(b);segBtns.push(b);segFills.push(b.querySelector('b'));});
+function go(j){t=(((j%SC.length)+SC.length)%SC.length)*DUR;cur=-1;}
+$('prev').onclick=()=>{const i=Math.floor(t/DUR);go(t%DUR>1.5?i:i-1);};
+$('next').onclick=()=>go(Math.floor(t/DUR)+1);
+function setText(i){const s=SC[i];['tl','tr'].forEach(id=>$(id).classList.remove('on'));
+  $('num').textContent=String(i+1).padStart(2,'0')+' / '+String(SC.length).padStart(2,'0');$('num').style.background=s.a;
+  $('tag').textContent=s.tag;$('ttl').textContent=s.title;$('sub').textContent=s.sub;$('ch').style.color=s.a;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>['tl','tr'].forEach(id=>$(id).classList.add('on'))));}
+function render(){
+  const i=Math.floor(t/DUR)%SC.length,lt=t%DUR,s=SC[i];
+  if(i!==cur){cur=i;setText(i);}
+  let ok=false;
+  if(USE3D&&(done.has(s.key)||!S3.gate||S3.gate())){const r=$('view').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+    ok=!!S3.frame(s.key,s.off+lt,Math.max(2,innerWidth*dpr),Math.max(2,innerHeight*dpr));if(ok)done.add(s.key);}
+  $('fade').classList.toggle('off',ok&&lt>.15&&lt<DUR-.45);
+  segFills.forEach((b,j)=>{const f=j<i?1:j===i?lt/DUR:0;b.style.width=(f*100)+'%';b.style.background=j===i?s.a:'rgba(255,255,255,.75)';segBtns[j].classList.toggle('on',j===i);});
+}
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce){userPaused=true;playing=false;t=2;}
+function sync(){$('pp').textContent=playing?'❚❚':'▶';$('pp').title=$('pp').ariaLabel=playing?'일시정지':'재생';}
+$('pp').onclick=()=>{userPaused=!userPaused;playing=!userPaused&&visible&&active;sync();};
+window.addEventListener('message',e=>{const d=e.data||{};if(e.source!==parent)return;
+  if(d.banner==='stop'){active=false;playing=false;sync();}
+  else if(d.banner==='start'){active=true;go(0);playing=visible&&!userPaused;sync();}});
+document.addEventListener('visibilitychange',()=>{visible=!document.hidden;playing=visible&&!userPaused&&active;sync();});
+function loop(now){if(last==null)last=now;const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(playing){const nt=t+dt;if(nt>=TOTAL&&parent!==window){try{parent.postMessage({banner:'cycle'},'*');}catch(e){}}t=nt%TOTAL;}
+  if(active&&visible)render();
+  requestAnimationFrame(loop);}
+requestAnimationFrame(loop);sync();
+window.__banner={seek:v=>{t=v;},get t(){return t;}};
+})();
+</script>
+</body>
+</html>

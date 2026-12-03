@@ -5,13 +5,14 @@
 'use strict';
 if(!window.S3||!S3.ok)return;
 const H=S3.H,T=H.T,PI=Math.PI,TAU=PI*2;
-const NAMES=['horse_brown','horse_white','stork','dog','person_potter','person_charioteer','person_coachman','person_galileo','person_demestral','person_lilienthal','person_mcmillan','people_spectators','students','sailing_ship','sneaker_velcro','backpack_velcro','potters_wheel','wooden_cart','chariot','carriage','car','mars_rover','galileo_telescope','marine_chronometer','mcmillan_bicycle','lilienthal_glider','brick_kiln'];
+const ALL=['horse_brown','horse_white','stork','dog','person_potter','person_charioteer','person_coachman','person_galileo','person_demestral','person_lilienthal','person_mcmillan','people_spectators','students','sailing_ship','sneaker_velcro','backpack_velcro','potters_wheel','wooden_cart','chariot','carriage','car','mars_rover','galileo_telescope','marine_chronometer','mcmillan_bicycle','lilienthal_glider','brick_kiln'];
+const NAMES=window.GLB_ONLY||ALL;
 const lib={};
 S3.modelsTotal=NAMES.length;S3.modelsLoaded=0;S3.modelsDone=!T.GLTFLoader;
 S3.gate=()=>S3.modelsDone;
 if(T.GLTFLoader){
   const L=new T.GLTFLoader();
-  const fin=()=>{S3.modelsLoaded++;if(S3.modelsLoaded>=NAMES.length)S3.modelsDone=true;};
+  const fin=()=>{S3.modelsLoaded++;if(S3.modelsLoaded>=NAMES.length){S3.modelsDone=true;S3.modelsAt=performance.now();}};
   const ok=n=>g=>{
     g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
     g.scene.updateMatrixWorld(true);g.box=new T.Box3().setFromObject(g.scene);lib[n]=g;fin();};
