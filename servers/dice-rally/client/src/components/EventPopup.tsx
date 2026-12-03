@@ -15,14 +15,14 @@ const RPS_EMOJI: Record<RpsChoice, { icon: string; label: string }> = {
 };
 
 const EVENT_IMAGES: Record<ActiveEvent['type'], string> = {
-  quiz: '/images/event-quiz.jpg',
-  rps: '/images/event-rps.jpg',
-  steal: '/images/event-steal.jpg',
-  bonus: '/images/event-bonus.svg',
-  minigame: '/images/event-minigame.jpg',
-  offline: '/images/event-offline.jpg',
-  island: '/images/event-island.svg',
-  roulette: '/images/event-roulette.svg',
+  quiz: 'images/event-quiz.jpg',
+  rps: 'images/event-rps.jpg',
+  steal: 'images/event-steal.jpg',
+  bonus: 'images/event-bonus.svg',
+  minigame: 'images/event-minigame.jpg',
+  offline: 'images/event-offline.jpg',
+  island: 'images/event-island.svg',
+  roulette: 'images/event-roulette.svg',
 };
 
 export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {

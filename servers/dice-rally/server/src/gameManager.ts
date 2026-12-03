@@ -1,4 +1,8 @@
-import { Server } from 'socket.io';
+/** socket.io Server와 브라우저 호스트가 모두 만족하는 방송 인터페이스 */
+export interface Broadcaster {
+  to(room: string): { emit(event: string, data: unknown): unknown };
+}
+
 import {
   BOARD_TILES,
   CHOSUNG_BANK,
@@ -77,7 +81,7 @@ function createTeam(index: number): Team {
 }
 
 export class GameManager {
-  private io: Server;
+  private io: Broadcaster;
   private rooms = new Map<string, RoomState>();
   private defaultRoomCode: string | null = null;
   private timers = new Map<string, ReturnType<typeof setInterval>>();
@@ -86,7 +90,7 @@ export class GameManager {
   private usedMissionIds = new Map<string, Set<string>>();
   private customContent: CustomContent;
 
-  constructor(io: Server, initialContent?: CustomContent) {
+  constructor(io: Broadcaster, initialContent?: CustomContent) {
     this.io = io;
     this.customContent = initialContent ?? {
       quizzes: [...DEFAULT_QUIZZES],
@@ -147,6 +151,36 @@ export class GameManager {
     this.usedQuizIds.set(code, new Set());
     this.usedMissionIds.set(code, new Set());
     return state;
+  }
+
+  /** 선생님 브라우저를 새로고침해도 저장해 둔 방 상태로 이어서 진행합니다. */
+  public restoreRoom(saved: RoomState): RoomState {
+    const room: RoomState = { ...saved, board: BOARD_TILES };
+    room.teams.forEach((t) => {
+      t.connected = false;
+      t.connectedSocketId = null;
+    });
+    room.dice = { ...room.dice, rolling: false };
+    if (room.turnPhase === 'rolling' || room.turnPhase === 'moving') room.turnPhase = room.activeEvent ? 'event' : 'waiting_roll';
+    this.rooms.set(room.roomCode, room);
+    this.defaultRoomCode = room.roomCode;
+    this.usedQuizIds.set(room.roomCode, new Set());
+    this.usedMissionIds.set(room.roomCode, new Set());
+
+    const ev = room.activeEvent;
+    if (ev?.type === 'quiz' && ev.phase !== 'result') {
+      this.startQuizTimer(room);
+    } else if (ev?.type === 'minigame' && ev.phase === 'playing') {
+      ev.phase = 'ready';
+    } else if (ev?.type === 'rps' && ev.phase === 'reveal') {
+      this.checkRpsReady(room);
+    } else if (ev?.type === 'roulette' && ev.phase === 'spinning') {
+      ev.phase = 'ready';
+      ev.winningIndex = null;
+    } else if (ev?.type === 'island' && ev.phase === 'escape_roll') {
+      ev.phase = 'result';
+    }
+    return room;
   }
 
   public getRoom(code?: string): RoomState | undefined {

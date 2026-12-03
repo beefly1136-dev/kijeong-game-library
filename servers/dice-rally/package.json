@@ -12,7 +12,8 @@
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
     "install:all": "npm --prefix client ci --include=dev && npm --prefix server ci --include=dev",
-    "cloud-build": "npm run install:all && npm run build"
+    "cloud-build": "npm run install:all && npm run build",
+    "build:pages": "npm --prefix client run build:pages"
   },
   "engines": {
     "node": ">=20"

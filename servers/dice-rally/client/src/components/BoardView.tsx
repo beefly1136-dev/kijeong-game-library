@@ -5,6 +5,7 @@ import { Crown, Flame, Music, Volume2, VolumeX, Trophy, QrCode, X } from 'lucide
 import { ITEM_LABELS, NetworkInfo, RoomState, Tile } from '../types';
 import { soundEngine } from '../soundEngine';
 import { Dice3D } from './Dice3D';
+import { viewUrl } from '../routes';
 import { EventPopup } from './EventPopup';
 
 interface BoardViewProps {
@@ -46,7 +47,7 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
     networkInfo?.suggestedBaseUrl ||
     window.location.origin
   ).replace(/\/$/, '');
-  const joinUrl = `${effectiveBaseUrl}/play/${room.roomCode}`;
+  const joinUrl = viewUrl('play', room.roomCode, effectiveBaseUrl);
 
   useEffect(() => {
     if (!room.lastBanner) return;
@@ -179,7 +180,7 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
             className="relative rounded-3xl overflow-hidden border-4 border-amber-400/50 shadow-2xl flex flex-col"
           >
             <img
-              src={room.feverTime ? '/images/fever-banner.jpg' : '/images/board-bg.jpg'}
+              src={room.feverTime ? 'images/fever-banner.jpg' : 'images/board-bg.jpg'}
               alt="보드 중앙 배경"
               className="absolute inset-0 w-full h-full object-cover"
             />

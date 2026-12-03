@@ -9,24 +9,24 @@ import { AwardsView } from './components/AwardsView';
 import { TeamController } from './components/TeamController';
 import { TeacherDashboard } from './components/TeacherDashboard';
 import { QuizEditorModal } from './components/QuizEditorModal';
-
-function parseRoute(): { mode: 'launcher' | 'teacher' | 'stage' | 'play'; roomCode?: string } {
-  const path = window.location.pathname;
-  const playMatch = path.match(/^\/play(?:\/([A-Za-z0-9]+))?/i);
-  if (playMatch) return { mode: 'play', roomCode: playMatch[1] };
-  if (/^\/stage/i.test(path)) return { mode: 'stage' };
-  if (/^\/(teacher|gm)/i.test(path)) return { mode: 'teacher' };
-  return { mode: 'launcher' };
-}
+import { fetchNetworkInfo, fetchRoom } from './api';
+import { P2P } from './net/mode';
+import { parseRoute, viewUrl } from './routes';
 
 export const App: React.FC = () => {
   const route = parseRoute();
 
+  if (P2P && (route.mode === 'play' || route.mode === 'stage') && !route.roomCode) {
+    return <RoomCodeEntry view={route.mode} />;
+  }
   if (route.mode === 'play') {
     return <TeamController initialRoomCode={route.roomCode} />;
   }
   if (route.mode === 'stage') {
     return <StageApp />;
+  }
+  if (P2P && route.mode === 'launcher') {
+    return <P2PLauncher />;
   }
   if (route.mode === 'teacher') {
     return <TeacherApp />;
@@ -42,20 +42,29 @@ function useActiveRoom() {
 
   useEffect(() => {
     // 1) Immediately load room & network info via plain HTTP (works instantly on remote PCs!)
-    fetch('/api/network-info')
-      .then((r) => r.json())
+    fetchNetworkInfo()
       .then((info) => setNetworkInfo(info))
       .catch(() => {});
 
-    fetch('/api/room')
-      .then((r) => r.json())
-      .then((res) => {
-        if (res?.ok && res.room) setRoom(res.room);
+    fetchRoom()
+      .then((r) => {
+        if (r) setRoom(r);
       })
       .catch(() => {});
 
     // 2) Subscribe on EVERY socket connect/reconnect
     const joinDefault = () => {
+      // 정적 버전의 TV 무대는 URL의 방 코드로 선생님 화면의 방에 들어갑니다.
+      const route = parseRoute();
+      if (P2P && route.mode === 'stage') {
+        socket.emit('room:join_viewer', { roomCode: route.roomCode }, (res: { ok: boolean; room?: RoomState }) => {
+          if (res?.ok && res.room) {
+            setConnError('');
+            setRoom(res.room);
+          }
+        });
+        return;
+      }
       socket.emit('room:get_default', {}, (res: { ok: boolean; room?: RoomState }) => {
         if (res?.ok && res.room) {
           setConnError('');
@@ -69,7 +78,7 @@ function useActiveRoom() {
 
     const onState = (next: RoomState) => setRoom(next);
     const onNet = (info: NetworkInfo) => setNetworkInfo(info);
-    const onErr = () => setConnError('서버와 실시간 연결 재시도 중...');
+    const onErr = (err?: Error) => setConnError(P2P && err?.message ? err.message : '서버와 실시간 연결 재시도 중...');
 
     socket.on('room:state', onState);
     socket.on('network:update', onNet);
@@ -102,7 +111,7 @@ const RoleLauncher: React.FC = () => {
     <div className="min-h-screen w-full bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 text-white flex flex-col items-center justify-center p-6">
       <div className="max-w-4xl w-full space-y-5 text-center">
         <div className="relative rounded-3xl overflow-hidden border-4 border-amber-400/70 shadow-2xl h-48 md:h-56">
-          <img src="/images/lobby-hero.jpg" alt="주사위 랠리" className="w-full h-full object-cover" />
+          <img src="images/lobby-hero.jpg" alt="주사위 랠리" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
           <div className="absolute inset-0 flex flex-col items-center justify-end pb-5 px-4">
             <h1 className="font-display text-5xl md:text-6xl text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">
@@ -284,6 +293,90 @@ const StageApp: React.FC = () => {
       )}
       {room.status === 'finished' && <AwardsView room={room} />}
     </>
+  );
+};
+
+/** 정적(GitHub) 버전 첫 화면: 선생님 화면을 열면 그 브라우저가 게임 방이 됩니다. */
+const P2PLauncher: React.FC = () => {
+  const [code, setCode] = useState('');
+  const go = (view: 'stage' | 'play') => {
+    const c = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (c) window.location.href = viewUrl(view, c);
+  };
+  return (
+    <div className="min-h-screen w-full bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 text-white flex flex-col items-center justify-center p-6">
+      <div className="max-w-3xl w-full space-y-5 text-center">
+        <div className="relative rounded-3xl overflow-hidden border-4 border-amber-400/70 shadow-2xl h-44 md:h-52">
+          <img src="images/lobby-hero.jpg" alt="주사위 랠리" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
+          <div className="absolute inset-0 flex flex-col items-center justify-end pb-5 px-4">
+            <h1 className="font-display text-5xl md:text-6xl text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">
+              🎲 주사위 랠리 <span className="text-amber-300">Dice Rally</span>
+            </h1>
+          </div>
+        </div>
+
+        <a
+          href={viewUrl('teacher')}
+          className="btn-toy block bg-gradient-to-b from-violet-600 to-indigo-800 hover:from-violet-500 hover:to-indigo-700 border-4 border-violet-300/70 rounded-3xl p-6"
+        >
+          <div className="font-display text-3xl text-white">🧑‍🏫 선생님 화면으로 시작하기</div>
+          <p className="text-sm text-violet-100 mt-2 font-sans">
+            선생님 화면을 연 브라우저가 게임 방이 됩니다. 수업이 끝날 때까지 이 창을 닫지 마세요.
+            <br />
+            TV 무대 화면과 학생 QR은 선생님 화면에서 바로 열 수 있어요.
+          </p>
+        </a>
+
+        <div className="bg-white/10 border border-emerald-400/40 rounded-3xl p-4 space-y-2.5">
+          <div className="font-display text-lg text-emerald-300">다른 기기에서 방 코드로 들어가기</div>
+          <input
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            maxLength={6}
+            placeholder="방 코드 (예: AB3K)"
+            className="w-full max-w-xs bg-slate-900 border-2 border-amber-400 rounded-2xl px-4 py-3 text-center font-display text-2xl tracking-widest text-white"
+          />
+          <div className="flex flex-wrap justify-center gap-2">
+            <button onClick={() => go('stage')} className="btn-toy bg-amber-400 text-slate-950 px-5 py-2.5 rounded-2xl">
+              📺 TV 무대로 열기
+            </button>
+            <button onClick={() => go('play')} className="btn-toy bg-sky-400 text-slate-950 px-5 py-2.5 rounded-2xl">
+              📱 학생 모둠 폰으로 열기
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** 방 코드 없이 무대/학생 화면을 열었을 때 */
+const RoomCodeEntry: React.FC<{ view: 'stage' | 'play' }> = ({ view }) => {
+  const [code, setCode] = useState('');
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const c = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (c) window.location.href = viewUrl(view, c);
+      }}
+      className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-6 flex flex-col items-center justify-center gap-4 text-center"
+    >
+      <div className="text-6xl">{view === 'stage' ? '📺' : '📱'}</div>
+      <h1 className="font-display text-3xl text-amber-300">방 코드를 입력하세요</h1>
+      <p className="text-sm text-slate-300">선생님 화면 위쪽에 표시된 4자리 방 코드예요.</p>
+      <input
+        value={code}
+        onChange={(e) => setCode(e.target.value.toUpperCase())}
+        maxLength={6}
+        autoFocus
+        className="w-full max-w-xs bg-slate-900 border-2 border-amber-400 rounded-2xl px-4 py-3.5 text-center font-display text-3xl tracking-widest"
+      />
+      <button type="submit" className="btn-toy bg-amber-400 text-slate-950 px-8 py-3 rounded-2xl text-xl">
+        입장하기
+      </button>
+    </form>
   );
 };
 

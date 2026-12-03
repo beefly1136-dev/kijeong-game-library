@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   Tv,
@@ -25,6 +25,10 @@ import {
 } from 'lucide-react';
 import { NetworkInfo, RoomState, RpsChoice } from '../types';
 import { socket } from '../socket';
+import { restartTunnel } from '../api';
+import { P2P } from '../net/mode';
+import { getHost, HostStatus } from '../net/p2p';
+import { viewUrl } from '../routes';
 
 interface TeacherDashboardProps {
   room: RoomState;
@@ -47,8 +51,18 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     networkInfo?.suggestedBaseUrl ||
     window.location.origin
   ).replace(/\/$/, '');
-  const joinUrl = `${effectiveBaseUrl}/play/${room.roomCode}`;
-  const stageUrl = `${window.location.origin}/stage`;
+  const joinUrl = viewUrl('play', room.roomCode, effectiveBaseUrl);
+  const stageUrl = P2P ? viewUrl('stage', room.roomCode) : `${window.location.origin}/stage`;
+  const [hostStatus, setHostStatus] = useState<HostStatus | null>(() => getHost()?.status ?? null);
+
+  useEffect(() => {
+    if (!P2P) return;
+    const onStatus = (st: HostStatus) => setHostStatus(st);
+    socket.on('p2p:status', onStatus);
+    return () => {
+      socket.off('p2p:status', onStatus);
+    };
+  }, []);
 
   const connectedCount = room.teams.filter((t) => t.connected).length;
   const unconnectedCount = room.teams.length - connectedCount;
@@ -77,7 +91,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
   const handleRestartTunnel = async () => {
     flashNotice('🌐 외부 스마트폰 접속용 QR 터널을 다시 연결하고 있습니다...');
-    await fetch('/api/tunnel/restart', { method: 'POST' });
+    await restartTunnel();
   };
 
   const handleCopyJoinUrl = () => {
@@ -258,12 +272,26 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 <Globe className="w-5 h-5" />
                 <span>스마트폰 QR 접속 상태</span>
               </div>
-              <button
-                onClick={handleRestartTunnel}
-                className="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-xl flex items-center gap-1"
-              >
-                <RefreshCw className="w-3.5 h-3.5" /> 외부 터널 재연결
-              </button>
+              {!P2P && (
+                <button
+                  onClick={handleRestartTunnel}
+                  className="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-xl flex items-center gap-1"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> 외부 터널 재연결
+                </button>
+              )}
+              {P2P && (
+                <button
+                  onClick={() => {
+                    if (window.confirm('지금 방을 닫고 새 방 코드로 처음부터 시작할까요? (학생들은 새 QR로 다시 입장해야 해요)')) {
+                      getHost()?.resetRoom();
+                    }
+                  }}
+                  className="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-xl flex items-center gap-1"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> 새 방 만들기
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-4">
@@ -271,7 +299,18 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 <QRCodeSVG value={joinUrl} size={108} />
               </div>
               <div className="flex-1 min-w-0 space-y-1.5">
-                {networkInfo?.tunnelStatus === 'connected' ? (
+                {P2P ? (
+                  <div
+                    className={`text-xs font-bold ${
+                      hostStatus?.state === 'online' ? 'text-emerald-300' : 'text-amber-300 animate-pulse'
+                    }`}
+                  >
+                    {hostStatus?.message ?? '⏳ 학생·TV 연결 준비 중...'}
+                    <div className="font-normal text-[11px] text-slate-400 mt-0.5">
+                      이 선생님 화면이 게임 방이에요. 수업 중에는 이 창을 닫지 마세요(새로고침은 괜찮아요).
+                    </div>
+                  </div>
+                ) : networkInfo?.tunnelStatus === 'connected' ? (
                   <div className="text-xs font-bold text-emerald-300">
                     🟢 외부 HTTPS 터널 연결 성공! (LTE/5G/Wi-Fi 모두 입장 가능)
                   </div>
@@ -294,12 +333,14 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1.5 bg-slate-950 border border-violet-400/30 rounded-xl px-2.5 py-1.5">
-                  <span className="text-[11px] text-violet-300 shrink-0">다른PC 교사:</span>
-                  <span className="text-xs font-mono text-violet-200 truncate flex-1">{`${effectiveBaseUrl}/teacher`}</span>
+                  <span className="text-[11px] text-violet-300 shrink-0">{P2P ? 'TV 무대:' : '다른PC 교사:'}</span>
+                  <span className="text-xs font-mono text-violet-200 truncate flex-1">
+                    {P2P ? stageUrl : `${effectiveBaseUrl}/teacher`}
+                  </span>
                   <button
                     onClick={() => {
-                      navigator.clipboard?.writeText(`${effectiveBaseUrl}/teacher`);
-                      flashNotice('다른 컴퓨터 교사용 접속 주소를 복사했습니다!');
+                      navigator.clipboard?.writeText(P2P ? stageUrl : `${effectiveBaseUrl}/teacher`);
+                      flashNotice(P2P ? 'TV 무대 주소를 복사했습니다! TV 연결 PC에서 열어주세요.' : '다른 컴퓨터 교사용 접속 주소를 복사했습니다!');
                     }}
                     className="text-xs text-violet-300 shrink-0"
                   >
@@ -307,6 +348,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   </button>
                 </div>
 
+                {!P2P && (
                 <div className="flex gap-1.5">
                   <input
                     value={customUrlDraft}
@@ -327,6 +369,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     적용
                   </button>
                 </div>
+                )}
               </div>
             </div>
           </section>

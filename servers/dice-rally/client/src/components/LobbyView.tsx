@@ -4,6 +4,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Smartphone, Volume2, VolumeX, Music, Globe, Loader2 } from 'lucide-react';
 import { NetworkInfo, RoomState } from '../types';
 import { soundEngine } from '../soundEngine';
+import { P2P } from '../net/mode';
+import { viewUrl } from '../routes';
 
 interface LobbyViewProps {
   room: RoomState;
@@ -19,16 +21,16 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
     networkInfo?.suggestedBaseUrl ||
     window.location.origin
   ).replace(/\/$/, '');
-  const joinUrl = `${effectiveBaseUrl}/play/${room.roomCode}`;
+  const joinUrl = viewUrl('play', room.roomCode, effectiveBaseUrl);
   const connectedCount = room.teams.filter((t) => t.connected).length;
-  const isPublicTunnel = Boolean(room.settings.customJoinBaseUrl || networkInfo?.tunnelUrl);
+  const isPublicTunnel = P2P || Boolean(room.settings.customJoinBaseUrl || networkInfo?.tunnelUrl);
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 text-white flex flex-col overflow-hidden relative select-none">
       {/* Hero Backdrop Banner */}
       <div className="relative w-full h-44 md:h-52 overflow-hidden border-b-4 border-amber-400/70 shadow-2xl shrink-0">
         <img
-          src="/images/lobby-hero.jpg"
+          src="images/lobby-hero.jpg"
           alt="보드게임 대축제 배너"
           className="w-full h-full object-cover object-center scale-105 brightness-90"
         />

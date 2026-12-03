@@ -38,7 +38,7 @@ export const AwardsView: React.FC<AwardsViewProps> = ({ room }) => {
       {/* Grand Ceremony Backdrop */}
       <div className="relative h-64 md:h-72 w-full overflow-hidden border-b-4 border-amber-400 shrink-0">
         <img
-          src="/images/podium-ceremony.svg"
+          src="images/podium-ceremony.svg"
           alt="시상식 배경"
           className="w-full h-full object-cover"
         />

@@ -26,8 +26,8 @@ GitHub Pages와 GitHub Actions만으로 사이트·게임·이미지·음악을 
 
 주소가 바뀌므로 기존 사이트의 브라우저별 게임 저장 기록은 자동 이동되지 않습니다. 게임이 제공하는 내보내기·불러오기를 사용할 수 있습니다.
 
-## 실시간 서버 게임 (servers/)
+## 실시간 연결 게임: 주사위 랠리
 
-GitHub Pages는 정적 파일만 제공하므로, 실시간 서버가 필요한 게임은 `servers/` 아래에 둡니다. Pages 배포에는 포함되지 않습니다.
-
-- `servers/dice-rally/`: 주사위 랠리(교사 `/teacher` · TV 무대 `/stage` · 학생 폰 `/play`). 루트의 `render.yaml`로 Render에 고정 주소 서버 하나로 배포합니다. 자세한 방법은 `servers/dice-rally/사용방법_README.txt`를 보세요.
+- 실행 주소: `games/dice-rally/` (https://beefly1136-dev.github.io/kijeong-game-library/games/dice-rally/). 선생님 화면 브라우저가 게임 방이 되고, TV 무대와 학생 폰은 PeerJS로 직접 연결합니다. 별도 서버가 필요 없습니다.
+- `games/dice-rally/`는 빌드 결과물입니다. 직접 고치지 말고 원본 `servers/dice-rally/`를 고친 뒤 `npm run build:pages`로 다시 만드세요.
+- `servers/dice-rally/`는 교실 PC에서 Node 서버로 돌리는 버전도 그대로 지원합니다(`게임_시작.bat`). 자세한 내용은 `servers/dice-rally/사용방법_README.txt`를 보세요.

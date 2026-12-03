@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Plus, Trash2, Save, RotateCcw } from 'lucide-react';
 import { CustomContent, OfflineMission, QuizItem } from '../types';
+import { fetchContent, resetContent, saveContent } from '../api';
 
 interface QuizEditorModalProps {
   open: boolean;
@@ -28,8 +29,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({ open, onClose 
 
   useEffect(() => {
     if (!open) return;
-    fetch('/api/content')
-      .then((r) => r.json())
+    fetchContent()
       .then((data) => setContent(data))
       .catch(() => {});
   }, [open]);
@@ -39,11 +39,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({ open, onClose 
   const saveAll = async (next: CustomContent) => {
     setSaving(true);
     try {
-      await fetch('/api/content', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(next),
-      });
+      await saveContent(next);
       setContent(next);
       setSavedNotice(true);
       setTimeout(() => setSavedNotice(false), 1800);
@@ -112,9 +108,7 @@ export const QuizEditorModal: React.FC<QuizEditorModalProps> = ({ open, onClose 
   };
 
   const handleResetDefaults = async () => {
-    const res = await fetch('/api/content/reset', { method: 'POST' });
-    const data = await res.json();
-    setContent(data);
+    setContent(await resetContent());
   };
 
   return (

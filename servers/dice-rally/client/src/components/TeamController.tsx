@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Dices, Flame, Sparkles, RefreshCw, Send, ArrowLeft } from 'lucide-react';
 import { AVATAR_OPTIONS, ITEM_LABELS, RoomState, RpsChoice } from '../types';
 import { socket } from '../socket';
+import { fetchRoom } from '../api';
+import { P2P } from '../net/mode';
 
 interface TeamControllerProps {
   initialRoomCode?: string;
@@ -29,10 +31,9 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
 
   useEffect(() => {
     // 1) Immediately load room via plain HTTP so team list appears right away!
-    fetch(`/api/room${initialRoomCode ? `?code=${encodeURIComponent(initialRoomCode)}` : ''}`)
-      .then((r) => r.json())
-      .then((res) => {
-        if (res?.ok && res.room) setRoom(res.room);
+    fetchRoom(initialRoomCode || undefined)
+      .then((r) => {
+        if (r) setRoom(r);
       })
       .catch(() => {});
 
@@ -72,8 +73,8 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
     const onState = (next: RoomState) => {
       setRoom(next);
     };
-    const onConnectErr = () => {
-      setError('서버와 실시간 연결 재시도 중... 잠시만 기다려주세요.');
+    const onConnectErr = (err?: Error) => {
+      setError(P2P && err?.message ? err.message : '서버와 실시간 연결 재시도 중... 잠시만 기다려주세요.');
     };
     socket.on('room:state', onState);
     socket.on('connect_error', onConnectErr);

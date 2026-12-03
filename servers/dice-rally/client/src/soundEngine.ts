@@ -38,17 +38,17 @@ class SoundEngine {
     if (typeof window === 'undefined' || this.sfxPool.size > 0) return;
 
     SFX_NAMES.forEach((name) => {
-      const audio = new Audio(`/sounds/${name}.wav`);
+      const audio = new Audio(`sounds/${name}.wav`);
       audio.preload = 'auto';
       audio.volume = this.sfxVolume;
       this.sfxPool.set(name, audio);
     });
 
-    this.bgmNormal = new Audio('/sounds/bgm-normal.wav');
+    this.bgmNormal = new Audio('sounds/bgm-normal.wav');
     this.bgmNormal.loop = true;
     this.bgmNormal.volume = this.bgmVolume;
 
-    this.bgmFever = new Audio('/sounds/bgm-fever.wav');
+    this.bgmFever = new Audio('sounds/bgm-fever.wav');
     this.bgmFever.loop = true;
     this.bgmFever.volume = this.bgmVolume;
   }

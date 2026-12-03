@@ -6,12 +6,14 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc && vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "build:pages": "tsc && VITE_NET=p2p vite build"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.3",
     "framer-motion": "^11.15.0",
     "lucide-react": "^0.469.0",
+    "peerjs": "^1.5.5",
     "qrcode.react": "^4.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

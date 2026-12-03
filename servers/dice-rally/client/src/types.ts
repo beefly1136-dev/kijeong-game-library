@@ -222,14 +222,14 @@ export interface NetworkInfo {
 }
 
 export const AVATAR_OPTIONS = [
-  { label: '여우', path: '/images/avatar-fox.jpg', color: '#F97316' },
-  { label: '펭귄', path: '/images/avatar-penguin.jpg', color: '#0EA5E9' },
-  { label: '개구리', path: '/images/avatar-frog.jpg', color: '#10B981' },
-  { label: '토끼', path: '/images/avatar-rabbit.jpg', color: '#8B5CF6' },
-  { label: '곰돌이', path: '/images/avatar-bear.jpg', color: '#EC4899' },
-  { label: '시바견', path: '/images/avatar-shiba.jpg', color: '#14B8A6' },
-  { label: '고양이', path: '/images/avatar-cat.svg', color: '#EAB308' },
-  { label: '드래곤', path: '/images/avatar-dragon.svg', color: '#6366F1' },
+  { label: '여우', path: 'images/avatar-fox.jpg', color: '#F97316' },
+  { label: '펭귄', path: 'images/avatar-penguin.jpg', color: '#0EA5E9' },
+  { label: '개구리', path: 'images/avatar-frog.jpg', color: '#10B981' },
+  { label: '토끼', path: 'images/avatar-rabbit.jpg', color: '#8B5CF6' },
+  { label: '곰돌이', path: 'images/avatar-bear.jpg', color: '#EC4899' },
+  { label: '시바견', path: 'images/avatar-shiba.jpg', color: '#14B8A6' },
+  { label: '고양이', path: 'images/avatar-cat.svg', color: '#EAB308' },
+  { label: '드래곤', path: 'images/avatar-dragon.svg', color: '#6366F1' },
 ];
 
 export const ITEM_LABELS: Record<ItemType, { name: string; icon: string; desc: string }> = {
