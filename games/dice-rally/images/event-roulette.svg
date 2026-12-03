@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <!-- Spotlights -->
+  <polygon points="100,0 260,0 420,500 220,500" fill="#FDE047" opacity="0.1"/>
+  <polygon points="700,0 540,0 380,500 580,500" fill="#38BDF8" opacity="0.12"/>
+  <!-- Wheel Stand -->
+  <polygon points="340,410 460,410 500,495 300,495" fill="url(#rim)"/>
+  <!-- Outer Gold Rim -->
+  <circle cx="400" cy="250" r="195" fill="url(#rim)" stroke="#FFFBEB" stroke-width="6"/>
+  <!-- 8 Colorful Pie Slices -->
+  <g transform="translate(400,250)">
+    <path d="M0,0 L0,-172 A172,172 0 0,1 121.6,-121.6 Z" fill="#EF4444"/>
+    <path d="M0,0 L121.6,-121.6 A172,172 0 0,1 172,0 Z" fill="#F59E0B"/>
+    <path d="M0,0 L172,0 A172,172 0 0,1 121.6,121.6 Z" fill="#10B981"/>
+    <path d="M0,0 L121.6,121.6 A172,172 0 0,1 0,172 Z" fill="#3B82F6"/>
+    <path d="M0,0 L0,172 A172,172 0 0,1 -121.6,121.6 Z" fill="#8B5CF6"/>
+    <path d="M0,0 L-121.6,121.6 A172,172 0 0,1 -172,0 Z" fill="#EC4899"/>
+    <path d="M0,0 L-172,0 A172,172 0 0,1 -121.6,-121.6 Z" fill="#06B6D4"/>
+    <path d="M0,0 L-121.6,-121.6 A172,172 0 0,1 0,-172 Z" fill="#FACC15"/>
+    <!-- Center Star Hub -->
+    <circle cx="0" cy="0" r="46" fill="url(#rim)" stroke="#FFFFFF" stroke-width="6"/>
+    <polygon points="0,-28 8,-9 28,-9 12,4 18,24 0,12 -18,24 -12,4 -28,-9 -8,-9" fill="#FFFFFF"/>
+  </g>
+  <!-- Carnival Light Bulbs -->
+  <g fill="#FEF9C3">
+    <circle cx="400" cy="66" r="8"/><circle cx="530" cy="120" r="8"/><circle cx="584" cy="250" r="8"/>
+    <circle cx="530" cy="380" r="8"/><circle cx="400" cy="434" r="8"/><circle cx="270" cy="380" r="8"/>
+    <circle cx="216" cy="250" r="8"/><circle cx="270" cy="120" r="8"/>
+  </g>
+  <!-- Red Pointer -->
+  <polygon points="400,102 372,36 428,36" fill="#EF4444" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Sparkles -->
+  <g fill="#FEF08A">
+    <circle cx="135" cy="115" r="8"/><circle cx="670" cy="135" r="10"/>
+    <circle cx="150" cy="370" r="7"/><circle cx="655" cy="360" r="9"/>
+  </g>
+</svg>

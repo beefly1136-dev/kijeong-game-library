@@ -25,3 +25,9 @@ GitHub Pages와 GitHub Actions만으로 사이트·게임·이미지·음악을 
 `github-pages-build.mjs`에는 사이트 템플릿·스타일·작은 로고 폰트와 빌드 코드가 포함되어 있습니다. 실행 시 임시 `site/` 소스와 `.pages-dist/` 배포본을 만듭니다. 기존 게임 원본은 수정하지 않고 배포본에서 GitHub Pages 주소로 경로를 바꿉니다. 비밀번호·개인정보·토큰을 공개 저장소에 올리지 마세요.
 
 주소가 바뀌므로 기존 사이트의 브라우저별 게임 저장 기록은 자동 이동되지 않습니다. 게임이 제공하는 내보내기·불러오기를 사용할 수 있습니다.
+
+## 실시간 연결 게임: 주사위 랠리
+
+- 실행 주소: `games/dice-rally/` (https://beefly1136-dev.github.io/kijeong-game-library/games/dice-rally/). 선생님 화면 브라우저가 게임 방이 되고, TV 무대와 학생 폰은 PeerJS로 직접 연결합니다. 별도 서버가 필요 없습니다.
+- `games/dice-rally/`는 빌드 결과물입니다. 직접 고치지 말고 원본 `servers/dice-rally/`를 고친 뒤 `npm run build:pages`로 다시 만드세요.
+- `servers/dice-rally/`는 교실 PC에서 Node 서버로 돌리는 버전도 그대로 지원합니다(`게임_시작.bat`). 자세한 내용은 `servers/dice-rally/사용방법_README.txt`를 보세요.
