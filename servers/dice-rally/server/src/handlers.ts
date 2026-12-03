@@ -107,12 +107,40 @@ export function attachGameHandlers(socket: GameSocket, gameManager: GameManager)
     gameManager.answerQuiz(roomCode, teamId ?? null, { optionIndex, textAnswer });
   });
 
-  socket.on('event:quiz_approve_manual', ({ roomCode }) => {
-    gameManager.approveQuizManual(roomCode);
+  socket.on('event:quiz_approve_manual', ({ roomCode, teamId }) => {
+    gameManager.approveQuizManual(roomCode, teamId);
   });
 
-  socket.on('event:quiz_buzz', ({ roomCode, teamId }) => {
-    gameManager.buzzQuizSteal(roomCode, teamId);
+  socket.on('event:quiz_level', ({ roomCode, teamId, level }) => {
+    gameManager.chooseQuizLevel(roomCode, teamId ?? null, level);
+  });
+
+  socket.on('event:quiz_close', ({ roomCode }) => {
+    gameManager.closeQuiz(roomCode);
+  });
+
+  socket.on('event:island_answer', ({ roomCode, teamId, optionIndex }) => {
+    gameManager.answerIsland(roomCode, teamId ?? null, Number(optionIndex));
+  });
+
+  socket.on('event:bonus_bet', ({ roomCode, teamId, pick }) => {
+    gameManager.betBonus(roomCode, teamId, pick);
+  });
+
+  socket.on('event:roulette_bet', ({ roomCode, teamId, segment }) => {
+    gameManager.betRoulette(roomCode, teamId, Number(segment));
+  });
+
+  socket.on('shop:buy', ({ roomCode, teamId, item }, cb) => {
+    cb?.(gameManager.buyItem(roomCode, teamId, item));
+  });
+
+  socket.on('order:press', ({ roomCode, teamId }) => {
+    gameManager.pressOrder(roomCode, teamId);
+  });
+
+  socket.on('order:skip', ({ roomCode }) => {
+    gameManager.skipOrderGame(roomCode);
   });
 
   socket.on('event:rps_team', ({ roomCode, teamId, choice }) => {

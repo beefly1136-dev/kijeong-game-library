@@ -208,9 +208,77 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
               )}
             </AnimatePresence>
 
+            {room.paused && (
+              <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 bg-slate-950/90 border-2 border-amber-400 text-amber-300 font-display text-2xl px-6 py-2 rounded-2xl shadow-2xl">
+                ⏸️ 잠깐 멈춤
+              </div>
+            )}
             <div className="relative z-10 flex-1 p-3 md:p-5 flex items-center justify-center min-h-0">
               <AnimatePresence mode="wait">
-                {room.activeEvent ? (
+                {room.orderGame ? (
+                  <motion.div
+                    key="order-game"
+                    initial={{ opacity: 0, scale: 0.92 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.92 }}
+                    className={`w-full h-full rounded-3xl border-4 flex flex-col items-center justify-center gap-5 text-center p-6 transition-colors ${
+                      room.orderGame.phase === 'go'
+                        ? 'bg-emerald-500/90 border-white'
+                        : room.orderGame.phase === 'result'
+                        ? 'bg-slate-900/95 border-amber-400'
+                        : 'bg-rose-700/90 border-rose-200'
+                    }`}
+                  >
+                    <div className="font-display text-3xl text-white">⚡ 출발 순서 정하기: 번개 반응 대결!</div>
+                    {room.orderGame.phase !== 'result' ? (
+                      <>
+                        <div className="font-display text-7xl text-white drop-shadow-lg">
+                          {room.orderGame.phase === 'go' ? '지금 눌러!!' : room.orderGame.phase === 'wait' ? '기다려...' : '준비!'}
+                        </div>
+                        <p className="text-xl text-white/90">
+                          신호가 <b>초록색</b>으로 바뀌면 폰 버튼을 누르세요! 미리 누르면 부정 출발로 맨 뒤예요.
+                        </p>
+                        <div className="flex flex-wrap justify-center gap-2">
+                          {room.teams.map((t) => {
+                            const og = room.orderGame!;
+                            const ms = og.presses[t.id];
+                            return (
+                              <span key={t.id} className="px-3 py-1.5 rounded-full bg-slate-950/70 border-2 text-base font-bold" style={{ borderColor: t.color }}>
+                                {t.name} {og.fouls.includes(t.id) ? '😵 부정 출발' : ms !== undefined ? `⚡ ${(ms / 1000).toFixed(2)}초` : ''}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex flex-col gap-2 w-full max-w-md">
+                        {room.orderGame.order.map((id, i) => {
+                          const t = room.teams.find((x) => x.id === id);
+                          if (!t) return null;
+                          const og = room.orderGame!;
+                          const ms = og.presses[id];
+                          return (
+                            <motion.div
+                              key={id}
+                              initial={{ x: -30, opacity: 0 }}
+                              animate={{ x: 0, opacity: 1 }}
+                              transition={{ delay: i * 0.25 }}
+                              className="flex items-center gap-3 bg-slate-800/90 rounded-2xl px-4 py-2 border-2"
+                              style={{ borderColor: t.color }}
+                            >
+                              <span className="font-display text-3xl text-amber-300 w-10">{i + 1}</span>
+                              <img src={t.avatar} alt={t.name} className="w-10 h-10 rounded-xl object-cover" />
+                              <span className="font-display text-2xl text-white flex-1 text-left">{t.name}</span>
+                              <span className="text-sm text-slate-300">
+                                {og.fouls.includes(id) ? '부정 출발' : ms !== undefined ? `${(ms / 1000).toFixed(2)}초` : '추첨'}
+                              </span>
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </motion.div>
+                ) : room.activeEvent ? (
                   <EventPopup key={`ev-${room.turnNumber}-${room.activeEvent.type}`} room={room} event={room.activeEvent} />
                 ) : (
                   <motion.div
@@ -247,7 +315,7 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
                             <h2 className="font-display text-4xl text-white">{currentTeam.name}</h2>
                             <div className="text-sm text-slate-200 mt-1">
                               {currentTeam.islandTurns > 0
-                                ? '🏝️ 무인도 표류 중! 더블 주사위로 탈출하세요!'
+                                ? '🏝️ 무인도 표류 중! 탈출 퀴즈를 맞히면 바로 출발!'
                                 : '모둠 대표 스마트폰으로 주사위를 굴려주세요! 🎲'}
                             </div>
                           </div>

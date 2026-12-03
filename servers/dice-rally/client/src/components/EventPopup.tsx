@@ -27,6 +27,22 @@ const EVENT_IMAGES: Record<ActiveEvent['type'], string> = {
 
 export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
   const actorTeam = room.teams.find((t) => t.id === event.teamId);
+  const timeLeft = 'timeLeft' in event ? event.timeLeft ?? 0 : 0;
+  const showTimer =
+    timeLeft > 0 &&
+    event.phase !== 'result' &&
+    event.phase !== 'ready' &&
+    !(event.type === 'quiz' && event.phase === 'choose_level');
+  const teamName = (id: string) => room.teams.find((t) => t.id === id)?.name ?? '';
+  const BetLine = ({ count, winners }: { count: number; winners?: string[] }) =>
+    count > 0 ? (
+      <div className="text-base text-slate-200">
+        🔮 예측 참여 {count}개 모둠
+        {winners && winners.length > 0 && (
+          <span className="text-emerald-300 font-bold"> · 적중: {winners.map(teamName).join(', ')}</span>
+        )}
+      </div>
+    ) : null;
   const bannerImg = EVENT_IMAGES[event.type];
 
   return (
@@ -68,16 +84,15 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
             </div>
           </div>
 
-          {'timeLeft' in event && event.phase !== 'result' && event.phase !== 'ready' && (
+          {showTimer && (
             <div className="flex items-center gap-2 bg-slate-950/85 border-2 border-amber-400 px-4 py-2 rounded-2xl">
-              <Timer className={`w-6 h-6 ${event.timeLeft <= 5 ? 'text-rose-400 animate-bounce' : 'text-amber-300'}`} />
-              <span
-                className={`font-display text-3xl ${
-                  event.timeLeft <= 5 ? 'text-rose-400' : 'text-amber-300'
-                }`}
-              >
-                {event.timeLeft}초
-              </span>
+              <Timer className={`w-6 h-6 ${timeLeft <= 5 ? 'text-rose-400 animate-bounce' : 'text-amber-300'}`} />
+              <span className={`font-display text-3xl ${timeLeft <= 5 ? 'text-rose-400' : 'text-amber-300'}`}>{timeLeft}초</span>
+            </div>
+          )}
+          {event.phase === 'result' && typeof room.autoNextIn === 'number' && (
+            <div className="bg-slate-950/85 border-2 border-white/30 px-3 py-1.5 rounded-2xl font-display text-lg text-slate-200">
+              {room.paused ? '⏸️ 멈춤' : `⏭️ ${room.autoNextIn}초 뒤 다음 차례`}
             </div>
           )}
         </div>
@@ -86,97 +101,115 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
       {/* Event Stage Body (Pure Student Display) */}
       <div className="flex-1 p-4 md:p-5 overflow-y-auto flex flex-col justify-center gap-3">
         {/* 1. SPEED / NONSENSE QUIZ */}
-        {event.type === 'quiz' && (
-          <div className="flex-1 flex flex-col justify-center gap-3">
-            <div className="bg-white/10 border border-sky-400/40 rounded-2xl p-5 text-center">
-              <span
-                className={`inline-block text-xs font-bold px-3 py-0.5 rounded-full mb-2 ${
-                  event.quiz.inputType === 'text' ? 'bg-amber-400 text-slate-950' : 'bg-sky-400 text-slate-950'
-                }`}
-              >
-                {event.quiz.inputType === 'text' ? '⌨️ 주관식 직접 입력 · ' : '🔢 객관식 · '}
-                {event.quiz.category}
-              </span>
-              <p className="font-display text-2xl md:text-3xl leading-snug text-white">{event.quiz.question}</p>
+        {event.type === 'quiz' && event.phase === 'choose_level' && (
+          <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
+            <div className="font-display text-3xl text-sky-200">📚 {actorTeam?.name} 퀴즈 난이도 고르는 중...</div>
+            <div className="grid grid-cols-2 gap-4 w-full max-w-2xl">
+              <div className="bg-emerald-500/20 border-2 border-emerald-400 rounded-2xl p-4">
+                <div className="font-display text-2xl text-emerald-200">😊 쉬움 · 객관식</div>
+                <div className="text-sm text-slate-200 mt-1">차례 모둠 +150 · 다른 모둠 +50</div>
+              </div>
+              <div className="bg-rose-500/20 border-2 border-rose-400 rounded-2xl p-4">
+                <div className="font-display text-2xl text-rose-200">🔥 어려움 · 넌센스</div>
+                <div className="text-sm text-slate-200 mt-1">차례 모둠 +300 · 다른 모둠 +100</div>
+              </div>
             </div>
-
-            {event.phase === 'steal_open' && (
-              <div className="bg-rose-500/25 border-2 border-rose-400 rounded-2xl p-3 text-center animate-pulse">
-                <div className="font-display text-2xl text-rose-200">🚨 가로채기 찬스 발동!</div>
-                <div className="text-sm text-white">{event.resultMessage}</div>
+            <p className="text-base text-amber-200">
+              모든 모둠이 함께 풀어요! 차례 모둠이 연속으로 맞히면 보너스
+              {(actorTeam?.quizStreak ?? 0) > 0 && ` (지금 🔥${actorTeam?.quizStreak}연속)`}
+            </p>
+          </div>
+        )}
+        {event.type === 'quiz' && event.quiz && (() => {
+          const quiz = event.quiz;
+          const submitted = Object.keys(event.answers);
+          return (
+            <div className="flex-1 flex flex-col justify-center gap-3">
+              <div className="bg-white/10 border border-sky-400/40 rounded-2xl p-5 text-center">
+                <span
+                  className={`inline-block text-xs font-bold px-3 py-0.5 rounded-full mb-2 ${
+                    quiz.inputType === 'text' ? 'bg-amber-400 text-slate-950' : 'bg-sky-400 text-slate-950'
+                  }`}
+                >
+                  {quiz.inputType === 'text' ? '⌨️ 넌센스 주관식 · ' : '🔢 객관식 · '}
+                  {quiz.category}
+                </span>
+                <p className="font-display text-2xl md:text-3xl leading-snug text-white">{quiz.question}</p>
               </div>
-            )}
 
-            {event.phase === 'steal_answering' && (
-              <div className="bg-amber-400/20 border-2 border-amber-400 rounded-2xl p-3 text-center font-display text-xl text-amber-200">
-                {event.resultMessage}
-              </div>
-            )}
-
-            {/* Text-input Nonsense Quiz Display */}
-            {event.quiz.inputType === 'text' ? (
-              <div className="bg-slate-800/80 border-2 border-amber-300/40 rounded-2xl p-5 text-center space-y-2">
-                {event.phase !== 'result' ? (
-                  <>
-                    <div className="font-display text-2xl text-amber-300">
-                      📱 모둠 대표 폰에서 정답을 직접 입력해 제출하세요!
-                    </div>
-                    {event.submittedText && (
-                      <div className="text-sm text-rose-300">
-                        직전 입력 답안: <strong className="text-white">"{event.submittedText}"</strong>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="space-y-1">
+              {quiz.inputType === 'text' ? (
+                event.phase === 'result' && (
+                  <div className="bg-slate-800/80 border-2 border-amber-300/40 rounded-2xl p-4 text-center">
                     <div className="text-sm text-slate-300">정답 공개</div>
-                    <div className="font-display text-4xl text-emerald-300">
-                      "{event.quiz.acceptedAnswers?.[0]}"
-                    </div>
+                    <div className="font-display text-4xl text-emerald-300">"{quiz.acceptedAnswers?.[0]}"</div>
                   </div>
-                )}
-              </div>
-            ) : (
-              /* Multiple Choice Quiz Display */
-              <div className="grid grid-cols-2 gap-2.5">
-                {(event.quiz.options ?? []).map((opt, idx) => {
-                  const isAnswer = event.phase === 'result' && idx === event.quiz.answerIndex;
-                  const isWrongPick =
-                    event.phase === 'result' && event.selectedIndex === idx && idx !== event.quiz.answerIndex;
+                )
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5">
+                  {(quiz.options ?? []).map((opt, idx) => {
+                    const isAnswer = event.phase === 'result' && idx === quiz.answerIndex;
+                    return (
+                      <div
+                        key={idx}
+                        className={`text-left px-4 py-3.5 rounded-2xl border-2 font-bold text-lg flex items-center gap-3 ${
+                          isAnswer
+                            ? 'bg-emerald-500 border-emerald-200 text-slate-950 scale-[1.02]'
+                            : 'bg-slate-800/90 border-white/15 text-white'
+                        }`}
+                      >
+                        <span className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center font-display shrink-0">
+                          {idx + 1}
+                        </span>
+                        <span className="leading-tight">{opt}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* 모둠별 제출 현황 / 결과 */}
+              <div className="flex flex-wrap justify-center gap-2">
+                {room.teams.map((t) => {
+                  const a = event.answers[t.id];
+                  const award = event.awards.filter((x) => x.teamId === t.id).reduce((sum, x) => sum + x.delta, 0);
+                  const label =
+                    event.phase === 'answering'
+                      ? a
+                        ? '✅ 제출'
+                        : '…'
+                      : a?.correct
+                      ? `⭕ +${award}`
+                      : a
+                      ? `❌${a.text ? ` ${a.text}` : ''}`
+                      : '—';
                   return (
                     <div
-                      key={idx}
-                      className={`text-left px-4 py-3.5 rounded-2xl border-2 font-bold text-lg flex items-center gap-3 ${
-                        isAnswer
-                          ? 'bg-emerald-500 border-emerald-200 text-slate-950 scale-[1.02]'
-                          : isWrongPick
-                          ? 'bg-rose-500/70 border-rose-300 text-white'
-                          : 'bg-slate-800/90 border-white/15 text-white'
+                      key={t.id}
+                      className={`px-3 py-1.5 rounded-full border-2 text-sm font-bold flex items-center gap-1.5 ${
+                        event.phase === 'result' && a?.correct ? 'bg-emerald-500/30' : 'bg-slate-800/90'
                       }`}
+                      style={{ borderColor: t.color }}
                     >
-                      <span className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center font-display shrink-0">
-                        {idx + 1}
-                      </span>
-                      <span className="leading-tight">{opt}</span>
+                      <span>{t.id === event.teamId ? '🎯 ' : ''}{t.name}</span>
+                      <span className="text-white/90">{label}</span>
                     </div>
                   );
                 })}
               </div>
-            )}
+              {event.phase === 'answering' && (
+                <div className="text-center text-base text-sky-200">
+                  📱 모든 모둠이 폰으로 한 번씩 답해요! ({submitted.length}/{room.teams.length} 제출)
+                </div>
+              )}
 
-            {event.phase === 'result' && (
-              <div
-                className={`p-3.5 rounded-2xl text-center font-display text-2xl ${
-                  event.correct
-                    ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400'
-                    : 'bg-rose-500/25 text-rose-200 border border-rose-400'
-                }`}
-              >
-                {event.resultMessage}
-              </div>
-            )}
-          </div>
-        )}
+              {event.phase === 'result' && (
+                <div className="p-3.5 rounded-2xl text-center font-display text-2xl bg-amber-500/20 text-amber-100 border border-amber-400">
+                  {event.resultMessage}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* 2. TEACHER RPS */}
         {event.type === 'rps' && (
@@ -302,6 +335,10 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
                 <div className="font-display text-3xl text-amber-200">{event.rewardLabel}</div>
               </motion.div>
             )}
+            {event.phase === 'opening' && (
+              <p className="text-lg text-amber-100">다른 모둠은 폰에서 상자 속이 💰점수일지 🎒아이템일지 예측하세요! (적중 +60)</p>
+            )}
+            <BetLine count={Object.keys(event.bets ?? {}).length} winners={event.phase === 'result' ? event.betWinners : undefined} />
           </div>
         )}
 
@@ -488,7 +525,23 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
         )}
 
         {/* 7. DESERTED ISLAND */}
-        {event.type === 'island' && (
+        {event.type === 'island' && event.phase === 'escape_quiz' && event.quiz && (
+          <div className="flex-1 flex flex-col justify-center gap-3">
+            <div className="text-center font-display text-2xl text-cyan-200">🏝️ 정답을 맞히면 바로 탈출해서 주사위를 굴려요!</div>
+            <div className="bg-white/10 border border-cyan-400/40 rounded-2xl p-5 text-center">
+              <p className="font-display text-2xl md:text-3xl leading-snug text-white">{event.quiz.question}</p>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              {(event.quiz.options ?? []).map((opt, idx) => (
+                <div key={idx} className="text-left px-4 py-3.5 rounded-2xl border-2 font-bold text-lg flex items-center gap-3 bg-slate-800/90 border-white/15 text-white">
+                  <span className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center font-display shrink-0">{idx + 1}</span>
+                  <span className="leading-tight">{opt}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {event.type === 'island' && event.phase !== 'escape_quiz' && (
           <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
             <div className="text-7xl">{event.escaped ? '⛵🎉' : '🏝️🦀'}</div>
             {event.dicePair && (
@@ -565,8 +618,10 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
                   <p className="text-base text-slate-200">
                     {actorTeam?.name} 대표 폰에서 룰렛 돌리기 버튼을 눌러주세요!
                   </p>
+                  <p className="text-sm text-purple-200">다른 모둠은 폰에서 멈출 칸을 예측하세요! (적중 +150)</p>
                 </>
               )}
+              <BetLine count={Object.keys(event.bets ?? {}).length} winners={event.phase === 'result' ? event.betWinners : undefined} />
               {event.phase === 'spinning' && (
                 <div className="font-display text-4xl text-amber-300 animate-pulse">두구두구두구~!! 🥁</div>
               )}

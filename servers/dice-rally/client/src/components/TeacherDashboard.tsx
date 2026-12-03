@@ -475,7 +475,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     </button>
                     <button
                       onClick={() => socket.emit('gm:toggle_pause', { roomCode: room.roomCode })}
-                      className="btn-toy bg-slate-800 text-white px-3.5 py-2 rounded-xl text-sm flex items-center gap-1.5"
+                      className={`btn-toy px-3.5 py-2 rounded-xl text-sm flex items-center gap-1.5 ${
+                        room.paused ? 'bg-amber-400 text-slate-950 animate-pulse' : 'bg-slate-800 text-white'
+                      }`}
                     >
                       {room.paused ? <Play className="w-4 h-4 text-emerald-400" /> : <Pause className="w-4 h-4 text-amber-300" />}
                       {room.paused ? '재개' : '일시정지'}
@@ -489,8 +491,37 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   </div>
                 </div>
 
+                <div className="text-xs text-slate-300 bg-slate-950/60 rounded-xl px-3 py-2">
+                  ⏭️ 활동 결과가 나오면 {8}초 뒤 자동으로 다음 모둠 차례로 넘어가요. 설명할 시간이 필요하면 <b className="text-amber-300">일시정지</b>를 누르세요.
+                  {room.paused && <span className="ml-1 font-bold text-amber-300">(지금 멈춤 중 — 타이머·자동 진행 정지)</span>}
+                </div>
+
+                {/* 출발 순서 정하기 */}
+                {room.orderGame && (
+                  <div className="bg-slate-800/80 border border-amber-400/40 rounded-2xl p-4 space-y-2">
+                    <div className="font-display text-lg text-amber-200">
+                      ⚡ 출발 순서 정하기 (번개 반응 대결) ·{' '}
+                      {{ ready: '준비', wait: '신호 대기', go: '지금 누르기!', result: '결과 발표' }[room.orderGame.phase]}
+                    </div>
+                    {room.orderGame.phase === 'result' ? (
+                      <div className="text-sm text-white">
+                        {room.orderGame.order
+                          .map((id, i) => `${i + 1}. ${room.teams.find((t) => t.id === id)?.name ?? ''}`)
+                          .join('  ')}
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => socket.emit('order:skip', { roomCode: room.roomCode })}
+                        className="btn-toy bg-slate-700 text-white px-4 py-2 rounded-xl text-sm"
+                      >
+                        🎲 미니게임 없이 무작위 순서로 시작
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 {/* Waiting to roll */}
-                {!ev && room.turnPhase === 'waiting_roll' && (
+                {!room.orderGame && !ev && room.turnPhase === 'waiting_roll' && (
                   <div className="bg-slate-800/80 border border-white/10 rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3">
                     <div>
                       <div className="font-display text-lg text-amber-200">🎲 주사위 굴리기 대기 중</div>
@@ -527,17 +558,39 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                           onClick={() => socket.emit('game:next_turn', { roomCode: room.roomCode })}
                           className="btn-toy bg-emerald-400 text-slate-950 px-5 py-2 rounded-xl flex items-center gap-1.5"
                         >
-                          <span>다음 턴 진행</span> <SkipForward className="w-4 h-4" />
+                          <span>
+                            바로 다음 턴
+                            {typeof room.autoNextIn === 'number' && !room.paused ? ` (자동 ${room.autoNextIn}초)` : ''}
+                          </span>{' '}
+                          <SkipForward className="w-4 h-4" />
                         </button>
                       )}
                     </div>
 
                     {/* 1. QUIZ TEACHER VIEW (Shows official answer + manual approve!) */}
-                    {ev.type === 'quiz' && (
+                    {ev.type === 'quiz' && ev.phase === 'choose_level' && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm text-sky-200">난이도를 고르는 중... 대신 고르기:</span>
+                        <button
+                          onClick={() => socket.emit('event:quiz_level', { roomCode: room.roomCode, teamId: null, level: 'easy' })}
+                          className="btn-toy bg-emerald-400 text-slate-950 px-4 py-2 rounded-xl text-sm"
+                        >
+                          😊 쉬움 (객관식)
+                        </button>
+                        <button
+                          onClick={() => socket.emit('event:quiz_level', { roomCode: room.roomCode, teamId: null, level: 'hard' })}
+                          className="btn-toy bg-rose-500 text-white px-4 py-2 rounded-xl text-sm"
+                        >
+                          🔥 어려움 (넌센스)
+                        </button>
+                      </div>
+                    )}
+                    {ev.type === 'quiz' && ev.quiz && (
                       <div className="space-y-3">
                         <div className="bg-slate-950/70 rounded-xl p-3 space-y-1">
                           <div className="text-xs text-sky-300 font-bold">
                             {ev.quiz.inputType === 'text' ? '⌨️ 주관식(넌센스 직접 입력)' : '🔢 객관식'} · {ev.quiz.category}
+                            {ev.phase === 'answering' && ` · 남은 ${ev.timeLeft}초`}
                           </div>
                           <div className="font-bold text-base text-white">{ev.quiz.question}</div>
                           <div className="text-sm text-emerald-300 font-bold">
@@ -546,65 +599,93 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                               ? (ev.quiz.acceptedAnswers ?? []).join(' / ')
                               : `${(ev.quiz.answerIndex ?? 0) + 1}번 — ${ev.quiz.options?.[ev.quiz.answerIndex ?? 0]}`}
                           </div>
-                          {ev.submittedText && (
-                            <div className="text-sm text-amber-300">
-                              학생 입력 답안: <strong>"{ev.submittedText}"</strong>
-                            </div>
-                          )}
                         </div>
 
-                        {ev.phase !== 'result' && (
+                        <div className="space-y-1.5">
+                          <div className="text-xs text-slate-300">모둠별 답안 (비슷한 답은 [정답 인정]으로 점수를 줄 수 있어요)</div>
+                          {room.teams.map((t) => {
+                            const a = ev.answers[t.id];
+                            const shown = a
+                              ? a.text ?? (typeof a.optionIndex === 'number' ? `${a.optionIndex + 1}번 ${ev.quiz?.options?.[a.optionIndex] ?? ''}` : '')
+                              : ev.phase === 'answering'
+                              ? '생각 중...'
+                              : '미제출';
+                            return (
+                              <div key={t.id} className="flex items-center gap-2 bg-slate-950/50 rounded-lg px-2.5 py-1.5 text-sm">
+                                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: t.color }} />
+                                <span className="font-bold w-24 truncate">
+                                  {t.id === ev.teamId ? '🎯 ' : ''}
+                                  {t.name}
+                                </span>
+                                <span className="flex-1 truncate text-slate-200">{shown}</span>
+                                {a?.correct && <span className="text-emerald-300 font-bold">{a.approved ? '인정' : '정답'}</span>}
+                                {a && !a.correct && ev.phase === 'result' && <span className="text-rose-300">오답</span>}
+                                {!a?.correct && (
+                                  <button
+                                    onClick={() => socket.emit('event:quiz_approve_manual', { roomCode: room.roomCode, teamId: t.id })}
+                                    className="bg-emerald-500/80 text-slate-950 px-2 py-0.5 rounded-lg text-xs font-bold flex items-center gap-1"
+                                  >
+                                    <CheckCircle2 className="w-3.5 h-3.5" /> 정답 인정
+                                  </button>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {ev.phase === 'answering' && (
                           <div className="flex flex-wrap items-center gap-2">
                             <button
-                              onClick={() => socket.emit('event:quiz_approve_manual', { roomCode: room.roomCode })}
-                              className="btn-toy bg-emerald-500 text-slate-950 px-4 py-2 rounded-xl text-sm flex items-center gap-1.5"
+                              onClick={() => socket.emit('event:quiz_close', { roomCode: room.roomCode })}
+                              className="btn-toy bg-amber-400 text-slate-950 px-4 py-2 rounded-xl text-sm"
                             >
-                              <CheckCircle2 className="w-4 h-4" /> 선생님 정답 인정!
+                              ⏱️ 지금 마감
                             </button>
-
-                            {ev.quiz.inputType === 'text' ? (
-                              <form
-                                onSubmit={(e) => {
-                                  e.preventDefault();
-                                  if (!proxyTextAnswer.trim()) return;
-                                  socket.emit('event:quiz_answer', {
-                                    roomCode: room.roomCode,
-                                    teamId: null,
-                                    textAnswer: proxyTextAnswer,
-                                  });
-                                  setProxyTextAnswer('');
-                                }}
-                                className="flex gap-1.5 flex-1 min-w-[200px]"
-                              >
-                                <input
-                                  value={proxyTextAnswer}
-                                  onChange={(e) => setProxyTextAnswer(e.target.value)}
-                                  placeholder="대리 주관식 답안 입력..."
-                                  className="flex-1 bg-slate-900 border border-white/20 rounded-xl px-3 py-1.5 text-sm"
-                                />
-                                <button type="submit" className="bg-sky-500 text-slate-950 font-bold px-3 rounded-xl text-xs flex items-center gap-1">
-                                  <Send className="w-3.5 h-3.5" /> 대리 제출
-                                </button>
-                              </form>
-                            ) : (
-                              (ev.quiz.options ?? []).map((opt, idx) => (
-                                <button
-                                  key={idx}
-                                  onClick={() =>
+                            {!ev.answers[ev.teamId] &&
+                              (ev.quiz.inputType === 'text' ? (
+                                <form
+                                  onSubmit={(e) => {
+                                    e.preventDefault();
+                                    if (!proxyTextAnswer.trim()) return;
                                     socket.emit('event:quiz_answer', {
                                       roomCode: room.roomCode,
                                       teamId: null,
-                                      optionIndex: idx,
-                                    })
-                                  }
-                                  className="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-xl text-xs"
+                                      textAnswer: proxyTextAnswer,
+                                    });
+                                    setProxyTextAnswer('');
+                                  }}
+                                  className="flex gap-1.5 flex-1 min-w-[200px]"
                                 >
-                                  대리 {idx + 1}번 ({opt})
-                                </button>
-                              ))
-                            )}
+                                  <input
+                                    value={proxyTextAnswer}
+                                    onChange={(e) => setProxyTextAnswer(e.target.value)}
+                                    placeholder="차례 모둠 대리 답안..."
+                                    className="flex-1 bg-slate-900 border border-white/20 rounded-xl px-3 py-1.5 text-sm"
+                                  />
+                                  <button type="submit" className="bg-sky-500 text-slate-950 font-bold px-3 rounded-xl text-xs flex items-center gap-1">
+                                    <Send className="w-3.5 h-3.5" /> 대리 제출
+                                  </button>
+                                </form>
+                              ) : (
+                                (ev.quiz.options ?? []).map((opt, idx) => (
+                                  <button
+                                    key={idx}
+                                    onClick={() =>
+                                      socket.emit('event:quiz_answer', {
+                                        roomCode: room.roomCode,
+                                        teamId: null,
+                                        optionIndex: idx,
+                                      })
+                                    }
+                                    className="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-xl text-xs"
+                                  >
+                                    대리 {idx + 1}번 ({opt})
+                                  </button>
+                                ))
+                              ))}
                           </div>
                         )}
+                        {ev.phase === 'result' && <div className="font-display text-lg text-amber-300">{ev.resultMessage}</div>}
                       </div>
                     )}
 
@@ -795,6 +876,28 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       >
                         🎁 대리 보물 상자 열기
                       </button>
+                    )}
+                    {ev.type === 'island' && ev.phase === 'escape_quiz' && ev.quiz && (
+                      <div className="space-y-2">
+                        <div className="text-sm text-white">
+                          🏝️ 탈출 퀴즈 ({ev.timeLeft ?? 0}초): <b>{ev.quiz.question}</b>{' '}
+                          <span className="text-emerald-300">정답 {(ev.quiz.answerIndex ?? 0) + 1}번</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {(ev.quiz.options ?? []).map((opt, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => socket.emit('event:island_answer', { roomCode: room.roomCode, teamId: null, optionIndex: idx })}
+                              className="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-xl text-xs"
+                            >
+                              대리 {idx + 1}번 ({opt})
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {(ev.type === 'bonus' || ev.type === 'roulette') && Object.keys(ev.bets ?? {}).length > 0 && (
+                      <div className="text-xs text-slate-300">🔮 예측 참여 {Object.keys(ev.bets ?? {}).length}개 모둠</div>
                     )}
                     {ev.type === 'roulette' && ev.phase === 'ready' && (
                       <button
