@@ -499,8 +499,8 @@ for(const [k,n] of Object.entries(OBJ_VARS))for(let i=1;i<=n;i++)art(`obj_${k}${
 art('bld_school','bld/school.png');art('bld_kitchen','bld/kitchen.png');
 art('player','char/player.png');
 ['walk_side','walk_down','walk_up'].forEach(k=>art(k,`char/${k}.png`));
-['gijeong','susan','jinseong','gijeong_sp','jinseong_sp','susan_crash','jinseong_mk','monkey'].forEach(k=>art('npcw_'+k,`char/npc_${k}_walk.png`));
-['gijeong','susan','jinseong','gijeong_sp','jinseong_sp','susan_crash','jinseong_mk','birder','night','night_angry','scarecrow','monkey','ghost'].forEach(k=>art('npc_'+k,`char/npc_${k}.png`));art('logo','ui/logo.png');
+['gijeong','susan','jinseong','hyeongseon','byeongjin','gijeong_sp','jinseong_sp','susan_crash','jinseong_mk','monkey'].forEach(k=>art('npcw_'+k,`char/npc_${k}_walk.png`));
+['gijeong','susan','jinseong','hyeongseon','byeongjin','gijeong_sp','jinseong_sp','susan_crash','jinseong_mk','birder','night','night_angry','scarecrow','monkey','ghost'].forEach(k=>art('npc_'+k,`char/npc_${k}.png`));art('logo','ui/logo.png');
 Object.keys(ZONES).forEach(z=>art('bg_'+z,`bg/${z}.png`));
 ['spring','summer','autumn','winter'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
 ['ending','ending_true','ending_sea'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
@@ -1244,7 +1244,8 @@ function endEncounter(ok,quiet,info){
   if(e.v==='special')S.gold++;
   const base=TIERS[e.sp.tier].pts,mult=e.v?VARIANTS[e.v].mult:1,cm=1+Math.min(chain-1,10)*.1;
   const sb=pct>=.995?60:pct>=.95?30:pct>=.9?15:0;info.sizeBonus=sb;
-  const pts=Math.round((Math.round(base*mult*cm)+(isNew?50:0)+(newVar?30:0)+(info?.perfect?info.perfect*5:0)+sb)*(1+.1*S.up.journal));
+  const pts=Math.round((Math.round(base*mult*cm)+(isNew?50:0)+(newVar?30:0)+(info?.perfect?info.perfect*5:0)+sb)*(1+.1*S.up.journal)*(S.multObs>0?1.5:1));
+  if(S.multObs>0)S.multObs--;
   S.points+=pts;S.total+=pts;
   missionEvent({sp:e.sp,zone:spot.z,period:period(),isNew,v:e.v});
   saveSoon();
@@ -1693,6 +1694,10 @@ const NPCS=[
    line:'이 녀석이 학교에서 길을 잃었더라고. 주인을 찾을 때까지 내가 돌봐 주기로 했어. 혹시… 이 녀석이 네 물건 가져가지 않았니? 잘못했으면 사과하고 돌려주는 거야, 그렇지?'},
   sp:{name:'기술가정 진성T',role:'오늘은… 기술가정 선생님?!',walk:'npcw_jinseong_sp',img:'npc_jinseong_sp',gift:'shop',
    line:'짜잔, 직접 만든 새집이야! 기정T께 드리려고 했는데… 너도 하나 만들어 볼래? 재료비는 내가 조금 보태 줄게.'}},
+ {id:'hyeongseon',name:'형선T',role:'영어 선생님',walk:'npcw_hyeongseon',zones:['flower','path'],periods:'MD',h:72,
+  line:'Good morning, explorer! 오늘 만난 생물, 영어 이름도 알고 있니? 이름을 하나 더 알면 그 생물이 더 가깝게 느껴진단다.',gift:'english'},
+ {id:'byeongjin',name:'병진T',role:'수학 선생님',walk:'npcw_byeongjin',zones:['field','kitchen'],periods:'DE',h:76,
+  line:'생물 크기를 재 보면 평균이랑 얼마나 다른지 알 수 있어! 수학은 교과서 밖, 자연 속에도 있다니까?',gift:'math'},
  {id:'birder',name:'탐조인 아저씨',role:'새를 찍는 사진가',zones:['paddy','tidal'],periods:'M',h:70,
   line:'쉿… 조용히. 소리 내면 다 날아가 버려. 방금 저쪽에서 귀한 녀석을 봤거든.',gift:'hint'},
  {id:'night',name:'당직 선생님',role:'밤에 학교를 지키는 선생님',zones:['field','flower'],periods:'N',h:70,hostile:true,angry:'npc_night_angry',
@@ -1722,6 +1727,8 @@ function spawnNPC(def,near,forceSp){const ts=npcTiles(def);if(!ts.length)return 
   return npc;}
 // 모든 이웃(선생님·탐조인·허수아비·원숭이·귀신)은 하루에 5%씩 나와요.
 // 이웃마다 나올 수 있는 시간대 수(k)가 달라서, 시간대마다 1-(0.95)^(1/k) 확률로 굴려 하루 합계가 5%가 되게 함
+const EN_NAME={pat:'band-winged grasshopper',metu:'Chinese grasshopper',gwi:'field cricket',mudang:'Asian lady beetle',nabi:'swallowtail butterfly',jamjari:'scarlet skimmer',sogeum:'water strider',samagwi:'praying mantis',maemi:'cicada',jangsu:'rhinoceros beetle',saseum:'stag beetle',gaemi:'ant',beol:'honeybee',jwi:'woodlouse',dalpaeng:'snail',jireong:'earthworm',geomi:'spider',ge:'fiddler crab',mangdung:'mudskipper',gaeguri:'tree frog',maengkkong:'narrow-mouthed toad',domabaem:'grass lizard',chamsae:'tree sparrow',kkachi:'magpie',jikbak:'brown-eared bulbul',bidul:'turtle dove',baksae:'Japanese tit',baekro:'little egret',waegari:'grey heron',mulchong:'kingfisher',kkoekkori:'black-naped oriole',gireogi:'goose',bueongi:'scops owl',multteo:'oystercatcher',jeoeo:'black-faced spoonbill',durumi:'red-crowned crane',goyang:'cat',cheongseol:'squirrel',bakjwi:'bat',gorani:'water deer',neoguri:'raccoon dog',sak:'leopard cat',mindeul:'dandelion',tokki:'white clover',gangaji:'green foxtail',bongseon:'garden balsam',sunmu:'turnip',chilmyeon:'seepweed',ssuk:'mugwort',jilgyeong:'plantain',gaemang:'annual fleabane',dalgae:'Asiatic dayflower',jebi:'violet',naengi:"shepherd's purse",cosmos:'cosmos',napal:'morning glory',budeul:'cattail',suryeon:'water lily',sonamu:'pine tree',eunhaeng:'ginkgo tree',beot:'cherry tree',insam:'ginseng',sudal:'otter',keungoni:'whooper swan',hwangsae:'Oriental stork',mae:'peregrine falcon',namsaeng:"Reeves' turtle",suwoncheong:'Suweon tree frog',huinbal:'white-clawed fiddler crab',maehwa:'water crowfoot',
+ alrak:'Far Eastern curlew',minmul:'dunlin',hoban:'ruddy kingfisher',wonang:'mandarin duck',ppulga:'mason bee',bandi:'firefly',mulbang:'diving beetle',songsa:'rice fish',muljang:'giant water bug',mikku:'pond loach',gwaeng:'black-tailed gull',gama:'great cormorant',sanggwaeng:'finless porpoise',mulbeom:'spotted seal',baendaeng:'scaled sardine',sungeo:'grey mullet',jeotsaeu:'paste shrimp',haepari:'moon jellyfish',ungeo:'grenadier anchovy',jeoneo:'gizzard shad',kkotge:'swimming crab',jjukkumi:'webfoot octopus',nakji:'long-arm octopus',haesam:'sea cucumber',bulgasari:'sea star',ureok:'rockfish',gaetgaje:'mantis shrimp'};
 const NPC_DAY_P=.05;
 function npcRoll(){if(npc)return;const p=period();
   const all=[...NPCS,MONKEY,...(ART.npc_ghost?[GHOST]:[])].filter(d=>d.periods.includes(p)).sort(()=>Math.random()-.5);
@@ -1819,6 +1826,9 @@ function npcGift(n){const g=nInfo(n).gift;
   if(g==='mission2'){const ms=S.missions.filter(m=>!m.done).slice(0,2);ms.forEach(m=>{m.prog=m.goal;m.done=true});updateDots();
     if(ms.length)return `🎯 미션 ${ms.length}개를 완료로 바꿔 줬어요. 미션 창에서 보상을 받으세요!`;S.points+=150;S.total+=150;return '🎯 오늘 미션은 이미 다 했구나! 대신 +150점을 받았어요.';}
   if(g==='kickout'){return '🏠 집으로 쫓겨났어요! 다음 날 아침으로 넘어가요. (−50점, 체인 0)';}
+  if(g==='english'){const pool=BASE.filter(s=>EN_NAME[s.id]&&S.dex[s.id]?.n),sp=pick(pool.length?pool:BASE.filter(s=>EN_NAME[s.id]));S.points+=80;S.total+=80;
+    return `🔤 영어 이름 카드! "${sp.name}"은(는) 영어로 "${EN_NAME[sp.id]}"(이)래요. +80점`;}
+  if(g==='math'){S.multObs=3;return '📐 계산의 달인! 다음 관찰 3번은 점수가 1.5배예요.';}
   if(g==='monkeycare'){if(S.stolen){const st=S.stolen;if(st.type==='gear')S.up[st.k]=Math.max(S.up[st.k],st.lv);else S.points+=st.amt;S.stolen=null;updateDots();
       return `🐒 원숭이가 고개를 꾸벅 숙이고, 훔쳐 갔던 ${stolenName(st)}을(를) 돌려줬어요!`;}
     const add=Math.min(2,BANANA_MAX-S.bananas);S.bananas+=add;if(add>0)return `🍌 바나나 ${add}개를 받았어요! 원숭이를 만나면 쓰세요.`;S.points+=100;S.total+=100;return '🍌 바나나가 가득하구나! 대신 +100점을 받았어요.';}
