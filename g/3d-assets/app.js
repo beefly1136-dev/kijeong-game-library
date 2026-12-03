@@ -2,9 +2,10 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const {models,categories}=window.ASSET_CATALOG;
-  const filters=$('filters'), cards=$('cards'), query=$('query'), dialog=$('viewer');
+  const filters=$('filters'), groups=$('groups'), query=$('query'), dialog=$('viewer');
   const normalize=text=>text.normalize('NFKC').toLocaleLowerCase('ko').replace(/[\s_-]+/g,'');
   const file=asset=>`./models/${asset.id}.glb`;
+  const downloadName=asset=>asset.downloadName??asset.id+'.glb';
   const preview=asset=>`./previews/${asset.id}.png`;
   const formatCount=new Intl.NumberFormat('ko-KR');
   const MB=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2});
@@ -21,8 +22,9 @@
   let category='all', activeAsset, opener, attempt=0, pending, player, engines;
 
   const filterButtons=new Map();
-  const counts=new Map(Object.keys(categories).map(key=>[key,models.filter(asset=>asset.category===key).length]));
-  for(const [key,label] of [['all','전체'],...Object.entries(categories)]) {
+  const categoryEntries=Object.entries(categories);
+  const counts=new Map(categoryEntries.map(([key])=>[key,models.filter(asset=>asset.category===key).length]));
+  for(const [key,label] of [['all','전체'],...categoryEntries]) {
     const b=document.createElement('button'); b.type='button'; b.textContent=label;
     const count=document.createElement('small'); count.textContent=key==='all'?models.length:counts.get(key);
     b.append(count);
@@ -41,26 +43,44 @@
     const button=card.querySelector('button');
     button.setAttribute('aria-label',`${asset.name} 3D로 보기`);
     button.addEventListener('click',()=>open(asset,button));
-    card.querySelector('.card-meta span').textContent=categories[asset.category];
-    const download=card.querySelector('a'); download.href=file(asset); download.download=asset.id+'.glb';
+    const download=card.querySelector('a'); download.href=file(asset); download.download=downloadName(asset);
     download.setAttribute('aria-label',`${asset.name} GLB 받기`);
-    const terms=normalize([asset.name,asset.id,asset.scene,asset.description,categories[asset.category],...asset.clips.map(name=>clipNames[name]??name)].join(' '));
+    const terms=normalize([asset.name,asset.id,downloadName(asset),asset.collection,asset.scene,asset.description,categories[asset.category],...asset.clips.map(name=>clipNames[name]??name)].join(' '));
     return {asset,card,terms};
   });
   function render(){
     for(const [key,b] of filterButtons)b.setAttribute('aria-pressed',String(key===category));
     const keywords=query.value.trim().split(/\s+/).map(normalize).filter(Boolean);
     const matches=entries.filter(({asset,terms})=>(category==='all'||asset.category===category)&&keywords.every(term=>terms.includes(term)));
-    cards.replaceChildren(...matches.map(x=>x.card));
+    const fragment=document.createDocumentFragment();
+    for(const [key,label] of categoryEntries){
+      const group=matches.filter(({asset})=>asset.category===key);
+      if(!group.length)continue;
+
+      const section=document.createElement('section');
+      section.className='asset-group';
+      section.setAttribute('aria-labelledby',`group-${key}`);
+
+      const heading=document.createElement('h3');
+      heading.id=`group-${key}`;
+      heading.textContent=label;
+      const count=document.createElement('small');
+      count.textContent=`${group.length}종`;
+      heading.append(count);
+
+      const grid=document.createElement('div');
+      grid.className='cards';
+      grid.append(...group.map(({card})=>card));
+      section.append(heading,grid);
+      fragment.append(section);
+    }
+    groups.replaceChildren(fragment);
     $('results').textContent=matches.length===models.length?`에셋 ${models.length}종`:`${models.length}종 중 ${matches.length}종`;
     $('empty').hidden=matches.length>0;
   }
   query.addEventListener('input',render);
   $('clear').addEventListener('click',()=>{category='all';query.value='';render();query.focus();});
   $('featured').addEventListener('click',event=>open(models.find(a=>a.id==='lilienthal_glider'),event.currentTarget));
-  for(const button of document.querySelectorAll('.compare-open')){
-    button.addEventListener('click',()=>open(models.find(a=>a.id===button.dataset.model),button,button.dataset.clip));
-  }
   render();
 
   function updateUrl(asset){
@@ -185,7 +205,7 @@
     player?.play(playing);
   }
 
-  async function open(asset,from,initialClip){
+  async function open(asset,from){
     if(!asset)return;
     activeAsset=asset;opener=from;
     const id=++attempt;
@@ -195,11 +215,12 @@
     $('model-title').textContent=asset.name;
     $('model-category').textContent=categories[asset.category];
     $('model-description').textContent=asset.description;
-    $('model-file').textContent=asset.id+'.glb';
-    $('model-scene').textContent=asset.scene;
+    $('model-file').textContent=downloadName(asset);
+    $('model-context-label').textContent=asset.collection?'컬렉션':'출연 장면';
+    $('model-scene').textContent=asset.collection??asset.scene;
     $('model-size').textContent=formatSize(asset.bytes);
     $('model-faces').textContent=formatCount.format(asset.faces);
-    $('download').href=file(asset);$('download').download=asset.id+'.glb';
+    $('download').href=file(asset);$('download').download=downloadName(asset);
     $('poster').src=preview(asset);$('poster').alt=`${asset.name} 렌더링`;
     $('load-status').textContent='3D 모형을 불러오는 중입니다.';
     $('feedback').textContent='';$('viewport').classList.remove('is-ready');
@@ -207,7 +228,6 @@
     const selector=$('motion-type');
     selector.replaceChildren(...asset.clips.map(name=>new Option(clipNames[name]??name,name)));
     if(asset.parts.length)selector.append(new Option('분리 부품 움직이기','parts'));
-    if(asset.clips.includes(initialClip))selector.value=initialClip;
     updateUrl(asset);
     if(!dialog.open)dialog.showModal();document.body.classList.add('has-dialog');
     let gltf;
@@ -222,7 +242,6 @@
       if(selector.options.length){
         $('motion').hidden=false;
         player.choose(selector.value);
-        if(initialClip&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true);
       }
     }catch(error){
       if(id!==attempt)return;

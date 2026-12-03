@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T01:56:01.271Z",
+  "updated_at": "2026-12-03T04:56:32.000Z",
   "site_name": "기정T의 기술가정 놀이터",
   "popularity_note": "이전 당시 누적 플레이 횟수 기준",
   "categories": [
@@ -58,6 +58,24 @@
     }
   ],
   "games": [
+    {
+      "number": 31,
+      "title": "도토리 오락실",
+      "description": "한 컴퓨터에서 1~3명이 함께 즐기는 기술·가정 복습 오락실이에요. 기술관·가정관·흥미관의 미니게임 12종을 룰렛으로 골라 대결해요.",
+      "how_to": "1P는 방향키(← ↑ →), 2P는 A·W·D와 방향키, 3인은 Q·W·E / C·V·B / I·O·P를 써요. 모드와 캐릭터를 고르면 룰렛이 오락기를 골라 줘요. 게임마다 시작 전 HOW TO PLAY 화면에서 방법을 보여 줘요. F 전체 화면, M 소리.",
+      "tags": "복습,퀴즈,대결,미니게임,기술,가정,오락실,여러 명",
+      "category_id": 19,
+      "category_name": "기술 전반",
+      "game_type": "퀴즈",
+      "duration": "short",
+      "people": "group",
+      "play_count": 0,
+      "thumbnail_url": "covers/dotori-arcade-714fffa208442deeb794aec1.webp",
+      "play_url": "games/dotori-arcade/index.html",
+      "is_published": 1,
+      "is_featured": 0,
+      "sort_order": 0
+    },
     {
       "number": 30,
       "kind": "channel",

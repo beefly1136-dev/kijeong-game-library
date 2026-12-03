@@ -1,9 +1,12 @@
 window.ASSET_CATALOG = {
   "categories": {
-    "animals": "동물",
+    "bridges": "교량",
     "people": "인물",
-    "vehicles": "수송 기술",
-    "tools": "도구·생활"
+    "animals": "동물",
+    "vehicles": "수송수단",
+    "workshop": "제작 도구·설비",
+    "instruments": "관측·측정 기기",
+    "everyday": "의류·생활용품"
   },
   "models": [
     {
@@ -100,20 +103,21 @@ window.ASSET_CATALOG = {
     },
     {
       "id": "person_galileo",
-      "name": "갈릴레이",
+      "name": "천체 관측자",
       "category": "people",
       "scene": "3장 · 망원경",
-      "description": "흰 깃이 달린 긴 로브 차림으로 관찰 노트를 든 갈릴레이입니다.",
+      "description": "흰 깃이 달린 긴 로브 차림으로, 관찰 노트를 들고 하늘을 올려다보는 인물입니다.",
       "bytes": 237596,
       "faces": 2160,
       "clips": [
         "look_up"
       ],
-      "parts": []
+      "parts": [],
+      "downloadName": "astronomer.glb"
     },
     {
       "id": "person_demestral",
-      "name": "드 메스트랄",
+      "name": "발명가",
       "category": "people",
       "scene": "5장 · 도꼬마리",
       "description": "허리를 숙여 손에 든 도꼬마리 열매를 살펴보는 인물입니다.",
@@ -122,11 +126,12 @@ window.ASSET_CATALOG = {
       "clips": [
         "inspect_burr"
       ],
-      "parts": []
+      "parts": [],
+      "downloadName": "inventor.glb"
     },
     {
       "id": "person_lilienthal",
-      "name": "릴리엔탈",
+      "name": "비행가",
       "category": "people",
       "scene": "7장 · 글라이더",
       "description": "글라이더 틀을 잡는 자세로 양팔을 들어 올린 비행가입니다.",
@@ -135,11 +140,12 @@ window.ASSET_CATALOG = {
       "clips": [
         "shift_weight"
       ],
-      "parts": []
+      "parts": [],
+      "downloadName": "aviator.glb"
     },
     {
       "id": "person_mcmillan",
-      "name": "맥밀런",
+      "name": "자전거 탑승자",
       "category": "people",
       "scene": "7장 · 자전거",
       "description": "손잡이와 발판에 손과 발을 올리고 자전거에 앉은 자세입니다.",
@@ -148,7 +154,8 @@ window.ASSET_CATALOG = {
       "clips": [
         "pedal"
       ],
-      "parts": []
+      "parts": [],
+      "downloadName": "cyclist.glb"
     },
     {
       "id": "people_spectators",
@@ -192,7 +199,7 @@ window.ASSET_CATALOG = {
     {
       "id": "sneaker_velcro",
       "name": "붙임띠 운동화",
-      "category": "tools",
+      "category": "everyday",
       "scene": "6장 · 붙임띠",
       "description": "파란 붙임띠 두 개로 고정하는 운동화입니다. 한쪽 띠가 들린 모습을 볼 수 있습니다.",
       "bytes": 227952,
@@ -205,7 +212,7 @@ window.ASSET_CATALOG = {
     {
       "id": "backpack_velcro",
       "name": "붙임띠 배낭",
-      "category": "tools",
+      "category": "everyday",
       "scene": "6장 · 붙임띠",
       "description": "파란 붙임띠가 달린 덮개와 앞주머니가 있는 초록색 배낭입니다.",
       "bytes": 95336,
@@ -218,7 +225,7 @@ window.ASSET_CATALOG = {
     {
       "id": "potters_wheel",
       "name": "도자기 물레",
-      "category": "tools",
+      "category": "workshop",
       "scene": "1장 · 바퀴의 발명",
       "description": "반쯤 완성된 도자기가 회전판 위에 놓인 고대 물레입니다.",
       "bytes": 118880,
@@ -323,7 +330,7 @@ window.ASSET_CATALOG = {
     {
       "id": "galileo_telescope",
       "name": "갈릴레이 망원경",
-      "category": "tools",
+      "category": "instruments",
       "scene": "도입 · 3장 망원경",
       "description": "황동 띠로 감싼 긴 경통과 나무 삼각대가 있는 굴절 망원경입니다.",
       "bytes": 186840,
@@ -336,7 +343,7 @@ window.ASSET_CATALOG = {
     {
       "id": "marine_chronometer",
       "name": "해상 시계",
-      "category": "tools",
+      "category": "instruments",
       "scene": "도입 · 7장 해상 시계",
       "description": "나무 보관함에 놓인 해리슨 H4풍 시계입니다. 시침·분침·초침이 분리되어 있습니다.",
       "bytes": 286244,
@@ -384,7 +391,7 @@ window.ASSET_CATALOG = {
     {
       "id": "brick_kiln",
       "name": "벽돌 가마",
-      "category": "tools",
+      "category": "workshop",
       "scene": "7장 · 연필",
       "description": "벽돌을 쌓아 만든 둥근 가마입니다. 아치형 입구 안으로 불빛이 보입니다.",
       "bytes": 247392,
@@ -392,6 +399,72 @@ window.ASSET_CATALOG = {
       "clips": [
         "fire_flicker"
       ],
+      "parts": []
+    },
+    {
+      "id": "bridge_simple_beam",
+      "name": "단순보교",
+      "category": "bridges",
+      "collection": "건설 기술 · 교량",
+      "description": "양끝 교대의 받침 위에 주황색 I형 거더 세 개와 상판을 얹은 단경간 모형입니다.",
+      "bytes": 8948,
+      "faces": 372,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "bridge_warren_truss",
+      "name": "트러스교",
+      "category": "bridges",
+      "collection": "건설 기술 · 교량",
+      "description": "상판 양쪽에 삼각형 부재가 반복되는 워런 트러스를 배치했습니다.",
+      "bytes": 14900,
+      "faces": 780,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "bridge_deck_arch",
+      "name": "아치교",
+      "category": "bridges",
+      "collection": "건설 기술 · 교량",
+      "description": "상판 아래에 황금색 아치 리브 두 개를 두고 짧은 수직재로 상판과 연결했습니다.",
+      "bytes": 27972,
+      "faces": 844,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "bridge_suspension",
+      "name": "현수교",
+      "category": "bridges",
+      "collection": "건설 기술 · 교량",
+      "description": "두 주탑을 지나는 곡선 주케이블과 상판을 매다는 수직 행어를 관찰할 수 있습니다.",
+      "bytes": 88224,
+      "faces": 5024,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "bridge_cable_stayed",
+      "name": "사장교",
+      "category": "bridges",
+      "collection": "건설 기술 · 교량",
+      "description": "중앙 주탑에서 상판 양쪽으로 직선 케이블이 부채꼴로 뻗습니다.",
+      "bytes": 16252,
+      "faces": 1368,
+      "clips": [],
+      "parts": []
+    },
+    {
+      "id": "bridge_rigid_frame",
+      "name": "라멘교",
+      "category": "bridges",
+      "collection": "건설 기술 · 교량",
+      "description": "상판과 양쪽 벽체가 하나의 문형 프레임으로 이어진 모형입니다.",
+      "bytes": 5580,
+      "faces": 72,
+      "clips": [],
       "parts": []
     }
   ]
