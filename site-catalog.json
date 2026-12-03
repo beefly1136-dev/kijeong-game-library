@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T12:55:38.000Z",
+  "updated_at": "2026-12-03T17:08:44.000Z",
   "site_name": "기정T의 기술가정 놀이터",
   "popularity_note": "이전 당시 누적 플레이 횟수 기준",
   "categories": [
@@ -58,6 +58,24 @@
     }
   ],
   "games": [
+    {
+      "number": 34,
+      "title": "강호유랑",
+      "description": "사부를 잃은 밤, 복수를 위해 강호를 떠도는 수묵화풍 무협 대전 로그라이크예요. 다섯 문파 중 하나를 골라 길을 고르고 비급을 모으며 무영루의 원수 넷과 숨은 흑막에 맞서요.",
+      "how_to": "방향키로 움직이고 Z 공격, X 초식, C 막기(↓+C 하단 막기), 내공이 차면 Z+X 필살기예요. 태블릿은 화면 버튼으로 해요. 처음이라면 「수련」부터 해 보세요. 복수행은 지도에서 길을 골라 싸우고 비급을 얻어 강해지며, 기록은 이 기기에 자동 저장되어 「이어하기」로 계속할 수 있어요.",
+      "tags": "무협,대전 액션,로그라이크,수묵화,복수,비급,문파,보스전,2인 대전",
+      "category_id": 19,
+      "category_name": "기술 전반",
+      "game_type": "기타",
+      "duration": "long",
+      "people": "solo",
+      "play_count": 0,
+      "thumbnail_url": "covers/gangho-yurang-863ff57c4a18fd3dcee0f6aa.webp",
+      "play_url": "games/gangho-yurang/index.html",
+      "is_published": 1,
+      "is_featured": 0,
+      "sort_order": -2
+    },
     {
       "number": 33,
       "title": "주사위 랠리",

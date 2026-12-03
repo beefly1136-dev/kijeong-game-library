@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16130f">
+<title>강호유랑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #16130f; overflow: hidden; overscroll-behavior: none; }
+  body { display: flex; align-items: center; justify-content: center; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  canvas { display: block; box-shadow: 0 0 80px rgba(0, 0, 0, 0.75); }
+  #lock { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #2a221b 0%, #120e0b 75%); z-index: 10; touch-action: auto; -webkit-user-select: auto; user-select: auto; }
+  #lock form { position: relative; width: min(86vw, 380px); padding: 40px 32px 28px; background: #ece2cc; color: #16120e; text-align: center; font-family: 'Noto Serif KR', serif; box-shadow: 0 20px 60px rgba(0,0,0,.6); border-radius: 4px; }
+  #lock h1 { margin: 0 0 6px; font: 400 64px/1 'Nanum Brush Script', cursive; }
+  #lock p { margin: 0 0 18px; font-size: 15px; color: #4a3f35; }
+  #lock .seal { position: absolute; top: 16px; right: 16px; width: 34px; padding: 4px 0; background: #a5241b; color: #f3e6d0; font-weight: 900; font-size: 17px; line-height: 21px; }
+  #lock input { width: 100%; box-sizing: border-box; padding: 12px; font: 600 26px/1 'Noto Serif KR', serif; letter-spacing: 10px; text-align: center; border: 2px solid #16120e; background: #f7f0e1; color: #16120e; border-radius: 2px; }
+  #lock input:focus { outline: 3px solid #a5241b; outline-offset: 2px; }
+  #lock button { margin-top: 14px; width: 100%; padding: 12px; font: 700 18px 'Noto Serif KR', serif; color: #ece2cc; background: #16120e; border: 0; border-radius: 2px; cursor: pointer; }
+  #lock button:hover, #lock button:focus-visible { background: #a5241b; }
+  #lock-msg { min-height: 20px; margin: 12px 0 0 !important; color: #a5241b !important; font-weight: 700; }
+  #lock .shake { animation: shake .35s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+</style>
+</head>
+<body>
+<canvas id="game" width="1920" height="1080"></canvas>
+<div id="lock" role="dialog" aria-labelledby="lock-title">
+  <form id="lock-form" autocomplete="off">
+    <div class="seal">復<br>讐</div>
+    <h1 id="lock-title">강호유랑</h1>
+    <p>선생님이 알려 준 비밀번호를 입력하세요.</p>
+    <input id="lock-pw" type="password" inputmode="numeric" maxlength="12" aria-label="비밀번호" autofocus>
+    <button type="submit">입장</button>
+    <p id="lock-msg" aria-live="polite"></p>
+  </form>
+</div>
+<script>
+(function () {
+  // 비밀번호 원문 대신 SHA-256 값만 둔다
+  var HASH = '6d0cefe4c0ded1cd8ff2da4e69475dc5b83c7defea8f182200c5a3c18f2a0d46';
+  var SCRIPTS = ['js/core.js', 'assets/meta.js', 'js/ink.js', 'js/stage.js', 'js/fx.js', 'js/sects.js', 'js/fighter.js', 'js/ai.js', 'js/run.js', 'js/ui.js', 'js/touch.js', 'js/main.js'];
+  var KEY = 'gangho_unlocked';
+  var lock = document.getElementById('lock');
+  function run() {
+    lock.remove();
+    SCRIPTS.forEach(function (src) { var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); });
+  }
+  function sha(t) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) {
+      return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+    });
+  }
+  try { if (sessionStorage.getItem(KEY) === HASH) { run(); return; } } catch (e) {}
+  var form = document.getElementById('lock-form'), pw = document.getElementById('lock-pw'), msg = document.getElementById('lock-msg');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    sha(pw.value.trim()).then(function (h) {
+      if (h === HASH) { try { sessionStorage.setItem(KEY, HASH); } catch (e) {} run(); }
+      else { msg.textContent = '비밀번호가 맞지 않습니다.'; pw.value = ''; form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); pw.focus(); }
+    });
+  });
+  pw.focus();
+})();
+</script>
+</body>
+</html>
