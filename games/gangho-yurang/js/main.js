@@ -677,9 +677,11 @@
     }
   };
 
-  window.addEventListener('DOMContentLoaded', () => {
+  const start = () => {
     const game = new G.Game(document.getElementById('game'));
     G.game = game;
     game.boot();
-  });
+  };
+  // 잠금 화면 뒤에 늦게 불러와도 시작되도록
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', start); else start();
 })(window.G);
