@@ -60,15 +60,18 @@
     // =========================================================== 장면 전환
     go(scene) { this.scene = scene; this.fade = 1; G.touch.inFight = scene === 'fight'; }
     toTitle() {
-      this.runFight = null; this.stage = this.stages.ch1;
+      this.runFight = null; this.tut = null; this.stage = this.stages.ch1;
+      const rec = G.Records.get();
       this.titleMenu.items = [
         { label: '복수행', act: 'run', note: '본편' },
         ...(G.Run.hasSave() ? [{ label: '이어하기', act: 'cont' }] : []),
+        { label: '수련', act: 'tutorial', note: rec.tutorial ? '' : '처음이라면 여기부터' },
         { label: '빠른 비무', act: 'solo' },
         { label: '둘이서 비무', act: 'versus', disabled: G.touchUI, note: G.touchUI ? '노트북 전용' : '' },
+        { label: '기록', act: 'records' },
         { label: '조작 안내', act: 'controls' },
       ];
-      this.titleMenu.sel = 0; this.cam.reset(); this.go('title'); G.audio.startMusic('title');
+      this.titleMenu.sel = rec.tutorial ? 0 : this.titleMenu.items.findIndex((it) => it.act === 'tutorial'); this.cam.reset(); this.go('title'); G.audio.startMusic('title');
     }
     toSelect(mode) { this.mode = mode; this.sel = { mode, step: 0, cur: [0, 1], ready: [false, false], level: Math.min(2, this.level), diff: this.runDiff }; this.go('select'); G.audio.startMusic('title'); }
     menuPick(i) {
@@ -77,6 +80,8 @@
         const it = this.titleMenu.items[i]; this.titleMenu.sel = i;
         if (it.disabled) { G.audio.play('deny'); return; }
         if (it.act === 'controls') this.go('controls');
+        else if (it.act === 'records') this.go('records');
+        else if (it.act === 'tutorial') this.startTutorial();
         else if (it.act === 'cont') this.run.continueRun();
         else this.toSelect(it.act);
         if (G.isTouch && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
@@ -86,7 +91,7 @@
     }
     back() {
       G.audio.play('move');
-      if (this.scene === 'controls') this.toTitle();
+      if (this.scene === 'controls' || this.scene === 'records') this.toTitle();
       else if (this.scene === 'select') {
         const s = this.sel;
         if (s.mode !== 'versus' && s.step > 0) s.step--; else if (s.mode === 'versus' && (s.ready[0] || s.ready[1])) s.ready = [false, false]; else this.toTitle();
@@ -128,7 +133,7 @@
     }
 
     // =========================================================== 멈춤 (전투 · 복수행 어디서나)
-    canPause() { return (this.scene === 'fight' && this.fstate !== 'result') || this.scene === 'run'; }
+    canPause() { return (this.scene === 'fight' && this.fstate !== 'result') || (this.scene === 'run' && this.run.screen !== 'ending'); }
     openPause() {
       if (!this.canPause() || this.pz) return;
       this.pz = { screen: 'menu', sel: 0 }; G.audio.play('select');
@@ -136,6 +141,7 @@
     pauseItems() {
       const inRunFight = this.scene === 'fight' && this.runFight, inRun = this.scene === 'run';
       const items = [{ label: '계속하기', fn: () => this.closePause() }, { label: '소리 설정', fn: () => { this.pz = { screen: 'sound', sel: 0 }; } }, { label: '조작 안내', fn: () => { this.pz = { screen: 'controls', sel: 0 }; } }];
+      if (this.tut && !this.tut.finished) items.splice(1, 0, { label: '이 단계 건너뛰기', fn: () => { this.pz = null; this.tutNext(true); } });
       if (inRun) items.push({ label: '저장하고 처음으로', note: '지도에서 이어할 수 있다', fn: () => { this.pz = null; this.run.save(); this.toTitle(); } });
       else if (inRunFight) items.push({ label: '처음으로', note: '이 전투 직전부터 이어할 수 있다', fn: () => { this.pz = null; this.toTitle(); } });
       else items.push({ label: '처음으로', fn: () => { this.pz = null; this.toTitle(); } });
@@ -177,10 +183,76 @@
       }
     }
 
+    // =========================================================== 수련 (튜토리얼)
+    tutSteps() {
+      const T = G.touchUI;
+      return [
+        { title: '걷기', how: T ? '왼쪽 화면을 좌우로 끌어 걷는다' : '← → 로 걷는다', ok: (t) => t.dist > 420 },
+        { title: '도약', how: T ? '왼쪽 화면을 위로 끌어 뛰어오른다' : '↑ 로 뛰어오른다', ok: (t) => t.air },
+        { title: '3연계', how: T ? '사형 가까이에서 「공격」을 맞히며 연타한다' : '사형 가까이에서 Z 를 맞히며 연타한다', ok: (t) => t.moves.has('FIN') },
+        { title: '띄우기 마무리', how: T ? '연타하면서 막대를 위로 끌고 있으면 마지막 한 방이 상대를 띄운다' : '연타하면서 ↑ 를 누르고 있으면 마지막 한 방이 상대를 띄운다', ok: (t) => t.moves.has('FINU') },
+        { title: '쓰러뜨리기 마무리', how: T ? '연타하면서 막대를 아래로 끌고 있으면 마지막 한 방이 상대를 넘어뜨린다' : '연타하면서 ↓ 를 누르고 있으면 마지막 한 방이 상대를 넘어뜨린다', ok: (t) => t.moves.has('FIND') },
+        { title: '초식', how: T ? '「초식」, 그리고 앞으로 끌며 「초식」 — 두 초식을 모두 써 본다' : 'X 는 첫째 초식, 앞(→) + X 는 둘째 초식 — 둘 다 써 본다', ok: (t) => t.moves.has('S1') && t.moves.has('S2') },
+        { title: '서서 막기', how: T ? '사형이 올려 벤다. 「막기」를 누르고 서서 막는다 (3번)' : '사형이 올려 벤다. C 를 누르고 서서 막는다 (3번)', foe: 'high', ok: (t) => t.blocks.filter((l) => l === 'high').length >= 3, count: (t) => t.blocks.filter((l) => l === 'high').length },
+        { title: '앉아 막기', how: T ? '사형이 발을 쓸어 벤다. 막대를 아래로 끌고 「막기」 (3번)' : '사형이 발을 쓸어 벤다. ↓ + C 로 앉아 막는다 (3번)', foe: 'low', ok: (t) => t.blocks.filter((l) => l === 'low').length >= 3, count: (t) => t.blocks.filter((l) => l === 'low').length },
+        { title: '필살', how: T ? '내공이 가득 찼다. 빛나는 「필살」을 누른다' : '내공이 가득 찼다. Z + X 를 함께 누른다', qi: true, ok: (t) => t.moves.has('ULT') },
+      ];
+    }
+    startTutorial() {
+      const me = G.SECTS[G.SECT_ORDER[0]], bro = Object.assign({}, G.SECTS.jongnam, { name: '사형', title: '수련 상대' });
+      this.runFight = null; this.mode = 'solo'; this.ai = null;
+      this.f1 = new G.Fighter(me.key, 0); this.f2 = new G.Fighter(bro, 1); this.fighters = [this.f1, this.f2];
+      this.pads = [new G.Pad('solo', true), null];
+      this.stage = this.stages.ch1; this.wins = [0, 0]; this.round = 1; this.fx.clear();
+      this.go('fight'); this.startRound(); G.audio.startMusic('fight');
+      this.tut = { i: 0, t: 0, dist: 0, air: false, moves: new Set(), blocks: [], lastX: null, okT: 0, finished: false, endT: 0, foeT: 0 };
+    }
+    onMoveStart(f, key) { if (this.tut && f === this.f1) this.tut.moves.add(key); }
+    tutNext(skip) {
+      const t = this.tut, steps = this.tutSteps();
+      t.i++; t.t = 0; t.dist = 0; t.air = false; t.moves = new Set(); t.blocks = []; t.okT = skip ? 0 : 60;
+      if (t.i >= steps.length) {
+        t.finished = true; t.endT = 0;
+        G.Records.add((rc) => { rc.tutorial = true; });
+        this.setBanner('수련 완료', '이제 복수행에 나설 때다', 160, '#a3241a', false); G.audio.play('gong');
+      } else if (!skip) { G.audio.play('petal'); this.fx.text(this.f1.x, this.f1.y - 420, '좋다!', '#a3241a', 90); }
+    }
+    stepTutorial() {
+      const t = this.tut, f1 = this.f1, f2 = this.f2, steps = this.tutSteps();
+      this.timer = 60 * 60; f2.hp = f2.lagHp = f2.hpMax; if (f1.hp < f1.hpMax) f1.hp = f1.hpMax;
+      if (t.okT > 0) t.okT--;
+      if (t.finished) { if (++t.endT > 200) this.toTitle(); return; }
+      if (this.fstate !== 'fight') return;
+      t.t++;
+      if (t.lastX != null) t.dist += Math.abs(f1.x - t.lastX); t.lastX = f1.x;
+      if (f1.y < -100) t.air = true;
+      const st = steps[t.i];
+      if (st.qi && !t.moves.has('ULT')) f1.qi = 100;
+      if (st.ok(t)) this.tutNext(false);
+    }
+    // 사형의 움직임: 막기 단계에서만 다가와 상단/하단으로 벤다
+    tutInput() {
+      const t = this.tut, st = !t.finished && this.tutSteps()[t.i], f1 = this.f1, f2 = this.f2;
+      const p = Object.assign({}, G.EMPTY_PAD);
+      if (!st || !st.foe) {
+        // 너무 멀어지면 가운데로 돌아온다
+        const d = f1.x - f2.x; if (Math.abs(d) > 700) { p.right = d > 0; p.left = d < 0; }
+        return p;
+      }
+      const d = f1.x - f2.x;
+      if (Math.abs(d) > 250) { p.right = d > 0; p.left = d < 0; return p; }
+      t.foeT++;
+      if (st.foe === 'low') p.down = true;
+      const ph = t.foeT % 70;
+      if (st.foe === 'high' && (ph >= 64 || ph <= 6)) p.up = true; // 위를 누른 채 베어야 상단이 나간다
+      if (ph === 0) p.aP = true;
+      return p;
+    }
+
     // =========================================================== 대전
     // 본편 전투: 체력 이어짐 · 비급 보정 · 장 배경 · need 판 선승
     startRunFight(cfg) {
-      this.runFight = cfg; this.mode = 'solo';
+      this.runFight = cfg; this.mode = 'solo'; this.tut = null;
       this.f1 = new G.Fighter(cfg.player, 0); this.f2 = new G.Fighter(cfg.enemy, 1); this.fighters = [this.f1, this.f2];
       Object.assign(this.f1.mods, cfg.pmods || {}); Object.assign(this.f2.mods, cfg.emods || {});
       this.pads = [new G.Pad('solo', true), null]; this.ai = new G.AI(cfg.level);
@@ -193,7 +265,7 @@
       this.runFight = null; this.stage = this.stages.ch1; this.run.afterFight(win, hp);
     }
     startMatch() {
-      this.runFight = null; this.stage = this.stages.ch1;
+      this.runFight = null; this.tut = null; this.stage = this.stages.ch1;
       const [a, b] = this.sel1;
       this.f1 = new G.Fighter(a, 0); this.f2 = new G.Fighter(b, 1); this.fighters = [this.f1, this.f2];
       if (this.mode === 'solo') { this.pads = [new G.Pad('solo', true), null]; this.ai = new G.AI(this.level); }
@@ -324,7 +396,9 @@
         d.setState('block'); d.stun = Math.max(8, h.stun - 5); d.vx = dir * h.kb * 0.85;
         this.damage(d, (h.chip || 0.5) * d.sect.chipMul); if (d.hp <= 0) d.hp = 0.5;
         if (!proj) a.vx = -dir * 3; d.qi = Math.min(100, d.qi + 3 + d.mods.qiOnBlock); a.qi = Math.min(100, a.qi + 2);
-        this.hitstop = 5; this.shake(3); this.fx.sparks(hx, hy, -dir); G.audio.play('block'); return;
+        this.hitstop = 5; this.shake(3); this.fx.sparks(hx, hy, -dir); G.audio.play('block');
+        if (this.tut && d === this.f1) this.tut.blocks.push(lv);
+        return;
       }
       // 적중
       a.connected = true;
@@ -367,11 +441,13 @@
       }
     }
     ko(a, d, dir, byUlt) {
+      if (this.tut) { d.hp = d.hpMax; return; } // 수련에서는 쓰러지지 않는다
       if (byUlt && this.fstate === 'fight') this.koCut = { f: a, v: d, t: 0, dur: 170 };
+      if (byUlt && a === this.f1 && this.mode === 'solo') G.Records.add((rc) => { rc.ultKO++; });
       d.setState('ko'); d.vy = -13; d.y = Math.min(d.y, -1); d.vx = dir * 11; d.move = null;
       this.fx.ink(d.x, d.y - 200, dir, 40, { red: 0.5, big: true, power: 22 });
       this.fx.slash(d.x, d.y - 200, dir > 0 ? 0.5 : Math.PI - 0.5, 600, 44, { red: true, life: 30 });
-      this.hitstop = 18; this.slow = 80; this.flash = 1; this.shake(16); G.audio.play('ko');
+      this.hitstop = 22; this.slow = 110; this.cam.boost = 1.3; this.flash = 1; this.shake(16); G.audio.play('ko'); // 마지막 일격: 길게 느려지며 다가간다
       this.endRound(a === this.f1 ? 0 : 1, 'ko');
     }
     endRound(w, reason) {
@@ -413,7 +489,7 @@
       this.cam.boost = lerp(this.cam.boost, 1, 0.1);
       const live = this.fstate === 'fight';
       const i1 = live ? this.pads[0].read() : G.EMPTY_PAD;
-      const i2 = live ? (this.ai ? this.ai.think(this.f2, this.f1, this) : this.pads[1].read()) : G.EMPTY_PAD;
+      const i2 = live ? (this.tut ? this.tutInput() : this.ai ? this.ai.think(this.f2, this.f1, this) : this.pads[1].read()) : G.EMPTY_PAD;
       if (this.hitstop > 0) { this.hitstop--; this.bufferOnly(this.f1, i1); this.bufferOnly(this.f2, i2); return; }
       this.f1.update(i1, this.f2, this); this.f2.update(i2, this.f1, this);
       this.separate();
@@ -429,6 +505,13 @@
         const h = Math.round(this.f1.hpMax * 0.3); this.f1.hp = Math.min(this.f1.hpMax, this.f1.hp + h);
         this.setBanner('은인이 나타났다', `예전에 살려 보낸 자가 약을 던졌다 · 체력 +${h}`, 110, '#2b3a52'); G.audio.play('petal');
       }
+      // 객잔에서 산 금창약
+      if (rf && rf.potion && live && this.f1.hp > 0 && this.f1.hp < this.f1.hpMax * 0.25) {
+        rf.potion = false; this.run.usePotion();
+        const h = Math.round(this.f1.hpMax * 0.3); this.f1.hp = Math.min(this.f1.hpMax, this.f1.hp + h);
+        this.setBanner('금창약', `품에 넣어 둔 약을 삼켰다 · 체력 +${h}`, 100, '#6b5a12'); G.audio.play('petal');
+      }
+      if (this.tut) { this.stepTutorial(); if (this.fstate === 'fight') return; }
 
       if (this.fstate === 'intro') {
         this.introT++;
@@ -467,7 +550,7 @@
         if (I.any(MK.up)) { m.sel = (m.sel + n - 1) % n; G.audio.play('move'); }
         if (I.any(MK.down)) { m.sel = (m.sel + 1) % n; G.audio.play('move'); }
         if (I.any(MK.ok)) this.menuPick(m.sel);
-      } else if (this.scene === 'controls') {
+      } else if (this.scene === 'controls' || this.scene === 'records') {
         if (I.any(MK.back) || I.any(MK.ok)) this.back();
       } else if (this.scene === 'select') {
         const s = this.sel, n = G.SECT_ORDER.length;
@@ -499,6 +582,7 @@
 
     step() {
       G.touch.update();
+      G.audio.duck(!!this.pz);
       if (this.pz) this.stepPause();
       else if (this.scene === 'fight') this.stepFight();
       else if (this.scene === 'run') { this.stage.update(); this.run.step(); }
@@ -568,6 +652,7 @@
         c.setTransform(k, 0, 0, k, 0, 0);
         if (this.flash > 0.02) { c.fillStyle = `rgba(150,28,18,${this.flash * 0.2})`; c.fillRect(0, 0, G.W, G.H); }
         this.ui.drawHUD();
+        if (this.tut) this.ui.drawTutorial(this.tut, this.tutSteps());
         this.ui.drawBanner(this.banner);
         if (this.cutin) this.ui.drawCutin(this.cutin);
         G.touch.draw(c, this.f1.qi >= 100);
@@ -583,11 +668,12 @@
         if (this.scene === 'title') this.ui.drawTitle(this.titleMenu);
         else if (this.scene === 'select') this.ui.drawSelect(this.sel);
         else if (this.scene === 'controls') this.ui.drawControls();
+        else if (this.scene === 'records') this.ui.drawRecords();
       }
       if (this.canPause() && !this.koCut && !this.cutin) { c.setTransform(k, 0, 0, k, 0, 0); this.ui.drawPauseButton(this.scene === 'fight'); }
       if (this.pz) { c.setTransform(k, 0, 0, k, 0, 0); this.ui.drawPauseOverlay(this.pz); }
       if (this.fade > 0) { c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = `rgba(236,226,201,${this.fade})`; c.fillRect(0, 0, G.W, G.H); }
-      if (this.toast && this.toast.t > 0) { this.toast.t--; c.setTransform(k, 0, 0, k, 0, 0); G.text(c, this.toast.text, G.W / 2, 250, 52, '#16120e', { stroke: 'rgba(236,226,204,0.9)', strokeW: 8, alpha: Math.min(1, this.toast.t / 20) }); }
+      if (this.toast && this.toast.t > 0) { this.toast.t--; c.setTransform(k, 0, 0, k, 0, 0); G.text(c, this.toast.text, G.W / 2, this.scene === 'fight' ? 330 : 250, 52, '#16120e', { stroke: 'rgba(236,226,204,0.9)', strokeW: 8, alpha: Math.min(1, this.toast.t / 20) }); }
     }
   };
 

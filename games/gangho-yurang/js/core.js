@@ -95,7 +95,8 @@ window.G = window.G || {};
         this.out = this.ctx.createGain(); this.out.gain.value = this.muted ? 0 : this.vol;
         this.out.connect(comp).connect(this.ctx.destination);
         this.sfxBus = this.ctx.createGain(); this.sfxBus.gain.value = this.sfxVol; this.sfxBus.connect(this.out);
-        this.musBus = this.ctx.createGain(); this.musBus.gain.value = this.musVol; this.musBus.connect(this.out);
+        this.musBus = this.ctx.createGain(); this.musBus.gain.value = this.musVol;
+        this.musLP = this.ctx.createBiquadFilter(); this.musLP.type = 'lowpass'; this.musLP.frequency.value = 20000; this.musBus.connect(this.musLP).connect(this.out);
         // 필살용 울림 (짧은 잔향)
         const rv = this.ctx.createConvolver(), rl = this.ctx.sampleRate * 2.2, ir = this.ctx.createBuffer(2, rl, this.ctx.sampleRate);
         for (let ch = 0; ch < 2; ch++) { const d2 = ir.getChannelData(ch); for (let i = 0; i < rl; i++) d2[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rl, 3.2); }
@@ -137,9 +138,16 @@ window.G = window.G || {};
     // 음악 · 효과음 크기 (0 ~ 1), 브라우저에 기억
     setVol(kind, v) {
       v = G.clamp(Math.round(v * 10) / 10, 0, 1);
-      if (kind === 'mus') { this.musVol = v; if (this.musBus) this.musBus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
+      if (kind === 'mus') { this.musVol = v; if (this.musBus) this.musBus.gain.setTargetAtTime(this.ducked ? v * 0.35 : v, this.ctx.currentTime, 0.05); }
       else { this.sfxVol = v; if (this.sfxBus) this.sfxBus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
       this.saveSettings();
+    },
+    // 멈춤 중: 음악을 작고 먹먹하게
+    duck(v) {
+      if (this.ducked === v) return; this.ducked = v;
+      if (!this.musBus) return; const t = this.ctx.currentTime;
+      this.musBus.gain.setTargetAtTime(v ? this.musVol * 0.35 : this.musVol, t, 0.12);
+      this.musLP.frequency.setTargetAtTime(v ? 700 : 20000, t, 0.12);
     },
     saveSettings() { try { localStorage.setItem('gangho_sound', JSON.stringify({ m: this.musVol, s: this.sfxVol, mute: this.muted })); } catch (e) { /* 저장 불가 */ } },
     loadSettings() {

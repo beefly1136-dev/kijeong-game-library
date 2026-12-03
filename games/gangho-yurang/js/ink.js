@@ -30,6 +30,9 @@
   }
   G.IMAGES.push('enemy_salsu', 'enemy_heukdo', 'enemy_nokrim', 'enemy_elite');
   // 선택 그림 — 없으면 절차적으로 그린다 (은자 · 비급 두루마리 · 필살 마무리 컷신)
+  G.IMAGES.push('bg_ch3_far', 'bg_ch3_mid', 'bg_ch3_near', 'bg_ch3_front', 'bg_ch4_far', 'bg_ch4_mid', 'bg_ch4_near', 'bg_ch4_front',
+    'muhyeonggeom_full', 'muhyeonggeom_portrait', 'muhyeonggeom_cutin', 'ruju_full', 'ruju_portrait', 'ruju_cutin', 'fx_boss_muhyeong', 'fx_boss_rujoo',
+    'end_hyeopgaek', 'end_bokgwi', 'end_nangin', 'end_true');
   G.IMAGES.push('ui_silver', 'scroll_common', 'scroll_heritage', 'scroll_stolen', 'ko_hwasan', 'ko_jongnam', 'ko_paeng', 'ko_sorim', 'ko_dang');
   G.loadImages = function (onProgress) {
     let done = 0; const n = G.IMAGES.length;

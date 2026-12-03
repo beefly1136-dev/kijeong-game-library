@@ -69,15 +69,16 @@
       G.text(c, '江 湖 流 浪', cx, 372, 34, 'rgba(22,17,13,0.8)', { serif: true, weight: 700 });
       G.seal(c, cx + 320, 180, 78, '復讐', -0.08);
       G.text(c, '— 혈월야, 사부를 잃은 밤 —', cx, 430, 36, 'rgba(22,17,13,0.75)');
+      const n = menu.items.length, y0 = n > 5 ? 530 : 580, dy = n > 5 ? Math.min(70, 430 / (n - 1)) : 96, fs = n > 5 ? 52 : 62, bh = n > 5 ? 60 : 72;
       menu.items.forEach((it, i) => {
-        const y = 580 + i * 96, sel = i === menu.sel;
-        if (sel) { c.fillStyle = 'rgba(22,17,13,0.92)'; G.brushBarPath(c, cx - 250, y - 36, 500, 72, 9 + i); c.fill(); }
-        G.text(c, it.label, cx, y, 62, sel ? PAPER : (it.disabled ? 'rgba(22,17,13,0.35)' : INK));
-        if (it.note) G.text(c, it.note, cx + 270, y + 4, 26, 'rgba(163,36,26,0.8)', { align: 'left' });
-        this.region(cx - 260, y - 40, 520, 80, () => g.menuPick(i));
+        const y = y0 + i * dy, sel = i === menu.sel;
+        if (sel) { c.fillStyle = 'rgba(22,17,13,0.92)'; G.brushBarPath(c, cx - 250, y - bh / 2, 500, bh, 9 + i); c.fill(); }
+        G.text(c, it.label, cx, y, fs, sel ? PAPER : (it.disabled ? 'rgba(22,17,13,0.35)' : INK));
+        if (it.note) G.text(c, it.note, cx + 265, y + 4, 26, 'rgba(163,36,26,0.85)', { align: 'left' });
+        this.region(cx - 260, y - dy / 2, 520, dy, () => g.menuPick(i));
       });
       G.text(c, G.touchUI ? '눌러서 선택' : '↑·↓ 로 고르고 Z 또는 Enter 로 결정', cx, 1010, 28, 'rgba(22,17,13,0.65)', { serif: true });
-      G.text(c, '검증판 v0.2 · 화산 대 종남', G.W - 24, G.H - 22, 22, 'rgba(22,17,13,0.45)', { serif: true, align: 'right' });
+      G.text(c, '검증판 v0.4', G.W - 24, G.H - 22, 22, 'rgba(22,17,13,0.45)', { serif: true, align: 'right' });
     }
 
     // ------------------------------------------------------------- 문파 선택
@@ -86,7 +87,7 @@
       this.paperOverlay(0.55);
       // 선택된 문파 전신
       const s1 = G.SECTS[order[sel.cur[0]]], s2 = G.SECTS[order[sel.cur[1]]];
-      const showP2 = sel.mode === 'versus' || (sel.mode === 'solo' && sel.step >= 1), runDiff = sel.mode === 'run' && sel.step === 1;
+      const showP2 = sel.mode === 'versus' || (sel.mode === 'solo' && sel.step === 1), runDiff = (sel.mode === 'run' && sel.step === 1) || (sel.mode === 'solo' && sel.step === 2);
       this.fullArt(s1.img.full, 330, 90, 860, s1.locked ? 0.35 : 1);
       if (showP2) this.fullArt(s2.img.full, G.W - 330, 90, 860, s2.locked ? 0.35 : 1, true);
       G.text(c, sel.mode === 'run' ? ['복수의 길에 오를 문파를 고르시오', '복수행의 난이도를 고르시오'][sel.step] : sel.mode === 'solo' ? ['나의 문파를 고르시오', '맞설 상대를 고르시오', 'CPU 실력을 고르시오'][sel.step] : '두 무인은 문파를 고르시오', G.W / 2, 92, 72, INK);
@@ -127,15 +128,20 @@
         sel.ready.forEach((r, i) => { if (r) G.seal(c, i === 0 ? 560 : G.W - 560, 200, 90, '決', i ? 0.08 : -0.08); });
       } else if (sel.step >= 1) G.seal(c, 560, 200, 90, '決', -0.08);
       if (sel.mode === 'solo' && sel.step === 2) {
+        // 두 무인 소개 대신 대진을 짧게 보여 준다
+        G.text(c, `${s1.name}  對  ${s2.name}`, G.W / 2, 520, 56, INK, { stroke: 'rgba(236,228,206,0.9)', strokeW: 8 });
+        c.translate(0, 70);
         this.inkPanel(G.W / 2 - 330, 520, 660, 230, 0.95);
         G.AI_LEVELS.slice(0, 3).forEach((lv, i) => {
           const x = G.W / 2 - 200 + i * 200, on = sel.level === i;
           if (on) { c.fillStyle = INK; G.brushBarPath(c, x - 70, 600, 140, 80, 20 + i); c.fill(); }
           G.text(c, lv.name, x, 640, 64, on ? PAPER : INK);
-          this.region(x - 80, 590, 160, 100, () => g.selectLevel(i));
+          this.region(x - 80, 660, 160, 100, () => g.selectLevel(i));
         });
         G.text(c, 'CPU 실력', G.W / 2, 560, 34, RED);
         G.text(c, '결정하면 비무가 시작된다', G.W / 2, 722, 26, 'rgba(22,17,13,0.6)', { serif: true });
+        c.translate(0, -70);
+        if (showP2 === false) this.fullArt(s2.img.full, G.W - 330, 90, 860, 1, true);
       }
       if (sel.mode === 'run' && sel.step === 1) {
         const D = G.RUN_DIFF, pw = 1120;
@@ -190,6 +196,68 @@
       this.region(0, 0, G.W, G.H, onBack || (() => g.back()));
     }
 
+    // ------------------------------------------------------------- 수련 과제
+    drawTutorial(t, steps) {
+      const c = this.ctx, n = steps.length;
+      if (t.finished) return;
+      const st = steps[t.i], w = 1180, x = (G.W - w) / 2, y = 292, h = 150;
+      c.save();
+      c.fillStyle = 'rgba(236,228,206,0.93)'; c.fillRect(x, y, w, h);
+      c.fillStyle = RED; c.fillRect(x, y, 10, h);
+      G.text(c, `수련 ${t.i + 1}/${n}`, x + 40, y + 42, 30, RED, { align: 'left' });
+      G.text(c, st.title, x + 200, y + 44, 54, INK, { align: 'left' });
+      c.font = `600 30px ${G.FONT_SERIF}`;
+      let how = st.how; while (c.measureText(how).width > w - 80 && how.length > 4) how = how.slice(0, -1);
+      G.text(c, how, x + 40, y + 108, 30, 'rgba(22,17,13,0.9)', { align: 'left', serif: true, weight: 600 });
+      if (st.count) G.text(c, `${st.count(t)} / 3`, x + w - 40, y + 44, 40, RED, { align: 'right' });
+      for (let i = 0; i < n; i++) { c.fillStyle = i < t.i ? RED : i === t.i ? INK : 'rgba(22,17,13,0.2)'; c.beginPath(); c.arc(x + w / 2 - (n - 1) * 14 + i * 28, y + h + 18, 8, 0, Math.PI * 2); c.fill(); }
+      if (t.okT > 0) G.seal(c, x + w - 90, y + h / 2 + 10, 90 + t.okT * 0.6, '可', 0.1, Math.min(1, t.okT / 20));
+      G.text(c, G.touchUI ? '막히면 ⏸ → 이 단계 건너뛰기' : '막히면 Esc → 이 단계 건너뛰기', G.W / 2, y + h + 50, 24, 'rgba(22,17,13,0.6)', { serif: true, stroke: 'rgba(236,228,206,0.8)', strokeW: 5 });
+      c.restore();
+    }
+
+    // ------------------------------------------------------------- 기록
+    drawRecords() {
+      const c = this.ctx, g = this.g, R = G.Records.get(), han = G.Run.hanTotal();
+      this.paperOverlay(0.9);
+      G.text(c, '기록', G.W / 2, 90, 96, INK);
+      G.seal(c, G.W / 2 + 130, 70, 56, '錄', 0.08);
+      // 왼쪽: 숫자
+      const L = [['복수행 시작', `${R.runs}번`], ['쓰러진 횟수', `${R.deaths}번`], ['가장 멀리 간 곳', R.bestCh >= 4 ? '무영루 끝까지' : R.bestCh > 0 ? `제${R.bestCh}장 돌파` : '—'],
+        ['벤 적', `${R.kills}명`], ['쓰러뜨린 원수', `${R.bosses}명`], ['필살 일격 K.O', `${R.ultKO}번`], ['모은 은자', `${R.silver}냥`], ['쌓인 한(恨)', `${han}`], ['수련', R.tutorial ? '마침' : '아직']];
+      this.inkPanel(120, 190, 720, 620, 0.85);
+      L.forEach(([a, b], i) => { const y = 240 + i * 64; G.text(c, a, 170, y, 36, 'rgba(22,17,13,0.75)', { align: 'left' }); G.text(c, b, 790, y, 40, INK, { align: 'right' }); });
+      // 오른쪽 위: 난이도 정복
+      const rx = 960;
+      G.text(c, '정복한 난이도', rx, 220, 40, RED, { align: 'left' });
+      G.RUN_DIFF.forEach((d, i) => {
+        const x = rx + 40 + i * 200, on = !!R.clears[i];
+        if (on) G.seal(c, x + 40, 300, 84, '破', -0.06); else { c.strokeStyle = 'rgba(22,17,13,0.3)'; c.lineWidth = 3; c.strokeRect(x, 258, 84, 84); }
+        G.text(c, d.name, x + 42, 378, 34, on ? INK : 'rgba(22,17,13,0.4)');
+      });
+      // 오른쪽 가운데: 엔딩
+      G.text(c, '모은 엔딩', rx, 450, 40, RED, { align: 'left' });
+      Object.keys(G.ENDINGS).forEach((k, i) => {
+        const E = G.ENDINGS[k], x = rx + i * 205, y = 480, w = 190, h = 107, on = !!R.endings[k], im = G.img[E.img];
+        c.fillStyle = '#1a1511'; c.fillRect(x, y, w, h);
+        if (on && im) c.drawImage(im, x, y, w, h); else G.text(c, '?', x + w / 2, y + h / 2, 70, 'rgba(236,228,206,0.35)');
+        c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(x, y, w, h);
+        G.text(c, on ? E.name : '???', x + w / 2, y + h + 30, 32, on ? INK : 'rgba(22,17,13,0.4)');
+        G.text(c, E.how, x + w / 2, y + h + 62, 19, 'rgba(22,17,13,0.6)', { serif: true });
+      });
+      // 아래: 문파별 복수행
+      G.text(c, '문파별 복수행', rx, 740, 40, RED, { align: 'left' });
+      const mx = Math.max(1, ...Object.values(R.sects));
+      G.SECT_ORDER.forEach((k, i) => {
+        const s = G.SECTS[k], x = rx + 40 + i * 165, n = R.sects[k] || 0;
+        this.portrait(s, x + 40, 820, 40, !n);
+        c.fillStyle = 'rgba(22,17,13,0.15)'; c.fillRect(x, 880, 80, 14); c.fillStyle = RED; c.fillRect(x, 880, 80 * n / mx, 14);
+        G.text(c, `${s.name} ${n}`, x + 40, 920, 24, INK, { serif: true, weight: 700 });
+      });
+      G.text(c, G.touchUI ? '화면을 눌러 돌아가기' : 'Esc · Enter 로 돌아가기', G.W / 2, 1030, 28, 'rgba(22,17,13,0.6)', { serif: true });
+      this.region(0, 0, G.W, G.H, () => g.back());
+    }
+
     // ------------------------------------------------------------- HUD
     drawHUD() {
       const c = this.ctx, g = this.g;
@@ -216,7 +284,7 @@
           G.brushBarPath(c, left ? qx : qx + ql - qw, qy, qw, 15, 8 + i); c.fillStyle = `rgba(163,36,26,${pulse})`; c.fill();
           if (full) G.seal(c, left ? qx + ql + 30 : qx - 30, qy + 8, 40, '必', 0, pulse);
         }
-        G.text(c, f.name + (g.mode === 'solo' && i === 1 ? ' (CPU)' : ''), left ? x0 : x0 + len, 160, 44, INK, { align: left ? 'left' : 'right', stroke: 'rgba(236,226,204,0.8)', strokeW: 6 });
+        G.text(c, f.name + (g.mode === 'solo' && i === 1 && !g.tut ? ' (CPU)' : ''), left ? x0 : x0 + len, 160, 44, INK, { align: left ? 'left' : 'right', stroke: 'rgba(236,226,204,0.8)', strokeW: 6 });
         for (let w = 0; w < 2; w++) {
           const sx = left ? x0 + len - 20 - w * 34 : x0 + 20 + w * 34;
           if (g.wins[i] > w) G.seal(c, sx, 160, 26, '勝', 0); else { c.strokeStyle = 'rgba(163,36,26,0.45)'; c.lineWidth = 2; c.strokeRect(sx - 12, 148, 24, 24); }

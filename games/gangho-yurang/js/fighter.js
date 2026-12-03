@@ -154,6 +154,7 @@
 
     startMove(key, opp, game) {
       const m = this.sect.moves[key]; if (!m) return;
+      if (game && game.onMoveStart) game.onMoveStart(this, key);
       if (m.cost) this.qi = Math.max(0, this.qi - m.cost);
       this.state = 'move'; this.t = 0; this.move = m; this.moveKey = key; this.mf = 0;
       this.hitDone = m.hits.map(() => false); this.contact = false; this.connected = false; this.ultLink = false; this.swooshDone = {};
