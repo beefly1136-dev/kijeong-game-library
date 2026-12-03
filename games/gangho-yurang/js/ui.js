@@ -419,7 +419,7 @@
       c.save();
       // 바탕: 먹으로 물든 화면
       c.globalAlpha = a; c.fillStyle = '#120e0b'; c.fillRect(0, 0, G.W, G.H);
-      const special = G.img['ko_' + f.sect.sprite];
+      const foe = this.g.fighters.find((x) => x !== f), special = (foe && G.img['ko_boss_' + foe.sect.sprite]) || G.img['ko_' + f.sect.sprite];
       if (special) {
         const s = Math.max(G.W / special.width, G.H / special.height) * (1.06 - 0.06 * clamp(t / dur, 0, 1));
         const w = special.width * s, h = special.height * s;

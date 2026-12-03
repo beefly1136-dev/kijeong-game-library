@@ -242,7 +242,7 @@
           const has = (n) => !!G.img[n];
           img = { full: has('heukmak_full') ? 'heukmak_full' : 'boss_heukmak_reveal', portrait: has('heukmak_portrait') ? 'heukmak_portrait' : 'boss_heukmak_reveal',
             cutin: has('heukmak_cutin') ? 'heukmak_cutin' : 'boss_heukmak_reveal' };
-          if (has('heukmak_portrait')) face = { cx: 0.5, cy: 0.4, r: 0.24 };
+          if (has('heukmak_portrait')) face = { cx: 0.54, cy: 0.23, r: 0.14 };
           ultFx = has('fx_boss_heukmak') ? 'fx_boss_heukmak' : 'fx_ult_jongnam';
         }
         return Object.assign({}, base, { sprite, name: b.name, title: b.title, hp: b.hp, img, face, ultFx, moves });

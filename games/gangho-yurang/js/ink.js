@@ -36,7 +36,7 @@
   // 비급 두루마리 (비급마다)
   for (const id of ['cheolpo', 'ungi', 'seonsu', 'heup', 'yeonhwan', 'gyeonggong', 'geumgang', 'kwaegeom', 'hwasan_l', 'jongnam_l', 'peng_l', 'shaolin_l', 'tang_l', 'gwisu_s', 'hyeoldo_s']) G.IMAGES.push('scroll_' + id);
   // 원수 전용 초식 · 흑막 (있으면 쓰고, 없으면 기존 그림으로 대신한다)
-  G.OPTIONAL_IMAGES = ['fx_muhyeong_needle', 'fx_muhyeong_slash', 'fx_rujoo_flame', 'fx_rujoo_slash', 'fx_heukmak_palm', 'fx_boss_heukmak', 'heukmak_full', 'heukmak_portrait', 'heukmak_cutin', 'scroll_muhyeong_s', 'scroll_rujoo_s'];
+  G.OPTIONAL_IMAGES = ['fx_muhyeong_needle', 'fx_muhyeong_slash', 'fx_rujoo_flame', 'fx_rujoo_slash', 'fx_heukmak_palm', 'fx_boss_heukmak', 'heukmak_full', 'heukmak_portrait', 'heukmak_cutin', 'scroll_muhyeong_s', 'scroll_rujoo_s', 'ko_boss_heukmak'];
   G.IMAGES.push(...G.OPTIONAL_IMAGES);
   G.IMAGES.push('ui_silver', 'scroll_common', 'scroll_heritage', 'scroll_stolen', 'ko_hwasan', 'ko_jongnam', 'ko_paeng', 'ko_sorim', 'ko_dang');
   G.loadImages = function (onProgress) {
