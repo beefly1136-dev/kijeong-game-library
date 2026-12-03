@@ -7,7 +7,51 @@
   const revision=asset=>asset.revision?`?v=${encodeURIComponent(asset.revision)}`:'';
   const file=asset=>`./models/${asset.id}.glb${revision(asset)}`;
   const downloadName=asset=>asset.downloadName??asset.id+'.glb';
-  const preview=asset=>`./previews/${asset.id}.png${revision(asset)}`;
+  const preview=asset=>asset.preview??`./previews/${asset.id}.png${revision(asset)}`;
+  const referenceDialog=$('reference-viewer');
+  const housingAtlas='./previews/housing-furniture-atlas.webp?v=housing-references';
+  let referenceOpener;
+
+  function setPreview(img,tile,asset){
+    const grid=asset.previewTile;
+    img.hidden=Boolean(grid);
+    tile.hidden=!grid;
+    if(!grid){img.src=preview(asset);return;}
+    img.removeAttribute('src');
+    const [x,y,columns,rows]=grid;
+    tile.style.backgroundImage=`url("${housingAtlas}")`;
+    tile.style.backgroundSize=`${columns*100}% ${rows*100}%`;
+    tile.style.backgroundPosition=`${x/(columns-1)*100}% ${y/(rows-1)*100}%`;
+  }
+
+  function openReferences(asset,from){
+    referenceOpener=from;
+    $('reference-title').textContent=asset.name;
+    const sources=asset.references??[{src:preview(asset),label:'3D 모델 렌더링'}];
+    const figures=sources.map(({src,label})=>{
+      const figure=document.createElement('figure');
+      figure.className='reference-item';
+      const link=document.createElement('a');
+      link.href=src;link.target='_blank';link.rel='noopener';
+      link.setAttribute('aria-label',`${label} 이미지 크게 보기`);
+      const image=document.createElement('img');
+      image.src=src;image.alt=label;image.decoding='async';
+      const caption=document.createElement('figcaption');
+      caption.textContent=label;
+      link.append(image);figure.append(link,caption);
+      return figure;
+    });
+    $('reference-images').replaceChildren(...figures);
+    referenceDialog.showModal();
+    document.body.classList.add('has-dialog');
+  }
+
+  $('reference-close').addEventListener('click',()=>referenceDialog.close());
+  referenceDialog.addEventListener('click',event=>{if(event.target===referenceDialog)referenceDialog.close();});
+  referenceDialog.addEventListener('close',()=>{
+    if(!dialog.open)document.body.classList.remove('has-dialog');
+    referenceOpener?.focus();
+  });
   const formatCount=new Intl.NumberFormat('ko-KR');
   const MB=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2});
   const formatSize=bytes=>bytes<1000000?`${formatCount.format(Math.round(bytes/1000))} KB`:`${MB.format(bytes/1000000)} MB`;
@@ -50,14 +94,17 @@
   const entries=models.map(asset=>{
     const card=$('card-template').content.firstElementChild.cloneNode(true);
     card.dataset.type=asset.category;
-    card.querySelector('img').src=preview(asset);
+    setPreview(card.querySelector('img'),card.querySelector('.preview-atlas'),asset);
     card.querySelector('.card-title').textContent=asset.name;
     const motion=card.querySelector('.motion-pill');
     motion.hidden=asset.clips.length===0;
     if(asset.clips.length)motion.textContent=clipNames[asset.clips[0]]??asset.clips[0];
-    const button=card.querySelector('button');
+    const button=card.querySelector('.card-open');
     button.setAttribute('aria-label',`${asset.name} 3D로 보기`);
     button.addEventListener('click',()=>open(asset,button));
+    const reference=card.querySelector('.card-reference');
+    reference.setAttribute('aria-label',`${asset.name} 레퍼런스 보기`);
+    reference.addEventListener('click',()=>openReferences(asset,reference));
     const download=card.querySelector('a'); download.href=file(asset); download.download=downloadName(asset);
     download.setAttribute('aria-label',`${asset.name} GLB 받기`);
     const terms=normalize([asset.name,asset.id,downloadName(asset),asset.collection,asset.scene,asset.description,categories[asset.category],...asset.clips.map(name=>clipNames[name]??name)].join(' '));
@@ -95,7 +142,7 @@
   }
   query.addEventListener('input',render);
   $('clear').addEventListener('click',()=>{category='all';query.value='';render();query.focus();});
-  $('featured').addEventListener('click',event=>open(models.find(a=>a.id==='lilienthal_glider'),event.currentTarget));
+  $('featured').addEventListener('click',event=>open(models.find(a=>a.planView),event.currentTarget));
   render();
 
   function updateUrl(asset){
@@ -170,8 +217,12 @@
     const direction=asset.camera??[side?6:2.8,tall?6:2.6,side?3.45:5.5];
     const vector=new T.Vector3(...direction).normalize();
     const engine=model.getObjectByName('Front_Gasoline_Engine');
-    const engineButton=$('engine-view');
+    const engineButton=$('engine-view'), planButton=$('plan-view');
     const fullView={target,radius,vector};
+    const topView={target,radius,vector:new T.Vector3(0,1,.001).normalize()};
+    let planMode=false;
+    planButton.hidden=!asset.planView;
+    planButton.textContent='평면 보기';
     const engineBounds=engine?new T.Box3().setFromObject(engine):null;
     const engineView=engineBounds?{
       target:engineBounds.getCenter(new T.Vector3()),
@@ -184,7 +235,7 @@
       for(const sibling of node.parent.children)if(sibling!==node&&sibling.visible)hiddenForEngine.push(sibling);
     }
     function reset(){
-      const view=focused?engineView:fullView;
+      const view=focused?engineView:(planMode?topView:fullView);
       controls.minDistance=view.radius*.60;
       controls.maxDistance=view.radius*9;
       controls.target.copy(view.target);
@@ -240,6 +291,12 @@
     frameLoop();
     return {
       reset,
+      togglePlanView(){
+        if(!asset.planView)return;
+        planMode=!planMode;
+        planButton.textContent=planMode?'입체 보기':'평면 보기';
+        reset();
+      },
       toggleEngineView(){
         if(!engineView)return;
         focused=!focused;
@@ -313,7 +370,9 @@
     $('model-size').textContent=formatSize(asset.bytes);
     $('model-faces').textContent=formatCount.format(asset.faces);
     $('download').href=file(asset);$('download').download=downloadName(asset);
-    $('poster').src=preview(asset);$('poster').alt=`${asset.name} 렌더링`;
+    setPreview($('poster'),$('poster-atlas'),asset);
+    $('poster').alt=`${asset.name} 렌더링`;
+    $('poster-atlas').setAttribute('aria-label',`${asset.name} 렌더링`);
     $('load-status').textContent='3D 모형을 불러오는 중입니다.';
     $('feedback').textContent='';$('viewport').classList.remove('is-ready');
     $('view-controls').hidden=true;$('motion').hidden=true;
@@ -349,6 +408,8 @@
 
   $('reset').addEventListener('click',()=>player?.reset());
   $('engine-view').addEventListener('click',()=>player?.toggleEngineView());
+  $('plan-view').addEventListener('click',()=>player?.togglePlanView());
+  $('model-reference').addEventListener('click',event=>{if(activeAsset)openReferences(activeAsset,event.currentTarget);});
   $('zoom-out').addEventListener('click',()=>player?.zoom(1.20));
   $('zoom-in').addEventListener('click',()=>player?.zoom(.83));
   $('play').addEventListener('click',()=>setPlaying($('play').getAttribute('aria-pressed')==='false'));

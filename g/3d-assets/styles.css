@@ -22,3 +22,26 @@ dialog{margin:auto;padding:0;width:min(1000px,calc(100% - 28px));max-height:calc
 #play:disabled{opacity:.55}
 
 .startup-stage{margin-top:8px;padding:9px 11px;border-radius:8px;background:#f1ebfc;color:#493574;font-size:.88rem;font-weight:730;line-height:1.45}
+
+
+.card-meta{justify-content:space-between;gap:4px}
+.card-reference{padding:4px 0;border:0;background:none;color:var(--purple);font-weight:750;white-space:nowrap}
+.card-reference:hover,.card-reference:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.preview-atlas{display:block;aspect-ratio:4/3;background-repeat:no-repeat}
+.card-art .preview-atlas{width:min(91%,222px);max-height:100%;transition:transform .18s}
+.card-open:hover .preview-atlas{transform:scale(1.055)}
+.viewport .preview-atlas{width:min(94%,480px);max-height:94%}
+.viewport.is-ready .preview-atlas{visibility:hidden}
+.reference-dialog{width:min(1120px,calc(100% - 28px))}
+.reference-dialog h2{font-size:1.1rem;line-height:1.25;overflow-wrap:anywhere}
+.reference-dialog .dialog-head{position:sticky;top:0;z-index:1;background:var(--surface);gap:12px}
+.reference-dialog .close{flex:none}
+.reference-images{display:grid;gap:20px;padding:16px}
+.reference-item{margin:0;min-width:0}
+.reference-item a{display:grid;place-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:#f8f7fb}
+.reference-item img{object-fit:contain;max-width:100%;max-height:72dvh}
+.reference-item figcaption{padding:6px 2px 0;color:var(--muted);font-size:.91rem}
+@media(max-width:400px){
+  .card-meta{padding-inline:7px}
+  .card-meta a,.card-reference{font-size:.72rem}
+}
