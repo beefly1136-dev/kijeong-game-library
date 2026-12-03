@@ -267,3 +267,22 @@ body.stage #galClose{display:none}
 #spotBig{font-size:clamp(40px,7vw,110px);font-weight:900;text-align:center;padding:10px;word-break:keep-all}
 #spotTxt{font-weight:800;color:#334155;text-align:center}
 #spotTxt:empty{display:none}
+
+/* ---------- 응원왕 ---------- */
+#cheerTop{position:absolute;left:10px;top:150px;z-index:6;background:rgba(236,72,153,.92);color:#fff;border-radius:14px;padding:8px 12px;min-width:150px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
+#cheerTop b{display:block;font-size:14px;margin-bottom:3px}
+#cheerTop div{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+#cheerTop div.me{color:#fde047}
+#cheerTop i{font-style:normal;font-weight:900}
+#cheerTop small{display:block;margin-top:4px;opacity:.9;font-size:11.5px;line-height:1.35}
+body.stage #cheerTop{font-size:clamp(14px,1.4vw,20px);top:170px;min-width:220px}
+body.stage #cheerTop b{font-size:clamp(15px,1.6vw,22px)}
+body.stage #cheerTop small{font-size:clamp(12px,1.1vw,16px)}
+@media (max-width:600px){#cheerTop{top:auto;bottom:150px;left:6px;min-width:0;font-size:12px;padding:6px 9px}#cheerTop small{display:none}}
+#banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:45;background:linear-gradient(135deg,#f5b81c,#ec4899);color:#fff;font-weight:900;font-size:clamp(22px,4vw,52px);padding:16px 34px;border-radius:22px;border:5px solid #fff;box-shadow:0 12px 40px rgba(0,0,0,.4);text-align:center;pointer-events:none;white-space:nowrap;text-shadow:0 3px 0 rgba(0,0,0,.2)}
+#banner.go{animation:bannerIn 4.2s ease forwards}
+@keyframes bannerIn{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}10%{transform:translate(-50%,-50%) scale(1.12);opacity:1}16%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+.gc.cheer{background:#fdf2f8}
+.gc.cheer .nm span{color:#be185d}
+.row2s{display:flex;gap:8px;flex-wrap:wrap}
+.row2s select{flex:1;min-width:150px}

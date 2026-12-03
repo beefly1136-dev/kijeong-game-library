@@ -76,7 +76,8 @@
   let R, scene, cam, cv;
   const cam0 = { yaw: 0, pitch: .5, dist: 30, tx: 0, ty: 1, tz: 2 };
   const camS = Object.assign({}, cam0), camGoal = Object.assign({}, cam0);
-  let sb = null, bell = null, bellSwing = 0, confetti = null, confT = 0;
+  let sb = null, flash = 0, confetti = null, confT = 0, flags = null, ceilGrp = null, beams = [], footLights = [], stageLight = null;
+  const rnd = (a, b) => a + Math.random() * (b - a);
   const floorPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
   const ray = new T.Raycaster();
 
@@ -103,111 +104,272 @@
     cam.updateProjectionMatrix();
   }
 
+  /* 움직이지 않는 물체를 재질별로 하나로 합쳐 그리기 횟수를 줄여요(휴대폰 성능) */
+  function mergeMeshes(list, parent) {
+    const by = new Map();
+    for (const m of list) {
+      if (!m.isMesh || m.isInstancedMesh || Array.isArray(m.material) || m.children.length) continue;
+      const src = m.geometry;
+      if (!src.attributes.uv || !src.attributes.normal) continue;
+      m.updateMatrixWorld(true);
+      const g = src.index ? src.toNonIndexed() : src.clone();
+      g.applyMatrix4(m.matrixWorld);
+      for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+      if (!by.has(m.material)) by.set(m.material, []);
+      by.get(m.material).push(g);
+      m.parent.remove(m);
+    }
+    for (const [mat, gs] of by) {
+      const out = new T.BufferGeometry();
+      for (const k of ['position', 'normal', 'uv']) {
+        const size = gs[0].attributes[k].itemSize, arr = new Float32Array(gs.reduce((n, g) => n + g.attributes[k].array.length, 0));
+        let o = 0; for (const g of gs) { arr.set(g.attributes[k].array, o); o += g.attributes[k].array.length; }
+        out.setAttribute(k, new T.BufferAttribute(arr, size));
+      }
+      gs.forEach(g => g.dispose());
+      out.computeBoundingSphere();
+      parent.add(new T.Mesh(out, mat));
+    }
+  }
   function buildHall() {
-    const F = L.floor;
-    // 나무 바닥
-    const wood = canvasTex(512, 512, (c, w, h) => {
-      for (let i = 0; i < 8; i++) {
-        const y = i * 64;
-        c.fillStyle = ['#c8955b', '#c08b52', '#cf9c63', '#bd8850'][i % 4]; c.fillRect(0, y, w, 64);
-        c.fillStyle = 'rgba(80,45,15,.35)'; c.fillRect(0, y, w, 2);
-        const off = (i * 173) % w; c.fillRect(off, y, 2, 64); c.fillRect((off + 256) % w, y, 2, 64);
-        for (let k = 0; k < 14; k++) { c.fillStyle = `rgba(90,50,20,${Math.random() * .08})`; c.fillRect(Math.random() * w, y + Math.random() * 60, 60 + Math.random() * 120, 1.5); }
+    const F = L.floor, S = L.stage, H = 12;
+    const add = (m, x, y, z) => { m.position.set(x, y, z); scene.add(m); return m; };
+    const plane = (w, h, mat) => new T.Mesh(new T.PlaneGeometry(w, h), mat);
+    const glow = (c, o = 1) => new T.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o });
+
+    /* ---------- 바닥: 광택 나는 원목 마루 ---------- */
+    const wood = canvasTex(1024, 1024, (c, w, h) => {
+      const tones = ['#c99660', '#c08a53', '#d2a06a', '#b98450', '#c5925c', '#cf9b63'];
+      const rowH = 64;
+      for (let r = 0; r < h / rowH; r++) {
+        let x = -((r * 211) % 380);
+        while (x < w) {
+          const len = 260 + ((r * 7 + x) % 5) * 60;
+          const g = c.createLinearGradient(0, r * rowH, 0, r * rowH + rowH);
+          const t = tones[(r * 3 + Math.floor(x / 97)) % tones.length];
+          g.addColorStop(0, t); g.addColorStop(.5, t); g.addColorStop(1, 'rgba(120,70,30,1)');
+          c.fillStyle = t; c.fillRect(x, r * rowH, len, rowH);
+          c.globalAlpha = .16; c.fillStyle = g; c.fillRect(x, r * rowH, len, rowH); c.globalAlpha = 1;
+          for (let k = 0; k < 7; k++) { c.strokeStyle = `rgba(95,55,20,${.05 + Math.random() * .08})`; c.lineWidth = 1 + Math.random() * 1.5; c.beginPath(); const yy = r * rowH + 6 + Math.random() * (rowH - 12); c.moveTo(x, yy); c.bezierCurveTo(x + len * .3, yy + rnd(-4, 4), x + len * .7, yy + rnd(-4, 4), x + len, yy + rnd(-3, 3)); c.stroke(); }
+          c.fillStyle = 'rgba(70,38,12,.55)'; c.fillRect(x, r * rowH, 2, rowH);
+          x += len;
+        }
+        c.fillStyle = 'rgba(70,38,12,.45)'; c.fillRect(0, r * rowH, w, 2);
       }
     });
-    wood.wrapS = wood.wrapT = T.RepeatWrapping; wood.repeat.set(6, 7);
-    const fl = new T.Mesh(new T.PlaneGeometry(F.x1 - F.x0 + 1, F.z1 - F.z0 + 1), lam(0xffffff, { map: wood }));
-    fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, (F.z0 + F.z1) / 2); scene.add(fl);
-    // 코트 라인
-    const lineM = new T.MeshBasicMaterial({ color: 0xf8f1df, transparent: true, opacity: .75 });
-    const ln = (w, d, x, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, d), lineM); m.rotation.x = -Math.PI / 2; m.position.set(x, .012, z); scene.add(m); };
-    ln(28, .12, 0, -5.5); ln(28, .12, 0, 12.5); ln(.12, 18, -14, 3.5); ln(.12, 18, 14, 3.5);
-    const circ = new T.Mesh(new T.RingGeometry(3.2, 3.34, 48), lineM); circ.rotation.x = -Math.PI / 2; circ.position.set(0, .012, 3.5); scene.add(circ);
+    wood.wrapS = wood.wrapT = T.RepeatWrapping; wood.repeat.set(4, 5);
+    const fl = plane(F.x1 - F.x0 + 1, F.z1 - F.z0 + 1, new T.MeshPhongMaterial({ map: wood, shininess: 55, specular: 0x4a3a28 }));
+    fl.rotation.x = -Math.PI / 2; add(fl, 0, 0, (F.z0 + F.z1) / 2);
+    // 창으로 들어오는 햇빛 자국
+    const sunM = new T.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: .16, depthWrite: false });
+    for (const z of [-3, 5]) for (const s of [-1, 1]) { const m = plane(3.2, 5.5, sunM); m.rotation.x = -Math.PI / 2; m.rotation.z = s * .5; add(m, s * 13.6, .015, z + 1.5); }
+    // 양옆 통로 레드 카펫
+    const carpet = canvasTex(64, 256, (c, w, h) => { c.fillStyle = '#9f1d2f'; c.fillRect(0, 0, w, h); c.fillStyle = '#d4a017'; c.fillRect(0, 0, 5, h); c.fillRect(w - 5, 0, 5, h); c.fillStyle = 'rgba(0,0,0,.08)'; for (let y = 0; y < h; y += 8) c.fillRect(6, y, w - 12, 3); });
+    carpet.wrapT = T.RepeatWrapping; carpet.repeat.set(1, 6);
+    for (const s of [-1, 1]) { const m = plane(1.5, 21, lam(0xffffff, { map: carpet })); m.rotation.x = -Math.PI / 2; add(m, s * 11.1, .018, 4); }
 
-    // 벽 (안쪽만 보이게 → 밖에서 보면 투명)
-    const wallM = lam(0xeadfca), panelM = lam(0x8a5a32);
-    const wall = (w, h, x, y, z, ry) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), wallM); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
-    const H = 12;
-    wall(F.z1 - F.z0 + 1, H, F.x0 - .5, H / 2, (F.z0 + F.z1) / 2, Math.PI / 2);
-    wall(F.z1 - F.z0 + 1, H, F.x1 + .5, H / 2, (F.z0 + F.z1) / 2, -Math.PI / 2);
-    wall(F.x1 - F.x0 + 1, H, 0, H / 2, F.z0 - .6, 0);
-    wall(F.x1 - F.x0 + 1, H, 0, H / 2, F.z1 + .5, Math.PI);
-    // 아래쪽 나무 판넬
-    const wp = (w, x, z, ry) => { const m = new T.Mesh(new T.PlaneGeometry(w, 1.6), panelM); m.position.set(x, .8, z); m.rotation.y = ry; scene.add(m); };
-    wp(F.z1 - F.z0 + 1, F.x0 - .45, (F.z0 + F.z1) / 2, Math.PI / 2);
-    wp(F.z1 - F.z0 + 1, F.x1 + .45, (F.z0 + F.z1) / 2, -Math.PI / 2);
-    wp(F.x1 - F.x0 + 1, 0, F.z1 + .45, Math.PI);
-    // 창문
-    const winTex = canvasTex(128, 128, (c, w, h) => {
-      const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#bfe3ff'); g.addColorStop(1, '#eaf6ff');
-      c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.globalAlpha = .5; c.fillRect(12, 10, 26, 108); c.globalAlpha = 1;
-      c.fillStyle = '#7b5a3a'; c.fillRect(0, 0, w, 6); c.fillRect(0, h - 6, w, 6); c.fillRect(0, 0, 6, h); c.fillRect(w - 6, 0, 6, h); c.fillRect(w / 2 - 3, 0, 6, h); c.fillRect(0, h / 2 - 3, w, 6);
+    /* ---------- 벽 ---------- */
+    const wallTex = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#efe4cf'; c.fillRect(0, 0, w, h); for (let i = 0; i < 2200; i++) { c.fillStyle = `rgba(${150 + Math.random() * 60},${120 + Math.random() * 50},90,${Math.random() * .05})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
+    wallTex.wrapS = wallTex.wrapT = T.RepeatWrapping; wallTex.repeat.set(6, 2);
+    const wallM = lam(0xffffff, { map: wallTex });
+    const wall = (w, x, z, ry) => { const m = plane(w, H, wallM); m.rotation.y = ry; return add(m, x, H / 2, z); };
+    const LZ = F.z1 - F.z0 + 1, MZ = (F.z0 + F.z1) / 2;
+    wall(LZ, F.x0 - .5, MZ, Math.PI / 2); wall(LZ, F.x1 + .5, MZ, -Math.PI / 2);
+    wall(F.x1 - F.x0 + 1, 0, F.z0 - .6, 0); wall(F.x1 - F.x0 + 1, 0, F.z1 + .5, Math.PI);
+    // 아래쪽 나무 판넬(징두리)
+    const wain = canvasTex(512, 128, (c, w, h) => {
+      c.fillStyle = '#7a4a26'; c.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 128) { const g = c.createLinearGradient(x, 0, x + 128, h); g.addColorStop(0, '#9a6236'); g.addColorStop(1, '#7c4c27'); c.fillStyle = g; c.fillRect(x + 10, 18, 108, h - 30); c.strokeStyle = 'rgba(40,20,5,.5)'; c.lineWidth = 3; c.strokeRect(x + 10, 18, 108, h - 30); c.strokeStyle = 'rgba(255,220,170,.25)'; c.lineWidth = 2; c.strokeRect(x + 14, 22, 100, h - 38); }
+      c.fillStyle = '#5a3418'; c.fillRect(0, 0, w, 10); c.fillStyle = '#c08a53'; c.fillRect(0, 10, w, 3);
+    });
+    wain.wrapS = T.RepeatWrapping;
+    const wainP = (w, x, z, ry) => { const t = wain.clone(); t.needsUpdate = true; t.wrapS = T.RepeatWrapping; t.repeat.set(w / 4, 1); const m = plane(w, 2.2, lam(0xffffff, { map: t })); m.rotation.y = ry; return add(m, x, 1.1, z); };
+    wainP(LZ, F.x0 - .44, MZ, Math.PI / 2); wainP(LZ, F.x1 + .44, MZ, -Math.PI / 2); wainP(F.x1 - F.x0 + 1, 0, F.z1 + .44, Math.PI);
+    // 천장 몰딩
+    const trimM = lam(0xd9c29a);
+    for (const s of [-1, 1]) { add(box(.5, .5, LZ, trimM), s * (F.x1 + .3), H - .25, MZ); }
+    // 기둥(벽 기둥)
+    const pilM = lam(0xe2d2b4), capM = lam(0xc9b088);
+    for (const z of [-7.5, 1, 9, 17, 23]) for (const s of [-1, 1]) {
+      add(box(.45, H - .6, .9, pilM), s * (F.x1 + .28), (H - .6) / 2, z);
+      add(box(.6, .35, 1.1, capM), s * (F.x1 + .22), H - .75, z);
+      add(box(.6, .4, 1.1, lam(0x5a3418)), s * (F.x1 + .22), .2, z);
+    }
+    // 창문 (높은 아치 창 + 커튼 + 창턱)
+    const winTex = canvasTex(256, 384, (c, w, h) => {
+      const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#8fd0ff'); g.addColorStop(.7, '#d6efff'); g.addColorStop(1, '#f5fbff');
+      c.fillStyle = '#6b4a2a'; c.fillRect(0, 0, w, h);
+      c.save(); c.beginPath(); c.moveTo(12, h - 12); c.lineTo(12, 128); c.arc(w / 2, 128, w / 2 - 12, Math.PI, 0); c.lineTo(w - 12, h - 12); c.closePath(); c.clip();
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      c.fillStyle = 'rgba(255,255,255,.85)'; for (const [x, y, r] of [[70, 200, 26], [100, 190, 34], [135, 205, 24], [175, 120, 18], [200, 112, 22]]) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+      c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(40, h); c.lineTo(110, 100); c.lineTo(140, 100); c.lineTo(70, h); c.fill();
+      c.restore();
+      c.strokeStyle = '#6b4a2a'; c.lineWidth = 9; c.beginPath(); c.moveTo(w / 2, 18); c.lineTo(w / 2, h); c.moveTo(12, 250); c.lineTo(w - 12, 250); c.moveTo(12, 128); c.lineTo(w - 12, 128); c.stroke();
     });
     const winM = new T.MeshBasicMaterial({ map: winTex });
-    for (const z of [-3, 5, 13, 20]) for (const s of [-1, 1]) {
-      const m = new T.Mesh(new T.PlaneGeometry(3.6, 3.6), winM);
-      m.position.set(s * (F.x1 + .45), 6, z); m.rotation.y = -s * Math.PI / 2; scene.add(m);
+    const drapeM = lam(0xb3263a), sillM = lam(0xf3ead8);
+    for (const z of [-3, 5, 13, 20.2]) for (const s of [-1, 1]) {
+      const x = s * (F.x1 + .44), ry = -s * Math.PI / 2;
+      const m = plane(3, 4.5, winM); m.rotation.y = ry; add(m, x, 6.2, z);
+      add(box(.3, .14, 3.4, sillM), x - s * .1, 3.9, z);
+      for (const d of [-1, 1]) { const c = box(.12, 5, .55, drapeM); add(c, x - s * .12, 6.4, z + d * 1.75); }
+      add(box(.14, .18, 4.4, lam(0xc9a227)), x - s * .14, 8.95, z);
     }
-    // 천장
-    const ceil = new T.Mesh(new T.PlaneGeometry(F.x1 - F.x0 + 1, F.z1 - F.z0 + 1), lam(0xf3ecdc)); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, (F.z0 + F.z1) / 2); scene.add(ceil);
-    const lampM = new T.MeshBasicMaterial({ color: 0xfffbea });
-    for (const x of [-8, 0, 8]) for (const z of [-6, 2, 10, 18]) { const m = new T.Mesh(new T.PlaneGeometry(2.4, .5), lampM); m.rotation.x = Math.PI / 2; m.position.set(x, H - .02, z); scene.add(m); }
+    // 뒷벽: 시계, 현수막, 비상구
+    const clock = canvasTex(256, 256, (c, w) => {
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(128, 128, 120, 0, Math.PI * 2); c.fill(); c.lineWidth = 12; c.strokeStyle = '#334155'; c.stroke();
+      c.fillStyle = '#1e293b'; c.font = `800 28px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      for (let i = 1; i <= 12; i++) { const a = i / 12 * Math.PI * 2; c.fillText(i, 128 + Math.sin(a) * 92, 128 - Math.cos(a) * 92); }
+      c.lineCap = 'round'; c.lineWidth = 9; c.beginPath(); c.moveTo(128, 128); c.lineTo(128 + 40, 128 - 28); c.stroke(); c.lineWidth = 6; c.beginPath(); c.moveTo(128, 128); c.lineTo(128 - 10, 128 - 76); c.stroke();
+    });
+    const ck = new T.Mesh(new T.CircleGeometry(.9, 32), new T.MeshBasicMaterial({ map: clock })); ck.rotation.y = Math.PI; add(ck, 0, 9.6, F.z1 + .42);
+    const banner = canvasTex(1024, 160, (c, w, h) => {
+      c.fillStyle = '#1d3a8a'; rr(c, 0, 0, w, h, 26); c.fill(); c.strokeStyle = '#f5b81c'; c.lineWidth = 10; rr(c, 8, 8, w - 16, h - 16, 20); c.stroke();
+      c.fillStyle = '#fff'; c.font = `900 74px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('✨ 함께 배우고 함께 도전해요 ✨', w / 2, h / 2 + 4);
+    });
+    const bn = plane(11, 1.72, new T.MeshBasicMaterial({ map: banner, transparent: true })); bn.rotation.y = Math.PI; add(bn, 0, 7.4, F.z1 + .4);
+    const exitT = canvasTex(256, 96, (c, w, h) => { c.fillStyle = '#16a34a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = `900 50px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🏃 비상구', w / 2, h / 2 + 3); });
+    for (const s of [-1, 1]) { const e = plane(1.4, .52, new T.MeshBasicMaterial({ map: exitT })); e.rotation.y = Math.PI; add(e, s * 12.5, 4.2, F.z1 + .4); add(box(2.2, 3.6, .1, lam(0x8a5a32)), s * 12.5, 1.8, F.z1 + .45); }
 
-    // 무대
-    const S = L.stage;
-    const stageM = lam(0x9c6236), edgeM = lam(0x5a3518);
-    const st = box(S.x1 - S.x0, S.h, S.z1 - S.z0, stageM); st.position.set(0, S.h / 2, (S.z0 + S.z1) / 2); scene.add(st);
-    const lip = box(S.x1 - S.x0 + .1, .16, .2, edgeM); lip.position.set(0, S.h - .08, S.z1); scene.add(lip);
-    for (const sx of [-10.5, 10.5]) for (let i = 0; i < 3; i++) {
-      const s = box(2.4, S.h * (3 - i) / 4, .5, stageM); s.position.set(sx, S.h * (3 - i) / 8, S.z1 + .25 + i * .5); scene.add(s);
+    /* ---------- 천장: 들보, 조명, 만국기 ---------- */
+    const ceil = plane(F.x1 - F.x0 + 1, LZ, lam(0xf6efe0)); ceil.rotation.x = Math.PI / 2; add(ceil, 0, H, MZ);
+    ceilGrp = new T.Group(); scene.add(ceilGrp);
+    const addC = (m, x, y, z) => { m.position.set(x, y, z); ceilGrp.add(m); return m; };
+    const beamM = lam(0xcdb58c);
+    for (let z = -6; z <= 22; z += 4) addC(box(F.x1 - F.x0 + 1, .5, .4, beamM), 0, H - .25, z);
+    const fixM = lam(0xe5e7eb), lampM = glow(0xfffbe6);
+    for (const x of [-9, -3, 3, 9]) for (const z of [-4, 4, 12, 20]) { addC(box(2.4, .16, .7, fixM), x, H - .6, z); const l = plane(2.2, .55, lampM); l.rotation.x = Math.PI / 2; addC(l, x, H - .69, z); }
+    // 만국기(삼각 깃발 줄)
+    const flagG = new T.BufferGeometry(); flagG.setAttribute('position', new T.Float32BufferAttribute([-.26, 0, 0, .26, 0, 0, 0, -.5, 0], 3)); flagG.computeVertexNormals();
+    const pal = [0xef4444, 0xf59e0b, 0x22c55e, 0x3b82f6, 0xa855f7, 0xec4899, 0xffffff, 0xfacc15];
+    const lines = [];
+    for (const z of [7, 15]) lines.push([[F.x0 + .2, 9.8, z], [F.x1 - .2, 9.8, z], 1.6]);
+    lines.push([[-14, 10.4, -7.6], [-2, 9.6, 21.5], 1.6], [[14, 10.4, -7.6], [2, 9.6, 21.5], 1.6]);
+    let nFlags = 0; const flagPts = [];
+    for (const [a, b, sag] of lines) {
+      const len = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.floor(len / .8);
+      for (let i = 0; i <= n; i++) { const t = i / n; flagPts.push({ x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * sag, z: a[2] + (b[2] - a[2]) * t, ry: Math.atan2(b[0] - a[0], b[2] - a[2]) - Math.PI / 2 }); nFlags++; }
+      const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(new T.Vector3(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * sag + .01, a[2] + (b[2] - a[2]) * t)); }
+      ceilGrp.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: 0x555555 })));
     }
-    // 커튼
-    const curM = lam(0xa3152c), curM2 = lam(0x8a0f23);
-    for (const s of [-1, 1]) for (let i = 0; i < 7; i++) {
-      const m = new T.Mesh(new T.CylinderGeometry(.34, .34, 10.5, 10), i % 2 ? curM : curM2);
-      m.position.set(s * (13.6 - i * .42), S.h + 5.25, -9.2 - (i % 2) * .2); scene.add(m);
-    }
-    const val = box(29, 1.4, .5, curM); val.position.set(0, 11.2, -9.4); scene.add(val);
-    const fringe = box(29, .16, .52, lam(0xf5b81c)); fringe.position.set(0, 10.5, -9.4); scene.add(fringe);
-    // 무대 뒷벽 장식
-    const back = new T.Mesh(new T.PlaneGeometry(26, 11), lam(0x2a376a)); back.position.set(0, S.h + 5.5, S.z0 + .05); scene.add(back);
+    flags = new T.InstancedMesh(flagG, new T.MeshBasicMaterial({ side: T.DoubleSide }), nFlags);
+    flagPts.forEach((p, i) => { dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(0, p.ry, 0); dummy.updateMatrix(); flags.setMatrixAt(i, dummy.matrix); flags.setColorAt(i, new T.Color(pal[i % pal.length])); });
+    flags.userData.p = flagPts; ceilGrp.add(flags);
 
+    /* ---------- 무대 ---------- */
+    const SW = S.x1 - S.x0, SD = S.z1 - S.z0, SZ = (S.z0 + S.z1) / 2;
+    const stageTop = canvasTex(512, 512, (c, w, h) => { for (let i = 0; i < 16; i++) { c.fillStyle = ['#8a5530', '#81502c', '#925b34', '#7b4a28'][i % 4]; c.fillRect(0, i * 32, w, 32); c.fillStyle = 'rgba(40,20,5,.5)'; c.fillRect(0, i * 32, w, 2); c.fillRect((i * 137) % w, i * 32, 2, 32); } });
+    stageTop.wrapS = stageTop.wrapT = T.RepeatWrapping; stageTop.repeat.set(3, 2);
+    const front = canvasTex(1024, 128, (c, w, h) => {
+      c.fillStyle = '#4a2a14'; c.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 128) { c.fillStyle = '#5d371b'; c.fillRect(x + 8, 20, 112, h - 30); c.strokeStyle = 'rgba(255,210,150,.18)'; c.lineWidth = 3; c.strokeRect(x + 12, 24, 104, h - 38); }
+      c.fillStyle = '#d4a017'; c.fillRect(0, 0, w, 10);
+    });
+    const stM = [lam(0x4a2a14), lam(0x4a2a14), lam(0xffffff, { map: stageTop }), lam(0x4a2a14), lam(0xffffff, { map: front }), lam(0x4a2a14)];
+    add(new T.Mesh(new T.BoxGeometry(SW, S.h, SD), stM), 0, S.h / 2, SZ);
+    add(box(SW + .1, .08, .14, lam(0xd4a017)), 0, S.h - .04, S.z1 + .03);
+    // 풋라이트
+    footLights = [];
+    const footM = glow(0xfff2b3);
+    for (let x = -11.5; x <= 11.5; x += 1.5) { const f = new T.Mesh(new T.SphereGeometry(.13, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), footM); add(f, x, S.h, S.z1 - .2); footLights.push(f); }
+    // 계단 + 손잡이
+    const stepM = lam(0x6b3f1f), stepTop = lam(0x9a6236);
+    for (const sx of [-10.5, 10.5]) {
+      for (let i = 0; i < 3; i++) { const hh = S.h * (3 - i) / 3; add(box(2.4, hh, .5, stepM), sx, hh / 2, S.z1 + .25 + i * .5); add(box(2.42, .05, .5, stepTop), sx, hh, S.z1 + .25 + i * .5); }
+    }
+    // 화분
+    const potM = lam(0xc2683a), leafM = [lam(0x2f8f4e), lam(0x3aa35c), lam(0x267a42)];
+    for (const x of [-8, 8]) {
+      add(new T.Mesh(new T.CylinderGeometry(.45, .32, .7, 16), potM), x, .35, S.z1 + .7);
+      for (let k = 0; k < 6; k++) add(new T.Mesh(new T.SphereGeometry(.38 + (k % 3) * .06, 12, 8), leafM[k % 3]), x + Math.cos(k) * .3, .95 + (k % 3) * .22, S.z1 + .7 + Math.sin(k) * .3);
+      for (let k = 0; k < 5; k++) add(new T.Mesh(new T.SphereGeometry(.09, 8, 6), lam([0xfbbf24, 0xf472b6, 0xffffff][k % 3])), x + Math.cos(k * 1.3) * .42, 1.25 + (k % 2) * .25, S.z1 + .7 + Math.sin(k * 1.3) * .42);
+    }
+    // 스피커
+    const spkFace = canvasTex(128, 256, (c, w, h) => { c.fillStyle = '#1f2937'; c.fillRect(0, 0, w, h); for (const [y, r] of [[60, 38], [170, 54]]) { c.fillStyle = '#111827'; c.beginPath(); c.arc(64, y, r, 0, Math.PI * 2); c.fill(); c.fillStyle = '#374151'; c.beginPath(); c.arc(64, y, r * .45, 0, Math.PI * 2); c.fill(); } });
+    for (const s of [-1, 1]) { const sp = new T.Mesh(new T.BoxGeometry(1.3, 2.6, 1), [lam(0x1f2937), lam(0x1f2937), lam(0x1f2937), lam(0x1f2937), lam(0xffffff, { map: spkFace }), lam(0x1f2937)]); add(sp, s * 14.9, 1.3, S.z1 + 1); sp.rotation.y = -s * .25; }
+
+    // 무대 뒤 커튼(남색 벨벳)과 반짝이
+    const velvet = (base, dark) => canvasTex(256, 64, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); for (let i = 0; i <= 8; i++) { g.addColorStop(i / 8, i % 2 ? dark : base); } c.fillStyle = g; c.fillRect(0, 0, w, h); });
+    const wavy = (w, h, amp, folds, mat) => { const gm = new T.PlaneGeometry(w, h, folds * 6, 1); const p = gm.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) / w * folds * Math.PI * 2) * amp); gm.computeVertexNormals(); return new T.Mesh(gm, mat); };
+    const backT = velvet('#26306a', '#161d48'); backT.wrapS = T.RepeatWrapping; backT.repeat.set(4, 1);
+    add(wavy(26, 11, .15, 16, lam(0xffffff, { map: backT })), 0, S.h + 5.5, S.z0 + .1);
+    const starM = glow(0xfff6c8);
+    for (let i = 0; i < 40; i++) { const st = new T.Mesh(new T.CircleGeometry(.05 + Math.random() * .05, 6), starM); add(st, rnd(-12, 12), rnd(2.2, 11), S.z0 + .35); }
     // 전광판
     const sbTex = canvasTex(1024, 512);
-    const frame = box(14.6, 7.6, .5, lam(0x2b2b33)); frame.position.set(0, 6.9, S.z0 + .4); scene.add(frame);
-    const scr = new T.Mesh(new T.PlaneGeometry(14, 7), new T.MeshBasicMaterial({ map: sbTex })); scr.position.set(0, 6.9, S.z0 + .66); scene.add(scr);
+    add(box(14.8, 7.8, .5, lam(0x1f2430)), 0, 6.9, S.z0 + .45);
+    const edge = new T.Mesh(new T.PlaneGeometry(14.5, 7.5), glow(0xf5b81c)); add(edge, 0, 6.9, S.z0 + .71);
+    add(new T.Mesh(new T.PlaneGeometry(14, 7), new T.MeshBasicMaterial({ map: sbTex })), 0, 6.9, S.z0 + .73);
     sb = { tex: sbTex, c: sbTex.userData.c, ctx: sbTex.userData.ctx };
+    // 프로시니엄(무대 액자)
+    const prosM = lam(0x6e1424), goldM = new T.MeshPhongMaterial({ color: 0xe0b23a, specular: 0xfff2c0, shininess: 70, emissive: 0x2a1c00 });
+    for (const s of [-1, 1]) { add(box(1.8, H, 1.2, prosM), s * 14.9, H / 2, S.z1 - .6); add(box(.14, H - .4, 1.24, goldM), s * 14.02, H / 2, S.z1 - .6); }
+    // 커튼(주름진 붉은 벨벳)
+    const redT = velvet('#c0182f', '#7c0a1c'); redT.wrapS = T.RepeatWrapping; redT.repeat.set(3, 1);
+    const curM = lam(0xffffff, { map: redT, side: T.DoubleSide });
+    for (const s of [-1, 1]) {
+      add(wavy(3.4, 10.6, .22, 6, curM), s * 12.3, S.h + 5.1, S.z1 - 1.1);
+      const tie = new T.Mesh(new T.TorusGeometry(.32, .07, 8, 16), goldM); tie.rotation.y = Math.PI / 2; add(tie, s * 11.1, S.h + 3.2, S.z1 - 1.05);
+    }
+    // 가림막(밸런스)과 제목
+    const val = canvasTex(1024, 128, (c, w, h) => {
+      const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#9e1027'); g.addColorStop(1, '#6d0918'); c.fillStyle = g; c.fillRect(0, 0, w, h - 26);
+      for (let x = 0; x < w; x += 64) { c.beginPath(); c.arc(x + 32, h - 26, 32, 0, Math.PI); c.fill(); }
+      c.fillStyle = '#e0b23a'; c.fillRect(0, h - 34, w, 4);
+      c.font = `900 70px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3b0710'; c.fillText('★ 도전! 골든벨 ★', w / 2 + 3, 50); c.fillStyle = '#ffd65a'; c.fillText('★ 도전! 골든벨 ★', w / 2, 47);
+    });
+    add(new T.Mesh(new T.PlaneGeometry(28, 2.1), new T.MeshLambertMaterial({ map: val, transparent: true })), 0, 11.05, S.z1 - .45);
+    add(box(29.6, .9, 1.2, prosM), 0, H - .3, S.z1 - .6);
+    add(box(29.6, .12, 1.24, goldM), 0, H - .8, S.z1 - .6);
+    // 조명 트러스와 빛줄기
+    add(box(24, .18, .18, lam(0x374151)), 0, 10.1, S.z1 - 2.2);
+    beams = [];
+    const coneG = new T.CylinderGeometry(.18, 2.4, 9, 24, 1, true); coneG.translate(0, -4.5, 0);
+    const tgt = [[-7, -10.3], [-3, -12], [3, -12], [7, -11], [0, -9.5]];
+    [-9, -4.5, 0, 4.5, 9].forEach((x, i) => {
+      const can = new T.Mesh(new T.CylinderGeometry(.22, .3, .55, 12), lam(0x111827)); add(can, x, 9.8, S.z1 - 2.2);
+      const cm = new T.MeshBasicMaterial({ color: [0xfff1c1, 0xffd6f0, 0xd6ecff, 0xfff1c1, 0xffe8b0][i], transparent: true, opacity: .07, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+      const c = new T.Mesh(coneG, cm); c.position.set(x, 9.7, S.z1 - 2.2);
+      const [tx, tz] = tgt[i], dx = tx - x, dz = tz - (S.z1 - 2.2), dy = S.h - 9.7;
+      c.lookAt(x + dx, 9.7 + dy, S.z1 - 2.2 + dz); c.rotateX(-Math.PI / 2);
+      scene.add(c); beams.push(c);
+    });
+    // 바닥에 비친 무대 조명
+    const poolT = canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(255,240,200,.55)'); g.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+    for (const [x, z] of [[-7, -10.3], [0, -11.5], [6, -11]]) { const m = plane(5, 5, new T.MeshBasicMaterial({ map: poolT, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); m.rotation.x = -Math.PI / 2; add(m, x, S.h + .02, z); }
+    stageLight = new T.SpotLight(0xffe7b8, .9, 40, .6, .5); stageLight.position.set(0, 11, -4); stageLight.target.position.set(0, S.h, -12); scene.add(stageLight); scene.add(stageLight.target);
 
     // 교탁
-    const pod = box(1.8, 1.25, .9, lam(0x6d3f1c)); pod.position.set(L.teacher.x, S.h + .62, L.teacher.z + .95); scene.add(pod);
-    const podTop = box(2, .1, 1.05, lam(0x4a2a12)); podTop.position.set(L.teacher.x, S.h + 1.28, L.teacher.z + .95); scene.add(podTop);
-    const podBadge = new T.Mesh(new T.CircleGeometry(.32, 24), new T.MeshBasicMaterial({ color: 0xf5b81c })); podBadge.position.set(L.teacher.x, S.h + .75, L.teacher.z + 1.41); scene.add(podBadge);
+    const podT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#6d3f1c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e0b23a'; c.lineWidth = 8; c.strokeRect(14, 14, w - 28, h - 28); c.fillStyle = '#e0b23a'; c.beginPath(); c.arc(w / 2, h / 2, 56, 0, Math.PI * 2); c.fill(); c.fillStyle = '#6d3f1c'; c.font = `900 60px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('★', w / 2, h / 2 + 4); });
+    const podM = lam(0x6d3f1c);
+    add(new T.Mesh(new T.BoxGeometry(1.8, 1.25, .9), [podM, podM, podM, podM, lam(0xffffff, { map: podT }), podM]), L.teacher.x, S.h + .62, L.teacher.z + .95);
+    add(box(2.05, .1, 1.1, lam(0x4a2a12)), L.teacher.x, S.h + 1.28, L.teacher.z + .95);
+    const mic = new T.Mesh(new T.CylinderGeometry(.02, .02, .5, 6), lam(0x222222)); mic.rotation.x = .5; add(mic, L.teacher.x + .5, S.h + 1.5, L.teacher.z + .8);
+    add(new T.Mesh(new T.SphereGeometry(.06, 8, 6), lam(0x333333)), L.teacher.x + .5, S.h + 1.73, L.teacher.z + .68);
 
-    // 골든벨
-    bell = new T.Group();
-    const bar = box(3.2, .16, .16, lam(0x6b4a2a)); bar.position.set(8.5, 9.3, -11); scene.add(bar);
-    for (const s of [-1, 1]) { const p = box(.16, 8.1, .16, lam(0x6b4a2a)); p.position.set(8.5 + s * 1.5, S.h + 4.05, -11); scene.add(p); }
-    bell.position.set(8.5, 9.2, -11);
-    const rope = new T.Mesh(new T.CylinderGeometry(.03, .03, .6, 6), lam(0x8b0000)); rope.position.y = -.3; bell.add(rope);
-    const prof = [];
-    for (let i = 0; i <= 16; i++) { const t = i / 16; prof.push(new T.Vector2(.18 + Math.pow(t, 1.6) * 1.05 + (t > .9 ? (t - .9) * 1.4 : 0), -t * 1.7)); }
-    const gold = new T.MeshPhongMaterial({ color: 0xf5b81c, specular: 0xfff0b0, shininess: 90, emissive: 0x3a2600, side: T.DoubleSide });
-    const bm = new T.Mesh(new T.LatheGeometry(prof, 28), gold); bm.position.y = -.6; bell.add(bm);
-    const top = new T.Mesh(new T.SphereGeometry(.2, 12, 8), gold); top.position.y = -.6; bell.add(top);
-    const clap = new T.Mesh(new T.SphereGeometry(.18, 12, 8), gold); clap.position.y = -2.25; bell.add(clap);
-    scene.add(bell);
-
-    // 응원석(계단식)
+    /* ---------- 응원석(계단식 관람석) ---------- */
     const tierM = [lam(0x3b5bab), lam(0x34509a), lam(0x2d4689)];
-    L.tiers.forEach((t, i) => { const b = box(29, t.h, 22 - t.z0, tierM[i]); b.position.set(0, t.h / 2, (t.z0 + 22) / 2); scene.add(b); });
+    L.tiers.forEach((t, i) => { add(box(29, t.h, 22 - t.z0, tierM[i]), 0, t.h / 2, (t.z0 + 22) / 2); add(box(29, .05, .12, lam(0xf5b81c)), 0, t.h + .01, t.z0 + .06); });
+    const chairCols = [0xef4444, 0xf59e0b, 0x3b82f6];
+    L.tiers.forEach((t, ti) => {
+      const n = 22, seatG = new T.BoxGeometry(.8, .1, .5), backG = new T.BoxGeometry(.8, .55, .08);
+      const sm = new T.InstancedMesh(seatG, lam(chairCols[ti]), n), bm = new T.InstancedMesh(backG, lam(chairCols[ti]), n);
+      for (let i = 0; i < n; i++) {
+        const x = (i - (n - 1) / 2) * 1.25;
+        dummy.rotation.set(0, 0, 0); dummy.position.set(x, t.h + .42, t.z1 - .38); dummy.updateMatrix(); sm.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(x, t.h + .72, t.z1 - .12); dummy.updateMatrix(); bm.setMatrixAt(i, dummy.matrix);
+      }
+      scene.add(sm, bm);
+    });
+    // 앞 난간
+    add(box(29, .08, .08, lam(0xd4a017)), 0, 1.25, L.tiers[0].z0 - .15);
+    for (let x = -14; x <= 14; x += 2) add(box(.06, .9, .06, lam(0xd4a017)), x, .8, L.tiers[0].z0 - .15);
     const cheerSign = canvasTex(512, 96, (c, w, h) => { c.fillStyle = '#ec4899'; rr(c, 0, 0, w, h, 24); c.fill(); c.fillStyle = '#fff'; c.font = `900 56px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('📣 응원석', w / 2, h / 2 + 3); });
-    const cs = new T.Mesh(new T.PlaneGeometry(5, .94), new T.MeshBasicMaterial({ map: cheerSign, transparent: true })); cs.position.set(0, 3.6, 23.9); cs.rotation.y = Math.PI; scene.add(cs);
-    const cs2 = cs.clone(); cs2.rotation.y = 0; cs2.position.set(0, .5, L.tiers[0].z0 - .02); cs2.scale.set(.7, .7, .7); scene.add(cs2);
+    const cs = plane(5, .94, new T.MeshBasicMaterial({ map: cheerSign, transparent: true })); cs.rotation.y = Math.PI; add(cs, 0, 3.6, 23.9);
+    const cs2 = cs.clone(); cs2.rotation.y = 0; cs2.position.set(0, .6, L.tiers[0].z0 - .2); cs2.scale.set(.7, .7, .7); scene.add(cs2);
 
-    // 학생 자리 매트
-    const matM = new T.MeshLambertMaterial({ color: 0x2f7d6d });
-    const mat = new T.Mesh(new T.PlaneGeometry(21, 16), matM); mat.rotation.x = -Math.PI / 2; mat.position.set(0, .01, 4.3); scene.add(mat);
-
+    mergeMeshes([...scene.children].filter(o => !beams.includes(o)), scene);
+    mergeMeshes([...ceilGrp.children], ceilGrp);
     confetti = makeConfetti(); scene.add(confetti);
   }
 
@@ -390,23 +552,56 @@
   /* ---------- 학생 자리(번호 방석) ---------- */
   let seatGrp = null, seatKey = '', myRing = null;
   const cushM = [lam(0xf4c56a), lam(0xf29e9e), lam(0x8fc3ef), lam(0xa8dc9a)];
+  /* 방석: 둥근 모서리 쿠션 + 수놓은 번호 */
+  const CUSH = ['#f87171', '#fbbf24', '#60a5fa', '#c084fc', '#f472b6', '#fb923c', '#a3e635', '#38bdf8', '#e879f9', '#facc15'];
+  let cushGeo = null;
+  function cushionGeo() {
+    if (cushGeo) return cushGeo;
+    const w = .42, r = .16, sh = new T.Shape();
+    sh.moveTo(-w + r, -w); sh.lineTo(w - r, -w); sh.quadraticCurveTo(w, -w, w, -w + r); sh.lineTo(w, w - r); sh.quadraticCurveTo(w, w, w - r, w);
+    sh.lineTo(-w + r, w); sh.quadraticCurveTo(-w, w, -w, w - r); sh.lineTo(-w, -w + r); sh.quadraticCurveTo(-w, -w, -w + r, -w);
+    cushGeo = new T.ExtrudeGeometry(sh, { depth: .04, bevelEnabled: true, bevelThickness: .07, bevelSize: .09, bevelSegments: 4, curveSegments: 6 });
+    cushGeo.rotateX(-Math.PI / 2); cushGeo.translate(0, .07, 0);
+    return cushGeo;
+  }
   function setSeats(count, mine) {
     const n = Math.max(24, Math.ceil(count / 8) * 8), key = n + '|' + (count > 48);
     if (key !== seatKey) {
       seatKey = key;
       if (seatGrp) { scene.remove(seatGrp); seatGrp.traverse(o => { if (o.material && o.material.map) o.material.map.dispose(); }); }
       seatGrp = new T.Group();
-      const cg = new T.CylinderGeometry(.52, .58, .12, 20), tg = new T.CircleGeometry(.4, 20);
+      const cols = count > 48 ? 10 : 8, shG = new T.PlaneGeometry(1.25, 1.25);
+      const shT = canvasTex(64, 64, c => { const g = c.createRadialGradient(32, 32, 10, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
+      const shM = new T.MeshBasicMaterial({ map: shT, transparent: true, depthWrite: false });
+      // 번호판은 한 장의 큰 그림(아틀라스)에 모아 그려요
+      const TS = 128, AN = 10, atlas = canvasTex(TS * AN, TS * AN, (x) => {
+        for (let i = 0; i < AN * AN; i++) {
+          const ox = (i % AN) * TS, oy = Math.floor(i / AN) * TS, col = CUSH[Math.floor(i / cols) % CUSH.length];
+          x.save(); x.translate(ox, oy);
+          const g = x.createRadialGradient(64, 60, 10, 64, 64, 90); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(0,0,0,.12)');
+          x.fillStyle = col; x.fillRect(0, 0, TS, TS); x.fillStyle = g; x.fillRect(0, 0, TS, TS);
+          x.setLineDash([7, 6]); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 4; rr(x, 10, 10, TS - 20, TS - 20, 18); x.stroke(); x.setLineDash([]);
+          x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.arc(64, 64, 34, 0, Math.PI * 2); x.fill();
+          x.fillStyle = '#1d2b53'; x.font = `900 ${i < 9 ? 46 : 38}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), 64, 67);
+          x.restore();
+        }
+      });
+      const atlasM = new T.MeshLambertMaterial({ map: atlas });
+      const cushMs = CUSH.map(c => lam(c)), parts = [];
       for (let i = 0; i < n; i++) {
         const p = seatPos(i, count);
-        const c = new T.Mesh(cg, cushM[Math.floor(i / 8) % 4]); c.position.set(p.x, .06, p.z); seatGrp.add(c);
-        const tex = canvasTex(128, 128, (x, w, h) => { x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(64, 64, 60, 0, Math.PI * 2); x.fill(); x.fillStyle = '#1d2b53'; x.font = `900 ${i < 9 ? 76 : 62}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), 64, 70); });
-        const t = new T.Mesh(tg, new T.MeshBasicMaterial({ map: tex, transparent: true })); t.rotation.x = -Math.PI / 2; t.position.set(p.x, .125, p.z); seatGrp.add(t);
+        const sh = new T.Mesh(shG, shM); sh.rotation.x = -Math.PI / 2; sh.position.set(p.x, .012, p.z + .05); seatGrp.add(sh); parts.push(sh);
+        const c = new T.Mesh(cushionGeo(), cushMs[Math.floor(i / cols) % CUSH.length]); c.position.set(p.x, 0, p.z); seatGrp.add(c); parts.push(c);
+        const k = i % (AN * AN), u0 = (k % AN) / AN, v0 = 1 - (Math.floor(k / AN) + 1) / AN;
+        const lg = new T.PlaneGeometry(.78, .78), uv = lg.attributes.uv;
+        for (let j = 0; j < uv.count; j++) uv.setXY(j, u0 + uv.getX(j) / AN, v0 + uv.getY(j) / AN);
+        const t = new T.Mesh(lg, atlasM); t.rotation.x = -Math.PI / 2; t.position.set(p.x, .222, p.z); seatGrp.add(t); parts.push(t);
       }
-      myRing = new T.Mesh(new T.RingGeometry(.62, .78, 28), new T.MeshBasicMaterial({ color: 0xffd400 })); myRing.rotation.x = -Math.PI / 2; myRing.visible = false; seatGrp.add(myRing);
+      mergeMeshes(parts, seatGrp);
+      myRing = new T.Mesh(new T.RingGeometry(.72, .86, 4, 1, Math.PI / 4), new T.MeshBasicMaterial({ color: 0xffd400, transparent: true, opacity: .9 })); myRing.rotation.x = -Math.PI / 2; myRing.visible = false; seatGrp.add(myRing);
       scene.add(seatGrp);
     }
-    if (mine != null && mine >= 0) { const p = seatPos(mine, count); myRing.position.set(p.x, .13, p.z); myRing.visible = true; } else myRing.visible = false;
+    if (mine != null && mine >= 0) { const p = seatPos(mine, count); myRing.position.set(p.x, .02, p.z); myRing.visible = true; } else myRing.visible = false;
   }
 
   /* ---------- 카메라 ---------- */
@@ -485,10 +680,16 @@
     confetti.instanceMatrix.needsUpdate = true;
   }
 
-  function ringBell() { bellSwing = 1; }
+  /* 문제 시작·우승 때 무대 조명이 번쩍 */
+  function ringBell() { flash = 1; }
   function render(dt, t) {
     updateCam(dt);
-    if (bell) { bellSwing = Math.max(0, bellSwing - dt * .28); bell.rotation.z = Math.sin(t * 9) * .45 * bellSwing; }
+    flash = Math.max(0, flash - dt * .6);
+    beams.forEach((b, i) => { b.material.opacity = .055 + .025 * Math.sin(t * 1.3 + i * 1.7) + flash * .12; b.rotation.z += Math.sin(t * .7 + i) * .0006; });
+    footLights.forEach((f, i) => f.material.color.setHSL(.13, 1, .78 + .1 * Math.sin(t * 3 + i * .6) * flash + .05 * flash));
+    if (stageLight) stageLight.intensity = .9 + flash * 1.2;
+    if (ceilGrp) ceilGrp.visible = cam.position.y < 11.3;
+    const bv = cam.position.z > -7; beams.forEach(b => b.visible = bv);
     updateConfetti(dt, t);
     R.render(scene, cam);
   }

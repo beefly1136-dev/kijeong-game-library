@@ -25,7 +25,8 @@
     role: null, id: null, name: '', look: { c: 5, h: 0, g: 0, t: 0 }, room: '',
     net: null, game: null, players: new Map(), boards: new Map(), cheers: new Map(), views: new Map(),
     offset: 0, camMode: 'follow', myBoard: null, connKey: new Map(),
-    settings: Object.assign({ dur: 30, safe: true, last: true }, LS.get('settings', {})),
+    settings: Object.assign({ dur: 30, safe: true, last: true, cheerEvery: 3, cheerTop: 1 }, LS.get('settings', {})),
+    known: new Set(), seen: new Map(), cheered: {},
     log: [], used: new Set(), keys: {}, tap: null, connected: false, gm: {}, lastSec: -1, dirty: true
   };
   const NOW = () => Date.now() + S.offset;
@@ -37,9 +38,9 @@
   const isStage = () => S.role === 'stage';
   const baseCam = () => S.role === 'student' ? 'follow' : 'overview';
   /* 학생·무대에 보내는 게임 상태: 채점이 끝나기 전에는 정답·해설을 빼요 */
-  const pubG = g => ['question', 'judging', 'reveal'].includes(g.phase) ? Object.assign({}, g, { ans: '', exp: '' }) : g;
+  const pubG = g => Object.assign({}, g, { cheerEvery: S.settings.cheerEvery | 0 }, ['question', 'judging', 'reveal'].includes(g.phase) ? { ans: '', exp: '' } : {});
   function blankGame(mode) {
-    return { mode, nextMode: mode, phase: 'lobby', round: 0, q: '', ans: '', exp: '', dur: 30, endAt: 0, out: {}, lastOut: {}, marks: {}, scores: {}, allSafe: false, part: [], winners: null, winnerIds: {}, rank: [], autoEndAt: 0 };
+    return { mode, nextMode: mode, phase: 'lobby', round: 0, q: '', ans: '', exp: '', dur: 30, endAt: 0, out: {}, lastOut: {}, marks: {}, scores: {}, allSafe: false, part: [], winners: null, winnerIds: {}, rank: [], autoEndAt: 0, cp: {}, cpTick: 0, cmarks: {}, rev: null };
   }
 
   /* =========================================================
@@ -139,6 +140,7 @@
     try { await S.net.connect(S.room); S.net.reset && S.net.reset(); sendHi(); reconnStart = 0; }
     catch (e) { reconnTimer = setTimeout(tryReconnect, 2500); }
   }
+  setInterval(() => { if (S.net && S.connected && (S.role === 'student' || isStage()) && !S.leaving) { try { S.net.send({ k: 'pi' }); } catch (_) {} } }, 4000);
   function showConn(html) { $('conn').innerHTML = html; $('conn').hidden = !html; }
 
   function onClientMsg(m) {
@@ -222,7 +224,7 @@
     S.room = room;
     if (resume) {
       S.game = sv.game;
-      for (const p of sv.players) S.players.set(p.id, Object.assign(p, { on: !!(p.t || p.bot) }));
+      for (const p of sv.players) { if (p.t) S.players.set(p.id, Object.assign(p, { on: true })); else S.known.add(p.id); }
       S.cheers = new Map(Object.entries(sv.cheers || {}));
       S.log = sv.log || [];
       if (['question', 'judging', 'reveal'].includes(S.game.phase)) S.game = Object.assign({}, S.game, { phase: 'graded', marks: {}, lastOut: {}, allSafe: false, autoEndAt: 0 });
@@ -280,6 +282,8 @@
   }
   function onHostMsg(key, m) {
     if (!m || typeof m !== 'object') return;
+    S.seen.set(key, Date.now());
+    if (m.k === 'pi') return;
     const g = S.game;
     if (m.k === 'hi' && m.viewer) {
       /* 📺 무대 화면: 캐릭터 없이 보기만 해요 */
@@ -297,15 +301,17 @@
       let p = S.players.get(id);
       const look = sanitizeLook(m.l);
       const num = clamp(parseInt(m.num, 10) || 0, 0, 99);
+      const back = !p && S.known.has(id); S.known.add(id);
       if (p) { Object.assign(p, { n, l: look, on: true }); if (num && num !== p.num) { p.num = num; p.seat = claimSeat(id, num, p.seat); } addLog(`🔁 ${esc(n)} 다시 연결`); }
       else {
         p = { id, n, l: look, num, ry: Math.PI, on: true, seat: -1 };
         S.players.set(id, p);
         p.seat = claimSeat(id, num, -1);
-        addLog(`🙋 ${esc(n)} 입장`);
-        toast(`🙋 ${n} 입장`);
+        addLog(back ? `🔁 ${esc(n)} 다시 입장` : `🙋 ${esc(n)} 입장`);
+        toast(back ? `🔁 ${n} 다시 입장` : `🙋 ${n} 입장`);
         SND.sfx('join');
-        if (g.phase !== 'lobby' && g.phase !== 'end') {
+        if (back) { if (g.phase === 'question' && !isOut(g, id) && !g.part.includes(id)) setGame(Object.assign({}, g, { part: g.part.concat(id) })); }
+        else if (g.phase !== 'lobby' && g.phase !== 'end') {
           const early = g.round === 1 && g.phase === 'question';
           if (g.mode === 'out' && !early) setGame(Object.assign({}, g, { out: Object.assign({}, g.out, { [id]: 1 }) }));
           else if (g.phase === 'question' && !g.part.includes(id)) setGame(Object.assign({}, g, { part: g.part.concat(id) }));
@@ -325,13 +331,13 @@
       case 'pos':
         if (Number.isFinite(m.x) && Number.isFinite(m.z)) { p.x = clamp(m.x, -17, 17); p.z = clamp(m.z, -8, 24); p.ry = Number.isFinite(m.ry) ? m.ry : p.ry; S.dirty = true; }
         break;
-      case 'em': if (EMO[m.e]) { p.e = m.e; p.et = NOW(); S.dirty = true; } break;
+      case 'em': if (EMO[m.e]) { p.e = m.e; p.et = NOW(); S.dirty = true; markCheer(id); } break;
       case 'bd': {
         if (m.r !== g.round || !(g.phase === 'question' || g.phase === 'judging')) return;
-        if (isOut(g, id)) return;
+        const cheerAns = isOut(g, id);
         const img = typeof m.img === 'string' && m.img.startsWith('data:image/') && m.img.length < 120000 ? m.img : null;
         S.boards.set(id, { r: m.r, img, txt: String(m.txt || '').slice(0, 30), done: !!m.done });
-        if (!g.part.includes(id)) setGame(Object.assign({}, g, { part: g.part.concat(id) }));
+        if (!cheerAns && !g.part.includes(id)) setGame(Object.assign({}, g, { part: g.part.concat(id) }));
         S.dirty = true;
         if (!$('gal').hidden) renderGallery();
         break;
@@ -339,7 +345,7 @@
       case 'ch': {
         const img = typeof m.img === 'string' && m.img.startsWith('data:image/') && m.img.length < 120000 ? m.img : null;
         const d = img || m.txt ? { img, txt: String(m.txt || '').slice(0, 30) } : null;
-        if (d) S.cheers.set(id, d); else S.cheers.delete(id);
+        if (d) { S.cheers.set(id, d); markCheer(id); } else S.cheers.delete(id);
         bcast({ k: 'ch', id, d });
         break;
       }
@@ -348,10 +354,16 @@
   }
   function onHostLeave(key) {
     const id = S.connKey.get(key); if (!id) return;
-    S.connKey.delete(key);
+    S.connKey.delete(key); S.seen.delete(key);
     if (id === '@stage') { addLog('📺 무대 화면 연결 끊김'); return; }
+    if ([...S.connKey.values()].includes(id)) return; // 다른 연결로 이미 다시 들어와 있음
+    /* 연결이 끊기면 바로 명단·자리에서 지워요 (점수·탈락 기록만 남겨 두었다가 다시 들어오면 이어서) */
     const p = S.players.get(id);
-    if (p) { p.on = false; addLog(`👋 ${esc(p.n)} 나감`); }
+    if (p) addLog(`👋 ${esc(p.n)} 나감`);
+    S.players.delete(id); delete S.gm[id];
+    if (S.cheers.delete(id)) bcast({ k: 'ch', id, d: null });
+    if (!$('gal').hidden) renderGallery();
+    renderRoster();
     S.dirty = true;
   }
   function sanitizeLook(l) {
@@ -379,7 +391,7 @@
     S.boards.clear(); S.gm = {};
     dur = dur || (kind === 'draw' ? Math.max(60, S.settings.dur) : S.settings.dur);
     S.used.add(q);
-    setGame(Object.assign({}, g, { phase: 'question', kind, round: g.round + 1, q, ans: String(a || '').trim(), exp: String(e || '').trim(), dur, endAt: NOW() + dur * 1000 + 800, marks: {}, lastOut: {}, allSafe: false, part, winners: null, winnerIds: {}, rank: [], autoEndAt: 0, spot: null }));
+    setGame(Object.assign({}, g, { phase: 'question', kind, round: g.round + 1, q, ans: String(a || '').trim(), exp: String(e || '').trim(), dur, endAt: NOW() + dur * 1000 + 800, marks: {}, lastOut: {}, allSafe: false, part, winners: null, winnerIds: {}, rank: [], autoEndAt: 0, spot: null, cmarks: {} }));
     addLog(`${kind === 'draw' ? '🎨' : '📝'} <b>Q${S.game.round}</b> ${esc(q)} <small>(${dur}초)</small>`);
     planBots();
     closePanel();
@@ -387,6 +399,8 @@
   }
   function stopTimer() { const g = S.game; if (g.phase === 'question') setGame(Object.assign({}, g, { endAt: NOW() })); }
   function addTime(sec) { const g = S.game; if (g.phase === 'question') setGame(Object.assign({}, g, { endAt: g.endAt + sec * 1000, dur: g.dur + sec })); }
+  function markCheer(id) { const g = S.game; if (isOut(g, id) && ['question', 'judging', 'reveal'].includes(g.phase)) S.cheered[id] = g.round; }
+  function cheerIds(g) { return g.mode !== 'out' ? [] : [...S.boards.keys()].filter(id => isOut(g, id) && S.players.has(id)); }
   function partIds(g) { const s = new Set(g.part); for (const id of S.boards.keys()) if (!isOut(g, id)) s.add(id); return [...s].filter(id => S.players.has(id)); }
   function reveal() {
     const g = S.game; if (g.phase !== 'judging' && g.phase !== 'question') return;
@@ -395,6 +409,7 @@
       const b = S.boards.get(id);
       S.gm[id] = !b || (!b.img && !b.txt) ? 0 : g.kind === 'draw' ? 1 : (b.txt && g.ans && matches(b.txt, g.ans) ? 1 : null);
     }
+    for (const id of cheerIds(g)) { const b = S.boards.get(id); S.gm[id] = !b.img && !b.txt ? 0 : g.kind === 'draw' ? 1 : (b.txt && g.ans && matches(b.txt, g.ans) ? 1 : null); }
     for (const b of boardList()) bcast(Object.assign({ k: 'bd' }, b));
     setGame(Object.assign({}, g, { phase: 'reveal', part: partIds(g) }));
     openGallery();
@@ -415,10 +430,38 @@
     }
     const ng = Object.assign({}, g, { phase: 'graded', marks, out, lastOut, scores, allSafe, autoEndAt: 0 });
     const left = online().filter(p => !isOut(ng, p.id)).length;
-    if (g.mode === 'out' && g.kind !== 'draw' && S.settings.last && left <= 1 && ids.length > 0) ng.autoEndAt = NOW() + 5000;
+    // 📣 응원단: 같이 푼 답이 맞으면 +2, 응원(팻말·동작)에 참여하면 +1
+    if (g.mode === 'out') {
+      const cp = Object.assign({}, g.cp || {}), cmarks = {};
+      for (const cid of cheerIds(g)) { cmarks[cid] = S.gm[cid] === 1 ? 1 : 0; cp[cid] = (cp[cid] || 0) + cmarks[cid] * 2; }
+      for (const p of online()) if (isOut(g, p.id) && S.cheered[p.id] === g.round) cp[p.id] = (cp[p.id] || 0) + 1;
+      Object.assign(ng, { cp, cmarks, cpTick: (g.cpTick || 0) + 1 });
+      const every = S.settings.cheerEvery | 0;
+      if (every > 0 && ng.cpTick >= every && cheerRevive(ng)) ng.cpTick = 0;
+    }
+    const left2 = online().filter(p => !isOut(ng, p.id)).length;
+    if (g.mode === 'out' && g.kind !== 'draw' && S.settings.last && left2 <= 1 && ids.length > 0) ng.autoEndAt = NOW() + 5000;
     const ok = ids.length - wrong.length;
-    addLog(`✅ Q${g.round} 채점: ${g.kind === 'draw' ? '🎨 칭찬' : '정답'} ${ok}명 / ${ids.length}명` + (g.mode === 'out' && g.kind !== 'draw' ? (allSafe ? ' · 😅 전원 생존' : ` · 탈락 ${wrong.length}명 · 생존 ${left}명`) : ''));
+    addLog(`✅ Q${g.round} 채점: ${g.kind === 'draw' ? '🎨 칭찬' : '정답'} ${ok}명 / ${ids.length}명` + (g.mode === 'out' && g.kind !== 'draw' ? (allSafe ? ' · 😅 전원 생존' : ` · 탈락 ${wrong.length}명 · 생존 ${left2}명`) : ''));
     closeGallery();
+    setGame(ng);
+  }
+  /* 👑 응원왕 부활: 응원 점수가 가장 높은 응원단 학생을 되살려요 (ng를 직접 고쳐요) */
+  function cheerRevive(ng) {
+    const cand = online().filter(p => isOut(ng, p.id) && (ng.cp[p.id] || 0) > 0).sort((a, b) => ng.cp[b.id] - ng.cp[a.id] || a.n.localeCompare(b.n, 'ko'));
+    if (!cand.length) return false;
+    const top = cand.slice(0, Math.max(1, S.settings.cheerTop | 0));
+    const out = Object.assign({}, ng.out), lastOut = Object.assign({}, ng.lastOut), cp = Object.assign({}, ng.cp);
+    top.forEach(p => { delete out[p.id]; delete lastOut[p.id]; cp[p.id] = 0; });
+    Object.assign(ng, { out, lastOut, cp, rev: { ids: top.map(p => p.id), names: top.map(p => p.n), at: Date.now() } });
+    addLog(`👑 응원왕 부활: ${esc(top.map(p => p.n).join(', '))}`);
+    return true;
+  }
+  function cheerReviveNow() {
+    const ng = Object.assign({}, S.game);
+    if (!cheerRevive(ng)) { toast('응원 점수가 있는 응원단이 없어요'); return; }
+    ng.cpTick = 0; if (ng.phase === 'end') Object.assign(ng, { phase: 'lobby', winners: null, winnerIds: {}, rank: [] });
+    ng.autoEndAt = 0;
     setGame(ng);
   }
   function rankOf(g) {
@@ -488,7 +531,11 @@
 
   let lastPl = 0;
   function hostTick() {
-    const g = S.game, now = NOW();
+    const g = S.game, now = NOW(), wall = Date.now();
+    for (const [key, id] of [...S.connKey]) {
+      if (!S.seen.has(key)) S.seen.set(key, wall);
+      else if (wall - S.seen.get(key) > 15000) { try { S.net.drop(key); } catch (_) {} onHostLeave(key); if (id !== '@stage') toast('📶 연결이 끊긴 학생을 명단에서 뺐어요'); }
+    }
     if (g.phase === 'question') {
       if (now >= g.endAt) { setGame(Object.assign({}, g, { phase: 'judging' })); SND.sfx('lock'); setTimeout(reveal, 1600); }
       else if (g.endAt - now > 3500) {
@@ -544,7 +591,7 @@
   const WRONG = ['모르겠어요', '음…', '기술', '에너지', '로봇', '컴퓨터', '발명', '정답!', '?', '디자인', '모터'];
   function planBots() {
     const g = S.game;
-    for (const p of students()) if (p.bot) p.plan = !isOut(g, p.id) ? { at: NOW() + rnd(2000, Math.max(3000, g.dur * 700)) } : null;
+    for (const p of students()) if (p.bot) p.plan = !isOut(g, p.id) || Math.random() < .6 ? { at: NOW() + rnd(2000, Math.max(3000, g.dur * 700)) } : null;
   }
   function botTick(dt) {
     const g = S.game, now = NOW();
@@ -573,6 +620,7 @@
         const d = { img: botImage(['화이팅!', '할 수 있어!', '최고!', '힘내 💪', '응원해요'][Math.floor(Math.random() * 5)]), txt: '' };
         S.cheers.set(p.id, d); bcast({ k: 'ch', id: p.id, d });
       }
+      if (out && g.phase === 'question' && Math.random() < dt * .1) markCheer(p.id);
       if (Math.random() < dt * (g.phase === 'graded' ? .25 : .05)) { p.e = EMOTES[Math.floor(Math.random() * EMOTES.length)].k; p.et = now; S.dirty = true; }
     }
   }
@@ -591,14 +639,18 @@
     if (newQ) {
       if (!isHost()) S.myBoard = { r: g.round, img: null, txt: '', done: false, strokes: [] };
       if (P.phase !== 'none' || NOW() < g.endAt) { SND.sfx('start'); SC.ringBell(); }
-      if (S.role === 'student' && !isOut(g, me) && NOW() < g.endAt - 500) openEditor('board');
+      if (S.role === 'student' && NOW() < g.endAt - 500 && (!isOut(g, me) || g.mode === 'out')) openEditor('board');
       setCam(baseCam());
     }
     if (S.role === 'student') {
       if (P.phase === 'question' && g.phase !== 'question') finishWriting();
-      if (P.out && P.out[me] && !g.out[me] && P.phase !== 'none') { toast('✨ 패자부활! 다시 도전해요!', 'good'); SND.sfx('revive'); }
+      if (g.phase === 'graded' && P.phase !== 'graded' && P.phase !== 'none' && g.cmarks && me in g.cmarks && isOut(g, me)) {
+        if (g.cmarks[me]) { toast('📣 응원단 정답! 응원 점수 +2', 'good'); SND.sfx('good'); } else toast(`📣 다음 문제도 같이 풀어요! (응원 점수 ${(g.cp || {})[me] || 0}점)`);
+      }
+      if (P.out && P.out[me] && !g.out[me] && P.phase !== 'none' && !(g.rev && g.rev.ids.includes(me) && (!P.rev || P.rev.at !== g.rev.at))) { toast('✨ 패자부활! 다시 도전해요!', 'good'); SND.sfx('revive'); }
       if (g.phase === 'graded' && P.phase !== 'graded' && P.phase !== 'none' && (g.part || []).includes(me)) {
-        if (g.marks[me]) { toast(g.kind === 'draw' ? '🎨 미션 성공! 멋진 그림이에요' : '⭕ 정답! 🎉', 'good'); SND.sfx('good'); doEmote('jump', true); }
+        if (false) {}
+        else if (g.marks[me]) { toast(g.kind === 'draw' ? '🎨 미션 성공! 멋진 그림이에요' : '⭕ 정답! 🎉', 'good'); SND.sfx('good'); doEmote('jump', true); }
         else if (g.kind === 'draw') { toast('🎨 다음 그림 미션도 기대할게요!'); }
         else if (g.lastOut[me]) { toast('❌ 아쉽게 탈락… 응원단으로 가요 📣', 'bad'); SND.sfx('bad'); }
         else if (g.allSafe) { toast('😅 모두 틀려서 전원 생존!'); SND.sfx('revive'); }
@@ -612,6 +664,12 @@
       if (S.role === 'student' && g.winnerIds[me]) doEmote('cheer', true);
     }
     if (g.phase !== 'end') $('endOv').hidden = true;
+    if (g.rev && (!P.rev || P.rev.at !== g.rev.at) && P.phase !== 'none') {
+      const mine = S.role === 'student' && g.rev.ids.includes(me);
+      banner(mine ? '👑 응원왕 부활! 다시 도전해요!' : `👑 응원왕 부활! ${g.rev.names.join(', ')}`);
+      SND.sfx('revive'); SC.ringBell(); SC.startConfetti();
+      if (mine) { S.goSeat = true; doEmote('cheer', true); }
+    }
     if ((g.phase === 'lobby' && P.phase !== 'lobby') || (g.phase === 'question' && P.phase !== 'question')) { if (S.camMode === 'audience') setCam(baseCam()); }
     if (g.phase === 'lobby' && P.phase !== 'lobby' && P.phase !== 'none') { closeEditor(); if (S.role === 'student') toast('🔔 새 게임을 준비해요'); }
     SND.mood(g.phase === 'question' || g.phase === 'judging' ? 'tense' : g.phase === 'end' ? 'happy' : 'calm');
@@ -672,7 +730,7 @@
     S.camMode = mode;
     const L = SC.L;
     if (mode === 'follow') { const me = S.players.get(S.id); SC.aim({ yaw: 0, pitch: .42, dist: 10, tx: me ? me.x : 0, ty: 1.4, tz: me ? me.z : 6 }, snap); }
-    if (mode === 'overview') SC.aim({ yaw: 0, pitch: .42, dist: 27, tx: 0, ty: 2, tz: 0 }, snap);
+    if (mode === 'overview') SC.aim({ yaw: 0, pitch: .4, dist: 25, tx: 0, ty: 2, tz: -1.5 }, snap);
     if (mode === 'audience') {
       const me = S.role === 'student' ? S.players.get(S.id) : null, narrow = innerWidth < innerHeight;
       const sp = me && narrow && !isOut(S.game || { mode: '', out: {} }, S.id) ? SC.seatPos(Math.max(0, me.seat | 0), seatN()) : null;
@@ -821,7 +879,8 @@
       const out = isOut(g, p.id);
       const win = g.phase === 'end' && g.winnerIds && g.winnerIds[p.id];
       const kind = p.t ? 'teacher' : win ? 'win' : self ? 'me' : out ? 'out' : 'on';
-      const label = (win ? '👑 ' : out ? '📣 ' : '') + p.n + (g.mode === 'score' && g.round > 0 && !p.t ? ` ${g.scores[p.id] || 0}점` : '');
+      const cpv = out && g.cp ? g.cp[p.id] || 0 : 0;
+      const label = (win ? '👑 ' : out ? (cpv ? `📣${cpv} ` : '📣 ') : '') + p.n + (g.mode === 'score' && g.round > 0 && !p.t ? ` ${g.scores[p.id] || 0}점` : '');
       SC.setTag(v, label, kind);
       v.crown.visible = !!win;
       v.tag.visible = SC.camDist(v.g.position) > 5;
@@ -853,7 +912,7 @@
     c.textAlign = 'center'; c.textBaseline = 'middle';
     const badge = (txt, x, y, bg, fg) => { c.font = `900 40px ${F}`; const w = c.measureText(txt).width + 36; c.fillStyle = bg; SC.rr(c, x, y, w, 60, 16); c.fill(); c.fillStyle = fg; c.fillText(txt, x + w / 2, y + 32); };
     if (g.phase === 'lobby') {
-      c.fillStyle = '#ffd65a'; c.font = `900 120px ${F}`; c.fillText('🔔 도전! 골든벨', W / 2, 170);
+      c.fillStyle = '#ffd65a'; c.font = `900 120px ${F}`; c.fillText('✨ 도전! 골든벨', W / 2, 170);
       c.fillStyle = '#fff'; c.font = `800 46px ${F}`; c.fillText(`방 코드  ${S.room}`, W / 2, 300);
       c.fillStyle = '#9fb3ff'; c.font = `700 38px ${F}`; c.fillText(`${g.mode === 'out' ? '탈락형' : '점수형'} · 지금 ${on}명 입장`, W / 2, 380);
       if (g.round > 0) { c.fillStyle = '#cbd5ff'; c.font = `700 30px ${F}`; c.fillText(`다음 문제를 기다리는 중…`, W / 2, 445); }
@@ -911,7 +970,7 @@
     }
     // 카운트
     const al = alive().length, on = online().length;
-    if (g.mode === 'out') { $('cAlive').textContent = `🙋 생존 ${al}`; $('cCheer').textContent = `📣 응원단 ${on - al}`; $('cCheer').hidden = false; }
+    if (g.mode === 'out') { $('cAlive').textContent = `🙋 생존 ${al}`; $('cCheer').textContent = S.role === 'student' && isOut(g, S.id) && g.phase !== 'lobby' ? `📣 내 응원 점수 ${(g.cp || {})[S.id] || 0}점` : `📣 응원단 ${on - al}`; $('cCheer').hidden = false; }
     else { $('cAlive').textContent = `👥 ${on}명`; $('cCheer').hidden = S.role !== 'student'; $('cCheer').textContent = `💯 내 점수 ${g.scores[S.id] || 0}점`; }
     $('hint').hidden = isStage() || !(S.role === 'student' ? canMove() : g.phase === 'lobby');
     if (isStage() && !$('stLobby').hidden) $('stCount').textContent = on;
@@ -923,10 +982,26 @@
       if (g.phase === 'question' && now > g.endAt) finishWriting();
     }
   }
+  /* 👑 응원왕 순위판 */
+  let ctKey = '';
+  function renderCheerTop() {
+    const g = S.game;
+    const outs = g.mode === 'out' && g.phase !== 'lobby' ? online().filter(p => isOut(g, p.id)) : [];
+    const every = isHost() ? S.settings.cheerEvery | 0 : (g.cheerEvery | 0);
+    const top = outs.map(p => ({ n: p.n, c: (g.cp || {})[p.id] || 0, me: p.id === S.id })).sort((a, b) => b.c - a.c || a.n.localeCompare(b.n, 'ko')).slice(0, 3);
+    const left = every > 0 ? Math.max(1, every - (g.cpTick || 0)) : 0;
+    const key = outs.length + '|' + JSON.stringify(top) + '|' + left;
+    if (key === ctKey) return; ctKey = key;
+    $('cheerTop').hidden = !outs.length;
+    if (!outs.length) return;
+    $('cheerTop').innerHTML = `<b>👑 응원왕 순위</b>` + top.map((t, i) => `<div class="${t.me ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i]} ${esc(t.n)}</span><i>${t.c}점</i></div>`).join('') +
+      `<small>${left ? `${left}문제 뒤 1등 부활!` : '선생님이 부활시켜 줄 수 있어요'}<br>맞히면 +2 · 응원하면 +1</small>`;
+  }
   function updateFloatBtns() {
     if (S.role !== 'student' || !S.game) return;
     const g = S.game, out = isOut(g, S.id);
-    $('edReopen').hidden = !($('ed').hidden && !out && g.phase === 'question' && NOW() < g.endAt - 400);
+    $('edReopen').hidden = !($('ed').hidden && (!out || g.mode === 'out') && g.phase === 'question' && NOW() < g.endAt - 400);
+    $('edReopen').textContent = out ? '📣 응원단 답 쓰기' : '✏️ 답 고치기';
     $('cheerBtn').hidden = !($('ed').hidden && out && g.phase !== 'lobby');
     const me = S.players.get(S.id), sp = me && me.seat >= 0 ? SC.seatPos(me.seat, seatN()) : null;
     $('goSeatBtn').hidden = !(sp && canMove() && !(out && g.phase !== 'lobby' && g.phase !== 'end') && !S.goSeat && Math.hypot(me.x - sp.x, me.z - sp.z) > 1);
@@ -1001,7 +1076,11 @@
       if (draw) $('edQ').textContent = g.q.replace(/^🎨\s*/, '🎨 ');
       $('edTxt').placeholder = draw ? '🏷 작품 제목 (선택)' : '⌨️ 글자로도 답을 적을 수 있어요 (선택)';
       $('edDone').textContent = draw ? '✅ 다 그렸어요' : '✅ 다 썼어요';
-      $('edTip').textContent = draw ? '그림 미션이에요! 보드에 그림을 그려요. 시간이 끝나면 지금 그림이 그대로 제출돼요.' : '시간이 끝나면 지금 쓴 답이 그대로 제출돼요. 글자로 쓴 답은 채점할 때 참고해요.';
+      if (isOut(g, S.id)) {
+        $('edQ').textContent = '📣 응원단 도전! ' + $('edQ').textContent;
+        $('edDone').textContent = '📣 다 썼어요';
+        $('edTip').textContent = draw ? '응원단도 그림 미션에 참여해요! 선생님이 ⭕를 주면 응원 점수 +2' : '응원단도 같이 풀어요! 맞히면 응원 점수 +2, 응원(팻말·동작)하면 +1. 응원 점수 1등은 응원왕으로 부활해요 👑';
+      } else $('edTip').textContent = draw ? '그림 미션이에요! 보드에 그림을 그려요. 시간이 끝나면 지금 그림이 그대로 제출돼요.' : '시간이 끝나면 지금 쓴 답이 그대로 제출돼요. 글자로 쓴 답은 채점할 때 참고해요.';
       if (S.myBoard.img && !ED.strokes.length) { const im = new Image(); im.onload = () => { if (!ED.strokes.length) { edc.drawImage(im, 0, 0, 800, 500); $('edEmpty').hidden = true; } }; im.src = S.myBoard.img; }
     } else {
       const c = S.cheers.get(S.id);
@@ -1066,7 +1145,7 @@
     else if (g.phase === 'question') h = `<span class="info">Q${g.round} · ✏️ 제출 ${subs}/${ids.length}</span>` + B('gal', '🖼 보드 보기') + B('more', '⏱ +10초') + B('stop', '⏹ 시간 끝내기', 'gold');
     else if (g.phase === 'judging') h = `<span class="info">✋ 펜 내려놓기… 곧 보드를 공개해요</span>`;
     else if (g.phase === 'reveal') h = `<span class="info">Q${g.round} · 보드 공개!</span>` + B('gal', '🖼 보드 모아 채점하기', 'gold');
-    else if (g.phase === 'graded') h = `<span class="info">Q${g.round} 채점 완료${g.mode === 'out' ? ` · 생존 ${alive().length}` : ''}</span>` + B('ask', '✍️ 다음 문제', 'gold') + B('bank', '📚 문제 은행') + B('gal', '🖼 보드') + (g.mode === 'out' && out ? B('revive', '✨ 패자부활') : '') + B('end', '🏆 게임 종료');
+    else if (g.phase === 'graded') h = `<span class="info">Q${g.round} 채점 완료${g.mode === 'out' ? ` · 생존 ${alive().length}` : ''}</span>` + B('ask', '✍️ 다음 문제', 'gold') + B('bank', '📚 문제 은행') + B('gal', '🖼 보드') + (g.mode === 'out' && out ? B('crev', '👑 응원왕 부활') + B('revive', '✨ 모두 부활') : '') + B('end', '🏆 게임 종료');
     else if (g.phase === 'end') h = `<span class="info">🏆 게임 끝!</span>` + B('new', '🔄 새 게임', 'gold') + (g.mode === 'out' && out ? B('revive', '✨ 패자부활 후 계속') : '') + B('bank', '📚 문제 은행') + (S.boards.size ? B('gal', '🖼 보드') : '');
     $('tbar').innerHTML = h;
   }
@@ -1080,6 +1159,7 @@
     if (a === 'more') addTime(10);
     if (a === 'stop') stopTimer();
     if (a === 'revive') revive();
+    if (a === 'crev') cheerReviveNow();
     if (a === 'end') { if (confirm('게임을 끝내고 우승자를 발표할까요?')) endGame(); }
     if (a === 'new') resetGame();
   });
@@ -1093,21 +1173,22 @@
     return S.boards.get(id);
   }
   function galIds(g) {
-    if (isHost()) return partIds(g);
+    if (isHost()) return partIds(g).concat(cheerIds(g));
     const s = new Set(g.part || []); for (const id of S.boards.keys()) s.add(id);
     return [...s].filter(id => S.players.has(id));
   }
   function afterBoards() { if (!$('gal').hidden) renderGallery(); renderSpot(); updateFloatBtns(); }
   function renderGallery() {
     const g = S.game, host = isHost(), grading = host && g.phase === 'reveal';
-    const ids = galIds(g).sort((a, b) => (S.players.get(a)?.seat | 0) - (S.players.get(b)?.seat | 0));
+    const ord = id => (isOut(g, id) && !(g.lastOut || {})[id] ? 1000 : 0) + (S.players.get(id)?.seat | 0);
+    const ids = galIds(g).sort((a, b) => ord(a) - ord(b));
     const draw = g.kind === 'draw', showSpot = host && ['reveal', 'graded', 'end'].includes(g.phase);
     const spotId = g.spot && g.spot.r === g.round ? g.spot.id : null;
     if (host) {
       $('galTitle').textContent = `Q${g.round} ${draw ? '🎨 그림 미션 ' : ''}${grading ? '채점' : g.phase === 'question' ? '보드 보기 (작성 중)' : '보드'}`;
       $('galAns').textContent = draw ? '그린 보드는 ⭕ 미리 표시 · ⭕ = 칭찬 +1점 · 탈락 없음' : g.ans ? '정답: ' + g.ans : '정답 미입력';
-      const o = ids.filter(id => S.gm[id] === 1).length, x = ids.filter(id => S.gm[id] === 0).length;
-      $('galCnt').textContent = grading ? `⭕ ${o} · ❌ ${x} · 미표시 ${ids.length - o - x}` : `제출 ${ids.filter(id => S.boards.get(id)).length} / ${ids.length}`;
+      const pids = partIds(g), o = pids.filter(id => S.gm[id] === 1).length, x = pids.filter(id => S.gm[id] === 0).length, nc = ids.length - pids.length;
+      $('galCnt').textContent = grading ? `⭕ ${o} · ❌ ${x} · 미표시 ${pids.length - o - x}${nc ? ` · 📣 응원단 답 ${nc}개` : ''}` : `제출 ${ids.filter(id => S.boards.get(id)).length} / ${ids.length}`;
       $('galTip').textContent = (grading ? '보드를 누를 때마다 ⭕ → ❌ 로 바뀌어요. 글자로 쓴 답이 정답과 같으면 미리 ⭕ 표시돼요. ' : '') + (showSpot ? '📺 버튼을 누르면 그 보드를 모두의 화면(무대·학생)에 크게 보여 줘요.' : '');
     } else {
       $('galTitle').textContent = `Q${g.round} 🖼 ${draw ? '친구들의 작품' : '친구들 보드'}`;
@@ -1117,13 +1198,15 @@
     }
     ['galAllO', 'galAllX', 'galConfirm'].forEach(b => $(b).hidden = !grading);
     $('galGrid').innerHTML = ids.map(id => {
-      const p = S.players.get(id), b = boardOf(id), m = grading ? S.gm[id] : g.phase === 'graded' || g.phase === 'end' ? (g.marks || {})[id] : null;
+      let p = S.players.get(id), b = boardOf(id), m = grading ? S.gm[id] : g.phase === 'graded' || g.phase === 'end' ? (g.marks || {})[id] : null;
       const img = b && b.img ? `background-image:url(${b.img})` : '';
       const txtOnly = b && !b.img && b.txt, has = b && (b.img || b.txt);
       const sub = b && b.txt && b.img ? '⌨️ ' + esc(b.txt) : g.phase === 'question' ? (b ? (b.done ? '✅ 제출' : '✏️ 쓰는 중') : '…') : '';
-      return `<div class="gc ${m === 1 ? 'o' : m === 0 ? 'x' : ''} ${!has ? 'empty' : ''} ${spotId === id ? 'spot' : ''} ${id === S.id ? 'me' : ''}" data-id="${esc(id)}">
+      const cheer = g.mode === 'out' && isOut(g, id) && !(g.lastOut || {})[id];
+      if (cheer && m == null && !grading) m = (g.cmarks || {})[id] == null ? null : g.cmarks[id];
+      return `<div class="gc ${cheer ? 'cheer' : ''} ${m === 1 ? 'o' : m === 0 ? 'x' : ''} ${!has ? 'empty' : ''} ${spotId === id ? 'spot' : ''} ${id === S.id ? 'me' : ''}" data-id="${esc(id)}">
         <div class="img" style="${img}">${txtOnly ? `<div class="tOnlyTxt">${esc(b.txt)}</div>` : ''}</div>
-        <div class="nm"><span>${id === S.id ? '⭐ ' : ''}${esc(p ? p.n : '?')}${p && !p.on ? ' (나감)' : ''}</span><i>${sub}</i></div>
+        <div class="nm"><span>${cheer ? '📣 ' : ''}${id === S.id ? '⭐ ' : ''}${esc(p ? p.n : '?')}${p && !p.on ? ' (나감)' : ''}</span><i>${sub}</i></div>
         ${m === 1 ? '<span class="mk">⭕</span>' : m === 0 ? '<span class="mk">❌</span>' : ''}
         ${showSpot && has ? `<button class="spotB${spotId === id ? ' on' : ''}" data-spot="${esc(id)}" title="무대에 크게 보여주기">📺</button>` : ''}
       </div>`;
@@ -1138,8 +1221,8 @@
     if (S.game.phase !== 'reveal') return;
     S.gm[id] = S.gm[id] === 1 ? 0 : 1; SND.sfx('click'); renderGallery();
   });
-  $('galAllO').onclick = () => { partIds(S.game).forEach(id => { const b = S.boards.get(id); S.gm[id] = b && (b.img || b.txt) ? 1 : 0; }); renderGallery(); };
-  $('galAllX').onclick = () => { partIds(S.game).forEach(id => S.gm[id] = 0); renderGallery(); };
+  $('galAllO').onclick = () => { partIds(S.game).concat(cheerIds(S.game)).forEach(id => { const b = S.boards.get(id); S.gm[id] = b && (b.img || b.txt) ? 1 : 0; }); renderGallery(); };
+  $('galAllX').onclick = () => { partIds(S.game).concat(cheerIds(S.game)).forEach(id => S.gm[id] = 0); renderGallery(); };
   $('galConfirm').onclick = confirmGrade;
   $('galClose').onclick = closeGallery;
 
@@ -1380,10 +1463,13 @@
   // 설정
   function renderSet() {
     renderTimeSeg($('setT'), 'set');
+    $('setCheerEvery').value = String(S.settings.cheerEvery | 0); $('setCheerTop').value = String(S.settings.cheerTop || 1);
     $('setSafe').checked = S.settings.safe; $('setLast').checked = S.settings.last;
   }
   $('setSafe').onchange = e => { S.settings.safe = e.target.checked; LS.set('settings', S.settings); };
   $('setLast').onchange = e => { S.settings.last = e.target.checked; LS.set('settings', S.settings); };
+  $('setCheerEvery').onchange = e => { S.settings.cheerEvery = +e.target.value; LS.set('settings', S.settings); setGame(Object.assign({}, S.game, { cheerEvery: S.settings.cheerEvery })); };
+  $('setCheerTop').onchange = e => { S.settings.cheerTop = +e.target.value; LS.set('settings', S.settings); };
   $('botAdd').onclick = () => addBots(10);
   $('botDel').onclick = clearBots;
 
@@ -1418,6 +1504,8 @@
     $('endOv').hidden = false;
   }
   $('endClose').onclick = () => $('endOv').hidden = true;
+  let bannerT = 0;
+  function banner(m) { const b = $('banner'); b.textContent = m; b.hidden = false; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); clearTimeout(bannerT); bannerT = setTimeout(() => b.hidden = true, 4200); }
   let toastT = 0;
   function toast(m, kind = '') { const t = $('toast'); t.textContent = m; t.className = 'show ' + kind; clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 2600); }
 
@@ -1433,7 +1521,7 @@
       if (isHost()) botTick(dt);
       syncViews(dt, t);
       if (S.camMode === 'follow') { const me = S.players.get(S.id); if (me) { const v = S.views.get(S.id); SC.camGoal.tx = v ? v.pos.x : me.x; SC.camGoal.tz = v ? v.pos.z : me.z; SC.camGoal.ty = 1.4 + (v ? v.y : 0); } }
-      updateHud(); drawSB();
+      updateHud(); drawSB(); renderCheerTop();
       slow += dt;
       if (slow > .5) { slow = 0; updateFloatBtns(); if (isHost()) { renderTbar(); renderRun(); if (!$('gal').hidden && S.game.phase === 'question') renderGallery(); } renderRoster(); if (isHost() && !$('panel').hidden && !$('pJoin').hidden) $('joinCount').textContent = online().length; }
     }

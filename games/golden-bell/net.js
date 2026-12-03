@@ -129,7 +129,7 @@
     }
     send(k, m) { if (this.conns.has(k)) this.bc.postMessage({ to: k, k: 'msg', d: m }); }
     broadcast(m, except) { for (const k of this.conns) if (k !== except) this.bc.postMessage({ to: k, k: 'msg', d: m }); }
-    drop(k) { this.conns.delete(k); }
+    drop(k) { if (this.conns.delete(k)) this.bc.postMessage({ to: k, k: 'gone' }); }
     close() { if (!this.bc || this.closed) return; this.closed = true; for (const k of this.conns) this.bc.postMessage({ to: k, k: 'gone' }); this.bc.close(); }
   }
 

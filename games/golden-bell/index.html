@@ -75,6 +75,8 @@
     </div>
   </div>
 
+  <div id="cheerTop" hidden></div>
+  <div id="banner" hidden></div>
   <div id="counts"><span id="cAlive">🙋 생존 0</span><span id="cCheer">📣 응원단 0</span></div>
 
   <div id="qbar" hidden>
@@ -261,6 +263,9 @@
         <div id="setT" class="seg"></div>
         <label class="chk big"><input type="checkbox" id="setSafe"> 😅 모두 틀리면 전원 생존 <small>탈락형에서 남은 학생이 전부 틀리면 아무도 탈락하지 않아요</small></label>
         <label class="chk big"><input type="checkbox" id="setLast"> 🏆 최후의 1인이 남으면 자동으로 우승 발표</label>
+        <label class="f">👑 응원왕 부활 <small>탈락형에서 응원단은 문제를 같이 풀고(맞히면 +2) 응원 팻말·동작으로 응원하면(+1) 응원 점수를 받아요</small></label>
+        <div class="row2s"><select id="setCheerEvery" class="inp"><option value="0">자동 부활 끔 (선생님이 직접)</option><option value="2">2문제마다</option><option value="3">3문제마다</option><option value="5">5문제마다</option></select>
+        <select id="setCheerTop" class="inp"><option value="1">1등 1명 부활</option><option value="2">상위 2명 부활</option><option value="3">상위 3명 부활</option></select></div>
         <label class="f">🧪 테스트 (봇)</label>
         <p class="tip">가짜 학생을 넣어 미리 연습해요. 다른 탭에서 학생으로 들어가 봐도 돼요.</p>
         <div class="rowBtns"><button id="botAdd">🤖 봇 +10</button><button id="botDel">봇 제거</button></div>
