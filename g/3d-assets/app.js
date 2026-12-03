@@ -4,13 +4,15 @@
   const {models,categories}=window.ASSET_CATALOG;
   const filters=$('filters'), groups=$('groups'), query=$('query'), dialog=$('viewer');
   const normalize=text=>text.normalize('NFKC').toLocaleLowerCase('ko').replace(/[\s_-]+/g,'');
-  const file=asset=>`./models/${asset.id}.glb`;
+  const revision=asset=>asset.revision?`?v=${encodeURIComponent(asset.revision)}`:'';
+  const file=asset=>`./models/${asset.id}.glb${revision(asset)}`;
   const downloadName=asset=>asset.downloadName??asset.id+'.glb';
-  const preview=asset=>`./previews/${asset.id}.png`;
+  const preview=asset=>`./previews/${asset.id}.png${revision(asset)}`;
   const formatCount=new Intl.NumberFormat('ko-KR');
   const MB=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2});
   const formatSize=bytes=>bytes<1000000?`${formatCount.format(Math.round(bytes/1000))} KB`:`${MB.format(bytes/1000000)} MB`;
   const clipNames={
+    bridge_traffic:'자동차 주행·보행자 걷기',
     walk:'걷기',flap:'날갯짓',tail_wag:'꼬리 흔들기',shape_pottery:'그릇 빚기',
     guide_reins:'고삐 조종',tug_reins:'고삐 당기기',look_up:'하늘 올려다보기',
     inspect_burr:'도꼬마리 살피기',shift_weight:'몸의 중심 옮기기',pedal:'페달 밟기',
@@ -242,6 +244,7 @@
       if(selector.options.length){
         $('motion').hidden=false;
         player.choose(selector.value);
+        if(asset.autoplay&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true);
       }
     }catch(error){
       if(id!==attempt)return;

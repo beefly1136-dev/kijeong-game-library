@@ -407,10 +407,14 @@ window.ASSET_CATALOG = {
       "category": "bridges",
       "collection": "건설 기술 · 교량",
       "description": "양끝 교대의 받침 위에 주황색 I형 거더 세 개와 상판을 얹은 단경간 모형입니다.",
-      "bytes": 8948,
-      "faces": 372,
-      "clips": [],
-      "parts": []
+      "bytes": 55808,
+      "faces": 1096,
+      "clips": [
+        "bridge_traffic"
+      ],
+      "parts": [],
+      "revision": "traffic",
+      "autoplay": true
     },
     {
       "id": "bridge_warren_truss",
@@ -418,10 +422,14 @@ window.ASSET_CATALOG = {
       "category": "bridges",
       "collection": "건설 기술 · 교량",
       "description": "상판 양쪽에 삼각형 부재가 반복되는 워런 트러스를 배치했습니다.",
-      "bytes": 14900,
-      "faces": 780,
-      "clips": [],
-      "parts": []
+      "bytes": 61800,
+      "faces": 1504,
+      "clips": [
+        "bridge_traffic"
+      ],
+      "parts": [],
+      "revision": "traffic",
+      "autoplay": true
     },
     {
       "id": "bridge_deck_arch",
@@ -429,10 +437,14 @@ window.ASSET_CATALOG = {
       "category": "bridges",
       "collection": "건설 기술 · 교량",
       "description": "상판 아래에 황금색 아치 리브 두 개를 두고 짧은 수직재로 상판과 연결했습니다.",
-      "bytes": 27972,
-      "faces": 844,
-      "clips": [],
-      "parts": []
+      "bytes": 74848,
+      "faces": 1568,
+      "clips": [
+        "bridge_traffic"
+      ],
+      "parts": [],
+      "revision": "traffic",
+      "autoplay": true
     },
     {
       "id": "bridge_suspension",
@@ -440,10 +452,14 @@ window.ASSET_CATALOG = {
       "category": "bridges",
       "collection": "건설 기술 · 교량",
       "description": "두 주탑을 지나는 곡선 주케이블과 상판을 매다는 수직 행어를 관찰할 수 있습니다.",
-      "bytes": 88224,
-      "faces": 5024,
-      "clips": [],
-      "parts": []
+      "bytes": 132940,
+      "faces": 5748,
+      "clips": [
+        "bridge_traffic"
+      ],
+      "parts": [],
+      "revision": "traffic",
+      "autoplay": true
     },
     {
       "id": "bridge_cable_stayed",
@@ -451,10 +467,14 @@ window.ASSET_CATALOG = {
       "category": "bridges",
       "collection": "건설 기술 · 교량",
       "description": "중앙 주탑에서 상판 양쪽으로 직선 케이블이 부채꼴로 뻗습니다.",
-      "bytes": 16252,
-      "faces": 1368,
-      "clips": [],
-      "parts": []
+      "bytes": 60916,
+      "faces": 2092,
+      "clips": [
+        "bridge_traffic"
+      ],
+      "parts": [],
+      "revision": "traffic",
+      "autoplay": true
     },
     {
       "id": "bridge_rigid_frame",
@@ -462,10 +482,14 @@ window.ASSET_CATALOG = {
       "category": "bridges",
       "collection": "건설 기술 · 교량",
       "description": "상판과 양쪽 벽체가 하나의 문형 프레임으로 이어진 모형입니다.",
-      "bytes": 5580,
-      "faces": 72,
-      "clips": [],
-      "parts": []
+      "bytes": 52416,
+      "faces": 796,
+      "clips": [
+        "bridge_traffic"
+      ],
+      "parts": [],
+      "revision": "traffic",
+      "autoplay": true
     }
   ]
 };
