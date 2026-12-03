@@ -11,6 +11,7 @@
   const formatCount=new Intl.NumberFormat('ko-KR');
   const MB=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2});
   const formatSize=bytes=>bytes<1000000?`${formatCount.format(Math.round(bytes/1000))} KB`:`${MB.format(bytes/1000000)} MB`;
+  const noMotion='none';
   const clipNames={
     bridge_traffic:'자동차 주행·보행자 걷기',
     walk:'걷기',flap:'날갯짓',tail_wag:'꼬리 흔들기',shape_pottery:'그릇 빚기',
@@ -142,6 +143,7 @@
     renderer.outputEncoding=T.sRGBEncoding;
     stage.append(renderer.domElement);
     const scene=new T.Scene(), model=gltf.scene;
+    const traffic=asset.category==='bridges'?model.getObjectByName('Bridge_Traffic'):null;
     scene.add(model,new T.HemisphereLight(0xfff5e8,0x8c83a9,1.04));
     const key=new T.DirectionalLight(0xfff4de,1.32); key.position.set(3,5,5); scene.add(key);
     const fill=new T.DirectionalLight(0xe0ecff,.45); fill.position.set(-4,3,-4); scene.add(fill);
@@ -191,10 +193,13 @@
         offset.setLength(T.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance));
         camera.position.copy(controls.target).add(offset);controls.update();
       },
-      choose(next){mixer.stopAllAction();adjust(0);elapsed=0;playing=false;current=next;},
+      choose(next){
+        mixer.stopAllAction();adjust(0);elapsed=0;playing=false;current=next;
+        if(traffic)traffic.visible=next!==noMotion;
+      },
       play(enabled){
-        playing=enabled;
-        if(current==='parts')return;
+        playing=enabled&&current!==noMotion;
+        if(current==='parts'||current===noMotion)return;
         const clip=T.AnimationClip.findByName(gltf.animations,current);
         if(clip){const action=mixer.clipAction(clip);action.paused=!enabled;if(enabled)action.play();}
       },
@@ -203,9 +208,12 @@
   }
 
   function setPlaying(playing){
-    $('play').setAttribute('aria-pressed',String(playing));
-    $('play').textContent=playing?'일시 정지':'재생';
-    player?.play(playing);
+    const button=$('play');
+    button.disabled=$('motion-type').value===noMotion;
+    const active=playing&&!button.disabled;
+    button.setAttribute('aria-pressed',String(active));
+    button.textContent=active?'일시 정지':'재생';
+    player?.play(active);
   }
 
   async function open(asset,from){
@@ -227,10 +235,12 @@
     $('poster').src=preview(asset);$('poster').alt=`${asset.name} 렌더링`;
     $('load-status').textContent='3D 모형을 불러오는 중입니다.';
     $('feedback').textContent='';$('viewport').classList.remove('is-ready');
-    $('view-controls').hidden=true;$('motion').hidden=true;setPlaying(false);
+    $('view-controls').hidden=true;$('motion').hidden=true;
     const selector=$('motion-type');
     selector.replaceChildren(...asset.clips.map(name=>new Option(clipNames[name]??name,name)));
     if(asset.parts.length)selector.append(new Option('분리 부품 움직이기','parts'));
+    if(selector.options.length)selector.append(new Option('동작 없음',noMotion));
+    setPlaying(false);
     updateUrl(asset);
     if(!dialog.open)dialog.showModal();document.body.classList.add('has-dialog');
     let gltf;
