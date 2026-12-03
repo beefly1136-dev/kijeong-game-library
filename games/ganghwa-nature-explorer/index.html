@@ -1664,10 +1664,9 @@ function spawnNPC(def,near,forceSp){const ts=npcTiles(def);if(!ts.length)return 
   return npc;}
 function npcRoll(){if(npc)return;const p=period();
   if(p==='N'&&ART.npc_ghost&&Math.random()<.1){spawnNPC(GHOST,false);return;}           // 밤에 가끔 학교 귀신
-  if(p==='N'&&Math.random()<.25){spawnNPC(npcDef('night'),false);return;}            // 밤에는 당직 선생님이 자주 순찰
   if((p==='M'||p==='D')&&Math.random()<(S.stolen?.3:.03)){spawnNPC(MONKEY,false);return;}  // 원숭이 (훔쳐 간 게 있으면 자주)
   if(Math.random()>.016)return;   // 그 밖의 이웃: 하루(시간대 4번)에 약 6%
-  const el=NPCS.filter(d=>d.periods.includes(p)&&!d.hostile);if(el.length)spawnNPC(pick(el),false);}
+  const el=NPCS.filter(d=>d.periods.includes(p));if(el.length)spawnNPC(pick(el),false);}   // 당직 선생님도 다른 이웃과 같은 확률로
 function npcUpdate(dt){if(!npc)return;const n=npc;n.age+=dt;n.fade=Math.min(1,n.fade+dt*1.5);
   if(isDisguised(n)&&!n.leaving&&Math.random()<dt*14)particles.push({x:n.x+rnd(-16,16),y:n.y-6+rnd(-18,4),vy:-rnd(14,30),life:1,c:'#ffd54a'});
   if(n.age>n.life&&!n.leaving)n.leaving=true;if(n.leaving){n.fade-=dt*2.2;if(n.fade<=0){npc=null;}return;}
