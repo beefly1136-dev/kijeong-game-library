@@ -205,6 +205,7 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
 .chip.snd[aria-pressed="false"]{opacity:.55}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #ending{position:fixed;inset:0;z-index:45;overflow:hidden;background:linear-gradient(160deg,#ffe8a8,#3f7a4a 55%,#1d3327);color:#fff;display:flex;align-items:flex-end;animation:cutIn 1.6s ease-out}
+#ending.sea{background:linear-gradient(160deg,#fff1c9,#5aa6c8 45%,#1f4a5a)}
 #ending.true{background:linear-gradient(160deg,#fff4c9,#d99a12 40%,#4a2a6a)}
 #ending .cut-img{position:absolute;inset:-4%;background-size:cover;background-position:center;animation:kb 24s ease-out forwards}
 #ending::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(10,20,14,.82) 100%);pointer-events:none}
@@ -502,7 +503,7 @@ art('player','char/player.png');
 ['gijeong','susan','jinseong','gijeong_sp','jinseong_sp','susan_crash','jinseong_mk','birder','night','night_angry','scarecrow','monkey','ghost'].forEach(k=>art('npc_'+k,`char/npc_${k}.png`));art('logo','ui/logo.png');
 Object.keys(ZONES).forEach(z=>art('bg_'+z,`bg/${z}.png`));
 ['spring','summer','autumn','winter'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
-['ending','ending_true'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
+['ending','ending_true','ending_sea'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
 // 바다 탐사·복원 그림 (assets/manifest.json 에 있으면 자동으로 씀)
 ['boat_1','boat_2','boat_3','seacam','drone'].forEach(k=>art(k,`sea/${k}.png`));
 ['birdhouse','bughotel','dock','reef','trash1','trash2','trash3'].forEach(k=>art('obj_'+k,`obj/${k}.png`));
@@ -1298,12 +1299,13 @@ function renderTitle(b){
       <div class="savegrid"><span><b>${S.day}</b>일차 · ${seasonInfo().n}</span><span><b>${S.total.toLocaleString()}</b>점 · ${esc(rankTitle(S.total))}</span><span>도감 <b>${found}</b> / ${ALL.length}종</span><span>특별 개체 <b>${spFound}</b>마리</span></div></div>`:''}
     ${titleConfirm?`<div class="savecard warn"><div class="ttl">정말 새로 시작할까요?</div><div class="muted">지금까지의 도감, 점수, 장비, 미션이 모두 지워지고 랭킹 점수도 0점부터 다시 시작해요. 되돌릴 수 없어요.</div>
       <div class="titlebtns"><button class="btn" id="tNewYes" style="background:var(--danger)">지우고 새로 시작</button><button class="btn alt" id="tNewNo">취소</button></div></div>`
-    :`<div class="titlebtns">${save?'<button class="btn" id="tCont">▶ 이어하기</button><button class="btn alt" id="tNew">새로 시작하기</button>'+(S.ending?'<button class="btn alt" id="tEnd">🏆 엔딩 다시 보기</button>':''):'<button class="btn" id="tStart">▶ 탐험 시작</button>'}</div>`}
+    :`<div class="titlebtns">${save?'<button class="btn" id="tCont">▶ 이어하기</button><button class="btn alt" id="tNew">새로 시작하기</button>'+(S.ending?'<button class="btn alt" id="tEnd">🏆 엔딩 다시 보기</button>':'')+(S.endingSea?'<button class="btn alt" id="tEndSea">🌊 다시 살아난 강화</button>':''):'<button class="btn" id="tStart">▶ 탐험 시작</button>'}</div>`}
     ${(()=>{const met=NPCS.filter(d=>S.neighbors[d.id]||S.neighbors[d.id+'_sp']||S.neighbors[d.id+'_crash']||S.neighbors[d.id+'_mk']).length;return `<div class="nbboard"><div class="muted">🤝 숨은 이웃 ${met} / ${NPCS.length}</div>${S.neighbors.ghost?'<div class="muted" style="font-size:.8rem">👻 학교 귀신을 만난 적이 있어요…</div>':''}<div class="nbst">${NPCS.map(d=>{const spk=d.sp&&S.neighbors[d.id+'_sp'],crk=S.neighbors[d.id+'_crash'],mkk=S.neighbors[d.id+'_mk'],k=S.neighbors[d.id]||S.neighbors[d.id+'_sp']||crk||mkk,im=ART['npc_'+d.id];return `<span class="${k?'':'unk'}${spk?' sp':''}" title="${k?esc(d.name)+(spk?' · ✨ '+esc(d.sp.name):'')+(crk?' · 🚗 히든':'')+(mkk?' · 🐒 히든':''):'???'}">${crk?'<b class="hid">🚗</b>':''}${mkk?'<b class="hid" style="right:auto;left:2px">🐒</b>':''}<i class="${k&&im?'zoomable':''}" ${k&&im?`data-zoom-src="${im.src}" data-zoom-cap="${esc(d.name)}"`:''}>${im?`<img alt="" src="${im.src}">`:'🧑'}</i><small>${k?esc(d.name):'???'}</small></span>`}).join('')}</div></div>`})()}
   </div>`;
   const go=()=>{closeSheet(true);last=performance.now();};
   const c=$('#tCont');if(c){c.onclick=go;c.focus();}
   const te=$('#tEnd');if(te)te.onclick=()=>{closeSheet(true);showEnding(true);};
+  const ts=$('#tEndSea');if(ts)ts.onclick=()=>{closeSheet(true);showEnding(true,false,true);};
   const st=$('#tStart');if(st){st.onclick=()=>{closeSheet(true);openSheet('intro');};st.focus();}
   const n=$('#tNew');if(n)n.onclick=()=>{titleConfirm=true;renderTitle(b)};
   const no=$('#tNewNo');if(no)no.onclick=()=>{titleConfirm=false;renderTitle(b)};
@@ -1874,7 +1876,7 @@ function renderRestore(b){
     ${ok?'<span class="status approved">복원 완료</span>':open?`<button class="btn" data-rs="${r.id}" ${S.points>=r.cost?'':'disabled'}>${r.cost.toLocaleString()}점</button>`:`<span class="muted" style="font-size:.85rem">${r.st-1}단계를 모두 마치면 열려요</span>`}</div>`}).join('')}</div>`;
   b.querySelectorAll('[data-rs]').forEach(x=>x.onclick=()=>{const r=RESTORE.find(q=>q.id===x.dataset.rs);if(!r||restored(r.id)||S.points<r.cost||!stageOpen(r.st))return;
     S.points-=r.cost;S.restore=S.restore||{};S.restore[r.id]=Date.now();saveNow();updateDots();
-    showPop('🌱',`${r.name} 완료!`,r.id==='dock'?'선착장이 생겼어요! 밀물 때 갯벌 동쪽 끝 선착장에서 배를 탈 수 있어요.':'자연이 조금씩 되살아나요. 돌아온 생물을 찾아보세요!','','new');renderRestore(b);});
+    showPop('🌱',`${r.name} 완료!`,r.id==='dock'?'선착장이 생겼어요! 밀물 때 갯벌 동쪽 끝 선착장에서 배를 탈 수 있어요.':'자연이 조금씩 되살아나요. 돌아온 생물을 찾아보세요!','','new');renderRestore(b);if(seaDone()&&!S.endingSea){closeSheet();checkEnding();}});
 }
 // 물때: 하루(07:00~23:00)에 밀물·썰물이 두 번씩
 const tideLevel=()=>Math.sin(S.clock/480*Math.PI*2+.4);   // +1 밀물 · -1 썰물
@@ -1904,7 +1906,7 @@ const SEA_TRASH=Array.from({length:14},(_,i)=>({x:(4+((i*7.3)%28))*T,y:(2+((i*5.
 const LAYERS={s:{n:'수면',ico:'🌊',need:1},m:{n:'물속',ico:'🫧',need:2},b:{n:'바닥',ico:'🪸',need:3}};
 function seaBlocked(x,y){if(x<T*1.4||y<10||x>SW*T-10||y>SH*T-10)return true;
   if(SEA.layer==='s'){for(const [rx,ry,rr] of SEA_ROCKS)if(Math.hypot(x-rx*T,y-ry*T)<rr*T)return true;if(restored('guardian')&&Math.hypot(x-26*T,y-11*T)<T*1.3)return true;}return false;}
-function enterSea(){atSea=true;mode='sea';SEA.x=2.6*T;SEA.y=11*T;SEA.target=null;SEA.pending=null;SEA.layer='s';seaSpots=[];for(let i=0;i<5;i++)seaSpawn();
+function enterSea(){S.voyages=(S.voyages||0)+1;atSea=true;mode='sea';SEA.x=2.6*T;SEA.y=11*T;SEA.target=null;SEA.pending=null;SEA.layer='s';seaSpots=[];for(let i=0;i<5;i++)seaSpawn();
   $('#seaBar').hidden=false;renderSeaBar();closeSheet();for(const k in keys)keys[k]=false;toast(`⛵ 출항! 기름값 −${FUEL}점. 물결이 일렁이는 곳을 살펴보세요.`,'gold');saveNow();}
 function leaveSea(msg){atSea=false;mode='map';seaSpots=[];$('#seaBar').hidden=true;player.x=DOCK.x-T*.8;player.y=DOCK.y;player.target=null;player.pending=null;last=performance.now();if(msg)toast(msg);saveNow();}
 function renderSeaBar(){const mx=S.sea.boat||1;
@@ -2050,7 +2052,7 @@ function renderAdmin(b){
   <h4>🌱 복원·바다 <span class="muted">수업 시연용</span></h4>
   <div class="arow">${btn('id="adRs"','복원 모두 완료',1)}${btn('id="adSeaGear"','바다 장비 모두',1)}${btn('id="adTide"','밀물로 바꾸기',1)}${btn('id="adSail"','바로 출항',1)}</div>
   <h4>📒 도감·엔딩</h4>
-  <div class="arow">${btn('id="adDex"','모든 생물 발견 처리',1)}${btn('id="adDexSp"','특별 개체까지 모두',1)}${btn('id="adEnd"','엔딩 미리보기',1)}${btn('id="adEndT"','진 엔딩 미리보기',1)}</div>
+  <div class="arow">${btn('id="adDex"','모든 생물 발견 처리',1)}${btn('id="adDexSp"','특별 개체까지 모두',1)}${btn('id="adEnd"','엔딩 미리보기',1)}${btn('id="adEndT"','진 엔딩 미리보기',1)}${btn('id="adEndSea"','바다 엔딩 미리보기',1)}</div>
   <div class="arow" style="margin-top:18px"><button class="btn" id="adOff" style="background:var(--danger)">관리자 모드 끄기</button></div>
   </div>`;
   const re=m=>{adminMsg=m||'';updateDots();saveNow();renderAdmin(b);};
@@ -2069,6 +2071,7 @@ function renderAdmin(b){
   $('#adDexSp').onclick=()=>{fill(true);re('특별 개체까지 모두 발견한 것으로 바꿨어요.')};
   $('#adEnd').onclick=()=>{closeSheet();showEnding(true,false)};
   $('#adEndT').onclick=()=>{closeSheet();showEnding(true,true)};
+  $('#adEndSea').onclick=()=>{closeSheet();showEnding(true,false,true)};
   $('#adNpcGo').onclick=()=>{const [id,v]=$('#adNpc').value.split(':'),d=id==='monkey'?MONKEY:id==='ghost'?GHOST:npcDef(id);npc=null;const n=spawnNPC(d,true,v==='sp'?true:v==='crash'?'crash':v==='mk'?'mk':false);if(!n){re('나타날 자리가 없어요.');return}adminMsg='';closeSheet();if(d.id!=='scarecrow'&&!n.crash&&!n.mk&&!d.ghost)toast(`🤝 근처에 ${nInfo(n).name}이(가) 나타났어요!`,'gold');};
   $('#adRs').onclick=()=>{S.restore=S.restore||{};RESTORE.forEach(r=>S.restore[r.id]=S.restore[r.id]||Date.now());re('복원 사업을 모두 마친 상태로 바꿨어요.')};
   $('#adSeaGear').onclick=()=>{S.sea={vest:1,boat:3};re('구명조끼와 수중 드론까지 모두 갖췄어요.')};
@@ -2081,24 +2084,35 @@ function renderAdmin(b){
 const ORIG=()=>BASE.filter(s=>!s.ext);
 const dexDone=()=>ORIG().every(s=>S.dex[s.id]?.n);
 const spDone=()=>ORIG().every(s=>S.dex[s.id]?.v?.special);
+const seaDone=()=>RESTORE.every(r=>restored(r.id))&&BASE.filter(s=>s.ext).every(s=>S.dex[s.id]?.n);
 function checkEnding(){
+  if(seaDone()&&!S.endingSea){S.endingSea=Date.now();saveNow();setTimeout(()=>showEnding(false,false,true),600);return;}
   if(dexDone()&&!S.ending){S.ending=Date.now();saveNow();setTimeout(()=>showEnding(false),600);return;}
   if(dexDone()&&spDone()&&!S.endingTrue){S.endingTrue=Date.now();saveNow();setTimeout(()=>showEnding(false,true),600);}
 }
-function showEnding(replay,trueEnd){
-  trueEnd=trueEnd||(replay&&S.endingTrue);
+function showEnding(replay,trueEnd,sea){
+  if(sea)trueEnd=false;else trueEnd=trueEnd||(replay&&S.endingTrue);
   const el=$('#ending'),box=$('#endBox'),fx=$('#endFx');
   mode='end';player.target=null;player.pending=null;for(const k in keys)keys[k]=false;
-  el.className=trueEnd?'true':'';
-  const im=ART[trueEnd?'cut_ending_true':'cut_ending']||ART.cut_ending;$('#endImg').style.backgroundImage=im?`url("${im.src}")`:'';
-  fx.innerHTML='';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<30;i++){const e=document.createElement('i');e.textContent=pick(trueEnd?['✨','🌟','✨']:['🍃','🌸','🍂','❄️','✨']);
+  el.className=sea?'sea':trueEnd?'true':'';
+  const im=ART[sea?'cut_ending_sea':trueEnd?'cut_ending_true':'cut_ending']||ART.cut_ending;$('#endImg').style.backgroundImage=im?`url("${im.src}")`:'';
+  fx.innerHTML='';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<30;i++){const e=document.createElement('i');e.textContent=pick(sea?['🌊','✨','🌸','🐚']:trueEnd?['✨','🌟','✨']:['🍃','🌸','🍂','❄️','✨']);
     e.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*18}px;animation-duration:${7+Math.random()*8}s;animation-delay:${-Math.random()*12}s;--dx:${(Math.random()-.5)*160}px;--r:${(Math.random()-.5)*720}deg`;fx.appendChild(e);}
   const spN=ORIG().filter(s=>S.dex[s.id]?.v?.special).length,obs=Object.values(S.dex).reduce((a,r)=>a+(r.n||0),0);
   const big=BASE.filter(s=>S.dex[s.id]?.max!=null).map(s=>[s,sizePct(s,S.dex[s.id].max)]).sort((a,b)=>b[1]-a[1])[0];
-  const leg=BASE.filter(s=>s.tier===4).length;
-  const slides=[
+  const leg=ORIG().filter(s=>s.tier===4).length;
+  const ext=BASE.filter(s=>s.ext),seaN=ext.filter(s=>s.sea&&S.dex[s.id]?.n).length,seaAll=ext.filter(s=>s.sea).length,rsN=RESTORE.filter(r=>restored(r.id)).length,rsCost=RESTORE.filter(r=>restored(r.id)).reduce((a,r)=>a+r.cost,0);
+  const slides=sea?[
+    ()=>`<div class="cut-day">바다 엔딩</div><h2 id="endTitle">🌊 다시 살아난 강화</h2>
+      <p>쓰레기를 줍고, 새집을 달고, 연못과 논을 살리고, 바다를 지켰어요. 그러자 떠났던 생명들이 하나둘 돌아왔어요. 갯벌에는 알락꼬리마도요가, 바다에는 상괭이와 점박이물범이 다시 찾아왔어요.</p>`,
+    ()=>`<h2 id="endTitle">복원 기록</h2><div class="stats">
+      <div>마친 복원<b>${rsN} / ${RESTORE.length}</b></div><div>복원에 쓴 점수<b>${rsCost.toLocaleString()}</b></div><div>바다 생물<b>${seaN} / ${seaAll}종</b></div>
+      <div>돌아온 생물<b>${ext.filter(s=>S.dex[s.id]?.n).length} / ${ext.length}종</b></div><div>출항 횟수<b>${(S.voyages||0).toLocaleString()}번</b></div><div>전체 도감<b>${BASE.filter(s=>S.dex[s.id]?.n).length} / ${BASE.length}종</b></div></div>`,
+    ()=>`<h2 id="endTitle">그리고 진짜 복원</h2><p>상괭이와 알락꼬리마도요는 실제로 강화 바다와 갯벌을 찾아오는 귀한 생명이에요. 자연을 되살리는 일은 거창한 일이 아니라, 오늘 내가 줍는 쓰레기 하나, 아끼는 물 한 컵에서 시작돼요.</p>`,
+    ()=>`<h2 id="endTitle">강화중 자연 탐험대</h2><div class="credits">기획 · 기정T의 기술가정 놀이터<br>생물 그림 · 게임 제작 · Claude와 함께<br>강화의 바다와 갯벌을 지켜 준 모든 탐험가 여러분, 고마워요!</div>`
+  ]:[
     ()=>`<div class="cut-day">${trueEnd?'진 엔딩':'히든 엔딩'}</div><h2 id="endTitle">${trueEnd?'✨ 빛나는 생명 도감 완성':'🏆 강화의 자연 도감 완성!'}</h2>
-      <p>${trueEnd?`${ORIG().length}종 모두의 특별 개체까지 찾아냈어요. 황금 팥중이부터 분홍 매화마름까지, 아주 드문 생명들도 모두 이 섬 어딘가에 살아 있어요.`:`학교 숲길에서 갯벌까지, ${BASE.length}종의 생물을 모두 만났어요. 전설로 불리던 ${leg}종도 빠짐없이 도감에 남겼어요.`}</p>`,
+      <p>${trueEnd?`${ORIG().length}종 모두의 특별 개체까지 찾아냈어요. 황금 팥중이부터 분홍 매화마름까지, 아주 드문 생명들도 모두 이 섬 어딘가에 살아 있어요.`:`학교 숲길에서 갯벌까지, ${ORIG().length}종의 생물을 모두 만났어요. 전설로 불리던 ${leg}종도 빠짐없이 도감에 남겼어요.`}</p>`,
     ()=>`<h2 id="endTitle">탐험 기록</h2><div class="stats">
       <div>탐험한 날<b>${S.day}일</b></div><div>관찰 횟수<b>${obs.toLocaleString()}번</b></div><div>누적 점수<b>${S.total.toLocaleString()}</b></div>
       <div>최고 체인<b>${S.bestChain}</b></div><div>특별 개체<b>${spN} / ${ORIG().length}</b></div>
@@ -2111,7 +2125,7 @@ function showEnding(replay,trueEnd){
   let i=0;const show=()=>{box.innerHTML=slides[i]()+`<div class="row2"><span class="dots">${slides.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</span></div><div class="row2">${i<slides.length-1?'<button class="btn gold" id="endNext">다음 ▶</button>':'<button class="btn gold" id="endNext">탐험 계속하기</button>'}${i<slides.length-1?'<button class="btn alt" id="endSkip">건너뛰기</button>':''}</div>`;
     $('#endNext').onclick=()=>{if(i<slides.length-1){i++;show();}else close();};const sk=$('#endSkip');if(sk)sk.onclick=close;$('#endNext').focus();};
   const close=()=>{el.hidden=true;fx.innerHTML='';mode=baseMode();last=performance.now();removeEventListener('keydown',kd,true);
-    if(!replay)toast(trueEnd?'🌟 진 엔딩을 봤어요! 처음 화면에서 다시 볼 수 있어요.':'🏆 히든 엔딩을 봤어요! 처음 화면에서 다시 볼 수 있어요.','gold');};
+    if(!replay)toast(sea?'🌊 바다 엔딩을 봤어요! 처음 화면에서 다시 볼 수 있어요.':trueEnd?'🌟 진 엔딩을 봤어요! 처음 화면에서 다시 볼 수 있어요.':'🏆 히든 엔딩을 봤어요! 처음 화면에서 다시 볼 수 있어요.','gold');};
   const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
   el.hidden=false;show();sfx('end');addEventListener('keydown',kd,true);
 }
