@@ -147,10 +147,12 @@
     { icon: "🍅", name: "거꾸로 세우는 케첩 통", desc: "입구를 아래로 뒤집어서 남은 케첩도 쉽게 짜요.", a: "R" },
   ];
 
-  // SCAMPER 문제 그림 (없으면 이모지로 보여요). 새 그림은 scamper-*.webp 이름으로 넣고 여기를 바꿔요.
+  // SCAMPER 문제 그림 (없으면 발명 그림, 그것도 없으면 이모지로 보여요)
   const M1B_IMG = {
-    "지우개 달린 연필": ["m1-eraser-pencil.webp"], "벨크로(찍찍이)": ["m1-velcro.webp"], "주름 빨대": ["m1-bendy-straw.webp"],
-    "포스트잇": ["m1-sticky-note.webp"], "날개 없는 선풍기": ["m1-bladeless-fan.webp"],
+    "페트병과 종이팩": ["scamper-s-pet-bottle.webp"], "지우개 달린 연필": ["scamper-c-eraser-pencil.webp", "m1-eraser-pencil.webp"],
+    "벨크로(찍찍이)": ["scamper-a-velcro.webp", "m1-velcro.webp"], "주름 빨대": ["scamper-m-bendy-straw.webp", "m1-bendy-straw.webp"],
+    "포스트잇": ["scamper-p-sticky-note.webp", "m1-sticky-note.webp"], "날개 없는 선풍기": ["scamper-e-bladeless-fan.webp", "m1-bladeless-fan.webp"],
+    "거꾸로 세우는 케첩 통": ["scamper-r-ketchup.webp"],
   };
   M1B.forEach((q) => { const m = M1B_IMG[q.name] || []; q.img = m[0]; q.fb = m[1]; });
   window.__imgFallback = (im) => {
