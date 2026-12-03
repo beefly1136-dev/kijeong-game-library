@@ -24,21 +24,58 @@
     tile.style.backgroundPosition=`${x/(columns-1)*100}% ${y/(rows-1)*100}%`;
   }
 
+  const individualReferences=new Map();
+  let atlasImage;
+
+  function individualReference(asset){
+    if(!individualReferences.has(asset.id)){
+      atlasImage??=new Promise((resolve,reject)=>{
+        const image=new Image();
+        image.onload=()=>resolve(image);
+        image.onerror=()=>reject(new Error('Furniture images are unavailable'));
+        image.src=housingAtlas;
+      }).catch(error=>{atlasImage=undefined;throw error;});
+      const loaded=atlasImage.then(image=>{
+        const [col,row,columns,rows]=asset.previewTile;
+        const width=image.naturalWidth/columns, height=image.naturalHeight/rows;
+        const canvas=document.createElement('canvas');
+        canvas.width=width*2;canvas.height=height*2;
+        const ctx=canvas.getContext('2d');
+        ctx.imageSmoothingQuality='high';
+        ctx.drawImage(image,col*width,row*height,width,height,0,0,canvas.width,canvas.height);
+        return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+          if(blob)resolve(URL.createObjectURL(blob));
+          else reject(new Error('Furniture image is unavailable'));
+        },'image/png'));
+      }).catch(error=>{individualReferences.delete(asset.id);throw error;});
+      individualReferences.set(asset.id,loaded);
+    }
+    return individualReferences.get(asset.id);
+  }
+
   function openReferences(asset,from){
     referenceOpener=from;
     $('reference-title').textContent=asset.name;
-    const sources=asset.references??[{src:preview(asset),label:'3D 모델 렌더링'}];
+    const single=asset.useIndividualReference;
+    const sources=single?[{label:asset.name+' 개별 모델 이미지'}]:
+      asset.references??[{src:preview(asset),label:'3D 모델 렌더링'}];
     const figures=sources.map(({src,label})=>{
       const figure=document.createElement('figure');
       figure.className='reference-item';
       const link=document.createElement('a');
-      link.href=src;link.target='_blank';link.rel='noopener';
+      link.target='_blank';link.rel='noopener';
       link.setAttribute('aria-label',`${label} 이미지 크게 보기`);
       const image=document.createElement('img');
-      image.src=src;image.alt=label;image.decoding='async';
+      image.alt=label;image.decoding='async';
       const caption=document.createElement('figcaption');
       caption.textContent=label;
       link.append(image);figure.append(link,caption);
+      const show=url=>{image.src=url;link.href=url;};
+      if(single){
+        individualReference(asset).then(show).catch(()=>{
+          link.remove();caption.textContent='개별 이미지를 불러오지 못했습니다.';
+        });
+      }else show(src);
       return figure;
     });
     $('reference-images').replaceChildren(...figures);
@@ -58,6 +95,30 @@
   const noMotion='none';
   const startupClip='powertrain_startup';
   const clipNames={
+    cabinet_doors:"수납장 문 열고 닫기",
+    drawer_slide:"서랍 열고 닫기",
+    drawer_and_doors:"서랍과 하부장 열기",
+    sink_tap:"수전 열고 물 흘리기",
+    induction_power:"인덕션 화구 켜고 끄기",
+    fridge_doors:"냉장실·냉동실 문 열기",
+    table_assembly:"상판과 다리 조립",
+    chair_slide:"의자 당기고 밀기",
+    sofa_cushions:"소파 방석 눌림과 복원",
+    pillow_press:"쿠션 누르고 놓기",
+    television_power:"TV 화면 켜고 끄기",
+    rug_roll:"러그 말고 펼치기",
+    curtains_open:"커튼 닫고 열기",
+    bedding_fold:"이불 걷고 덮기",
+    book_on_shelf:"책장에 책 넣기",
+    desk_lamp_power:"책상 스탠드 켜고 끄기",
+    toilet_lid:"변기 덮개 열고 닫기",
+    shower_door:"샤워부스 문 열고 닫기",
+    shower_spray:"샤워 수전과 물줄기",
+    plant_sway:"화분 잎 흔들림",
+    flower_sway:"꽃병의 꽃 흔들림",
+    book_from_stack:"책 더미에서 한 권 꺼내기",
+    daily_route:"생활 동선 · 현관에서 거실과 학생 방",
+    housework_route:"가사 동선 · 주방에서 식탁",
     [startupClip]:'시동과 동력 전달',
     pistons_and_crankshaft:'피스톤·크랭크축 작동',
     transaxle_gears:'변속기 기어 회전',

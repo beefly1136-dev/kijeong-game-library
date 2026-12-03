@@ -13,10 +13,13 @@ window.ASSET_CATALOG = {
       "name": "3인 가족 아파트 배치 모형",
       "category": "home",
       "collection": "주거 공간 배치 · 전체 모형",
-      "description": "한 층의 아파트를 절개한 모형입니다. 현관과 복도를 기준으로 주방·거실·욕실·학생 방·부모 침실의 배치와 동선을 살펴볼 수 있습니다.",
-      "bytes": 1336352,
-      "faces": 27327,
-      "clips": [],
+      "description": "한 층의 아파트를 절개한 모형입니다. 현관과 복도를 기준으로 주방·거실·욕실·학생 방·부모 침실의 배치와 동선을 살펴볼 수 있습니다. 생활 동선과 가사 동선을 각각 재생할 수 있습니다.",
+      "bytes": 1419328,
+      "faces": 27927,
+      "clips": [
+        "daily_route",
+        "housework_route"
+      ],
       "parts": [],
       "planView": true,
       "preview": "./previews/apartment-layout.webp?v=housing-references",
@@ -31,7 +34,7 @@ window.ASSET_CATALOG = {
           "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
         }
       ],
-      "revision": "housing-references",
+      "revision": "housing-motion-20261204",
       "kind": "housing"
     },
     {
@@ -46,23 +49,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 126688,
+      "bytes": 130320,
       "faces": 3196,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "cabinet_doors"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "kitchen_drawer_base",
@@ -76,23 +76,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 130404,
-      "faces": 3384,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 150904,
+      "faces": 3528,
+      "clips": [
+        "drawer_slide"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "kitchen_corner_base",
@@ -106,23 +103,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 96284,
+      "bytes": 98144,
       "faces": 2068,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "cabinet_doors"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "cooktop_base_cabinet",
@@ -136,23 +130,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 131808,
-      "faces": 3384,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 142308,
+      "faces": 3432,
+      "clips": [
+        "drawer_and_doors"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "kitchen_sink_and_tap",
@@ -166,23 +157,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 207460,
-      "faces": 5300,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 243632,
+      "faces": 5660,
+      "clips": [
+        "sink_tap"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "induction_hob",
@@ -196,23 +184,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 137064,
-      "faces": 5924,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 174704,
+      "faces": 6500,
+      "clips": [
+        "induction_power"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "refrigerator",
@@ -226,23 +211,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 70516,
-      "faces": 2256,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 87256,
+      "faces": 2188,
+      "clips": [
+        "fridge_doors"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "dining_table",
@@ -256,23 +238,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 120024,
+      "bytes": 124900,
       "faces": 1820,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "table_assembly"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "dining_chair",
@@ -286,23 +265,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 136308,
+      "bytes": 139152,
       "faces": 2168,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "chair_slide"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "sage_two_cushion_sofa",
@@ -316,23 +292,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 101628,
+      "bytes": 104324,
       "faces": 2456,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "sofa_cushions"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "linen_throw_pillow",
@@ -346,23 +319,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 43172,
+      "bytes": 44716,
       "faces": 556,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "pillow_press"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "oak_coffee_table",
@@ -376,23 +346,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 119932,
+      "bytes": 124804,
       "faces": 1820,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "table_assembly"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "tv_console",
@@ -406,23 +373,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 142736,
-      "faces": 2572,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 157684,
+      "faces": 2268,
+      "clips": [
+        "cabinet_doors"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "flat_screen_tv",
@@ -436,23 +400,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 57376,
-      "faces": 1496,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 61208,
+      "faces": 1520,
+      "clips": [
+        "television_power"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "woven_area_rug",
@@ -466,23 +427,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 90692,
-      "faces": 956,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 104428,
+      "faces": 1100,
+      "clips": [
+        "rug_roll"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "linen_curtains",
@@ -496,23 +454,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 363180,
+      "bytes": 365916,
       "faces": 13004,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "curtains_open"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "entrance_shoe_cabinet",
@@ -526,23 +481,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 152168,
-      "faces": 3196,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 168216,
+      "faces": 3104,
+      "clips": [
+        "cabinet_doors"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "single_bed",
@@ -556,23 +508,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 230228,
+      "bytes": 233944,
       "faces": 3556,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "bedding_fold"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "student_desk",
@@ -586,23 +535,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 133500,
-      "faces": 2196,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 140440,
+      "faces": 2056,
+      "clips": [
+        "drawer_slide"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "student_chair",
@@ -616,23 +562,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 170092,
+      "bytes": 172940,
       "faces": 2356,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "chair_slide"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "open_bookshelf",
@@ -646,23 +589,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 102384,
-      "faces": 1504,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 110012,
+      "faces": 1552,
+      "clips": [
+        "book_on_shelf"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "student_desk_lamp",
@@ -676,23 +616,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 78200,
-      "faces": 1988,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 90388,
+      "faces": 2132,
+      "clips": [
+        "desk_lamp_power"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "double_bed",
@@ -706,23 +643,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 193980,
+      "bytes": 197692,
       "faces": 3744,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "bedding_fold"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "two_door_wardrobe",
@@ -736,23 +670,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 120360,
-      "faces": 2068,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 139476,
+      "faces": 2024,
+      "clips": [
+        "cabinet_doors"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "wall_mounted_basin",
@@ -766,23 +697,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 124284,
-      "faces": 2864,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 160344,
+      "faces": 3224,
+      "clips": [
+        "sink_tap"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "toilet",
@@ -796,23 +724,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 137552,
+      "bytes": 139916,
       "faces": 2660,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "toilet_lid"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "corner_shower_enclosure",
@@ -826,23 +751,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 131000,
+      "bytes": 132836,
       "faces": 3948,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "shower_door"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "shower_mixer_and_head",
@@ -856,23 +778,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 222428,
-      "faces": 6336,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "bytes": 287400,
+      "faces": 6984,
+      "clips": [
+        "shower_spray"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "small_potted_plant",
@@ -886,23 +805,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 147056,
+      "bytes": 149632,
       "faces": 4152,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "plant_sway"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "dining_flower_vase",
@@ -916,23 +832,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 599320,
+      "bytes": 601900,
       "faces": 23044,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "flower_sway"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "stacked_books",
@@ -946,23 +859,20 @@ window.ASSET_CATALOG = {
         6,
         6
       ],
-      "bytes": 103512,
+      "bytes": 107228,
       "faces": 3384,
-      "references": [
-        {
-          "src": "./references/housing-apartment.webp",
-          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
-        }
+      "clips": [
+        "book_from_stack"
       ],
-      "clips": [],
       "parts": [],
       "camera": [
         3,
         3.6,
         5
       ],
-      "revision": "housing-references",
-      "kind": "housing"
+      "revision": "housing-motion-20261204",
+      "kind": "housing",
+      "useIndividualReference": true
     },
     {
       "id": "horse_brown",
