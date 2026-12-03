@@ -25,3 +25,9 @@ GitHub Pages와 GitHub Actions만으로 사이트·게임·이미지·음악을 
 `github-pages-build.mjs`에는 사이트 템플릿·스타일·작은 로고 폰트와 빌드 코드가 포함되어 있습니다. 실행 시 임시 `site/` 소스와 `.pages-dist/` 배포본을 만듭니다. 기존 게임 원본은 수정하지 않고 배포본에서 GitHub Pages 주소로 경로를 바꿉니다. 비밀번호·개인정보·토큰을 공개 저장소에 올리지 마세요.
 
 주소가 바뀌므로 기존 사이트의 브라우저별 게임 저장 기록은 자동 이동되지 않습니다. 게임이 제공하는 내보내기·불러오기를 사용할 수 있습니다.
+
+## 실시간 서버 게임 (servers/)
+
+GitHub Pages는 정적 파일만 제공하므로, 실시간 서버가 필요한 게임은 `servers/` 아래에 둡니다. Pages 배포에는 포함되지 않습니다.
+
+- `servers/dice-rally/`: 주사위 랠리(교사 `/teacher` · TV 무대 `/stage` · 학생 폰 `/play`). 루트의 `render.yaml`로 Render에 고정 주소 서버 하나로 배포합니다. 자세한 방법은 `servers/dice-rally/사용방법_README.txt`를 보세요.

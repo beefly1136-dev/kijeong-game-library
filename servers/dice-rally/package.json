@@ -1,0 +1,20 @@
+{
+  "name": "dice-rally",
+  "version": "1.0.0",
+  "private": true,
+  "description": "교실 대형 TV 보드판 + 모둠 대표 스마트폰 연동 웹 보드게임 '주사위 랠리'",
+  "scripts": {
+    "gen-sounds": "node scripts/generate-sounds.mjs",
+    "build:client": "npm --prefix client run build",
+    "build:server": "npm --prefix server run build",
+    "build": "npm run build:client && npm run build:server",
+    "start": "node server/dist/index.js",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "install:all": "npm --prefix client ci --include=dev && npm --prefix server ci --include=dev",
+    "cloud-build": "npm run install:all && npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

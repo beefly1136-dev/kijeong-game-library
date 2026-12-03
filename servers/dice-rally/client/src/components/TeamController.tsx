@@ -1,0 +1,936 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Dices, Flame, Sparkles, RefreshCw, Send, ArrowLeft } from 'lucide-react';
+import { AVATAR_OPTIONS, ITEM_LABELS, RoomState, RpsChoice } from '../types';
+import { socket } from '../socket';
+
+interface TeamControllerProps {
+  initialRoomCode?: string;
+}
+
+const EMOJIS = ['👏', '🔥', '😂', '😱', '😈', '💖'];
+
+export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode = '' }) => {
+  const [room, setRoom] = useState<RoomState | null>(null);
+  const [myTeamId, setMyTeamId] = useState<string | null>(null);
+  const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const [joinName, setJoinName] = useState('');
+  const [joinAvatar, setJoinAvatar] = useState('');
+  const [joinColor, setJoinColor] = useState('');
+  const [error, setError] = useState('');
+  const [useDouble, setUseDouble] = useState(false);
+  const [quizTextInput, setQuizTextInput] = useState('');
+  const [chosungInput, setChosungInput] = useState('');
+  const [nameDraft, setNameDraft] = useState('');
+  const lastShakeRef = useRef(0);
+
+  const myTeamIdRef = useRef<string | null>(null);
+  myTeamIdRef.current = myTeamId;
+
+  useEffect(() => {
+    // 1) Immediately load room via plain HTTP so team list appears right away!
+    fetch(`/api/room${initialRoomCode ? `?code=${encodeURIComponent(initialRoomCode)}` : ''}`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && res.room) setRoom(res.room);
+      })
+      .catch(() => {});
+
+    // 2) Join/rejoin room on EVERY socket connect (including initial connect & mobile reconnect!)
+    const joinSocketRoom = () => {
+      socket.emit(
+        'room:join_viewer',
+        { roomCode: initialRoomCode || undefined },
+        (res: { ok: boolean; room?: RoomState; error?: string }) => {
+          if (!res?.ok || !res.room) {
+            setError(res?.error || '게임 방에 연결할 수 없습니다. 잠시 후 새로고침 해주세요.');
+            return;
+          }
+          setError('');
+          setRoom(res.room);
+          const targetTeamId =
+            myTeamIdRef.current || sessionStorage.getItem(`dice-rally-team-${res.room.roomCode}`);
+          if (targetTeamId && res.room.teams.some((t) => t.id === targetTeamId)) {
+            socket.emit(
+              'team:claim',
+              { roomCode: res.room.roomCode, teamId: targetTeamId },
+              (cRes: { ok: boolean; room?: RoomState }) => {
+                if (cRes?.ok && cRes.room) {
+                  setMyTeamId(targetTeamId);
+                  setRoom(cRes.room);
+                }
+              }
+            );
+          }
+        }
+      );
+    };
+
+    if (socket.connected) joinSocketRoom();
+    socket.on('connect', joinSocketRoom);
+
+    const onState = (next: RoomState) => {
+      setRoom(next);
+    };
+    const onConnectErr = () => {
+      setError('서버와 실시간 연결 재시도 중... 잠시만 기다려주세요.');
+    };
+    socket.on('room:state', onState);
+    socket.on('connect_error', onConnectErr);
+
+    return () => {
+      socket.off('connect', joinSocketRoom);
+      socket.off('room:state', onState);
+      socket.off('connect_error', onConnectErr);
+    };
+  }, [initialRoomCode]);
+
+  const myTeam = room?.teams.find((t) => t.id === myTeamId) ?? null;
+
+  useEffect(() => {
+    if (myTeam) setNameDraft(myTeam.name);
+  }, [myTeam?.id]);
+
+  useEffect(() => {
+    setQuizTextInput('');
+    setChosungInput('');
+  }, [room?.turnNumber, room?.activeEvent?.type]);
+
+  // Shake-to-roll accelerometer
+  useEffect(() => {
+    if (!room || !myTeam || room.status !== 'playing') return;
+    const currentTeam = room.teams[room.currentTeamIndex];
+    const isMyRollTurn = currentTeam?.id === myTeam.id && room.turnPhase === 'waiting_roll';
+    if (!isMyRollTurn) return;
+
+    const onMotion = (e: DeviceMotionEvent) => {
+      const acc = e.accelerationIncludingGravity;
+      if (!acc) return;
+      const mag = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+      const now = Date.now();
+      if (mag > 32 && now - lastShakeRef.current > 2000) {
+        lastShakeRef.current = now;
+        handleRollDice();
+      }
+    };
+    window.addEventListener('devicemotion', onMotion);
+    return () => window.removeEventListener('devicemotion', onMotion);
+  }, [room, myTeam, useDouble]);
+
+  const handleSelectSlot = (teamId: string) => {
+    const slot = room?.teams.find((t) => t.id === teamId);
+    if (!slot) return;
+    setSelectedSlotId(teamId);
+    setJoinName(slot.name);
+    setJoinAvatar(slot.avatar);
+    setJoinColor(slot.color);
+    setError('');
+  };
+
+  const handleConfirmJoin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!room || !selectedSlotId) return;
+    const trimmed = joinName.trim();
+    if (!trimmed) {
+      setError('우리 모둠 이름을 입력해주세요!');
+      return;
+    }
+    socket.emit(
+      'team:claim',
+      {
+        roomCode: room.roomCode,
+        teamId: selectedSlotId,
+        customName: trimmed,
+        avatar: joinAvatar || undefined,
+        color: joinColor || undefined,
+      },
+      (res: { ok: boolean; room?: RoomState; error?: string }) => {
+        if (!res?.ok) {
+          setError(res?.error || '입장에 실패했습니다.');
+          return;
+        }
+        setMyTeamId(selectedSlotId);
+        setSelectedSlotId(null);
+        try {
+          sessionStorage.setItem(`dice-rally-team-${room.roomCode}`, selectedSlotId);
+        } catch {}
+        if (res.room) setRoom(res.room);
+      }
+    );
+  };
+
+  const handleRollDice = () => {
+    if (!room || !myTeam) return;
+    navigator.vibrate?.(60);
+    socket.emit('game:roll', {
+      roomCode: room.roomCode,
+      teamId: myTeam.id,
+      useDoubleItem: useDouble,
+    });
+    setUseDouble(false);
+  };
+
+  if (!room) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-6 flex flex-col items-center justify-center text-center gap-3">
+        <div className="text-6xl animate-bounce">🎲</div>
+        <div className="font-display text-2xl text-amber-300">게임 방에 연결하는 중...</div>
+        {error && <div className="text-sm text-rose-300 bg-rose-500/20 px-4 py-2 rounded-xl">{error}</div>}
+      </div>
+    );
+  }
+
+  // ---- STEP 1: SELECT SLOT & WRITE CUSTOM TEAM NAME! ----
+  if (!myTeam) {
+    if (selectedSlotId) {
+      return (
+        <div className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-5 flex flex-col items-center justify-center">
+          <form
+            onSubmit={handleConfirmJoin}
+            className="w-full max-w-md bg-white/10 backdrop-blur-md border-2 border-amber-400 rounded-3xl p-5 space-y-4 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedSlotId(null)}
+              className="text-xs text-slate-300 flex items-center gap-1"
+            >
+              <ArrowLeft className="w-4 h-4" /> 다른 모둠 자리 고르기
+            </button>
+
+            <div className="text-center space-y-2">
+              <img
+                src={joinAvatar}
+                alt="마스코트"
+                className="w-24 h-24 rounded-3xl object-cover mx-auto border-4 shadow-xl"
+                style={{ borderColor: joinColor || '#FACC15' }}
+              />
+              <h1 className="font-display text-3xl text-amber-300">우리 모둠 이름 정하기!</h1>
+              <p className="text-xs text-slate-200">모둠원들과 상의해서 멋진 모둠 이름을 직접 적어주세요.</p>
+            </div>
+
+            <div>
+              <label className="text-xs text-amber-200 font-bold block mb-1.5">모둠 이름 (최대 14글자)</label>
+              <input
+                value={joinName}
+                onChange={(e) => setJoinName(e.target.value)}
+                maxLength={14}
+                autoFocus
+                placeholder="예: 번개여우단, 1모둠 짱"
+                className="w-full bg-slate-900 border-2 border-amber-400 rounded-2xl px-4 py-3.5 text-center font-display text-2xl text-white focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <div className="text-xs text-slate-300 mb-1.5 text-center">캐릭터 말 선택 (선택사항)</div>
+              <div className="grid grid-cols-4 gap-2">
+                {AVATAR_OPTIONS.map((av) => (
+                  <button
+                    type="button"
+                    key={av.path}
+                    onClick={() => {
+                      setJoinAvatar(av.path);
+                      setJoinColor(av.color);
+                    }}
+                    className={`rounded-2xl overflow-hidden border-4 transition ${
+                      joinAvatar === av.path ? 'border-amber-300 scale-105' : 'border-transparent opacity-70'
+                    }`}
+                  >
+                    <img src={av.path} alt={av.label} className="w-full aspect-square object-cover" />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {error && <div className="text-xs text-rose-300 bg-rose-500/20 p-2 rounded-xl text-center">{error}</div>}
+
+            <button
+              type="submit"
+              className="btn-toy w-full bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 text-2xl py-4 rounded-2xl"
+            >
+              🚀 이 이름으로 입장하기!
+            </button>
+          </form>
+        </div>
+      );
+    }
+
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-4 flex flex-col">
+        <div className="text-center py-4">
+          <div className="inline-block bg-amber-400 text-slate-950 font-display text-sm px-3 py-0.5 rounded-full mb-1">
+            🎲 주사위 랠리 · 방 코드 {room.roomCode}
+          </div>
+          <h1 className="font-display text-3xl text-white">우리 모둠 자리를 선택하세요!</h1>
+          <p className="text-xs text-slate-300 mt-1">
+            자리를 선택하면 <strong className="text-amber-300">모둠 이름</strong>을 직접 입력하고 입장할 수 있어요!
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 max-w-md w-full mx-auto flex-1">
+          {room.teams.map((team, idx) => (
+            <button
+              key={team.id}
+              onClick={() => handleSelectSlot(team.id)}
+              className="btn-toy bg-white/10 hover:bg-white/20 border-2 rounded-3xl p-3.5 flex items-center gap-4 text-left"
+              style={{ borderColor: team.color }}
+            >
+              <img
+                src={team.avatar}
+                alt={team.name}
+                className="w-16 h-16 rounded-2xl object-cover border-2 shrink-0"
+                style={{ borderColor: team.color }}
+              />
+              <div className="flex-1 min-w-0">
+                <div className="text-xs font-bold opacity-75" style={{ color: team.color }}>
+                  TEAM {idx + 1}
+                </div>
+                <div className="font-display text-xl text-white truncate">{team.name}</div>
+                <div className="text-xs mt-0.5">
+                  {team.connected ? (
+                    <span className="text-amber-300">🟢 입장 중 (눌러서 이 폰으로 인계)</span>
+                  ) : (
+                    <span className="text-emerald-300">✨ 탭해서 모둠 이름 쓰고 입장하기!</span>
+                  )}
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // ---- STEP 2: LOBBY WAITING ----
+  if (room.status === 'lobby') {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-5 flex flex-col items-center">
+        <div className="w-full max-w-md space-y-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 px-3 py-1 rounded-full font-bold">
+              🟢 모둠 입장 완료!
+            </span>
+            <button
+              onClick={() => setMyTeamId(null)}
+              className="text-xs text-slate-300 underline flex items-center gap-1"
+            >
+              <RefreshCw className="w-3.5 h-3.5" /> 다른 모둠 선택
+            </button>
+          </div>
+
+          <div
+            className="bg-white/10 border-4 rounded-3xl p-5 flex flex-col items-center gap-3 text-center shadow-2xl"
+            style={{ borderColor: myTeam.color }}
+          >
+            <img
+              src={myTeam.avatar}
+              alt={myTeam.name}
+              className="w-28 h-28 rounded-3xl object-cover border-4 shadow-xl"
+              style={{ borderColor: myTeam.color }}
+            />
+            <div className="w-full">
+              <label className="text-xs text-slate-300 block mb-1">우리 모둠 이름 수정</label>
+              <div className="flex gap-2">
+                <input
+                  value={nameDraft}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  maxLength={14}
+                  className="flex-1 bg-slate-900 border border-white/25 rounded-2xl px-3.5 py-2 text-center font-display text-xl text-white"
+                />
+                <button
+                  onClick={() =>
+                    socket.emit('team:update', { roomCode: room.roomCode, teamId: myTeam.id, name: nameDraft })
+                  }
+                  className="btn-toy bg-amber-400 text-slate-950 px-4 rounded-2xl text-sm"
+                >
+                  저장
+                </button>
+              </div>
+            </div>
+
+            <div className="w-full pt-1">
+              <div className="text-xs text-slate-300 mb-2">캐릭터 말 바꾸기</div>
+              <div className="grid grid-cols-4 gap-2">
+                {AVATAR_OPTIONS.map((av) => (
+                  <button
+                    key={av.path}
+                    onClick={() =>
+                      socket.emit('team:update', {
+                        roomCode: room.roomCode,
+                        teamId: myTeam.id,
+                        avatar: av.path,
+                        color: av.color,
+                      })
+                    }
+                    className={`rounded-2xl overflow-hidden border-4 transition ${
+                      myTeam.avatar === av.path ? 'border-amber-300 scale-105' : 'border-transparent opacity-75'
+                    }`}
+                  >
+                    <img src={av.path} alt={av.label} className="w-full aspect-square object-cover" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-amber-400/15 border border-amber-300/40 rounded-2xl p-4 text-center">
+            <div className="font-display text-xl text-amber-300 animate-pulse">TV 화면을 봐주세요! 📺</div>
+            <p className="text-xs text-slate-200 mt-1">
+              선생님이 게임을 시작하면 이 화면이 우리 모둠 컨트롤러로 바뀝니다!
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ---- STEP 3: FINISHED ----
+  if (room.status === 'finished') {
+    const sorted = [...room.teams].sort((a, b) => b.score - a.score);
+    const rank = sorted.findIndex((t) => t.id === myTeam.id) + 1;
+    return (
+      <div className="min-h-screen bg-slate-950 text-white p-6 flex flex-col items-center justify-center text-center gap-4">
+        <img
+          src={myTeam.avatar}
+          alt={myTeam.name}
+          className="w-32 h-32 rounded-3xl border-4 shadow-2xl"
+          style={{ borderColor: myTeam.color }}
+        />
+        <h1 className="font-display text-4xl text-amber-300">🏆 최종 {rank}위!</h1>
+        <div className="font-display text-2xl">{myTeam.name}</div>
+        <div className="font-display text-4xl text-emerald-300">{myTeam.score}점</div>
+        <p className="text-sm text-slate-300">TV 시상식 화면에서 특별상 결과를 확인하세요! 🎉</p>
+      </div>
+    );
+  }
+
+  // ---- STEP 4: ACTIVE GAME CONTROLLER ----
+  const currentTeam = room.teams[room.currentTeamIndex];
+  const isMyTurn = currentTeam?.id === myTeam.id;
+  const sorted = [...room.teams].sort((a, b) => b.score - a.score);
+  const myRank = sorted.findIndex((t) => t.id === myTeam.id) + 1;
+  const ev = room.activeEvent;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 text-white flex flex-col">
+      {/* Persistent Team Top HUD */}
+      <header
+        className="px-4 py-3 bg-slate-950/90 border-b-4 flex items-center justify-between gap-3 sticky top-0 z-20"
+        style={{ borderColor: myTeam.color }}
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <img
+            src={myTeam.avatar}
+            alt={myTeam.name}
+            className="w-12 h-12 rounded-2xl object-cover border-2 shrink-0"
+            style={{ borderColor: myTeam.color }}
+          />
+          <div className="min-w-0">
+            <div className="font-display text-lg truncate flex items-center gap-1.5">
+              <span>{myTeam.name}</span>
+              {room.feverTime && <span className="text-xs bg-pink-500 px-1.5 py-0.5 rounded-full">2X</span>}
+            </div>
+            <div className="text-xs text-slate-300">
+              현재 {myRank}위 · {myTeam.laps}바퀴 완주
+            </div>
+          </div>
+        </div>
+        <div className="text-right shrink-0">
+          <div className="font-display text-2xl text-amber-300 leading-none">{myTeam.score}점</div>
+          <div className="flex justify-end gap-1 mt-1">
+            {myTeam.items.map((it, i) => (
+              <span key={i} className="text-xs bg-white/15 px-1.5 rounded">
+                {ITEM_LABELS[it].icon}
+              </span>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 p-4 flex flex-col items-center justify-center max-w-md w-full mx-auto">
+        {/* A. DICE ROLL TURN */}
+        {!ev && isMyTurn && room.turnPhase === 'waiting_roll' && (
+          <div className="w-full space-y-4 text-center">
+            <div className="bg-amber-400/20 border-2 border-amber-400 rounded-2xl p-3">
+              <div className="font-display text-2xl text-amber-300">🎯 우리 모둠 차례입니다!</div>
+              <div className="text-xs text-amber-100 mt-0.5">
+                아직 주사위를 안 굴린 모둠원에게 폰을 넘겨주세요!
+              </div>
+            </div>
+
+            {myTeam.items.includes('double_dice') && myTeam.islandTurns === 0 && (
+              <button
+                onClick={() => setUseDouble((v) => !v)}
+                className={`w-full py-3 px-4 rounded-2xl border-2 font-display text-lg transition flex items-center justify-center gap-2 ${
+                  useDouble
+                    ? 'bg-amber-400 text-slate-950 border-white shadow-lg'
+                    : 'bg-white/10 text-amber-200 border-amber-400/40'
+                }`}
+              >
+                <Sparkles className="w-5 h-5" />
+                <span>{useDouble ? '✅ 황금 주사위 2배권 ON!' : '🎲 황금 주사위 2배권 사용하기'}</span>
+              </button>
+            )}
+
+            <motion.button
+              whileTap={{ scale: 0.92 }}
+              onClick={handleRollDice}
+              className="btn-toy w-full aspect-square max-h-64 rounded-[2.5rem] bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 text-slate-950 flex flex-col items-center justify-center gap-3 shadow-[0_12px_40px_rgba(245,158,11,0.45)] border-4 border-yellow-100"
+            >
+              <Dices className="w-20 h-20 stroke-[2.2]" />
+              <span className="font-display text-4xl">
+                {myTeam.islandTurns > 0 ? '탈출 주사위 굴리기!' : '주사위 굴리기!'}
+              </span>
+              <span className="text-sm font-bold opacity-80">버튼을 누르거나 폰을 흔드세요!</span>
+            </motion.button>
+          </div>
+        )}
+
+        {/* B. WAITING */}
+        {!ev && (!isMyTurn || room.turnPhase !== 'waiting_roll') && (
+          <div className="w-full bg-white/10 border border-white/15 rounded-3xl p-6 text-center space-y-3">
+            <img
+              src={currentTeam?.avatar}
+              alt={currentTeam?.name}
+              className="w-24 h-24 rounded-3xl object-cover mx-auto border-4 shadow-xl"
+              style={{ borderColor: currentTeam?.color }}
+            />
+            <div className="font-display text-2xl text-amber-300">
+              {isMyTurn ? '🎲 주사위가 굴러갑니다!!' : `${currentTeam?.name}의 차례!`}
+            </div>
+            <p className="text-sm text-slate-300">
+              TV 화면을 함께 보면서 아래 응원 이모지를 날려보세요!
+            </p>
+          </div>
+        )}
+
+        {/* C. ACTIVE EVENTS */}
+        {ev && (
+          <div className="w-full space-y-4">
+            {/* C1. QUIZ (Direct Text Input for Nonsense + 4-Choice for Standard!) */}
+            {ev.type === 'quiz' && (
+              <>
+                {((ev.phase === 'answering' && ev.teamId === myTeam.id) ||
+                  (ev.phase === 'steal_answering' && ev.stealerTeamId === myTeam.id)) && (
+                  <div className="space-y-3">
+                    <div className="bg-sky-500/20 border-2 border-sky-400 rounded-2xl p-3 text-center">
+                      <div className="font-display text-xl text-sky-200">
+                        {ev.quiz.inputType === 'text' ? '⌨️ 정답을 직접 입력하세요!' : '❓ 정답 보기를 누르세요!'} ({ev.timeLeft}초)
+                      </div>
+                      <p className="text-sm mt-1 text-white font-bold">{ev.quiz.question}</p>
+                    </div>
+
+                    {ev.quiz.inputType === 'text' ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          if (!quizTextInput.trim()) return;
+                          socket.emit('event:quiz_answer', {
+                            roomCode: room.roomCode,
+                            teamId: myTeam.id,
+                            textAnswer: quizTextInput.trim(),
+                          });
+                          setQuizTextInput('');
+                        }}
+                        className="space-y-3"
+                      >
+                        <input
+                          value={quizTextInput}
+                          onChange={(e) => setQuizTextInput(e.target.value)}
+                          autoFocus
+                          placeholder="정답을 직접 입력!"
+                          className="w-full bg-slate-900 border-2 border-amber-400 rounded-2xl px-4 py-4 text-center font-display text-2xl text-white focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          className="btn-toy w-full bg-amber-400 text-slate-950 py-4 rounded-2xl text-2xl flex items-center justify-center gap-2"
+                        >
+                          <Send className="w-6 h-6" /> 정답 제출하기!
+                        </button>
+                      </form>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-2.5">
+                        {(ev.quiz.options ?? []).map((opt, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() =>
+                              socket.emit('event:quiz_answer', {
+                                roomCode: room.roomCode,
+                                teamId: myTeam.id,
+                                optionIndex: idx,
+                              })
+                            }
+                            className="btn-toy bg-sky-500 hover:bg-sky-400 text-slate-950 py-4 px-4 rounded-2xl text-left text-lg flex items-center gap-3"
+                          >
+                            <span className="w-8 h-8 rounded-xl bg-slate-950/20 flex items-center justify-center shrink-0">
+                              {idx + 1}
+                            </span>
+                            <span>{opt}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {ev.phase === 'steal_open' && ev.teamId !== myTeam.id && (
+                  <motion.button
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => {
+                      navigator.vibrate?.(100);
+                      socket.emit('event:quiz_buzz', { roomCode: room.roomCode, teamId: myTeam.id });
+                    }}
+                    className="btn-toy w-full py-14 rounded-[2.5rem] bg-gradient-to-b from-rose-400 to-red-600 text-white border-4 border-rose-200 flex flex-col items-center gap-2 animate-pulse"
+                  >
+                    <span className="text-6xl">🚨</span>
+                    <span className="font-display text-4xl">가로채기 버저!!</span>
+                    <span className="text-sm">가장 먼저 눌러서 정답을 뺏으세요!</span>
+                  </motion.button>
+                )}
+
+                {ev.phase === 'answering' && ev.teamId !== myTeam.id && (
+                  <div className="bg-white/10 rounded-3xl p-5 text-center space-y-2">
+                    <div className="font-display text-2xl text-sky-300">퀴즈 도전 중!</div>
+                    <p className="text-sm text-slate-200">
+                      상대 모둠이 틀리면 여기에 <strong className="text-rose-300">가로채기 버저</strong>가 뜹니다!
+                    </p>
+                  </div>
+                )}
+
+                {ev.phase === 'result' && (
+                  <div className="bg-white/10 border-2 border-amber-400 rounded-3xl p-5 text-center font-display text-xl text-amber-200">
+                    {ev.resultMessage}
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* C2. RPS */}
+            {ev.type === 'rps' && (
+              <>
+                {ev.phase === 'choosing' && ev.teamId === myTeam.id && (
+                  <div className="space-y-3 text-center">
+                    <div className="font-display text-2xl text-rose-300">✊ 선생님과 가위바위보!</div>
+                    {ev.teamChoice ? (
+                      <div className="bg-emerald-500/20 border-2 border-emerald-400 rounded-2xl p-5 font-display text-2xl text-emerald-200">
+                        🔒 패 선택 완료! 선생님을 기다리는 중...
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-3 gap-3">
+                        {(
+                          [
+                            ['scissors', '✌️', '가위'],
+                            ['rock', '✊', '바위'],
+                            ['paper', '✋', '보'],
+                          ] as [RpsChoice, string, string][]
+                        ).map(([val, icon, label]) => (
+                          <button
+                            key={val}
+                            onClick={() =>
+                              socket.emit('event:rps_team', {
+                                roomCode: room.roomCode,
+                                teamId: myTeam.id,
+                                choice: val,
+                              })
+                            }
+                            className="btn-toy bg-rose-500 hover:bg-rose-400 text-white py-6 rounded-3xl flex flex-col items-center gap-1"
+                          >
+                            <span className="text-5xl">{icon}</span>
+                            <span className="font-display text-xl">{label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {ev.phase === 'choosing' && ev.teamId !== myTeam.id && (
+                  <div className="space-y-3 text-center bg-white/10 rounded-3xl p-5 border border-amber-400/40">
+                    <div className="font-display text-2xl text-amber-300">🔮 관전 승패 예측 베팅!</div>
+                    <p className="text-xs text-slate-200">누가 이길까요? 맞히면 보너스 +70점!</p>
+                    <div className="grid grid-cols-2 gap-3 pt-1">
+                      <button
+                        onClick={() =>
+                          socket.emit('event:rps_bet', { roomCode: room.roomCode, teamId: myTeam.id, bet: 'team' })
+                        }
+                        className={`btn-toy py-4 rounded-2xl text-lg ${
+                          ev.bets[myTeam.id] === 'team' ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-white'
+                        }`}
+                      >
+                        도전 모둠 승리!
+                      </button>
+                      <button
+                        onClick={() =>
+                          socket.emit('event:rps_bet', { roomCode: room.roomCode, teamId: myTeam.id, bet: 'teacher' })
+                        }
+                        className={`btn-toy py-4 rounded-2xl text-lg ${
+                          ev.bets[myTeam.id] === 'teacher' ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-white'
+                        }`}
+                      >
+                        선생님 승리!
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {ev.phase !== 'choosing' && (
+                  <div className="bg-white/10 border-2 border-amber-400 rounded-3xl p-5 text-center font-display text-xl text-amber-200">
+                    {ev.phase === 'reveal' ? '가위~ 바위~ 보!! 🥁' : ev.resultMessage}
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* C3. STEAL */}
+            {ev.type === 'steal' && (
+              <div className="space-y-3 text-center">
+                {ev.teamId === myTeam.id && ev.phase === 'pick_card' && (
+                  <>
+                    <div className="font-display text-2xl text-purple-300">🃏 찬스 카드 1장을 선택하세요!</div>
+                    <div className="grid grid-cols-3 gap-2.5">
+                      {ev.cards.map((c, idx) => (
+                        <button
+                          key={c.id}
+                          onClick={() =>
+                            socket.emit('event:steal_card', {
+                              roomCode: room.roomCode,
+                              teamId: myTeam.id,
+                              cardIndex: idx,
+                            })
+                          }
+                          className="btn-toy bg-purple-600 text-white py-7 rounded-2xl flex flex-col items-center gap-1"
+                        >
+                          <span className="text-4xl">🃏</span>
+                          <span className="font-display text-base">카드 {idx + 1}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {ev.teamId === myTeam.id && ev.phase === 'pick_target' && (
+                  <>
+                    <div className="font-display text-2xl text-rose-300">😈 점수를 뺏을 모둠을 고르세요!</div>
+                    <div className="grid grid-cols-1 gap-2.5">
+                      {room.teams
+                        .filter((t) => t.id !== myTeam.id)
+                        .map((t) => (
+                          <button
+                            key={t.id}
+                            onClick={() =>
+                              socket.emit('event:steal_target', {
+                                roomCode: room.roomCode,
+                                teamId: myTeam.id,
+                                targetTeamId: t.id,
+                              })
+                            }
+                            className="btn-toy bg-slate-800 border-2 rounded-2xl p-3 flex items-center justify-between"
+                            style={{ borderColor: t.color }}
+                          >
+                            <div className="flex items-center gap-3">
+                              <img src={t.avatar} alt={t.name} className="w-11 h-11 rounded-xl object-cover" />
+                              <span className="font-display text-lg">{t.name}</span>
+                            </div>
+                            <span className="font-display text-amber-300">{t.score}점</span>
+                          </button>
+                        ))}
+                    </div>
+                  </>
+                )}
+
+                {(ev.teamId !== myTeam.id || ev.phase === 'result') && (
+                  <div className="bg-white/10 rounded-3xl p-5 font-display text-xl text-purple-200">
+                    {ev.phase === 'result' ? ev.resultMessage : '😱 상대 모둠이 찬스 카드를 고르는 중...'}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* C4. BONUS */}
+            {ev.type === 'bonus' && (
+              <div className="text-center space-y-3">
+                {ev.phase === 'opening' && ev.teamId === myTeam.id ? (
+                  <button
+                    onClick={() => socket.emit('event:bonus_open', { roomCode: room.roomCode, teamId: myTeam.id })}
+                    className="btn-toy w-full py-12 rounded-[2.5rem] bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-display text-3xl flex flex-col items-center gap-2"
+                  >
+                    <span className="text-6xl">🎁</span>
+                    <span>보물 상자 열기!!</span>
+                  </button>
+                ) : (
+                  <div className="bg-white/10 border-2 border-amber-300 rounded-3xl p-5 font-display text-xl text-amber-200">
+                    {ev.phase === 'result' ? ev.rewardLabel : '✨ 보물 상자를 여는 중...'}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* C5. ALL-TEAM MINIGAMES (including Easy Multi-Answer Chosung!) */}
+            {ev.type === 'minigame' && (
+              <div className="space-y-3 text-center">
+                {ev.phase === 'ready' && (
+                  <div className="bg-orange-500/20 border-2 border-orange-400 rounded-3xl p-6 space-y-2">
+                    <Flame className="w-12 h-12 text-amber-300 mx-auto" />
+                    <div className="font-display text-2xl text-amber-300">전 모둠 미니게임 준비!</div>
+                    <p className="text-sm text-slate-200">TV 화면을 보고 선생님 시작 신호를 기다리세요!</p>
+                  </div>
+                )}
+
+                {ev.phase === 'playing' && ev.gameKind === 'nunchi' && (
+                  <div className="space-y-3">
+                    <div className="font-display text-2xl text-amber-300">🦊 눈치 게임! 번호 1개 선택 ({ev.timeLeft}초)</div>
+                    <div className="grid grid-cols-3 gap-3">
+                      {[1, 2, 3].map((num) => (
+                        <button
+                          key={num}
+                          onClick={() =>
+                            socket.emit('event:minigame_action', {
+                              roomCode: room.roomCode,
+                              teamId: myTeam.id,
+                              payload: { choice: num },
+                            })
+                          }
+                          className={`btn-toy py-10 rounded-3xl font-display text-5xl ${
+                            ev.nunchiChoices[myTeam.id] === num
+                              ? 'bg-emerald-400 text-slate-950 border-4 border-white'
+                              : 'bg-indigo-600 text-white'
+                          }`}
+                        >
+                          {num}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {ev.phase === 'playing' && ev.gameKind === 'tap_relay' && (
+                  <div className="space-y-2">
+                    <div className="font-display text-xl text-amber-300">
+                      남은 시간 {ev.timeLeft}초 · 현재 {ev.tapCounts[myTeam.id] ?? 0}회!
+                    </div>
+                    <motion.button
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => {
+                        navigator.vibrate?.(12);
+                        socket.emit('event:minigame_action', {
+                          roomCode: room.roomCode,
+                          teamId: myTeam.id,
+                          payload: { tap: true },
+                        });
+                      }}
+                      className="btn-toy w-full py-20 rounded-[2.5rem] bg-gradient-to-b from-orange-400 via-rose-500 to-pink-600 text-white border-4 border-amber-200 font-display text-5xl select-none touch-manipulation"
+                    >
+                      🔥 연타!! 🔥
+                    </motion.button>
+                  </div>
+                )}
+
+                {ev.phase === 'playing' && ev.gameKind === 'chosung' && ev.chosung && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs px-1">
+                      <span className="text-sky-300 font-bold">남은 시간 {ev.timeLeft}초</span>
+                      <span className="text-emerald-300 font-bold">
+                        우리 모둠 성공: {ev.chosungSubmissions.filter((s) => s.teamId === myTeam.id).length}개!
+                      </span>
+                    </div>
+                    <div className="font-display text-6xl tracking-[0.28em] text-amber-300 bg-slate-900 border-2 border-amber-400/50 rounded-2xl py-4">
+                      {ev.chosung.chosung}
+                    </div>
+                    <div className="text-xs text-slate-300">
+                      초성에 맞는 2글자 단어를 계속 입력하세요! (중복 제외 모두 인정)
+                    </div>
+                    {ev.chosungLastNotice && (
+                      <div className="text-xs font-bold text-amber-200 bg-white/10 py-1.5 px-3 rounded-xl">
+                        {ev.chosungLastNotice}
+                      </div>
+                    )}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!chosungInput.trim()) return;
+                        socket.emit('event:minigame_action', {
+                          roomCode: room.roomCode,
+                          teamId: myTeam.id,
+                          payload: { answer: chosungInput },
+                        });
+                        setChosungInput('');
+                      }}
+                      className="flex gap-2"
+                    >
+                      <input
+                        value={chosungInput}
+                        onChange={(e) => setChosungInput(e.target.value)}
+                        autoFocus
+                        placeholder="2글자 단어 입력!"
+                        className="flex-1 bg-slate-900 border-2 border-amber-400 rounded-2xl px-4 py-3 text-xl text-white text-center font-display"
+                      />
+                      <button
+                        type="submit"
+                        className="btn-toy bg-amber-400 text-slate-950 px-5 rounded-2xl flex items-center gap-1 text-lg"
+                      >
+                        <Send className="w-5 h-5" /> 제출
+                      </button>
+                    </form>
+                  </div>
+                )}
+
+                {ev.phase === 'result' && (
+                  <div className="bg-white/10 border-2 border-amber-400 rounded-3xl p-5 font-display text-xl text-amber-200">
+                    {ev.resultMessage}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* C6. ROULETTE */}
+            {ev.type === 'roulette' && (
+              <div className="text-center">
+                {ev.phase === 'ready' && ev.teamId === myTeam.id ? (
+                  <button
+                    onClick={() => socket.emit('event:roulette_spin', { roomCode: room.roomCode, teamId: myTeam.id })}
+                    className="btn-toy w-full py-14 rounded-[2.5rem] bg-gradient-to-b from-fuchsia-400 to-purple-600 text-white font-display text-3xl flex flex-col items-center gap-2"
+                  >
+                    <span className="text-6xl">🎡</span>
+                    <span>운명의 룰렛 돌리기!!</span>
+                  </button>
+                ) : (
+                  <div className="bg-white/10 border-2 border-purple-400 rounded-3xl p-5 font-display text-xl text-purple-200">
+                    {ev.phase === 'result' ? ev.resultMessage : '🎡 룰렛이 돌아가는 중! TV를 보세요!'}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* C7. OFFLINE / ISLAND */}
+            {(ev.type === 'offline' || ev.type === 'island') && (
+              <div className="bg-white/10 border-2 border-pink-400/50 rounded-3xl p-5 text-center space-y-2">
+                <div className="font-display text-2xl text-amber-300">{ev.tileTitle}</div>
+                <p className="text-sm text-slate-200">
+                  {ev.type === 'offline' ? ev.mission.description : ev.resultMessage}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      {/* Bottom Live Emoji Bar */}
+      <footer className="p-3 bg-slate-950/90 border-t border-white/15 sticky bottom-0">
+        <div className="max-w-md mx-auto">
+          <div className="text-[11px] text-slate-400 text-center mb-1.5">TV 화면으로 응원 이모지 발사!</div>
+          <div className="grid grid-cols-6 gap-2">
+            {EMOJIS.map((em) => (
+              <motion.button
+                key={em}
+                whileTap={{ scale: 0.78 }}
+                onClick={() => socket.emit('emoji:send', { roomCode: room.roomCode, teamId: myTeam.id, emoji: em })}
+                className="bg-white/10 hover:bg-white/20 rounded-2xl py-2.5 text-2xl flex items-center justify-center"
+              >
+                {em}
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};

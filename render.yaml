@@ -1,0 +1,19 @@
+# Render 블루프린트: 주사위 랠리 서버를 고정 주소 하나로 24시간 운영합니다.
+# Render 대시보드 → New → Blueprint → 이 저장소 선택으로 만들 수 있어요.
+services:
+  - type: web
+    name: dice-rally
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: servers/dice-rally
+    buildCommand: npm run cloud-build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - servers/dice-rally/**
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
