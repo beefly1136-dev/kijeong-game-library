@@ -9,7 +9,15 @@
   const formatCount=new Intl.NumberFormat('ko-KR');
   const MB=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2});
   const formatSize=bytes=>bytes<1000000?`${formatCount.format(Math.round(bytes/1000))} KB`:`${MB.format(bytes/1000000)} MB`;
-  const clipNames={walk:'걷기',flap:'날갯짓',tail_wag:'꼬리 흔들기'};
+  const clipNames={
+    walk:'걷기',flap:'날갯짓',tail_wag:'꼬리 흔들기',shape_pottery:'그릇 빚기',
+    guide_reins:'고삐 조종',tug_reins:'고삐 당기기',look_up:'하늘 올려다보기',
+    inspect_burr:'도꼬마리 살피기',shift_weight:'몸의 중심 옮기기',pedal:'페달 밟기',
+    point_up:'하늘 가리키기',raise_hand:'손 들기',sail_away:'항해와 깃발 흔들림',
+    open_strap:'붙임띠 열기',open_flap:'가방 덮개 열기',spin_clay:'물레 돌리기',
+    roll_wheels:'바퀴 돌리기',survey:'카메라와 탐사 팔 조작',scan_sky:'망원경 방향 조절',
+    tick:'초침 움직이기',treadle_drive:'발판과 바퀴 구동',glide:'활공',fire_flicker:'불꽃 타오르기'
+  };
   let category='all', activeAsset, opener, attempt=0, pending, player, engines;
 
   const filterButtons=new Map();
@@ -27,14 +35,16 @@
     card.dataset.type=asset.category;
     card.querySelector('img').src=preview(asset);
     card.querySelector('.card-title').textContent=asset.name;
-    card.querySelector('.motion-pill').hidden=asset.clips.length===0;
+    const motion=card.querySelector('.motion-pill');
+    motion.hidden=asset.clips.length===0;
+    if(asset.clips.length)motion.textContent=clipNames[asset.clips[0]]??asset.clips[0];
     const button=card.querySelector('button');
     button.setAttribute('aria-label',`${asset.name} 3D로 보기`);
     button.addEventListener('click',()=>open(asset,button));
     card.querySelector('.card-meta span').textContent=categories[asset.category];
     const download=card.querySelector('a'); download.href=file(asset); download.download=asset.id+'.glb';
     download.setAttribute('aria-label',`${asset.name} GLB 받기`);
-    const terms=normalize([asset.name,asset.id,asset.scene,asset.description,categories[asset.category]].join(' '));
+    const terms=normalize([asset.name,asset.id,asset.scene,asset.description,categories[asset.category],...asset.clips.map(name=>clipNames[name]??name)].join(' '));
     return {asset,card,terms};
   });
   function render(){
@@ -48,6 +58,9 @@
   query.addEventListener('input',render);
   $('clear').addEventListener('click',()=>{category='all';query.value='';render();query.focus();});
   $('featured').addEventListener('click',event=>open(models.find(a=>a.id==='lilienthal_glider'),event.currentTarget));
+  for(const button of document.querySelectorAll('.compare-open')){
+    button.addEventListener('click',()=>open(models.find(a=>a.id===button.dataset.model),button,button.dataset.clip));
+  }
   render();
 
   function updateUrl(asset){
@@ -172,7 +185,7 @@
     player?.play(playing);
   }
 
-  async function open(asset,from){
+  async function open(asset,from,initialClip){
     if(!asset)return;
     activeAsset=asset;opener=from;
     const id=++attempt;
@@ -194,6 +207,7 @@
     const selector=$('motion-type');
     selector.replaceChildren(...asset.clips.map(name=>new Option(clipNames[name]??name,name)));
     if(asset.parts.length)selector.append(new Option('분리 부품 움직이기','parts'));
+    if(asset.clips.includes(initialClip))selector.value=initialClip;
     updateUrl(asset);
     if(!dialog.open)dialog.showModal();document.body.classList.add('has-dialog');
     let gltf;
@@ -205,7 +219,11 @@
       if(id!==attempt){disposeModel(gltf.scene);return;}
       player=makePlayer(T,gltf,asset);
       $('viewport').classList.add('is-ready');$('load-status').textContent='';$('view-controls').hidden=false;
-      if(selector.options.length){$('motion').hidden=false;player.choose(selector.value);}
+      if(selector.options.length){
+        $('motion').hidden=false;
+        player.choose(selector.value);
+        if(initialClip&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true);
+      }
     }catch(error){
       if(id!==attempt)return;
       if(gltf&&!player)disposeModel(gltf.scene);

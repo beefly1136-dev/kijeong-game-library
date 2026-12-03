@@ -65,9 +65,11 @@ window.ASSET_CATALOG = {
       "category": "people",
       "scene": "1장 · 도자기 물레",
       "description": "낮은 나무 의자에 앉아 두 손으로 그릇을 빚는 모습입니다.",
-      "bytes": 200280,
+      "bytes": 209400,
       "faces": 2032,
-      "clips": [],
+      "clips": [
+        "shape_pottery"
+      ],
       "parts": []
     },
     {
@@ -76,9 +78,11 @@ window.ASSET_CATALOG = {
       "category": "people",
       "scene": "1장 · 전차",
       "description": "붉은 튜닉을 입고 서서 두 손으로 고삐를 쥔 기수입니다.",
-      "bytes": 206416,
+      "bytes": 215560,
       "faces": 2128,
-      "clips": [],
+      "clips": [
+        "guide_reins"
+      ],
       "parts": []
     },
     {
@@ -87,9 +91,11 @@ window.ASSET_CATALOG = {
       "category": "people",
       "scene": "1장 · 마차",
       "description": "검은 실크햇과 코트를 차려입고 마부석에 앉은 인물입니다.",
-      "bytes": 202648,
+      "bytes": 211796,
       "faces": 2232,
-      "clips": [],
+      "clips": [
+        "tug_reins"
+      ],
       "parts": []
     },
     {
@@ -98,9 +104,11 @@ window.ASSET_CATALOG = {
       "category": "people",
       "scene": "3장 · 망원경",
       "description": "흰 깃이 달린 긴 로브 차림으로 관찰 노트를 든 갈릴레이입니다.",
-      "bytes": 229512,
+      "bytes": 237596,
       "faces": 2160,
-      "clips": [],
+      "clips": [
+        "look_up"
+      ],
       "parts": []
     },
     {
@@ -109,9 +117,11 @@ window.ASSET_CATALOG = {
       "category": "people",
       "scene": "5장 · 도꼬마리",
       "description": "허리를 숙여 손에 든 도꼬마리 열매를 살펴보는 인물입니다.",
-      "bytes": 202468,
+      "bytes": 210216,
       "faces": 2020,
-      "clips": [],
+      "clips": [
+        "inspect_burr"
+      ],
       "parts": []
     },
     {
@@ -120,9 +130,11 @@ window.ASSET_CATALOG = {
       "category": "people",
       "scene": "7장 · 글라이더",
       "description": "글라이더 틀을 잡는 자세로 양팔을 들어 올린 비행가입니다.",
-      "bytes": 198496,
+      "bytes": 209132,
       "faces": 1988,
-      "clips": [],
+      "clips": [
+        "shift_weight"
+      ],
       "parts": []
     },
     {
@@ -131,9 +143,11 @@ window.ASSET_CATALOG = {
       "category": "people",
       "scene": "7장 · 자전거",
       "description": "손잡이와 발판에 손과 발을 올리고 자전거에 앉은 자세입니다.",
-      "bytes": 189508,
+      "bytes": 199588,
       "faces": 1992,
-      "clips": [],
+      "clips": [
+        "pedal"
+      ],
       "parts": []
     },
     {
@@ -142,9 +156,11 @@ window.ASSET_CATALOG = {
       "category": "people",
       "scene": "7장 · 글라이더",
       "description": "하늘을 올려다보는 19세기 독일 마을 사람 네 명입니다.",
-      "bytes": 672456,
+      "bytes": 705312,
       "faces": 7876,
-      "clips": [],
+      "clips": [
+        "point_up"
+      ],
       "parts": []
     },
     {
@@ -153,9 +169,11 @@ window.ASSET_CATALOG = {
       "category": "people",
       "scene": "8장 · 발명의 가치",
       "description": "교복을 입고 서 있는 학생 세 명입니다. 가운데 학생은 손을 들고 있습니다.",
-      "bytes": 578964,
+      "bytes": 603820,
       "faces": 6104,
-      "clips": [],
+      "clips": [
+        "raise_hand"
+      ],
       "parts": []
     },
     {
@@ -164,9 +182,11 @@ window.ASSET_CATALOG = {
       "category": "vehicles",
       "scene": "7장 · 해상 시계",
       "description": "나무 선체에 크림색 돛과 붉은 깃발을 단 세 돛대 범선입니다.",
-      "bytes": 328576,
+      "bytes": 334544,
       "faces": 7470,
-      "clips": [],
+      "clips": [
+        "sail_away"
+      ],
       "parts": []
     },
     {
@@ -175,9 +195,11 @@ window.ASSET_CATALOG = {
       "category": "tools",
       "scene": "6장 · 붙임띠",
       "description": "파란 붙임띠 두 개로 고정하는 운동화입니다. 한쪽 띠가 들린 모습을 볼 수 있습니다.",
-      "bytes": 227184,
+      "bytes": 227952,
       "faces": 2328,
-      "clips": [],
+      "clips": [
+        "open_strap"
+      ],
       "parts": []
     },
     {
@@ -186,9 +208,11 @@ window.ASSET_CATALOG = {
       "category": "tools",
       "scene": "6장 · 붙임띠",
       "description": "파란 붙임띠가 달린 덮개와 앞주머니가 있는 초록색 배낭입니다.",
-      "bytes": 94568,
+      "bytes": 95336,
       "faces": 1176,
-      "clips": [],
+      "clips": [
+        "open_flap"
+      ],
       "parts": []
     },
     {
@@ -197,9 +221,11 @@ window.ASSET_CATALOG = {
       "category": "tools",
       "scene": "1장 · 바퀴의 발명",
       "description": "반쯤 완성된 도자기가 회전판 위에 놓인 고대 물레입니다.",
-      "bytes": 117620,
+      "bytes": 118880,
       "faces": 2656,
-      "clips": [],
+      "clips": [
+        "spin_clay"
+      ],
       "parts": [
         "kick_wheel",
         "turntable"
@@ -211,9 +237,11 @@ window.ASSET_CATALOG = {
       "category": "vehicles",
       "scene": "1장 · 바퀴의 발명",
       "description": "자루를 실은 나무 수레입니다. 통판으로 된 바퀴 두 개가 따로 돌아갑니다.",
-      "bytes": 242748,
+      "bytes": 244008,
       "faces": 3004,
-      "clips": [],
+      "clips": [
+        "roll_wheels"
+      ],
       "parts": [
         "wheel_left",
         "wheel_right"
@@ -225,9 +253,11 @@ window.ASSET_CATALOG = {
       "category": "vehicles",
       "scene": "1장 · 바퀴의 발명",
       "description": "둥근 앞 난간과 여섯 개 바퀴살을 갖춘 두 바퀴 전차입니다.",
-      "bytes": 156704,
+      "bytes": 157964,
       "faces": 2860,
-      "clips": [],
+      "clips": [
+        "roll_wheels"
+      ],
       "parts": [
         "wheel_left",
         "wheel_right"
@@ -239,9 +269,11 @@ window.ASSET_CATALOG = {
       "category": "vehicles",
       "scene": "1장 · 바퀴의 발명",
       "description": "창문과 마부석이 달린 검은 여객 마차입니다. 뒷바퀴가 앞바퀴보다 큽니다.",
-      "bytes": 311232,
+      "bytes": 313468,
       "faces": 5072,
-      "clips": [],
+      "clips": [
+        "roll_wheels"
+      ],
       "parts": [
         "wheel_front_left",
         "wheel_rear_left",
@@ -255,9 +287,11 @@ window.ASSET_CATALOG = {
       "category": "vehicles",
       "scene": "1장 · 바퀴의 발명",
       "description": "흰 차체와 검은 타이어를 갖춘 소형 자동차입니다.",
-      "bytes": 538884,
+      "bytes": 541120,
       "faces": 9956,
-      "clips": [],
+      "clips": [
+        "roll_wheels"
+      ],
       "parts": [
         "wheel_front_left",
         "wheel_rear_left",
@@ -271,9 +305,12 @@ window.ASSET_CATALOG = {
       "category": "vehicles",
       "scene": "1장 · 바퀴의 발명",
       "description": "카메라 기둥과 로봇팔, 험지를 지나기 위한 바퀴 여섯 개가 달린 탐사차입니다.",
-      "bytes": 938620,
+      "bytes": 943072,
       "faces": 15060,
-      "clips": [],
+      "clips": [
+        "roll_wheels",
+        "survey"
+      ],
       "parts": [
         "wheel_front_left",
         "wheel_middle_left",
@@ -289,9 +326,11 @@ window.ASSET_CATALOG = {
       "category": "tools",
       "scene": "도입 · 3장 망원경",
       "description": "황동 띠로 감싼 긴 경통과 나무 삼각대가 있는 굴절 망원경입니다.",
-      "bytes": 186088,
+      "bytes": 186840,
       "faces": 3292,
-      "clips": [],
+      "clips": [
+        "scan_sky"
+      ],
       "parts": []
     },
     {
@@ -300,9 +339,11 @@ window.ASSET_CATALOG = {
       "category": "tools",
       "scene": "도입 · 7장 해상 시계",
       "description": "나무 보관함에 놓인 해리슨 H4풍 시계입니다. 시침·분침·초침이 분리되어 있습니다.",
-      "bytes": 285496,
+      "bytes": 286244,
       "faces": 4452,
-      "clips": [],
+      "clips": [
+        "tick"
+      ],
       "parts": [
         "hour_hand",
         "minute_hand",
@@ -315,9 +356,11 @@ window.ASSET_CATALOG = {
       "category": "vehicles",
       "scene": "7장 · 자전거",
       "description": "나무 프레임과 말 머리 장식, 봉으로 연결된 발판을 갖춘 초기 자전거입니다.",
-      "bytes": 208776,
+      "bytes": 211016,
       "faces": 3400,
-      "clips": [],
+      "clips": [
+        "treadle_drive"
+      ],
       "parts": [
         "wheel_rear",
         "wheel_front",
@@ -331,9 +374,11 @@ window.ASSET_CATALOG = {
       "category": "vehicles",
       "scene": "도입 · 7장 글라이더",
       "description": "부채꼴 꼬리와 박쥐 날개를 닮은 천 날개를 갖춘 활공기입니다.",
-      "bytes": 234712,
+      "bytes": 236252,
       "faces": 6680,
-      "clips": [],
+      "clips": [
+        "glide"
+      ],
       "parts": []
     },
     {
@@ -342,9 +387,11 @@ window.ASSET_CATALOG = {
       "category": "tools",
       "scene": "7장 · 연필",
       "description": "벽돌을 쌓아 만든 둥근 가마입니다. 아치형 입구 안으로 불빛이 보입니다.",
-      "bytes": 245852,
+      "bytes": 247392,
       "faces": 2508,
-      "clips": [],
+      "clips": [
+        "fire_flicker"
+      ],
       "parts": []
     }
   ]
