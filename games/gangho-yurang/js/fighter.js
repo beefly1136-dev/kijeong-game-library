@@ -249,7 +249,8 @@
       if (!this.meta[s]) s = { 12: 6, 13: 3, 14: 2, 15: 0 }[s] ?? 0;
       const m = this.meta[s], img = G.img['spr/' + (this.sect.sprite || this.sect.key) + '_' + s];
       if (!m || !img) return;
-      const S = this.spScale, ax = s === 3 ? m.cx : m.fx;
+      // 시트마다 그려진 크기가 달라 자세별 보정값 k 를 곱한다 (meta.js)
+      const S = this.spScale * (m.k || 1), ax = s === 3 ? m.cx : m.fx;
       ctx.save(); ctx.globalAlpha *= alpha;
       if (flip) ctx.scale(-1, 1);
       ctx.drawImage(img, -ax * S, -m.by * S, m.w * S, m.h * S);

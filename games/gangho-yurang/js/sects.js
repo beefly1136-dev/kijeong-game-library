@@ -79,11 +79,12 @@
       } };
   }
 
+  // 모든 문파의 힘은 같다: 체력 100 · 일반 공격 같은 수치 · 초식1 합 11 (내공 25) · 초식2 합 10 (내공 30) · 필살 35 · 막기 깎임 0.7
   G.SECTS = {
     hwasan: {
       key: 'hwasan', sprite: 'hwasan', name: '화산파', title: '매화검수', hanja: '華山', seal: '華',
       desc: '빠른 쾌검으로 몰아친다. 연속 공격과 순간 접근에 능하지만 몸이 가볍다.',
-      hp: 95, walk: 8.6, back: 6.2, dash: 26, jump: -27, chipMul: 1, scale: 1.15, size: 1,
+      hp: 100, walk: 8.6, back: 6.2, dash: 26, jump: -27, chipMul: 0.7, scale: 1.15, size: 1,
       img: { full: 'hwasan_full', portrait: 'hwasan_portrait', cutin: 'hwasan_cutin' }, ultFx: 'fx_ult_hwasan',
       face: { cx: 0.6, cy: 0.37, r: 0.22 },
       skills: [
@@ -109,7 +110,7 @@
     jongnam: {
       key: 'jongnam', sprite: 'jongnam', name: '종남파', title: '운해검객', hanja: '終南', seal: '終',
       desc: '정직한 중검. 단단한 막기와 상대의 수를 읽는 간파에 능하다.',
-      hp: 105, walk: 7.4, back: 5.8, dash: 22, jump: -26, chipMul: 0.5, scale: 1.15, size: 1,
+      hp: 100, walk: 7.4, back: 5.8, dash: 22, jump: -26, chipMul: 0.7, scale: 1.15, size: 1,
       img: { full: 'jongnam_full', portrait: 'jongnam_portrait', cutin: 'jongnam_cutin' }, ultFx: 'fx_ult_jongnam',
       face: { cx: 0.52, cy: 0.33, r: 0.22 },
       skills: [
@@ -117,22 +118,22 @@
         { key: 'S2', name: '운해검류', input: '앞 + 초식', desc: '구름을 타듯 미끄러지며 길게 벤다' },
         { key: 'ULT', name: '태을검강', input: '공격 + 초식', desc: '필살 · 하늘에서 산만 한 검강을 내리꽂는다' },
       ],
-      moves: Object.assign(normals({ sp: 1, dmg: 1.08 }), {
-        S1: { name: '종남일기', cost: 20, frames: [[4, 'stance', 'out'], [28, 'stance', 'lin'], [10, 'idle', 'io']], counter: [3, 30], sfx: [[1, 'wind']], mistAura: true, hits: [] },
+      moves: Object.assign(normals({ sp: 1 }), {
+        S1: { name: '종남일기', cost: 25, frames: [[4, 'stance', 'out'], [28, 'stance', 'lin'], [10, 'idle', 'io']], counter: [3, 30], sfx: [[1, 'wind']], mistAura: true, hits: [] },
         RIP: { name: '종남일기 · 반격', frames: [[2, 'Hw', 'snap'], [4, 'Hh', 'snap'], [18, 'idle', 'io']], invuln: [0, 6], sfx: [[1, 'swingH']],
           onFrame(f, me, opp) { if (f === 0) { me.faceTo(opp); me.x = G.clamp(opp.x - me.facing * 200, 150, G.WORLD_W - 150); } },
-          hits: [{ from: 2, to: 6, box: [10, -420, 340, -20], dmg: 13, stun: 30, kb: 14, kbY: -14, knock: true, lvl: 'H', ang: 1.0, unblockable: true, sw: { img: 'fx_slash_02', x: 190, y: -240, w: 760, rot: -8 } }] },
+          hits: [{ from: 2, to: 6, box: [10, -420, 340, -20], dmg: 11, stun: 30, kb: 14, kbY: -14, knock: true, lvl: 'H', ang: 1.0, unblockable: true, sw: { img: 'fx_slash_02', x: 190, y: -240, w: 760, rot: -8 } }] },
         S2: { name: '운해검류', cost: 30, frames: [[6, 'glideW', 'out'], [10, 'glide', 'out'], [16, 'idle', 'io']], vx: [[6, 27]], sfx: [[5, 'dash'], [7, 'swingH']], mistTrail: [6, 16],
-          hits: [{ from: 8, to: 15, box: [30, -260, 370, -60], dmg: 11, stun: 24, kb: 12, lvl: 'H', lv: 'low', ang: 0.15, sw: { img: 'fx_slash_03', x: 220, y: -190, w: 780, rot: -22 } }],
+          hits: [{ from: 8, to: 15, box: [30, -260, 370, -60], dmg: 10, stun: 24, kb: 12, lvl: 'H', lv: 'low', ang: 0.15, sw: { img: 'fx_slash_03', x: 220, y: -190, w: 780, rot: -22 } }],
           chain: { after: 18, onHit: true, to: ['ULT'] } },
-        ULT: dropUlt('태을검강', 32),
+        ULT: dropUlt('태을검강', 35),
       }),
     },
 
     peng: {
       key: 'peng', sprite: 'paeng', name: '하북팽가', title: '오호도객', hanja: '彭家', seal: '彭',
       desc: '느리지만 한 방이 크다. 상단 내려베기와 초식은 맞아도 끊기지 않는다.',
-      hp: 118, walk: 6.4, back: 4.8, dash: 19, jump: -25, chipMul: 0.7, scale: 1.2, size: 1.08,
+      hp: 100, walk: 6.4, back: 4.8, dash: 19, jump: -25, chipMul: 0.7, scale: 1.2, size: 1.08,
       img: { full: 'peng_full', portrait: 'peng_portrait', cutin: 'peng_cutin' }, ultFx: 'fx_ult_paeng',
       face: { cx: 0.5, cy: 0.33, r: 0.24 },
       skills: [
@@ -140,23 +141,23 @@
         { key: 'S2', name: '호포산하', input: '앞 + 초식', desc: '포효의 충격파로 주변을 날려 버린다 · 버팀' },
         { key: 'ULT', name: '오호단혼도', input: '공격 + 초식', desc: '필살 · 세 번 베고 다섯 호랑이를 풀어놓는다' },
       ],
-      moves: Object.assign(normals({ sp: 2, dmg: 1.3, reach: 1.08, armorHi: true }), {
+      moves: Object.assign(normals({ sp: 2, reach: 1.08, armorHi: true }), {
         S1: { name: '맹호출림', cost: 25, frames: [[8, 'Hw', 'io'], [6, 'dash', 'lin'], [4, 'Hh', 'snap'], [20, 'idle', 'io']], armor: [0, 14],
           vx: [[8, 30]], sfx: [[8, 'dash'], [13, 'swingH']],
-          hits: [{ from: 14, to: 18, box: [20, -430, 370, -20], dmg: 14, stun: 26, kb: 18, knock: true, lvl: 'H', lv: 'high', ang: 1.0, chip: 3, sw: { img: 'fx_slash_02', x: 200, y: -230, w: 800, rot: -8 } }],
+          hits: [{ from: 14, to: 18, box: [20, -430, 370, -20], dmg: 11, stun: 26, kb: 18, knock: true, lvl: 'H', lv: 'high', ang: 1.0, chip: 3, sw: { img: 'fx_slash_02', x: 200, y: -230, w: 800, rot: -8 } }],
           chain: { after: 20, onHit: true, to: ['ULT'] } },
         S2: { name: '호포산하', cost: 30, frames: [[10, 'ultRaise', 'out'], [16, 'stance', 'lin'], [12, 'idle', 'io']], armor: [0, 26], sfx: [[9, 'knock'], [10, 'wind']],
           onFrame(f, me, opp, game) { if (f === 10) { game.fx.ring(me.x, me.y - 160, 50, 46, 26); game.fx.impact(me.x + me.facing * 60, me.y - 200, 320, false); game.fx.dust(me.x, 0, 6); game.shake(12); } },
-          hits: [{ from: 10, to: 14, box: [-160, -400, 320, 0], dmg: 9, stun: 24, kb: 22, knock: true, lvl: 'H', ang: 0 }],
+          hits: [{ from: 10, to: 14, box: [-160, -400, 320, 0], dmg: 10, stun: 24, kb: 22, knock: true, lvl: 'H', ang: 0 }],
           chain: { after: 18, onHit: true, to: ['ULT'] } },
-        ULT: linkUlt('오호단혼도', 8, 16),
+        ULT: linkUlt('오호단혼도', 7, 14),
       }),
     },
 
     shaolin: {
       key: 'shaolin', sprite: 'sorim', name: '소림사', title: '나한무승', hanja: '少林', seal: '少',
       desc: '단단한 몸과 빠른 주먹. 백보신권으로 먼 거리도 친다.',
-      hp: 110, walk: 7.6, back: 5.6, dash: 22, jump: -26, chipMul: 0.6, scale: 1.12, size: 1.02,
+      hp: 100, walk: 7.6, back: 5.6, dash: 22, jump: -26, chipMul: 0.7, scale: 1.12, size: 1.02,
       img: { full: 'shaolin_full', portrait: 'shaolin_portrait', cutin: 'shaolin_cutin' }, ultFx: 'fx_ult_sorim',
       face: { cx: 0.5, cy: 0.35, r: 0.24 },
       skills: [
@@ -164,23 +165,23 @@
         { key: 'S2', name: '백보신권', input: '앞 + 초식', desc: '주먹의 권풍을 멀리 날린다' },
         { key: 'ULT', name: '금강복마', input: '공격 + 초식', desc: '필살 · 하늘에서 거대한 불수가 내려친다' },
       ],
-      moves: Object.assign(normals({ sp: 0, dmg: 0.95, reach: 0.78, fist: true }), {
-        S1: { name: '나한권', cost: 20, frames: [[4, 'L1w', 'out'], [3, 'L1h', 'snap'], [3, 'L2h', 'snap'], [3, 'L1h', 'snap'], [3, 'L2h', 'snap'], [3, 'L1h', 'snap'], [14, 'idle', 'io']],
+      moves: Object.assign(normals({ sp: 0, reach: 0.78, fist: true }), {
+        S1: { name: '나한권', cost: 25, frames: [[4, 'L1w', 'out'], [3, 'L1h', 'snap'], [3, 'L2h', 'snap'], [3, 'L1h', 'snap'], [3, 'L2h', 'snap'], [3, 'L1h', 'snap'], [14, 'idle', 'io']],
           vx: [[4, 6], [10, 4], [16, 4]], sfx: [[4, 'swingL'], [7, 'swingL'], [10, 'swingL'], [13, 'swingL'], [16, 'swingH']],
-          hits: [4, 7, 10, 13].map((fr) => ({ from: fr, to: fr + 3, box: [40, -310, 270, -150], dmg: 2.4, stun: 14, kb: 2, lvl: 'L', ang: 0, sw: { img: 'fx_impact_02', x: 220, y: -250, w: 220, a: 0.6 } }))
+          hits: [4, 7, 10, 13].map((fr) => ({ from: fr, to: fr + 3, box: [40, -310, 270, -150], dmg: 1.75, stun: 14, kb: 2, lvl: 'L', ang: 0, sw: { img: 'fx_impact_02', x: 220, y: -250, w: 220, a: 0.6 } }))
             .concat([{ from: 16, to: 19, box: [40, -310, 280, -150], dmg: 4, stun: 22, kb: 13, lvl: 'H', ang: 0, sw: { img: 'fx_impact_01', x: 230, y: -240, w: 320, a: 0.8 } }]),
           chain: { after: 20, onHit: true, to: ['ULT'] } },
-        S2: { name: '백보신권', cost: 25, frames: [[8, 'L1w', 'out'], [4, 'L1h', 'snap'], [16, 'idle', 'io']], sfx: [[8, 'swingH'], [8, 'wind']],
-          proj: [{ f: 8, x: 170, y: -250, vx: 22, life: 52, w: 170, h: 160, img: 'fx_impact_02', imgW: 300, vr: 0.12, hit: { dmg: 9, stun: 22, kb: 12, lvl: 'H', lv: 'mid', ang: 0 } }],
+        S2: { name: '백보신권', cost: 30, frames: [[8, 'L1w', 'out'], [4, 'L1h', 'snap'], [16, 'idle', 'io']], sfx: [[8, 'swingH'], [8, 'wind']],
+          proj: [{ f: 8, x: 170, y: -250, vx: 22, life: 52, w: 170, h: 160, img: 'fx_impact_02', imgW: 300, vr: 0.12, hit: { dmg: 10, stun: 22, kb: 12, lvl: 'H', lv: 'mid', ang: 0 } }],
           chain: { after: 14, onHit: true, to: ['ULT'] } },
-        ULT: dropUlt('금강복마', 30),
+        ULT: dropUlt('금강복마', 35),
       }),
     },
 
     tang: {
       key: 'tang', sprite: 'dang', name: '사천당가', title: '만천비화', hanja: '唐門', seal: '唐',
       desc: '가장 빠르지만 몸이 약하다. 비도와 독안개로 거리를 지배한다.',
-      hp: 90, walk: 8.8, back: 6.6, dash: 27, jump: -28, chipMul: 1.1, scale: 1.1, size: 0.96,
+      hp: 100, walk: 8.8, back: 6.6, dash: 27, jump: -28, chipMul: 0.7, scale: 1.1, size: 0.96,
       img: { full: 'tang_full', portrait: 'tang_portrait', cutin: 'tang_cutin' }, ultFx: 'fx_ult_dang',
       face: { cx: 0.5, cy: 0.35, r: 0.24 },
       skills: [
@@ -188,14 +189,14 @@
         { key: 'S2', name: '독무', input: '앞 + 초식', desc: '앞에 독안개를 깔아 지속 피해를 준다' },
         { key: 'ULT', name: '만천화우', input: '공격 + 초식', desc: '필살 · 하늘에서 암기가 비처럼 쏟아진다' },
       ],
-      moves: Object.assign(normals({ sp: 0, dmg: 0.85, reach: 0.85 }), {
-        S1: { name: '비도술', cost: 20, frames: [[5, 'L1w', 'out'], [3, 'L1h', 'snap'], [14, 'idle', 'io']], sfx: [[5, 'throw']],
+      moves: Object.assign(normals({ sp: 0, reach: 0.85 }), {
+        S1: { name: '비도술', cost: 25, frames: [[5, 'L1w', 'out'], [3, 'L1h', 'snap'], [14, 'idle', 'io']], sfx: [[5, 'throw']],
           proj: [-1.6, 0, 1.6].map((vy, i) => ({ f: 5, x: 150, y: -290 + i * 30, vx: 30, vy, life: 40, w: 90, h: 40, img: 'wpn_dang_knife', imgW: 130,
-            rot: Math.atan2(vy, 30), hit: { dmg: 3.5, stun: 14, kb: 4, lvl: 'L', lv: 'mid', ang: 0 } })),
+            rot: Math.atan2(vy, 30), hit: { dmg: 11 / 3, stun: 14, kb: 4, lvl: 'L', lv: 'mid', ang: 0 } })),
           chain: { after: 12, onHit: true, to: ['ULT'] } },
-        S2: { name: '독무', cost: 25, frames: [[6, 'L2w', 'out'], [3, 'L2h', 'snap'], [16, 'idle', 'io']], sfx: [[6, 'poison']],
-          proj: [{ f: 6, x: 230, y: -160, vx: 9, drag: 0.92, life: 170, w: 320, h: 320, img: 'fx_poison_01', imgW: 620, vr: 0.004, zone: true, every: 14, zdmg: 1.0, alpha: 1 }] },
-        ULT: dropUlt('만천화우', 28),
+        S2: { name: '독무', cost: 30, frames: [[6, 'L2w', 'out'], [3, 'L2h', 'snap'], [16, 'idle', 'io']], sfx: [[6, 'poison']],
+          proj: [{ f: 6, x: 230, y: -160, vx: 9, drag: 0.92, life: 170, w: 320, h: 320, img: 'fx_poison_01', imgW: 620, vr: 0.004, zone: true, every: 14, zdmg: 0.85, alpha: 1 }] },
+        ULT: dropUlt('만천화우', 35),
       }),
     },
   };
