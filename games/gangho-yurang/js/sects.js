@@ -28,6 +28,17 @@
         hits: [{ from: 9, to: 14, box: box([-20, -380, 340, -40]), dmg: 9 * D, stun: 26, kb: 14, kbY: -15, knock: true, lvl: 'H', lv: 'mid', ang: -0.5,
           sw: fist ? { img: 'fx_impact_01', x: 220 * R, y: -220, w: 420, a: 0.85 } : sw({ img: 'fx_slash_02', x: 170, y: -250, w: 760, rot: -12 }) }],
         chain: { after: 16, onHit: true, to: ['S1', 'S2', 'ULT'] } },
+      // 3연계 마무리 변형: ↑ + Z = 하늘로 띄우는 올려베기 / ↓ + Z = 다리를 쓸어 넘어뜨림
+      FINU: { name: '연계 마무리 · 상단', frames: [[5, 'L3w', 'out'], [4, 'L3h', 'snap'], [20, 'idle', 'io']], vx: [[5, 9]], sfx: [[5, 'spin'], [8, 'swingH']],
+        onFrame(f, me, opp, game) { if (f === 1) game.fx.text(me.x + me.facing * 40, me.y - 480, '3연계 · 상단', '#a3241a', 66); },
+        hits: [{ from: 8, to: 13, box: box([-10, -460, 330, -60]), dmg: 9 * D, stun: 30, kb: 5, kbY: -31, knock: true, lvl: 'H', lv: 'mid', ang: -1.3,
+          sw: fist ? { img: 'fx_impact_01', x: 200 * R, y: -330, w: 420, a: 0.85 } : sw({ img: 'fx_slash_02', x: 150, y: -300, w: 760, rot: -60 }) }],
+        chain: { after: 15, onHit: true, to: ['S1', 'S2', 'ULT'] } },
+      FIND: { name: '연계 마무리 · 하단', frames: [[5, 'LOw', 'out'], [4, 'LOh', 'snap'], [20, 'crouch', 'io']], vx: [[5, 11]], sfx: [[5, 'spin'], [8, 'swingH']],
+        onFrame(f, me, opp, game) { if (f === 1) game.fx.text(me.x + me.facing * 40, me.y - 480, '3연계 · 하단', '#a3241a', 66); },
+        hits: [{ from: 8, to: 13, box: box([20, -170, 350, 10]), dmg: 9 * D, stun: 30, kb: 9, kbY: -7, knock: true, lvl: 'H', lv: 'mid', ang: 0.35,
+          sw: fist ? { img: 'fx_dust_01', x: 220 * R, y: -40, w: 420, a: 0.9 } : sw({ img: 'fx_slash_02', x: 200, y: -90, w: 700, rot: 22 }) }],
+        chain: { after: 15, onHit: true, to: ['S1', 'S2', 'ULT'] } },
       // 상단 올려베기 (↑ + Z): 맞으면 상대가 위로 뜬다. 서서 막아야 함
       HI: { name: '상단 올려베기', frames: [[7 + s, 'L3w', 'out'], [4, 'L3h', 'snap'], [17 + s, 'idle', 'io']], vx: [[7 + s, 6]], sfx: [[7 + s, 'swingH']], armor: o.armorHi ? [2, 7 + s] : null,
         hits: [{ from: 7 + s, to: 11 + s, box: box([30, -430, 300, -80]), dmg: 8 * D, stun: 26, kb: 4, kbY: -25, lvl: 'H', lv: 'high', ang: -1.2, chip: 1,

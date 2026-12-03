@@ -28,7 +28,7 @@
       this.cam = new Camera(); this.fx = new G.FX(); this.ui = new G.UI(this);
       this.layers = [G.makeCanvas(10, 10), G.makeCanvas(10, 10)]; this.afterPool = []; this.afterIdx = 0;
       this.scene = 'loading'; this.loadP = 0; this.fade = 1;
-      this.titleMenu = { sel: 0, items: [] }; this.pauseMenu = { sel: 0, items: [{ label: '계속하기' }, { label: '처음으로' }] };
+      this.titleMenu = { sel: 0, items: [] }; this.runDiff = 1;
       this.resultMenu = { sel: 0, items: [{ label: '다시 겨루기' }, { label: '문파 다시 고르기' }, { label: '처음으로' }] };
       this.sel = null; this.mode = 'solo'; this.level = 1; this.wins = [0, 0]; this.round = 1;
       this.hitstop = 0; this.slow = 0; this.flash = 0; this.cutin = null; this.banner = null; this.projs = [];
@@ -70,7 +70,7 @@
       ];
       this.titleMenu.sel = 0; this.cam.reset(); this.go('title'); G.audio.startMusic('title');
     }
-    toSelect(mode) { this.mode = mode; this.sel = { mode, step: 0, cur: [0, 1], ready: [false, false], level: this.level }; this.go('select'); G.audio.startMusic('title'); }
+    toSelect(mode) { this.mode = mode; this.sel = { mode, step: 0, cur: [0, 1], ready: [false, false], level: Math.min(2, this.level), diff: this.runDiff }; this.go('select'); G.audio.startMusic('title'); }
     menuPick(i) {
       G.audio.play('select');
       if (this.scene === 'title') {
@@ -80,8 +80,6 @@
         else if (it.act === 'cont') this.run.continueRun();
         else this.toSelect(it.act);
         if (G.isTouch && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-      } else if (this.scene === 'fight' && this.fstate === 'pause') {
-        if (i === 0) this.fstate = this.prevF; else this.toTitle();
       } else if (this.scene === 'fight' && this.fstate === 'result') {
         if (i === 0) this.startMatch(); else if (i === 1) this.toSelect(this.mode); else this.toTitle();
       }
@@ -91,23 +89,24 @@
       if (this.scene === 'controls') this.toTitle();
       else if (this.scene === 'select') {
         const s = this.sel;
-        if (s.mode === 'solo' && s.step > 0) s.step--; else if (s.mode === 'versus' && (s.ready[0] || s.ready[1])) s.ready = [false, false]; else this.toTitle();
+        if (s.mode !== 'versus' && s.step > 0) s.step--; else if (s.mode === 'versus' && (s.ready[0] || s.ready[1])) s.ready = [false, false]; else this.toTitle();
       }
     }
     selectTap(i) {
       const s = this.sel;
       if (s.mode !== 'versus') {
-        if (s.step > 1) return;
+        if (s.step >= G.levelStep(s)) return;
         if (s.cur[s.step] === i) this.selectConfirm(s.step); else { s.cur[s.step] = i; G.audio.play('move'); }
       } else { const p = s.ready[0] ? 1 : 0; if (s.cur[p] === i) this.selectConfirm(p); else { s.cur[p] = i; G.audio.play('move'); } }
     }
-    selectLevel(i) { this.sel.level = i; this.level = i; this.selectConfirm(); }
+    selectLevel(i) { if (this.sel.mode === 'run') { this.sel.diff = i; this.runDiff = i; } else { this.sel.level = i; this.level = i; } this.selectConfirm(); }
     selectConfirm(p = 0) {
       const s = this.sel;
       if (s.mode === 'run') {
         const k = G.SECT_ORDER[s.cur[0]];
         if (G.SECTS[k].locked) { G.audio.play('deny'); return; }
-        G.audio.play('gong'); this.run.newRun(k); return;
+        if (s.step === 0) { G.audio.play('select'); s.step = 1; return; }
+        this.runDiff = s.diff; G.audio.play('gong'); this.run.newRun(k, s.diff); return;
       }
       if (s.mode === 'solo') {
         if (s.step === 2) { this.level = s.level; G.audio.play('gong'); this.sel1 = [G.SECT_ORDER[s.cur[0]], G.SECT_ORDER[s.cur[1]]]; this.startMatch(); return; }
@@ -122,12 +121,60 @@
       }
     }
     onTap(x, y, kind) {
-      if (this.scene === 'fight') {
-        if (kind === 'pause' && (this.fstate === 'fight' || this.fstate === 'intro')) { this.prevF = this.fstate; this.fstate = 'pause'; this.pauseMenu.sel = 0; return; }
-        if (this.fstate === 'pause' || this.fstate === 'result') this.ui.tap(x, y);
-        return;
-      }
+      this.lastTapX = x;
+      if (this.pz) { this.ui.tap(x, y); return; }
+      if (kind === 'pause') { this.openPause(); return; }
       this.ui.tap(x, y);
+    }
+
+    // =========================================================== 멈춤 (전투 · 복수행 어디서나)
+    canPause() { return (this.scene === 'fight' && this.fstate !== 'result') || this.scene === 'run'; }
+    openPause() {
+      if (!this.canPause() || this.pz) return;
+      this.pz = { screen: 'menu', sel: 0 }; G.audio.play('select');
+    }
+    pauseItems() {
+      const inRunFight = this.scene === 'fight' && this.runFight, inRun = this.scene === 'run';
+      const items = [{ label: '계속하기', fn: () => this.closePause() }, { label: '소리 설정', fn: () => { this.pz = { screen: 'sound', sel: 0 }; } }, { label: '조작 안내', fn: () => { this.pz = { screen: 'controls', sel: 0 }; } }];
+      if (inRun) items.push({ label: '저장하고 처음으로', note: '지도에서 이어할 수 있다', fn: () => { this.pz = null; this.run.save(); this.toTitle(); } });
+      else if (inRunFight) items.push({ label: '처음으로', note: '이 전투 직전부터 이어할 수 있다', fn: () => { this.pz = null; this.toTitle(); } });
+      else items.push({ label: '처음으로', fn: () => { this.pz = null; this.toTitle(); } });
+      return items;
+    }
+    closePause() { this.pz = null; G.audio.play('move'); }
+    soundRows() {
+      const A = G.audio;
+      return [
+        { label: '배경 음악', kind: 'mus', get: () => A.musVol },
+        { label: '효과음', kind: 'sfx', get: () => A.sfxVol },
+        { label: '소리', toggle: true, get: () => !A.muted },
+        { label: '돌아가기', back: true },
+      ];
+    }
+    soundAdjust(row, d) {
+      const A = G.audio;
+      if (row.kind) { A.setVol(row.kind, row.get() + d * 0.1); if (row.kind === 'sfx') A.play('hitL'); }
+      else if (row.toggle) A.setMute(!A.muted);
+    }
+    stepPause() {
+      const I = G.input, MK = G.MENU_KEYS, z = this.pz;
+      if (z.screen === 'menu') {
+        const it = this.pauseItems(), n = it.length;
+        if (I.any(MK.up)) { z.sel = (z.sel + n - 1) % n; G.audio.play('move'); }
+        if (I.any(MK.down)) { z.sel = (z.sel + 1) % n; G.audio.play('move'); }
+        if (I.any(MK.ok)) { G.audio.play('select'); it[z.sel].fn(); }
+        else if (I.any(['Escape', 'KeyP', 'Backspace'])) this.closePause();
+      } else if (z.screen === 'sound') {
+        const rows = this.soundRows(), n = rows.length, row = rows[z.sel];
+        if (I.any(MK.up)) { z.sel = (z.sel + n - 1) % n; G.audio.play('move'); }
+        if (I.any(MK.down)) { z.sel = (z.sel + 1) % n; G.audio.play('move'); }
+        if (I.any(MK.left)) this.soundAdjust(row, -1);
+        if (I.any(MK.right)) this.soundAdjust(row, 1);
+        if (I.any(MK.ok)) { if (row.back) this.pz = { screen: 'menu', sel: 1 }; else if (row.toggle) this.soundAdjust(row, 1); }
+        if (I.any(['Escape', 'Backspace', 'KeyX'])) { this.pz = { screen: 'menu', sel: 1 }; G.audio.play('move'); }
+      } else if (z.screen === 'controls') {
+        if (I.any(MK.ok) || I.any(MK.back)) { this.pz = { screen: 'menu', sel: 2 }; G.audio.play('move'); }
+      }
     }
 
     // =========================================================== 대전
@@ -159,7 +206,7 @@
       if (this.runFight) { const rf = this.runFight; this.f1.hpMax = rf.hpMax; this.f1.hp = this.f1.lagHp = rf.hp; }
       this.f1.qi = this.f1.mods.startQi; this.f2.qi = this.f2.mods.startQi;
       this.cam.reset(); this.fx.parts.length = 0; this.fx.big.length = 0; this.projs = [];
-      this.timer = 60 * 60; this.fstate = 'intro'; this.introT = 0; this.hitstop = 0; this.cutin = null; this.combo = [0, 0];
+      this.timer = 60 * 60; this.fstate = 'intro'; this.introT = 0; this.hitstop = 0; this.cutin = null; this.koCut = null; this.combo = [0, 0];
       const HAN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
       this.setBanner(`第${HAN[Math.min(9, this.round)]}合`, `제${this.round}합`, 80, '#16120e', true);
       G.audio.play('gong');
@@ -222,7 +269,7 @@
           const dir = Math.sign(v.x - x) || -me.facing;
           if ((v.state === 'guard' || v.state === 'block') && v.y >= 0) {
             v.setState('block'); v.stun = 30; v.vx = dir * 14; this.damage(v, 9 * v.sect.chipMul + 3); this.fx.sparks(v.x, -200, dir);
-            if (v.hp <= 0) this.ko(me, v, dir);
+            if (v.hp <= 0) this.ko(me, v, dir, true);
           } else this.hitDirect(me, v, dmg, { launch: -18, kb: dir * me.facing * 10, ult: true });
         }
       }
@@ -233,7 +280,7 @@
       this.fx.ink(d.x, d.y - 180, dir, 30, { red: 0.5, big: true, power: 20 });
       this.fx.impact(d.x, d.y - 180, 260, true); this.hitstop = 14; this.shake(18); this.flash = 1; G.audio.play('ultHit');
       a.qi = Math.min(100, a.qi);
-      if (d.hp <= 0) { this.ko(a, d, dir); return; }
+      if (d.hp <= 0) { this.ko(a, d, dir, !!o.ult); return; }
       d.setState('air'); d.vy = o.launch || -12; d.y = Math.min(d.y, -1); d.vx = dir * Math.abs(o.kb || 8); d.knock = true; d.juggle = 9;
     }
 
@@ -286,7 +333,7 @@
       // 비급 · 살기/협기 효과
       const am = a.mods, dm = d.mods;
       dmg *= am.atk * dm.def;
-      if (a.moveKey === 'FIN') dmg *= am.finMul;
+      if (a.moveKey.startsWith('FIN')) dmg *= am.finMul;
       if (a.moveKey === 'RIP') dmg *= am.ripMul;
       if (am.berserk && a.hp < a.hpMax * 0.3) dmg *= 1.4;
       const armored = d.state === 'move' && d.move.armor && d.mf >= d.move.armor[0] && d.mf < d.move.armor[1];
@@ -319,7 +366,8 @@
         if (h.knock) { d.setState('air'); d.vy = -10; d.y = -1; d.knock = true; }
       }
     }
-    ko(a, d, dir) {
+    ko(a, d, dir, byUlt) {
+      if (byUlt && this.fstate === 'fight') this.koCut = { f: a, v: d, t: 0, dur: 170 };
       d.setState('ko'); d.vy = -13; d.y = Math.min(d.y, -1); d.vx = dir * 11; d.move = null;
       this.fx.ink(d.x, d.y - 200, dir, 40, { red: 0.5, big: true, power: 22 });
       this.fx.slash(d.x, d.y - 200, dir > 0 ? 0.5 : Math.PI - 0.5, 600, 44, { red: true, life: 30 });
@@ -350,13 +398,6 @@
 
     stepFight() {
       const fs = this.fstate, I = G.input, MK = G.MENU_KEYS;
-      if (fs === 'pause') {
-        if (I.any(MK.up)) { this.pauseMenu.sel = (this.pauseMenu.sel + 1) % 2; G.audio.play('move'); }
-        if (I.any(MK.down)) { this.pauseMenu.sel = (this.pauseMenu.sel + 1) % 2; G.audio.play('move'); }
-        if (I.any(MK.ok)) this.menuPick(this.pauseMenu.sel);
-        else if (I.any(['Escape'])) this.fstate = this.prevF;
-        return;
-      }
       if (fs === 'result') {
         this.resultT++;
         const m = this.resultMenu, n = m.items.length;
@@ -364,7 +405,9 @@
         if (I.any(MK.down)) { m.sel = (m.sel + 1) % n; G.audio.play('move'); }
         if (this.resultT > 30 && I.any(MK.ok)) this.menuPick(m.sel);
       }
-      if ((fs === 'fight' || fs === 'intro') && I.any(['Escape'])) { this.prevF = fs; this.fstate = 'pause'; this.pauseMenu.sel = 0; return; }
+      if (fs !== 'result' && I.any(['Escape', 'KeyP'])) { this.openPause(); return; }
+      // 필살 일격 컷신: 끝날 때까지 세상이 멈춘다
+      if (this.koCut) { this.koCut.t++; if (this.koCut.t === 18) G.audio.play('ultHit'); this.fx.update(); this.stage.update(); if (this.koCut.t >= this.koCut.dur) this.koCut = null; return; }
       if (this.banner) { this.banner.t++; if (this.banner.t > this.banner.dur) this.banner = null; }
       if (this.cutin) { this.cutin.t++; this.cam.boost = 1.12; if (this.cutin.t >= this.cutin.dur) { this.cutin = null; } this.stage.update(); return; }
       this.cam.boost = lerp(this.cam.boost, 1, 0.1);
@@ -430,9 +473,13 @@
         const s = this.sel, n = G.SECT_ORDER.length;
         if (I.any(MK.back)) { this.back(); return; }
         if (s.mode !== 'versus') {
-          if (s.step < 2) {
+          if (s.step < G.levelStep(s)) {
             if (I.any(MK.left)) { s.cur[s.step] = (s.cur[s.step] + n - 1) % n; G.audio.play('move'); }
             if (I.any(MK.right)) { s.cur[s.step] = (s.cur[s.step] + 1) % n; G.audio.play('move'); }
+          } else if (s.mode === 'run') {
+            const m = G.RUN_DIFF.length;
+            if (I.any(MK.left)) { s.diff = (s.diff + m - 1) % m; G.audio.play('move'); }
+            if (I.any(MK.right)) { s.diff = (s.diff + 1) % m; G.audio.play('move'); }
           } else {
             if (I.any(MK.left)) { s.level = (s.level + 2) % 3; G.audio.play('move'); }
             if (I.any(MK.right)) { s.level = (s.level + 1) % 3; G.audio.play('move'); }
@@ -452,7 +499,8 @@
 
     step() {
       G.touch.update();
-      if (this.scene === 'fight') this.stepFight();
+      if (this.pz) this.stepPause();
+      else if (this.scene === 'fight') this.stepFight();
       else if (this.scene === 'run') { this.stage.update(); this.run.step(); }
       else if (this.scene !== 'loading') this.stepMenus();
       if (this.fade > 0) this.fade = Math.max(0, this.fade - 0.06);
@@ -523,7 +571,7 @@
         this.ui.drawBanner(this.banner);
         if (this.cutin) this.ui.drawCutin(this.cutin);
         G.touch.draw(c, this.f1.qi >= 100);
-        if (this.fstate === 'pause') this.ui.drawPause(this.pauseMenu);
+        if (this.koCut) this.ui.drawKoCut(this.koCut);
         if (this.fstate === 'result') { const w = this.fighters[this.wins[0] >= 2 ? 0 : 1]; this.ui.drawResult(this.resultMenu, w, Math.min(1, this.resultT / 25)); }
       } else if (this.scene === 'run') {
         c.setTransform(k, 0, 0, k, 0, 0); this.run.render(c);
@@ -536,6 +584,8 @@
         else if (this.scene === 'select') this.ui.drawSelect(this.sel);
         else if (this.scene === 'controls') this.ui.drawControls();
       }
+      if (this.canPause() && !this.koCut && !this.cutin) { c.setTransform(k, 0, 0, k, 0, 0); this.ui.drawPauseButton(this.scene === 'fight'); }
+      if (this.pz) { c.setTransform(k, 0, 0, k, 0, 0); this.ui.drawPauseOverlay(this.pz); }
       if (this.fade > 0) { c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = `rgba(236,226,201,${this.fade})`; c.fillRect(0, 0, G.W, G.H); }
       if (this.toast && this.toast.t > 0) { this.toast.t--; c.setTransform(k, 0, 0, k, 0, 0); G.text(c, this.toast.text, G.W / 2, 250, 52, '#16120e', { stroke: 'rgba(236,226,204,0.9)', strokeW: 8, alpha: Math.min(1, this.toast.t / 20) }); }
     }

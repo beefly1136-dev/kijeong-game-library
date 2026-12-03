@@ -92,8 +92,14 @@ window.G = window.G || {};
         this.ctx = new AC();
         const comp = this.ctx.createDynamicsCompressor();
         comp.threshold.value = -14; comp.ratio.value = 4;
-        this.out = this.ctx.createGain(); this.out.gain.value = this.vol;
+        this.out = this.ctx.createGain(); this.out.gain.value = this.muted ? 0 : this.vol;
         this.out.connect(comp).connect(this.ctx.destination);
+        this.sfxBus = this.ctx.createGain(); this.sfxBus.gain.value = this.sfxVol; this.sfxBus.connect(this.out);
+        this.musBus = this.ctx.createGain(); this.musBus.gain.value = this.musVol; this.musBus.connect(this.out);
+        // 필살용 울림 (짧은 잔향)
+        const rv = this.ctx.createConvolver(), rl = this.ctx.sampleRate * 2.2, ir = this.ctx.createBuffer(2, rl, this.ctx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) { const d2 = ir.getChannelData(ch); for (let i = 0; i < rl; i++) d2[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rl, 3.2); }
+        rv.buffer = ir; this.verb = this.ctx.createGain(); this.verb.gain.value = 0.55; this.verb.connect(rv).connect(this.sfxBus);
         const len = this.ctx.sampleRate * 2;
         this.nb = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
         const d = this.nb.getChannelData(0);
@@ -108,22 +114,36 @@ window.G = window.G || {};
       fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
       const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.012, dur * 0.2));
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      s.connect(fl).connect(g).connect(this.out); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+      s.connect(fl).connect(g).connect(this.dest || this.sfxBus); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+      return g;
     },
     tone(t, dur, type, f0, f1, vol, attack = 0.004) {
       const c = this.ctx, o = c.createOscillator(); o.type = type;
       o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
       const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(this.out); o.start(t); o.stop(t + dur + 0.05);
+      o.connect(g).connect(this.dest || this.sfxBus); o.start(t); o.stop(t + dur + 0.05);
+      return g;
     },
     // ------------------------------------------------------------- 배경 음악 (절차적 · 오음계 가야금/고쟁 느낌 + 북)
     music: { kind: null, gain: null, timer: null, next: 0, step: 0, drone: null },
-    muted: false,
-    toggleMute() {
-      this.muted = !this.muted;
+    muted: false, musVol: 0.8, sfxVol: 0.9,
+    toggleMute() { this.setMute(!this.muted); return this.muted; },
+    setMute(v) {
+      this.muted = v;
       if (this.out) this.out.gain.setTargetAtTime(this.muted ? 0 : this.vol, this.ctx.currentTime, 0.05);
-      return this.muted;
+      this.saveSettings();
+    },
+    // 음악 · 효과음 크기 (0 ~ 1), 브라우저에 기억
+    setVol(kind, v) {
+      v = G.clamp(Math.round(v * 10) / 10, 0, 1);
+      if (kind === 'mus') { this.musVol = v; if (this.musBus) this.musBus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
+      else { this.sfxVol = v; if (this.sfxBus) this.sfxBus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
+      this.saveSettings();
+    },
+    saveSettings() { try { localStorage.setItem('gangho_sound', JSON.stringify({ m: this.musVol, s: this.sfxVol, mute: this.muted })); } catch (e) { /* 저장 불가 */ } },
+    loadSettings() {
+      try { const o = JSON.parse(localStorage.getItem('gangho_sound')); if (o) { this.musVol = o.m ?? this.musVol; this.sfxVol = o.s ?? this.sfxVol; this.muted = !!o.mute; } } catch (e) { /* 무시 */ }
     },
     startMusic(kind) {
       if (!this.ctx) { this.pendingMusic = kind; return; }
@@ -135,7 +155,7 @@ window.G = window.G || {};
       m.gain = c.createGain(); m.gain.gain.value = 0.0001;
       const delay = c.createDelay(1); delay.delayTime.value = kind === 'fight' ? 0.27 : 0.42;
       const fb = c.createGain(); fb.gain.value = 0.32; const wet = c.createGain(); wet.gain.value = 0.35;
-      m.gain.connect(this.out); m.gain.connect(delay); delay.connect(fb).connect(delay); delay.connect(wet).connect(this.out);
+      m.gain.connect(this.musBus); m.gain.connect(delay); delay.connect(fb).connect(delay); delay.connect(wet).connect(this.musBus);
       m.gain.gain.linearRampToValueAtTime(kind === 'fight' ? 0.34 : 0.3, c.currentTime + 1.5);
       if (kind === 'title') { // 낮게 깔리는 울림
         const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = 73.4; g.gain.value = 0.05;
@@ -220,17 +240,67 @@ window.G = window.G || {};
     pickBuf(name) { const a = this.bufs[name]; return a && a.length ? a[(Math.random() * a.length) | 0] : null; },
     playMusicFile(kind) {
       const c = this.ctx, m = this.music, b = this.pickBuf('bgm_' + kind);
-      m.kind = kind; m.gain = c.createGain(); m.gain.gain.value = 0.0001; m.gain.connect(this.out);
+      m.kind = kind; m.gain = c.createGain(); m.gain.gain.value = 0.0001; m.gain.connect(this.musBus);
       m.gain.gain.linearRampToValueAtTime(kind === 'title' ? 0.55 : 0.45, c.currentTime + 1.2);
       const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(m.gain); s.start(); m.src = s;
     },
+    // 소리 파일 하나를 속도·크기를 바꿔 재생 (필살 효과음 겹치기용)
+    sample(name, rate, vol, when = 0, dest) {
+      const b = this.pickBuf(name); if (!b) return;
+      const c = this.ctx, s = c.createBufferSource(), g = c.createGain();
+      s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol;
+      s.connect(g).connect(dest || this.sfxBus); s.start(c.currentTime + when);
+    },
+    // 묵직한 북 (타고): 낮은 음이 빠르게 떨어지며 길게 울림
+    taiko(t, f, vol, dur) {
+      this.tone(t, dur, 'sine', f * 2.2, f, vol, 0.002);
+      this.tone(t, dur * 0.6, 'triangle', f * 3.1, f * 1.4, vol * 0.35, 0.002);
+      this.noise(t, 0.09, 'lowpass', 2400, 300, vol * 0.5);
+    },
+    // 칼이 우는 쇳소리 (비정수배 배음)
+    blade(t, base, vol, dur) {
+      for (const [m, v] of [[1, 1], [1.53, 0.7], [2.27, 0.5], [3.11, 0.32], [4.08, 0.2]]) this.tone(t, dur * (1.1 - m * 0.12), 'sine', base * m * 1.004, base * m, vol * v, 0.002);
+    },
+    // 필살 발동: 북 두 번 + 빨려드는 바람 + 칼 울림 + 잔향
+    ultStart() {
+      const t = this.ctx.currentTime;
+      this.dest = this.sfxBus;
+      this.taiko(t, 46, 1.0, 1.4); this.taiko(t + 0.16, 58, 0.75, 1.0);
+      this.noise(t, 0.55, 'bandpass', 180, 2600, 0.42, 1.4);              // 빨려드는 바람
+      this.dest = this.verb;
+      this.blade(t + 0.05, 830, 0.11, 2.2); this.taiko(t, 46, 0.6, 1.6);
+      this.tone(t + 0.1, 2.4, 'sawtooth', 98, 92, 0.05, 0.25);            // 낮게 깔리는 기운
+      this.dest = null;
+      this.sample('sfx_wind', 0.75, 0.9); this.sample('sfx_swing_heavy', 0.62, 0.9, 0.42);
+    },
+    // 필살 적중: 땅이 갈라지는 굉음 + 쇳소리 + 긴 꼬리
+    ultImpact() {
+      const t = this.ctx.currentTime;
+      this.dest = this.sfxBus;
+      this.tone(t, 1.6, 'sine', 70, 24, 1.0, 0.002);                     // 서브 베이스
+      this.noise(t, 0.12, 'highpass', 2500, 9000, 0.55);                  // 베이는 날
+      this.noise(t, 1.3, 'lowpass', 5200, 70, 0.95, 0.7);                 // 굉음
+      this.taiko(t + 0.02, 40, 0.95, 1.5);
+      this.dest = this.verb;
+      this.blade(t, 1240, 0.09, 1.8); this.noise(t, 1.0, 'lowpass', 3000, 120, 0.5);
+      this.dest = null;
+      this.sample('sfx_swing_heavy', 0.55, 1.0); this.sample('sfx_land', 0.5, 1.0, 0.03);
+    },
+    coin() {
+      if (!this.ctx) return; const t = this.ctx.currentTime;
+      for (const [i, f] of [[0, 2093], [1, 2637], [2, 3136]]) { this.tone(t + i * 0.07, 0.5, 'sine', f, f, 0.07, 0.002); this.tone(t + i * 0.07, 0.3, 'sine', f * 2.76, f * 2.76, 0.02, 0.002); }
+      this.noise(t, 0.05, 'highpass', 5000, 9000, 0.08);
+    },
     play(k) {
       if (!this.ctx) return;
+      if (k === 'ult' && !this.pickBuf('sfx_ult_start')) { this.ultStart(); return; }
+      if (k === 'ultHit' && !this.pickBuf('sfx_ult_impact')) { this.ultImpact(); return; }
+      if (k === 'coin') { this.coin(); return; }
       const file = this.SFX[k], b = file && this.pickBuf(file);
       if (b) {
         const c = this.ctx, s = c.createBufferSource(), g = c.createGain();
         s.buffer = b; s.playbackRate.value = 0.94 + Math.random() * 0.12; g.gain.value = k.startsWith('hit') || k === 'ultHit' || k === 'ko' ? 1 : 0.8;
-        s.connect(g).connect(this.out); s.start(); return;
+        s.connect(g).connect(this.sfxBus); s.start(); return;
       }
       if (this.FALLBACK[k]) k = this.FALLBACK[k];
       const t = this.ctx.currentTime;
@@ -264,4 +334,5 @@ window.G = window.G || {};
       }
     },
   };
+  G.audio.loadSettings();
 })(window.G);

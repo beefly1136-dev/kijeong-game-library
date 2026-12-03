@@ -4,9 +4,12 @@
 // =====================================================================
 (function (G) {
   const LEVELS = [
-    { name: '하', react: 0.035, aggr: 0.5, combo: 0.25, skill: 0.15, anti: 0.1, think: 26, ult: 0.08 },
-    { name: '중', react: 0.075, aggr: 0.65, combo: 0.55, skill: 0.3, anti: 0.3, think: 15, ult: 0.18 },
-    { name: '상', react: 0.14, aggr: 0.8, combo: 0.9, skill: 0.45, anti: 0.55, think: 8, ult: 0.35 },
+    { name: '하', react: 0.035, aggr: 0.5, combo: 0.25, skill: 0.15, anti: 0.1, think: 26, ult: 0.08, punish: 0 },
+    { name: '중', react: 0.075, aggr: 0.65, combo: 0.55, skill: 0.3, anti: 0.3, think: 15, ult: 0.18, punish: 0.05 },
+    { name: '상', react: 0.14, aggr: 0.8, combo: 0.9, skill: 0.45, anti: 0.55, think: 8, ult: 0.35, punish: 0.15 },
+    // 복수행 고난이도 전용: 반응이 빠르고 빈틈을 놓치지 않는다
+    { name: '극', react: 0.22, aggr: 0.88, combo: 1, skill: 0.55, anti: 0.75, think: 5, ult: 0.5, punish: 0.35 },
+    { name: '절', react: 0.32, aggr: 0.95, combo: 1, skill: 0.65, anti: 0.9, think: 3, ult: 0.7, punish: 0.6 },
   ];
   G.AI_LEVELS = LEVELS;
 
@@ -24,7 +27,7 @@
           const k = me.moveKey;
           if (me.qi >= 100 && me.connected && R() < p.ult) o.ultP = true;
           else if (me.connected && me.qi >= 25 && R() < p.skill * 0.6) { o.sP = true; if (R() < 0.5) o[tw] = true; }
-          else if (['L1', 'L2', 'HI'].includes(k) && R() < 0.75) o.aP = true;
+          else if (['L1', 'L2', 'HI'].includes(k) && R() < 0.75) { o.aP = true; if (k === 'L2' && R() < p.combo * 0.6) o[R() < 0.5 ? 'up' : 'down'] = true; }
         }
         return o;
       }
@@ -39,6 +42,9 @@
         this.guardT = 14 + ((R() * 12) | 0); this.guardLow = opMove.hits.some((h) => h.lv === 'low'); this.guardHigh = opMove.hits.some((h) => h.lv === 'high');
       }
       if (this.guardT > 0) { this.guardT--; o.guard = true; o.down = this.guardLow && !(this.guardHigh && R() < 0.5); return o; }
+
+      // 빈틈 찌르기: 상대 기술이 끝나 가는 순간(헛친 뒤) 바로 반격
+      if (opMove && !opMove.ult && op.mf > opMove.firstHit + 5 && dist < 380 && R() < p.punish) { o.aP = true; if (R() < 0.4) o.down = true; this.cool = 6; return o; }
 
       // 대공
       if (op.state === 'jump' && dist < 330 && op.y < -60 && R() < p.anti * 0.15) { o.upP = true; o[tw] = true; this.cool = 6; return o; }

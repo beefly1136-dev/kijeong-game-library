@@ -29,7 +29,7 @@
       if (!G.touchUI) { G.touchUI = true; }
       for (const t of e.changedTouches) {
         const [x, y] = this.pos(t);
-        if (!this.inFight) { this.game.onTap(x, y); continue; }
+        if (!this.inFight || this.game.pz) { this.game.onTap(x, y); continue; }
         if (x > G.W / 2 - 80 && x < G.W / 2 + 80 && y < 290) { this.game.onTap(x, y, 'pause'); continue; }
         if (x < G.W * 0.45) { if (!this.stick) this.stick = { id: t.identifier, ox: x, oy: y, x, y, wasUp: false }; continue; }
         let best = null, bd = 1e9;
@@ -90,8 +90,6 @@
         ctx.globalAlpha = 1;
         G.text(ctx, b.label, b.x, b.y + 4, b.r * 0.55, 'rgba(240,232,214,0.95)');
       }
-      // 멈춤
-      ctx.globalAlpha = 0.6; ctx.fillStyle = '#16120e'; ctx.fillRect(G.W / 2 - 22, 214, 14, 44); ctx.fillRect(G.W / 2 + 8, 214, 14, 44);
       ctx.restore();
     },
   };

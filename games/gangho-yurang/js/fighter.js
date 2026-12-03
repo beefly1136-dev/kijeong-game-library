@@ -172,8 +172,13 @@
         let next = null;
         if (to.includes('ULT') && this.qi >= 100 && (b.ult || (b.a && b.s))) next = 'ULT';
         else if (b.s) { const k = fwd ? 'S2' : 'S1'; if (to.includes(k) && this.qi >= M[k].cost) next = k; }
-        else if (b.a) { if (to.includes('L2')) next = 'L2'; else if (to.includes('FIN')) next = 'FIN'; }
-        if (next) { b.a = b.s = b.ult = 0; this.startMove(next, opp, game); return; }
+        else if (b.a) {
+          // 연계 중 ↑/↓ + 공격은 마무리(3타)에만 적용: 띄우기 / 넘어뜨리기
+          const up = this.inp.up, dn = this.inp.down;
+          if (to.includes('FIN')) next = up && M.FINU ? 'FINU' : dn && M.FIND ? 'FIND' : 'FIN';
+          else if (to.includes('L2')) next = 'L2'; // 연계 중 ↑·↓는 마무리 한 방에만 적용된다
+        }
+        if (next) { b.a = b.s = b.ult = b.up = 0; this.startMove(next, opp, game); return; }
       }
       if (this.mf >= m.total) { if (this.y < 0) { this.setState('jump'); this.airAtk = true; } else this.setState('idle'); }
     }

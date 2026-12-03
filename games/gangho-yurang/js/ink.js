@@ -29,6 +29,8 @@
     const n = ((G.SPRITE_META || {})[k] || []).length; for (let i = 0; i < n; i++) G.IMAGES.push('spr/' + k + '_' + i);
   }
   G.IMAGES.push('enemy_salsu', 'enemy_heukdo', 'enemy_nokrim', 'enemy_elite');
+  // 선택 그림 — 없으면 절차적으로 그린다 (은자 · 비급 두루마리 · 필살 마무리 컷신)
+  G.IMAGES.push('ui_silver', 'scroll_common', 'scroll_heritage', 'scroll_stolen', 'ko_hwasan', 'ko_jongnam', 'ko_paeng', 'ko_sorim', 'ko_dang');
   G.loadImages = function (onProgress) {
     let done = 0; const n = G.IMAGES.length;
     return Promise.all(G.IMAGES.map((name) => new Promise((res) => {
@@ -176,6 +178,62 @@
     if (opt.alpha != null) ctx.globalAlpha *= opt.alpha;
     if (opt.stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = opt.strokeW || 6; ctx.strokeStyle = opt.stroke; ctx.strokeText(str, x, y); }
     ctx.fillStyle = color; ctx.fillText(str, x, y);
+    ctx.restore();
+  };
+
+  // 은자(말굽 은) 아이콘 — ui_silver 그림이 있으면 그것을 쓴다
+  G.drawSilver = function (ctx, x, y, s, alpha = 1) {
+    const im = G.img.ui_silver;
+    ctx.save(); ctx.globalAlpha *= alpha;
+    if (im) { const w = s * 1.35, h = w * im.height / im.width; ctx.drawImage(im, x - w / 2, y - h / 2, w, h); ctx.restore(); return; }
+    ctx.translate(x, y); const k = s / 100;
+    ctx.scale(k, k);
+    const gr = ctx.createLinearGradient(0, -40, 0, 40);
+    gr.addColorStop(0, '#f6f4ee'); gr.addColorStop(0.45, '#bfc3c6'); gr.addColorStop(1, '#6d7276');
+    // 몸통 (배 모양)
+    ctx.beginPath(); ctx.moveTo(-62, -14); ctx.quadraticCurveTo(-58, 34, 0, 36); ctx.quadraticCurveTo(58, 34, 62, -14);
+    ctx.quadraticCurveTo(40, 2, 0, 4); ctx.quadraticCurveTo(-40, 2, -62, -14); ctx.closePath();
+    ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#2a2622'; ctx.stroke();
+    // 양 끝 날개
+    ctx.beginPath(); ctx.moveTo(-62, -14); ctx.quadraticCurveTo(-74, -34, -50, -30); ctx.quadraticCurveTo(-36, -10, -30, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(62, -14); ctx.quadraticCurveTo(74, -34, 50, -30); ctx.quadraticCurveTo(36, -10, 30, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // 가운데 봉우리
+    const g2 = ctx.createRadialGradient(-8, -22, 4, 0, -12, 34); g2.addColorStop(0, '#ffffff'); g2.addColorStop(1, '#9aa0a4');
+    ctx.beginPath(); ctx.ellipse(0, -10, 30, 22, 0, Math.PI, 0); ctx.quadraticCurveTo(20, 4, 0, 4); ctx.quadraticCurveTo(-20, 4, -30, -10); ctx.closePath();
+    ctx.fillStyle = g2; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.ellipse(-12, -20, 7, 4, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+
+  // 비급서 두루마리 — scroll_<id> → scroll_<type> 그림, 없으면 절차적으로
+  G.drawScroll = function (ctx, x, y, w, h, type, id, seal) {
+    const im = G.img['scroll_' + id] || G.img['scroll_' + type];
+    if (im) { const s = Math.min(w / im.width, h / im.height), iw = im.width * s, ih = im.height * s; ctx.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); return; }
+    ctx.save();
+    const rod = type === 'stolen' ? '#3a0f0b' : type === 'heritage' ? '#5a4114' : '#3b2a1a';
+    const cloth = type === 'stolen' ? '#7a1a14' : type === 'heritage' ? '#8a6a24' : '#2f3e4f';
+    const px = x + 26, pw = w - 52, ph = h - 24, py = y + 12;
+    // 종이 + 그림자
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(px + 6, py + 8, pw, ph);
+    const pg = ctx.createLinearGradient(0, py, 0, py + ph); pg.addColorStop(0, '#efe3c2'); pg.addColorStop(0.5, '#f6ecd2'); pg.addColorStop(1, '#e2d3ad');
+    ctx.fillStyle = pg; ctx.fillRect(px, py, pw, ph);
+    // 비단 테두리
+    ctx.fillStyle = cloth; ctx.fillRect(px, py, 18, ph); ctx.fillRect(px + pw - 18, py, 18, ph);
+    ctx.fillRect(px, py, pw, 8); ctx.fillRect(px, py + ph - 8, pw, 8);
+    // 세로 글줄 (먹 흔적)
+    const rnd = G.seeded((id || type).length * 31 + 7);
+    ctx.fillStyle = 'rgba(22,17,13,0.55)';
+    for (let i = 0; i < 6; i++) { const lx = px + pw - 46 - i * ((pw - 120) / 6); for (let j = 0; j < 4; j++) { const ly = py + 22 + j * ((ph - 44) / 4); ctx.fillRect(lx, ly, 6 + rnd() * 6, (ph - 44) / 4 - 8 - rnd() * 10); } }
+    // 축
+    for (const rx of [x + 4, x + w - 26]) {
+      const rg = ctx.createLinearGradient(rx, 0, rx + 22, 0); rg.addColorStop(0, rod); rg.addColorStop(0.5, '#8a6a44'); rg.addColorStop(1, rod);
+      ctx.fillStyle = rg; ctx.fillRect(rx, y, 22, h);
+      ctx.fillStyle = '#1c140e'; ctx.fillRect(rx - 3, y - 6, 28, 12); ctx.fillRect(rx - 3, y + h - 6, 28, 12);
+    }
+    // 끈
+    ctx.strokeStyle = type === 'stolen' ? '#b0281c' : '#a3241a'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x + 15, y + h * 0.5); ctx.quadraticCurveTo(x - 10, y + h * 0.7, x + 4, y + h + 10); ctx.stroke();
+    G.seal(ctx, px + 60, py + ph - 40, 46, seal || (type === 'stolen' ? '奪' : type === 'heritage' ? '師' : '奇'), -0.08);
     ctx.restore();
   };
 

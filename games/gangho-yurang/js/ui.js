@@ -37,7 +37,8 @@
       const f = sect.face || { cx: 0.5, cy: 0.38, r: 0.24 };
       c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
       c.fillStyle = '#e6dcc2'; c.fillRect(cx - r, cy - r, r * 2, r * 2);
-      c.drawImage(im, (f.cx - f.r) * im.width, (f.cy - f.r) * im.height, f.r * 2 * im.width, f.r * 2 * im.height, cx - r, cy - r, r * 2, r * 2);
+      const side = f.r * 2 * im.width; // 정사각형으로 잘라야 세로로 긴 그림도 얼굴이 찌그러지지 않는다
+      c.drawImage(im, f.cx * im.width - side / 2, f.cy * im.height - side / 2, side, side, cx - r, cy - r, r * 2, r * 2);
       if (grey) { c.fillStyle = 'rgba(236,226,201,0.55)'; c.fillRect(cx - r, cy - r, r * 2, r * 2); }
       c.restore();
       c.strokeStyle = INK; c.lineWidth = 6; c.lineCap = 'round';
@@ -85,10 +86,10 @@
       this.paperOverlay(0.55);
       // 선택된 문파 전신
       const s1 = G.SECTS[order[sel.cur[0]]], s2 = G.SECTS[order[sel.cur[1]]];
-      const showP2 = sel.mode === 'versus' || sel.step >= 1;
+      const showP2 = sel.mode === 'versus' || (sel.mode === 'solo' && sel.step >= 1), runDiff = sel.mode === 'run' && sel.step === 1;
       this.fullArt(s1.img.full, 330, 90, 860, s1.locked ? 0.35 : 1);
       if (showP2) this.fullArt(s2.img.full, G.W - 330, 90, 860, s2.locked ? 0.35 : 1, true);
-      G.text(c, sel.mode === 'run' ? '복수의 길에 오를 문파를 고르시오' : sel.mode === 'solo' ? ['나의 문파를 고르시오', '맞설 상대를 고르시오', 'CPU 실력을 고르시오'][sel.step] : '두 무인은 문파를 고르시오', G.W / 2, 92, 72, INK);
+      G.text(c, sel.mode === 'run' ? ['복수의 길에 오를 문파를 고르시오', '복수행의 난이도를 고르시오'][sel.step] : sel.mode === 'solo' ? ['나의 문파를 고르시오', '맞설 상대를 고르시오', 'CPU 실력을 고르시오'][sel.step] : '두 무인은 문파를 고르시오', G.W / 2, 92, 72, INK);
       // 정보 패널
       const wrap = (str, n) => { const out = []; let line = ''; for (const w of str.split(' ')) { if ((line + ' ' + w).trim().length > n && line) { out.push(line); line = w; } else line = (line + ' ' + w).trim(); } if (line) out.push(line); return out; };
       const info = (s, x, align, who) => {
@@ -107,7 +108,7 @@
           G.text(c, k.input, x + (align === 'left' ? 150 : -150), y + 2, 21, 'rgba(22,17,13,0.6)', { align, serif: true });
         });
       };
-      info(s1, 600, 'left', sel.mode !== 'versus' ? '나' : '1P');
+      if (!runDiff) info(s1, 600, 'left', sel.mode !== 'versus' ? '나' : '1P');
       if (showP2) info(s2, G.W - 600, 'right', sel.mode === 'solo' ? 'CPU' : '2P');
       // 문파 카드
       const cw = 150, gap = 26, total = order.length * cw + (order.length - 1) * gap, x0 = G.W / 2 - total / 2, cy = 360;
@@ -127,7 +128,7 @@
       } else if (sel.step >= 1) G.seal(c, 560, 200, 90, '決', -0.08);
       if (sel.mode === 'solo' && sel.step === 2) {
         this.inkPanel(G.W / 2 - 330, 520, 660, 230, 0.95);
-        G.AI_LEVELS.forEach((lv, i) => {
+        G.AI_LEVELS.slice(0, 3).forEach((lv, i) => {
           const x = G.W / 2 - 200 + i * 200, on = sel.level === i;
           if (on) { c.fillStyle = INK; G.brushBarPath(c, x - 70, 600, 140, 80, 20 + i); c.fill(); }
           G.text(c, lv.name, x, 640, 64, on ? PAPER : INK);
@@ -135,6 +136,22 @@
         });
         G.text(c, 'CPU 실력', G.W / 2, 560, 34, RED);
         G.text(c, '결정하면 비무가 시작된다', G.W / 2, 722, 26, 'rgba(22,17,13,0.6)', { serif: true });
+      }
+      if (sel.mode === 'run' && sel.step === 1) {
+        const D = G.RUN_DIFF, pw = 1120;
+        c.translate(0, 60);
+        this.inkPanel(G.W / 2 - pw / 2, 500, pw, 300, 0.96);
+        G.text(c, '난이도', G.W / 2, 545, 34, RED);
+        D.forEach((d, i) => {
+          const x = G.W / 2 - pw / 2 + 140 + i * 280, on = sel.diff === i;
+          if (on) { c.fillStyle = INK; G.brushBarPath(c, x - 115, 585, 230, 92, 20 + i); c.fill(); }
+          G.text(c, d.name, x, 630, 60, on ? PAPER : i === 3 ? RED : INK);
+          this.region(x - 125, 635, 250, 120, () => g.selectLevel(i));
+        });
+        const d = D[sel.diff];
+        G.text(c, d.desc, G.W / 2, 722, 30, INK, { serif: true, weight: 600 });
+        G.text(c, `CPU ${['약함', '보통', '강함', '매우 강함'][sel.diff]} · 적 체력 ×${d.hp} · 적 공격력 ×${d.atk}`, G.W / 2, 764, 25, 'rgba(22,17,13,0.65)', { serif: true });
+        c.translate(0, -60);
       }
       const hint = G.touchUI ? '' : (sel.mode !== 'versus' ? '←·→ 고르기 · Z 결정 · X 뒤로' : '1P: A·D · F 결정    2P: ←·→ · , 결정    Esc 뒤로');
       if (hint) G.text(c, hint, G.W / 2, 1035, 28, 'rgba(22,17,13,0.6)', { serif: true });
@@ -151,26 +168,26 @@
     }
 
     // ------------------------------------------------------------- 조작 안내
-    drawControls() {
+    drawControls(onBack) {
       const c = this.ctx, g = this.g;
-      this.paperOverlay(0.8);
+      this.paperOverlay(onBack ? 0.94 : 0.8);
       G.text(c, '조작 안내', G.W / 2, 90, 90, INK);
       const col = (x, title, rows) => {
         G.text(c, title, x, 200, 50, RED);
         rows.forEach(([a, b], i) => { G.text(c, a, x - 20, 270 + i * 54, 34, INK, { align: 'right' }); G.text(c, b, x + 20, 272 + i * 54, 28, 'rgba(22,17,13,0.8)', { align: 'left', serif: true, weight: 600 }); });
       };
       if (G.touchUI) {
-        col(G.W / 2, '모바일 (1인)', [['왼쪽 화면', '끌어서 이동 · 위로 끌면 도약'], ['막기', '막기 버튼 누르고 있기 · 아래로 끌면 하단 막기'], ['공격', '중단 · 위로 끌며 누르면 상단(띄우기) · 아래로 끌면 하단 · 맞히며 연타하면 3연계'], ['초식', '앞으로 끌고 누르면 둘째 초식'], ['경공 / 필살', '빠르게 내딛기 / 내공이 가득 차면 빛남']]);
+        col(G.W / 2, '모바일 (1인)', [['왼쪽 화면', '끌어서 이동 · 위로 끌면 도약'], ['막기', '막기 버튼 누르고 있기 · 아래로 끌면 하단 막기'], ['공격', '위로 끌며 누르면 상단(띄우기) · 아래로 끌면 하단 · 연타 마무리도 같은 방식'], ['초식', '앞으로 끌고 누르면 둘째 초식'], ['경공 / 필살', '빠르게 내딛기 / 내공이 가득 차면 빛남'], ['멈춤', '화면 위쪽 가운데 ⏸ 단추']]);
       } else {
-        col(460, '홀로 비무 (1인)', [['← · →', '이동 · 앞 두 번은 경공'], ['↑', '도약 · 공중에서 한 번 더'], ['Z (맞히며 연타)', '중단 베기 → 가로베기 → 3연계 마무리'], ['↑ + Z', '상단 올려베기 · 맞으면 뜸 (서서 막아야 함)'], ['↓ + Z', '하단 쓸어베기 (앉아 막아야 함)'], ['X · 앞 + X', '초식 · 둘째 초식'], ['C · ↓ + C', '막기 · 하단 막기'], ['Z + X', '필살 (내공 가득)']]);
-        col(1380, '둘이서 비무 (2인)', [['1P', 'A·D 이동 · W 도약 · S 아래'], ['', 'F 공격 · G 초식 · H 막기'], ['', 'F + G 필살'], ['2P', '←·→ 이동 · ↑ 도약 · ↓ 아래'], ['', ', 공격 · . 초식 · / 막기'], ['', ', + . 필살'], ['공통', '위+공격 상단(띄우기) · 아래+공격 하단 · 연타 3연계'], ['멈춤 · 소리', 'Esc · M']]);
+        col(460, '홀로 비무 (1인)', [['← · →', '이동 · 앞 두 번은 경공'], ['↑', '도약 · 공중에서 한 번 더'], ['Z (맞히며 연타)', '중단 베기 → 가로베기 → 3연계 마무리'], ['↑ + Z', '상단 올려베기 · 맞으면 뜸 (서서 막아야 함)'], ['↓ + Z', '하단 쓸어베기 (앉아 막아야 함)'], ['연타 중 ↑/↓ + Z', '마무리가 띄우기 / 쓰러뜨리기로 바뀜'], ['X · 앞 + X', '초식 · 둘째 초식'], ['C · ↓ + C', '막기 · 하단 막기'], ['Z + X', '필살 (내공 가득)']]);
+        col(1380, '둘이서 비무 (2인)', [['1P', 'A·D 이동 · W 도약 · S 아래'], ['', 'F 공격 · G 초식 · H 막기'], ['', 'F + G 필살'], ['2P', '←·→ 이동 · ↑ 도약 · ↓ 아래'], ['', ', 공격 · . 초식 · / 막기'], ['', ', + . 필살'], ['공통', '위+공격 상단 · 아래+공격 하단'], ['멈춤 · 소리', 'Esc · P · M · 위쪽 ⏸']]);
       }
       this.inkPanel(260, 760, G.W - 520, 200, 0.6);
       G.text(c, '전투 요령', G.W / 2, 800, 40, RED);
       ['상단은 서서, 하단은 앉아서(↓) 막는다. 중단은 어느 쪽으로도 막힌다.', '상대가 기술을 내기 직전에 맞히면 「반격」으로 피해가 커진다.', '내공은 때리고 맞고 막을 때 차오른다. 가득 차면 두 버튼을 함께 눌러 필살.']
         .forEach((t, i) => G.text(c, t, G.W / 2, 850 + i * 38, 26, INK, { serif: true }));
       G.text(c, G.touchUI ? '화면을 눌러 돌아가기' : 'Esc · Enter 로 돌아가기', G.W / 2, 1030, 28, 'rgba(22,17,13,0.6)', { serif: true });
-      this.region(0, 0, G.W, G.H, () => g.back());
+      this.region(0, 0, G.W, G.H, onBack || (() => g.back()));
     }
 
     // ------------------------------------------------------------- HUD
@@ -257,16 +274,119 @@
     }
 
     // ------------------------------------------------------------- 멈춤 · 결과
-    drawPause(menu) {
+    // 멈춤 단추 — 전투 중엔 시계 아래, 복수행 화면에선 오른쪽 위
+    pauseBtnPos(fight) { return fight ? [G.W / 2, 238] : [G.W - 70, 210]; }
+    drawPauseButton(fight) {
+      const c = this.ctx, g = this.g, [x, y] = this.pauseBtnPos(fight), r = 30;
+      if (g.pz) return;
+      c.save();
+      c.fillStyle = 'rgba(236,226,204,0.75)'; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(22,17,13,0.8)'; c.lineWidth = 4; c.stroke();
+      c.fillStyle = INK; c.fillRect(x - 11, y - 13, 8, 26); c.fillRect(x + 3, y - 13, 8, 26);
+      c.restore();
+      this.region(x - r - 14, y - r - 14, (r + 14) * 2, (r + 14) * 2, () => g.openPause());
+    }
+    drawPauseOverlay(z) {
       const c = this.ctx, g = this.g;
-      this.paperOverlay(0.82);
-      G.text(c, '멈춤', G.W / 2, 330, 160, INK);
-      menu.items.forEach((it, i) => {
-        const y = 540 + i * 96, sel = i === menu.sel;
-        if (sel) { c.fillStyle = INK; G.brushBarPath(c, G.W / 2 - 230, y - 34, 460, 68, 40 + i); c.fill(); }
-        G.text(c, it.label, G.W / 2, y, 58, sel ? PAPER : INK);
-        this.region(G.W / 2 - 240, y - 40, 480, 80, () => g.menuPick(i));
-      });
+      this.regions.length = 0; // 멈춘 동안에는 아래 화면을 누를 수 없다
+      if (z.screen === 'controls') { this.drawControls(() => { g.pz = { screen: 'menu', sel: 2 }; G.audio.play('move'); }); return; }
+      c.fillStyle = 'rgba(20,16,12,0.45)'; c.fillRect(0, 0, G.W, G.H);
+      const pw = 900, ph = z.screen === 'menu' ? 760 : 720, px = (G.W - pw) / 2, py = (G.H - ph) / 2 + 10;
+      this.inkPanel(px, py, pw, ph, 0.96);
+      G.seal(c, px + pw - 70, py + 70, 70, '止', 0.08);
+      if (z.screen === 'menu') {
+        G.text(c, '잠시 멈춤', G.W / 2, py + 100, 110, INK);
+        const items = g.pauseItems();
+        items.forEach((it, i) => {
+          const y = py + 250 + i * 112, sel = i === z.sel;
+          if (sel) { c.fillStyle = INK; G.brushBarPath(c, G.W / 2 - 280, y - 42, 560, it.note ? 100 : 84, 40 + i); c.fill(); }
+          G.text(c, it.label, G.W / 2, y, 56, sel ? PAPER : INK);
+          if (it.note) G.text(c, it.note, G.W / 2, y + 40, 24, sel ? 'rgba(236,226,204,0.85)' : 'rgba(22,17,13,0.65)', { serif: true, weight: 600 });
+          this.region(G.W / 2 - 290, y - 50, 580, 100, () => { z.sel = i; G.audio.play('select'); it.fn(); });
+        });
+        G.text(c, G.touchUI ? '고를 것을 누르시오' : '↑↓ 고르기 · Enter 결정 · Esc 계속하기', G.W / 2, py + ph - 34, 26, 'rgba(22,17,13,0.6)', { serif: true });
+      } else if (z.screen === 'sound') {
+        G.text(c, '소리 설정', G.W / 2, py + 100, 100, INK);
+        const rows = g.soundRows();
+        rows.forEach((row, i) => {
+          const y = py + 240 + i * 120, sel = i === z.sel;
+          if (sel) { c.fillStyle = 'rgba(163,36,26,0.12)'; c.fillRect(px + 40, y - 52, pw - 80, 104); c.fillStyle = RED; c.fillRect(px + 40, y - 52, 8, 104); }
+          if (row.back) {
+            if (sel) { c.fillStyle = INK; G.brushBarPath(c, G.W / 2 - 180, y - 36, 360, 72, 61); c.fill(); }
+            G.text(c, row.label, G.W / 2, y, 52, sel ? PAPER : INK);
+            this.region(G.W / 2 - 200, y - 50, 400, 100, () => { g.pz = { screen: 'menu', sel: 1 }; G.audio.play('move'); });
+            return;
+          }
+          G.text(c, row.label, px + 90, y, 50, INK, { align: 'left' });
+          if (row.toggle) {
+            const on = row.get();
+            ['켬', '끔'].forEach((lb, j) => {
+              const bx = px + 470 + j * 180, act = on === (j === 0);
+              c.fillStyle = act ? INK : 'rgba(22,17,13,0.12)'; G.brushBarPath(c, bx, y - 34, 150, 68, 70 + j); c.fill();
+              G.text(c, lb, bx + 75, y, 46, act ? PAPER : 'rgba(22,17,13,0.6)');
+              this.region(bx - 6, y - 46, 162, 92, () => { z.sel = i; if (G.audio.muted !== (j === 1)) G.audio.setMute(j === 1); G.audio.play('select'); });
+            });
+            return;
+          }
+          // 막대: - [=====] +
+          const v = row.get(), bx = px + 400, bw = 340;
+          const btn = (xx, lb, d) => {
+            c.fillStyle = 'rgba(22,17,13,0.85)'; c.beginPath(); c.arc(xx, y, 30, 0, Math.PI * 2); c.fill();
+            G.text(c, lb, xx, y + 2, 46, PAPER, { serif: true, weight: 900 });
+            this.region(xx - 42, y - 42, 84, 84, () => { z.sel = i; g.soundAdjust(row, d); });
+          };
+          btn(bx - 40, '−', -1); btn(bx + bw + 40, '+', 1);
+          c.fillStyle = 'rgba(22,17,13,0.14)'; G.brushBarPath(c, bx + 10, y - 14, bw - 20, 28, 80 + i); c.fill();
+          if (v > 0.01) { c.fillStyle = RED; G.brushBarPath(c, bx + 10, y - 14, (bw - 20) * v, 28, 80 + i); c.fill(); }
+          G.text(c, `${Math.round(v * 10)}`, px + pw - 60, y, 44, INK, { align: 'right' });
+          this.region(bx + 10, y - 40, bw - 20, 80, () => { z.sel = i; const mx = g.lastTapX != null ? g.lastTapX : bx; G.audio.setVol(row.kind, clamp((mx - bx - 10) / (bw - 20), 0, 1)); if (row.kind === 'sfx') G.audio.play('hitL'); });
+        });
+        G.text(c, G.touchUI ? '− + 를 눌러 조절' : '↑↓ 고르기 · ←→ 조절 · Esc 돌아가기', G.W / 2, py + ph - 34, 26, 'rgba(22,17,13,0.6)', { serif: true });
+      }
+    }
+    // 필살기로 끝장낸 순간 — 먹물 컷신
+    drawKoCut(k) {
+      const c = this.ctx, f = k.f, t = k.t, dur = k.dur, left = f === this.g.fighters[0];
+      const inT = G.ease.out(clamp(t / 14, 0, 1)), outT = t > dur - 18 ? G.ease.in((t - (dur - 18)) / 18) : 0, a = 1 - outT;
+      c.save();
+      // 바탕: 먹으로 물든 화면
+      c.globalAlpha = a; c.fillStyle = '#120e0b'; c.fillRect(0, 0, G.W, G.H);
+      const special = G.img['ko_' + f.sect.sprite];
+      if (special) {
+        const s = Math.max(G.W / special.width, G.H / special.height) * (1.06 - 0.06 * clamp(t / dur, 0, 1));
+        const w = special.width * s, h = special.height * s;
+        c.save(); c.globalAlpha = a * inT;
+        if (!left) { c.translate(G.W, 0); c.scale(-1, 1); }
+        c.drawImage(special, (G.W - w) / 2, (G.H - h) / 2, w, h); c.restore();
+      } else {
+        // 대체: 종이 띠 + 컷인 그림 + 핏빛 먹 번짐
+        c.fillStyle = PAPER; c.fillRect(0, G.H * 0.14, G.W, G.H * 0.72);
+        c.fillStyle = c.createPattern(G.tex.grain, 'repeat'); c.globalAlpha = a * 0.5; c.fillRect(0, G.H * 0.14, G.W, G.H * 0.72); c.globalAlpha = a;
+        const rnd = G.seeded(77);
+        c.fillStyle = 'rgba(150,26,18,0.85)';
+        for (let i = 0; i < 9; i++) { const sp = clamp((t - i * 2) / 16, 0, 1); const sx = (left ? 1180 : 740) + (rnd() - 0.5) * 900, sy = 300 + rnd() * 480, sr = (60 + rnd() * 150) * sp, im = G.img[i % 2 ? 'fx_splatter_red_01' : 'fx_splatter_red_02']; if (sp > 0 && im) c.drawImage(im, sx - sr, sy - sr, sr * 2, sr * 2); }
+        const im = G.img[f.sect.img.cutin] || G.img[f.sect.img.full];
+        if (im) {
+          const h = G.H * 0.9, w = h * im.width / im.height, x = left ? lerp(-w * 0.4, 60, inT) : lerp(G.W - w * 0.6, G.W - w - 60, inT);
+          c.save(); c.beginPath(); c.rect(0, G.H * 0.14, G.W, G.H * 0.72); c.clip();
+          if (!left) { c.translate(x + w / 2, 0); c.scale(-1, 1); c.translate(-(x + w / 2), 0); }
+          c.drawImage(im, x, G.H * 0.08, w, h); c.restore();
+        }
+        c.fillStyle = INK; c.fillRect(0, G.H * 0.14 - 8, G.W, 12); c.fillRect(0, G.H * 0.86 - 4, G.W, 12);
+        // 베어낸 한 획
+        const sl = clamp((t - 6) / 10, 0, 1);
+        if (sl > 0) { c.save(); c.strokeStyle = 'rgba(22,17,13,0.92)'; c.lineCap = 'round'; c.lineWidth = 26 * (1 - sl * 0.5); c.beginPath(); c.moveTo(left ? 820 : 1100, 760); c.lineTo(lerp(left ? 820 : 1100, left ? 1820 : 100, sl), lerp(760, 260, sl)); c.stroke(); c.restore(); }
+      }
+      // 큰 글씨: 一擊必殺
+      const ta = clamp((t - 18) / 10, 0, 1) * a, tx = left ? G.W - 400 : 400, sc = 1 + Math.max(0, 1 - (t - 18) / 8) * 0.6;
+      if (ta > 0) {
+        c.save(); c.globalAlpha = ta; c.translate(tx, G.H / 2 - 20); c.scale(sc, sc);
+        ['一', '擊', '必', '殺'].forEach((ch, i) => G.text(c, ch, (i % 2 ? 1 : -1) * 92, -110 + Math.floor(i / 2) * 200, 170, i >= 2 ? '#b0281c' : INK, { serif: true, weight: 900, stroke: 'rgba(236,226,204,0.95)', strokeW: 14 }));
+        c.restore();
+        G.text(c, f.move ? f.move.name : '필살', tx, G.H / 2 + 270, 64, special ? PAPER : INK, { alpha: ta, stroke: special ? 'rgba(18,14,11,0.9)' : 'rgba(236,226,204,0.9)', strokeW: 10 });
+        G.seal(c, tx + (left ? 230 : -230), G.H / 2 - 300, 80, f.sect.seal, 0.1, ta);
+      }
+      c.restore();
     }
     drawResult(menu, winner, a) {
       const c = this.ctx, g = this.g;
