@@ -225,3 +225,45 @@ body.teacher #hint{bottom:78px}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #toast.good{background:#15803d;border-color:#86efac}
 #toast.bad{background:#b91c1c;border-color:#fca5a5}
+
+/* ---------- 교사 화면 · 무대 화면 ---------- */
+body:not(.stage) .stOnly{display:none!important}
+body.stage .sOnly,body.stage .tOnly,body.stage #bRoster,body.stage #hint{display:none!important}
+body.stage #qbar{top:70px;width:min(1200px,calc(100% - 40px));padding:14px 20px}
+body.stage #qText{font-size:clamp(20px,2.4vw,34px)}
+body.stage #qNum,body.stage #qTime{font-size:clamp(20px,2.2vw,32px)}
+body.stage #counts{font-size:clamp(14px,1.5vw,20px)}
+body.stage #galGrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+body.stage #galClose{display:none}
+.ansKey{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:#fde68a;color:#3b2a00;font-weight:900;font-size:.92em;white-space:nowrap}
+#top .btns #bStage{background:var(--gold);color:#3b2a00;font-weight:900}
+.stageBox{margin-top:16px;padding:14px;border-radius:14px;background:#fff8e1;border:2px dashed #f5b81c}
+.stageBox h3{margin:0 0 6px}
+.stageBox .linkRow{margin-top:8px}
+#stLobby{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:20;pointer-events:none}
+.stBox{display:flex;gap:28px;align-items:center;background:rgba(255,255,255,.96);border-radius:24px;padding:20px 30px;box-shadow:0 12px 40px rgba(0,0,0,.35);border:5px solid var(--gold)}
+#stQr{width:clamp(150px,19vh,240px);height:auto;image-rendering:pixelated}
+.stLbl{font-weight:900;color:#475569;font-size:clamp(16px,1.7vw,24px)}
+#stCode{font-size:clamp(60px,9vw,120px);font-weight:900;letter-spacing:.12em;color:var(--navy);line-height:1.05}
+.stSteps{font-size:clamp(15px,1.5vw,22px);font-weight:700}
+#stLink{font-size:clamp(11px,1vw,14px);color:#64748b;word-break:break-all;margin-top:4px;max-width:520px}
+.stCnt{margin-top:6px;font-size:clamp(18px,1.9vw,28px);font-weight:800}
+.stCnt b{color:#dc2626}
+.gc.me{box-shadow:0 0 0 3px var(--gold) inset}
+.gc.spot{box-shadow:0 0 0 4px #a855f7}
+.gc .tOnlyTxt{display:flex;height:100%;align-items:center;justify-content:center;font-size:26px;font-weight:900;padding:6px;text-align:center}
+.spotB{position:absolute;left:10px;top:10px;font-size:18px;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.92);border:2px solid #cbd5e1;cursor:pointer}
+.spotB.on{background:#a855f7;border-color:#a855f7}
+#spot{position:absolute;inset:0;z-index:30;background:rgba(10,15,35,.78);display:flex;align-items:center;justify-content:center;padding:14px}
+.spotBox{background:#fff;border-radius:20px;padding:14px 16px 12px;width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;border:5px solid var(--gold)}
+#spot.pop .spotBox{animation:spotIn .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes spotIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.spotHead{display:flex;align-items:center;gap:10px}
+.spotHead b{font-size:clamp(20px,2.6vw,36px);flex:1}
+.spotHead .x{position:static}
+#spotTag{background:#ede9fe;color:#5b21b6;font-weight:800}
+#spotQ{color:#475569;font-weight:700;font-size:clamp(13px,1.4vw,19px)}
+#spotImg{flex:1;min-height:0;aspect-ratio:16/10;max-height:72vh;background:#fff center/contain no-repeat;border:3px solid #3a3f4b;border-radius:12px;display:flex;align-items:center;justify-content:center}
+#spotBig{font-size:clamp(40px,7vw,110px);font-weight:900;text-align:center;padding:10px;word-break:keep-all}
+#spotTxt{font-weight:800;color:#334155;text-align:center}
+#spotTxt:empty{display:none}

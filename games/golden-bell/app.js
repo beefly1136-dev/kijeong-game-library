@@ -34,6 +34,10 @@
   const online = () => students().filter(p => p.on);
   const isOut = (g, id) => g.mode === 'out' && !!g.out[id];
   const alive = () => online().filter(p => !isOut(S.game, p.id));
+  const isStage = () => S.role === 'stage';
+  const baseCam = () => S.role === 'student' ? 'follow' : 'overview';
+  /* 학생·무대에 보내는 게임 상태: 채점이 끝나기 전에는 정답·해설을 빼요 */
+  const pubG = g => ['question', 'judging', 'reveal'].includes(g.phase) ? Object.assign({}, g, { ans: '', exp: '' }) : g;
   function blankGame(mode) {
     return { mode, nextMode: mode, phase: 'lobby', round: 0, q: '', ans: '', exp: '', dur: 30, endAt: 0, out: {}, lastOut: {}, marks: {}, scores: {}, allSafe: false, part: [], winners: null, winnerIds: {}, rank: [], autoEndAt: 0 };
   }
@@ -118,11 +122,11 @@
     }
     $('btnJoin').disabled = false; $('btnJoin').textContent = '강당으로 입장! 🔔';
   };
-  function sendHi() { S.net.send({ k: 'hi', id: S.id, n: S.name, l: S.look, num: S.num || 0 }); }
+  function sendHi() { S.net.send(isStage() ? { k: 'hi', viewer: 1, id: S.id } : { k: 'hi', id: S.id, n: S.name, l: S.look, num: S.num || 0 }); }
 
   let reconnTimer = 0, reconnStart = 0;
   function onClientClosed() {
-    if (S.role !== 'student' || S.leaving) return;
+    if ((S.role !== 'student' && !isStage()) || S.leaving) return;
     S.connected = false;
     showConn('📶 연결이 끊겼어요<br><small>다시 연결하는 중…</small>');
     reconnStart = reconnStart || Date.now();
@@ -130,8 +134,8 @@
     reconnTimer = setTimeout(tryReconnect, 1500);
   }
   async function tryReconnect() {
-    if (S.role !== 'student' || S.leaving) return;
-    if (Date.now() - reconnStart > 120e3) { showConn('📶 선생님 방에 다시 연결하지 못했어요<br><button id="connBack" class="big gold">첫 화면으로</button>'); $('connBack').onclick = () => location.reload(); return; }
+    if ((S.role !== 'student' && !isStage()) || S.leaving) return;
+    if (S.role === 'student' && Date.now() - reconnStart > 120e3) { showConn('📶 선생님 방에 다시 연결하지 못했어요<br><button id="connBack" class="big gold">첫 화면으로</button>'); $('connBack').onclick = () => location.reload(); return; }
     try { await S.net.connect(S.room); S.net.reset && S.net.reset(); sendHi(); reconnStart = 0; }
     catch (e) { reconnTimer = setTimeout(tryReconnect, 2500); }
   }
@@ -150,12 +154,13 @@
         if (m.mine && m.mine.r === S.game.round && S.myBoard && S.myBoard.r === m.mine.r && !S.myBoard.strokes.length) {
           S.myBoard.img = m.mine.img; S.myBoard.txt = m.mine.txt || ''; S.myBoard.done = !!m.mine.done;
         }
-        if (!S.welcomed) { S.welcomed = true; SND.sfx('join'); toast(`${S.name}, 강당에 온 걸 환영해요! 🔔`); }
+        if (!S.welcomed) { S.welcomed = true; SND.sfx('join'); toast(isStage() ? '📺 무대 화면이 연결됐어요 · 화면을 한 번 누르면 소리가 나요' : `${S.name}, 강당에 온 걸 환영해요! 🔔`); }
+        afterBoards();
         break;
       }
       case 'g': { const off = m.now - Date.now(); S.offset = Math.abs(off - S.offset) > 400 ? off : S.offset * .8 + off * .2; applyGame(m.g); break; }
       case 'pl': mergePlayers(m.p, false); break;
-      case 'bd': if (S.game && m.r === S.game.round) S.boards.set(m.id, m); break;
+      case 'bd': if (S.game && m.r === S.game.round) { S.boards.set(m.id, m); afterBoards(); } break;
       case 'ch': if (m.id === '*') S.cheers.clear(); else if (m.d) S.cheers.set(m.id, m.d); else S.cheers.delete(m.id); break;
       case 'nt': showNotice(m.txt); break;
       case 'goseat': S.goSeat = true; break;
@@ -246,7 +251,7 @@
   function bcast(m, except) { S.net.broadcast(m, except); }
   function setGame(g) {
     S.game = g;
-    bcast({ k: 'g', g, now: Date.now() });
+    bcast({ k: 'g', g: pubG(g), now: Date.now() });
     applyGame(g);
   }
   function pubPlayers() {
@@ -276,6 +281,14 @@
   function onHostMsg(key, m) {
     if (!m || typeof m !== 'object') return;
     const g = S.game;
+    if (m.k === 'hi' && m.viewer) {
+      /* 📺 무대 화면: 캐릭터 없이 보기만 해요 */
+      S.connKey.set(key, '@stage');
+      const showBoards = ['reveal', 'graded', 'end'].includes(S.game.phase);
+      hostSend(key, { k: 'welcome', g: pubG(S.game), now: Date.now(), players: pubPlayers(), cheers: Object.fromEntries(S.cheers), boards: showBoards ? boardList() : [], mine: null });
+      addLog('📺 무대 화면 연결'); toast('📺 무대 화면이 연결됐어요 (소리가 겹치면 이 화면의 🔊를 꺼 주세요)');
+      return;
+    }
     if (m.k === 'hi') {
       const id = String(m.id || '').slice(0, 20), n = String(m.n || '').slice(0, 8).trim() || '학생';
       if (!id || id === 'T') return;
@@ -302,11 +315,11 @@
       else { const cp = SC.cheerPos(outIndex(id)); p.x = cp.x; p.z = cp.z; p.ry = Math.PI; }
       const showBoards = ['reveal', 'graded', 'end'].includes(S.game.phase);
       const mine = S.boards.get(id);
-      hostSend(key, { k: 'welcome', g: S.game, now: Date.now(), players: pubPlayers(), cheers: Object.fromEntries(S.cheers), boards: showBoards ? boardList() : [], mine: mine ? { r: mine.r, img: mine.img, txt: mine.txt, done: mine.done } : null });
+      hostSend(key, { k: 'welcome', g: pubG(S.game), now: Date.now(), players: pubPlayers(), cheers: Object.fromEntries(S.cheers), boards: showBoards ? boardList() : [], mine: mine ? { r: mine.r, img: mine.img, txt: mine.txt, done: mine.done } : null });
       S.dirty = true;
       return;
     }
-    const id = S.connKey.get(key); if (!id) return;
+    const id = S.connKey.get(key); if (!id || id === '@stage') return;
     const p = S.players.get(id); if (!p) return;
     switch (m.k) {
       case 'pos':
@@ -336,6 +349,7 @@
   function onHostLeave(key) {
     const id = S.connKey.get(key); if (!id) return;
     S.connKey.delete(key);
+    if (id === '@stage') { addLog('📺 무대 화면 연결 끊김'); return; }
     const p = S.players.get(id);
     if (p) { p.on = false; addLog(`👋 ${esc(p.n)} 나감`); }
     S.dirty = true;
@@ -365,7 +379,7 @@
     S.boards.clear(); S.gm = {};
     dur = dur || (kind === 'draw' ? Math.max(60, S.settings.dur) : S.settings.dur);
     S.used.add(q);
-    setGame(Object.assign({}, g, { phase: 'question', kind, round: g.round + 1, q, ans: String(a || '').trim(), exp: String(e || '').trim(), dur, endAt: NOW() + dur * 1000 + 800, marks: {}, lastOut: {}, allSafe: false, part, winners: null, winnerIds: {}, rank: [], autoEndAt: 0 }));
+    setGame(Object.assign({}, g, { phase: 'question', kind, round: g.round + 1, q, ans: String(a || '').trim(), exp: String(e || '').trim(), dur, endAt: NOW() + dur * 1000 + 800, marks: {}, lastOut: {}, allSafe: false, part, winners: null, winnerIds: {}, rank: [], autoEndAt: 0, spot: null }));
     addLog(`${kind === 'draw' ? '🎨' : '📝'} <b>Q${S.game.round}</b> ${esc(q)} <small>(${dur}초)</small>`);
     planBots();
     closePanel();
@@ -578,7 +592,7 @@
       if (!isHost()) S.myBoard = { r: g.round, img: null, txt: '', done: false, strokes: [] };
       if (P.phase !== 'none' || NOW() < g.endAt) { SND.sfx('start'); SC.ringBell(); }
       if (S.role === 'student' && !isOut(g, me) && NOW() < g.endAt - 500) openEditor('board');
-      setCam(isHost() ? 'overview' : 'follow');
+      setCam(baseCam());
     }
     if (S.role === 'student') {
       if (P.phase === 'question' && g.phase !== 'question') finishWriting();
@@ -598,12 +612,29 @@
       if (S.role === 'student' && g.winnerIds[me]) doEmote('cheer', true);
     }
     if (g.phase !== 'end') $('endOv').hidden = true;
-    if ((g.phase === 'lobby' && P.phase !== 'lobby') || (g.phase === 'question' && P.phase !== 'question')) { if (S.camMode === 'audience') setCam(isHost() ? 'overview' : 'follow'); }
+    if ((g.phase === 'lobby' && P.phase !== 'lobby') || (g.phase === 'question' && P.phase !== 'question')) { if (S.camMode === 'audience') setCam(baseCam()); }
     if (g.phase === 'lobby' && P.phase !== 'lobby' && P.phase !== 'none') { closeEditor(); if (S.role === 'student') toast('🔔 새 게임을 준비해요'); }
     SND.mood(g.phase === 'question' || g.phase === 'judging' ? 'tense' : g.phase === 'end' ? 'happy' : 'calm');
     $('modeChip').textContent = g.mode === 'out' ? '🔔 탈락형' : '💯 점수형';
     if (isHost()) { renderTbar(true); renderRun(); }
+    if (!isHost()) {
+      if (g.phase === 'question' || g.phase === 'lobby' || g.phase === 'judging') { closeGallery(); S.localSpot = null; }
+      else if (!$('gal').hidden) renderGallery();
+    }
+    if (isStage() && (g.phase !== P.phase || newQ)) stageDirect(g, P);
+    renderSpot();
     updateFloatBtns();
+  }
+  /* 📺 무대 화면 자동 연출 */
+  let stageT = 0;
+  function stageDirect(g) {
+    clearTimeout(stageT);
+    $('stLobby').hidden = g.phase !== 'lobby';
+    $('notice').hidden = true;
+    if (g.phase === 'lobby' || g.phase === 'end') setCam('overview');
+    else if (g.phase === 'question' || g.phase === 'judging') setCam('stage');
+    else if (g.phase === 'reveal') { setCam('audience'); const r = g.round; stageT = setTimeout(() => { if (S.game.round === r && ['reveal', 'graded'].includes(S.game.phase)) openGallery(); }, 3500); }
+    else if (g.phase === 'graded') { setCam('audience'); if ((g.part || []).length) stageT = setTimeout(openGallery, $('gal').hidden ? 2500 : 0); }
   }
 
   /* =========================================================
@@ -616,12 +647,13 @@
     SC.init($('cv'));
     $('roomChip').textContent = '방 ' + S.room;
     $('netChip').hidden = !GBNet.DEMO; if (GBNet.DEMO) $('netChip').textContent = '🧪 데모 모드';
+    if (isStage()) setupStage();
     SC.input.onTap = pt => { if (S.role === 'student' && canMove()) S.tap = { x: pt.x, z: pt.z }; };
     SC.input.onUser = () => { S.camUserAt = performance.now(); };
-    setCam(isHost() ? 'overview' : 'follow', true);
+    setCam(baseCam(), true);
     buildEmotes();
     const pref = localStorage.getItem('kjgb.bgm');
-    SND.setBgm(pref == null ? isHost() : pref === '1');
+    SND.setBgm(pref == null ? S.role !== 'student' : pref === '1');
     updateTopBtns();
     requestAnimationFrame(frame);
   }
@@ -649,7 +681,7 @@
     if (mode === 'stage') SC.aim({ yaw: 0, pitch: .18, dist: 15, tx: 0, ty: 4.5, tz: L.stage.z1 - 2 }, snap);
   }
   $('bCam').onclick = () => {
-    const order = isHost() ? ['overview', 'audience', 'stage'] : ['follow', 'audience', 'overview', 'stage'];
+    const order = S.role !== 'student' ? ['overview', 'audience', 'stage'] : ['follow', 'audience', 'overview', 'stage'];
     const i = order.indexOf(S.camMode);
     setCam(order[(i + 1) % order.length]);
     toast({ follow: '🎥 내 캐릭터 따라가기', overview: '🎥 강당 전체 보기', audience: '🎥 무대에서 보드 보기', stage: '🎥 무대·전광판 보기' }[S.camMode]);
@@ -662,6 +694,7 @@
   $('bBgm').onclick = () => { SND.unlock(); SND.setBgm(!SND.bgm); updateTopBtns(); toast(SND.bgm ? '🎵 배경 음악 켜짐' : '🎵 배경 음악 꺼짐'); };
   $('bExit').onclick = () => {
     if (isHost()) return closeRoom();
+    if (isStage()) { if (confirm('무대 화면을 닫을까요?')) { S.leaving = true; try { S.net.dispose(); } catch (_) {} window.close(); setTimeout(() => location.href = location.pathname, 300); } return; }
     if (!confirm('강당에서 나갈까요?')) return;
     S.leaving = true;
     try { S.net.dispose(); } catch (_) {}
@@ -866,6 +899,7 @@
     const tag = g.kind === 'draw' ? '<b style="color:#f9a8d4">🎨 그림 미션</b> ' : '';
     if (g.phase === 'question' || g.phase === 'judging') { num = `Q${g.round}`; text = tag + esc(g.q); time = g.phase === 'judging' || sec === 0 ? '✋' : String(sec); cls = sec <= 5 ? 'hot' : ''; }
     else if (g.phase === 'reveal') { num = `Q${g.round}`; text = esc(g.q); time = '🙌'; }
+    if (isHost() && g.kind !== 'draw' && ['question', 'judging', 'reveal'].includes(g.phase)) text += ` <span class="ansKey" title="교사 화면에만 보여요">🔑 ${g.ans ? esc(g.ans) : '정답 미입력'}</span>`;
     else if (g.phase === 'graded') { num = `Q${g.round}`; text = (g.kind === 'draw' ? `🎨 그림 미션 끝! <b>멋진 작품 고마워요</b>` : `정답: <b>${esc(g.ans || '-')}</b>`) + (g.exp ? ` <small style="opacity:.8">💡 ${esc(g.exp)}</small>` : ''); time = '✅'; }
     const key = [show, num, text, time, cls].join('|');
     if (key !== qbKey) {
@@ -879,7 +913,8 @@
     const al = alive().length, on = online().length;
     if (g.mode === 'out') { $('cAlive').textContent = `🙋 생존 ${al}`; $('cCheer').textContent = `📣 응원단 ${on - al}`; $('cCheer').hidden = false; }
     else { $('cAlive').textContent = `👥 ${on}명`; $('cCheer').hidden = S.role !== 'student'; $('cCheer').textContent = `💯 내 점수 ${g.scores[S.id] || 0}점`; }
-    $('hint').hidden = !(S.role === 'student' ? canMove() : g.phase === 'lobby');
+    $('hint').hidden = isStage() || !(S.role === 'student' ? canMove() : g.phase === 'lobby');
+    if (isStage() && !$('stLobby').hidden) $('stCount').textContent = on;
     if (S.role === 'teacher') $('hint').textContent = '드래그: 시점 회전 · 휠: 확대 · 오른쪽 드래그: 시점 이동 · 🎥 버튼: 시점 바꾸기';
     // 편집기 시간
     if (!$('ed').hidden && ED.mode === 'board') {
@@ -895,11 +930,13 @@
     $('cheerBtn').hidden = !($('ed').hidden && out && g.phase !== 'lobby');
     const me = S.players.get(S.id), sp = me && me.seat >= 0 ? SC.seatPos(me.seat, seatN()) : null;
     $('goSeatBtn').hidden = !(sp && canMove() && !(out && g.phase !== 'lobby' && g.phase !== 'end') && !S.goSeat && Math.hypot(me.x - sp.x, me.z - sp.z) > 1);
+    $('galBtn').hidden = !(['reveal', 'graded', 'end'].includes(g.phase) && (S.boards.size || (S.myBoard && S.myBoard.r === g.round && (S.myBoard.img || S.myBoard.txt))) && $('gal').hidden && $('ed').hidden);
     $('cheerBtn').textContent = S.cheers.has(S.id) ? '📣 응원 팻말 다시 그리기' : '📣 응원 팻말 그리기';
   }
   $('edReopen').onclick = () => openEditor('board');
   $('goSeatBtn').onclick = () => { S.goSeat = true; S.tap = null; };
   $('cheerBtn').onclick = () => openEditor('cheer');
+  $('galBtn').onclick = () => { SND.sfx('click'); openGallery(); };
 
   /* =========================================================
      화이트보드 편집기
@@ -1029,8 +1066,8 @@
     else if (g.phase === 'question') h = `<span class="info">Q${g.round} · ✏️ 제출 ${subs}/${ids.length}</span>` + B('gal', '🖼 보드 보기') + B('more', '⏱ +10초') + B('stop', '⏹ 시간 끝내기', 'gold');
     else if (g.phase === 'judging') h = `<span class="info">✋ 펜 내려놓기… 곧 보드를 공개해요</span>`;
     else if (g.phase === 'reveal') h = `<span class="info">Q${g.round} · 보드 공개!</span>` + B('gal', '🖼 보드 모아 채점하기', 'gold');
-    else if (g.phase === 'graded') h = `<span class="info">Q${g.round} 채점 완료${g.mode === 'out' ? ` · 생존 ${alive().length}` : ''}</span>` + B('ask', '✍️ 다음 문제', 'gold') + B('bank', '📚 문제 은행') + (g.mode === 'out' && out ? B('revive', '✨ 패자부활') : '') + B('end', '🏆 게임 종료');
-    else if (g.phase === 'end') h = `<span class="info">🏆 게임 끝!</span>` + B('new', '🔄 새 게임', 'gold') + (g.mode === 'out' && out ? B('revive', '✨ 패자부활 후 계속') : '') + B('bank', '📚 문제 은행');
+    else if (g.phase === 'graded') h = `<span class="info">Q${g.round} 채점 완료${g.mode === 'out' ? ` · 생존 ${alive().length}` : ''}</span>` + B('ask', '✍️ 다음 문제', 'gold') + B('bank', '📚 문제 은행') + B('gal', '🖼 보드') + (g.mode === 'out' && out ? B('revive', '✨ 패자부활') : '') + B('end', '🏆 게임 종료');
+    else if (g.phase === 'end') h = `<span class="info">🏆 게임 끝!</span>` + B('new', '🔄 새 게임', 'gold') + (g.mode === 'out' && out ? B('revive', '✨ 패자부활 후 계속') : '') + B('bank', '📚 문제 은행') + (S.boards.size ? B('gal', '🖼 보드') : '');
     $('tbar').innerHTML = h;
   }
   $('tbar').addEventListener('click', e => {
@@ -1047,37 +1084,145 @@
     if (a === 'new') resetGame();
   });
 
-  /* ---------- 채점 갤러리 ---------- */
-  function openGallery() { $('gal').hidden = false; renderGallery(); }
-  function closeGallery() { $('gal').hidden = true; }
+  /* ---------- 보드 갤러리 (교사: 채점 · 학생/무대: 친구들 보드 보기) ---------- */
+  function openGallery() { $('gal').hidden = false; renderGallery(); updateFloatBtns(); }
+  function closeGallery() { $('gal').hidden = true; updateFloatBtns(); }
+  function boardOf(id) {
+    const g = S.game;
+    if (id === S.id && S.role === 'student' && S.myBoard && S.myBoard.r === g.round && (S.myBoard.img || S.myBoard.txt)) return S.myBoard;
+    return S.boards.get(id);
+  }
+  function galIds(g) {
+    if (isHost()) return partIds(g);
+    const s = new Set(g.part || []); for (const id of S.boards.keys()) s.add(id);
+    return [...s].filter(id => S.players.has(id));
+  }
+  function afterBoards() { if (!$('gal').hidden) renderGallery(); renderSpot(); updateFloatBtns(); }
   function renderGallery() {
-    const g = S.game, grading = g.phase === 'reveal';
-    const ids = partIds(g).sort((a, b) => (S.players.get(a)?.seat | 0) - (S.players.get(b)?.seat | 0));
-    const draw = g.kind === 'draw';
-    $('galTitle').textContent = `Q${g.round} ${draw ? '🎨 그림 미션 ' : ''}${grading ? '채점' : g.phase === 'question' ? '보드 보기 (작성 중)' : '보드'}`;
-    $('galAns').textContent = draw ? '그린 보드는 ⭕ 미리 표시 · ⭕ = 칭찬 +1점 · 탈락 없음' : g.ans ? '정답: ' + g.ans : '정답 미입력';
-    const o = ids.filter(id => S.gm[id] === 1).length, x = ids.filter(id => S.gm[id] === 0).length;
-    $('galCnt').textContent = grading ? `⭕ ${o} · ❌ ${x} · 미표시 ${ids.length - o - x}` : `제출 ${ids.filter(id => S.boards.get(id)).length} / ${ids.length}`;
+    const g = S.game, host = isHost(), grading = host && g.phase === 'reveal';
+    const ids = galIds(g).sort((a, b) => (S.players.get(a)?.seat | 0) - (S.players.get(b)?.seat | 0));
+    const draw = g.kind === 'draw', showSpot = host && ['reveal', 'graded', 'end'].includes(g.phase);
+    const spotId = g.spot && g.spot.r === g.round ? g.spot.id : null;
+    if (host) {
+      $('galTitle').textContent = `Q${g.round} ${draw ? '🎨 그림 미션 ' : ''}${grading ? '채점' : g.phase === 'question' ? '보드 보기 (작성 중)' : '보드'}`;
+      $('galAns').textContent = draw ? '그린 보드는 ⭕ 미리 표시 · ⭕ = 칭찬 +1점 · 탈락 없음' : g.ans ? '정답: ' + g.ans : '정답 미입력';
+      const o = ids.filter(id => S.gm[id] === 1).length, x = ids.filter(id => S.gm[id] === 0).length;
+      $('galCnt').textContent = grading ? `⭕ ${o} · ❌ ${x} · 미표시 ${ids.length - o - x}` : `제출 ${ids.filter(id => S.boards.get(id)).length} / ${ids.length}`;
+      $('galTip').textContent = (grading ? '보드를 누를 때마다 ⭕ → ❌ 로 바뀌어요. 글자로 쓴 답이 정답과 같으면 미리 ⭕ 표시돼요. ' : '') + (showSpot ? '📺 버튼을 누르면 그 보드를 모두의 화면(무대·학생)에 크게 보여 줘요.' : '');
+    } else {
+      $('galTitle').textContent = `Q${g.round} 🖼 ${draw ? '친구들의 작품' : '친구들 보드'}`;
+      $('galAns').textContent = g.phase === 'reveal' ? '⏳ 선생님이 채점하는 중' : draw ? '🎨 ' + g.q : g.ans ? '정답: ' + g.ans : '';
+      $('galCnt').textContent = `보드 ${ids.filter(id => { const b = boardOf(id); return b && (b.img || b.txt); }).length}개`;
+      $('galTip').textContent = isStage() ? '' : '보드를 누르면 크게 볼 수 있어요. 친구의 그림에 따뜻한 박수를 보내요 👏';
+    }
     ['galAllO', 'galAllX', 'galConfirm'].forEach(b => $(b).hidden = !grading);
     $('galGrid').innerHTML = ids.map(id => {
-      const p = S.players.get(id), b = S.boards.get(id), m = grading ? S.gm[id] : g.phase === 'graded' ? g.marks[id] : null;
+      const p = S.players.get(id), b = boardOf(id), m = grading ? S.gm[id] : g.phase === 'graded' || g.phase === 'end' ? (g.marks || {})[id] : null;
       const img = b && b.img ? `background-image:url(${b.img})` : '';
-      const txtOnly = b && !b.img && b.txt;
-      return `<div class="gc ${m === 1 ? 'o' : m === 0 ? 'x' : ''} ${!b || (!b.img && !b.txt) ? 'empty' : ''}" data-id="${esc(id)}">
-        <div class="img" style="${img}">${txtOnly ? `<div style="display:flex;height:100%;align-items:center;justify-content:center;font-size:26px;font-weight:900;padding:6px;text-align:center">${esc(b.txt)}</div>` : ''}</div>
-        <div class="nm"><span>${esc(p ? p.n : '?')}${p && !p.on ? ' (나감)' : ''}</span><i>${b && b.txt && b.img ? '⌨️ ' + esc(b.txt) : g.phase === 'question' ? (b ? (b.done ? '✅ 제출' : '✏️ 쓰는 중') : '…') : ''}</i></div>
+      const txtOnly = b && !b.img && b.txt, has = b && (b.img || b.txt);
+      const sub = b && b.txt && b.img ? '⌨️ ' + esc(b.txt) : g.phase === 'question' ? (b ? (b.done ? '✅ 제출' : '✏️ 쓰는 중') : '…') : '';
+      return `<div class="gc ${m === 1 ? 'o' : m === 0 ? 'x' : ''} ${!has ? 'empty' : ''} ${spotId === id ? 'spot' : ''} ${id === S.id ? 'me' : ''}" data-id="${esc(id)}">
+        <div class="img" style="${img}">${txtOnly ? `<div class="tOnlyTxt">${esc(b.txt)}</div>` : ''}</div>
+        <div class="nm"><span>${id === S.id ? '⭐ ' : ''}${esc(p ? p.n : '?')}${p && !p.on ? ' (나감)' : ''}</span><i>${sub}</i></div>
         ${m === 1 ? '<span class="mk">⭕</span>' : m === 0 ? '<span class="mk">❌</span>' : ''}
+        ${showSpot && has ? `<button class="spotB${spotId === id ? ' on' : ''}" data-spot="${esc(id)}" title="무대에 크게 보여주기">📺</button>` : ''}
       </div>`;
-    }).join('') || '<p class="tip">참가한 학생이 없어요.</p>';
+    }).join('') || '<p class="tip">보드가 없어요.</p>';
   }
   $('galGrid').addEventListener('click', e => {
-    const c = e.target.closest('.gc'); if (!c || S.game.phase !== 'reveal') return;
-    const id = c.dataset.id; S.gm[id] = S.gm[id] === 1 ? 0 : 1; SND.sfx('click'); renderGallery();
+    const sb = e.target.closest('.spotB');
+    if (sb && isHost()) { e.stopPropagation(); toggleSpot(sb.dataset.spot); return; }
+    const c = e.target.closest('.gc'); if (!c) return;
+    const id = c.dataset.id;
+    if (!isHost()) { const b = boardOf(id); if (b && (b.img || b.txt)) { S.localSpot = id; SND.sfx('pop'); renderSpot(); } return; }
+    if (S.game.phase !== 'reveal') return;
+    S.gm[id] = S.gm[id] === 1 ? 0 : 1; SND.sfx('click'); renderGallery();
   });
   $('galAllO').onclick = () => { partIds(S.game).forEach(id => { const b = S.boards.get(id); S.gm[id] = b && (b.img || b.txt) ? 1 : 0; }); renderGallery(); };
   $('galAllX').onclick = () => { partIds(S.game).forEach(id => S.gm[id] = 0); renderGallery(); };
   $('galConfirm').onclick = confirmGrade;
   $('galClose').onclick = closeGallery;
+
+  /* ---------- 📺 크게 보기 (교사가 고른 보드는 모두에게, 학생이 누른 보드는 나에게만) ---------- */
+  function toggleSpot(id) {
+    const g = S.game, on = g.spot && g.spot.id === id && g.spot.r === g.round;
+    setGame(Object.assign({}, g, { spot: on ? null : { id, r: g.round } }));
+    const p = S.players.get(id);
+    if (!on) { SND.sfx('pop'); toast(`📺 ${p ? p.n : ''} 보드를 무대에 크게 띄웠어요`); addLog(`📺 Q${g.round} ${esc(p ? p.n : '')} 보드 크게 보기`); }
+    else toast('📺 크게 보기를 껐어요');
+    renderGallery();
+  }
+  let spotKey = '';
+  function renderSpot() {
+    const g = S.game; let id = null, local = false;
+    if (g && S.localSpot) { id = S.localSpot; local = true; }
+    else if (g && !isHost() && g.spot && g.spot.r === g.round && ['reveal', 'graded', 'end'].includes(g.phase) && S.spotSeen !== g.spot.id + ':' + g.spot.r) id = g.spot.id;
+    const b = id ? boardOf(id) : null;
+    if (!b || !(b.img || b.txt)) { $('spot').hidden = true; spotKey = ''; return; }
+    const p = S.players.get(id), m = g.phase === 'graded' || g.phase === 'end' ? (g.marks || {})[id] : null;
+    const key = [id, local, b.img ? b.img.length : 0, b.txt, m, g.phase].join('|');
+    if (key === spotKey && !$('spot').hidden) return;
+    const fresh = $('spot').hidden || !spotKey.startsWith(id + '|');
+    spotKey = key;
+    $('spotTag').textContent = local ? (id === S.id ? '⭐ 내 보드' : '🖼 친구 보드') : '📺 선생님이 고른 보드';
+    $('spotName').textContent = (p ? p.n : '?') + (m === 1 ? ' ⭕' : m === 0 && g.kind !== 'draw' ? ' ❌' : '');
+    $('spotQ').textContent = `Q${g.round} ${g.q}`;
+    $('spotImg').style.backgroundImage = b.img ? `url(${b.img})` : '';
+    $('spotTxt').textContent = b.img ? (b.txt ? '⌨️ ' + b.txt : '') : '';
+    $('spotBig').textContent = b.img ? '' : b.txt;
+    $('spotClose').hidden = isStage();
+    $('spot').hidden = false;
+    if (fresh) { $('spot').classList.remove('pop'); void $('spot').offsetWidth; $('spot').classList.add('pop'); if (!local) SND.sfx('pop'); }
+  }
+  $('spotClose').onclick = () => {
+    const g = S.game;
+    if (S.localSpot) S.localSpot = null; else if (g && g.spot) S.spotSeen = g.spot.id + ':' + g.spot.r;
+    renderSpot();
+  };
+  $('spot').addEventListener('click', e => { if (e.target.id === 'spot') $('spotClose').click(); });
+
+  /* ---------- 📺 무대 화면 ---------- */
+  function stageLink() {
+    const u = new URL(studentLink());
+    return u.toString().replace('?', '?stage&');
+  }
+  function openStage() {
+    const link = stageLink();
+    let w = null;
+    try { w = window.open(link, 'kjgb-stage-' + S.room); } catch (_) {}
+    if (w) toast('📺 무대 화면을 새 창으로 열었어요. TV·프로젝터 화면으로 옮겨 전체 화면(F11)으로 띄워요');
+    else { $('stageLink').value = link; openPanel('pJoin'); $('stageLink').select(); toast('📺 새 창이 막혔어요. 아래 무대 화면 주소를 복사해서 TV 쪽 브라우저에 붙여 넣어요'); }
+  }
+  $('bStage').onclick = openStage;
+  $('openStage').onclick = openStage;
+  $('copyStage').onclick = async () => {
+    const v = $('stageLink').value;
+    try { await navigator.clipboard.writeText(v); toast('🔗 무대 화면 주소를 복사했어요'); } catch (_) { prompt('아래 주소를 복사하세요', v); }
+  };
+  function setupStage() {
+    $('stCode').textContent = S.room;
+    const link = studentLink();
+    $('stLink').textContent = link.replace(/^https?:\/\//, '');
+    try { const q = qrcode(0, 'M'); q.addData(link); q.make(); $('stQr').src = q.createDataURL(8, 8); } catch (e) { $('stQr').alt = 'QR을 만들지 못했어요'; }
+  }
+  async function startStage() {
+    const room = (params.get('room') || '').replace(/\D/g, '').slice(0, 4);
+    document.body.classList.add('stage');
+    $('title').hidden = true; $('game').hidden = false;
+    if (!/^\d{4}$/.test(room)) { showConn('📺 무대 화면 주소에 방 코드가 없어요<br><small>선생님 화면의 📺 버튼으로 다시 열어 주세요</small>'); return; }
+    Object.assign(S, { role: 'stage', id: '@stage', name: '무대', room });
+    if (!GBNet.available()) { showConn('연결 도구를 불러오지 못했어요. 새로고침해 주세요.'); return; }
+    const net = GBNet.client(); S.net = net;
+    net.onMessage(onClientMsg); net.onClose(onClientClosed);
+    showConn(`📺 무대 화면 · 방 ${room}에 연결하는 중…`);
+    for (let i = 0; ; i++) {
+      try { await net.connect(room); break; }
+      catch (e) { showConn(`📺 방 ${room}을 찾는 중…<br><small>선생님 화면(교사 입장)이 열려 있는지 확인해 주세요</small>`); await new Promise(r => setTimeout(r, 3000)); }
+    }
+    showConn('');
+    enterGame();
+    sendHi();
+  }
 
   /* =========================================================
      교사 메뉴 패널
@@ -1108,6 +1253,7 @@
     $('joinCode').textContent = S.room;
     const link = studentLink();
     $('joinLink').value = link;
+    $('stageLink').value = stageLink();
     try { const q = qrcode(0, 'M'); q.addData(link); q.make(); $('qrImg').src = q.createDataURL(6, 8); } catch (e) { $('qrImg').alt = 'QR을 만들지 못했어요'; }
   }
   $('copyLink').onclick = async () => {
@@ -1256,7 +1402,8 @@
   $('rosterList').onclick = e => { const b = e.target.closest('[data-kick]'); if (b) kick(b.dataset.kick); };
 
   /* ---------- 공지·끝 화면·토스트 ---------- */
-  function showNotice(t) { $('noticeTxt').textContent = t; $('notice').hidden = false; SND.sfx('notice'); }
+  let ntT = 0;
+  function showNotice(t) { $('noticeTxt').textContent = t; $('notice').hidden = false; SND.sfx('notice'); if (isStage()) { clearTimeout(ntT); ntT = setTimeout(() => $('notice').hidden = true, 10000); } }
   $('noticeOk').onclick = () => $('notice').hidden = true;
   function showEnd(g) {
     const w = g.winners || [];
@@ -1293,6 +1440,8 @@
     SC.render(dt, t);
     requestAnimationFrame(frame);
   }
+
+  if (params.has('stage')) startStage();
 
   // 디버그·테스트용
   window.__gb = { S, askQuestion, reveal, confirmGrade, endGame, resetGame, revive, addBots };
