@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, .font-display {
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+  }
+}
+
+/* Glossy board game button feel */
+.btn-toy {
+  @apply relative font-display transition-all duration-150 active:translate-y-1 shadow-[0_6px_0_rgba(0,0,0,0.32)] active:shadow-[0_2px_0_rgba(0,0,0,0.32)];
+}
+
+/* 3D Dice Styles */
+.dice-scene {
+  perspective: 600px;
+}
+
+.dice-cube {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.2, 0.9, 0.25, 1.12);
+}
+
+.dice-cube.rolling {
+  animation: diceTumble 0.48s linear infinite;
+}
+
+@keyframes diceTumble {
+  0% {
+    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  }
+  50% {
+    transform: rotateX(220deg) rotateY(190deg) rotateZ(90deg);
+  }
+  100% {
+    transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg);
+  }
+}
+
+.dice-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 18%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 14%;
+  gap: 6%;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.14);
+}
+
+.fever-border {
+  animation: feverGlow 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes feverGlow {
+  0% {
+    box-shadow: 0 0 24px rgba(236, 72, 153, 0.7), inset 0 0 24px rgba(250, 204, 21, 0.35);
+  }
+  100% {
+    box-shadow: 0 0 48px rgba(250, 204, 21, 0.95), inset 0 0 36px rgba(236, 72, 153, 0.55);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+}
