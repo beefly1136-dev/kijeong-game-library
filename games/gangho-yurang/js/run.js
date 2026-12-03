@@ -60,7 +60,7 @@
     hyeopgaek: { name: '협객', hanja: '俠客', img: 'end_hyeopgaek', how: '협기로 끝까지 간다', lines: ['무영루는 무너졌고, 나는 칼을 거두었다.', '살려 보낸 자들이 강호에 내 이름을 전한다.', '복수 대신 협(俠)을 남긴 길이었다.'] },
     bokgwi: { name: '복수귀', hanja: '復讐鬼', img: 'end_bokgwi', how: '살기로 끝까지 간다', lines: ['마지막 원수의 피가 빗물에 씻겨 간다.', '원수는 모두 베었으나, 내 안의 무언가도 함께 죽었다.', '강호는 나를 복수귀라 부른다.'] },
     nangin: { name: '낭인', hanja: '浪人', img: 'end_nangin', how: '어느 쪽에도 기울지 않는다', lines: ['복수는 끝났다. 돌아갈 문파도, 기다리는 이도 없다.', '객잔 구석에서 술잔을 기울이며', '바람 부는 대로 강호를 떠돈다.'] },
-    true: { name: '진상', hanja: '眞相', img: 'end_true', how: '복수록 단서 5개 이상', lines: ['루주의 가면 뒤에서 낯익은 이름이 흘러나왔다.', '모아 온 복수록이 가리킨 곳은 정파의 한가운데였다.', '진짜 원수와 마주 선다 — 이야기는 여기서 끝나지 않는다.'] },
+    true: { name: '진상', hanja: '眞相', img: 'end_true', how: '숨은 장의 흑막을 벤다', lines: ['무영루를 세운 손은 정파의 장로, 청허자였다.', '그의 검이 꺾이던 날, 혈월야의 원한도 함께 풀렸다.', '진상을 강호에 알리고, 나는 사부의 묘로 돌아간다.'] },
   };
   G.ENDINGS = ENDINGS;
 
@@ -95,6 +95,9 @@
       img: { full: 'ruju_full', portrait: 'ruju_portrait', cutin: 'ruju_cutin' }, face: { cx: 0.66, cy: 0.38, r: 0.22 },
       last: '나를 베어도… 무영루를 세운 손은 따로 있다… 정파의… 그…' },
   };
+  // 숨은 장: 복수록 단서 5개 이상이면 루주 뒤에 나타난다
+  const HIDDEN = { base: 'jongnam', sprite: 'heukmak', name: '청허자', title: '무영루를 세운 자', hp: 270, level: 3, ultName: '천마회귀', stage: 'hidden', stageName: '숨은 장',
+    face: { cx: 0.27, cy: 0.32, r: 0.1 }, last: '정파니 사파니… 모두 내가 쥔 바둑돌이었다…' };
   const INTRO = {
     hwasan:  ['혈월이 뜬 밤, 화산의 매화림이 붉게 물들었다.', '사부는 마지막 숨으로 두 글자를 남겼다 — 無影.', '매화검 한 자루를 쥐고, 나는 산을 내려간다.'],
     jongnam: ['운해가 걷힌 새벽, 종남의 도관은 고요했다.', '스승의 가슴에는 그림자 없는 칼자국이 있었다.', '검은 바르게, 복수는 끝까지.'],
@@ -160,7 +163,17 @@
       G.Records.add((d) => { d.runs++; d.sects[sect] = (d.sects[sect] || 0) + 1; });
       this.toIntro(); this.g.go('run'); G.audio.startMusic('title');
     }
-    continueRun() { const s = LS.get(SAVE); if (!s) return false; this.r = s; this.toMap(); this.g.go('run'); G.audio.startMusic('title'); return true; }
+    continueRun() {
+      const s = LS.get(SAVE); if (!s) return false; this.r = s; this.g.go('run'); G.audio.startMusic('title');
+      const rs = s.resume;
+      if (rs && typeof this[rs.fn] === 'function') { this.curNode = rs.node != null ? this.node(rs.node) : null; this.screen = 'map'; this[rs.fn](...(rs.args || [])); }
+      else this.toMap();
+      this.toast('지난 복수행을 이어 간다'); return true;
+    }
+    // 이어하기 미리보기 (제목 화면)
+    static saveSummary() { const s = LS.get(SAVE); if (!s || s.v !== 1) return ''; return `${G.SECTS[s.sect].name} · ${s.hidden ? '숨은 장' : '제' + s.ch + '장'} · 체력 ${Math.ceil(s.hp)}/${s.hpMax}`; }
+    // 전투에 이긴 뒤 보상 화면에서 꺼도 이어할 수 있게 저장
+    saveResume(fn, args) { this.r.resume = { fn, args: args || [], node: this.curNode ? this.curNode.id : null }; this.save(); }
     save() { LS.set(SAVE, this.r); }
     node(id) { for (const col of this.r.map) for (const n of col) if (n.id === id) return n; return null; }
     reachable() { const r = this.r; if (r.pos == null) return r.map[0]; const cur = this.node(r.pos); return cur.next.map((id) => this.node(id)); }
@@ -169,7 +182,7 @@
 
     // ----- 화면 전환
     toIntro() { this.screen = 'intro'; this.page = 0; this.t = 0; }
-    toMap() { this.screen = 'map'; this.sel = 0; this.t = 0; this.save(); }
+    toMap() { this.screen = 'map'; this.sel = 0; this.t = 0; if (this.r) this.r.resume = null; this.save(); }
     panel(p) { this.screen = 'panel'; this.p = p; this.sel = Math.max(0, p.options.findIndex((o) => !o.disabled)); this.t = 0; }
     cards(ids, title, onDone, skipText) { this.screen = 'cards'; this.cardIds = ids; this.cardTitle = title; this.cardDone = onDone; this.cardSkip = skipText || '넘긴다 (은자 +10)'; this.sel = 0; this.t = 0; }
     toast(text) { this.g.toast = { text, t: 160 }; }
@@ -219,10 +232,20 @@
     }
     enemySect(kind) {
       const r = this.r;
-      if (kind === 'boss') {
-        const b = BOSSES[r.ch], base = G.SECTS[b.base];
-        const moves = Object.assign({}, base.moves, { ULT: Object.assign({}, base.moves.ULT, { name: b.ultName }) });
-        return Object.assign({}, base, { sprite: b.sprite, name: b.name, title: b.title, hp: b.hp, img: b.img, face: b.face, ultFx: b.ultFx, moves });
+      if (kind === 'boss' || kind === 'hidden') {
+        const b = kind === 'hidden' ? HIDDEN : BOSSES[r.ch], base = G.SECTS[b.base];
+        const moves = Object.assign({}, base.moves, G.bossMoves(b.sprite), { ULT: Object.assign({}, base.moves.ULT, { name: b.ultName }) });
+        let sprite = b.sprite, img = b.img, ultFx = b.ultFx, face = b.face;
+        if (kind === 'hidden') {
+          // 흑막 그림이 아직 없으면: 전투는 무형검 자세, 초상·전신은 드러난 모습 그림
+          if (!(G.SPRITE_META || {}).heukmak) sprite = 'muhyeong';
+          const has = (n) => !!G.img[n];
+          img = { full: has('heukmak_full') ? 'heukmak_full' : 'boss_heukmak_reveal', portrait: has('heukmak_portrait') ? 'heukmak_portrait' : 'boss_heukmak_reveal',
+            cutin: has('heukmak_cutin') ? 'heukmak_cutin' : 'boss_heukmak_reveal' };
+          if (has('heukmak_portrait')) face = { cx: 0.5, cy: 0.4, r: 0.24 };
+          ultFx = has('fx_boss_heukmak') ? 'fx_boss_heukmak' : 'fx_ult_jongnam';
+        }
+        return Object.assign({}, base, { sprite, name: b.name, title: b.title, hp: b.hp, img, face, ultFx, moves });
       }
       const rng = Math.random, others = G.SECT_ORDER.filter((k) => k !== r.sect), base = G.SECTS[others[(rng() * others.length) | 0]];
       if (kind === 'trial') return Object.assign({}, base, { name: '은거 고수', title: '옛 ' + base.name + ' 장로', hp: Math.round(base.hp * 1.1),
@@ -246,7 +269,7 @@
     fight(kind) {
       const r = this.r; this.fightKind = kind;
       const D = G.RUN_DIFF[r.diff ?? 1];
-      const base = kind === 'boss' ? BOSSES[r.ch].level : kind === 'trial' ? 2 : kind === 'chase' ? Math.min(2, r.ch) : r.ch - 1;
+      const base = kind === 'hidden' ? HIDDEN.level : kind === 'boss' ? BOSSES[r.ch].level : kind === 'trial' ? 2 : kind === 'chase' ? Math.min(2, r.ch) : Math.min(2, r.ch - 1);
       const level = G.clamp(base + D.ai, 0, G.AI_LEVELS.length - 1);
       const enemy = this.enemySect(kind); enemy.hp = Math.round(enemy.hp * D.hp);
       const emods = { atk: D.atk };
@@ -258,9 +281,9 @@
         setTimeout(() => this.toast(`적의 특성 「${t.k}」 — ${t.desc}`), 50);
       }
       this.g.startRunFight({
-        player: this.playerSect(), enemy, level, need: kind === 'boss' ? 2 : 1,
-        hp: r.hp, hpMax: r.hpMax, pmods: this.playerMods(kind === 'boss'), emods, potion: (r.potions || 0) > 0,
-        stage: CHAPTERS[r.ch].stage, stageName: CHAPTERS[r.ch].name, music: kind === 'boss' ? 'boss' : 'fight',
+        player: this.playerSect(), enemy, level, need: kind === 'boss' || kind === 'hidden' ? 2 : 1,
+        hp: r.hp, hpMax: r.hpMax, pmods: this.playerMods(kind === 'boss' || kind === 'hidden'), emods, potion: (r.potions || 0) > 0,
+        stage: kind === 'hidden' ? HIDDEN.stage : CHAPTERS[r.ch].stage, stageName: kind === 'hidden' ? HIDDEN.stageName : CHAPTERS[r.ch].name, music: kind === 'boss' || kind === 'hidden' ? 'boss' : 'fight',
         benefactor: r.karma <= -80 && !r.benefactorUsed,
       });
     }
@@ -270,12 +293,14 @@
       const r = this.r, kind = this.fightKind; this.g.go('run'); G.audio.startMusic('title');
       if (!win) { this.death(); return; }
       r.hp = Math.max(1, Math.min(r.hpMax, Math.round(hp)));
-      if (kind === 'trial') { this.rewardCards('common', false, '은거 고수의 가르침'); return; }
-      if (kind === 'boss') { this.bossDefeated(); return; }
+      if (kind === 'trial') { this.saveResume('rewardCards', ['common', false, '은거 고수의 가르침']); this.rewardCards('common', false, '은거 고수의 가르침'); return; }
+      if (kind === 'boss') { this.saveResume('bossDefeated'); this.bossDefeated(); return; }
+      if (kind === 'hidden') { r.hiddenWon = true; G.Records.add((d) => { d.kills++; d.bosses++; }); this.finish(); return; }
       const silver = kind === 'chase' ? 25 : 15 + ((Math.random() * 11) | 0);
       r.silver += silver; r.han += kind === 'chase' ? 5 : 1; r.kills++;
       G.Records.add((d) => { d.kills++; });
       if (kind === 'chase') { r.clues++; this.toast(`단서를 얻었다 (복수록 ${r.clues})`); }
+      this.saveResume('mercy', [silver]);
       this.mercy(silver);
     }
     mercy(silver) {
@@ -319,21 +344,30 @@
       const r = this.r;
       if (this.curNode) { this.curNode.done = true; r.pos = this.curNode.id; this.curNode = null; }
       r.han += 10;
-      if (r.ch >= MAX_CH) { this.finish(true); return; }
+      if (r.ch >= MAX_CH) { if (r.clues >= 5) { this.saveResume('hiddenReveal'); this.hiddenReveal(); } else this.finish(); return; }
       r.ch++; r.map = genMap(r.seed + r.ch * 7); r.pos = null; r.bossBuff = false;
       const heal = Math.round(r.hpMax * 0.3); r.hp = Math.min(r.hpMax, r.hp + heal);
       this.panel({ bg: 'bg_map', title: `제${r.ch}장 · ${CHAPTERS[r.ch].name}`, lines: [CHAPTERS[r.ch].intro, `길을 떠나기 전 숨을 고른다. (체력 +${heal})`],
         options: [{ label: '길을 나선다', fn: () => this.toMap() }] });
     }
+    hiddenReveal() {
+      const r = this.r;
+      this.panel({ bg: 'bg_hyeolwolya', portrait: 'boss_heukmak_shadow', title: '숨은 장 · 흑막',
+        lines: ['루주가 숨을 거두며 한 사람의 이름을 흘렸다.', `모아 온 복수록 단서 ${r.clues}개가 한곳을 가리킨다 — 정파의 한가운데, 장로 청허자.`],
+        options: [
+          { label: '흑막을 찾아간다', note: '숨은 장의 결전 (3판 2선승) · 이기면 진상 엔딩', fn: () => { r.hidden = true; r.hp = Math.min(r.hpMax, r.hp + Math.round(r.hpMax * 0.5)); this.save(); this.fight('hidden'); } },
+          { label: '여기서 칼을 거둔다', note: '진상을 덮어 두고 복수행을 끝낸다', fn: () => this.finish() },
+        ] });
+    }
     death() {
       const r = this.r; LS.set(HAN, G.Run.hanTotal() + r.han); LS.del(SAVE);
       G.Records.add((d) => { d.deaths++; d.bestCh = Math.max(d.bestCh, r.ch - 1); });
-      this.panel({ bg: 'bg_hyeolwolya', title: '복수는 여기서 끊겼다', lines: [`제${r.ch}장 ${CHAPTERS[r.ch].name}에서 쓰러졌다.`, `얻은 한(恨) ${r.han} · 쌓인 한 ${G.Run.hanTotal()} · 익힌 비급 ${r.secrets.length}개`],
+      this.panel({ bg: 'bg_hyeolwolya', title: '복수는 여기서 끊겼다', lines: [r.hidden ? '숨은 장에서 흑막 청허자의 손에 쓰러졌다.' : `제${r.ch}장 ${CHAPTERS[r.ch].name}에서 쓰러졌다.`, `얻은 한(恨) ${r.han} · 쌓인 한 ${G.Run.hanTotal()} · 익힌 비급 ${r.secrets.length}개`],
         options: [{ label: '처음으로', fn: () => this.g.toTitle() }] });
     }
     finish() {
       const r = this.r; LS.set(HAN, G.Run.hanTotal() + r.han); LS.del(SAVE);
-      const key = r.clues >= 5 ? 'true' : r.karma >= 50 ? 'bokgwi' : r.karma <= -50 ? 'hyeopgaek' : 'nangin';
+      const key = r.hiddenWon ? 'true' : r.karma >= 50 ? 'bokgwi' : r.karma <= -50 ? 'hyeopgaek' : 'nangin';
       let first = false;
       G.Records.add((d) => { first = !d.endings[key]; d.endings[key] = true; d.clears[r.diff ?? 1] = true; d.bestCh = 4; });
       this.ending = { key, first, han: r.han, clues: r.clues, secrets: r.secrets.length }; this.screen = 'ending'; this.t = 0;

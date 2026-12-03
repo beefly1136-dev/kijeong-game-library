@@ -25,14 +25,19 @@
     'bg_ch2_far', 'bg_ch2_mid', 'bg_ch2_near', 'bg_ch2_front',
     'skill_hwasan_1', 'skill_hwasan_2', 'skill_hwasan_ult', 'skill_jongnam_1', 'skill_jongnam_2', 'skill_jongnam_ult',
   ];
-  for (const k of ['hwasan', 'jongnam', 'paeng', 'sorim', 'dang', 'gwisu', 'hyeoldo', 'muhyeong', 'rujoo', 'salsu', 'heukdo', 'nokrim', 'elite']) {
+  for (const k of ['hwasan', 'jongnam', 'paeng', 'sorim', 'dang', 'gwisu', 'hyeoldo', 'muhyeong', 'rujoo', 'heukmak', 'salsu', 'heukdo', 'nokrim', 'elite']) {
     const n = ((G.SPRITE_META || {})[k] || []).length; for (let i = 0; i < n; i++) G.IMAGES.push('spr/' + k + '_' + i);
   }
   G.IMAGES.push('enemy_salsu', 'enemy_heukdo', 'enemy_nokrim', 'enemy_elite');
   // 선택 그림 — 없으면 절차적으로 그린다 (은자 · 비급 두루마리 · 필살 마무리 컷신)
   G.IMAGES.push('bg_ch3_far', 'bg_ch3_mid', 'bg_ch3_near', 'bg_ch3_front', 'bg_ch4_far', 'bg_ch4_mid', 'bg_ch4_near', 'bg_ch4_front',
     'muhyeonggeom_full', 'muhyeonggeom_portrait', 'muhyeonggeom_cutin', 'ruju_full', 'ruju_portrait', 'ruju_cutin', 'fx_boss_muhyeong', 'fx_boss_rujoo',
-    'end_hyeopgaek', 'end_bokgwi', 'end_nangin', 'end_true');
+    'end_hyeopgaek', 'end_bokgwi', 'end_nangin', 'end_true', 'bg_hidden_far', 'bg_hidden_mid', 'bg_hidden_near', 'bg_hidden_front', 'boss_heukmak_reveal', 'boss_heukmak_shadow');
+  // 비급 두루마리 (비급마다)
+  for (const id of ['cheolpo', 'ungi', 'seonsu', 'heup', 'yeonhwan', 'gyeonggong', 'geumgang', 'kwaegeom', 'hwasan_l', 'jongnam_l', 'peng_l', 'shaolin_l', 'tang_l', 'gwisu_s', 'hyeoldo_s']) G.IMAGES.push('scroll_' + id);
+  // 원수 전용 초식 · 흑막 (있으면 쓰고, 없으면 기존 그림으로 대신한다)
+  G.OPTIONAL_IMAGES = ['fx_muhyeong_needle', 'fx_muhyeong_slash', 'fx_rujoo_flame', 'fx_rujoo_slash', 'fx_heukmak_palm', 'fx_boss_heukmak', 'heukmak_full', 'heukmak_portrait', 'heukmak_cutin', 'scroll_muhyeong_s', 'scroll_rujoo_s'];
+  G.IMAGES.push(...G.OPTIONAL_IMAGES);
   G.IMAGES.push('ui_silver', 'scroll_common', 'scroll_heritage', 'scroll_stolen', 'ko_hwasan', 'ko_jongnam', 'ko_paeng', 'ko_sorim', 'ko_dang');
   G.loadImages = function (onProgress) {
     let done = 0; const n = G.IMAGES.length;

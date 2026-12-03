@@ -64,14 +64,14 @@
       const rec = G.Records.get();
       this.titleMenu.items = [
         { label: '복수행', act: 'run', note: '본편' },
-        ...(G.Run.hasSave() ? [{ label: '이어하기', act: 'cont' }] : []),
+        ...(G.Run.hasSave() ? [{ label: '이어하기', act: 'cont', note: G.Run.saveSummary() }] : []),
         { label: '수련', act: 'tutorial', note: rec.tutorial ? '' : '처음이라면 여기부터' },
         { label: '빠른 비무', act: 'solo' },
         { label: '둘이서 비무', act: 'versus', disabled: G.touchUI, note: G.touchUI ? '노트북 전용' : '' },
         { label: '기록', act: 'records' },
         { label: '조작 안내', act: 'controls' },
       ];
-      this.titleMenu.sel = rec.tutorial ? 0 : this.titleMenu.items.findIndex((it) => it.act === 'tutorial'); this.cam.reset(); this.go('title'); G.audio.startMusic('title');
+      this.titleMenu.sel = G.Run.hasSave() ? 1 : rec.tutorial ? 0 : this.titleMenu.items.findIndex((it) => it.act === 'tutorial'); this.cam.reset(); this.go('title'); G.audio.startMusic('title');
     }
     toSelect(mode) { this.mode = mode; this.sel = { mode, step: 0, cur: [0, 1], ready: [false, false], level: Math.min(2, this.level), diff: this.runDiff }; this.go('select'); G.audio.startMusic('title'); }
     menuPick(i) {
@@ -294,7 +294,7 @@
       const hx = v.x, hy = v.y - 190;
       this.damage(v, dmg); if (v.hp <= 0) v.hp = 0.5;
       this.fx.slash(hx, hy, rand(-0.9, 0.9), 520, 34, { red: last }); this.fx.ink(hx, hy, me.facing, 14, { red: 0.4, power: 16 });
-      if (me.sect.key === 'hwasan') this.fx.petals(hx, hy, 14, 1.4); else this.fx.impact(hx, hy, 260, true); this.hitstop = 6; this.shake(9); G.audio.play(last ? 'hitH' : 'hitL');
+      if (me.sect.sprite === 'hwasan') this.fx.petals(hx, hy, 14, 1.4); else this.fx.impact(hx, hy, 260, true); this.hitstop = 6; this.shake(9); G.audio.play(last ? 'hitH' : 'hitL');
     }
     // ----- 투사체 · 장판 (권풍 · 비도 · 독안개)
     spawnProj(owner, s) {
@@ -331,7 +331,7 @@
     ultFinish(me, v, dmg, kind) {
       if (kind === 'bloom') {
         if (!me.ultLink) return;
-        this.fx.plumBloom(v.x, v.y - 180, me.sect.ultFx); this.fx.petals(v.x, v.y - 180, me.sect.key === 'hwasan' ? 60 : 0, 2.6);
+        this.fx.plumBloom(v.x, v.y - 180, me.sect.ultFx); this.fx.petals(v.x, v.y - 180, me.sect.sprite === 'hwasan' ? 60 : 0, 2.6);
         this.hitDirect(me, v, dmg, { launch: -15, kb: 8, red: true, ult: true });
       } else if (kind === 'msword') {
         const x = me.ultX;
@@ -673,7 +673,7 @@
       if (this.canPause() && !this.koCut && !this.cutin) { c.setTransform(k, 0, 0, k, 0, 0); this.ui.drawPauseButton(this.scene === 'fight'); }
       if (this.pz) { c.setTransform(k, 0, 0, k, 0, 0); this.ui.drawPauseOverlay(this.pz); }
       if (this.fade > 0) { c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = `rgba(236,226,201,${this.fade})`; c.fillRect(0, 0, G.W, G.H); }
-      if (this.toast && this.toast.t > 0) { this.toast.t--; c.setTransform(k, 0, 0, k, 0, 0); G.text(c, this.toast.text, G.W / 2, this.scene === 'fight' ? 330 : 250, 52, '#16120e', { stroke: 'rgba(236,226,204,0.9)', strokeW: 8, alpha: Math.min(1, this.toast.t / 20) }); }
+      if (this.toast && this.toast.t > 0) { this.toast.t--; c.setTransform(k, 0, 0, k, 0, 0); G.text(c, this.toast.text, G.W / 2, this.scene === 'fight' ? 330 : this.scene === 'run' ? 1010 : 250, 52, '#16120e', { stroke: 'rgba(236,226,204,0.9)', strokeW: 8, alpha: Math.min(1, this.toast.t / 20) }); }
     }
   };
 

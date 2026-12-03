@@ -201,6 +201,57 @@
   };
   G.SECT_ORDER = ['hwasan', 'jongnam', 'peng', 'shaolin', 'tang'];
 
+  // ----- 원수 전용 초식 (그림이 있으면 그것을, 없으면 비슷한 기존 이펙트를 쓴다)
+  G.bossMoves = function (key) {
+    const I = (a, b) => (G.img[a] ? a : b);
+    const fin = (m, k) => { m.key = k; m.total = m.frames.reduce((x, f) => x + f[0], 0); m.hits = m.hits || [];
+      const f = m.hits.map((h) => h.from).concat((m.proj || []).map((p) => p.f)); m.firstHit = f.length ? Math.min(...f) : (m.counter ? m.counter[0] : 999); return m; };
+    const out = {};
+    if (key === 'muhyeong' || key === 'heukmak') {
+      // 천리일선: 바늘 같은 검기를 멀리 쏜다
+      out.S2 = { name: '천리일선', cost: 25, frames: [[8, 'L1w', 'out'], [3, 'L1h', 'snap'], [16, 'idle', 'io']], sfx: [[8, 'throw'], [8, 'swingH']],
+        proj: [{ f: 8, x: 180, y: -270, vx: 40, life: 34, w: 160, h: 40, img: I('fx_muhyeong_needle', 'wpn_muhyeong_sword'), imgW: 360, alpha: 0.95,
+          hit: { dmg: 8, stun: 20, kb: 9, lvl: 'H', lv: 'mid', ang: 0 } }],
+        chain: { after: 14, onHit: true, to: ['ULT'] } };
+    }
+    if (key === 'muhyeong') {
+      // 무영섬: 모습을 감췄다가 보이지 않는 검으로 길게 벤다
+      out.S1 = { name: '무영섬', cost: 20, frames: [[4, 'ahW', 'out'], [10, 'dash', 'lin'], [3, 'ahH', 'snap'], [16, 'idle', 'io']],
+        invuln: [2, 12], ghost: [2, 14], vanish: [2, 14], sfx: [[2, 'vanish'], [14, 'swingL']],
+        onFrame(f, me, opp) { if (f >= 4 && f < 14) me.vx = me.facing * 22; if (f === 14) { me.vx = me.facing * 3; me.faceTo(opp); } },
+        hits: [{ from: 14, to: 17, box: [20, -320, 520, -80], dmg: 11, stun: 24, kb: 12, lvl: 'H', lv: 'mid', ang: 0.1,
+          sw: { img: I('fx_muhyeong_slash', 'fx_thrust_01'), x: 300, y: -250, w: 900, a: G.img.fx_muhyeong_slash ? 1 : 0.4 } }],
+        chain: { after: 18, onHit: true, to: ['ULT'] } };
+    }
+    if (key === 'rujoo') {
+      // 흑염파: 땅을 기는 검은 불길 (앉아서 막아야 한다)
+      out.S1 = { name: '흑염파', cost: 25, frames: [[8, 'L2w', 'out'], [3, 'LOh', 'snap'], [18, 'idle', 'io']], sfx: [[8, 'poison'], [8, 'swingH']],
+        proj: [{ f: 9, x: 160, y: -90, vx: 16, life: 56, w: 240, h: 170, img: I('fx_rujoo_flame', 'fx_boss_rujoo'), imgW: 420, vr: 0.03, alpha: 0.95,
+          hit: { dmg: 9, stun: 22, kb: 10, lvl: 'H', lv: 'low', ang: 0.3 } }],
+        chain: { after: 16, onHit: true, to: ['ULT'] } };
+      // 영영분신: 그림자 분신을 남기고 상대 등 뒤로 돌아가 벤다
+      out.S2 = { name: '영영분신', cost: 30, frames: [[4, 'ahW', 'out'], [8, 'dash', 'lin'], [4, 'L3h', 'snap'], [16, 'idle', 'io']],
+        invuln: [1, 12], ghost: [0, 14], vanish: [3, 12], sfx: [[2, 'vanish'], [12, 'swingH']],
+        onFrame(f, me, opp, game) {
+          if (f === 2 && game) { game.fx.mist(me.x, -200, 8, 60); }
+          if (f === 11) { me.x = G.clamp(opp.x - opp.facing * 170, 150, G.WORLD_W - 150); me.vx = 0; me.faceTo(opp); if (game) game.fx.mist(me.x, -200, 8, 60); }
+        },
+        hits: [{ from: 12, to: 15, box: [0, -360, 330, -40], dmg: 12, stun: 26, kb: 13, kbY: -10, knock: true, lvl: 'H', lv: 'mid', ang: -0.4,
+          sw: { img: I('fx_rujoo_slash', 'fx_slash_02'), x: 170, y: -250, w: 760, rot: -10 } }],
+        chain: { after: 16, onHit: true, to: ['ULT'] } };
+    }
+    if (key === 'heukmak') {
+      // 천마수: 손바닥에서 검은 기운을 터뜨려 밀어낸다 (막아도 크게 밀림)
+      out.S1 = { name: '천마수', cost: 25, frames: [[10, 'stance', 'out'], [4, 'L1h', 'snap'], [18, 'idle', 'io']], sfx: [[9, 'wind']],
+        onFrame(f, me, opp, game) { if (f === 10 && game) game.fx.mist(me.x + me.facing * 200, -220, 14, 90); },
+        hits: [{ from: 10, to: 15, box: [40, -380, 380, 0], dmg: 13, stun: 28, kb: 22, kbY: -12, knock: true, chip: 3, lvl: 'H', lv: 'mid', ang: 0,
+          sw: { img: I('fx_heukmak_palm', 'fx_impact_01'), x: 240, y: -220, w: 520, a: 0.9 } }],
+        chain: { after: 18, onHit: true, to: ['ULT'] } };
+    }
+    for (const k in out) fin(out[k], k);
+    return out;
+  };
+
   // 프레임 총 길이와 첫 판정 프레임 미리 계산
   for (const s of Object.values(G.SECTS)) {
     for (const [k, m] of Object.entries(s.moves)) {
