@@ -1,18 +1,74 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
-  const {models,categories}=window.ASSET_CATALOG;
+  const {models,categories,kinds}=window.ASSET_CATALOG;
   const filters=$('filters'), groups=$('groups'), query=$('query'), dialog=$('viewer');
   const normalize=text=>text.normalize('NFKC').toLocaleLowerCase('ko').replace(/[\s_-]+/g,'');
   const revision=asset=>asset.revision?`?v=${encodeURIComponent(asset.revision)}`:'';
   const file=asset=>`./models/${asset.id}.glb${revision(asset)}`;
   const downloadName=asset=>asset.downloadName??asset.id+'.glb';
-  const preview=asset=>`./previews/${asset.id}.png${revision(asset)}`;
+  const preview=asset=>asset.preview??`./previews/${asset.id}.png${revision(asset)}`;
+  const referenceDialog=$('reference-viewer');
+  const housingAtlas='./previews/housing-furniture-atlas.webp?v=housing-references';
+  let referenceOpener;
+
+  function setPreview(img,tile,asset){
+    const grid=asset.previewTile;
+    img.hidden=Boolean(grid);
+    tile.hidden=!grid;
+    if(!grid){img.src=preview(asset);return;}
+    img.removeAttribute('src');
+    const [x,y,columns,rows]=grid;
+    tile.style.backgroundImage=`url("${housingAtlas}")`;
+    tile.style.backgroundSize=`${columns*100}% ${rows*100}%`;
+    tile.style.backgroundPosition=`${x/(columns-1)*100}% ${y/(rows-1)*100}%`;
+  }
+
+  function openReferences(asset,from){
+    referenceOpener=from;
+    $('reference-title').textContent=asset.name;
+    const sources=asset.references??[{src:preview(asset),label:'3D 모델 렌더링'}];
+    const figures=sources.map(({src,label})=>{
+      const figure=document.createElement('figure');
+      figure.className='reference-item';
+      const link=document.createElement('a');
+      link.href=src;link.target='_blank';link.rel='noopener';
+      link.setAttribute('aria-label',`${label} 이미지 크게 보기`);
+      const image=document.createElement('img');
+      image.src=src;image.alt=label;image.decoding='async';
+      const caption=document.createElement('figcaption');
+      caption.textContent=label;
+      link.append(image);figure.append(link,caption);
+      return figure;
+    });
+    $('reference-images').replaceChildren(...figures);
+    referenceDialog.showModal();
+    document.body.classList.add('has-dialog');
+  }
+
+  $('reference-close').addEventListener('click',()=>referenceDialog.close());
+  referenceDialog.addEventListener('click',event=>{if(event.target===referenceDialog)referenceDialog.close();});
+  referenceDialog.addEventListener('close',()=>{
+    if(!dialog.open)document.body.classList.remove('has-dialog');
+    referenceOpener?.focus();
+  });
   const formatCount=new Intl.NumberFormat('ko-KR');
   const MB=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2});
   const formatSize=bytes=>bytes<1000000?`${formatCount.format(Math.round(bytes/1000))} KB`:`${MB.format(bytes/1000000)} MB`;
   const noMotion='none';
+  const startupClip='powertrain_startup';
   const clipNames={
+    [startupClip]:'시동과 동력 전달',
+    pistons_and_crankshaft:'피스톤·크랭크축 작동',
+    transaxle_gears:'변속기 기어 회전',
+    reduction_gears:'감속 기어 회전',
+    motor_rotor:'모터 회전자 회전',
+    inverter_flow:'직류 입력·3상 출력',
+    fuel_flow:'연료 펌프에서 연료 공급',
+    battery_flow:'배터리 전력 공급',
+    differential_gears:'차동기어 작동',
+    shaft_rotation:'등속 조인트와 축 회전',
+    wheel_rotation:'휠·타이어 회전',
     bridge_traffic:'자동차 주행·보행자 걷기',
     walk:'걷기',flap:'날갯짓',tail_wag:'꼬리 흔들기',shape_pottery:'그릇 빚기',
     guide_reins:'고삐 조종',tug_reins:'고삐 당기기',look_up:'하늘 올려다보기',
@@ -37,18 +93,21 @@
 
   const entries=models.map(asset=>{
     const card=$('card-template').content.firstElementChild.cloneNode(true);
-    card.dataset.type=asset.category;
-    card.querySelector('img').src=preview(asset);
+    card.dataset.type=asset.kind;
+    setPreview(card.querySelector('img'),card.querySelector('.preview-atlas'),asset);
     card.querySelector('.card-title').textContent=asset.name;
     const motion=card.querySelector('.motion-pill');
     motion.hidden=asset.clips.length===0;
     if(asset.clips.length)motion.textContent=clipNames[asset.clips[0]]??asset.clips[0];
-    const button=card.querySelector('button');
+    const button=card.querySelector('.card-open');
     button.setAttribute('aria-label',`${asset.name} 3D로 보기`);
     button.addEventListener('click',()=>open(asset,button));
+    const reference=card.querySelector('.card-reference');
+    reference.setAttribute('aria-label',`${asset.name} 레퍼런스 보기`);
+    reference.addEventListener('click',()=>openReferences(asset,reference));
     const download=card.querySelector('a'); download.href=file(asset); download.download=downloadName(asset);
     download.setAttribute('aria-label',`${asset.name} GLB 받기`);
-    const terms=normalize([asset.name,asset.id,downloadName(asset),asset.collection,asset.scene,asset.description,categories[asset.category],...asset.clips.map(name=>clipNames[name]??name)].join(' '));
+    const terms=normalize([asset.name,asset.id,downloadName(asset),asset.collection,asset.scene,asset.description,categories[asset.category],kinds[asset.kind],...asset.clips.map(name=>clipNames[name]??name)].join(' '));
     return {asset,card,terms};
   });
   function render(){
@@ -83,7 +142,7 @@
   }
   query.addEventListener('input',render);
   $('clear').addEventListener('click',()=>{category='all';query.value='';render();query.focus();});
-  $('featured').addEventListener('click',event=>open(models.find(a=>a.id==='lilienthal_glider'),event.currentTarget));
+  $('featured').addEventListener('click',event=>open(models.find(a=>a.planView),event.currentTarget));
   render();
 
   function updateUrl(asset){
@@ -143,7 +202,7 @@
     renderer.outputEncoding=T.sRGBEncoding;
     stage.append(renderer.domElement);
     const scene=new T.Scene(), model=gltf.scene;
-    const traffic=asset.category==='bridges'?model.getObjectByName('Bridge_Traffic'):null;
+    const traffic=asset.kind==='bridges'?model.getObjectByName('Bridge_Traffic'):null;
     scene.add(model,new T.HemisphereLight(0xfff5e8,0x8c83a9,1.04));
     const key=new T.DirectionalLight(0xfff4de,1.32); key.position.set(3,5,5); scene.add(key);
     const fill=new T.DirectionalLight(0xe0ecff,.45); fill.position.set(-4,3,-4); scene.add(fill);
@@ -157,8 +216,34 @@
     const tall=/stork|glider/.test(asset.id);
     const direction=asset.camera??[side?6:2.8,tall?6:2.6,side?3.45:5.5];
     const vector=new T.Vector3(...direction).normalize();
-    const start=target.clone().addScaledVector(vector,radius*3.71);
-    const reset=()=>{controls.target.copy(target);camera.position.copy(start);controls.update();};
+    const engine=model.getObjectByName('Front_Gasoline_Engine');
+    const engineButton=$('engine-view'), planButton=$('plan-view');
+    const fullView={target,radius,vector};
+    const topView={target,radius,vector:new T.Vector3(0,1,.001).normalize()};
+    let planMode=false;
+    planButton.hidden=!asset.planView;
+    planButton.textContent='평면 보기';
+    const engineBounds=engine?new T.Box3().setFromObject(engine):null;
+    const engineView=engineBounds?{
+      target:engineBounds.getCenter(new T.Vector3()),
+      radius:engineBounds.getSize(new T.Vector3()).length()/2,
+      vector:new T.Vector3(-10,2.3,2.2).normalize()
+    }:null;
+    let focused=false;
+    const hiddenForEngine=[];
+    for(let node=engine;node&&node!==model;node=node.parent){
+      for(const sibling of node.parent.children)if(sibling!==node&&sibling.visible)hiddenForEngine.push(sibling);
+    }
+    function reset(){
+      const view=focused?engineView:(planMode?topView:fullView);
+      controls.minDistance=view.radius*.60;
+      controls.maxDistance=view.radius*9;
+      controls.target.copy(view.target);
+      camera.position.copy(view.target).addScaledVector(view.vector,view.radius*3.71);
+      controls.update();
+    }
+    engineButton.hidden=!engineView;
+    engineButton.textContent='엔진 내부';
     reset();
     const resize=()=>{
       const width=frame.clientWidth, height=frame.clientHeight;
@@ -171,7 +256,21 @@
       const node=model.getObjectByName(name);
       return node?[{name,node,base:node.rotation.clone()}]:[];
     });
-    let raf, elapsed=0, current, playing=false;
+    let raf, elapsed=0, current, action, playing=false, complete=false;
+    const stageStatus=$('startup-stage');
+    function showStartupStage(){
+      if(current!==startupClip||!asset.startup||!action)return;
+      const index=asset.startup.findLastIndex(([time])=>time<=action.time);
+      const description=asset.startup[index]?.[1]??'';
+      const message=description?`${index+1}/${asset.startup.length} · ${description}`:'';
+      if(stageStatus.textContent!==message)stageStatus.textContent=message;
+    }
+    mixer.addEventListener('finished',event=>{
+      if(current!==startupClip||event.action!==action)return;
+      playing=false;complete=true;
+      showStartupStage();
+      showPlayState(false,'다시 시동 걸기');
+    });
     function adjust(time){
       for(const {name,node,base} of moves){
         node.rotation.copy(base);
@@ -183,36 +282,75 @@
     }
     function frameLoop(){
       const dt=Math.min(clock.getDelta(),.05);
-      if(playing){if(current==='parts'){elapsed+=dt;adjust(elapsed);}else mixer.update(dt);}
+      if(playing){
+        if(current==='parts'){elapsed+=dt;adjust(elapsed);}
+        else{mixer.update(dt);showStartupStage();}
+      }
       controls.update();renderer.render(scene,camera);raf=requestAnimationFrame(frameLoop);
     }
     frameLoop();
     return {
-      reset, zoom(factor){
+      reset,
+      togglePlanView(){
+        if(!asset.planView)return;
+        planMode=!planMode;
+        planButton.textContent=planMode?'입체 보기':'평면 보기';
+        reset();
+      },
+      toggleEngineView(){
+        if(!engineView)return;
+        focused=!focused;
+        for(const node of hiddenForEngine)node.visible=!focused;
+        engineButton.textContent=focused?'구동계 전체':'엔진 내부';
+        reset();
+      },
+      zoom(factor){
         const offset=camera.position.clone().sub(controls.target);
         offset.setLength(T.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance));
         camera.position.copy(controls.target).add(offset);controls.update();
       },
       choose(next){
         mixer.stopAllAction();adjust(0);elapsed=0;playing=false;current=next;
+        action=undefined;complete=false;
         if(traffic)traffic.visible=next!==noMotion;
+        if(next!=='parts'&&next!==noMotion){
+          const clip=T.AnimationClip.findByName(gltf.animations,next);
+          if(clip)action=mixer.clipAction(clip);
+        }
+        stageStatus.hidden=next!==startupClip;
+        stageStatus.textContent=next===startupClip?'시동을 걸면 동력 전달 순서가 표시됩니다.':'';
       },
       play(enabled){
         playing=enabled&&current!==noMotion;
-        if(current==='parts'||current===noMotion)return;
-        const clip=T.AnimationClip.findByName(gltf.animations,current);
-        if(clip){const action=mixer.clipAction(clip);action.paused=!enabled;if(enabled)action.play();}
+        if(!action)return;
+        if(current===startupClip){
+          if(enabled&&(complete||action.time===0)){
+            action.reset().setLoop(T.LoopOnce,1);
+            action.clampWhenFinished=true;
+            complete=false;
+          }
+          if(enabled)showStartupStage();
+        }
+        action.paused=!enabled;
+        if(enabled)action.play();
       },
       destroy(){cancelAnimationFrame(raf);observer.disconnect();controls.dispose();mixer.stopAllAction();mixer.uncacheRoot(model);disposeModel(model);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}
     };
   }
 
-  function setPlaying(playing){
+  function showPlayState(active,label){
     const button=$('play');
-    button.disabled=$('motion-type').value===noMotion;
-    const active=playing&&!button.disabled;
     button.setAttribute('aria-pressed',String(active));
-    button.textContent=active?'일시 정지':'재생';
+    button.textContent=label;
+  }
+
+  function setPlaying(playing,{reset=false}={}){
+    const button=$('play'), motion=$('motion-type').value;
+    button.disabled=motion===noMotion;
+    const active=playing&&!button.disabled;
+    const wasPlaying=button.getAttribute('aria-pressed')==='true';
+    const readyLabel=motion===startupClip?(wasPlaying&&!reset?'계속 재생':'시동 걸기'):'재생';
+    showPlayState(active,active?'일시 정지':readyLabel);
     player?.play(active);
   }
 
@@ -232,15 +370,18 @@
     $('model-size').textContent=formatSize(asset.bytes);
     $('model-faces').textContent=formatCount.format(asset.faces);
     $('download').href=file(asset);$('download').download=downloadName(asset);
-    $('poster').src=preview(asset);$('poster').alt=`${asset.name} 렌더링`;
+    setPreview($('poster'),$('poster-atlas'),asset);
+    $('poster').alt=`${asset.name} 렌더링`;
+    $('poster-atlas').setAttribute('aria-label',`${asset.name} 렌더링`);
     $('load-status').textContent='3D 모형을 불러오는 중입니다.';
     $('feedback').textContent='';$('viewport').classList.remove('is-ready');
     $('view-controls').hidden=true;$('motion').hidden=true;
+    $('startup-stage').hidden=true;$('startup-stage').textContent='';
     const selector=$('motion-type');
     selector.replaceChildren(...asset.clips.map(name=>new Option(clipNames[name]??name,name)));
     if(asset.parts.length)selector.append(new Option('분리 부품 움직이기','parts'));
     if(selector.options.length)selector.append(new Option('동작 없음',noMotion));
-    setPlaying(false);
+    setPlaying(false,{reset:true});
     updateUrl(asset);
     if(!dialog.open)dialog.showModal();document.body.classList.add('has-dialog');
     let gltf;
@@ -266,10 +407,13 @@
   }
 
   $('reset').addEventListener('click',()=>player?.reset());
+  $('engine-view').addEventListener('click',()=>player?.toggleEngineView());
+  $('plan-view').addEventListener('click',()=>player?.togglePlanView());
+  $('model-reference').addEventListener('click',event=>{if(activeAsset)openReferences(activeAsset,event.currentTarget);});
   $('zoom-out').addEventListener('click',()=>player?.zoom(1.20));
   $('zoom-in').addEventListener('click',()=>player?.zoom(.83));
   $('play').addEventListener('click',()=>setPlaying($('play').getAttribute('aria-pressed')==='false'));
-  $('motion-type').addEventListener('change',()=>{player?.choose($('motion-type').value);setPlaying(false);});
+  $('motion-type').addEventListener('change',()=>{player?.choose($('motion-type').value);setPlaying(false,{reset:true});});
   $('share').addEventListener('click',async()=>{
     const url=updateUrl(activeAsset);
     try{await copy(url);$('feedback').textContent='개별 링크를 복사했습니다.';}

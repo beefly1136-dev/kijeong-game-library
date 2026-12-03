@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="기정T의 기술·가정 수업용 3D 에셋 자료실. 자동차 구동계, 교량, 인물, 수송수단 등 종류별로 3D 에셋을 미리 보고 내려받을 수 있습니다.">
+  <meta name="description" content="기정T의 기술·가정 수업용 3D 에셋 자료실. 제조기술, 수송기술, 건설기술, 정보통신기술, 생명기술, 가정 분야별로 3D 에셋을 미리 보고 내려받을 수 있습니다.">
   <meta name="theme-color" content="#f8f7fc">
   <title>기정T의 3D 에셋 자료실</title>
-  <link rel="stylesheet" href="./styles.css?v=motion-none">
-  <script defer src="./catalog.js?v=auto-powertrain"></script>
-  <script defer src="./app.js?v=motion-none"></script>
+  <link rel="stylesheet" href="./styles.css?v=housing-references">
+  <script defer src="./catalog.js?v=subject-categories"></script>
+  <script defer src="./app.js?v=subject-categories"></script>
 </head>
 <body>
   <a class="skip" href="#gallery">에셋 목록으로 건너뛰기</a>
@@ -24,31 +24,31 @@
       <div class="hero-copy">
         <p class="kicker"><span aria-hidden="true"></span>기술·가정 수업 자료</p>
         <h1 id="collection-title">3D 에셋 자료실</h1>
-        <p class="intro">종류별로 3D 모형을 찾아 돌려 보고, 필요한 GLB 파일을 내려받으세요.</p>
+        <p class="intro">종류별로 3D 모형을 찾아 돌려 보고, 제작 레퍼런스와 GLB 파일을 확인하세요.</p>
         <div class="hero-actions">
-          <a class="button primary" href="./collections/automotive-powertrain-assets.zip" download>자동차 구동계 ZIP 받기</a>
+          <a class="button primary" href="./collections/automotive-powertrain-assets.zip?v=startup-cutaway" download>자동차 구동계 ZIP 받기</a>
           <a class="button white" href="./collections/bridge-3d-assets.zip?v=traffic" download>교량 6종 ZIP 받기</a>
           <a class="button white" href="./collections/invention-discovery-models.zip" download>발명과 발견 27종 ZIP 받기</a>
         </div>
       </div>
       <div class="showpiece">
         <div class="orb orb-out" aria-hidden="true"></div><div class="orb orb-in" aria-hidden="true"></div>
-        <button type="button" class="spotlight" id="featured" aria-label="릴리엔탈 글라이더 3D로 보기">
-          <img src="./previews/lilienthal_glider.png" alt="" width="480" height="360" fetchpriority="high">
-          <span class="exhibit"><b>릴리엔탈 글라이더</b><span>3D로 보기</span></span>
+        <button type="button" class="spotlight" id="featured" aria-label="3인 가족 아파트 배치 모형 3D로 보기">
+          <img src="./previews/apartment-layout.webp?v=housing-references" alt="" width="480" height="360" fetchpriority="high">
+          <span class="exhibit"><b>3인 가족 아파트 배치 모형</b><span>3D로 보기</span></span>
         </button>
       </div>
     </section>
 
     <section class="gallery" id="gallery" aria-labelledby="gallery-title">
       <div class="gallery-heading">
-        <div><h2 id="gallery-title">에셋 목록</h2><p id="results" aria-live="polite">에셋 48종</p></div>
+        <div><h2 id="gallery-title">에셋 목록</h2><p id="results" aria-live="polite">에셋 80종</p></div>
         <label class="search"><span aria-hidden="true" class="magnifier"></span><span class="sr-only">에셋 검색</span><input id="query" type="search" placeholder="이름, 종류, 동작으로 검색" autocomplete="off"></label>
       </div>
       <div id="filters" class="filters" role="group" aria-label="에셋 분류"></div>
       <div id="groups" class="groups"></div>
       <div id="empty" class="empty" hidden><strong>검색 결과가 없습니다.</strong><p>다른 검색어를 입력하거나 분류를 바꿔 보세요.</p><button type="button" class="button white" id="clear">검색 초기화</button></div>
-      <noscript>목록과 3D 미리보기를 열려면 JavaScript를 켜 주세요. <a href="./collections/automotive-powertrain-assets.zip" download>자동차 구동계 ZIP 받기</a> · <a href="./collections/bridge-3d-assets.zip?v=traffic" download>교량 6종 ZIP 받기</a> · <a href="./collections/invention-discovery-models.zip" download>발명과 발견 27종 ZIP 받기</a></noscript>
+      <noscript>목록과 3D 미리보기를 열려면 JavaScript를 켜 주세요. <a href="./collections/automotive-powertrain-assets.zip?v=startup-cutaway" download>자동차 구동계 ZIP 받기</a> · <a href="./collections/bridge-3d-assets.zip?v=traffic" download>교량 6종 ZIP 받기</a> · <a href="./collections/invention-discovery-models.zip" download>발명과 발견 27종 ZIP 받기</a></noscript>
     </section>
   </main>
 
@@ -58,10 +58,10 @@
     <div class="dialog-head"><span>에셋 미리보기</span><button type="button" id="close" class="close" aria-label="미리보기 닫기" autofocus>×</button></div>
     <div class="dialog-body">
       <div class="viewer-panel">
-        <div class="viewport" id="viewport"><img id="poster" alt="" width="480" height="360"><p id="load-status" role="status"></p><div id="stage"></div></div>
+        <div class="viewport" id="viewport"><img id="poster" alt="" width="480" height="360"><span id="poster-atlas" class="preview-atlas" role="img" hidden></span><p id="load-status" role="status"></p><div id="stage"></div></div>
         <div class="view-controls" id="view-controls" hidden>
           <span class="gesture">드래그로 회전 · 휠로 확대</span>
-          <div><button type="button" id="zoom-out" aria-label="축소">−</button><button type="button" id="zoom-in" aria-label="확대">+</button><button type="button" id="reset" aria-label="기본 시점">기본 시점</button></div>
+          <div><button type="button" id="engine-view" hidden>엔진 내부</button><button type="button" id="plan-view" hidden>평면 보기</button><button type="button" id="zoom-out" aria-label="축소">−</button><button type="button" id="zoom-in" aria-label="확대">+</button><button type="button" id="reset" aria-label="기본 시점">기본 시점</button></div>
         </div>
       </div>
       <div class="detail">
@@ -69,12 +69,16 @@
         <h2 id="model-title"></h2>
         <p id="model-description" class="model-description"></p>
         <dl class="specs"><div><dt>파일명</dt><dd id="model-file"></dd></div><div><dt id="model-context-label">출연 장면</dt><dd id="model-scene"></dd></div><div><dt>파일 크기</dt><dd id="model-size"></dd></div><div><dt>삼각형</dt><dd id="model-faces"></dd></div></dl>
-        <div class="motion" id="motion" hidden><label for="motion-type">동작 미리보기</label><div><select id="motion-type"></select><button type="button" id="play" class="button white" aria-pressed="false">재생</button></div></div>
-        <div class="detail-actions"><a class="button primary" id="download" download>GLB 다운로드</a><button type="button" id="share" class="button white">개별 링크 복사</button></div>
+        <div class="motion" id="motion" hidden><label for="motion-type">동작 미리보기</label><div><select id="motion-type"></select><button type="button" id="play" class="button white" aria-pressed="false">재생</button></div><p class="startup-stage" id="startup-stage" role="status" hidden></p></div>
+        <div class="detail-actions"><a class="button primary" id="download" download>GLB 다운로드</a><button type="button" id="model-reference" class="button white">레퍼런스 보기</button><button type="button" id="share" class="button white">개별 링크 복사</button></div>
         <p id="feedback" class="feedback" role="status"></p>
       </div>
     </div>
   </dialog>
-  <template id="card-template"><article class="card"><button class="card-open" type="button"><span class="card-art"><img alt="" width="480" height="360" loading="lazy" decoding="async"><span class="motion-pill" hidden>동작 있음</span></span><span class="card-title"></span></button><div class="card-meta"><a download>GLB 받기</a></div></article></template>
+  <dialog id="reference-viewer" class="reference-dialog" aria-labelledby="reference-title">
+    <div class="dialog-head"><h2 id="reference-title"></h2><button type="button" id="reference-close" class="close" aria-label="레퍼런스 닫기" autofocus>×</button></div>
+    <div id="reference-images" class="reference-images"></div>
+  </dialog>
+  <template id="card-template"><article class="card"><button class="card-open" type="button"><span class="card-art"><img alt="" width="480" height="360" loading="lazy" decoding="async"><span class="preview-atlas" aria-hidden="true" hidden></span><span class="motion-pill" hidden>동작 있음</span></span><span class="card-title"></span></button><div class="card-meta"><button type="button" class="card-reference">레퍼런스 보기</button><a download>GLB 받기</a></div></article></template>
 </body>
 </html>
