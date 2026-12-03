@@ -239,22 +239,6 @@
     for (let z = -6; z <= 22; z += 4) addC(box(F.x1 - F.x0 + 1, .5, .4, beamM), 0, H - .25, z);
     const fixM = lam(0xe5e7eb), lampM = glow(0xfffbe6);
     for (const x of [-9, -3, 3, 9]) for (const z of [-4, 4, 12, 20]) { addC(box(2.4, .16, .7, fixM), x, H - .6, z); const l = plane(2.2, .55, lampM); l.rotation.x = Math.PI / 2; addC(l, x, H - .69, z); }
-    // 만국기(삼각 깃발 줄)
-    const flagG = new T.BufferGeometry(); flagG.setAttribute('position', new T.Float32BufferAttribute([-.26, 0, 0, .26, 0, 0, 0, -.5, 0], 3)); flagG.computeVertexNormals();
-    const pal = [0xef4444, 0xf59e0b, 0x22c55e, 0x3b82f6, 0xa855f7, 0xec4899, 0xffffff, 0xfacc15];
-    const lines = [];
-    for (const z of [7, 15]) lines.push([[F.x0 + .2, 9.8, z], [F.x1 - .2, 9.8, z], 1.6]);
-    lines.push([[-14, 10.4, -7.6], [-2, 9.6, 21.5], 1.6], [[14, 10.4, -7.6], [2, 9.6, 21.5], 1.6]);
-    let nFlags = 0; const flagPts = [];
-    for (const [a, b, sag] of lines) {
-      const len = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.floor(len / .8);
-      for (let i = 0; i <= n; i++) { const t = i / n; flagPts.push({ x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * sag, z: a[2] + (b[2] - a[2]) * t, ry: Math.atan2(b[0] - a[0], b[2] - a[2]) - Math.PI / 2 }); nFlags++; }
-      const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(new T.Vector3(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * sag + .01, a[2] + (b[2] - a[2]) * t)); }
-      ceilGrp.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: 0x555555 })));
-    }
-    flags = new T.InstancedMesh(flagG, new T.MeshBasicMaterial({ side: T.DoubleSide }), nFlags);
-    flagPts.forEach((p, i) => { dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(0, p.ry, 0); dummy.updateMatrix(); flags.setMatrixAt(i, dummy.matrix); flags.setColorAt(i, new T.Color(pal[i % pal.length])); });
-    flags.userData.p = flagPts; ceilGrp.add(flags);
 
     /* ---------- 무대 ---------- */
     const SW = S.x1 - S.x0, SD = S.z1 - S.z0, SZ = (S.z0 + S.z1) / 2;
