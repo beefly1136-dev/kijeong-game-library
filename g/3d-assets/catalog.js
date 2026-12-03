@@ -1,5 +1,6 @@
 window.ASSET_CATALOG = {
   "categories": {
+    "powertrain": "자동차 구동계",
     "bridges": "교량",
     "people": "인물",
     "animals": "동물",
@@ -490,6 +491,258 @@ window.ASSET_CATALOG = {
       "parts": [],
       "revision": "traffic",
       "autoplay": true
+    },
+    {
+      "id": "gasoline_fwd_powertrain",
+      "name": "내연기관차 구동계",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 조립 모델",
+      "description": "앞쪽 엔진과 다단 변속기가 앞바퀴에 동력을 전달합니다. 뒤쪽의 노란 연료탱크에서 엔진으로 이어지는 연료 배관을 볼 수 있습니다.",
+      "bytes": 358256,
+      "faces": 29308,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ]
+    },
+    {
+      "id": "hybrid_fwd_powertrain",
+      "name": "하이브리드차 구동계",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 조립 모델",
+      "description": "엔진과 다단 변속기 사이에 파란색 P2 모터를 연결했습니다. 차체 뒤쪽에 소형 구동 배터리와 연료탱크를 배치했습니다.",
+      "bytes": 438012,
+      "faces": 32828,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ]
+    },
+    {
+      "id": "ev_fwd_powertrain",
+      "name": "전기차 구동계",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 조립 모델",
+      "description": "파란색 모터와 은색 감속기가 앞바퀴를 구동합니다. 두 차축 사이에는 넓고 평평한 구동 배터리 팩이 놓입니다.",
+      "bytes": 389696,
+      "faces": 31508,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ]
+    },
+    {
+      "id": "inline_four_engine",
+      "name": "직렬 4기통 엔진",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 개별 부품",
+      "description": "주황색 엔진 블록과 네 개의 흡기 통로, 플라이휠 쪽의 출력 연결부를 살펴볼 수 있습니다.",
+      "bytes": 38768,
+      "faces": 1284,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ],
+      "downloadName": "01_inline_four_engine.glb"
+    },
+    {
+      "id": "multispeed_transaxle",
+      "name": "전륜구동 다단 변속기",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 개별 부품",
+      "description": "엔진 결합부와 차동기어가 들어가는 하우징, 앞바퀴 쪽 출력 연결부를 보여 주는 변속기 모형입니다.",
+      "bytes": 42412,
+      "faces": 2192,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ],
+      "downloadName": "02_multispeed_transaxle.glb"
+    },
+    {
+      "id": "single_speed_reducer",
+      "name": "전기차 감속기",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 개별 부품",
+      "description": "전기차 모터의 입력축과 차동기어 쪽 출력축의 위치가 서로 어긋나게 배치된 고정 감속비 모형입니다.",
+      "bytes": 46532,
+      "faces": 3304,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ],
+      "downloadName": "03_single_speed_reducer.glb"
+    },
+    {
+      "id": "p2_hybrid_motor",
+      "name": "하이브리드 모터",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 개별 부품",
+      "description": "엔진과 변속기 사이에 들어가는 얇은 원판형 모터입니다. 중심 연결부와 측면 전력 커넥터를 볼 수 있습니다.",
+      "bytes": 31572,
+      "faces": 1812,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ],
+      "downloadName": "04_p2_hybrid_motor.glb"
+    },
+    {
+      "id": "ev_traction_motor",
+      "name": "전기차 구동 모터",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 개별 부품",
+      "description": "파란 원통형 하우징, 냉각 리브와 감속기에 연결되는 은색 출력축을 표현했습니다.",
+      "bytes": 40640,
+      "faces": 1592,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ],
+      "downloadName": "05_ev_traction_motor.glb"
+    },
+    {
+      "id": "traction_inverter",
+      "name": "구동 인버터",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 개별 부품",
+      "description": "배터리와 구동 모터 사이에 놓이는 전력 변환 장치입니다. 두 종류의 커넥터와 방열판을 살펴볼 수 있습니다.",
+      "bytes": 26408,
+      "faces": 812,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ],
+      "downloadName": "06_traction_inverter.glb"
+    },
+    {
+      "id": "fuel_tank",
+      "name": "연료탱크",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 개별 부품",
+      "description": "연료를 담는 노란 탱크에 주입구, 점검 덮개와 고정 띠를 표현했습니다.",
+      "bytes": 21148,
+      "faces": 668,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ],
+      "downloadName": "07_fuel_tank.glb"
+    },
+    {
+      "id": "hybrid_battery",
+      "name": "하이브리드 구동 배터리",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 개별 부품",
+      "description": "뒷좌석 부근에 배치하는 소형 배터리입니다. 전력 연결부와 냉각 공기 흡입구가 구분됩니다.",
+      "bytes": 25436,
+      "faces": 544,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ],
+      "downloadName": "08_hybrid_battery.glb"
+    },
+    {
+      "id": "ev_underfloor_battery",
+      "name": "전기차 배터리 팩",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 개별 부품",
+      "description": "차체 바닥에 놓는 넓고 얇은 배터리 팩입니다. 덮개와 둘레 고정 탭을 관찰할 수 있습니다.",
+      "bytes": 21992,
+      "faces": 728,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ],
+      "downloadName": "09_ev_underfloor_battery.glb"
+    },
+    {
+      "id": "open_differential",
+      "name": "차동기어",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 개별 부품",
+      "description": "좌우 바퀴로 동력을 전달하는 차동기어입니다. 케이스 틈으로 안쪽 기어와 핀을 볼 수 있습니다.",
+      "bytes": 98028,
+      "faces": 2624,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ],
+      "downloadName": "10_open_differential.glb"
+    },
+    {
+      "id": "cv_half_shaft",
+      "name": "전륜 드라이브샤프트",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 개별 부품",
+      "description": "차동기어와 앞바퀴 허브 사이를 연결하는 구동축입니다. 양끝에 등속 조인트와 고무 부트가 있습니다.",
+      "bytes": 21540,
+      "faces": 1048,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -7.4,
+        4.5,
+        3.7
+      ],
+      "downloadName": "11_cv_half_shaft.glb"
+    },
+    {
+      "id": "wheel_and_tire",
+      "name": "휠·타이어",
+      "category": "powertrain",
+      "collection": "수송 기술 · 자동차 구동계 · 개별 부품",
+      "description": "다섯 개의 스포크가 있는 휠과 트레드 홈을 표현한 타이어입니다.",
+      "bytes": 84316,
+      "faces": 3964,
+      "clips": [],
+      "parts": [],
+      "camera": [
+        -3.3,
+        4.6,
+        8
+      ],
+      "downloadName": "12_wheel_and_tire.glb"
     }
   ]
 };
