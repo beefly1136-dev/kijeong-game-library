@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="기정T의 기술·가정 수업용 3D 에셋 자료실. 인물, 동물, 수송수단 등 종류별로 3D 에셋을 미리 보고 내려받을 수 있습니다.">
+  <meta name="description" content="기정T의 기술·가정 수업용 3D 에셋 자료실. 교량, 인물, 동물, 수송수단 등 종류별로 3D 에셋을 미리 보고 내려받을 수 있습니다.">
   <meta name="theme-color" content="#f8f7fc">
   <title>기정T의 3D 에셋 자료실</title>
   <link rel="stylesheet" href="./styles.css?v=asset-groups">
-  <script defer src="./catalog.js?v=asset-groups"></script>
-  <script defer src="./app.js?v=asset-groups"></script>
+  <script defer src="./catalog.js?v=bridge-collection"></script>
+  <script defer src="./app.js?v=bridge-collection"></script>
 </head>
 <body>
   <a class="skip" href="#gallery">에셋 목록으로 건너뛰기</a>
@@ -22,11 +22,12 @@
   <main class="wrap">
     <section class="hero" aria-labelledby="collection-title">
       <div class="hero-copy">
-        <p class="kicker"><span aria-hidden="true"></span>발명과 발견 컬렉션</p>
+        <p class="kicker"><span aria-hidden="true"></span>기술·가정 수업 자료</p>
         <h1 id="collection-title">3D 에셋 자료실</h1>
         <p class="intro">종류별로 3D 모형을 찾아 돌려 보고, 필요한 GLB 파일을 내려받으세요.</p>
         <div class="hero-actions">
-          <a class="button primary" href="./collections/invention-discovery-models.zip" download>전체 GLB ZIP 받기</a>
+          <a class="button primary" href="./collections/bridge-3d-assets.zip" download>교량 6종 ZIP 받기</a>
+          <a class="button white" href="./collections/invention-discovery-models.zip" download>발명과 발견 27종 ZIP 받기</a>
         </div>
       </div>
       <div class="showpiece">
@@ -40,13 +41,13 @@
 
     <section class="gallery" id="gallery" aria-labelledby="gallery-title">
       <div class="gallery-heading">
-        <div><h2 id="gallery-title">에셋 목록</h2><p id="results" aria-live="polite">에셋 27종</p></div>
+        <div><h2 id="gallery-title">에셋 목록</h2><p id="results" aria-live="polite">에셋 33종</p></div>
         <label class="search"><span aria-hidden="true" class="magnifier"></span><span class="sr-only">에셋 검색</span><input id="query" type="search" placeholder="이름, 종류, 동작으로 검색" autocomplete="off"></label>
       </div>
       <div id="filters" class="filters" role="group" aria-label="에셋 분류"></div>
       <div id="groups" class="groups"></div>
       <div id="empty" class="empty" hidden><strong>검색 결과가 없습니다.</strong><p>다른 검색어를 입력하거나 분류를 바꿔 보세요.</p><button type="button" class="button white" id="clear">검색 초기화</button></div>
-      <noscript>목록과 3D 미리보기를 열려면 JavaScript를 켜 주세요. <a href="./collections/invention-discovery-models.zip" download>전체 ZIP 받기</a></noscript>
+      <noscript>목록과 3D 미리보기를 열려면 JavaScript를 켜 주세요. <a href="./collections/bridge-3d-assets.zip" download>교량 6종 ZIP 받기</a> · <a href="./collections/invention-discovery-models.zip" download>발명과 발견 27종 ZIP 받기</a></noscript>
     </section>
   </main>
 
@@ -66,7 +67,7 @@
         <p id="model-category" class="model-category"></p>
         <h2 id="model-title"></h2>
         <p id="model-description" class="model-description"></p>
-        <dl class="specs"><div><dt>파일명</dt><dd id="model-file"></dd></div><div><dt>출연 장면</dt><dd id="model-scene"></dd></div><div><dt>파일 크기</dt><dd id="model-size"></dd></div><div><dt>삼각형</dt><dd id="model-faces"></dd></div></dl>
+        <dl class="specs"><div><dt>파일명</dt><dd id="model-file"></dd></div><div><dt id="model-context-label">출연 장면</dt><dd id="model-scene"></dd></div><div><dt>파일 크기</dt><dd id="model-size"></dd></div><div><dt>삼각형</dt><dd id="model-faces"></dd></div></dl>
         <div class="motion" id="motion" hidden><label for="motion-type">동작 미리보기</label><div><select id="motion-type"></select><button type="button" id="play" class="button white" aria-pressed="false">재생</button></div></div>
         <div class="detail-actions"><a class="button primary" id="download" download>GLB 다운로드</a><button type="button" id="share" class="button white">개별 링크 복사</button></div>
         <p id="feedback" class="feedback" role="status"></p>

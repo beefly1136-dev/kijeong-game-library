@@ -45,7 +45,7 @@
     button.addEventListener('click',()=>open(asset,button));
     const download=card.querySelector('a'); download.href=file(asset); download.download=downloadName(asset);
     download.setAttribute('aria-label',`${asset.name} GLB 받기`);
-    const terms=normalize([asset.name,asset.id,downloadName(asset),asset.scene,asset.description,categories[asset.category],...asset.clips.map(name=>clipNames[name]??name)].join(' '));
+    const terms=normalize([asset.name,asset.id,downloadName(asset),asset.collection,asset.scene,asset.description,categories[asset.category],...asset.clips.map(name=>clipNames[name]??name)].join(' '));
     return {asset,card,terms};
   });
   function render(){
@@ -216,7 +216,8 @@
     $('model-category').textContent=categories[asset.category];
     $('model-description').textContent=asset.description;
     $('model-file').textContent=downloadName(asset);
-    $('model-scene').textContent=asset.scene;
+    $('model-context-label').textContent=asset.collection?'컬렉션':'출연 장면';
+    $('model-scene').textContent=asset.collection??asset.scene;
     $('model-size').textContent=formatSize(asset.bytes);
     $('model-faces').textContent=formatCount.format(asset.faces);
     $('download').href=file(asset);$('download').download=downloadName(asset);
