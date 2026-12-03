@@ -79,13 +79,6 @@ export const DEFAULT_QUIZZES: QuizItem[] = [
     acceptedAnswers: ['바나나킥'],
   },
   {
-    id: 'n6',
-    category: '넌센스 (직접 입력)',
-    inputType: 'text',
-    question: '세상에서 가장 야한 채소는?',
-    acceptedAnswers: ['버섯'],
-  },
-  {
     id: 'n7',
     category: '넌센스 (직접 입력)',
     inputType: 'text',

@@ -41,6 +41,8 @@ export interface Team {
   laps: number;
   islandTurns: number;
   items: ItemType[];
+  /** 자기 차례 퀴즈 연속 정답 수 */
+  quizStreak?: number;
   connectedSocketId: string | null;
   connected: boolean;
   stats: TeamStats;
@@ -75,6 +77,34 @@ export interface ChosungSubmission {
   word: string;
 }
 
+export type QuizLevel = 'easy' | 'hard';
+
+export interface QuizAnswer {
+  optionIndex?: number;
+  text?: string;
+  correct: boolean;
+  /** 선생님이 정답으로 인정 */
+  approved?: boolean;
+}
+
+export interface QuizAward {
+  teamId: string;
+  delta: number;
+  reason: string;
+}
+
+export const SHOP_PRICES: Record<ItemType, number> = {
+  double_dice: 150,
+  shield: 120,
+  escape_island: 100,
+};
+export const SHOP_MAX_PER_ITEM = 2;
+
+export const QUIZ_POINTS = {
+  easy: { actor: 150, other: 50, time: 20 },
+  hard: { actor: 300, other: 100, time: 30 },
+} as const;
+
 export type RpsChoice = 'rock' | 'paper' | 'scissors';
 
 export type ActiveEvent =
@@ -82,15 +112,19 @@ export type ActiveEvent =
       type: 'quiz';
       tileTitle: string;
       teamId: string;
-      quiz: QuizItem;
-      phase: 'answering' | 'steal_open' | 'steal_answering' | 'result';
-      stealerTeamId: string | null;
-      selectedIndex: number | null;
-      submittedText: string | null;
-      correct: boolean | null;
-      resultMessage: string;
-      pointsAwarded: number;
+      /** easy = 객관식, hard = 넌센스 주관식 */
+      level: QuizLevel | null;
+      quiz: QuizItem | null;
+      phase: 'choose_level' | 'answering' | 'result';
+      /** 모든 모둠이 동시에 답합니다 */
+      answers: Record<string, QuizAnswer>;
       timeLeft: number;
+      resultMessage: string;
+      awards: QuizAward[];
+      /** 차례 모둠의 연속 정답 수(이번 문제 반영 후) */
+      streak: number;
+      /** 이번 문제 전 연속 정답 수 */
+      prevStreak: number;
     }
   | {
       type: 'rps';
@@ -123,6 +157,9 @@ export type ActiveEvent =
       rewardKind: 'points' | 'double_dice' | 'shield' | 'escape_island';
       rewardLabel: string;
       pointsAwarded: number;
+      /** 다른 모둠의 예측: 점수만 / 아이템 */
+      bets: Record<string, 'points' | 'item'>;
+      betWinners: string[];
     }
   | {
       type: 'minigame';
@@ -153,10 +190,13 @@ export type ActiveEvent =
       type: 'island';
       tileTitle: string;
       teamId: string;
-      phase: 'trapped' | 'escape_roll' | 'result';
+      phase: 'trapped' | 'escape_quiz' | 'result';
       escaped: boolean;
       dicePair: [number, number] | null;
       resultMessage: string;
+      quiz?: QuizItem;
+      selectedIndex?: number | null;
+      timeLeft?: number;
     }
   | {
       type: 'roulette';
@@ -166,6 +206,9 @@ export type ActiveEvent =
       segments: { id: number; label: string; color: string; effect: string }[];
       winningIndex: number | null;
       resultMessage: string;
+      /** 다른 모둠이 예측한 칸 번호 */
+      bets: Record<string, number>;
+      betWinners: string[];
     };
 
 export type TurnPhase = 'waiting_roll' | 'rolling' | 'moving' | 'event';
@@ -211,6 +254,20 @@ export interface RoomState {
   lastBanner: { text: string; subtext?: string; ts: number } | null;
   settings: RoomSettings;
   awards: AwardEntry[];
+  /** 결과 화면 뒤 다음 모둠으로 자동으로 넘어가기까지 남은 초 */
+  autoNextIn?: number | null;
+  /** 게임 시작 순서를 정하는 번개 반응 대결 */
+  orderGame?: OrderGame | null;
+}
+
+export interface OrderGame {
+  /** ready: 준비, wait: 신호 기다리기(누르면 부정 출발), go: 지금 누르기!, result: 순서 발표 */
+  phase: 'ready' | 'wait' | 'go' | 'result';
+  /** 신호 뒤 누르기까지 걸린 시간(ms) */
+  presses: Record<string, number>;
+  fouls: string[];
+  /** 결정된 순서(모둠 id) */
+  order: string[];
 }
 
 export interface CustomContent {

@@ -18,7 +18,12 @@ import {
   ItemType,
   OfflineMission,
   QuizItem,
+  QuizLevel,
+  QUIZ_POINTS,
   RoomState,
+  SHOP_MAX_PER_ITEM,
+  SHOP_PRICES,
+  Tile,
   RpsChoice,
   Team,
 } from './types.js';
@@ -54,6 +59,27 @@ function randomRoomCode(): string {
   return code;
 }
 
+const AUTO_NEXT_SECONDS = 8;
+
+/** 출발 칸은 그대로 두고 나머지 칸을 섞습니다. */
+function shuffledBoard(): Tile[] {
+  const rest = BOARD_TILES.slice(1);
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  return [BOARD_TILES[0], ...rest].map((t, index) => ({ ...t, index }));
+}
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 function createTeam(index: number): Team {
   const preset = TEAM_PRESETS[index % TEAM_PRESETS.length];
   return {
@@ -66,6 +92,7 @@ function createTeam(index: number): Team {
     laps: 0,
     islandTurns: 0,
     items: [],
+    quizStreak: 0,
     connectedSocketId: null,
     connected: false,
     stats: {
@@ -86,6 +113,9 @@ export class GameManager {
   private defaultRoomCode: string | null = null;
   private timers = new Map<string, ReturnType<typeof setInterval>>();
   private timeouts = new Map<string, ReturnType<typeof setTimeout>[]>();
+  private autoTimers = new Map<string, ReturnType<typeof setInterval>>();
+  private orderTimeouts = new Map<string, ReturnType<typeof setTimeout>[]>();
+  private orderGoAt = new Map<string, number>();
   private usedQuizIds = new Map<string, Set<string>>();
   private usedMissionIds = new Map<string, Set<string>>();
   private customContent: CustomContent;
@@ -155,10 +185,12 @@ export class GameManager {
 
   /** 선생님 브라우저를 새로고침해도 저장해 둔 방 상태로 이어서 진행합니다. */
   public restoreRoom(saved: RoomState): RoomState {
-    const room: RoomState = { ...saved, board: BOARD_TILES };
+    const board = Array.isArray(saved.board) && saved.board.length === BOARD_TILES.length ? saved.board : BOARD_TILES;
+    const room: RoomState = { ...saved, board, autoNextIn: null };
     room.teams.forEach((t) => {
       t.connected = false;
       t.connectedSocketId = null;
+      t.quizStreak = t.quizStreak ?? 0;
     });
     room.dice = { ...room.dice, rolling: false };
     if (room.turnPhase === 'rolling' || room.turnPhase === 'moving') room.turnPhase = room.activeEvent ? 'event' : 'waiting_roll';
@@ -168,7 +200,11 @@ export class GameManager {
     this.usedMissionIds.set(room.roomCode, new Set());
 
     const ev = room.activeEvent;
-    if (ev?.type === 'quiz' && ev.phase !== 'result') {
+    if (ev?.type === 'quiz' && !('answers' in ev)) {
+      // 예전 버전에서 저장된 퀴즈 상태는 결과로 정리합니다.
+      room.activeEvent = null;
+      room.turnPhase = 'waiting_roll';
+    } else if (ev?.type === 'quiz' && ev.phase === 'answering') {
       this.startQuizTimer(room);
     } else if (ev?.type === 'minigame' && ev.phase === 'playing') {
       ev.phase = 'ready';
@@ -177,9 +213,21 @@ export class GameManager {
     } else if (ev?.type === 'roulette' && ev.phase === 'spinning') {
       ev.phase = 'ready';
       ev.winningIndex = null;
-    } else if (ev?.type === 'island' && ev.phase === 'escape_roll') {
+    } else if (ev?.type === 'island' && ev.phase === 'escape_quiz') {
+      this.startIslandTimer(room);
+    } else if (ev?.type === 'island' && (ev.phase as string) === 'escape_roll') {
       ev.phase = 'result';
     }
+    if (ev && (ev.type === 'bonus' || ev.type === 'roulette')) {
+      ev.bets = ev.bets ?? {};
+      ev.betWinners = ev.betWinners ?? [];
+    }
+    if (room.status === 'playing' && room.orderGame && room.orderGame.phase !== 'result') {
+      this.beginOrderGame(room);
+    } else if (room.orderGame?.phase === 'result') {
+      this.addOrderTimeout(room.roomCode, () => this.finishOrderGame(room), 3000);
+    }
+    this.checkAutoNext(room);
     return room;
   }
 
@@ -193,7 +241,148 @@ export class GameManager {
   }
 
   private emitState(room: RoomState): void {
+    this.checkAutoNext(room);
     this.io.to(room.roomCode).emit('room:state', room);
+  }
+
+  // ---- AUTO NEXT TURN ----
+
+  /** 활동 결과가 나오면 몇 초 뒤 자동으로 다음 모둠 차례로 넘깁니다. (일시정지 중에는 멈춤) */
+  private checkAutoNext(room: RoomState): void {
+    const ev = room.activeEvent;
+    const finished = room.status === 'playing' && !!ev && ev.phase === 'result';
+    if (!finished) {
+      this.stopAutoNext(room);
+      return;
+    }
+    if (this.autoTimers.has(room.roomCode)) return;
+    room.autoNextIn = AUTO_NEXT_SECONDS;
+    const iv = setInterval(() => {
+      if (room.paused) return;
+      const cur = room.activeEvent;
+      if (room.status !== 'playing' || !cur || cur.phase !== 'result') {
+        this.stopAutoNext(room);
+        return;
+      }
+      room.autoNextIn = (room.autoNextIn ?? AUTO_NEXT_SECONDS) - 1;
+      if (room.autoNextIn <= 0) {
+        this.stopAutoNext(room);
+        this.nextTurn(room.roomCode);
+      } else {
+        this.io.to(room.roomCode).emit('room:state', room);
+      }
+    }, 1000);
+    this.autoTimers.set(room.roomCode, iv);
+  }
+
+  private stopAutoNext(room: RoomState): void {
+    const iv = this.autoTimers.get(room.roomCode);
+    if (iv) {
+      clearInterval(iv);
+      this.autoTimers.delete(room.roomCode);
+    }
+    room.autoNextIn = null;
+  }
+
+  // ---- STARTING ORDER MINIGAME (번개 반응 대결) ----
+
+  private addOrderTimeout(roomCode: string, fn: () => void, ms: number): void {
+    const arr = this.orderTimeouts.get(roomCode) ?? [];
+    arr.push(setTimeout(fn, ms));
+    this.orderTimeouts.set(roomCode, arr);
+  }
+
+  private clearOrderTimeouts(roomCode: string): void {
+    (this.orderTimeouts.get(roomCode) ?? []).forEach((t) => clearTimeout(t));
+    this.orderTimeouts.set(roomCode, []);
+  }
+
+  /** 일시정지 중이면 풀릴 때까지 기다렸다가 실행합니다. */
+  private whenUnpaused(room: RoomState, fn: () => void, ms: number): void {
+    this.addOrderTimeout(room.roomCode, () => {
+      if (room.paused) this.whenUnpaused(room, fn, 500);
+      else fn();
+    }, ms);
+  }
+
+  private beginOrderGame(room: RoomState): void {
+    this.clearOrderTimeouts(room.roomCode);
+    room.orderGame = { phase: 'ready', presses: {}, fouls: [], order: [] };
+    this.showBanner(room, '⚡ 출발 순서 정하기!', '초록 신호가 뜨면 가장 먼저 버튼을 누른 모둠부터 출발해요!');
+    this.emitSound(room.roomCode, 'popup');
+    this.emitState(room);
+    this.whenUnpaused(room, () => {
+      if (!room.orderGame || room.orderGame.phase !== 'ready') return;
+      room.orderGame.phase = 'wait';
+      this.emitState(room);
+      this.whenUnpaused(room, () => {
+        if (!room.orderGame || room.orderGame.phase !== 'wait') return;
+        room.orderGame.phase = 'go';
+        this.orderGoAt.set(room.roomCode, Date.now());
+        this.emitSound(room.roomCode, 'buzzer');
+        this.emitState(room);
+        this.addOrderTimeout(room.roomCode, () => this.resolveOrderGame(room), 6000);
+      }, 1500 + Math.floor(Math.random() * 2500));
+    }, 3500);
+  }
+
+  public pressOrder(roomCode: string, teamId: string): void {
+    const room = this.getRoom(roomCode);
+    const og = room?.orderGame;
+    if (!room || !og || !room.teams.some((t) => t.id === teamId)) return;
+    if (og.presses[teamId] !== undefined || og.fouls.includes(teamId)) return;
+    if (og.phase === 'wait') {
+      og.fouls.push(teamId);
+      this.emitSound(room.roomCode, 'wrong');
+      this.emitState(room);
+    } else if (og.phase === 'go') {
+      og.presses[teamId] = Date.now() - (this.orderGoAt.get(room.roomCode) ?? Date.now());
+      this.emitSound(room.roomCode, 'step');
+      const connected = room.teams.filter((t) => t.connected);
+      const done = connected.every((t) => og.presses[t.id] !== undefined || og.fouls.includes(t.id));
+      if (connected.length > 0 && done) this.resolveOrderGame(room);
+      else this.emitState(room);
+    }
+  }
+
+  /** 선생님: 미니게임 없이 무작위 순서로 바로 시작 */
+  public skipOrderGame(roomCode: string): void {
+    const room = this.getRoom(roomCode);
+    if (!room || !room.orderGame) return;
+    this.clearOrderTimeouts(room.roomCode);
+    room.orderGame.presses = {};
+    room.orderGame.fouls = [];
+    this.resolveOrderGame(room);
+  }
+
+  private resolveOrderGame(room: RoomState): void {
+    const og = room.orderGame;
+    if (!og || og.phase === 'result') return;
+    this.clearOrderTimeouts(room.roomCode);
+    const pressed = Object.keys(og.presses).sort((a, b) => og.presses[a] - og.presses[b]);
+    const rest = shuffle(room.teams.map((t) => t.id).filter((id) => !pressed.includes(id) && !og.fouls.includes(id)));
+    const fouls = shuffle(og.fouls);
+    og.order = [...pressed, ...rest, ...fouls];
+    og.phase = 'result';
+    this.emitSound(room.roomCode, 'fanfare');
+    this.emitState(room);
+    this.whenUnpaused(room, () => this.finishOrderGame(room), 5000);
+  }
+
+  private finishOrderGame(room: RoomState): void {
+    const og = room.orderGame;
+    if (!og) return;
+    const byId = new Map(room.teams.map((t) => [t.id, t]));
+    const ordered = og.order.map((id) => byId.get(id)).filter((t): t is Team => !!t);
+    room.teams.forEach((t) => {
+      if (!ordered.includes(t)) ordered.push(t);
+    });
+    room.teams = ordered;
+    room.orderGame = null;
+    room.currentTeamIndex = 0;
+    this.showBanner(room, '주사위 랠리 시작!', `${room.teams[0].name}부터 주사위를 굴려주세요!`);
+    this.emitSound(room.roomCode, 'lap-bonus');
+    this.emitState(room);
   }
 
   private emitSound(roomCode: string, sound: string): void {
@@ -358,7 +547,10 @@ export class GameManager {
     room.feverTime = false;
     room.activeEvent = null;
     room.awards = [];
+    room.paused = false;
+    room.board = shuffledBoard();
     room.teams.forEach((t) => {
+      t.quizStreak = 0;
       t.score = 100;
       t.position = 0;
       t.laps = 0;
@@ -374,9 +566,7 @@ export class GameManager {
         emojisSent: 0,
       };
     });
-    this.showBanner(room, '주사위 랠리 시작!', `${room.teams[0].name}부터 주사위를 굴려주세요!`);
-    this.emitSound(room.roomCode, 'lap-bonus');
-    this.emitState(room);
+    this.beginOrderGame(room);
   }
 
   // ---- EMOJI REACTIONS ----
@@ -404,7 +594,7 @@ export class GameManager {
   public rollDice(roomCode: string, teamId: string | null, useDoubleItem = false): void {
     const room = this.getRoom(roomCode);
     if (!room || room.status !== 'playing' || room.paused) return;
-    if (room.turnPhase !== 'waiting_roll') return;
+    if (room.turnPhase !== 'waiting_roll' || room.orderGame) return;
     const currentTeam = room.teams[room.currentTeamIndex];
     if (!currentTeam) return;
     if (teamId && teamId !== currentTeam.id) return;
@@ -417,36 +607,23 @@ export class GameManager {
         this.showBanner(room, '🏝️ 무인도 탈출권 사용!', `${currentTeam.name} 즉시 탈출!`);
         this.emitSound(room.roomCode, 'bonus');
       } else {
-        const d1 = Math.floor(Math.random() * 6) + 1;
-        const d2 = Math.floor(Math.random() * 6) + 1;
-        const escaped = d1 === d2;
+        const quiz = this.pickQuiz(room.roomCode, 'choice');
         room.turnPhase = 'event';
         room.activeEvent = {
           type: 'island',
-          tileTitle: '무인도 탈출 도전!',
+          tileTitle: '무인도 탈출 퀴즈!',
           teamId: currentTeam.id,
-          phase: 'escape_roll',
-          escaped,
-          dicePair: [d1, d2],
-          resultMessage: escaped
-            ? `대박 더블 (${d1}, ${d2})! 무인도에서 탈출합니다! (+100점)`
-            : `주사위 (${d1}, ${d2})... 아쉽게 더블 실패! 이번 턴은 무인도에서 쉬어갑니다.`,
+          phase: 'escape_quiz',
+          escaped: false,
+          dicePair: null,
+          resultMessage: '',
+          quiz,
+          selectedIndex: null,
+          timeLeft: 15,
         };
-        this.emitSound(room.roomCode, 'dice-roll');
+        this.emitSound(room.roomCode, 'popup');
         this.emitState(room);
-
-        this.addTimeout(room.roomCode, () => {
-          if (!room.activeEvent || room.activeEvent.type !== 'island') return;
-          room.activeEvent.phase = 'result';
-          currentTeam.islandTurns = 0;
-          if (escaped) {
-            currentTeam.score += 100 * this.multiplier(room);
-            this.emitSound(room.roomCode, 'correct');
-          } else {
-            this.emitSound(room.roomCode, 'island');
-          }
-          this.emitState(room);
-        }, 1200);
+        this.startIslandTimer(room);
         return;
       }
     }
@@ -510,21 +687,28 @@ export class GameManager {
 
   // ---- TILE EVENT TRIGGERS ----
 
-  private pickQuiz(roomCode: string): QuizItem {
+  private pickQuiz(roomCode: string, inputType?: 'choice' | 'text'): QuizItem {
     const used = this.usedQuizIds.get(roomCode) ?? new Set<string>();
-    const pool = this.customContent.quizzes.length > 0 ? this.customContent.quizzes : DEFAULT_QUIZZES;
+    const normalize = (q: QuizItem): QuizItem => ({
+      ...q,
+      // 예전 사용자 문제에 inputType이 없을 수 있습니다.
+      inputType: q.inputType ?? (q.options ? 'choice' : 'text'),
+    });
+    const custom = this.customContent.quizzes.map(normalize);
+    let pool = custom.length > 0 ? custom : DEFAULT_QUIZZES.map(normalize);
+    if (inputType) {
+      const typed = pool.filter((q) => q.inputType === inputType);
+      pool = typed.length > 0 ? typed : DEFAULT_QUIZZES.map(normalize).filter((q) => q.inputType === inputType);
+    }
     let available = pool.filter((q) => !used.has(q.id));
     if (available.length === 0) {
-      used.clear();
+      pool.forEach((q) => used.delete(q.id));
       available = pool;
     }
     const chosen = available[Math.floor(Math.random() * available.length)];
     used.add(chosen.id);
-    // Ensure backwards compatibility if old custom JSON lacks inputType
-    return {
-      ...chosen,
-      inputType: chosen.inputType ?? (chosen.options ? 'choice' : 'text'),
-    };
+    this.usedQuizIds.set(roomCode, used);
+    return chosen;
   }
 
   private pickOfflineMission(roomCode: string): OfflineMission {
@@ -560,6 +744,8 @@ export class GameManager {
           rewardKind: 'points',
           rewardLabel: `출발점 정확히 안착! +${extra}점!`,
           pointsAwarded: extra,
+          bets: {},
+          betWinners: [],
         };
         this.emitSound(room.roomCode, 'bonus');
         this.emitState(room);
@@ -567,23 +753,21 @@ export class GameManager {
       }
 
       case 'quiz': {
-        const quiz = this.pickQuiz(room.roomCode);
         room.activeEvent = {
           type: 'quiz',
-          tileTitle: quiz.inputType === 'text' ? '넌센스 주관식 퀴즈' : tile.title,
+          tileTitle: tile.title,
           teamId: team.id,
-          quiz,
-          phase: 'answering',
-          stealerTeamId: null,
-          selectedIndex: null,
-          submittedText: null,
-          correct: null,
+          level: null,
+          quiz: null,
+          phase: 'choose_level',
+          answers: {},
+          timeLeft: 0,
           resultMessage: '',
-          pointsAwarded: 0,
-          timeLeft: quiz.inputType === 'text' ? 30 : 25,
+          awards: [],
+          streak: team.quizStreak ?? 0,
+          prevStreak: team.quizStreak ?? 0,
         };
         this.emitState(room);
-        this.startQuizTimer(room);
         break;
       }
 
@@ -667,6 +851,8 @@ export class GameManager {
           rewardKind,
           rewardLabel,
           pointsAwarded,
+          bets: {},
+          betWinners: [],
         };
         this.emitState(room);
         break;
@@ -724,7 +910,7 @@ export class GameManager {
           phase: 'result',
           escaped: false,
           dicePair: null,
-          resultMessage: `${team.name}이(가) 무인도에 도착했습니다! 다음 턴에 더블 주사위(또는 탈출권)로 탈출에 도전해요!`,
+          resultMessage: `${team.name}이(가) 무인도에 도착했습니다! 다음 차례에 탈출 퀴즈를 맞히면(또는 탈출권) 바로 주사위를 굴려요!`,
         };
         this.emitSound(room.roomCode, 'island');
         this.emitState(room);
@@ -740,6 +926,8 @@ export class GameManager {
           segments: ROULETTE_SEGMENTS,
           winningIndex: null,
           resultMessage: '',
+          bets: {},
+          betWinners: [],
         };
         this.emitState(room);
         break;
@@ -756,41 +944,26 @@ export class GameManager {
     return quiz.options?.[quiz.answerIndex ?? 0] ?? '';
   }
 
-  private startQuizTimer(room: RoomState): void {
+  /** 1초마다 남은 시간을 줄이고, 0이 되면 onExpire를 부릅니다. */
+  private startCountdown(
+    room: RoomState,
+    current: () => { timeLeft?: number } | null,
+    onExpire: () => void
+  ): void {
     this.clearRoomTimers(room.roomCode);
     const iv = setInterval(() => {
       if (room.paused) return;
-      const ev = room.activeEvent;
-      if (!ev || ev.type !== 'quiz') {
+      const ev = current();
+      if (!ev) {
         this.clearRoomTimers(room.roomCode);
         return;
       }
-      if (ev.phase === 'result') {
-        this.clearRoomTimers(room.roomCode);
-        return;
-      }
-      ev.timeLeft -= 1;
-      if (ev.timeLeft <= 5 && ev.timeLeft > 0) {
-        this.emitSound(room.roomCode, 'countdown');
-      }
+      ev.timeLeft = (ev.timeLeft ?? 0) - 1;
+      if (ev.timeLeft <= 5 && ev.timeLeft > 0) this.emitSound(room.roomCode, 'countdown');
       if (ev.timeLeft <= 0) {
-        if (ev.phase === 'answering') {
-          this.openQuizSteal(room, '시간 초과! 다른 모둠에게 가로채기 찬스!');
-        } else if (ev.phase === 'steal_open') {
-          ev.phase = 'result';
-          ev.correct = false;
-          ev.resultMessage = `아무도 가로채지 않았습니다! 정답은 "${this.canonicalQuizAnswer(ev.quiz)}"`;
-          this.clearRoomTimers(room.roomCode);
-          this.emitSound(room.roomCode, 'wrong');
-          this.emitState(room);
-        } else if (ev.phase === 'steal_answering') {
-          ev.phase = 'result';
-          ev.correct = false;
-          ev.resultMessage = `가로채기 시간 초과! 정답은 "${this.canonicalQuizAnswer(ev.quiz)}"`;
-          this.clearRoomTimers(room.roomCode);
-          this.emitSound(room.roomCode, 'wrong');
-          this.emitState(room);
-        }
+        ev.timeLeft = 0;
+        this.clearRoomTimers(room.roomCode);
+        onExpire();
       } else {
         this.emitState(room);
       }
@@ -798,119 +971,221 @@ export class GameManager {
     this.timers.set(room.roomCode, iv);
   }
 
-  private openQuizSteal(room: RoomState, msg: string): void {
-    const ev = room.activeEvent;
-    if (!ev || ev.type !== 'quiz') return;
-    ev.phase = 'steal_open';
-    ev.timeLeft = 10;
-    ev.resultMessage = msg;
-    this.emitSound(room.roomCode, 'wrong');
-    this.emitState(room);
+  private startQuizTimer(room: RoomState): void {
+    this.startCountdown(
+      room,
+      () => (room.activeEvent?.type === 'quiz' && room.activeEvent.phase === 'answering' ? room.activeEvent : null),
+      () => this.finishQuiz(room)
+    );
   }
 
+  /** 차례 모둠(또는 선생님)이 난이도를 고릅니다. */
+  public chooseQuizLevel(roomCode: string, teamId: string | null, level: QuizLevel): void {
+    const room = this.getRoom(roomCode);
+    const ev = room?.activeEvent;
+    if (!room || !ev || ev.type !== 'quiz' || ev.phase !== 'choose_level') return;
+    if (teamId && teamId !== ev.teamId) return;
+    if (level !== 'easy' && level !== 'hard') return;
+    const quiz = this.pickQuiz(room.roomCode, level === 'easy' ? 'choice' : 'text');
+    ev.level = level;
+    ev.quiz = quiz;
+    ev.tileTitle = level === 'easy' ? '쉬운 퀴즈 (객관식)' : '어려운 퀴즈 (넌센스 주관식)';
+    ev.phase = 'answering';
+    ev.answers = {};
+    ev.timeLeft = QUIZ_POINTS[level].time;
+    this.emitSound(room.roomCode, 'popup');
+    this.emitState(room);
+    this.startQuizTimer(room);
+  }
+
+  private quizPoints(room: RoomState, ev: Extract<ActiveEvent, { type: 'quiz' }>, teamId: string): { delta: number; reason: string } {
+    const level = ev.level ?? 'easy';
+    const mult = this.multiplier(room);
+    if (teamId !== ev.teamId) {
+      return { delta: QUIZ_POINTS[level].other * mult, reason: '함께 맞힘' };
+    }
+    const streak = ev.prevStreak + 1;
+    const streakBonus = streak >= 2 ? Math.min(150, 50 * (streak - 1)) : 0;
+    return {
+      delta: (QUIZ_POINTS[level].actor + streakBonus) * mult,
+      reason: streakBonus > 0 ? `차례 정답 + ${streak}연속 보너스` : '차례 정답',
+    };
+  }
+
+  /** 모든 모둠이 한 번씩 답합니다. (teamId가 null이면 선생님이 차례 모둠 대신 답함) */
   public answerQuiz(
     roomCode: string,
     teamId: string | null,
     payload: { optionIndex?: number; textAnswer?: string }
   ): void {
     const room = this.getRoom(roomCode);
-    if (!room || !room.activeEvent || room.activeEvent.type !== 'quiz') return;
-    const ev = room.activeEvent;
+    const ev = room?.activeEvent;
+    if (!room || !ev || ev.type !== 'quiz' || ev.phase !== 'answering' || !ev.quiz) return;
+    const answerer = teamId ?? ev.teamId;
+    if (!room.teams.some((t) => t.id === answerer)) return;
+    if (ev.answers[answerer]) return;
 
-    let isCorrect = false;
     if (ev.quiz.inputType === 'text') {
-      const submitted = (payload.textAnswer ?? '').trim();
-      if (!submitted) return;
-      ev.submittedText = submitted;
-      const norm = normalizeAnswer(submitted);
+      const text = (payload.textAnswer ?? '').trim().slice(0, 40);
+      if (!text) return;
       const accepted = (ev.quiz.acceptedAnswers ?? []).map(normalizeAnswer);
-      isCorrect = accepted.includes(norm);
+      ev.answers[answerer] = { text, correct: accepted.includes(normalizeAnswer(text)) };
     } else {
       if (typeof payload.optionIndex !== 'number') return;
-      ev.selectedIndex = payload.optionIndex;
-      isCorrect = payload.optionIndex === ev.quiz.answerIndex;
+      ev.answers[answerer] = { optionIndex: payload.optionIndex, correct: payload.optionIndex === ev.quiz.answerIndex };
     }
+    this.emitSound(room.roomCode, 'step');
 
-    if (ev.phase === 'answering') {
-      if (teamId && teamId !== ev.teamId) return;
-      if (isCorrect) {
-        const pts = 200 * this.multiplier(room);
-        const team = room.teams.find((t) => t.id === ev.teamId);
-        if (team) {
-          team.score += pts;
-          team.stats.quizCorrect += 1;
-        }
-        ev.phase = 'result';
-        ev.correct = true;
-        ev.pointsAwarded = pts;
-        ev.resultMessage = `정답 "${this.canonicalQuizAnswer(ev.quiz)}"! ${team?.name ?? ''} +${pts}점 획득!`;
-        this.clearRoomTimers(room.roomCode);
-        this.emitSound(room.roomCode, 'correct');
-        this.emitState(room);
-      } else {
-        const wrongNote = ev.submittedText ? `입력한 답: "${ev.submittedText}" — 앗, 오답!` : '앗, 오답!';
-        this.openQuizSteal(room, `${wrongNote} 다른 모둠은 [가로채기 버저]를 누르세요!`);
-      }
-    } else if (ev.phase === 'steal_answering') {
-      if (teamId && teamId !== ev.stealerTeamId) return;
-      const stealer = room.teams.find((t) => t.id === ev.stealerTeamId);
-      if (isCorrect) {
-        const pts = 150 * this.multiplier(room);
-        if (stealer) {
-          stealer.score += pts;
-          stealer.stats.quizCorrect += 1;
-        }
-        ev.phase = 'result';
-        ev.correct = true;
-        ev.pointsAwarded = pts;
-        ev.resultMessage = `가로채기 대성공!! 정답 "${this.canonicalQuizAnswer(ev.quiz)}"! ${stealer?.name ?? ''} +${pts}점!`;
-        this.clearRoomTimers(room.roomCode);
-        this.emitSound(room.roomCode, 'correct');
-        this.emitState(room);
-      } else {
-        ev.phase = 'result';
-        ev.correct = false;
-        ev.resultMessage = `가로채기 실패! 정답은 "${this.canonicalQuizAnswer(ev.quiz)}"`;
-        this.clearRoomTimers(room.roomCode);
-        this.emitSound(room.roomCode, 'wrong');
-        this.emitState(room);
-      }
-    }
+    const mustAnswer = room.teams.filter((t) => t.connected || t.id === ev.teamId);
+    if (mustAnswer.every((t) => ev.answers[t.id])) this.finishQuiz(room);
+    else this.emitState(room);
   }
 
-  public approveQuizManual(roomCode: string): void {
+  /** 선생님: 답 받기를 바로 마감 */
+  public closeQuiz(roomCode: string): void {
     const room = this.getRoom(roomCode);
-    if (!room || !room.activeEvent || room.activeEvent.type !== 'quiz') return;
+    if (room?.activeEvent?.type === 'quiz' && room.activeEvent.phase === 'answering') this.finishQuiz(room);
+  }
+
+  private finishQuiz(room: RoomState): void {
     const ev = room.activeEvent;
-    const targetId = ev.stealerTeamId ?? ev.teamId;
-    const team = room.teams.find((t) => t.id === targetId);
-    const pts = (ev.stealerTeamId ? 150 : 200) * this.multiplier(room);
-    if (team && !ev.correct) {
-      team.score += pts;
-      team.stats.quizCorrect += 1;
-    }
-    ev.phase = 'result';
-    ev.correct = true;
-    ev.pointsAwarded = pts;
-    ev.resultMessage = `👩‍🏫 선생님 정답 인정!! ${team?.name ?? ''} +${pts}점 획득! (정답: ${this.canonicalQuizAnswer(ev.quiz)})`;
+    if (!ev || ev.type !== 'quiz' || ev.phase !== 'answering' || !ev.quiz) return;
     this.clearRoomTimers(room.roomCode);
+    ev.phase = 'result';
+    ev.timeLeft = 0;
+    ev.awards = [];
+    const actor = room.teams.find((t) => t.id === ev.teamId);
+    for (const team of room.teams) {
+      const a = ev.answers[team.id];
+      if (!a?.correct) continue;
+      const { delta, reason } = this.quizPoints(room, ev, team.id);
+      team.score += delta;
+      team.stats.quizCorrect += 1;
+      ev.awards.push({ teamId: team.id, delta, reason });
+    }
+    const actorCorrect = !!ev.answers[ev.teamId]?.correct;
+    if (actor) actor.quizStreak = actorCorrect ? ev.prevStreak + 1 : 0;
+    ev.streak = actor?.quizStreak ?? 0;
+    const answer = this.canonicalQuizAnswer(ev.quiz);
+    const n = ev.awards.length;
+    ev.resultMessage = actorCorrect
+      ? `정답 "${answer}"! ${actor?.name ?? ''} 정답${ev.streak >= 2 ? ` (🔥${ev.streak}연속)` : ''} · 맞힌 모둠 ${n}개`
+      : `정답은 "${answer}"! ${actor?.name ?? ''}은(는) 아쉽게 오답 · 맞힌 모둠 ${n}개`;
+    this.emitSound(room.roomCode, actorCorrect ? 'correct' : n > 0 ? 'bonus' : 'wrong');
+    this.emitState(room);
+  }
+
+  /** 선생님이 특정 모둠의 답을 정답으로 인정합니다(주관식 비슷한 답 등). */
+  public approveQuizManual(roomCode: string, teamId?: string): void {
+    const room = this.getRoom(roomCode);
+    const ev = room?.activeEvent;
+    if (!room || !ev || ev.type !== 'quiz' || !ev.quiz || ev.phase === 'choose_level') return;
+    const targetId = teamId ?? ev.teamId;
+    const team = room.teams.find((t) => t.id === targetId);
+    if (!team) return;
+    const prev = ev.answers[targetId];
+    if (prev?.correct) return;
+    ev.answers[targetId] = { ...(prev ?? { text: '(선생님 인정)' }), correct: true, approved: true };
+
+    if (ev.phase === 'answering') {
+      const mustAnswer = room.teams.filter((t) => t.connected || t.id === ev.teamId);
+      if (mustAnswer.every((t) => ev.answers[t.id])) this.finishQuiz(room);
+      else this.emitState(room);
+      return;
+    }
+    // 결과가 나온 뒤 인정: 점수를 바로 더해 줍니다.
+    const { delta, reason } = this.quizPoints(room, ev, targetId);
+    team.score += delta;
+    team.stats.quizCorrect += 1;
+    ev.awards.push({ teamId: targetId, delta, reason: `👩‍🏫 ${reason}` });
+    if (targetId === ev.teamId) {
+      team.quizStreak = ev.prevStreak + 1;
+      ev.streak = team.quizStreak;
+    }
+    ev.resultMessage = `👩‍🏫 선생님 정답 인정! ${team.name} +${delta}점 (정답: ${this.canonicalQuizAnswer(ev.quiz)})`;
     this.emitSound(room.roomCode, 'correct');
     this.emitState(room);
   }
 
-  public buzzQuizSteal(roomCode: string, teamId: string): void {
+  // ---- ISLAND ESCAPE QUIZ ----
+
+  private startIslandTimer(room: RoomState): void {
+    this.startCountdown(
+      room,
+      () => (room.activeEvent?.type === 'island' && room.activeEvent.phase === 'escape_quiz' ? room.activeEvent : null),
+      () => this.answerIsland(room.roomCode, null, -1)
+    );
+  }
+
+  public answerIsland(roomCode: string, teamId: string | null, optionIndex: number): void {
     const room = this.getRoom(roomCode);
-    if (!room || !room.activeEvent || room.activeEvent.type !== 'quiz') return;
-    const ev = room.activeEvent;
-    if (ev.phase !== 'steal_open') return;
-    if (teamId === ev.teamId) return;
-    ev.stealerTeamId = teamId;
-    ev.phase = 'steal_answering';
-    ev.timeLeft = ev.quiz.inputType === 'text' ? 15 : 10;
-    const stealer = room.teams.find((t) => t.id === teamId);
-    ev.resultMessage = `🚨 ${stealer?.name ?? ''} 가로채기 버저 성공! 정답을 입력하세요!`;
-    this.emitSound(room.roomCode, 'buzzer');
+    const ev = room?.activeEvent;
+    if (!room || !ev || ev.type !== 'island' || ev.phase !== 'escape_quiz' || !ev.quiz) return;
+    if (teamId && teamId !== ev.teamId) return;
+    this.clearRoomTimers(room.roomCode);
+    const team = room.teams.find((t) => t.id === ev.teamId);
+    if (team) team.islandTurns = 0;
+    ev.selectedIndex = optionIndex;
+    if (optionIndex === ev.quiz.answerIndex) {
+      room.activeEvent = null;
+      room.turnPhase = 'waiting_roll';
+      this.showBanner(room, '⛵ 무인도 탈출 성공!', `${team?.name ?? ''} 바로 주사위를 굴리세요!`);
+      this.emitSound(room.roomCode, 'correct');
+    } else {
+      ev.phase = 'result';
+      ev.escaped = false;
+      ev.timeLeft = 0;
+      ev.resultMessage = `${optionIndex < 0 ? '시간 초과!' : '아쉽게 오답!'} 정답은 "${this.canonicalQuizAnswer(ev.quiz)}". 이번 차례는 쉬고 다음 차례에 섬을 떠나요.`;
+      this.emitSound(room.roomCode, 'island');
+    }
     this.emitState(room);
+  }
+
+  // ---- PREDICTION BETS ----
+
+  /** 보물 상자: 다른 모둠이 '점수' 또는 '아이템'을 예측합니다. */
+  public betBonus(roomCode: string, teamId: string, pick: 'points' | 'item'): void {
+    const room = this.getRoom(roomCode);
+    const ev = room?.activeEvent;
+    if (!room || !ev || ev.type !== 'bonus' || ev.phase !== 'opening') return;
+    if (teamId === ev.teamId || !room.teams.some((t) => t.id === teamId)) return;
+    if (pick !== 'points' && pick !== 'item') return;
+    ev.bets[teamId] = pick;
+    this.emitState(room);
+  }
+
+  /** 룰렛: 다른 모둠이 멈출 칸을 예측합니다. */
+  public betRoulette(roomCode: string, teamId: string, segment: number): void {
+    const room = this.getRoom(roomCode);
+    const ev = room?.activeEvent;
+    if (!room || !ev || ev.type !== 'roulette' || ev.phase !== 'ready') return;
+    if (teamId === ev.teamId || !room.teams.some((t) => t.id === teamId)) return;
+    if (!Number.isInteger(segment) || segment < 0 || segment >= ev.segments.length) return;
+    ev.bets[teamId] = segment;
+    this.emitState(room);
+  }
+
+  // ---- ITEM SHOP ----
+
+  public buyItem(roomCode: string, teamId: string, item: ItemType): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room || room.status !== 'playing' || room.orderGame) return { ok: false, error: '게임 중에만 살 수 있어요.' };
+    if (room.paused) return { ok: false, error: '일시정지 중이에요.' };
+    if (room.activeEvent) return { ok: false, error: '이벤트가 끝난 뒤에 살 수 있어요.' };
+    const team = room.teams.find((t) => t.id === teamId);
+    const price = SHOP_PRICES[item];
+    if (!team || !price) return { ok: false, error: '살 수 없는 아이템이에요.' };
+    if (team.items.filter((i) => i === item).length >= SHOP_MAX_PER_ITEM) {
+      return { ok: false, error: `같은 아이템은 ${SHOP_MAX_PER_ITEM}개까지만 가질 수 있어요.` };
+    }
+    if (team.score < price) return { ok: false, error: '점수가 부족해요.' };
+    team.score -= price;
+    team.items.push(item);
+    const names: Record<ItemType, string> = { double_dice: '🎲 주사위 2배권', shield: '🛡️ 방어막', escape_island: '⛵ 무인도 탈출권' };
+    this.showBanner(room, `🛒 ${team.name} 아이템 구매!`, `${names[item]} (-${price}점)`);
+    this.emitSound(room.roomCode, 'bonus');
+    this.emitState(room);
+    return { ok: true };
   }
 
   // ---- TEACHER RPS ----
@@ -1113,6 +1388,15 @@ export class GameManager {
         team.items.push(ev.rewardKind as ItemType);
       }
     }
+    const actual = ev.rewardKind === 'points' ? 'points' : 'item';
+    const betPts = 60 * this.multiplier(room);
+    ev.betWinners = Object.entries(ev.bets ?? {})
+      .filter(([, pick]) => pick === actual)
+      .map(([id]) => id);
+    ev.betWinners.forEach((id) => {
+      const t = room.teams.find((x) => x.id === id);
+      if (t) t.score += betPts;
+    });
     ev.phase = 'result';
     this.emitSound(room.roomCode, 'bonus');
     this.emitState(room);
@@ -1414,6 +1698,14 @@ export class GameManager {
           break;
         }
       }
+      const betPts = 150 * mult;
+      cur.betWinners = Object.entries(cur.bets ?? {})
+        .filter(([, seg]) => seg === winIdx)
+        .map(([id]) => id);
+      cur.betWinners.forEach((id) => {
+        const t = room.teams.find((x) => x.id === id);
+        if (t) t.score += betPts;
+      });
       this.emitSound(room.roomCode, 'roulette-win');
       this.emitState(room);
     }, 3600);
@@ -1423,8 +1715,9 @@ export class GameManager {
 
   public nextTurn(roomCode: string): void {
     const room = this.getRoom(roomCode);
-    if (!room || room.status !== 'playing') return;
+    if (!room || room.status !== 'playing' || room.orderGame) return;
     this.clearRoomTimers(room.roomCode);
+    this.stopAutoNext(room);
     room.activeEvent = null;
     room.turnPhase = 'waiting_roll';
     room.turnNumber += 1;
@@ -1488,6 +1781,8 @@ export class GameManager {
     const room = this.getRoom(roomCode);
     if (!room) return;
     this.clearRoomTimers(room.roomCode);
+    this.clearOrderTimeouts(room.roomCode);
+    room.orderGame = null;
     room.status = 'finished';
     room.activeEvent = null;
     room.awards = this.computeAwards(room);
@@ -1499,6 +1794,9 @@ export class GameManager {
     const room = this.getRoom(roomCode);
     if (!room) return;
     this.clearRoomTimers(room.roomCode);
+    this.clearOrderTimeouts(room.roomCode);
+    room.orderGame = null;
+    room.paused = false;
     room.status = 'lobby';
     room.activeEvent = null;
     room.feverTime = false;
