@@ -1662,11 +1662,12 @@ function spawnNPC(def,near,forceSp){const ts=npcTiles(def);if(!ts.length)return 
   if(mk)showPop('🐒','어디선가 "키키!" 소리와 함께 누군가 걸어와요','원숭이 울음소리…? 이번엔 어딘가 다정한 느낌이에요.','','ok');
   if(def.ghost)showPop('👻','으스스… 어디선가 차가운 바람이 불어와요','등골이 오싹해요. 무언가 둥둥 떠다니는 것 같은데…','warn','fail');
   return npc;}
+// 모든 이웃(선생님·탐조인·허수아비·원숭이·귀신)은 하루에 5%씩 나와요.
+// 이웃마다 나올 수 있는 시간대 수(k)가 달라서, 시간대마다 1-(0.95)^(1/k) 확률로 굴려 하루 합계가 5%가 되게 함
+const NPC_DAY_P=.05;
 function npcRoll(){if(npc)return;const p=period();
-  if(p==='N'&&ART.npc_ghost&&Math.random()<.1){spawnNPC(GHOST,false);return;}           // 밤에 가끔 학교 귀신
-  if((p==='M'||p==='D')&&Math.random()<(S.stolen?.3:.03)){spawnNPC(MONKEY,false);return;}  // 원숭이 (훔쳐 간 게 있으면 자주)
-  if(Math.random()>.016)return;   // 그 밖의 이웃: 하루(시간대 4번)에 약 6%
-  const el=NPCS.filter(d=>d.periods.includes(p));if(el.length)spawnNPC(pick(el),false);}   // 당직 선생님도 다른 이웃과 같은 확률로
+  const all=[...NPCS,MONKEY,...(ART.npc_ghost?[GHOST]:[])].filter(d=>d.periods.includes(p)).sort(()=>Math.random()-.5);
+  for(const d of all){const pr=1-Math.pow(1-NPC_DAY_P,1/d.periods.length);if(Math.random()<pr){spawnNPC(d,false);return;}}}
 function npcUpdate(dt){if(!npc)return;const n=npc;n.age+=dt;n.fade=Math.min(1,n.fade+dt*1.5);
   if(isDisguised(n)&&!n.leaving&&Math.random()<dt*14)particles.push({x:n.x+rnd(-16,16),y:n.y-6+rnd(-18,4),vy:-rnd(14,30),life:1,c:'#ffd54a'});
   if(n.age>n.life&&!n.leaving)n.leaving=true;if(n.leaving){n.fade-=dt*2.2;if(n.fade<=0){npc=null;}return;}
