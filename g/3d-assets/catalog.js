@@ -1,5 +1,6 @@
 window.ASSET_CATALOG = {
   "categories": {
+    "housing": "주거 공간 배치",
     "powertrain": "자동차 구동계",
     "bridges": "교량",
     "people": "인물",
@@ -10,6 +11,930 @@ window.ASSET_CATALOG = {
     "everyday": "의류·생활용품"
   },
   "models": [
+    {
+      "id": "apartment_layout_3_person",
+      "name": "3인 가족 아파트 배치 모형",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 전체 모형",
+      "description": "한 층의 아파트를 절개한 모형입니다. 현관과 복도를 기준으로 주방·거실·욕실·학생 방·부모 침실의 배치와 동선을 살펴볼 수 있습니다.",
+      "bytes": 1336352,
+      "faces": 27327,
+      "clips": [],
+      "parts": [],
+      "planView": true,
+      "preview": "./previews/apartment-layout.webp?v=housing-references",
+      "camera": [
+        -4.8,
+        9.9,
+        9.4
+      ],
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "sink_base_cabinet",
+      "name": "싱크대 하부장",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 주방·식사",
+      "description": "주방·식사에 배치하는 개별 에셋입니다. 폭 0.84m · 깊이 0.652m · 높이 0.9m. 싱크볼을 끼우는 상판 개구부가 있습니다.",
+      "previewTile": [
+        0,
+        0,
+        6,
+        6
+      ],
+      "bytes": 126688,
+      "faces": 3196,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "kitchen_drawer_base",
+      "name": "주방 서랍장",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 주방·식사",
+      "description": "주방·식사에 배치하는 개별 에셋입니다. 폭 0.618m · 깊이 0.649m · 높이 0.9m.",
+      "previewTile": [
+        1,
+        0,
+        6,
+        6
+      ],
+      "bytes": 130404,
+      "faces": 3384,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "kitchen_corner_base",
+      "name": "ㄱ자 주방 코너장",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 주방·식사",
+      "description": "주방·식사에 배치하는 개별 에셋입니다. 폭 0.638m · 깊이 0.649m · 높이 0.9m. 다른 주방 모듈 옆으로 이어 붙여 ㄱ자로 배치할 수 있습니다.",
+      "previewTile": [
+        2,
+        0,
+        6,
+        6
+      ],
+      "bytes": 96284,
+      "faces": 2068,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "cooktop_base_cabinet",
+      "name": "인덕션 하부장",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 주방·식사",
+      "description": "주방·식사에 배치하는 개별 에셋입니다. 폭 0.638m · 깊이 0.649m · 높이 0.9m.",
+      "previewTile": [
+        3,
+        0,
+        6,
+        6
+      ],
+      "bytes": 131808,
+      "faces": 3384,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "kitchen_sink_and_tap",
+      "name": "싱크볼과 수전",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 주방·식사",
+      "description": "주방·식사에 배치하는 개별 에셋입니다. 폭 0.564m · 깊이 0.41m · 높이 0.423m. 상판에 끼우는 부품입니다. 배수구가 모델 바닥 기준입니다.",
+      "previewTile": [
+        4,
+        0,
+        6,
+        6
+      ],
+      "bytes": 207460,
+      "faces": 5300,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "induction_hob",
+      "name": "4구 인덕션",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 주방·식사",
+      "description": "주방·식사에 배치하는 개별 에셋입니다. 폭 0.57m · 깊이 0.49m · 높이 0.031m. 인덕션 하부장 위에 올리는 부품입니다.",
+      "previewTile": [
+        5,
+        0,
+        6,
+        6
+      ],
+      "bytes": 137064,
+      "faces": 5924,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "refrigerator",
+      "name": "냉장고",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 주방·식사",
+      "description": "주방·식사에 배치하는 개별 에셋입니다. 폭 0.67m · 깊이 0.779m · 높이 1.778m.",
+      "previewTile": [
+        0,
+        1,
+        6,
+        6
+      ],
+      "bytes": 70516,
+      "faces": 2256,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "dining_table",
+      "name": "4인 식탁",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 주방·식사",
+      "description": "주방·식사에 배치하는 개별 에셋입니다. 폭 1.437m · 깊이 0.82m · 높이 0.747m.",
+      "previewTile": [
+        1,
+        1,
+        6,
+        6
+      ],
+      "bytes": 120024,
+      "faces": 1820,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "dining_chair",
+      "name": "식탁 의자",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 주방·식사",
+      "description": "주방·식사에 배치하는 개별 에셋입니다. 폭 0.455m · 깊이 0.474m · 높이 0.883m.",
+      "previewTile": [
+        2,
+        1,
+        6,
+        6
+      ],
+      "bytes": 136308,
+      "faces": 2168,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "sage_two_cushion_sofa",
+      "name": "세이지색 소파",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 거실",
+      "description": "거실에 배치하는 개별 에셋입니다. 폭 2.467m · 깊이 0.961m · 높이 0.904m.",
+      "previewTile": [
+        3,
+        1,
+        6,
+        6
+      ],
+      "bytes": 101628,
+      "faces": 2456,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "linen_throw_pillow",
+      "name": "소파 쿠션",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 거실",
+      "description": "거실에 배치하는 개별 에셋입니다. 폭 0.461m · 깊이 0.46m · 높이 0.195m. 소파에 별도로 배치하는 쿠션입니다.",
+      "previewTile": [
+        4,
+        1,
+        6,
+        6
+      ],
+      "bytes": 43172,
+      "faces": 556,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "oak_coffee_table",
+      "name": "거실 테이블",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 거실",
+      "description": "거실에 배치하는 개별 에셋입니다. 폭 1.095m · 깊이 0.55m · 높이 0.405m.",
+      "previewTile": [
+        5,
+        1,
+        6,
+        6
+      ],
+      "bytes": 119932,
+      "faces": 1820,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "tv_console",
+      "name": "TV 장식장",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 거실",
+      "description": "거실에 배치하는 개별 에셋입니다. 폭 1.707m · 깊이 0.436m · 높이 0.453m.",
+      "previewTile": [
+        0,
+        2,
+        6,
+        6
+      ],
+      "bytes": 142736,
+      "faces": 2572,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "flat_screen_tv",
+      "name": "평면 TV",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 거실",
+      "description": "거실에 배치하는 개별 에셋입니다. 폭 1.16m · 깊이 0.197m · 높이 0.729m.",
+      "previewTile": [
+        1,
+        2,
+        6,
+        6
+      ],
+      "bytes": 57376,
+      "faces": 1496,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "woven_area_rug",
+      "name": "거실 러그",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 거실",
+      "description": "거실에 배치하는 개별 에셋입니다. 폭 2.385m · 깊이 1.623m · 높이 0.021m.",
+      "previewTile": [
+        2,
+        2,
+        6,
+        6
+      ],
+      "bytes": 90692,
+      "faces": 956,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "linen_curtains",
+      "name": "린넨 커튼",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 거실",
+      "description": "거실에 배치하는 개별 에셋입니다. 폭 2.079m · 깊이 0.134m · 높이 1.888m. 좌우 커튼 두 폭과 봉이 한 파일에 들어 있습니다.",
+      "previewTile": [
+        3,
+        2,
+        6,
+        6
+      ],
+      "bytes": 363180,
+      "faces": 13004,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "entrance_shoe_cabinet",
+      "name": "현관 신발장",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 현관",
+      "description": "현관에 배치하는 개별 에셋입니다. 폭 1.025m · 깊이 0.349m · 높이 1.081m.",
+      "previewTile": [
+        4,
+        2,
+        6,
+        6
+      ],
+      "bytes": 152168,
+      "faces": 3196,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "single_bed",
+      "name": "싱글 침대",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 학생 방",
+      "description": "학생 방에 배치하는 개별 에셋입니다. 폭 1.145m · 깊이 2.101m · 높이 0.809m.",
+      "previewTile": [
+        5,
+        2,
+        6,
+        6
+      ],
+      "bytes": 230228,
+      "faces": 3556,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "student_desk",
+      "name": "학생 책상",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 학생 방",
+      "description": "학생 방에 배치하는 개별 에셋입니다. 폭 1.1m · 깊이 0.59m · 높이 0.747m.",
+      "previewTile": [
+        0,
+        3,
+        6,
+        6
+      ],
+      "bytes": 133500,
+      "faces": 2196,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "student_chair",
+      "name": "책상 의자",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 학생 방",
+      "description": "학생 방에 배치하는 개별 에셋입니다. 폭 0.434m · 깊이 0.458m · 높이 0.823m.",
+      "previewTile": [
+        1,
+        3,
+        6,
+        6
+      ],
+      "bytes": 170092,
+      "faces": 2356,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "open_bookshelf",
+      "name": "3단 책장",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 학생 방",
+      "description": "학생 방에 배치하는 개별 에셋입니다. 폭 0.66m · 깊이 0.282m · 높이 0.854m.",
+      "previewTile": [
+        2,
+        3,
+        6,
+        6
+      ],
+      "bytes": 102384,
+      "faces": 1504,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "student_desk_lamp",
+      "name": "책상 스탠드",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 학생 방",
+      "description": "학생 방에 배치하는 개별 에셋입니다. 폭 0.212m · 깊이 0.371m · 높이 0.364m.",
+      "previewTile": [
+        3,
+        3,
+        6,
+        6
+      ],
+      "bytes": 78200,
+      "faces": 1988,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "double_bed",
+      "name": "더블 침대",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 부모 침실",
+      "description": "부모 침실에 배치하는 개별 에셋입니다. 폭 1.675m · 깊이 2.131m · 높이 0.809m.",
+      "previewTile": [
+        4,
+        3,
+        6,
+        6
+      ],
+      "bytes": 193980,
+      "faces": 3744,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "two_door_wardrobe",
+      "name": "양문형 옷장",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 부모 침실",
+      "description": "부모 침실에 배치하는 개별 에셋입니다. 폭 1.333m · 깊이 0.646m · 높이 1.962m.",
+      "previewTile": [
+        5,
+        3,
+        6,
+        6
+      ],
+      "bytes": 120360,
+      "faces": 2068,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "wall_mounted_basin",
+      "name": "벽걸이 세면대",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 욕실",
+      "description": "욕실에 배치하는 개별 에셋입니다. 폭 0.54m · 깊이 0.447m · 높이 0.307m. 벽에 붙이는 설비입니다. 배치할 때 벽 높이에 맞춰 위로 옮겨 주세요.",
+      "previewTile": [
+        0,
+        4,
+        6,
+        6
+      ],
+      "bytes": 124284,
+      "faces": 2864,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "toilet",
+      "name": "양변기",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 욕실",
+      "description": "욕실에 배치하는 개별 에셋입니다. 폭 0.422m · 깊이 0.698m · 높이 0.683m.",
+      "previewTile": [
+        1,
+        4,
+        6,
+        6
+      ],
+      "bytes": 137552,
+      "faces": 2660,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "corner_shower_enclosure",
+      "name": "코너 샤워부스",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 욕실",
+      "description": "욕실에 배치하는 개별 에셋입니다. 폭 0.908m · 깊이 0.905m · 높이 1.887m. 샤워 트레이와 유리 칸막이를 포함합니다.",
+      "previewTile": [
+        2,
+        4,
+        6,
+        6
+      ],
+      "bytes": 131000,
+      "faces": 3948,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "shower_mixer_and_head",
+      "name": "샤워 수전과 헤드",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 욕실",
+      "description": "욕실에 배치하는 개별 에셋입니다. 폭 0.35m · 깊이 0.2m · 높이 1.232m. 샤워부스 벽에 맞춰 높이를 조절해 배치하는 설비입니다.",
+      "previewTile": [
+        3,
+        4,
+        6,
+        6
+      ],
+      "bytes": 222428,
+      "faces": 6336,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "small_potted_plant",
+      "name": "탁상 화분",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 소품",
+      "description": "소품에 배치하는 개별 에셋입니다. 폭 0.272m · 깊이 0.26m · 높이 0.335m.",
+      "previewTile": [
+        4,
+        4,
+        6,
+        6
+      ],
+      "bytes": 147056,
+      "faces": 4152,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "dining_flower_vase",
+      "name": "꽃병",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 소품",
+      "description": "소품에 배치하는 개별 에셋입니다. 폭 0.195m · 깊이 0.2m · 높이 0.338m.",
+      "previewTile": [
+        5,
+        4,
+        6,
+        6
+      ],
+      "bytes": 599320,
+      "faces": 23044,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
+    {
+      "id": "stacked_books",
+      "name": "책 더미",
+      "category": "housing",
+      "collection": "주거 공간 배치 · 소품",
+      "description": "소품에 배치하는 개별 에셋입니다. 폭 0.208m · 깊이 0.264m · 높이 0.095m.",
+      "previewTile": [
+        0,
+        5,
+        6,
+        6
+      ],
+      "bytes": 103512,
+      "faces": 3384,
+      "references": [
+        {
+          "src": "./references/housing-apartment.webp",
+          "label": "아파트 가구 배치 평면도와 3D 절개 레퍼런스"
+        }
+      ],
+      "clips": [],
+      "parts": [],
+      "camera": [
+        3,
+        3.6,
+        5
+      ],
+      "revision": "housing-references"
+    },
     {
       "id": "horse_brown",
       "name": "갈색 말",
@@ -415,7 +1340,13 @@ window.ASSET_CATALOG = {
       ],
       "parts": [],
       "revision": "traffic",
-      "autoplay": true
+      "autoplay": true,
+      "references": [
+        {
+          "src": "./references/bridge-simple-beam.webp",
+          "label": "교량 모델링 시트"
+        }
+      ]
     },
     {
       "id": "bridge_warren_truss",
@@ -430,7 +1361,13 @@ window.ASSET_CATALOG = {
       ],
       "parts": [],
       "revision": "traffic",
-      "autoplay": true
+      "autoplay": true,
+      "references": [
+        {
+          "src": "./references/bridge-warren-truss.webp",
+          "label": "교량 모델링 시트"
+        }
+      ]
     },
     {
       "id": "bridge_deck_arch",
@@ -445,7 +1382,13 @@ window.ASSET_CATALOG = {
       ],
       "parts": [],
       "revision": "traffic",
-      "autoplay": true
+      "autoplay": true,
+      "references": [
+        {
+          "src": "./references/bridge-deck-arch.webp",
+          "label": "교량 모델링 시트"
+        }
+      ]
     },
     {
       "id": "bridge_suspension",
@@ -460,7 +1403,13 @@ window.ASSET_CATALOG = {
       ],
       "parts": [],
       "revision": "traffic",
-      "autoplay": true
+      "autoplay": true,
+      "references": [
+        {
+          "src": "./references/bridge-suspension.webp",
+          "label": "교량 모델링 시트"
+        }
+      ]
     },
     {
       "id": "bridge_cable_stayed",
@@ -475,7 +1424,17 @@ window.ASSET_CATALOG = {
       ],
       "parts": [],
       "revision": "traffic",
-      "autoplay": true
+      "autoplay": true,
+      "references": [
+        {
+          "src": "./references/bridge-cable-stayed.webp",
+          "label": "사장교 2시점 모델링 시트"
+        },
+        {
+          "src": "./references/bridge-cable-stayed-study.webp",
+          "label": "사장교 구조 참고 시트"
+        }
+      ]
     },
     {
       "id": "bridge_rigid_frame",
@@ -490,7 +1449,17 @@ window.ASSET_CATALOG = {
       ],
       "parts": [],
       "revision": "traffic",
-      "autoplay": true
+      "autoplay": true,
+      "references": [
+        {
+          "src": "./references/bridge-rigid-frame.webp",
+          "label": "포털교 모델링 시트"
+        },
+        {
+          "src": "./references/bridge-rigid-frame-study.webp",
+          "label": "포털교 구조 참고 시트"
+        }
+      ]
     },
     {
       "id": "gasoline_fwd_powertrain",
@@ -531,6 +1500,16 @@ window.ASSET_CATALOG = {
           6,
           "앞바퀴 구동"
         ]
+      ],
+      "references": [
+        {
+          "src": "./references/powertrain-assemblies.webp",
+          "label": "차종별 구동계 구성"
+        },
+        {
+          "src": "./references/powertrain-chassis.webp",
+          "label": "차종별 섀시 배치"
+        }
       ]
     },
     {
@@ -584,6 +1563,16 @@ window.ASSET_CATALOG = {
           9,
           "엔진이 작동해 모터와 함께 구동"
         ]
+      ],
+      "references": [
+        {
+          "src": "./references/powertrain-assemblies.webp",
+          "label": "차종별 구동계 구성"
+        },
+        {
+          "src": "./references/powertrain-chassis.webp",
+          "label": "차종별 섀시 배치"
+        }
       ]
     },
     {
@@ -629,6 +1618,16 @@ window.ASSET_CATALOG = {
           6.5,
           "앞바퀴 구동"
         ]
+      ],
+      "references": [
+        {
+          "src": "./references/powertrain-assemblies.webp",
+          "label": "차종별 구동계 구성"
+        },
+        {
+          "src": "./references/powertrain-chassis.webp",
+          "label": "차종별 섀시 배치"
+        }
       ]
     },
     {
@@ -649,7 +1648,13 @@ window.ASSET_CATALOG = {
         2.2
       ],
       "downloadName": "01_inline_four_engine.glb",
-      "revision": "startup-cutaway"
+      "revision": "startup-cutaway",
+      "references": [
+        {
+          "src": "./references/powertrain-engine.webp",
+          "label": "직렬 4기통 엔진"
+        }
+      ]
     },
     {
       "id": "multispeed_transaxle",
@@ -669,7 +1674,13 @@ window.ASSET_CATALOG = {
         1.4
       ],
       "downloadName": "02_multispeed_transaxle.glb",
-      "revision": "startup-cutaway"
+      "revision": "startup-cutaway",
+      "references": [
+        {
+          "src": "./references/powertrain-transaxle.webp",
+          "label": "다단 변속기"
+        }
+      ]
     },
     {
       "id": "single_speed_reducer",
@@ -689,7 +1700,13 @@ window.ASSET_CATALOG = {
         2.2
       ],
       "downloadName": "03_single_speed_reducer.glb",
-      "revision": "startup-cutaway"
+      "revision": "startup-cutaway",
+      "references": [
+        {
+          "src": "./references/powertrain-reducer.webp",
+          "label": "전기차 감속기"
+        }
+      ]
     },
     {
       "id": "p2_hybrid_motor",
@@ -709,7 +1726,13 @@ window.ASSET_CATALOG = {
         6
       ],
       "downloadName": "04_p2_hybrid_motor.glb",
-      "revision": "startup-cutaway"
+      "revision": "startup-cutaway",
+      "references": [
+        {
+          "src": "./references/powertrain-p2-motor.webp",
+          "label": "P2 하이브리드 모터"
+        }
+      ]
     },
     {
       "id": "ev_traction_motor",
@@ -729,7 +1752,13 @@ window.ASSET_CATALOG = {
         6
       ],
       "downloadName": "05_ev_traction_motor.glb",
-      "revision": "startup-cutaway"
+      "revision": "startup-cutaway",
+      "references": [
+        {
+          "src": "./references/powertrain-ev-motor.webp",
+          "label": "전기차 구동 모터"
+        }
+      ]
     },
     {
       "id": "traction_inverter",
@@ -749,7 +1778,13 @@ window.ASSET_CATALOG = {
         7
       ],
       "downloadName": "06_traction_inverter.glb",
-      "revision": "startup-cutaway"
+      "revision": "startup-cutaway",
+      "references": [
+        {
+          "src": "./references/powertrain-inverter.webp",
+          "label": "구동 인버터"
+        }
+      ]
     },
     {
       "id": "fuel_tank",
@@ -769,7 +1804,13 @@ window.ASSET_CATALOG = {
         7
       ],
       "downloadName": "07_fuel_tank.glb",
-      "revision": "startup-cutaway"
+      "revision": "startup-cutaway",
+      "references": [
+        {
+          "src": "./references/powertrain-fuel-tank.webp",
+          "label": "연료탱크 양면도"
+        }
+      ]
     },
     {
       "id": "hybrid_battery",
@@ -789,7 +1830,13 @@ window.ASSET_CATALOG = {
         7
       ],
       "downloadName": "08_hybrid_battery.glb",
-      "revision": "startup-cutaway"
+      "revision": "startup-cutaway",
+      "references": [
+        {
+          "src": "./references/powertrain-hybrid-battery.webp",
+          "label": "하이브리드 구동 배터리"
+        }
+      ]
     },
     {
       "id": "ev_underfloor_battery",
@@ -809,7 +1856,13 @@ window.ASSET_CATALOG = {
         7
       ],
       "downloadName": "09_ev_underfloor_battery.glb",
-      "revision": "startup-cutaway"
+      "revision": "startup-cutaway",
+      "references": [
+        {
+          "src": "./references/powertrain-ev-battery.webp",
+          "label": "전기차 배터리 팩"
+        }
+      ]
     },
     {
       "id": "open_differential",
@@ -829,7 +1882,17 @@ window.ASSET_CATALOG = {
         8
       ],
       "downloadName": "10_open_differential.glb",
-      "revision": "startup-cutaway"
+      "revision": "startup-cutaway",
+      "references": [
+        {
+          "src": "./references/powertrain-differential.webp",
+          "label": "오픈 디퍼렌셜 캐리어"
+        },
+        {
+          "src": "./references/powertrain-differential-study.webp",
+          "label": "소형 차동기어 참고 시트"
+        }
+      ]
     },
     {
       "id": "cv_half_shaft",
@@ -849,7 +1912,13 @@ window.ASSET_CATALOG = {
         3.7
       ],
       "downloadName": "11_cv_half_shaft.glb",
-      "revision": "startup-cutaway"
+      "revision": "startup-cutaway",
+      "references": [
+        {
+          "src": "./references/powertrain-cv-shaft.webp",
+          "label": "전륜구동 CV 액슬 2면도"
+        }
+      ]
     },
     {
       "id": "wheel_and_tire",
@@ -869,7 +1938,13 @@ window.ASSET_CATALOG = {
         8
       ],
       "downloadName": "12_wheel_and_tire.glb",
-      "revision": "startup-cutaway"
+      "revision": "startup-cutaway",
+      "references": [
+        {
+          "src": "./references/powertrain-wheel.webp",
+          "label": "휠·타이어 양면도"
+        }
+      ]
     }
   ]
 };
