@@ -20,3 +20,5 @@ dialog{margin:auto;padding:0;width:min(1000px,calc(100% - 28px));max-height:calc
 }
 
 #play:disabled{opacity:.55}
+
+.startup-stage{margin-top:8px;padding:9px 11px;border-radius:8px;background:#f1ebfc;color:#493574;font-size:.88rem;font-weight:730;line-height:1.45}
