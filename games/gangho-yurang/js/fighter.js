@@ -43,7 +43,7 @@
     L1w: V(28, 0, -6), L2w: V(29), Aw: V(30, -6), LOw: V(31),
     hit: V(32, -2, -8), block: V(33, 0, -10), getup: V(34), stagger: V(35, -3, -12),
   };
-  SP.jump0 = V(2, 4, 0, 8, 1.03, 0.9); SP.jumpTop = SP.jump;
+  SP.jump0 = V(2, 4, 0, 8, 1.03, 0.9); SP.jumpTop = SP.jump; SP.hitH = SP.hit; // 세게 맞으면 원래 맞는 그림, 가볍게 맞으면 32번
   // 그림이 없을 때 대신 쓸 자세 번호 (차례로 따라간다)
   const FB = { 12: 6, 13: 3, 14: 2, 15: 0, 16: 12, 17: 12, 18: 5, 19: 2, 20: 0, 21: 0, 22: 0, 23: 0, 24: 2, 25: 3, 26: 3, 27: 3,
     28: 2, 29: 0, 30: 3, 31: 0, 32: 8, 33: 2, 34: 2, 35: 8 };
@@ -254,7 +254,7 @@
         if (!found) { tg = { ...prev }; }
         k = 0.85;
       } else {
-        const map = { guard: this.crouch ? 'cguard' : 'guard', block: this.crouch ? 'cblock' : 'block', walk: 'idle', jump: this.t < 4 ? 'jump0' : this.vy < -9 ? 'jump' : this.vy < 4 ? 'jumpTop' : 'fall', locked: 'hit', ko: this.y < -20 ? 'air' : 'ko' };
+        const map = { guard: this.crouch ? 'cguard' : 'guard', block: this.crouch ? 'cblock' : 'block', walk: 'idle', jump: this.t < 4 ? 'jump0' : this.vy < -9 ? 'jump' : this.vy < 4 ? 'jumpTop' : 'fall', hit: this.hitHeavy ? 'hitH' : 'hit', locked: 'hit', ko: this.y < -20 ? 'air' : 'ko' };
         tg = { ...this.poseOf(map[s] || s) };
         if (s === 'idle' || s === 'intro' || s === 'win') { const br = Math.sin(this.t * 0.06 + this.idx * 2); tg.sy *= 1 + br * 0.008; tg.sx *= 1 - br * 0.004; tg.rot += br * 0.6; }
         if (s === 'walk') {
