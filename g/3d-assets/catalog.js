@@ -1434,6 +1434,141 @@ window.ASSET_CATALOG = {
       "kind": "bridges"
     },
     {
+      "id": "hydraulic_excavator",
+      "name": "유압 굴착기",
+      "category": "construction",
+      "kind": "construction_models",
+      "collection": "건설기술 · 현장 장비와 시공 과정",
+      "description": "궤도형 굴착기가 붐·암·버킷을 움직여 흙을 파고 상부를 선회해 옮기는 과정을 볼 수 있습니다.",
+      "bytes": 351500,
+      "faces": 7704,
+      "clips": [
+        "excavate_swing_dump",
+        "bucket_and_hydraulics"
+      ],
+      "parts": [],
+      "camera": [
+        7,
+        4.6,
+        9
+      ],
+      "revision": "construction-site-20261204",
+      "references": [
+        {
+          "src": "./references/hydraulic_excavator.png",
+          "label": "3D 모델 기본 모습과 작업 장면"
+        }
+      ]
+    },
+    {
+      "id": "hammerhead_tower_crane",
+      "name": "수평 지브 타워크레인",
+      "category": "construction",
+      "kind": "construction_models",
+      "collection": "건설기술 · 현장 장비와 시공 과정",
+      "description": "트롤리와 후크를 움직여 철근 묶음을 들어 올리고, 크레인 상부를 선회해 내려놓습니다.",
+      "bytes": 217708,
+      "faces": 11800,
+      "clips": [
+        "lift_slew_place",
+        "trolley_and_hoist"
+      ],
+      "parts": [],
+      "camera": [
+        10,
+        6,
+        14
+      ],
+      "revision": "construction-site-20261204",
+      "references": [
+        {
+          "src": "./references/hammerhead_tower_crane.png",
+          "label": "3D 모델 기본 모습과 작업 장면"
+        }
+      ]
+    },
+    {
+      "id": "concrete_pump_truck",
+      "name": "콘크리트 펌프카",
+      "category": "construction",
+      "kind": "construction_models",
+      "collection": "건설기술 · 현장 장비와 시공 과정",
+      "description": "지지대를 내리고 5단 붐을 펼쳐 끝 호스를 거푸집 위에 위치시킨 뒤 콘크리트를 부어 넣습니다.",
+      "bytes": 555128,
+      "faces": 10164,
+      "clips": [
+        "deploy_and_pour",
+        "fold_for_transport"
+      ],
+      "parts": [],
+      "camera": [
+        -8,
+        5,
+        10
+      ],
+      "revision": "construction-site-20261204",
+      "references": [
+        {
+          "src": "./references/concrete_pump_truck.png",
+          "label": "3D 모델 기본 모습과 작업 장면"
+        }
+      ]
+    },
+    {
+      "id": "reinforced_concrete_column",
+      "name": "철근콘크리트 기둥 절개 모형",
+      "category": "construction",
+      "kind": "construction_models",
+      "collection": "건설기술 · 현장 장비와 시공 과정",
+      "description": "절개면에서 주철근과 띠철근을 살펴보고, 배근·거푸집 설치·타설·탈형 순서를 재생할 수 있습니다.",
+      "bytes": 294368,
+      "faces": 7980,
+      "clips": [
+        "column_casting",
+        "open_column_section"
+      ],
+      "parts": [],
+      "camera": [
+        4.8,
+        2.75,
+        6.7
+      ],
+      "revision": "construction-site-20261204",
+      "references": [
+        {
+          "src": "./references/reinforced_concrete_column.png",
+          "label": "3D 모델 기본 모습과 작업 장면"
+        }
+      ]
+    },
+    {
+      "id": "reinforced_concrete_building_frame",
+      "name": "3층 철근콘크리트 건물 골조",
+      "category": "construction",
+      "kind": "construction_models",
+      "collection": "건설기술 · 현장 장비와 시공 과정",
+      "description": "기초 위에 기둥·보·슬래브가 층별로 형성되는 과정을 보고, 층을 펼쳐 부재의 위치를 비교할 수 있습니다.",
+      "bytes": 141172,
+      "faces": 3548,
+      "clips": [
+        "erect_three_floors",
+        "exploded_floors"
+      ],
+      "parts": [],
+      "camera": [
+        11,
+        7.7,
+        14
+      ],
+      "revision": "construction-site-20261204",
+      "references": [
+        {
+          "src": "./references/reinforced_concrete_building_frame.png",
+          "label": "3D 모델 기본 모습과 작업 장면"
+        }
+      ]
+    },
+    {
       "id": "gasoline_fwd_powertrain",
       "name": "내연기관차 구동계",
       "category": "transportation",
@@ -1943,6 +2078,7 @@ window.ASSET_CATALOG = {
     "vehicles": "수송수단",
     "workshop": "제작 도구·설비",
     "instruments": "관측·측정 기기",
-    "everyday": "의류·생활용품"
+    "everyday": "의류·생활용품",
+    "construction_models": "현장 장비·시공 모형"
   }
 };

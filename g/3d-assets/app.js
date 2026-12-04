@@ -95,6 +95,16 @@
   const noMotion='none';
   const startupClip='powertrain_startup';
   const clipNames={
+    excavate_swing_dump:"굴착 → 선회 → 흙 내려놓기",
+    bucket_and_hydraulics:"붐·암·버킷과 유압 실린더",
+    lift_slew_place:"철근 걸기 → 들어 올리기 → 선회·이동 → 내려놓기",
+    trolley_and_hoist:"트롤리 주행과 후크 승강",
+    deploy_and_pour:"지지대 전개 → 붐 펼치기 → 콘크리트 타설",
+    fold_for_transport:"붐 접기와 지지대 수납",
+    column_casting:"배근 → 거푸집 설치 → 타설 → 굳힌 뒤 탈형",
+    open_column_section:"콘크리트 절개와 내부 철근 관찰",
+    erect_three_floors:"기초부터 3층까지 시공 순서",
+    exploded_floors:"층별 골조 펼쳐 보기",
     cabinet_doors:"수납장 문 열고 닫기",
     drawer_slide:"서랍 열고 닫기",
     drawer_and_doors:"서랍과 하부장 열기",
