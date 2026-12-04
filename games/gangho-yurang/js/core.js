@@ -299,6 +299,18 @@ window.G = window.G || {};
       for (const [i, f] of [[0, 2093], [1, 2637], [2, 3136]]) { this.tone(t + i * 0.07, 0.5, 'sine', f, f, 0.07, 0.002); this.tone(t + i * 0.07, 0.3, 'sine', f * 2.76, f * 2.76, 0.02, 0.002); }
       this.noise(t, 0.05, 'highpass', 5000, 9000, 0.08);
     },
+    // 타격음 겹치기: 칼끝 쇳소리 + 베는 소리 (+ 묵직한 쿵), 높낮이를 매번 조금씩 바꾼다
+    hitLayer(k) {
+      const t = this.ctx.currentTime, r = 0.9 + Math.random() * 0.2;
+      this.dest = this.sfxBus;
+      if (k === 'hitP') { this.tone(t, 0.16, 'sine', 150 * r, 55, 0.45, 0.002); this.noise(t, 0.08, 'lowpass', 1800, 300, 0.3); }
+      else {
+        this.noise(t, 0.05, 'highpass', 4200 * r, 9000, k === 'hitH' ? 0.24 : 0.16);
+        this.blade(t, (k === 'hitH' ? 640 : 980) * r, k === 'hitH' ? 0.035 : 0.022, k === 'hitH' ? 0.45 : 0.25);
+        if (k === 'hitH') this.tone(t, 0.22, 'sine', 120 * r, 42, 0.5, 0.002);
+      }
+      this.dest = null;
+    },
     play(k) {
       if (!this.ctx) return;
       if (k === 'ult' && !this.pickBuf('sfx_ult_start')) { this.ultStart(); return; }
@@ -307,9 +319,11 @@ window.G = window.G || {};
       const file = this.SFX[k], b = file && this.pickBuf(file);
       if (b) {
         const c = this.ctx, s = c.createBufferSource(), g = c.createGain();
-        s.buffer = b; s.playbackRate.value = 0.94 + Math.random() * 0.12; g.gain.value = k.startsWith('hit') || k === 'ultHit' || k === 'ko' ? 1 : 0.8;
-        s.connect(g).connect(this.sfxBus); s.start(); return;
+        const isHit = k === 'hitL' || k === 'hitH' || k === 'hitP';
+        s.buffer = b; s.playbackRate.value = isHit ? 0.86 + Math.random() * 0.26 : 0.94 + Math.random() * 0.12; g.gain.value = k.startsWith('hit') || k === 'ultHit' || k === 'ko' ? 1 : 0.8;
+        s.connect(g).connect(this.sfxBus); s.start(); if (isHit) this.hitLayer(k); return;
       }
+      if (k === 'hitL' || k === 'hitH' || k === 'hitP') this.hitLayer(k);
       if (this.FALLBACK[k]) k = this.FALLBACK[k];
       const t = this.ctx.currentTime;
       switch (k) {

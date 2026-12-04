@@ -129,8 +129,8 @@
           if (this.t >= 17) this.setState('idle');
           break;
         case 'move': this.updateMove(opp, game); break;
-        case 'hit': this.stun--; if (this.y >= 0) this.vx *= 0.85; if (this.stun <= 0 && this.y >= 0) this.setState('idle'); break;
-        case 'block': this.stun--; this.vx *= 0.84; if (this.stun <= 0) this.setState(back || inp.guard ? 'guard' : 'idle'); break;
+        case 'hit': this.stun--; if (this.y >= 0) this.slide(0.87, game); if (this.stun <= 0 && this.y >= 0) this.setState('idle'); break;
+        case 'block': this.stun--; this.slide(0.84, game); if (this.stun <= 0) this.setState(back || inp.guard ? 'guard' : 'idle'); break;
         case 'stagger': this.stun--; this.vx *= 0.85; if (this.stun <= 0) this.setState('idle'); break;
         case 'air': break;
         case 'down': this.vx *= 0.85; this.invuln = 2; this.koRot = lerp(this.koRot, 1.5, 0.25); if (this.t >= 34) this.setState('getup'); break;
@@ -149,6 +149,11 @@
       this.updateVisual();
     }
 
+    // 밀려나기: 처음엔 빠르게, 느려지면 짧게 멈추고, 미끄러지는 동안 발밑에 흙먼지
+    slide(fr, game) {
+      this.vx *= Math.abs(this.vx) < 2.5 ? 0.68 : fr;
+      if (Math.abs(this.vx) > 4 && this.t % 3 === 0 && game.fx) game.fx.dust(this.x - Math.sign(this.vx) * 30, 0, 1, -Math.sign(this.vx));
+    }
     tryAct(fwd, opp, game) {
       const b = this.buf, M = this.sect.moves, down = this.inp.down;
       const full = this.qi >= 100;
