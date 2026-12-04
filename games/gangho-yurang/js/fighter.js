@@ -274,13 +274,13 @@
     drawSprite(ctx, s, flip, alpha) {
       // 그림이 없는 자세는 비슷한 자세로 대신한다 (FB 표)
       for (let n = 0; !this.meta[s] && n < 4; n++) s = FB[s] ?? 0;
-      const m = this.meta[s], img = G.img['spr/' + (this.sect.sprite || this.sect.key) + '_' + s];
+      const m = this.meta[s], img = G.img['atl/' + (this.sect.sprite || this.sect.key)];
       if (!m || !img) return;
       // 시트마다 그려진 크기가 달라 자세별 보정값 k 를 곱한다 (meta.js)
       const S = this.spScale * (m.k || 1), ax = s === 3 ? m.cx : m.fx;
       ctx.save(); ctx.globalAlpha *= alpha;
       if (flip) ctx.scale(-1, 1);
-      ctx.drawImage(img, -ax * S, -m.by * S, m.w * S, m.h * S);
+      ctx.drawImage(img, m.ax, m.ay, m.w, m.h, -ax * S, -m.by * S, m.w * S, m.h * S);
       ctx.restore();
     }
     drawBody(ctx) {
