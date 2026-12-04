@@ -7,16 +7,23 @@
   const STEP = 1000 / 60, LW = 1400, LH = 1250, LFOOT = 1000;
 
   class Camera {
-    constructor() { this.x = G.WORLD_W / 2; this.y = 0; this.z = 1; this.sx = 0; this.sy = 0; this.shakeA = 0; this.boost = 1; }
-    reset() { this.x = G.WORLD_W / 2; this.y = 0; this.z = 1; this.shakeA = 0; this.boost = 1; }
-    update(a, b) {
+    constructor() { this.x = G.WORLD_W / 2; this.y = 0; this.z = 1; this.sx = 0; this.sy = 0; this.shakeA = 0; this.boost = 1; this.kx = 0; this.ky = 0; }
+    reset() { this.x = G.WORLD_W / 2; this.y = 0; this.z = 1; this.shakeA = 0; this.boost = 1; this.kx = 0; this.ky = 0; }
+    // 타격 방향으로 화면을 툭 민다 (멈춘 동안은 밀린 채로, 풀리면 되돌아온다)
+    kick(dx, dy) { this.kx = dx; this.ky = dy; }
+    tickShake(frozen) {
+      this.shakeA *= 0.86;
+      if (!frozen) { this.kx *= 0.72; this.ky *= 0.72; }
+      this.sx = (Math.random() - 0.5) * 2 * this.shakeA + this.kx; this.sy = (Math.random() - 0.5) * 2 * this.shakeA + this.ky;
+    }
+    update(a, b, frozen) {
       const mid = (a.x + b.x) / 2, dist = Math.abs(a.x - b.x);
       const tz = clamp(1750 / (dist + 700), 0.84, 1.12) * this.boost;
       this.z = lerp(this.z, tz, 0.07);
       const half = G.W / 2 / this.z;
       this.x = lerp(this.x, clamp(mid, half, G.WORLD_W - half), 0.12);
       this.y = lerp(this.y, Math.min(0, Math.min(a.y, b.y) + 160) * 0.45, 0.08);
-      this.shakeA *= 0.86; this.sx = (Math.random() - 0.5) * 2 * this.shakeA; this.sy = (Math.random() - 0.5) * 2 * this.shakeA;
+      this.tickShake(frozen);
     }
     apply(ctx, k, ox = 0, oy = 0) { const z = this.z; ctx.setTransform(k * z, 0, 0, k * z, k * (G.W / 2 - this.x * z + this.sx - ox), k * (G.SCREEN_GROUND - this.y * z + this.sy - oy)); }
     toScreen(wx, wy) { return [G.W / 2 + (wx - this.x) * this.z + this.sx, G.SCREEN_GROUND + (wy - this.y) * this.z + this.sy]; }
@@ -285,6 +292,14 @@
     }
     setBanner(main, sub, dur, col, serif) { this.banner = { main, sub, dur, col, serif, t: 0 }; }
     shake(a) { this.cam.shakeA = Math.max(this.cam.shakeA, a); }
+    // 맞은 쪽만 멈춘 동안 좌우로 떤다
+    jolt(d, amp) { this.joltF = d; this.joltA = amp; this.joltN = this.hitstop; }
+    // 터치 기기 진동 (사람이 조작하는 쪽이 때리거나 맞았을 때만)
+    buzz(d, ms, a) {
+      if (!G.touchUI || !navigator.vibrate) return;
+      const human = (f) => f === this.f1 || (f === this.f2 && !this.ai && !this.tut);
+      if (human(d) || (a && human(a))) try { navigator.vibrate(ms); } catch (e) { /* 진동 없는 기기 */ }
+    }
     opp(f) { return f === this.f1 ? this.f2 : this.f1; }
     afterimage(f) { f.wantAfter = true; }
     startUlt(f) { this.cutin = { f, t: 0, dur: 64 }; G.audio.play('ult'); this.flash = 0.6; }
@@ -396,7 +411,7 @@
         d.setState('block'); d.stun = Math.max(8, h.stun - 5); d.vx = dir * h.kb * 0.85;
         this.damage(d, (h.chip || 0.5) * d.sect.chipMul); if (d.hp <= 0) d.hp = 0.5;
         if (!proj) a.vx = -dir * 3; d.qi = Math.min(100, d.qi + 3 + d.mods.qiOnBlock); a.qi = Math.min(100, a.qi + 2);
-        this.hitstop = 5; this.shake(3); this.fx.sparks(hx, hy, -dir); G.audio.play('block');
+        this.hitstop = 5; this.shake(2); this.cam.kick(dir * 5, 0); this.jolt(d, 4); this.fx.sparks(hx, hy, -dir); G.audio.play('block'); this.buzz(d, 10);
         if (this.tut && d === this.f1) this.tut.blocks.push(lv);
         return;
       }
@@ -420,13 +435,18 @@
       const ai = a === this.f1 ? 0 : 1; this.combo[ai]++;
       const heavy = h.lvl === 'H';
       const ang = dir > 0 ? h.ang : Math.PI - h.ang;
-      d.flashT = 8; this.fx.impact(hx, hy, heavy ? 230 : 120, heavy);
+      d.flashT = 8; d.whiteT = 3; this.fx.impact(hx, hy, heavy ? 230 : 120, heavy);
       this.fx.ink(hx, hy, dir, heavy ? 20 : 11, { red: heavy ? 0.35 : 0.1, power: heavy ? 17 : 12 });
       this.fx.slash(hx, hy, ang + rand(-0.15, 0.15), heavy ? 340 : 240, heavy ? 30 : 19, { red: counter });
       if (h.petals) this.fx.petals(hx, hy, h.petals, 1.2, dir);
       G.audio.play(a.sect.key === 'shaolin' && !heavy ? 'hitP' : heavy ? 'hitH' : 'hitL');
       if (heavy) { this.cam.z *= 1.06; this.flash = Math.max(this.flash, 0.25); }
-      this.hitstop = (heavy ? 13 : 7) + (counter ? 5 : 0); this.shake(heavy ? 13 : 6);
+      this.hitstop = (heavy ? 13 : 7) + (counter ? 5 : 0); this.shake(heavy ? 7 : 3);
+      // 타격감: 때린 방향으로 화면 밀기 · 맞은 쪽만 떨기 · 진동
+      this.cam.kick(dir * (heavy ? 24 : 11), heavy ? 9 : 3); this.jolt(d, heavy ? 15 : 8); this.buzz(d, heavy ? 38 : 16, a);
+      // 연타 마무리와 반격은 잠깐 느려지고, 반격은 화면이 먹빛으로 바랜다
+      if (a.moveKey.startsWith('FIN')) this.slow = Math.max(this.slow, 7);
+      if (counter) { this.inkT = 16; this.slow = Math.max(this.slow, 9); }
       if (counter) this.fx.text(hx, hy - 110, '반격', '#a3241a', 76);
       if (this.combo[ai] >= 2) this.fx.text(a.x + a.facing * 60, a.y - 430, `${this.combo[ai]}연격`, '#16120e', 58);
       if (d.hp <= 0) { this.ko(a, d, dir); return; }
@@ -447,7 +467,7 @@
       d.setState('ko'); d.vy = -13; d.y = Math.min(d.y, -1); d.vx = dir * 11; d.move = null;
       this.fx.ink(d.x, d.y - 200, dir, 40, { red: 0.5, big: true, power: 22 });
       this.fx.slash(d.x, d.y - 200, dir > 0 ? 0.5 : Math.PI - 0.5, 600, 44, { red: true, life: 30 });
-      this.hitstop = 22; this.slow = 110; this.cam.boost = 1.3; this.flash = 1; this.shake(16); G.audio.play('ko'); // 마지막 일격: 길게 느려지며 다가간다
+      this.hitstop = 22; this.slow = 110; this.cam.boost = 1.3; this.flash = 1; this.shake(10); this.cam.kick(dir * 30, 10); this.jolt(d, 18); this.buzz(d, 90, a); G.audio.play('ko'); // 마지막 일격: 길게 느려지며 다가간다
       this.endRound(a === this.f1 ? 0 : 1, 'ko');
     }
     endRound(w, reason) {
@@ -490,13 +510,20 @@
       const live = this.fstate === 'fight';
       const i1 = live ? this.pads[0].read() : G.EMPTY_PAD;
       const i2 = live ? (this.tut ? this.tutInput() : this.ai ? this.ai.think(this.f2, this.f1, this) : this.pads[1].read()) : G.EMPTY_PAD;
-      if (this.hitstop > 0) { this.hitstop--; this.bufferOnly(this.f1, i1); this.bufferOnly(this.f2, i2); return; }
+      if (this.hitstop > 0) {
+        this.hitstop--; if (!this.hitstop) this.joltF = null; this.bufferOnly(this.f1, i1); this.bufferOnly(this.f2, i2); this.cam.tickShake(true);
+        for (const f of this.fighters) if (f.whiteT > 0) f.whiteT--;
+        if (this.inkT > 0) this.inkT--;
+        return;
+      }
+      if (this.inkT > 0) this.inkT--;
+      for (const f of this.fighters) if (f.whiteT > 0) f.whiteT--;
       this.f1.update(i1, this.f2, this); this.f2.update(i2, this.f1, this);
       this.separate();
       if (live) this.checkHits();
       this.updateProjs();
       for (let i = 0; i < 2; i++) { const d = this.fighters[1 - i]; if (d.actionable || d.state === 'land') this.combo[i] = 0; }
-      this.fx.update(); this.stage.update(); this.cam.update(this.f1, this.f2);
+      this.fx.update(); this.stage.update(); this.cam.update(this.f1, this.f2, this.hitstop > 0);
       this.flash *= 0.9;
       // 협기 80+ : 위기에서 한 번 은인이 나타남
       const rf = this.runFight;
@@ -611,12 +638,14 @@
       lc.globalCompositeOperation = 'source-atop'; lc.globalAlpha = 0.14;
       lc.fillStyle = G.pattern(lc, G.tex.grain); lc.fillRect(0, 0, L.width, L.height);
       lc.globalAlpha = 1; lc.globalCompositeOperation = 'source-over';
-      if (f.flashT > 0) { lc.globalCompositeOperation = "source-atop"; lc.fillStyle = `rgba(175,30,20,${0.55 * f.flashT / 8})`; lc.fillRect(0, 0, L.width, L.height); lc.globalCompositeOperation = "source-over"; }
+      if (f.whiteT > 0) { lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = 'rgba(255,250,240,0.7)'; lc.fillRect(0, 0, L.width, L.height); lc.globalCompositeOperation = 'source-over'; } // 맞은 순간 하얗게
+      else if (f.flashT > 0) { lc.globalCompositeOperation = "source-atop"; lc.fillStyle = `rgba(175,30,20,${0.55 * f.flashT / 8})`; lc.fillRect(0, 0, L.width, L.height); lc.globalCompositeOperation = "source-over"; }
       if (f.qi >= 100 && f.state !== "ko") { lc.globalCompositeOperation = "destination-over"; lc.shadowColor = "rgba(170,30,20,0.85)"; lc.shadowBlur = 26 * lk * (0.8 + 0.2 * Math.sin(f.t * 0.2)); lc.drawImage(L, 0, 0); lc.shadowBlur = 0; lc.shadowColor = "transparent"; lc.globalCompositeOperation = "source-over"; }
       c.setTransform(k, 0, 0, k, 0, 0);
       c.globalAlpha = f.alpha;
       if (!G.isTouch) { c.shadowColor = 'rgba(30,20,12,0.4)'; c.shadowBlur = 7 * k; }
-      c.drawImage(L, ox, oy, LW, LH);
+      const jx = this.hitstop > 0 && this.joltF === f ? (this.hitstop % 2 ? 1 : -1) * this.joltA * (0.4 + 0.6 * this.hitstop / Math.max(1, this.joltN)) : 0;
+      c.drawImage(L, ox + jx, oy, LW, LH);
       c.shadowBlur = 0; c.shadowColor = 'transparent'; c.globalAlpha = 1;
       if (f.wantAfter) {
         f.wantAfter = false;
@@ -650,6 +679,7 @@
       if (this.scene === 'fight') {
         this.renderWorld(this.fighters);
         c.setTransform(k, 0, 0, k, 0, 0);
+        if (this.inkT > 0) { const a = Math.min(1, this.inkT / 8); c.globalCompositeOperation = 'saturation'; c.fillStyle = `rgba(128,128,128,${0.9 * a})`; c.fillRect(0, 0, G.W, G.H); c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(20,14,10,${0.16 * a})`; c.fillRect(0, 0, G.W, G.H); } // 반격: 먹빛으로 바램
         if (this.flash > 0.02) { c.fillStyle = `rgba(150,28,18,${this.flash * 0.2})`; c.fillRect(0, 0, G.W, G.H); }
         this.ui.drawHUD();
         if (this.tut) this.ui.drawTutorial(this.tut, this.tutSteps());
