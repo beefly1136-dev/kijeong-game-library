@@ -417,6 +417,10 @@ const BASE_SPECIES=[
  ['bulgasari','아무르불가사리','⭐','기타 무척추','sea_b','MDE',1,'net',null,'','조개를 감싸 먹어 치우는 바다 바닥의 포식자예요. 팔이 잘려도 다시 자라요.','','',['황금 아무르불가사리','GOLD','온몸이 금빛으로 빛나는 아무르불가사리. 실제 자연에서는 볼 수 없는, 탐험대에게만 전해지는 전설의 개체예요.'],{sea:'b'}],
  ['ureok','조피볼락','🐟','어류','sea_b','MDE',3,'net',null,'','흔히 "우럭"이라 불러요. 바위나 인공어초 틈에 숨어 살아요. 알이 아니라 새끼를 낳는 물고기예요.','','',['황금 조피볼락','GOLD','온몸이 금빛으로 빛나는 조피볼락. 실제 자연에서는 볼 수 없는, 탐험대에게만 전해지는 전설의 개체예요.'],{sea:'b',req:'reef'}],
  ['gaetgaje','갯가재','🦐','기타 무척추','sea_b','MDE',2,'net',null,'','사마귀처럼 접힌 앞다리로 먹이를 순식간에 낚아채요. 봄이 제철이에요.','봄','',['황금 갯가재','GOLD','온몸이 금빛으로 빛나는 갯가재. 실제 자연에서는 볼 수 없는, 탐험대에게만 전해지는 전설의 개체예요.'],{sea:'b'}],
+ ['hakgongchi','학공치','🐟','어류','sea_m','MDE',1,'net',null,'','아래턱이 바늘처럼 길게 튀어나온 은빛 물고기예요. 바다 수면 가까이 떼 지어 다니고, 찬 바람이 부는 가을부터 겨울까지가 제철이에요.','가겨','',['황금 학공치','GOLD','온몸이 금빛으로 빛나는 학공치. 실제 자연에서는 볼 수 없는, 탐험대에게만 전해지는 전설의 개체예요.'],{sea:'m'}],
+ ['kkomchi','꼼치','🐟','어류','sea_m','MDE',2,'net',null,'','몸이 흐물흐물하고 말랑한 겨울 물고기로, 흔히 "물메기"라고 불러요. 겨울이 되면 알을 낳으러 서해 연안으로 몰려와요.','겨봄','',['황금 꼼치','GOLD','온몸이 금빛으로 빛나는 꼼치. 실제 자연에서는 볼 수 없는, 탐험대에게만 전해지는 전설의 개체예요.'],{sea:'m'}],
+ ['jwinoraemi','쥐노래미','🐟','어류','sea_b','MDE',1,'net',null,'','바위와 해초 사이에 숨어 사는 물고기예요. 몸 옆에 옆줄이 여러 개 있고, 늦가을부터 겨울에 알을 낳으면 수컷이 알을 지켜요.','','',['산란기 쥐노래미','','겨울 산란기가 되면 수컷의 몸이 노란빛으로 화려하게 변해요. 알을 지키는 동안만 볼 수 있는 모습이에요.',{c:'#f3a03b'}],{sea:'b'}],
+ ['gul','참굴','🦪','기타 무척추','sea_b','MDE',2,'net',null,'','바위에 단단히 붙어 사는 조개예요. 바닷물을 걸러 먹어서 바다를 깨끗하게 해 줘요. 찬 바람이 부는 겨울이 제철이에요.','가겨','',['황금 진주 참굴','GOLD','껍데기 속에 금빛 진주를 품은 참굴. 실제 자연에서는 볼 수 없는, 탐험대에게만 전해지는 전설의 개체예요.'],{sea:'b'}],
 ];
 const TREE_IDS=new Set(['sonamu','eunhaeng','beot']);
 // 개체 크기: [최소, 최대, 단위, 재는 곳] — 실제 우리나라 개체의 대략적인 범위
@@ -438,7 +442,7 @@ const SIZES={
  suwoncheong:[2.5,4,'cm','몸길이'],huinbal:[12,20,'mm','등딱지 너비'],maehwa:[20,50,'cm','줄기 길이'],
  alrak:[53,66,'cm','몸길이'],minmul:[16,22,'cm','몸길이'],hoban:[25,28,'cm','몸길이'],wonang:[41,49,'cm','몸길이'],ppulga:[10,13,'mm','몸길이'],bandi:[7,10,'mm','몸길이'],mulbang:[35,40,'mm','몸길이'],songsa:[3,4,'cm','몸길이'],muljang:[48,65,'mm','몸길이'],mikku:[10,20,'cm','몸길이'],
  gwaeng:[44,48,'cm','몸길이'],gama:[77,94,'cm','몸길이'],sanggwaeng:[150,190,'cm','몸길이'],mulbeom:[140,170,'cm','몸길이'],baendaeng:[10,15,'cm','몸길이'],sungeo:[30,80,'cm','몸길이'],jeotsaeu:[2,3,'cm','몸길이'],haepari:[15,30,'cm','갓 지름'],ungeo:[20,30,'cm','몸길이'],jeoneo:[15,25,'cm','몸길이'],
- kkotge:[15,20,'cm','등딱지 너비'],jjukkumi:[20,30,'cm','다리 포함 길이'],nakji:[40,70,'cm','다리 포함 길이'],haesam:[15,30,'cm','몸길이'],bulgasari:[10,20,'cm','지름'],ureok:[25,40,'cm','몸길이'],gaetgaje:[12,18,'cm','몸길이']
+ kkotge:[15,20,'cm','등딱지 너비'],jjukkumi:[20,30,'cm','다리 포함 길이'],nakji:[40,70,'cm','다리 포함 길이'],haesam:[15,30,'cm','몸길이'],bulgasari:[10,20,'cm','지름'],ureok:[25,40,'cm','몸길이'],gaetgaje:[12,18,'cm','몸길이'],hakgongchi:[25,40,'cm','몸길이'],kkomchi:[30,50,'cm','몸길이'],jwinoraemi:[25,45,'cm','몸길이'],gul:[6,15,'cm','껍데기 길이']
 };
 function sizeInfo(sp){const z=SIZES[sp.id];if(z)return z;if(sp.cat==='새')return[10,40,'cm','몸길이'];if(sp.cat==='식물')return[10,80,'cm','키'];if(sp.cat==='포유류')return[10,60,'cm','몸길이'];if(['곤충','기타 무척추'].includes(sp.cat))return[5,40,'mm','몸길이'];return[3,20,'cm','몸길이'];}
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
@@ -858,7 +862,7 @@ function spawnWeight(sp){
   if(!S.dex[sp.id]?.n)w*=1.6;                     // 아직 못 만난 종은 조금 더
   if(sp.tier>=3)w*=1+.4*S.up.compass;            // 희귀종 나침반
   if(bcastOn()&&(sp.cat==='새'||sp.cat==='포유류'))w*=.35;   // 대남방송 소음에 새·포유류가 숨음
-  const on=spots.filter(t=>t.state==='idle'&&t.sp===sp).length;
+  const on=(atSea?seaSpots:spots).filter(t=>t.state==='idle'&&t.sp===sp).length;
   return on>=2?0:w*(on?.3:1);                     // 같은 종이 지도에 몰리지 않게
 }
 function spawn(){
@@ -1730,7 +1734,7 @@ function spawnNPC(def,near,forceSp){const ts=npcTiles(def);if(!ts.length)return 
 // 모든 이웃(선생님·탐조인·허수아비·원숭이·귀신)은 하루에 5%씩 나와요.
 // 이웃마다 나올 수 있는 시간대 수(k)가 달라서, 시간대마다 1-(0.95)^(1/k) 확률로 굴려 하루 합계가 5%가 되게 함
 const EN_NAME={pat:'band-winged grasshopper',metu:'Chinese grasshopper',gwi:'field cricket',mudang:'Asian lady beetle',nabi:'swallowtail butterfly',jamjari:'scarlet skimmer',sogeum:'water strider',samagwi:'praying mantis',maemi:'cicada',jangsu:'rhinoceros beetle',saseum:'stag beetle',gaemi:'ant',beol:'honeybee',jwi:'woodlouse',dalpaeng:'snail',jireong:'earthworm',geomi:'spider',ge:'fiddler crab',mangdung:'mudskipper',gaeguri:'tree frog',maengkkong:'narrow-mouthed toad',domabaem:'grass lizard',chamsae:'tree sparrow',kkachi:'magpie',jikbak:'brown-eared bulbul',bidul:'turtle dove',baksae:'Japanese tit',baekro:'little egret',waegari:'grey heron',mulchong:'kingfisher',kkoekkori:'black-naped oriole',gireogi:'goose',bueongi:'scops owl',multteo:'oystercatcher',jeoeo:'black-faced spoonbill',durumi:'red-crowned crane',goyang:'cat',cheongseol:'squirrel',bakjwi:'bat',gorani:'water deer',neoguri:'raccoon dog',sak:'leopard cat',mindeul:'dandelion',tokki:'white clover',gangaji:'green foxtail',bongseon:'garden balsam',sunmu:'turnip',chilmyeon:'seepweed',ssuk:'mugwort',jilgyeong:'plantain',gaemang:'annual fleabane',dalgae:'Asiatic dayflower',jebi:'violet',naengi:"shepherd's purse",cosmos:'cosmos',napal:'morning glory',budeul:'cattail',suryeon:'water lily',sonamu:'pine tree',eunhaeng:'ginkgo tree',beot:'cherry tree',insam:'ginseng',sudal:'otter',keungoni:'whooper swan',hwangsae:'Oriental stork',mae:'peregrine falcon',namsaeng:"Reeves' turtle",suwoncheong:'Suweon tree frog',huinbal:'white-clawed fiddler crab',maehwa:'water crowfoot',
- alrak:'Far Eastern curlew',minmul:'dunlin',hoban:'ruddy kingfisher',wonang:'mandarin duck',ppulga:'mason bee',bandi:'firefly',mulbang:'diving beetle',songsa:'rice fish',muljang:'giant water bug',mikku:'pond loach',gwaeng:'black-tailed gull',gama:'great cormorant',sanggwaeng:'finless porpoise',mulbeom:'spotted seal',baendaeng:'scaled sardine',sungeo:'grey mullet',jeotsaeu:'paste shrimp',haepari:'moon jellyfish',ungeo:'grenadier anchovy',jeoneo:'gizzard shad',kkotge:'swimming crab',jjukkumi:'webfoot octopus',nakji:'long-arm octopus',haesam:'sea cucumber',bulgasari:'sea star',ureok:'rockfish',gaetgaje:'mantis shrimp'};
+ alrak:'Far Eastern curlew',minmul:'dunlin',hoban:'ruddy kingfisher',wonang:'mandarin duck',ppulga:'mason bee',bandi:'firefly',mulbang:'diving beetle',songsa:'rice fish',muljang:'giant water bug',mikku:'pond loach',gwaeng:'black-tailed gull',gama:'great cormorant',sanggwaeng:'finless porpoise',mulbeom:'spotted seal',baendaeng:'scaled sardine',sungeo:'grey mullet',jeotsaeu:'paste shrimp',haepari:'moon jellyfish',ungeo:'grenadier anchovy',jeoneo:'gizzard shad',kkotge:'swimming crab',jjukkumi:'webfoot octopus',nakji:'long-arm octopus',haesam:'sea cucumber',bulgasari:'sea star',ureok:'rockfish',gaetgaje:'mantis shrimp',hakgongchi:'Japanese halfbeak',kkomchi:'Tanaka\'s snailfish',jwinoraemi:'fat greenling',gul:'Pacific oyster'};
 const NPC_DAY_P=.05;
 function npcRoll(){if(npc)return;const p=period();
   const all=[...NPCS,MONKEY,...(ART.npc_ghost?[GHOST]:[])].filter(d=>d.periods.includes(p)).sort(()=>Math.random()-.5);
@@ -1929,6 +1933,7 @@ function renderSeaBar(){const mx=S.sea.boat||1;
     toast(`${LAYERS[k].ico} ${LAYERS[k].n}${k==='s'?'으로 올라왔어요':'으로 내려갔어요'}`);});
   $('#seaBack').onclick=()=>leaveSea('⚓ 선착장으로 돌아왔어요.');}
 function seaSpawn(){const z='sea_'+SEA.layer,el=eligible(z).filter(s=>seaSpots.filter(t=>t.sp===s&&t.state==='idle').length<2);if(!el.length)return;const sp=weighted(el,s=>spawnWeight(s));if(!sp)return;
+  for(const k in recent)recent[k]*=.93;recent[sp.id]=(recent[sp.id]||0)+1;
   let x,y,n=0;do{x=rnd(4,SW-2)*T;y=rnd(1.5,SH-1.5)*T;n++}while((seaBlocked(x,y)||Math.hypot(x-SEA.x,y-SEA.y)<T*3)&&n<30);
   const v=rollVariant(sp);if(v==='special'){S.spCnt[sp.id]=(S.spCnt[sp.id]||0)+1;specialAlert();}
   seaSpots.push({x,y,sp,v,z,layer:SEA.layer,size:rollSize(sp,v),state:'idle',age:0,life:rnd(60,95),ph:Math.random()*6});}
