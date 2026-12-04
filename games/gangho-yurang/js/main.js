@@ -456,7 +456,7 @@
       if (d.y < 0 || d.state === 'air' || h.kbY) {
         d.setState('air'); d.vy = h.kbY || Math.min(d.vy, -10); d.y = Math.min(d.y, -1); d.vx = dir * h.kb * 0.7; d.juggle++; d.knock = true;
       } else {
-        d.setState('hit'); d.stun = h.stun + (counter ? 8 : 0); d.vx = dir * h.kb * 1.3;
+        d.setState('hit'); d.stun = h.stun + (counter ? 8 : 0); d.vx = dir * h.kb * 1.3; d.hitHeavy = heavy || counter;
         if (h.knock) { d.setState('air'); d.vy = -10; d.y = -1; d.knock = true; }
       }
     }
