@@ -499,8 +499,8 @@ for(const [k,n] of Object.entries(OBJ_VARS))for(let i=1;i<=n;i++)art(`obj_${k}${
 art('bld_school','bld/school.png');art('bld_kitchen','bld/kitchen.png');
 art('player','char/player.png');
 ['walk_side','walk_down','walk_up'].forEach(k=>art(k,`char/${k}.png`));
-['gijeong','susan','jinseong','hyeongseon','byeongjin','gijeong_sp','jinseong_sp','susan_crash','jinseong_mk','monkey'].forEach(k=>art('npcw_'+k,`char/npc_${k}_walk.png`));
-['gijeong','susan','jinseong','hyeongseon','byeongjin','gijeong_sp','jinseong_sp','susan_crash','jinseong_mk','birder','night','night_angry','scarecrow','monkey','ghost'].forEach(k=>art('npc_'+k,`char/npc_${k}.png`));art('logo','ui/logo.png');
+['gijeong','susan','jinseong','hyeongseon','byeongjin','jiwoong','gijeong_sp','jinseong_sp','susan_crash','jinseong_mk','monkey'].forEach(k=>art('npcw_'+k,`char/npc_${k}_walk.png`));
+['gijeong','susan','jinseong','hyeongseon','byeongjin','jiwoong','gijeong_sp','jinseong_sp','susan_crash','jinseong_mk','birder','night','night_angry','scarecrow','monkey','ghost'].forEach(k=>art('npc_'+k,`char/npc_${k}.png`));art('logo','ui/logo.png');
 Object.keys(ZONES).forEach(z=>art('bg_'+z,`bg/${z}.png`));
 ['spring','summer','autumn','winter'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
 ['ending','ending_true','ending_sea'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
@@ -956,7 +956,7 @@ function update(dt,now){
     if(d<stopAt){const p=player.pending;player.target=null;player.pending=null;if(p&&p.state==='idle'){startEncounter(p);return}}
     else{dx=tx/d;dy=ty/d}}
   const len=Math.hypot(dx,dy);player.moving=len>0;player.vx=0;
-  if(len){dx/=len;dy/=len;const sp=(running?200:115)*dt;const ox=player.x,oy=player.y;
+  if(len){dx/=len;dy/=len;if(S.speedT>0)S.speedT-=dt;const sp=(running?200:115)*(S.speedT>0?1.4:1)*dt;const ox=player.x,oy=player.y;
     if(!blocked(player.x+dx*sp,player.y))player.x+=dx*sp;
     if(!blocked(player.x,player.y+dy*sp))player.y+=dy*sp;
     player.vx=dx;player.step+=dt*(running?14:9);
@@ -1698,6 +1698,8 @@ const NPCS=[
   line:'Good morning, explorer! 오늘 만난 생물, 영어 이름도 알고 있니? 이름을 하나 더 알면 그 생물이 더 가깝게 느껴진단다.',gift:'english'},
  {id:'byeongjin',name:'병진T',role:'수학 선생님',walk:'npcw_byeongjin',zones:['field','kitchen'],periods:'DE',h:76,
   line:'생물 크기를 재 보면 평균이랑 얼마나 다른지 알 수 있어! 수학은 교과서 밖, 자연 속에도 있다니까?',gift:'math'},
+ {id:'jiwoong',name:'지웅T',role:'체육 선생님',walk:'npcw_jiwoong',zones:['meadow','path'],periods:'MD',h:76,
+  line:'오, 탐험가! 자세 좋은데? 관찰도 체력이야. 몸을 풀고 나면 더 멀리, 더 많이 볼 수 있지. 자, 같이 한번 뛰어 볼까?',gift:'pe'},
  {id:'birder',name:'탐조인 아저씨',role:'새를 찍는 사진가',zones:['paddy','tidal'],periods:'M',h:70,
   line:'쉿… 조용히. 소리 내면 다 날아가 버려. 방금 저쪽에서 귀한 녀석을 봤거든.',gift:'hint'},
  {id:'night',name:'당직 선생님',role:'밤에 학교를 지키는 선생님',zones:['field','flower'],periods:'N',h:70,hostile:true,angry:'npc_night_angry',
@@ -1828,6 +1830,7 @@ function npcGift(n){const g=nInfo(n).gift;
   if(g==='kickout'){return '🏠 집으로 쫓겨났어요! 다음 날 아침으로 넘어가요. (−50점, 체인 0)';}
   if(g==='english'){const pool=BASE.filter(s=>EN_NAME[s.id]&&S.dex[s.id]?.n),sp=pick(pool.length?pool:BASE.filter(s=>EN_NAME[s.id]));S.points+=80;S.total+=80;
     return `🔤 영어 이름 카드! "${sp.name}"은(는) 영어로 "${EN_NAME[sp.id]}"(이)래요. +80점`;}
+  if(g==='pe'){S.speedT=90;return '🏃 준비운동 완료! 90초 동안 이동 속도가 1.4배 빨라져요.';}
   if(g==='math'){S.multObs=3;return '📐 계산의 달인! 다음 관찰 3번은 점수가 1.5배예요.';}
   if(g==='monkeycare'){if(S.stolen){const st=S.stolen;if(st.type==='gear')S.up[st.k]=Math.max(S.up[st.k],st.lv);else S.points+=st.amt;S.stolen=null;updateDots();
       return `🐒 원숭이가 고개를 꾸벅 숙이고, 훔쳐 갔던 ${stolenName(st)}을(를) 돌려줬어요!`;}
