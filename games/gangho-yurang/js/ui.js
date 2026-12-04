@@ -284,7 +284,7 @@
       G.text(c, '문파별 복수행', rx, 740, 40, RED, { align: 'left' });
       const mx = Math.max(1, ...Object.values(R.sects));
       G.SECT_ORDER.forEach((k, i) => {
-        const s = G.SECTS[k], x = rx + 40 + i * 165, n = R.sects[k] || 0;
+        const s = G.SECTS[k], x = rx + 40 + i * Math.min(165, 820 / G.SECT_ORDER.length), n = R.sects[k] || 0;
         this.portrait(s, x + 40, 820, 40, !n);
         c.fillStyle = 'rgba(22,17,13,0.15)'; c.fillRect(x, 880, 80, 14); c.fillStyle = RED; c.fillRect(x, 880, 80 * n / mx, 14);
         G.text(c, `${s.name} ${n}`, x + 40, 920, 24, INK, { serif: true, weight: 700 });

@@ -201,7 +201,43 @@
       }),
     },
   };
-  G.SECT_ORDER = ['hwasan', 'jongnam', 'peng', 'shaolin', 'tang'];
+  // 아미파: 연검과 불진 · 날아오는 기술을 지우고 물러났다 파고드는 반격형
+  G.SECTS.emei = {
+    key: 'emei', sprite: 'emei', name: '아미파', title: '월하검희', hanja: '峨嵋', seal: '峨',
+    desc: '연검과 불진을 쓴다. 날아오는 기술을 지우고, 물러났다가 파고드는 반격에 능하다.',
+    hp: 100, walk: 8.0, back: 7.0, dash: 25, jump: -27, chipMul: 0.7, scale: 1.12, size: 1,
+    img: { full: 'emei_full', portrait: 'emei_portrait', cutin: 'emei_cutin' }, ultFx: 'fx_ult_jongnam',
+    face: { cx: 0.55, cy: 0.26, r: 0.16 },
+    skills: [
+      { key: 'S1', name: '불광보조', input: '초식', desc: '불진으로 빛의 원을 그려 날아오는 기술을 지운다 (2타)' },
+      { key: 'S2', name: '월영섬', input: '앞 + 초식', desc: '달그림자처럼 물러났다가 미끄러지며 찌른다' },
+      { key: 'ULT', name: '금정월광', input: '공격 + 초식', desc: '필살 · 하늘에서 달빛 기둥을 내리꽂는다' },
+    ],
+    moves: Object.assign(normals({ sp: 0 }), {
+      S1: { name: '불광보조', frames: [[5, 'spinW', 'out'], [12, 'spinA', 'lin'], [14, 'idle', 'io']], sfx: [[5, 'spin'], [6, 'wind']],
+        onFrame(f, me, opp, game) {
+          if (f === 5) { game.fx.ring(me.x + me.facing * 60, -230, 70, 34, 22); game.fx.mist(me.x, -220, 6, 80); }
+          if (f >= 5 && f < 17) for (const p of game.projs) {
+            if (p.owner === me || p.done || p.zone || Math.abs(p.x - me.x) > 360) continue;
+            p.done = true; p.life = Math.min(p.life, 3); game.fx.sparks(p.x, p.y, -me.facing); game.fx.text(me.x, me.y - 470, '불광', '#2b3a52', 60); G.audio.play('parry');
+          }
+        },
+        hits: [{ from: 6, to: 10, box: [-40, -330, 280, -40], dmg: 5, stun: 18, kb: 4, lvl: 'L', ang: 0.3, sw: { img: 'fx_slash_01', x: 90, y: -220, w: 600, fx: true } },
+               { from: 13, to: 17, box: [-30, -360, 300, -40], dmg: 6, stun: 24, kb: 13, lvl: 'H', ang: -0.5, sw: { img: 'fx_slash_02', x: 140, y: -250, w: 680, rot: -12 } }],
+        chain: { after: 24, onHit: true, to: ['ULT'] } },
+      S2: { name: '월영섬', frames: [[8, 'bdash', 'out'], [3, 'ahW', 'snap'], [4, 'ahH', 'snap'], [15, 'idle', 'io']],
+        invuln: [0, 8], sfx: [[0, 'vanish'], [9, 'swingL']],
+        onFrame(f, me, opp, game) {
+          if (f < 7) { me.vx = -me.facing * 17; if (f % 2 === 0) game.afterimage(me); }
+          if (f === 8) { me.faceTo(opp); me.vx = me.facing * 36; game.fx.mist(me.x, -150, 5, 70, me.facing); }
+          if (f > 8 && f < 13) game.afterimage(me);
+        },
+        hits: [{ from: 10, to: 14, box: [40, -300, 420, -170], dmg: 10, stun: 22, kb: 10, lvl: 'H', ang: 0, sw: { img: 'fx_thrust_01', x: 300, y: -275, w: 800 } }],
+        chain: { after: 15, onHit: true, to: ['ULT'] } },
+      ULT: dropUlt('금정월광', 35),
+    }),
+  };
+  G.SECT_ORDER = ['hwasan', 'jongnam', 'peng', 'shaolin', 'tang', 'emei'];
 
   // ----- 원수 전용 초식 (그림이 있으면 그것을, 없으면 비슷한 기존 이펙트를 쓴다)
   G.bossMoves = function (key) {

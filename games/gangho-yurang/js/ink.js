@@ -17,7 +17,7 @@
     'fx_splatter_01', 'fx_splatter_02', 'fx_splatter_03', 'fx_splatter_04', 'fx_splatter_red_01', 'fx_splatter_red_02',
     'fx_drop_01', 'fx_drop_02', 'fx_mist_01', 'fx_mist_02', 'fx_dust_01', 'fx_petal_01', 'fx_petal_02', 'fx_petal_03', 'fx_petal_04',
     'fx_ult_hwasan', 'fx_ult_jongnam', 'fx_ult_paeng', 'fx_ult_sorim', 'fx_ult_dang', 'fx_poison_01', 'wpn_dang_knife',
-    'peng_cutin', 'shaolin_cutin', 'tang_cutin',
+    'peng_cutin', 'shaolin_cutin', 'tang_cutin', 'emei_full', 'emei_portrait', 'emei_cutin',
     'bg_map', 'bg_hyeolwolya', 'bg_inn', 'bg_grave', 'ui_card_heritage', 'ui_card_encounter', 'ui_card_stolen',
     'ui_node_duel', 'ui_node_chase', 'ui_node_inn', 'ui_node_encounter', 'ui_node_grave', 'ui_node_boss',
     'npc_master_hwasan', 'npc_master_jongnam', 'npc_master_paeng', 'npc_master_sorim', 'npc_master_dang', 'npc_innkeeper', 'npc_hermit',
@@ -25,7 +25,7 @@
     'bg_ch2_far', 'bg_ch2_mid', 'bg_ch2_near', 'bg_ch2_front',
     'skill_hwasan_1', 'skill_hwasan_2', 'skill_hwasan_ult', 'skill_jongnam_1', 'skill_jongnam_2', 'skill_jongnam_ult',
   ];
-  for (const k of ['hwasan', 'jongnam', 'paeng', 'sorim', 'dang', 'gwisu', 'hyeoldo', 'muhyeong', 'rujoo', 'heukmak', 'salsu', 'heukdo', 'nokrim', 'elite']) {
+  for (const k of ['hwasan', 'jongnam', 'paeng', 'sorim', 'dang', 'gwisu', 'hyeoldo', 'muhyeong', 'rujoo', 'heukmak', 'salsu', 'heukdo', 'nokrim', 'elite', 'emei']) {
     if ((G.SPRITE_META || {})[k]) G.IMAGES.push('atl/' + k); // 캐릭터 자세 그림은 한 장(아틀라스)에 모여 있다
   }
   G.IMAGES.push('enemy_salsu', 'enemy_heukdo', 'enemy_nokrim', 'enemy_elite');
