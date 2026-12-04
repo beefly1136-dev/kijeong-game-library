@@ -34,7 +34,7 @@
     <div class="seal">復<br>讐</div>
     <h1 id="lock-title">강호유랑</h1>
     <p>선생님이 알려 준 비밀번호를 입력하세요.</p>
-    <input id="lock-pw" type="password" inputmode="numeric" maxlength="12" aria-label="비밀번호" autofocus>
+    <input id="lock-pw" type="password" autocapitalize="off" autocomplete="off" maxlength="12" aria-label="비밀번호" autofocus>
     <button type="submit">입장</button>
     <p id="lock-msg" aria-live="polite"></p>
   </form>
@@ -42,8 +42,8 @@
 <script>
 (function () {
   // 비밀번호 원문 대신 SHA-256 값만 둔다
-  var HASH = '6d0cefe4c0ded1cd8ff2da4e69475dc5b83c7defea8f182200c5a3c18f2a0d46';
-  var SCRIPTS = ['js/core.js', 'assets/meta.js', 'js/ink.js', 'js/stage.js', 'js/fx.js', 'js/sects.js', 'js/fighter.js', 'js/ai.js', 'js/run.js', 'js/ui.js', 'js/touch.js', 'js/main.js'];
+  var HASH = '5a978b969b5afad4a7d40224722ff6d1d9bda9b88b41d83e2a5842899f2c7407';
+  var SCRIPTS = ['js/core.js', 'assets/meta.js', 'js/ink.js', 'js/stage.js', 'js/fx.js', 'js/sects.js', 'js/fighter.js', 'js/ai.js', 'js/run.js', 'js/ui.js', 'js/touch.js', 'js/modes.js', 'js/main.js'];
   var KEY = 'gangho_unlocked';
   var lock = document.getElementById('lock');
   function run() {
@@ -59,7 +59,7 @@
   var form = document.getElementById('lock-form'), pw = document.getElementById('lock-pw'), msg = document.getElementById('lock-msg');
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    sha(pw.value.trim()).then(function (h) {
+    sha(pw.value.trim().toLowerCase()).then(function (h) {
       if (h === HASH) { try { sessionStorage.setItem(KEY, HASH); } catch (e) {} run(); }
       else { msg.textContent = '비밀번호가 맞지 않습니다.'; pw.value = ''; form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); pw.focus(); }
     });

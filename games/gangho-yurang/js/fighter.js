@@ -66,17 +66,36 @@
         airJumps: 1, airAtk: false, juggle: 0, comboScale: 1, koRot: 0, alpha: 1, lock: 0, ghost: false, invuln: 0, knock: false,
         buf: { a: 0, s: 0, up: 0, dashF: 0, dashB: 0, ult: 0 }, inp: G.EMPTY_PAD, walkPh: 0, curKey: 'intro', ultLink: false,
         holdBack: false, flashT: 0, landT: 0, prevS: -1, fadeT: 0, swooshDone: {}, bleed: 0,
+        gb: 0, gbT: 0, ex: false, cmd: false, wake: '', hist: [], clock: 0, lastDir: 5,
       });
       this.vis = { ...SP.intro }; this.target = SP.intro;
     }
     setState(s) { this.state = s; this.t = 0; if (s !== 'move') this.move = null; }
     faceTo(o) { if (Math.abs(o.x - this.x) > 4) this.facing = o.x > this.x ? 1 : -1; }
     get actionable() { return this.state === 'idle' || this.state === 'walk' || this.state === 'guard' || this.state === 'crouch'; }
+    // 바라보는 쪽 기준 숫자 방향 (6 = 앞, 4 = 뒤, 2 = 아래, 3 = 앞아래 …)
+    dirNum(inp) {
+      const f = this.facing > 0 ? inp.right : inp.left, b = this.facing > 0 ? inp.left : inp.right;
+      const h = f && !b ? 1 : b && !f ? -1 : 0, v = inp.down ? -1 : inp.up ? 1 : 0;
+      return 5 + h + v * 3;
+    }
+    // 최근 입력 기록에서 순서대로 나온 방향 찾기 (사이에 다른 방향이 끼어도 된다)
+    cmdIn(seq, win) {
+      let j = seq.length - 1;
+      for (let i = this.hist.length - 1; i >= 0 && j >= 0; i--) {
+        const e = this.hist[i]; if (this.clock - e.c > win) break;
+        if (e.d === seq[j]) j--;
+      }
+      return j < 0;
+    }
     tipW() { return [this.x + this.facing * 330, this.y - 270]; }
 
     // =========================================================== 갱신
     update(inp, opp, game) {
-      this.t++; this.inp = inp;
+      this.t++; this.inp = inp; this.clock++;
+      const dn = this.dirNum(inp);
+      if (dn !== this.lastDir) { this.lastDir = dn; this.hist.push({ d: dn, c: this.clock }); if (this.hist.length > 16) this.hist.shift(); }
+      if (this.gbT > 0) this.gbT--; else if (this.gb > 0) this.gb = Math.max(0, this.gb - 0.7);
       const b = this.buf; for (const k in b) if (b[k] > 0) b[k]--;
       if (inp.aP) b.a = 7; if (inp.sP) b.s = 7; if (inp.upP) b.up = 5; if (inp.ultP) b.ult = 6;
       if (inp.dashDir) { const d = inp.dashDir === 2 ? this.facing : inp.dashDir; if (d === this.facing) b.dashF = 6; else b.dashB = 6; }
@@ -130,10 +149,27 @@
           break;
         case 'move': this.updateMove(opp, game); break;
         case 'hit': this.stun--; if (this.y >= 0) this.slide(0.87, game); if (this.stun <= 0 && this.y >= 0) this.setState('idle'); break;
-        case 'block': this.stun--; this.slide(0.84, game); if (this.stun <= 0) this.setState(back || inp.guard ? 'guard' : 'idle'); break;
+        case 'block':
+          // 밀쳐내기: 막는 중 공격 + 초식 (내공 1칸)
+          if (b.a && b.s && this.qi >= G.QS && this.t >= 2) { b.a = b.s = 0; this.qi -= G.QS; game.pushblock(this, opp); break; }
+          this.stun--; this.slide(0.84, game); if (this.stun <= 0) this.setState(back || inp.guard ? 'guard' : 'idle'); break;
+        case 'roll':
+          this.invuln = 2; this.koRot = lerp(this.koRot, 0, 0.3); this.vx = this.wakeDir * (this.t < 14 ? 15 : 15 * (1 - (this.t - 14) / 8)); if (this.t % 3 === 0) game.afterimage(this);
+          if (this.t >= 22) { this.koRot = 0; this.setState('idle'); } break;
         case 'stagger': this.stun--; this.vx *= 0.85; if (this.stun <= 0) this.setState('idle'); break;
         case 'air': break;
-        case 'down': this.vx *= 0.85; this.invuln = 2; this.koRot = lerp(this.koRot, 1.5, 0.25); if (this.t >= 34) this.setState('getup'); break;
+        case 'down': {
+          this.vx *= 0.85; this.invuln = 2; this.koRot = lerp(this.koRot, 1.5, 0.25);
+          // 기상 선택: 뒤 = 뒤로 구르기 · 아래 = 늦게 일어나기 · 위/공격 = 빨리 일어나기
+          if (!this.wake && this.t >= 6) { if (back) this.wake = 'roll'; else if (inp.down) this.wake = 'late'; else if (inp.up || b.a || b.up) this.wake = 'quick'; }
+          const at = this.wake === 'quick' ? 20 : this.wake === 'late' ? 62 : this.wake === 'roll' ? 16 : 34;
+          if (this.t >= at) {
+            if (this.wake === 'roll') { this.wakeDir = -this.facing; this.setState('roll'); G.audio.play('dash'); game.fx.dust(this.x, 0, 4, this.facing); }
+            else this.setState('getup');
+            if (this.wake && this.wake !== 'late' && game.fx) game.fx.text(this.x, this.y - 300, this.wake === 'roll' ? '구르기' : '낙법', '#5e554c', 44);
+            this.wake = '';
+          }
+          break; }
         case 'getup': this.invuln = 2; this.koRot = lerp(this.koRot, 0, 0.25); if (this.t >= 16) { this.koRot = 0; this.setState('idle'); } break;
         case 'land': this.vx *= 0.6; if (this.t >= 4) this.setState('idle'); else if (this.t >= 2) this.tryAct(fwd, opp, game); break;
         case 'ko': if (this.y >= 0) this.vx *= 0.88; this.koRot = lerp(this.koRot, this.y >= 0 ? 1.5 : 0.6, 0.12); break;
@@ -157,13 +193,9 @@
     tryAct(fwd, opp, game) {
       const b = this.buf, M = this.sect.moves, down = this.inp.down;
       const full = this.qi >= 100;
-      if ((b.ult || (b.a && b.s)) && full && M.ULT) { b.ult = b.a = b.s = 0; this.startMove('ULT', opp, game); return true; }
+      if ((b.ult || (b.a && b.s) || (b.s && this.cmdIn([2, 3, 6, 2, 3, 6], 34))) && full && M.ULT) { const c = !b.ult && !(b.a && b.s); b.ult = b.a = b.s = 0; this.startMove('ULT', opp, game); if (c) this.markCmd(game); return true; }
       if (full && ((b.a > 4 && !b.s) || (b.s > 4 && !b.a))) return false; // 동시 누르기 여유
-      if (b.s) {
-        const key = fwd ? 'S2' : 'S1', m = M[key]; b.s = 0;
-        if (this.qi >= m.cost) { this.startMove(key, opp, game); return true; }
-        G.audio.play('deny'); game.fx.text(this.x, this.y - 470, '내공 부족', '#5e554c', 46);
-      }
+      if (b.s) { b.s = 0; if (this.trySkill(fwd, opp, game)) return true; }
       if (b.a) { b.a = 0; this.startMove(down ? 'LO' : this.inp.up ? 'HI' : 'L1', opp, game); return true; }
       if (b.dashF) { b.dashF = 0; this.setState('dash'); G.audio.play('dash'); game.fx.dust(this.x, 0, 3, -this.facing); return true; }
       if (b.dashB) { b.dashB = 0; this.setState('bdash'); G.audio.play('dash'); game.fx.dust(this.x, 0, 2, this.facing); return true; }
@@ -175,11 +207,28 @@
       return false;
     }
 
+    // 초식: ↓↘→ / ↓↙← 커맨드면 피해 보너스 · 막기를 누른 채면 강화 초식 (내공 1칸)
+    trySkill(fwd, opp, game, chainTo) {
+      const M = this.sect.moves;
+      const qcf = this.cmdIn([2, 3, 6], 18), qcb = this.cmdIn([2, 1, 4], 18);
+      const key = qcf ? 'S2' : qcb ? 'S1' : fwd ? 'S2' : 'S1', m = M[key];
+      if (!m || (chainTo && !chainTo.includes(key))) return false;
+      if (m.proj && !m.proj[0].zone && game.projs && game.projs.some((p) => p.owner === this && !p.zone && !p.done)) { G.audio.play('deny'); game.fx.text(this.x, this.y - 470, '아직 날아가는 중', '#5e554c', 40); return false; }
+      const ex = this.inp.guard && this.qi >= G.QS;
+      if (ex) this.qi -= G.QS;
+      this.startMove(key, opp, game);
+      this.ex = ex;
+      if (ex) { game.fx.text(this.x, this.y - 520, '강화', '#a3241a', 60); G.audio.play('petal'); game.flash = Math.max(game.flash, 0.3); }
+      if (qcf || qcb) this.markCmd(game);
+      return true;
+    }
+    markCmd(game) { this.cmd = true; this.hist.length = 0; if (game.fx) game.fx.text(this.x - this.facing * 40, this.y - 560, '정통', '#2b3a52', 40); }
     startMove(key, opp, game) {
       const m = this.sect.moves[key]; if (!m) return;
       if (game && game.onMoveStart) game.onMoveStart(this, key);
-      if (m.cost) this.qi = Math.max(0, this.qi - m.cost);
+      if (m.ult) this.qi = Math.max(0, this.qi - (m.cost || 100)); // 보통 초식은 내공이 들지 않는다
       this.state = 'move'; this.t = 0; this.move = m; this.moveKey = key; this.mf = 0;
+      this.ex = false; this.cmd = false;
       this.hitDone = m.hits.map(() => false); this.contact = false; this.connected = false; this.ultLink = false; this.swooshDone = {};
       this.startVis = { ...this.vis };
       if (m.ult) game.startUlt(this);
@@ -194,8 +243,8 @@
       if (ch && this.mf >= ch.after && (ch.onContact ? this.contact : ch.onHit ? this.connected : true)) {
         const b = this.buf, fwd = this.facing > 0 ? this.inp.right : this.inp.left, to = ch.to, M = this.sect.moves;
         let next = null;
-        if (to.includes('ULT') && this.qi >= 100 && (b.ult || (b.a && b.s))) next = 'ULT';
-        else if (b.s) { const k = fwd ? 'S2' : 'S1'; if (to.includes(k) && this.qi >= M[k].cost) next = k; }
+        if (to.includes('ULT') && this.qi >= 100 && (b.ult || (b.a && b.s) || (b.s && this.cmdIn([2, 3, 6, 2, 3, 6], 34)))) next = 'ULT';
+        else if (b.s) { b.s = 0; if (this.trySkill(fwd, opp, game, to)) { b.a = b.ult = b.up = 0; return; } }
         else if (b.a) {
           // 연계 중 ↑/↓ + 공격은 마무리(3타)에만 적용: 띄우기 / 넘어뜨리기
           const up = this.inp.up, dn = this.inp.down;
@@ -254,7 +303,7 @@
         if (!found) { tg = { ...prev }; }
         k = 0.85;
       } else {
-        const map = { guard: this.crouch ? 'cguard' : 'guard', block: this.crouch ? 'cblock' : 'block', walk: 'idle', jump: this.t < 4 ? 'jump0' : this.vy < -9 ? 'jump' : this.vy < 4 ? 'jumpTop' : 'fall', hit: this.hitHeavy ? 'hitH' : 'hit', locked: 'hit', ko: this.y < -20 ? 'air' : 'ko' };
+        const map = { guard: this.crouch ? 'cguard' : 'guard', block: this.crouch ? 'cblock' : 'block', walk: 'idle', jump: this.t < 4 ? 'jump0' : this.vy < -9 ? 'jump' : this.vy < 4 ? 'jumpTop' : 'fall', hit: this.hitHeavy ? 'hitH' : 'hit', locked: 'hit', roll: 'getup', ko: this.y < -20 ? 'air' : 'ko' };
         tg = { ...this.poseOf(map[s] || s) };
         if (s === 'idle' || s === 'intro' || s === 'win') { const br = Math.sin(this.t * 0.06 + this.idx * 2); tg.sy *= 1 + br * 0.008; tg.sx *= 1 - br * 0.004; tg.rot += br * 0.6; }
         if (s === 'walk') {
