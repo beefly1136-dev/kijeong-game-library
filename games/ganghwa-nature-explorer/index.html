@@ -506,7 +506,7 @@ Object.keys(ZONES).forEach(z=>art('bg_'+z,`bg/${z}.png`));
 ['ending','ending_true','ending_sea'].forEach(k=>art('cut_'+k,`cut/${k}.jpg`));
 // 바다 탐사·복원 그림 (assets/manifest.json 에 있으면 자동으로 씀)
 ['boat_1','boat_2','boat_3','seacam','drone'].forEach(k=>art(k,`sea/${k}.png`));
-['birdhouse','bughotel','dock','reef','trash1','trash2','trash3'].forEach(k=>art('obj_'+k,`obj/${k}.png`));
+['birdhouse','dock','reef','trash1','trash2','trash3'].forEach(k=>art('obj_'+k,`obj/${k}.png`));
 BASE.forEach(s=>{art('cr_'+s.id,`creatures/${s.id}.png`);art('crs_'+s.id,`creatures/${s.id}_special.png`);});
 let artTimer=null;
 function loadArt(have){
@@ -1869,7 +1869,7 @@ function talkNPC(n,forced){if(mode!=='map')return;n.revealed=true;mode='talk';n.
 /* ================= 생태 복원 · 물때 · 강화 앞바다 탐사 ================= */
 const RESTORE=[
  {id:'trash',st:1,ico:'🗑️',name:'갯벌 쓰레기 줍기',cost:3000,why:'버려진 그물과 플라스틱은 게와 새의 발을 옭아매요. 깨끗해진 갯벌에는 먼 길을 날아온 도요새들이 쉬어 가요.'},
- {id:'nest',st:1,ico:'🏠',name:'새집·곤충 호텔 달기',cost:3000,why:'오래된 나무 구멍이 줄면 새들이 둥지를 틀 곳이 없어요. 직접 만든 새집과 곤충 호텔이 새 보금자리가 돼요.'},
+ {id:'nest',st:1,ico:'🏠',name:'새집 달기',cost:3000,why:'오래된 나무 구멍이 줄면 새들이 둥지를 틀 곳이 없어요. 직접 만든 새집이 새 보금자리가 돼요.'},
  {id:'pond',st:2,ico:'💧',name:'연못 정화',cost:5000,why:'물이 더러워지면 다슬기가 사라지고, 다슬기를 먹고 자라는 반딧불이도 함께 사라져요.'},
  {id:'paddy',st:2,ico:'🌾',name:'논 습지(둠벙) 살리기',cost:5000,why:'논 옆 작은 웅덩이 "둠벙"은 가뭄에도 물이 남아 물속 생물들의 피난처가 돼요.'},
  {id:'dock',st:3,ico:'⚓',name:'선착장 수리',cost:4000,why:'낡은 선착장을 고치면 배를 타고 강화 앞바다로 나가 바다 생물을 관찰할 수 있어요.'},
@@ -2001,8 +2001,7 @@ function drawRestore(g,t){
 }
 function drawRestoreTop(g,t){
   if(restored('nest')){for(const [bx,by] of [[3,6],[9,3],[5,14],[10,11]]){const x=bx*T,y=by*T;if(!inView(x,y,30))continue;const im=ART.obj_birdhouse;if(im){g.drawImage(im,x-14,y-34,28,34);continue;}
-      g.fillStyle='#a8743f';g.fillRect(x-9,y-18,18,18);g.fillStyle='#7a4f28';g.beginPath();g.moveTo(x-12,y-18);g.lineTo(x,y-28);g.lineTo(x+12,y-18);g.fill();g.fillStyle='#2b1d10';g.beginPath();g.arc(x,y-10,3.5,0,7);g.fill();}
-    const hx=29.5*T,hy=12.6*T;if(inView(hx,hy,40)){const im=ART.obj_bughotel;if(im)g.drawImage(im,hx-20,hy-44,40,46);else{g.fillStyle='#b88a56';g.fillRect(hx-16,hy-34,32,34);g.fillStyle='#6b4a2b';for(let k=0;k<6;k++){g.beginPath();g.arc(hx-9+(k%3)*9,hy-26+Math.floor(k/3)*13,3.5,0,7);g.fill();}g.fillStyle='#7a4f28';g.beginPath();g.moveTo(hx-20,hy-34);g.lineTo(hx,hy-46);g.lineTo(hx+20,hy-34);g.fill();}}}
+      g.fillStyle='#a8743f';g.fillRect(x-9,y-18,18,18);g.fillStyle='#7a4f28';g.beginPath();g.moveTo(x-12,y-18);g.lineTo(x,y-28);g.lineTo(x+12,y-18);g.fill();g.fillStyle='#2b1d10';g.beginPath();g.arc(x,y-10,3.5,0,7);g.fill();}}
 }
 function hintFor(s){if(s.req&&!restored(s.req)){const r=RESTORE.find(q=>q.id===s.req);return `🌱 "${r?r.name:''}" 복원을 마치면 돌아와요.`;}
   if(s.sea){const l=LAYERS[s.sea];return `⛵ 배를 타고 바다 ${l.n}에서 만날 수 있어요.${(S.sea.boat||0)<l.need?` (${SEA_GEAR.boat[l.need].name} 필요)`:''}`;}
