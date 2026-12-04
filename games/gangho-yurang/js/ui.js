@@ -28,7 +28,7 @@
       const im = G.img[name]; if (!im) return;
       const w = h * im.width / im.height, c = this.ctx;
       c.save(); c.globalAlpha *= alpha;
-      if (flip) { c.translate(x + w / 2, y); c.scale(-1, 1); c.drawImage(im, -w / 2, 0, w, h); }
+      if (flip) { c.translate(x, y); c.scale(-1, 1); c.drawImage(im, -w / 2, 0, w, h); } // 가운데 기준으로 뒤집기
       else c.drawImage(im, x - w / 2, y, w, h);
       c.restore();
     }
