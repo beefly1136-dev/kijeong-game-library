@@ -31,6 +31,22 @@
     glideW: V(0, -6, -10), glide: V(12, 4, 16, 6),
     ultRaise: V(14, 0, 0, -10, 1, 1.03), ultDown: V(5, 6, 24),
   };
+  // 새 자세 그림 (16~35). 그림이 들어오면 ALT 자세를 쓰고, 없으면 위 SP 자세로 흉내 낸다.
+  //   16 앉기 · 17 앉아 막기 · 18 앉아 쓸기 · 19 착지(웅크림)        ← _sil_crouch
+  //   20~23 걷기 한 바퀴                                          ← _sil_walk
+  //   24 도약 준비 · 25 솟구침 · 26 정점 · 27 낙하                   ← _sil_jump
+  //   28 찌르기 준비 · 29 가로베기 준비 · 30 공중베기 준비 · 31 하단 준비 ← _sil_windup
+  //   32 가벼운 맞음 · 33 막기 충격 · 34 일어서기 · 35 휘청임           ← _sil_hit
+  const ALT = {
+    crouch: V(16), cguard: V(17), cblock: V(17, -4, -10), LOh: V(18, 0, 10), land: V(19),
+    jump0: V(24), jump: V(25), jumpTop: V(26), fall: V(27),
+    L1w: V(28, 0, -6), L2w: V(29), Aw: V(30, -6), LOw: V(31),
+    hit: V(32, -2, -8), block: V(33, 0, -10), getup: V(34), stagger: V(35, -3, -12),
+  };
+  SP.jump0 = V(2, 4, 0, 8, 1.03, 0.9); SP.jumpTop = SP.jump;
+  // 그림이 없을 때 대신 쓸 자세 번호 (차례로 따라간다)
+  const FB = { 12: 6, 13: 3, 14: 2, 15: 0, 16: 12, 17: 12, 18: 5, 19: 2, 20: 0, 21: 0, 22: 0, 23: 0, 24: 2, 25: 3, 26: 3, 27: 3,
+    28: 2, 29: 0, 30: 3, 31: 0, 32: 8, 33: 2, 34: 2, 35: 8 };
   const LYING = 10;
   const SPRITE_H = 440; // 화면 기준 서 있는 키 (월드 픽셀)
 
@@ -55,7 +71,7 @@
     }
     setState(s) { this.state = s; this.t = 0; if (s !== 'move') this.move = null; }
     faceTo(o) { if (Math.abs(o.x - this.x) > 4) this.facing = o.x > this.x ? 1 : -1; }
-    get actionable() { return this.state === 'idle' || this.state === 'walk' || this.state === 'guard'; }
+    get actionable() { return this.state === 'idle' || this.state === 'walk' || this.state === 'guard' || this.state === 'crouch'; }
     tipW() { return [this.x + this.facing * 330, this.y - 270]; }
 
     // =========================================================== 갱신
@@ -78,10 +94,12 @@
       const threat = opp.state === 'move' && Math.abs(opp.x - this.x) < 700;
 
       switch (this.state) {
-        case 'idle': case 'walk': case 'guard':
+        case 'idle': case 'walk': case 'guard': case 'crouch':
           this.faceTo(opp); this.comboScale = 1;
           if (this.tryAct(fwd, opp, game)) break;
           if (inp.guard || (back && threat)) { if (this.state !== 'guard') this.setState('guard'); this.vx *= 0.5; break; }
+          // ↓ : 그 자리에 앉는다 (하단 막기는 ↓ + 뒤 / 막기)
+          if (this.crouch) { this.vx *= 0.5; if (this.state !== 'crouch') this.setState('crouch'); break; }
           if (dirIn) {
             const f = dirIn === this.facing; this.vx = dirIn * (f ? S.walk : S.back);
             this.walkPh += (f ? 1 : -1) * 0.16 * (Math.abs(this.vx) / 6);
@@ -214,7 +232,7 @@
     }
 
     // =========================================================== 자세 (스프라이트)
-    poseOf(name) { return SP[name] || SP.idle; }
+    poseOf(name) { const a = ALT[name]; if (a && this.meta[a.s]) return a; return SP[name] || SP.idle; }
     updateVisual() {
       let tg, k = 0.35, s = this.state;
       if (s === 'move') {
@@ -231,10 +249,14 @@
         if (!found) { tg = { ...prev }; }
         k = 0.85;
       } else {
-        const map = { guard: this.crouch ? 'cguard' : 'guard', block: this.crouch ? 'cblock' : 'block', walk: 'idle', jump: this.vy < 2 ? 'jump' : 'fall', locked: 'hit', ko: this.y < -20 ? 'air' : 'ko' };
+        const map = { guard: this.crouch ? 'cguard' : 'guard', block: this.crouch ? 'cblock' : 'block', walk: 'idle', jump: this.t < 4 ? 'jump0' : this.vy < -9 ? 'jump' : this.vy < 4 ? 'jumpTop' : 'fall', locked: 'hit', ko: this.y < -20 ? 'air' : 'ko' };
         tg = { ...this.poseOf(map[s] || s) };
         if (s === 'idle' || s === 'intro' || s === 'win') { const br = Math.sin(this.t * 0.06 + this.idx * 2); tg.sy *= 1 + br * 0.008; tg.sx *= 1 - br * 0.004; tg.rot += br * 0.6; }
-        if (s === 'walk') { const ph = this.walkPh; tg.dy -= Math.abs(Math.sin(ph)) * 7; tg.rot += Math.sin(ph) * 2.5 + 3; tg.sy *= 1 - Math.abs(Math.cos(ph)) * 0.015; }
+        if (s === 'walk') {
+          const ph = this.walkPh;
+          if (this.meta[20]) { tg.s = 20 + Math.floor((((ph / (2 * Math.PI)) % 1) + 1) % 1 * 4); tg.dy -= Math.abs(Math.sin(ph)) * 2; } // 걷기 그림이 있으면 한 바퀴 4컷
+          else { tg.dy -= Math.abs(Math.sin(ph)) * 7; tg.rot += Math.sin(ph) * 2.5 + 3; tg.sy *= 1 - Math.abs(Math.cos(ph)) * 0.015; }
+        }
         k = s === 'ko' || s === 'down' ? 0.2 : 0.4;
       }
       if (this.landT > 0) { tg.sy *= 1 - this.landT * 0.012; tg.sx *= 1 + this.landT * 0.008; }
@@ -245,8 +267,8 @@
       if (this.fadeT > 0) this.fadeT--;
     }
     drawSprite(ctx, s, flip, alpha) {
-      // 초식 시트가 없는 일반 적: 없는 자세는 비슷한 자세로 대신 (12 회전→6 가로베기, 13 공중→3 도약, 14 기 모으기→2 막기, 15 승리→0 서기)
-      if (!this.meta[s]) s = { 12: 6, 13: 3, 14: 2, 15: 0 }[s] ?? 0;
+      // 그림이 없는 자세는 비슷한 자세로 대신한다 (FB 표)
+      for (let n = 0; !this.meta[s] && n < 4; n++) s = FB[s] ?? 0;
       const m = this.meta[s], img = G.img['spr/' + (this.sect.sprite || this.sect.key) + '_' + s];
       if (!m || !img) return;
       // 시트마다 그려진 크기가 달라 자세별 보정값 k 를 곱한다 (meta.js)

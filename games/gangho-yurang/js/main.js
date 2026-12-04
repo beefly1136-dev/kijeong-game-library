@@ -358,7 +358,7 @@
 
     // ----- 판정
     boxW(f, b) { const s = f.sc; return f.facing > 0 ? [f.x + b[0] * s, f.y + b[1] * s, f.x + b[2] * s, f.y + b[3] * s] : [f.x - b[2] * s, f.y + b[1] * s, f.x - b[0] * s, f.y + b[3] * s]; }
-    hurt(d) { const s = d.sc; if (d.state === 'air') return [d.x - 70 * s, d.y - 260 * s, d.x + 70 * s, d.y + 10]; return [d.x - 40 * s, d.y - 318 * s, d.x + 40 * s, d.y]; }
+    hurt(d) { const s = d.sc; if (d.state === 'air') return [d.x - 70 * s, d.y - 260 * s, d.x + 70 * s, d.y + 10]; const low = d.crouch && d.y >= 0 && (d.state === 'crouch' || d.state === 'guard' || d.state === 'block'); return [d.x - 40 * s, d.y - (low ? 240 : 318) * s, d.x + 40 * s, d.y]; } // 앉으면 몸이 낮아진다
     checkHits() {
       const pairs = [[this.f1, this.f2], [this.f2, this.f1]], hits = [];
       for (const [a, d] of pairs) {

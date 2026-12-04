@@ -26,7 +26,7 @@
     'skill_hwasan_1', 'skill_hwasan_2', 'skill_hwasan_ult', 'skill_jongnam_1', 'skill_jongnam_2', 'skill_jongnam_ult',
   ];
   for (const k of ['hwasan', 'jongnam', 'paeng', 'sorim', 'dang', 'gwisu', 'hyeoldo', 'muhyeong', 'rujoo', 'heukmak', 'salsu', 'heukdo', 'nokrim', 'elite']) {
-    const n = ((G.SPRITE_META || {})[k] || []).length; for (let i = 0; i < n; i++) G.IMAGES.push('spr/' + k + '_' + i);
+    const n = ((G.SPRITE_META || {})[k] || []).length; for (let i = 0; i < n; i++) if (G.SPRITE_META[k][i]) G.IMAGES.push('spr/' + k + '_' + i);
   }
   G.IMAGES.push('enemy_salsu', 'enemy_heukdo', 'enemy_nokrim', 'enemy_elite');
   // 선택 그림 — 없으면 절차적으로 그린다 (은자 · 비급 두루마리 · 필살 마무리 컷신)
