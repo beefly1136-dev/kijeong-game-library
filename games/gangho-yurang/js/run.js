@@ -22,7 +22,7 @@
     { name: '고수', desc: 'CPU가 공격을 읽고 막으며 빈틈을 노린다.', ai: 1, hp: 1.2, atk: 1.25 },
     { name: '절정', desc: '헛친 공격은 반드시 벌받는다. 원수는 거의 실수하지 않는다.', ai: 2, hp: 1.45, atk: 1.5 },
   ];
-  G.levelStep = (s) => (s.mode === 'run' ? 1 : 2);
+  G.levelStep = (s) => (s.mode === 'run' || s.mode === 'trial' || s.mode === 'story' ? 1 : 2);
 
   // ------------------------------------------------------------- 전투 보정값
   G.defaultMods = () => ({ atk: 1, def: 1, finMul: 1, ripMul: 1, armorDef: 1, lifesteal: 0, qiOnBlock: 0, startQi: 0, dashInv: false, bleed: false, berserk: false });

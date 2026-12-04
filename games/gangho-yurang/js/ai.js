@@ -26,11 +26,15 @@
         if (me.contact && R() < p.combo * 0.3) {
           const k = me.moveKey;
           if (me.qi >= 100 && me.connected && R() < p.ult) o.ultP = true;
-          else if (me.connected && me.qi >= 25 && R() < p.skill * 0.6) { o.sP = true; if (R() < 0.5) o[tw] = true; }
+          else if (me.connected && R() < p.skill * 0.6) { o.sP = true; if (R() < 0.5) o[tw] = true; if (me.qi >= G.QS && me.qi < 100 && R() < p.skill * 0.5) o.guard = true; }
           else if (['L1', 'L2', 'HI'].includes(k) && R() < 0.75) { o.aP = true; if (k === 'L2' && R() < p.combo * 0.6) o[R() < 0.5 ? 'up' : 'down'] = true; }
         }
         return o;
       }
+      // 쓰러졌을 때: 기상 방식을 고른다
+      if (me.state === 'down') { if (me.t === 6) this.wakeP = R(); const w = this.wakeP ?? 1; if (w < 0.25) o[aw] = true; else if (w < 0.45) o.down = true; else if (w < 0.7) o.up = true; return o; }
+      // 막는 중: 밀쳐내기
+      if (me.state === 'block') { if (me.t === 2 && me.qi >= G.QS && dist < 300 && R() < p.react * 2.2) { o.aP = o.sP = true; } o.guard = true; o.down = !!this.guardLow && this.guardT > 0; return o; }
       if (me.state === 'jump') { if (dist < 300 && R() < 0.22) o.aP = true; o[tw] = true; return o; }
       if (!me.actionable && me.state !== 'land' && me.state !== 'dash') return o;
 
@@ -38,7 +42,7 @@
       const opMove = op.state === 'move' ? op.move : null;
       if (opMove && opMove.ult && dist < 900 && R() < p.react * 3) this.guardT = 45;
       if (opMove && !opMove.ult && op.mf < opMove.firstHit && dist < 440 && this.guardT === 0 && R() < p.react * 1.7) {
-        if (me.sect.key === 'jongnam' && me.qi >= 20 && R() < p.skill * 0.9) { o.sP = true; return o; }
+        if (me.sect.key === 'jongnam' && R() < p.skill * 0.9) { o.sP = true; return o; }
         this.guardT = 14 + ((R() * 12) | 0); this.guardLow = opMove.hits.some((h) => h.lv === 'low'); this.guardHigh = opMove.hits.some((h) => h.lv === 'high');
       }
       if (this.guardT > 0) { this.guardT--; o.guard = true; o.down = this.guardLow && !(this.guardHigh && R() < 0.5); return o; }
@@ -57,7 +61,7 @@
       if (me.qi >= 100 && dist < ultRange && op.state !== 'down' && R() < p.ult * 0.5) { o.ultP = true; this.cool = 50; return o; }
 
       if (dist > 380) {
-        if (me.qi >= 30 && dist < 640 && R() < p.skill * 0.12) { o.sP = true; o[tw] = true; this.cool = 30; return o; }
+        if (dist < 640 && R() < p.skill * 0.12) { o.sP = true; o[tw] = true; this.cool = 30; return o; }
         if (R() < 0.05) { o.dashDir = dx > 0 ? 1 : -1; this.cool = 12; return o; }
         o[tw] = true; if (R() < 0.006) o.upP = true;
         this.approach = true; this.cool = (R() * p.think) | 0; return o;
@@ -66,7 +70,7 @@
       if (r < p.aggr * 0.45) { o.aP = true; this.cool = 8 + ((R() * p.think) | 0); }
       else if (r < p.aggr * 0.62) { o.aP = true; o.down = true; this.cool = 14 + ((R() * p.think) | 0); }
       else if (r < p.aggr * 0.8) { o.aP = true; o.up = true; this.cool = 22 + ((R() * p.think) | 0); }
-      else if (r < p.aggr * 0.8 + 0.08 && me.qi >= 30) { o.sP = true; if (me.sect.key === 'jongnam') o[tw] = true; this.cool = 32; }
+      else if (r < p.aggr * 0.8 + 0.08) { o.sP = true; if (me.qi >= G.QS * 2 && R() < 0.3) o.guard = true; if (me.sect.key === 'jongnam') o[tw] = true; this.cool = 32; }
       else if (r < 0.9) { this.retreat = true; this.cool = 12 + ((R() * 20) | 0); if (R() < 0.2) o.dashDir = dx > 0 ? -1 : 1; }
       else { o.upP = true; o[tw] = true; this.cool = 16; }
       return o;
