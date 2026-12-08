@@ -30,6 +30,60 @@ window.G = window.G || {};
   G.isTouch = (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches);
   G.touchUI = G.isTouch;
 
+  // ------------------------------------------------------------- 전체 화면
+  //  안드로이드 · PC · 아이패드: 브라우저 전체 화면
+  //  아이폰: 웹 페이지 전체 화면이 막혀 있어서 「홈 화면에 추가」로 앱처럼 실행해야 한다 (주소창 없이 꽉 참)
+  G.fs = {
+    standalone: !!(navigator.standalone || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches),
+    iPhone: /iPhone|iPod/.test(navigator.userAgent),
+    inFrame: (() => { try { return window.top !== window.self; } catch (e) { return true; } })(),
+    api() { const d = document.documentElement; return d.requestFullscreen ? 'std' : d.webkitRequestFullscreen ? 'webkit' : null; },
+    on() { return !!(document.fullscreenElement || document.webkitFullscreenElement) || this.standalone; },
+    // 버튼을 보여 줄지 (이미 앱처럼 실행 중이면 숨긴다)
+    show() { return !this.standalone; },
+    toggle() {
+      const d = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      const kind = this.api();
+      if (kind && !this.iPhone) {
+        const p = kind === 'std' ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen();
+        Promise.resolve(p).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* 회전 고정 불가 */ } }).catch(() => this.guide());
+        return;
+      }
+      this.guide();
+    },
+    // 아이폰 안내 (글씨가 또렷하도록 캔버스가 아니라 화면 위 상자로 띄운다)
+    guide() {
+      if (document.getElementById('fs-guide')) return;
+      const box = document.createElement('div'); box.id = 'fs-guide';
+      box.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(10,8,6,.72);touch-action:auto;font-family:"Noto Serif KR",serif';
+      const framed = this.inFrame;
+      box.innerHTML = '<div style="width:min(92vw,560px);max-height:92vh;overflow:auto;box-sizing:border-box;padding:22px 24px 18px;background:#ece2cc;color:#16120e;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);font-size:16px;line-height:1.55">'
+        + '<div style="font:400 40px/1 \'Nanum Brush Script\',cursive;margin-bottom:10px">전체 화면으로 하기</div>'
+        + (framed
+          ? '<p style="margin:0 0 10px">아이폰은 놀이터 화면 안에서는 전체 화면이 되지 않습니다.<br>먼저 <b>게임만 따로 열기</b>를 누르세요.</p>'
+          : '')
+        + '<ol style="margin:0 0 12px;padding-left:22px"><li>Safari 아래(또는 위)의 <b>공유 버튼</b> <span style="display:inline-block;border:2px solid #16120e;border-radius:4px;padding:0 5px;font-size:13px">⬆</span> 을 누릅니다.</li>'
+        + '<li><b>홈 화면에 추가</b>를 누르고 <b>추가</b>를 누릅니다.</li>'
+        + '<li>홈 화면에 생긴 <b>강호유랑</b> 아이콘으로 실행하면 주소창 없이 화면 전체를 씁니다.</li>'
+        + '<li>휴대폰을 <b>가로</b>로 돌려서 하세요.</li></ol>'
+        + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
+        + (framed ? '<button id="fs-open" style="flex:1;min-width:150px;padding:12px;font:700 17px \'Noto Serif KR\',serif;color:#ece2cc;background:#a5241b;border:0;border-radius:3px">게임만 따로 열기</button>' : '')
+        + '<button id="fs-close" style="flex:1;min-width:120px;padding:12px;font:700 17px \'Noto Serif KR\',serif;color:#ece2cc;background:#16120e;border:0;border-radius:3px">닫기</button></div>'
+        + '<p id="fs-msg" style="margin:10px 0 0;color:#a5241b;font-weight:700;min-height:1em"></p></div>';
+      document.body.appendChild(box);
+      const close = () => box.remove();
+      box.querySelector('#fs-close').onclick = close;
+      box.addEventListener('click', (e) => { if (e.target === box) close(); });
+      const op = box.querySelector('#fs-open');
+      if (op) op.onclick = () => {
+        const w = window.open(location.href, '_blank');
+        if (!w) box.querySelector('#fs-msg').textContent = '새 창이 막혔습니다. 주소창에 이 게임 주소를 직접 열어 주세요.';
+        else close();
+      };
+    },
+  };
+
   // ------------------------------------------------------------- 입력
   const held = new Set(), pressed = new Set();
   const PREVENT = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash', 'Quote', 'Tab', 'Comma', 'Period', 'Semicolon', 'Backspace']);

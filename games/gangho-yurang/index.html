@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="강호유랑">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <title>강호유랑</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +19,7 @@
   html, body { margin: 0; height: 100%; background: #16130f; overflow: hidden; overscroll-behavior: none; }
   body { display: flex; align-items: center; justify-content: center; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; box-shadow: 0 0 80px rgba(0, 0, 0, 0.75); }
+  body { box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); } /* 아이폰 노치 · 홈 막대 자리 */
   #lock { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #2a221b 0%, #120e0b 75%); z-index: 10; touch-action: auto; -webkit-user-select: auto; user-select: auto; }
   #lock form { position: relative; width: min(86vw, 380px); padding: 40px 32px 28px; background: #ece2cc; color: #16120e; text-align: center; font-family: 'Noto Serif KR', serif; box-shadow: 0 20px 60px rgba(0,0,0,.6); border-radius: 4px; }
   #lock h1 { margin: 0 0 6px; font: 400 64px/1 'Nanum Brush Script', cursive; }

@@ -40,15 +40,26 @@
       this.sel = null; this.mode = 'solo'; this.level = 1; this.wins = [0, 0]; this.round = 1;
       this.hitstop = 0; this.slow = 0; this.flash = 0; this.cutin = null; this.banner = null; this.projs = [];
       this.resize(); addEventListener('resize', () => this.resize());
+      addEventListener('orientationchange', () => setTimeout(() => this.resize(), 250));
+      // 다른 앱 · 탭으로 넘어가면 싸움을 멈추고 소리도 끈다
+      document.addEventListener('visibilitychange', () => {
+        const a = G.audio.ctx;
+        if (document.hidden) { if (!this.pz && this.canPause()) this.openPause(); if (a && a.state === 'running') a.suspend(); }
+        else { if (a && a.state === 'suspended') a.resume(); this.last = performance.now(); this.acc = 0; }
+      });
       G.touch.init(canvas, this);
       this.last = performance.now(); this.acc = 0;
       requestAnimationFrame((t) => this.loop(t));
     }
     resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, G.isTouch ? 1.5 : 2);
-      const s = Math.min(innerWidth / G.W, innerHeight / G.H), cw = Math.round(G.W * s), ch = Math.round(G.H * s);
+      // 아이폰 노치 · 홈 막대 자리(safe area)를 빼고 맞춘다
+      const bs = getComputedStyle(document.body), pad = (k) => parseFloat(bs[k]) || 0;
+      const aw = innerWidth - pad('paddingLeft') - pad('paddingRight'), ah = innerHeight - pad('paddingTop') - pad('paddingBottom');
+      const s = Math.min(aw / G.W, ah / G.H), cw = Math.round(G.W * s), ch = Math.round(G.H * s);
       this.cv.style.width = cw + 'px'; this.cv.style.height = ch + 'px';
-      this.cv.width = Math.max(1, Math.round(cw * dpr)); this.cv.height = Math.max(1, Math.round(ch * dpr));
+      const dp = Math.min(dpr, 2560 / Math.max(1, cw)); // 4K 화면에서도 가로 2560 넘게 그리지 않는다
+      this.cv.width = Math.max(1, Math.round(cw * dp)); this.cv.height = Math.max(1, Math.round(ch * dp));
       this.k = this.cv.width / G.W;
       this.lk = Math.min(this.k, G.isTouch ? 1 : 1.6);
       for (const l of this.layers) { l.width = Math.ceil(LW * this.lk); l.height = Math.ceil(LH * this.lk); }
@@ -65,7 +76,25 @@
     getStage(key, name) { if (!this.stages[key]) this.stages[key] = new G.Stage(key, name); return this.stages[key]; }
 
     // =========================================================== 장면 전환
-    go(scene) { this.scene = scene; this.fade = 1; G.touch.inFight = scene === 'fight'; }
+    go(scene) {
+      this.scene = scene; this.fade = 1; G.touch.inFight = scene === 'fight';
+      if (scene === 'records') G.need(Object.values(G.ENDINGS || {}).map((e) => e.img));
+    }
+    // 이번 판에 쓸 큰 그림(아틀라스 · 컷인 · 마무리 컷신 · 필살 이펙트 · 배경)을 받아 둔다
+    fightAssets() {
+      const L = [];
+      for (const f of this.fighters) { const s = f.sect, sp = s.sprite || s.key; L.push('atl/' + sp, s.img && s.img.cutin, 'ko_' + sp, 'ko_boss_' + sp, s.ultFx); }
+      return L.concat(this.stage.imgs || []).filter(Boolean);
+    }
+    prepareAssets() {
+      const L = this.fightAssets(); G.trimAtlases(L);
+      if (G.ready(L)) { this.assetWait = false; return; }
+      const tok = this.assetTok = (this.assetTok || 0) + 1; this.assetWait = true;
+      G.need(L).then(() => { G.trimAtlases(L); if (this.assetTok === tok) this.assetWait = false; });
+    }
+    // 고르는 중인 문파 그림을 미리 받아 둔다
+    prefetchList(keys) { return keys.map((k) => { const s = G.SECTS[k]; return s ? ['atl/' + (s.sprite || s.key), s.img.cutin, 'ko_' + (s.sprite || s.key), s.ultFx] : []; }).flat(); }
+    prefetch(keys) { G.need(this.prefetchList(keys)); }
     toTitle() {
       this.runFight = null; this.tut = null; this.stage = this.stages.ch1; this.story = null; this.prac = null; this.trial = null; this.pracAI = null;
       const rec = G.Records.get();
@@ -73,11 +102,11 @@
         { label: '복수행', act: 'run', note: '본편' },
         ...(G.Run.hasSave() ? [{ label: '이어하기', act: 'cont', note: G.Run.saveSummary() }] : []),
         { label: '수련', act: 'tutorial', note: rec.tutorial ? '' : '처음이라면 여기부터' },
-        { label: '문파 이야기', act: 'story' },
+        { label: '문파 이야기', act: 'story', note: '문파마다 네 판' },
         { label: '빠른 비무', act: 'solo' },
         { label: '둘이서 비무', act: 'versus', disabled: G.touchUI, note: G.touchUI ? '노트북 전용' : '' },
         { label: '연습', act: 'practice', note: '허수아비 · 판정 보기' },
-        { label: '콤보 과제', act: 'trial' },
+        { label: '콤보 과제', act: 'trial', note: '연계 익히기' },
         { label: '기록', act: 'records' },
         { label: '조작 안내', act: 'controls' },
       ];
@@ -171,6 +200,7 @@
           { label: `내공 무한: ${z.infQi ? '켬' : '끔'}`, fn: () => { z.infQi = !z.infQi; }, adj: () => { z.infQi = !z.infQi; } },
           { label: '위치 초기화', fn: () => { this.pz = null; this.pracReset(); } });
       }
+      if (G.fs.show()) items.push({ label: G.fs.on() ? '전체 화면 끄기' : '전체 화면', fn: () => { G.fs.toggle(); } });
       if (inRun) items.push({ label: '저장하고 처음으로', note: '지도에서 이어할 수 있다', fn: () => { this.pz = null; this.run.save(); this.toTitle(); } });
       else if (inRunFight) items.push({ label: '처음으로', note: '이 전투 직전부터 이어할 수 있다', fn: () => { this.pz = null; this.toTitle(); } });
       else items.push({ label: '처음으로', fn: () => { this.pz = null; this.toTitle(); } });
@@ -233,7 +263,7 @@
       this.runFight = null; this.mode = 'solo'; this.ai = null;
       this.f1 = new G.Fighter(me.key, 0); this.f2 = new G.Fighter(bro, 1); this.fighters = [this.f1, this.f2];
       this.pads = [new G.Pad('solo', true), null];
-      this.stage = this.stages.ch1; this.wins = [0, 0]; this.round = 1; this.fx.clear();
+      this.stage = this.stages.ch1; this.wins = [0, 0]; this.round = 1; this.fx.clear(); this.prepareAssets();
       this.go('fight'); this.startRound(); G.audio.startMusic('fight');
       this.tut = { i: 0, t: 0, dist: 0, air: false, moves: new Set(), blocks: [], lastX: null, okT: 0, finished: false, endT: 0, foeT: 0 };
     }
@@ -288,7 +318,7 @@
       this.pads = [new G.Pad('solo', true), null]; this.ai = new G.AI(cfg.level);
       this.stage = this.getStage(cfg.stage, cfg.stageName);
       this.wins = [0, 0]; this.round = 1; this.fx.clear();
-      this.prac = null; this.trial = null; this.story = null;
+      this.prac = null; this.trial = null; this.story = null; this.prepareAssets();
       this.go('fight'); this.startRound(); G.audio.startMusic(cfg.music || 'fight');
       if (cfg.need >= 2) this.startVersus();
     }
@@ -306,7 +336,7 @@
       if (this.f2.tint) this.f2.name = this.f2.sect.name + ' · ' + this.f2.sect.title + ' (청)';
       if (this.mode === 'solo' || opt.prac) { this.pads = [new G.Pad('solo', true), null]; this.ai = opt.prac ? null : new G.AI(this.level); }
       else { this.pads = [new G.Pad('p1'), new G.Pad('p2')]; this.ai = null; }
-      this.wins = [0, 0]; this.round = 1; this.fx.clear();
+      this.wins = [0, 0]; this.round = 1; this.fx.clear(); this.prepareAssets();
       this.go('fight'); this.startRound(); G.audio.startMusic('fight');
       if (!opt.prac) this.startVersus();
     }
@@ -685,10 +715,13 @@
       G.touch.update();
       G.audio.duck(!!this.pz);
       if (this.pz) this.stepPause();
-      else if (this.scene === 'fight') this.stepFight();
+      else if (this.scene === 'fight') { if (this.assetWait) this.loadSpin = (this.loadSpin || 0) + 1; else this.stepFight(); }
       else if (this.scene === 'run') { this.stage.update(); this.run.step(); }
       else if (this.scene === 'story') this.stepStory();
       else if (this.scene !== 'loading') this.stepMenus();
+      // 고르는 중인 문파 · 복수행 내 문파 그림을 미리 받아 둔다
+      const pk = this.scene === 'select' && this.sel ? this.sel.cur.map((i) => G.SECT_ORDER[i]) : this.scene === 'run' && this.run.r ? [this.run.r.sect] : null;
+      if (pk && pk.join() !== this.pfKey) { this.pfKey = pk.join(); this.prefetch(pk); G.trimAtlases(this.prefetchList(pk)); }
       if (this.fade > 0) this.fade = Math.max(0, this.fade - 0.06);
       G.input.endFrame(); G.touch.endFrame();
     }
@@ -710,25 +743,26 @@
       this.cam.apply(lc, lk, ox, oy);
       f.drawBody(lc);
       lc.setTransform(1, 0, 0, 1, 0, 0);
-      if (f.tint) { // 같은 문파 2P: 옷 색을 쪽빛으로
+      if (f.tint) { // 같은 문파 2P: 옷 색을 쪽빛으로 (몸 모양으로 자른 쪽빛을 'color' 로 덮는다)
         if (!this.tintCv || this.tintCv.width !== L.width || this.tintCv.height !== L.height) this.tintCv = G.makeCanvas(L.width, L.height);
-        const tc = this.tintCv.getContext('2d'); tc.clearRect(0, 0, L.width, L.height); tc.drawImage(L, 0, 0);
-        lc.globalCompositeOperation = 'color'; lc.globalAlpha = 0.55; lc.fillStyle = 'hsl(205,75%,42%)'; lc.fillRect(0, 0, L.width, L.height);
-        lc.globalAlpha = 1; lc.globalCompositeOperation = 'destination-in'; lc.drawImage(this.tintCv, 0, 0); lc.globalCompositeOperation = 'source-over';
+        const tc = this.tintCv.getContext('2d'); tc.globalCompositeOperation = 'source-over'; tc.fillStyle = 'hsl(205,75%,42%)'; tc.fillRect(0, 0, L.width, L.height);
+        tc.globalCompositeOperation = 'destination-in'; tc.drawImage(L, 0, 0); tc.globalCompositeOperation = 'source-over';
+        lc.globalCompositeOperation = 'color'; lc.globalAlpha = 0.55; lc.drawImage(this.tintCv, 0, 0); lc.globalAlpha = 1; lc.globalCompositeOperation = 'source-over';
       }
       lc.globalCompositeOperation = 'source-atop'; lc.globalAlpha = 0.14;
       lc.fillStyle = G.pattern(lc, G.tex.grain); lc.fillRect(0, 0, L.width, L.height);
       lc.globalAlpha = 1; lc.globalCompositeOperation = 'source-over';
       if (f.whiteT > 0) { lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = 'rgba(255,250,240,0.7)'; lc.fillRect(0, 0, L.width, L.height); lc.globalCompositeOperation = 'source-over'; } // 맞은 순간 하얗게
       else if (f.flashT > 0) { lc.globalCompositeOperation = "source-atop"; lc.fillStyle = `rgba(175,30,20,${0.55 * f.flashT / 8})`; lc.fillRect(0, 0, L.width, L.height); lc.globalCompositeOperation = "source-over"; }
-      if (f.ex && f.state === 'move') { lc.globalCompositeOperation = 'destination-over'; lc.shadowColor = 'rgba(210,40,20,0.95)'; lc.shadowBlur = 34 * lk; lc.drawImage(L, 0, 0); lc.drawImage(L, 0, 0); lc.shadowBlur = 0; lc.shadowColor = 'transparent'; lc.globalCompositeOperation = 'source-over'; } // 강화 초식: 붉은 기운
-      else if (f.qi >= 100 && f.state !== "ko") { lc.globalCompositeOperation = "destination-over"; lc.shadowColor = "rgba(170,30,20,0.85)"; lc.shadowBlur = 26 * lk * (0.8 + 0.2 * Math.sin(f.t * 0.2)); lc.drawImage(L, 0, 0); lc.shadowBlur = 0; lc.shadowColor = "transparent"; lc.globalCompositeOperation = "source-over"; }
+      // 강화 초식 · 내공 가득: 붉은 기운. 흐림은 1/4 크기 캔버스에서 만들어 키운다 (매 프레임 큰 흐림은 무겁다)
+      if (f.ex && f.state === 'move') { const gl = this.blurSil(L, 34 * lk, 'rgba(210,40,20,0.95)'); lc.globalCompositeOperation = 'destination-over'; lc.drawImage(gl, 0, 0, L.width, L.height); lc.drawImage(gl, 0, 0, L.width, L.height); lc.globalCompositeOperation = 'source-over'; }
+      else if (f.qi >= 100 && f.state !== 'ko') { const gl = this.blurSil(L, 26 * lk * (0.8 + 0.2 * Math.sin(f.t * 0.2)), 'rgba(170,30,20,0.85)'); lc.globalCompositeOperation = 'destination-over'; lc.drawImage(gl, 0, 0, L.width, L.height); lc.globalCompositeOperation = 'source-over'; }
       c.setTransform(k, 0, 0, k, 0, 0);
       c.globalAlpha = f.alpha;
-      if (!G.isTouch) { c.shadowColor = 'rgba(30,20,12,0.4)'; c.shadowBlur = 7 * k; }
       const jx = this.hitstop > 0 && this.joltF === f ? (this.hitstop % 2 ? 1 : -1) * this.joltA * (0.4 + 0.6 * this.hitstop / Math.max(1, this.joltN)) : 0;
+      if (!G.isTouch) c.drawImage(this.blurSil(L, 7 * lk, 'rgba(30,20,12,0.4)', 1), ox + jx, oy, LW, LH); // 몸 둘레 옅은 먹 번짐
       c.drawImage(L, ox + jx, oy, LW, LH);
-      c.shadowBlur = 0; c.shadowColor = 'transparent'; c.globalAlpha = 1;
+      c.globalAlpha = 1;
       if (f.wantAfter) {
         f.wantAfter = false;
         let pc = this.afterPool[this.afterIdx]; if (!pc) { pc = this.afterPool[this.afterIdx] = G.makeCanvas(L.width, L.height); }
@@ -736,6 +770,17 @@
         const pctx = pc.getContext('2d'); pctx.clearRect(0, 0, pc.width, pc.height); pctx.drawImage(L, 0, 0);
         this.fx.afterimage(pc, ox, oy, LW, LH);
       }
+    }
+    // 몸 모양 흐림 그림자: 1/4 크기에서 그림자만 그려 둔다 (그림 자체는 화면 밖으로 밀어 그림자만 남김)
+    blurSil(L, blur, color, slot = 0) {
+      this.silCv = this.silCv || [];
+      const w = Math.ceil(L.width / 4), h = Math.ceil(L.height / 4);
+      let cv = this.silCv[slot]; if (!cv || cv.width !== w || cv.height !== h) cv = this.silCv[slot] = G.makeCanvas(w, h);
+      const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
+      x.shadowColor = color; x.shadowBlur = Math.max(1, blur / 4); x.shadowOffsetX = w + 40;
+      x.drawImage(L, -w - 40, 0, w, h);
+      x.shadowBlur = 0; x.shadowOffsetX = 0; x.shadowColor = 'transparent';
+      return cv;
     }
     renderWorld(fighters) {
       const c = this.ctx, k = this.k;
@@ -759,7 +804,8 @@
       if (this.scene === 'loading') { this.ui.drawLoading(this.loadP); return; }
       if (G.isTouch && innerHeight > innerWidth) { this.ui.drawRotate(); return; }
       this.ui.begin();
-      if (this.scene === 'fight') {
+      if (this.scene === 'fight' && this.assetWait) { c.setTransform(k, 0, 0, k, 0, 0); this.ui.drawAssetWait(this.loadSpin || 0, this.fighters); }
+      else if (this.scene === 'fight') {
         this.renderWorld(this.fighters);
         c.setTransform(k, 0, 0, k, 0, 0);
         if (this.inkT > 0) { const a = Math.min(1, this.inkT / 8); c.globalCompositeOperation = 'saturation'; c.fillStyle = `rgba(128,128,128,${0.9 * a})`; c.fillRect(0, 0, G.W, G.H); c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(20,14,10,${0.16 * a})`; c.fillRect(0, 0, G.W, G.H); } // 반격: 먹빛으로 바램

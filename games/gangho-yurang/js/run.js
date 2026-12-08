@@ -243,7 +243,7 @@
         if (kind === 'hidden') {
           // 흑막 그림이 아직 없으면: 전투는 무형검 자세, 초상·전신은 드러난 모습 그림
           if (!(G.SPRITE_META || {}).heukmak) sprite = 'muhyeong';
-          const has = (n) => !!G.img[n];
+          const has = (n) => G.hasImg(n);
           img = { full: has('heukmak_full') ? 'heukmak_full' : 'boss_heukmak_reveal', portrait: has('heukmak_portrait') ? 'heukmak_portrait' : 'boss_heukmak_reveal',
             cutin: has('heukmak_cutin') ? 'heukmak_cutin' : 'boss_heukmak_reveal' };
           if (has('heukmak_portrait')) face = { cx: 0.54, cy: 0.23, r: 0.14 };
@@ -374,7 +374,7 @@
       const key = r.hiddenWon ? 'true' : r.karma >= 50 ? 'bokgwi' : r.karma <= -50 ? 'hyeopgaek' : 'nangin';
       let first = false;
       G.Records.add((d) => { first = !d.endings[key]; d.endings[key] = true; d.clears[r.diff ?? 1] = true; d.bestCh = 4; });
-      this.ending = { key, first, han: r.han, clues: r.clues, secrets: r.secrets.length }; this.screen = 'ending'; this.t = 0;
+      this.ending = { key, first, han: r.han, clues: r.clues, secrets: r.secrets.length }; this.screen = 'ending'; this.t = 0; G.need([ENDINGS[key].img]);
       G.audio.startMusic('title'); G.audio.play('gong');
     }
 
