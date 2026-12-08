@@ -11,12 +11,13 @@
       this.key = key; this.name = name; this.t = 0;
       const M = G.STAGE_META || {}, im = (n) => G.img['bg_' + key + '_' + n], mt = (n) => M['bg_' + key + '_' + n] || { w: 2560, h: 1080, top: 900, bottom: 900 };
       const nearM = mt('near'), ns = G.WORLD_W / nearM.w;
-      this.near = { c: im('near'), w: G.WORLD_W, h: nearM.h * ns, gy: nearM.top * ns + 34, p: 1 };
+      this.near = { n: 'bg_' + key + '_near', c: im('near'), w: G.WORLD_W, h: nearM.h * ns, gy: nearM.top * ns + 34, p: 1 };
       const midM = mt('mid');
-      this.mid = { c: im('mid'), w: midM.w * 1.05, h: midM.h * 1.05, gy: (midM.bottom + 70) * 1.05, p: 0.5 };
+      this.mid = { n: 'bg_' + key + '_mid', c: im('mid'), w: midM.w * 1.05, h: midM.h * 1.05, gy: (midM.bottom + 70) * 1.05, p: 0.5 };
       const farM = mt('far');
-      this.far = { c: im('far'), w: farM.w * 1.15, h: farM.h * 1.15, gy: (farM.bottom + 300) * 1.15, p: 0.2 };
-      this.front = im('front');
+      this.far = { n: 'bg_' + key + '_far', c: im('far'), w: farM.w * 1.15, h: farM.h * 1.15, gy: (farM.bottom + 300) * 1.15, p: 0.2 };
+      this.front = im('front'); this.frontN = 'bg_' + key + '_front';
+      this.imgs = ['near', 'mid', 'far', 'front'].map((n) => 'bg_' + key + '_' + n);
       this.buildSky();
       this.petals = []; for (let i = 0; i < 26; i++) this.petals.push(this.newPetal(true));
       this.mists = []; for (let i = 0; i < 5; i++) this.mists.push({ x: rand(0, G.WORLD_W), y: rand(-60, -10), w: rand(600, 1000), v: rand(0.2, 0.6), a: rand(0.1, 0.18) });
@@ -42,7 +43,7 @@
       for (const m of this.mists) { m.x += m.v; if (m.x - m.w > G.WORLD_W) m.x = -m.w; }
     }
     drawLayer(ctx, k, cam, L) {
-      if (!L.c) return;
+      if (!L.c) { L.c = G.img[L.n]; if (!L.c) return; } // 뒤쪽 장 배경은 나중에 받아 온다
       const s = lerp(1, cam.z, L.p), dx = -(cam.x - G.WORLD_W / 2) * L.p * cam.z;
       const gy = G.SCREEN_GROUND - cam.y * cam.z * L.p;
       ctx.setTransform(k * s, 0, 0, k * s, k * (G.W / 2 + dx + cam.sx * L.p), k * (gy + cam.sy * L.p));
@@ -81,6 +82,7 @@
     drawFront(ctx, k, cam) {
       cam.apply(ctx, k);
       for (const p of this.petals) if (p.front) this.drawPetal(ctx, p);
+      if (!this.front) this.front = G.img[this.frontN];
       if (this.front) {
         ctx.setTransform(k, 0, 0, k, 0, 0);
         const w = G.W * 1.12, h = w * this.front.height / this.front.width;

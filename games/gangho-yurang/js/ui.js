@@ -57,6 +57,20 @@
       G.text(c, '먹을 가는 중…', G.W / 2, G.H / 2 + 120, 34, 'rgba(22,17,13,0.7)');
     }
 
+    // 판에 쓸 그림을 받는 동안 (보통 한순간)
+    drawAssetWait(t, fighters) {
+      const c = this.ctx;
+      c.fillStyle = PAPER; c.fillRect(0, 0, G.W, G.H);
+      if (fighters && fighters.length === 2) {
+        this.fullArt(fighters[0].sect.img.full, 430, 120, 860, 0.9);
+        this.fullArt(fighters[1].sect.img.full, G.W - 430, 120, 860, 0.9, true);
+      }
+      G.text(c, '對', G.W / 2, G.H / 2 - 40, 200, RED);
+      const n = 3, a = (t / 12) % n;
+      for (let i = 0; i < n; i++) { c.fillStyle = `rgba(22,17,13,${0.25 + 0.6 * (Math.abs(i - a) < 0.5 ? 1 : 0)})`; c.beginPath(); c.arc(G.W / 2 + (i - 1) * 46, G.H / 2 + 120, 11, 0, Math.PI * 2); c.fill(); }
+      G.text(c, '먹을 가는 중…', G.W / 2, G.H / 2 + 190, 40, 'rgba(22,17,13,0.75)');
+    }
+
     // ------------------------------------------------------------- 제목
     drawTitle(menu) {
       const c = this.ctx, g = this.g;
@@ -70,7 +84,7 @@
       G.text(c, '江 湖 流 浪', cx, 372, 34, 'rgba(22,17,13,0.8)', { serif: true, weight: 700 });
       G.seal(c, cx + 320, 180, 78, '復讐', -0.08);
       G.text(c, '— 혈월야, 사부를 잃은 밤 —', cx, 430, 36, 'rgba(22,17,13,0.75)');
-      const n = menu.items.length, y0 = n > 5 ? 515 : 580, dy = n > 5 ? Math.min(70, 460 / (n - 1)) : 96, fs = n > 8 ? 44 : n > 5 ? 52 : 62, bh = n > 8 ? 50 : n > 5 ? 60 : 72;
+      const n = menu.items.length, y0 = n > 5 ? 500 : 580, dy = n > 5 ? Math.min(70, 430 / (n - 1)) : 96, fs = n > 8 ? 44 : n > 5 ? 52 : 62, bh = n > 8 ? 50 : n > 5 ? 60 : 72;
       menu.items.forEach((it, i) => {
         const y = y0 + i * dy, sel = i === menu.sel;
         if (sel) { c.fillStyle = 'rgba(22,17,13,0.92)'; G.brushBarPath(c, cx - 250, y - bh / 2, 500, bh, 9 + i); c.fill(); }
@@ -78,8 +92,18 @@
         if (it.note) G.text(c, it.note, cx + 265, y + 4, 26, 'rgba(163,36,26,0.85)', { align: 'left' });
         this.region(cx - 260, y - dy / 2, 520, dy, () => g.menuPick(i));
       });
-      G.text(c, G.touchUI ? '눌러서 선택' : '↑·↓ 로 고르고 Z 또는 Enter 로 결정', cx, 1010, 28, 'rgba(22,17,13,0.65)', { serif: true });
+      G.text(c, G.touchUI ? '눌러서 선택' : '↑·↓ 로 고르고 Z 또는 Enter 로 결정', cx, 1036, 28, 'rgba(22,17,13,0.65)', { serif: true });
       G.text(c, '검증판 v0.4', G.W - 24, G.H - 22, 22, 'rgba(22,17,13,0.45)', { serif: true, align: 'right' });
+      // 전체 화면 버튼 (오른쪽 위)
+      if (G.fs.show()) {
+        const on = G.fs.on(), bx = G.W - 190, by = 36, bw = 160, bh = 58;
+        c.fillStyle = 'rgba(22,17,13,0.85)'; G.brushBarPath(c, bx, by, bw, bh, 4); c.fill();
+        const ix = bx + 30, iy = by + bh / 2; c.strokeStyle = PAPER; c.lineWidth = 4; c.beginPath();
+        for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { c.moveTo(ix + sx * 13, iy + sy * 5); c.lineTo(ix + sx * 13, iy + sy * 13); c.lineTo(ix + sx * 5, iy + sy * 13); } // 네 모서리 꺾쇠
+        c.stroke();
+        G.text(c, on ? '창 화면' : '전체 화면', bx + 98, iy + 2, 26, PAPER, { serif: true, weight: 700 });
+        this.region(bx - 10, by - 10, bw + 20, bh + 20, () => G.fs.toggle());
+      }
     }
 
     // ------------------------------------------------------------- 문파 선택
@@ -333,7 +357,7 @@
           c.fillStyle = danger ? `rgba(200,120,30,${0.7 + 0.3 * Math.sin(this.time * 0.4)})` : 'rgba(120,96,60,0.75)';
           c.fillRect(gx, y + 33, gw, 6);
         }
-        G.text(c, f.name + (g.mode === 'solo' && i === 1 && !g.tut ? ' (CPU)' : ''), left ? x0 : x0 + len, 160, 44, INK, { align: left ? 'left' : 'right', stroke: 'rgba(236,226,204,0.8)', strokeW: 6 });
+        G.text(c, f.name + (g.mode === 'solo' && i === 1 && !g.tut ? ' (CPU)' : ''), left ? x0 + 18 : x0 + len - 18, 164, G.touchUI ? 48 : 44, INK, { align: left ? 'left' : 'right', stroke: 'rgba(236,226,204,0.8)', strokeW: 6 });
         for (let w = 0; w < 2; w++) {
           const sx = left ? x0 + len - 20 - w * 34 : x0 + 20 + w * 34;
           if (g.wins[i] > w) G.seal(c, sx, 160, 26, '勝', 0); else { c.strokeStyle = 'rgba(163,36,26,0.45)'; c.lineWidth = 2; c.strokeRect(sx - 12, 148, 24, 24); }

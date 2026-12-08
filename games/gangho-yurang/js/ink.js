@@ -44,15 +44,52 @@
     for (const n of ['1', '2', 'ult']) if (!G.IMAGES.includes('skill_' + pre + '_' + n)) G.IMAGES.push('skill_' + pre + '_' + n);
   }
   G.IMAGES.push('ui_silver', 'scroll_common', 'scroll_heritage', 'scroll_stolen', 'ko_hwasan', 'ko_jongnam', 'ko_paeng', 'ko_sorim', 'ko_dang', 'ko_emei', 'ko_jegal');
-  G.loadImages = function (onProgress) {
-    let done = 0; const n = G.IMAGES.length;
-    return Promise.all(G.IMAGES.map((name) => new Promise((res) => {
+  // 큰 그림(캐릭터 아틀라스 · 필살 컷인 · 마무리 컷신 · 필살 이펙트 · 엔딩 · 뒤쪽 장 배경)은
+  // 처음부터 모두 받지 않고, 쓰기 직전에 받아서 미리 풀어 둔다 (휴대폰 메모리 · 첫 로딩 시간)
+  G.ALL_IMAGES = new Set(G.IMAGES);
+  G.isLazy = (n) => /^atl\/|_cutin$|^ko_|^fx_ult_|^fx_boss_|^end_|^bg_(ch2|ch3|ch4|hidden)_|^boss_heukmak_/.test(n);
+  G.hasImg = (n) => !!G.img[n] || (G.ALL_IMAGES.has(n) && !G.MISSING.has(n));
+  G.MISSING = new Set();
+  const pending = {};
+  function loadOne(name) {
+    if (G.img[name]) return Promise.resolve();
+    if (pending[name]) return pending[name];
+    return (pending[name] = new Promise((res) => {
       const im = new Image();
-      im.onload = () => { G.img[name] = im; onProgress(++done / n); res(); };
-      im.onerror = () => { console.warn('이미지 없음:', name); onProgress(++done / n); res(); };
+      const done = () => { delete pending[name]; res(); };
+      im.onload = () => {
+        // 미리 풀어 두면 처음 그릴 때 화면이 멈칫하지 않는다
+        const keep = () => { G.img[name] = im; done(); };
+        if (im.decode) im.decode().then(keep, keep); else keep();
+      };
+      im.onerror = () => { G.MISSING.add(name); console.warn('이미지 없음:', name); done(); };
       im.src = 'assets/img/' + name + '.webp';
-    })));
+    }));
+  }
+  G.loadImages = function (onProgress) {
+    const list = G.IMAGES.filter((n) => !G.isLazy(n));
+    let done = 0; const n = list.length;
+    return Promise.all(list.map((name) => loadOne(name).then(() => onProgress(++done / n))));
   };
+  // 필요한 그림을 받아 둔다 (이미 있으면 바로 끝남)
+  G.need = function (names) {
+    const list = [...new Set(names)].filter((n) => n && G.ALL_IMAGES.has(n) && !G.img[n] && !G.MISSING.has(n));
+    for (const n of list) if (n.startsWith('atl/')) G.atlUse[n] = ++G.atlClock;
+    return Promise.all(list.map(loadOne));
+  };
+  G.ready = (names) => names.every((n) => !n || !G.ALL_IMAGES.has(n) || G.img[n] || G.MISSING.has(n));
+  // 캐릭터 아틀라스는 최근에 쓴 것 몇 장만 남기고 버린다 (한 장이 풀면 30~45MB)
+  G.atlUse = {}; G.atlClock = 0; G.ATL_KEEP = 3;
+  G.trimAtlases = function (keep) {
+    for (const n of keep) if (n && n.startsWith('atl/')) G.atlUse[n] = ++G.atlClock;
+    if (G.KEEP_ALL) return;
+    const drop = (n) => { const im = G.img[n]; delete G.img[n]; if (im) { im.onload = im.onerror = null; im.src = ''; } };
+    const held = Object.keys(G.img).filter((n) => n.startsWith('atl/')).sort((a, b) => (G.atlUse[b] || 0) - (G.atlUse[a] || 0));
+    for (const n of held.slice(G.ATL_KEEP)) if (!keep.includes(n)) drop(n);
+    // 컷인 · 마무리 컷신 · 필살 이펙트도 이번 판 것이 아니면 버린다 (다시 필요하면 또 받는다)
+    for (const n of Object.keys(G.img)) if (/_cutin$|^ko_|^fx_ult_|^fx_boss_/.test(n) && !keep.includes(n) && !(G.keepFx || []).includes(n)) drop(n);
+  };
+
 
   // ------------------------------------------------------------- 절차적 질감
   G.tex = {};
@@ -186,6 +223,7 @@
   G.FONT_SERIF = "'Noto Serif KR',serif";
   G.text = function (ctx, str, x, y, size, color, opt = {}) {
     ctx.save();
+    if (G.touchUI && size < 27 && !opt.keep) size = size < 22 ? size + 5 : 27; // 휴대폰에서 작은 안내 글씨가 읽히도록
     ctx.font = `${opt.weight || ''} ${size}px ${opt.serif ? G.FONT_SERIF : G.FONT_BRUSH}`;
     ctx.textAlign = opt.align || 'center'; ctx.textBaseline = opt.base || 'middle';
     if (opt.alpha != null) ctx.globalAlpha *= opt.alpha;

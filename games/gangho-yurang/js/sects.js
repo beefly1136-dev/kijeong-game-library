@@ -85,7 +85,7 @@
     hwasan: {
       key: 'hwasan', sprite: 'hwasan', name: '화산파', title: '매화검수', hanja: '華山', seal: '華',
       desc: '빠른 쾌검으로 몰아친다. 연속 공격과 순간 접근에 능하지만 몸이 가볍다.',
-      hp: 100, walk: 8.6, back: 6.2, dash: 26, jump: -27, chipMul: 0.7, scale: 1.15, size: 1,
+      hp: 90, walk: 8.6, back: 6.2, dash: 26, jump: -27, chipMul: 0.7, scale: 1.15, size: 1,
       img: { full: 'hwasan_full', portrait: 'hwasan_portrait', cutin: 'hwasan_cutin' }, ultFx: 'fx_ult_hwasan',
       face: { cx: 0.61, cy: 0.37, r: 0.19 },
       skills: [
@@ -100,7 +100,7 @@
                  { from: 17, to: 22, box: [-40, -390, 320, -50], dmg: 6, stun: 24, kb: 13, lvl: 'H', ang: -0.6, petals: 16, sw: { img: 'fx_slash_02', x: 160, y: -260, w: 720, rot: -12 } }],
           chain: { after: 26, onHit: true, to: ['ULT'] } },
         S2: { name: '암향부동', cost: 30, frames: [[3, 'ahW', 'out'], [7, 'dash', 'lin'], [3, 'ahH', 'snap'], [14, 'idle', 'io']],
-          invuln: [2, 10], ghost: [2, 10], vanish: [2, 10], sfx: [[2, 'vanish'], [10, 'swingL']],
+          invuln: [2, 8], ghost: [2, 10], vanish: [2, 10], sfx: [[2, 'vanish'], [10, 'swingL']],
           onFrame(f, me, opp) { if (f >= 3 && f < 10) { me.vx = me.facing * 31; } if (f === 10) { me.vx = me.facing * 4; me.faceTo(opp); } },
           hits: [{ from: 10, to: 13, box: [50, -285, 380, -185], dmg: 10, stun: 22, kb: 10, lvl: 'H', ang: 0, petals: 8, sw: { img: 'fx_thrust_01', x: 290, y: -285, w: 780 } }],
           chain: { after: 13, onHit: true, to: ['ULT'] } },
@@ -111,7 +111,7 @@
     jongnam: {
       key: 'jongnam', sprite: 'jongnam', name: '종남파', title: '운해검객', hanja: '終南', seal: '終',
       desc: '정직한 중검. 단단한 막기와 상대의 수를 읽는 간파에 능하다.',
-      hp: 100, walk: 7.4, back: 5.8, dash: 22, jump: -26, chipMul: 0.7, scale: 1.15, size: 1,
+      hp: 110, walk: 7.8, back: 6.0, dash: 23, jump: -26, chipMul: 0.7, scale: 1.15, size: 1,
       img: { full: 'jongnam_full', portrait: 'jongnam_portrait', cutin: 'jongnam_cutin' }, ultFx: 'fx_ult_jongnam',
       face: { cx: 0.56, cy: 0.33, r: 0.19 },
       skills: [
@@ -119,7 +119,7 @@
         { key: 'S2', name: '운해검류', input: '앞 + 초식', desc: '구름을 타듯 미끄러지며 길게 벤다' },
         { key: 'ULT', name: '태을검강', input: '공격 + 초식', desc: '필살 · 하늘에서 산만 한 검강을 내리꽂는다' },
       ],
-      moves: Object.assign(normals({ sp: 1 }), {
+      moves: Object.assign(normals({ sp: 0, dmg: 1.08 }), {
         S1: { name: '종남일기', cost: 25, frames: [[4, 'stance', 'out'], [28, 'stance', 'lin'], [10, 'idle', 'io']], counter: [3, 30], sfx: [[1, 'wind']], mistAura: true, hits: [] },
         RIP: { name: '종남일기 · 반격', frames: [[2, 'Hw', 'snap'], [4, 'Hh', 'snap'], [18, 'idle', 'io']], invuln: [0, 6], sfx: [[1, 'swingH']],
           onFrame(f, me, opp) { if (f === 0) { me.faceTo(opp); me.x = G.clamp(opp.x - me.facing * 200, 150, G.WORLD_W - 150); } },
@@ -134,7 +134,7 @@
     peng: {
       key: 'peng', sprite: 'paeng', name: '하북팽가', title: '오호도객', hanja: '彭家', seal: '彭',
       desc: '느리지만 한 방이 크다. 상단 내려베기와 초식은 맞아도 끊기지 않는다.',
-      hp: 100, walk: 6.4, back: 4.8, dash: 19, jump: -25, chipMul: 0.7, scale: 1.2, size: 1.08,
+      hp: 93, walk: 6.4, back: 4.8, dash: 19, jump: -25, chipMul: 0.7, scale: 1.2, size: 1.08,
       img: { full: 'peng_full', portrait: 'peng_portrait', cutin: 'peng_cutin' }, ultFx: 'fx_ult_paeng',
       face: { cx: 0.61, cy: 0.36, r: 0.2 },
       skills: [
@@ -158,7 +158,7 @@
     shaolin: {
       key: 'shaolin', sprite: 'sorim', name: '소림사', title: '나한무승', hanja: '少林', seal: '少',
       desc: '단단한 몸과 빠른 주먹. 백보신권으로 먼 거리도 친다.',
-      hp: 100, walk: 7.6, back: 5.6, dash: 22, jump: -26, chipMul: 0.7, scale: 1.12, size: 1.02,
+      hp: 112, walk: 7.6, back: 5.6, dash: 22, jump: -26, chipMul: 0.7, scale: 1.12, size: 1.02,
       img: { full: 'shaolin_full', portrait: 'shaolin_portrait', cutin: 'shaolin_cutin' }, ultFx: 'fx_ult_sorim',
       face: { cx: 0.52, cy: 0.36, r: 0.21 },
       skills: [
@@ -182,7 +182,7 @@
     tang: {
       key: 'tang', sprite: 'dang', name: '사천당가', title: '만천비화', hanja: '唐門', seal: '唐',
       desc: '가장 빠르지만 몸이 약하다. 비도와 독안개로 거리를 지배한다.',
-      hp: 100, walk: 8.8, back: 6.6, dash: 27, jump: -28, chipMul: 0.7, scale: 1.1, size: 0.96,
+      hp: 110, walk: 8.8, back: 6.6, dash: 27, jump: -28, chipMul: 0.7, scale: 1.1, size: 0.96,
       img: { full: 'tang_full', portrait: 'tang_portrait', cutin: 'tang_cutin' }, ultFx: 'fx_ult_dang',
       face: { cx: 0.57, cy: 0.36, r: 0.19 },
       skills: [
@@ -241,7 +241,7 @@
   G.SECTS.jegal = {
     key: 'jegal', sprite: 'jegal', name: '제갈세가', title: '철선책사', hanja: '諸葛', seal: '諸',
     desc: '던지면 돌아오는 쇠살 부채와 땅에 까는 진으로 거리를 두고 상대를 묶는다.',
-    hp: 100, walk: 7.6, back: 6.4, dash: 23, jump: -26, chipMul: 0.7, scale: 1.15, size: 1,
+    hp: 92, walk: 7.6, back: 6.4, dash: 23, jump: -26, chipMul: 0.7, scale: 1.15, size: 1,
     img: { full: 'jegal_full', portrait: 'jegal_portrait', cutin: 'jegal_cutin' }, ultFx: 'fx_ult_jegal',
     face: { cx: 0.6, cy: 0.31, r: 0.17 },
     skills: [
@@ -270,7 +270,7 @@
 
   // ----- 원수 전용 초식 (그림이 있으면 그것을, 없으면 비슷한 기존 이펙트를 쓴다)
   G.bossMoves = function (key) {
-    const I = (a, b) => (G.img[a] ? a : b);
+    const I = (a, b) => (G.hasImg(a) ? a : b);
     const fin = (m, k) => { m.key = k; m.total = m.frames.reduce((x, f) => x + f[0], 0); m.hits = m.hits || [];
       const f = m.hits.map((h) => h.from).concat((m.proj || []).map((p) => p.f)); m.firstHit = f.length ? Math.min(...f) : (m.counter ? m.counter[0] : 999); return m; };
     const out = {};
