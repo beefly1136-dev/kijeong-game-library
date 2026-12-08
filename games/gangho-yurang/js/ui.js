@@ -32,9 +32,10 @@
       else c.drawImage(im, x - w / 2, y, w, h);
       c.restore();
     }
-    portrait(sect, cx, cy, r, grey = false) {
-      const im = G.img[sect.img.portrait], c = this.ctx; if (!im) return;
-      const f = sect.face || { cx: 0.5, cy: 0.38, r: 0.24 };
+    portrait(sect, cx, cy, r, grey = false, sal = false) {
+      const salIm = sal && sect.img.sal && G.img[sect.img.sal];
+      const im = salIm || G.img[sect.img.portrait], c = this.ctx; if (!im) return;
+      const f = (salIm ? sect.salFace : sect.face) || { cx: 0.5, cy: 0.38, r: 0.24 };
       c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
       c.fillStyle = '#e6dcc2'; c.fillRect(cx - r, cy - r, r * 2, r * 2);
       const side = f.r * 2 * im.width; // 정사각형으로 잘라야 세로로 긴 그림도 얼굴이 찌그러지지 않는다
@@ -105,9 +106,10 @@
         G.text(c, s.title, x, 700, 38, 'rgba(22,17,13,0.75)', { align });
         wrap(s.desc, 17).forEach((ln, i) => G.text(c, ln, x, 752 + i * 34, 25, 'rgba(22,17,13,0.82)', { align, serif: true }));
         s.skills.forEach((k, i) => {
-          const y = 876 + i * 42;
-          G.text(c, k.name, x, y, 36, i === 2 ? RED : INK, { align });
-          G.text(c, k.input, x + (align === 'left' ? 150 : -150), y + 2, 21, 'rgba(22,17,13,0.6)', { align, serif: true });
+          const y = 876 + i * 42, icon = k.img && G.img[k.img], sg = align === 'left' ? 1 : -1, off = icon ? 48 : 0;
+          if (icon) { const ix = align === 'left' ? x : x - 38; c.drawImage(icon, ix, y - 30, 38, 38); c.strokeStyle = 'rgba(22,17,13,0.6)'; c.lineWidth = 2; c.strokeRect(ix, y - 30, 38, 38); }
+          G.text(c, k.name, x + sg * off, y, 36, i === 2 ? RED : INK, { align });
+          G.text(c, k.input, x + sg * (150 + off), y + 2, 21, 'rgba(22,17,13,0.6)', { align, serif: true });
         });
       };
       if (!runDiff) info(s1, 600, 'left', sel.mode !== 'versus' ? '나' : '1P');
@@ -115,13 +117,13 @@
       if (sel.mode === 'story' && G.STORIES[s1.key] && !s1.locked) G.text(c, `「${G.STORIES[s1.key].title}」` + ((G.Records.get().stories || {})[s1.key] ? '  · 완료' : ''), 600, 545, 38, RED, { align: 'left' });
       if (sel.mode === 'trial' && !s1.locked) G.text(c, `과제 ${Math.min((G.Records.get().trials || {})[s1.key] || 0, 7)} / 7 완료`, 600, 545, 38, RED, { align: 'left' });
       // 문파 카드
-      const cw = 150, gap = 26, total = order.length * cw + (order.length - 1) * gap, x0 = G.W / 2 - total / 2, cy = 360;
+      const many = order.length > 6, cw = many ? 128 : 150, gap = many ? 16 : 26, pr = many ? 56 : 64, total = order.length * cw + (order.length - 1) * gap, x0 = G.W / 2 - total / 2, cy = 360;
       order.forEach((k, i) => {
         const s = G.SECTS[k], cx = x0 + i * (cw + gap) + cw / 2;
-        this.portrait(s, cx, cy, 64, !!s.locked);
-        G.text(c, s.name, cx, cy + 100, 36, s.locked ? 'rgba(22,17,13,0.45)' : INK);
+        this.portrait(s, cx, cy, pr, !!s.locked);
+        G.text(c, s.name, cx, cy + 100, many ? 31 : 36, s.locked ? 'rgba(22,17,13,0.45)' : INK);
         if (s.locked) G.text(c, '준비 중', cx, cy + 134, 22, 'rgba(163,36,26,0.7)', { serif: true });
-        const mark = (who, col, dy) => { c.strokeStyle = col; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, 82 + dy, 0, Math.PI * 2); c.stroke(); G.text(c, who, cx, cy - 98 - dy, 30, col); };
+        const mark = (who, col, dy) => { c.strokeStyle = col; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, pr + 18 + dy, 0, Math.PI * 2); c.stroke(); G.text(c, who, cx, cy - pr - 34 - dy, 30, col); };
         if (sel.cur[0] === i && (sel.mode === 'versus' || sel.step === 0)) mark(sel.mode !== 'versus' ? '나' : '1P', RED, 0);
         if (sel.cur[1] === i && (sel.mode === 'versus' || (soloish && sel.step === 1))) mark(sel.mode === 'solo' ? 'CPU' : sel.mode === 'practice' ? '허수' : '2P', '#2b3a52', 10);
         this.region(cx - 80, cy - 90, 160, 240, () => g.selectTap(i));
@@ -298,7 +300,8 @@
       const c = this.ctx, g = this.g;
       g.fighters.forEach((f, i) => {
         const left = i === 0, s = f.sect;
-        this.portrait(s, left ? 108 : G.W - 108, 104, 72);
+        const sal = left && g.runFight && g.run && g.run.r && g.run.r.karma >= 50; // 살기가 높으면 얼굴이 바뀐다
+        this.portrait(s, left ? 108 : G.W - 108, 104, 72, false, sal);
         const len = 660, x0 = left ? 204 : G.W - 204 - len, y = 56;
         const bar = (w, fill, seed, h = 30, yy = y) => { if (w < 2) return; const x = left ? x0 : x0 + len - w; if (G.brushBarPath(c, x, yy, w, h, seed)) { c.fillStyle = fill; c.fill(); } };
         bar(len, 'rgba(22,17,13,0.14)', 3 + i);

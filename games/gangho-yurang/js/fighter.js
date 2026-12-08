@@ -30,6 +30,7 @@
     ultEnd: V(15, 0, 0, 0, 1, 1, true),
     glideW: V(0, -6, -10), glide: V(12, 4, 16, 6),
     ultRaise: V(14, 0, 0, -10, 1, 1.03), ultDown: V(5, 6, 24),
+    formation: V(12, 6, 10, 0, 1, 0.94),
   };
   // 새 자세 그림 (16~35). 그림이 들어오면 ALT 자세를 쓰고, 없으면 위 SP 자세로 흉내 낸다.
   //   16 앉기 · 17 앉아 막기 · 18 앉아 쓸기 · 19 착지(웅크림)        ← _sil_crouch
@@ -38,6 +39,7 @@
   //   28 찌르기 준비 · 29 가로베기 준비 · 30 공중베기 준비 · 31 하단 준비 ← _sil_windup
   //   32 가벼운 맞음 · 33 막기 충격 · 34 일어서기 · 35 휘청임           ← _sil_hit
   const ALT = { bdash: V(36, -4, -6), // 뒤로 물러나는 그림이 있는 문파 (아미파)
+    formation: V(37, 0, 10), // 땅에 손바닥을 짚어 진을 그림 (제갈세가)
 
     crouch: V(16), cguard: V(17), cblock: V(17, -4, -10), LOh: V(18, 0, 10), land: V(19),
     jump0: V(24), jump: V(25), jumpTop: V(26), fall: V(27),
@@ -47,7 +49,7 @@
   SP.jump0 = V(2, 4, 0, 8, 1.03, 0.9); SP.jumpTop = SP.jump; SP.hitH = SP.hit; // 세게 맞으면 원래 맞는 그림, 가볍게 맞으면 32번
   // 그림이 없을 때 대신 쓸 자세 번호 (차례로 따라간다)
   const FB = { 12: 6, 13: 3, 14: 2, 15: 0, 16: 12, 17: 12, 18: 5, 19: 2, 20: 0, 21: 0, 22: 0, 23: 0, 24: 2, 25: 3, 26: 3, 27: 3,
-    28: 2, 29: 0, 30: 3, 31: 0, 32: 8, 33: 2, 34: 2, 35: 8, 36: 2 };
+    28: 2, 29: 0, 30: 3, 31: 0, 32: 8, 33: 2, 34: 2, 35: 8, 36: 2, 37: 12 };
   const LYING = 10;
   const SPRITE_H = 440; // 화면 기준 서 있는 키 (월드 픽셀)
 
@@ -214,7 +216,7 @@
       const qcf = this.cmdIn([2, 3, 6], 18), qcb = this.cmdIn([2, 1, 4], 18);
       const key = qcf ? 'S2' : qcb ? 'S1' : fwd ? 'S2' : 'S1', m = M[key];
       if (!m || (chainTo && !chainTo.includes(key))) return false;
-      if (m.proj && !m.proj[0].zone && game.projs && game.projs.some((p) => p.owner === this && !p.zone && !p.done)) { G.audio.play('deny'); game.fx.text(this.x, this.y - 470, '아직 날아가는 중', '#5e554c', 40); return false; }
+      if (m.proj && !m.proj[0].zone && !m.proj[0].trap && game.projs && game.projs.some((p) => p.owner === this && !p.zone && !p.trap && !p.done)) { G.audio.play('deny'); game.fx.text(this.x, this.y - 470, '아직 날아가는 중', '#5e554c', 40); return false; }
       const ex = this.inp.guard && this.qi >= G.QS;
       if (ex) this.qi -= G.QS;
       this.startMove(key, opp, game);

@@ -344,20 +344,41 @@
     // ----- 투사체 · 장판 (권풍 · 비도 · 독안개)
     spawnProj(owner, s) {
       const dir = owner.facing;
+      if (s.trap) for (const q of this.projs) if (q.owner === owner && q.trap) q.life = Math.min(q.life, 12); // 진은 하나만
       this.projs.push({
         owner, ex: owner.ex, cmd: owner.cmd, x: owner.x + dir * s.x, y: owner.y + s.y, vx: dir * (s.vx || 0), vy: s.vy || 0, drag: s.drag || 1, life: s.life || 40, max: s.life || 40,
         w: s.w || 120, h: s.h || 120, img: s.img, imgW: s.imgW || 200, rot: (s.rot || 0) * dir, vr: (s.vr || 0) * dir, flip: dir < 0,
         hit: s.hit, zone: !!s.zone, every: s.every || 15, zdmg: s.zdmg || 1, tick: 0, done: false, alpha: s.alpha ?? 1,
+        boomer: !!s.boomer, hit2: s.hit2, back: false, cd: 0, trap: !!s.trap, arm: s.arm || 0,
       });
     }
     updateProjs() {
       for (const p of this.projs) {
-        p.life--; p.x += p.vx; p.y += p.vy; p.vx *= p.drag; p.rot += p.vr; if (p.tick > 0) p.tick--;
-        if (p.x < 60 || p.x > G.WORLD_W - 60) p.life = Math.min(p.life, 4);
+        p.life--; p.x += p.vx; p.y += p.vy; p.vx *= p.drag; p.rot += p.vr; if (p.tick > 0) p.tick--; if (p.cd > 0) p.cd--; if (p.arm > 0) p.arm--;
+        if (p.boomer) {
+          // 선풍회류: 앞으로 날아가다 느려져 주인에게 되돌아온다
+          const o = p.owner, tx = o.x, ty = o.y - 280, home = Math.sign(tx - p.x) || 1;
+          if (!p.back) { p.vx -= Math.sign(p.vx) * 0.85; if (Math.abs(p.vx) < 1.6 || p.x < 80 || p.x > G.WORLD_W - 80) { p.back = true; p.cd = 0; } }
+          else { p.vx = G.clamp(p.vx + home * 2.2, -30, 30); p.vy = (ty - p.y) * 0.08; p.flip = p.vx < 0;
+            if (Math.abs(tx - p.x) < 70 || p.life < 2) { p.life = 0; if (o.state === 'idle' || o.state === 'walk') this.fx.sparks(p.x, p.y, o.facing); continue; } }
+          p.age = (p.age || 0) + 1; p.life = p.age > 200 ? 0 : Math.max(p.life, 2); if (!p.life) continue;
+        } else if (p.x < 60 || p.x > G.WORLD_W - 60) p.life = Math.min(p.life, 4);
         const d = this.opp(p.owner);
-        if (this.fstate !== 'fight' || p.done || d.invuln > 0 || ['down', 'getup', 'ko', 'locked'].includes(d.state)) continue;
+        if (this.fstate !== 'fight' || p.done || p.cd > 0 || p.arm > 0 || d.invuln > 0 || ['down', 'getup', 'ko', 'locked'].includes(d.state)) continue;
+        if (p.trap && d.y < 0) continue; // 진은 땅을 밟아야 걸린다
         const A = [p.x - p.w / 2, p.y - p.h / 2, p.x + p.w / 2, p.y + p.h / 2], B = this.hurt(d);
         if (!(A[0] < B[2] && A[2] > B[0] && A[1] < B[3] && A[3] > B[1])) continue;
+        if (p.boomer) {
+          // 갈 때 한 번 · 올 때 한 번
+          const h = p.back ? (p.hit2 || p.hit) : p.hit; p.cd = 999;
+          if (p.back) { p.done = true; p.life = Math.min(p.life, 5); }
+          this.resolve(p.owner, d, h, A, B, p); continue;
+        }
+        if (p.trap) {
+          p.done = true; p.life = Math.min(p.life, 18);
+          this.fx.text(d.x, d.y - 470, '팔진도', '#a3241a', 70); this.fx.ring(p.x, -20, 70, 40, 26);
+          this.resolve(p.owner, d, p.hit, A, B, p); if (d.state === 'hit') d.vx = 0; continue;
+        }
         if (p.zone) {
           if (p.tick > 0) continue;
           p.tick = p.every; this.damage(d, p.zdmg); d.flashT = 5; d.lagT = 45;
@@ -369,7 +390,7 @@
     drawProjs(ctx) {
       for (const p of this.projs) {
         const im = G.img[p.img]; if (!im) continue;
-        const a = p.alpha * (p.zone ? Math.min(1, p.life / 30, (p.max - p.life) / 12) : Math.min(1, p.life / 6));
+        const a = p.alpha * (p.zone || p.trap ? Math.min(1, p.life / 30, (p.max - p.life) / 12) : Math.min(1, p.life / 6));
         this.fx.drawImgP(ctx, im, p.x, p.y, p.imgW, p.rot, p.flip, false, a);
       }
     }
@@ -420,7 +441,7 @@
     }
     resolve(a, d, h, A, B, proj) {
       a.contact = true;
-      const dir = proj ? (Math.sign(proj.vx) || Math.sign(d.x - proj.x) || 1) : (Math.sign(d.x - a.x) || a.facing);
+      const dir = proj && proj.boomer ? (Math.sign(d.x - a.x) || a.facing) : proj ? (Math.sign(proj.vx) || Math.sign(d.x - proj.x) || 1) : (Math.sign(d.x - a.x) || a.facing);
       const hx = (Math.max(A[0], B[0]) + Math.min(A[2], B[2])) / 2, hy = (Math.max(A[1], B[1]) + Math.min(A[3], B[3])) / 2;
       // 간파 (종남일기) — 투사체는 간파하면 그냥 튕겨냄
       if (d.state === 'move' && d.move.counter && d.mf >= d.move.counter[0] && d.mf < d.move.counter[1] && !(a.move && a.move.ult)) {
