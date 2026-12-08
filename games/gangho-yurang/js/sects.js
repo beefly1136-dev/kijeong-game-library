@@ -206,7 +206,7 @@
     key: 'emei', sprite: 'emei', name: '아미파', title: '월하검희', hanja: '峨嵋', seal: '峨',
     desc: '연검과 불진을 쓴다. 날아오는 기술을 지우고, 물러났다가 파고드는 반격에 능하다.',
     hp: 100, walk: 8.0, back: 7.0, dash: 25, jump: -27, chipMul: 0.7, scale: 1.12, size: 1,
-    img: { full: 'emei_full', portrait: 'emei_portrait', cutin: 'emei_cutin' }, ultFx: 'fx_ult_jongnam',
+    img: { full: 'emei_full', portrait: 'emei_portrait', cutin: 'emei_cutin' }, ultFx: 'fx_ult_emei',
     face: { cx: 0.55, cy: 0.26, r: 0.16 },
     skills: [
       { key: 'S1', name: '불광보조', input: '초식', desc: '불진으로 빛의 원을 그려 날아오는 기술을 지운다 (2타)' },
@@ -237,7 +237,36 @@
       ULT: dropUlt('금정월광', 35),
     }),
   };
-  G.SECT_ORDER = ['hwasan', 'jongnam', 'peng', 'shaolin', 'tang', 'emei'];
+  // 제갈세가: 철선(쇠살 부채) · 던지면 돌아오는 부채와 땅에 까는 팔진도로 거리를 두는 책사
+  G.SECTS.jegal = {
+    key: 'jegal', sprite: 'jegal', name: '제갈세가', title: '철선책사', hanja: '諸葛', seal: '諸',
+    desc: '던지면 돌아오는 쇠살 부채와 땅에 까는 진으로 거리를 두고 상대를 묶는다.',
+    hp: 100, walk: 7.6, back: 6.4, dash: 23, jump: -26, chipMul: 0.7, scale: 1.15, size: 1,
+    img: { full: 'jegal_full', portrait: 'jegal_portrait', cutin: 'jegal_cutin' }, ultFx: 'fx_ult_jegal',
+    face: { cx: 0.5, cy: 0.4, r: 0.22 },
+    skills: [
+      { key: 'S1', name: '선풍회류', input: '초식', desc: '부채를 던지면 날아갔다가 되돌아온다 (갈 때 1타 · 올 때 1타)' },
+      { key: 'S2', name: '팔진도', input: '앞 + 초식', desc: '앞쪽 땅에 팔괘 진을 깐다. 밟으면 발이 묶인다 (막을 수 없음)' },
+      { key: 'ULT', name: '천기신산', input: '공격 + 초식', desc: '필살 · 하늘의 팔괘에서 깃털 칼날이 쏟아진다' },
+    ],
+    moves: Object.assign(normals({ sp: 0, reach: 0.95 }), {
+      S1: { name: '선풍회류', frames: [[5, 'spinW', 'out'], [4, 'spinA', 'snap'], [16, 'idle', 'io']], sfx: [[5, 'throw'], [6, 'wind']],
+        proj: [{ f: 6, x: 140, y: -280, vx: 31, life: 110, w: 130, h: 110, img: 'wpn_jegal_fan', imgW: 170, vr: 0.45, boomer: true,
+          hit: { dmg: 5, stun: 16, kb: 5, lvl: 'L', lv: 'mid', ang: 0 }, hit2: { dmg: 6, stun: 20, kb: 8, lvl: 'L', lv: 'mid', ang: 0 } }],
+        chain: { after: 12, onHit: true, to: ['ULT'] } },
+      S2: { name: '팔진도', frames: [[7, 'Hw', 'out'], [4, 'formation', 'snap'], [16, 'formation', 'lin'], [6, 'idle', 'io']], sfx: [[7, 'wind']],
+        onFrame(f, me, opp, game) { if (f === 8) { game.fx.dust(me.x + me.facing * 120, 0, 3, me.facing); game.shake(3); } },
+        proj: [{ f: 8, x: 330, y: -12, vx: 0, life: 170, w: 300, h: 70, img: 'fx_jegal_bagua', imgW: 440, alpha: 0.95, trap: true, arm: 14,
+          hit: { dmg: 7, stun: 45, kb: 0, lvl: 'H', lv: 'mid', ang: -1.2, unblockable: true } }] },
+      ULT: dropUlt('천기신산', 35),
+    }),
+  };
+  G.SECT_ORDER = ['hwasan', 'jongnam', 'peng', 'shaolin', 'tang', 'emei', 'jegal'];
+  // 살기 얼굴 (복수행에서 살기 50 이상) · 기술 카드 그림 (선택 화면)
+  for (const [k, pre] of [['hwasan', 'hwasan'], ['jongnam', 'jongnam'], ['peng', 'paeng'], ['shaolin', 'sorim'], ['tang', 'dang'], ['emei', 'emei']]) {
+    const sc = G.SECTS[k]; sc.img.sal = 'char_' + pre + '_portrait_sal'; sc.salFace = k === 'emei' ? { cx: 0.53, cy: 0.32, r: 0.17 } : { cx: 0.5, cy: 0.4, r: 0.2 };
+    sc.skills.forEach((sk, i) => { sk.img = 'skill_' + pre + '_' + ['1', '2', 'ult'][i]; });
+  }
 
   // ----- 원수 전용 초식 (그림이 있으면 그것을, 없으면 비슷한 기존 이펙트를 쓴다)
   G.bossMoves = function (key) {
