@@ -87,7 +87,7 @@
       desc: '빠른 쾌검으로 몰아친다. 연속 공격과 순간 접근에 능하지만 몸이 가볍다.',
       hp: 100, walk: 8.6, back: 6.2, dash: 26, jump: -27, chipMul: 0.7, scale: 1.15, size: 1,
       img: { full: 'hwasan_full', portrait: 'hwasan_portrait', cutin: 'hwasan_cutin' }, ultFx: 'fx_ult_hwasan',
-      face: { cx: 0.6, cy: 0.37, r: 0.22 },
+      face: { cx: 0.61, cy: 0.37, r: 0.19 },
       skills: [
         { key: 'S1', name: '매화낙영', input: '초식', desc: '꽃잎을 흩뿌리는 회전 베기 (2타)' },
         { key: 'S2', name: '암향부동', input: '앞 + 초식', desc: '그림자처럼 스쳐 지나가며 찌른다' },
@@ -113,7 +113,7 @@
       desc: '정직한 중검. 단단한 막기와 상대의 수를 읽는 간파에 능하다.',
       hp: 100, walk: 7.4, back: 5.8, dash: 22, jump: -26, chipMul: 0.7, scale: 1.15, size: 1,
       img: { full: 'jongnam_full', portrait: 'jongnam_portrait', cutin: 'jongnam_cutin' }, ultFx: 'fx_ult_jongnam',
-      face: { cx: 0.52, cy: 0.33, r: 0.22 },
+      face: { cx: 0.56, cy: 0.33, r: 0.19 },
       skills: [
         { key: 'S1', name: '종남일기', input: '초식', desc: '간파 자세 · 공격을 받아내면 즉시 반격' },
         { key: 'S2', name: '운해검류', input: '앞 + 초식', desc: '구름을 타듯 미끄러지며 길게 벤다' },
@@ -136,7 +136,7 @@
       desc: '느리지만 한 방이 크다. 상단 내려베기와 초식은 맞아도 끊기지 않는다.',
       hp: 100, walk: 6.4, back: 4.8, dash: 19, jump: -25, chipMul: 0.7, scale: 1.2, size: 1.08,
       img: { full: 'peng_full', portrait: 'peng_portrait', cutin: 'peng_cutin' }, ultFx: 'fx_ult_paeng',
-      face: { cx: 0.5, cy: 0.33, r: 0.24 },
+      face: { cx: 0.61, cy: 0.36, r: 0.2 },
       skills: [
         { key: 'S1', name: '맹호출림', input: '초식', desc: '호랑이처럼 뛰어들며 내려벤다 · 버팀' },
         { key: 'S2', name: '호포산하', input: '앞 + 초식', desc: '포효의 충격파로 주변을 날려 버린다 · 버팀' },
@@ -160,7 +160,7 @@
       desc: '단단한 몸과 빠른 주먹. 백보신권으로 먼 거리도 친다.',
       hp: 100, walk: 7.6, back: 5.6, dash: 22, jump: -26, chipMul: 0.7, scale: 1.12, size: 1.02,
       img: { full: 'shaolin_full', portrait: 'shaolin_portrait', cutin: 'shaolin_cutin' }, ultFx: 'fx_ult_sorim',
-      face: { cx: 0.5, cy: 0.35, r: 0.24 },
+      face: { cx: 0.52, cy: 0.36, r: 0.21 },
       skills: [
         { key: 'S1', name: '나한권', input: '초식', desc: '눈에 보이지 않을 만큼 빠른 5연타' },
         { key: 'S2', name: '백보신권', input: '앞 + 초식', desc: '주먹의 권풍을 멀리 날린다' },
@@ -184,7 +184,7 @@
       desc: '가장 빠르지만 몸이 약하다. 비도와 독안개로 거리를 지배한다.',
       hp: 100, walk: 8.8, back: 6.6, dash: 27, jump: -28, chipMul: 0.7, scale: 1.1, size: 0.96,
       img: { full: 'tang_full', portrait: 'tang_portrait', cutin: 'tang_cutin' }, ultFx: 'fx_ult_dang',
-      face: { cx: 0.5, cy: 0.35, r: 0.24 },
+      face: { cx: 0.57, cy: 0.36, r: 0.19 },
       skills: [
         { key: 'S1', name: '비도술', input: '초식', desc: '비도 세 자루를 부채꼴로 던진다' },
         { key: 'S2', name: '독무', input: '앞 + 초식', desc: '앞에 독안개를 깔아 지속 피해를 준다' },
@@ -207,7 +207,7 @@
     desc: '연검과 불진을 쓴다. 날아오는 기술을 지우고, 물러났다가 파고드는 반격에 능하다.',
     hp: 100, walk: 8.0, back: 7.0, dash: 25, jump: -27, chipMul: 0.7, scale: 1.12, size: 1,
     img: { full: 'emei_full', portrait: 'emei_portrait', cutin: 'emei_cutin' }, ultFx: 'fx_ult_emei',
-    face: { cx: 0.55, cy: 0.26, r: 0.16 },
+    face: { cx: 0.575, cy: 0.27, r: 0.17 },
     skills: [
       { key: 'S1', name: '불광보조', input: '초식', desc: '불진으로 빛의 원을 그려 날아오는 기술을 지운다 (2타)' },
       { key: 'S2', name: '월영섬', input: '앞 + 초식', desc: '달그림자처럼 물러났다가 미끄러지며 찌른다' },
@@ -243,7 +243,7 @@
     desc: '던지면 돌아오는 쇠살 부채와 땅에 까는 진으로 거리를 두고 상대를 묶는다.',
     hp: 100, walk: 7.6, back: 6.4, dash: 23, jump: -26, chipMul: 0.7, scale: 1.15, size: 1,
     img: { full: 'jegal_full', portrait: 'jegal_portrait', cutin: 'jegal_cutin' }, ultFx: 'fx_ult_jegal',
-    face: { cx: 0.5, cy: 0.4, r: 0.22 },
+    face: { cx: 0.6, cy: 0.31, r: 0.17 },
     skills: [
       { key: 'S1', name: '선풍회류', input: '초식', desc: '부채를 던지면 날아갔다가 되돌아온다 (갈 때 1타 · 올 때 1타)' },
       { key: 'S2', name: '팔진도', input: '앞 + 초식', desc: '앞쪽 땅에 팔괘 진을 깐다. 밟으면 발이 묶인다 (막을 수 없음)' },
