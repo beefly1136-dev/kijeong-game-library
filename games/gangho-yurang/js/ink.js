@@ -17,7 +17,7 @@
     'fx_splatter_01', 'fx_splatter_02', 'fx_splatter_03', 'fx_splatter_04', 'fx_splatter_red_01', 'fx_splatter_red_02',
     'fx_drop_01', 'fx_drop_02', 'fx_mist_01', 'fx_mist_02', 'fx_dust_01', 'fx_petal_01', 'fx_petal_02', 'fx_petal_03', 'fx_petal_04',
     'fx_ult_hwasan', 'fx_ult_jongnam', 'fx_ult_paeng', 'fx_ult_sorim', 'fx_ult_dang', 'fx_poison_01', 'wpn_dang_knife',
-    'peng_cutin', 'shaolin_cutin', 'tang_cutin', 'emei_full', 'emei_portrait', 'emei_cutin', 'fx_ult_emei', 'npc_master_emei',
+    'peng_cutin', 'shaolin_cutin', 'tang_cutin', 'emei_full', 'emei_portrait', 'emei_cutin', 'fx_ult_emei', 'npc_master_emei', 'npc_master_jegal',
     'jegal_full', 'jegal_portrait', 'jegal_cutin', 'fx_ult_jegal', 'fx_jegal_bagua', 'wpn_jegal_fan',
     'bg_map', 'bg_hyeolwolya', 'bg_inn', 'bg_grave', 'ui_card_heritage', 'ui_card_encounter', 'ui_card_stolen',
     'ui_node_duel', 'ui_node_chase', 'ui_node_inn', 'ui_node_encounter', 'ui_node_grave', 'ui_node_boss',
@@ -35,11 +35,11 @@
     'muhyeonggeom_full', 'muhyeonggeom_portrait', 'muhyeonggeom_cutin', 'ruju_full', 'ruju_portrait', 'ruju_cutin', 'fx_boss_muhyeong', 'fx_boss_rujoo',
     'end_hyeopgaek', 'end_bokgwi', 'end_nangin', 'end_true', 'bg_hidden_far', 'bg_hidden_mid', 'bg_hidden_near', 'bg_hidden_front', 'boss_heukmak_reveal', 'boss_heukmak_shadow');
   // 비급 두루마리 (비급마다)
-  for (const id of ['cheolpo', 'ungi', 'seonsu', 'heup', 'yeonhwan', 'gyeonggong', 'geumgang', 'kwaegeom', 'hwasan_l', 'jongnam_l', 'peng_l', 'shaolin_l', 'tang_l', 'emei_l', 'gwisu_s', 'hyeoldo_s']) G.IMAGES.push('scroll_' + id);
+  for (const id of ['cheolpo', 'ungi', 'seonsu', 'heup', 'yeonhwan', 'gyeonggong', 'geumgang', 'kwaegeom', 'hwasan_l', 'jongnam_l', 'peng_l', 'shaolin_l', 'tang_l', 'emei_l', 'jegal_l', 'gwisu_s', 'hyeoldo_s']) G.IMAGES.push('scroll_' + id);
   // 원수 전용 초식 · 흑막 (있으면 쓰고, 없으면 기존 그림으로 대신한다)
-  G.OPTIONAL_IMAGES = ['fx_muhyeong_needle', 'fx_muhyeong_slash', 'fx_rujoo_flame', 'fx_rujoo_slash', 'fx_heukmak_palm', 'fx_boss_heukmak', 'heukmak_full', 'heukmak_portrait', 'heukmak_cutin', 'scroll_muhyeong_s', 'scroll_rujoo_s', 'ko_boss_heukmak'];
+  G.OPTIONAL_IMAGES = ['fx_muhyeong_needle', 'fx_muhyeong_slash', 'fx_rujoo_flame', 'fx_rujoo_slash', 'fx_heukmak_palm', 'fx_boss_heukmak', 'heukmak_full', 'heukmak_portrait', 'heukmak_cutin', 'scroll_muhyeong_s', 'scroll_rujoo_s', 'ko_boss_heukmak', 'ko_gwisu', 'ko_hyeoldo', 'ko_muhyeong', 'ko_rujoo', 'ko_heukmak'];
   G.IMAGES.push(...G.OPTIONAL_IMAGES);
-  for (const pre of ['hwasan', 'jongnam', 'paeng', 'sorim', 'dang', 'emei']) {
+  for (const pre of ['hwasan', 'jongnam', 'paeng', 'sorim', 'dang', 'emei', 'jegal']) {
     G.IMAGES.push('char_' + pre + '_portrait_sal');
     for (const n of ['1', '2', 'ult']) if (!G.IMAGES.includes('skill_' + pre + '_' + n)) G.IMAGES.push('skill_' + pre + '_' + n);
   }

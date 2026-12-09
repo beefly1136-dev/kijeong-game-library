@@ -109,7 +109,7 @@
     jegal:   ['와룡 선조의 위패 앞에서 팔괘 등불이 하나씩 꺼졌다.', '숙부는 바둑판을 마주한 채 숨을 거두었다. 마지막 돌은 「無」 자 자리에 놓여 있었다.', '판을 짠 자가 있다면, 그보다 한 수 앞을 둔다.'],
     tang:    ['사천의 독이 듣지 않는 자들이 왔다.', '가주는 독침 하나 쏘지 못하고 쓰러졌다.', '당가의 빚은 반드시 갚는다.'],
   };
-  const MASTER_IMG = { hwasan: 'npc_master_hwasan', jongnam: 'npc_master_jongnam', peng: 'npc_master_paeng', shaolin: 'npc_master_sorim', tang: 'npc_master_dang', emei: 'npc_master_emei' };
+  const MASTER_IMG = { hwasan: 'npc_master_hwasan', jongnam: 'npc_master_jongnam', peng: 'npc_master_paeng', shaolin: 'npc_master_sorim', tang: 'npc_master_dang', emei: 'npc_master_emei', jegal: 'npc_master_jegal' };
   const NODE_NAME = { duel: '결투', chase: '추격', inn: '객잔', encounter: '기연', grave: '사부의 묘', boss: '원수' };
   const NODE_DESC = { duel: '무영루에 매수된 무인과 1:1', chase: '강한 정예 · 이기면 단서', inn: '회복 · 비급 구매 · 정보', encounter: '무슨 일이 생길지 모른다', grave: '사부의 유산 또는 회복', boss: '원수와의 결전 (3판 2선승)' };
 

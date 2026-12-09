@@ -263,8 +263,8 @@
   };
   G.SECT_ORDER = ['hwasan', 'jongnam', 'peng', 'shaolin', 'tang', 'emei', 'jegal'];
   // 살기 얼굴 (복수행에서 살기 50 이상) · 기술 카드 그림 (선택 화면)
-  for (const [k, pre] of [['hwasan', 'hwasan'], ['jongnam', 'jongnam'], ['peng', 'paeng'], ['shaolin', 'sorim'], ['tang', 'dang'], ['emei', 'emei']]) {
-    const sc = G.SECTS[k]; sc.img.sal = 'char_' + pre + '_portrait_sal'; sc.salFace = k === 'emei' ? { cx: 0.53, cy: 0.32, r: 0.17 } : { cx: 0.5, cy: 0.4, r: 0.2 };
+  for (const [k, pre] of [['hwasan', 'hwasan'], ['jongnam', 'jongnam'], ['peng', 'paeng'], ['shaolin', 'sorim'], ['tang', 'dang'], ['emei', 'emei'], ['jegal', 'jegal']]) {
+    const sc = G.SECTS[k]; sc.img.sal = 'char_' + pre + '_portrait_sal'; sc.salFace = k === 'emei' ? { cx: 0.53, cy: 0.32, r: 0.17 } : k === 'jegal' ? { cx: 0.55, cy: 0.35, r: 0.16 } : { cx: 0.5, cy: 0.4, r: 0.2 };
     sc.skills.forEach((sk, i) => { sk.img = 'skill_' + pre + '_' + ['1', '2', 'ult'][i]; });
   }
 
