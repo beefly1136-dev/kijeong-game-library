@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>캐릭터 프롬프트 시트</title>
-<meta name="claude:search" content="카드 배틀 게임 '기술 카드 원정대'의 캐릭터와 몬스터 디자인을 제미나이 앱에서 뽑기 위한 프롬프트 시트입니다. 도트와 반실사 그림체 중 하나를 고르면 주인공 5명과 기술 문제 몬스터의 이미지 요청문이 그 그림체로 바뀌고, 복사 버튼으로 바로 붙여 넣을 수 있습니다. 캐릭터 설정서와 작업 순서도 함께 있습니다.">
+<meta name="claude:search" content="카드 배틀 게임 '기술 카드 원정대'의 캐릭터와 몬스터 디자인을 제미나이 앱에서 뽑기 위한 프롬프트 시트입니다. 도트, 반실사, 실사, 비주얼 노벨풍 그림체 중 하나를 고르면 주인공 5명과 기술 문제 몬스터의 이미지 요청문이 그 그림체로 바뀌고, 복사 버튼으로 바로 붙여 넣을 수 있습니다. 캐릭터 설정서와 작업 순서도 함께 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -58,14 +58,14 @@ dt{color:var(--mute)}dd{margin:0}
   <p class="lead">제미나이 앱에 붙여 넣어 주인공 5명과 몬스터 시안을 뽑는 요청문 모음이에요. 아래에서 그림체를 고르면 모든 요청문이 그 그림체로 바뀌어요. 요청문은 영어가 그림체를 더 일정하게 지켜서 영어로 썼어요.</p>
 
   <ol class="steps">
-    <li><b>그림체 비교</b><p>'제조' 주인공 한 명으로 A·B 두 그림체를 각각 뽑아 비교해요.</p></li>
+    <li><b>그림체 비교</b><p>'제조' 주인공 한 명으로 A~D 그림체를 각각 새 대화창에서 뽑아 비교해요.</p></li>
     <li><b>그림체 확정</b><p>마음에 드는 쪽을 아래 스위치에서 고르면 나머지 요청문이 맞춰져요.</p></li>
     <li><b>주인공 5명</b><p>한 대화창에서 순서대로 뽑으면 그림체가 더 잘 이어져요.</p></li>
     <li><b>채팅에 올리기</b><p>고른 그림을 이 작업 채팅에 올려 주시면 배경 제거·크기 맞추기·게임 적용을 해요.</p></li>
   </ol>
 
   <h2>1. 그림체 고르기</h2>
-  <p class="lead">처음에는 두 그림체를 모두 뽑아 보고, 정한 뒤에는 하나만 켜 두세요.</p>
+  <p class="lead">처음에는 네 그림체를 모두 뽑아 보고, 정한 뒤에는 하나만 켜 두세요. 실사(C)는 캐릭터가 중학생이라 제미나이가 가끔 거절할 수 있어요. 그러면 "15-year-old"를 "young"으로 바꿔 다시 요청하세요.</p>
   <div class="switch" id="sw"></div>
 
   <h2>2. 주인공 5명</h2>
@@ -95,6 +95,12 @@ const STYLES = {
      post:', plain solid white background, centered, no text, no logo, no frame'},
   B:{name:'B · 반실사 2D 일러스트', desc:'질감과 빛이 살아 있는 고급 일러스트. 카드 게임 일러스트 느낌',
      pre:'Semi-realistic 2D digital painting, high-end card game character illustration, detailed fabric, leather and metal textures, soft painterly shading with crisp line accents, warm rim light, high resolution, ',
+     post:', plain solid white background, centered, no text, no logo, no frame'},
+  C:{name:'C · 100% 실사', desc:'사진처럼 사실적인 렌더. 영화 포스터·실사 게임 느낌',
+     pre:'Photorealistic image, cinematic studio photograph quality, realistic skin, hair, fabric and metal materials, physically accurate lighting with soft key light and subtle rim light, 85mm lens look, ultra detailed, ',
+     post:', plain seamless white studio backdrop, centered, no text, no logo, no frame'},
+  D:{name:'D · 비주얼 노벨풍 2D', desc:'미연시·비주얼 노벨 스탠딩 일러스트처럼 맑고 화사한 애니 그림체',
+     pre:'Japanese visual novel character standing sprite art, polished anime illustration, clean thin lineart, soft cel shading with gentle gradients, bright clear colors, large expressive eyes, glossy hair highlights, wholesome school-adventure tone, ',
      post:', plain solid white background, centered, no text, no logo, no frame'}
 };
 let style = 'B';
