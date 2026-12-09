@@ -3,11 +3,13 @@
 #
 # 1) 테두리와 이어진 흰 배경 + 몸 안에 갇힌 순백 빈틈(팔과 몸 사이 등)을 지운다.
 #    실험복처럼 흰 옷은 밝기 평균이 낮아(약 245) 남고, 빈틈(약 253)만 지워진다.
+# 3) 마지막에 pixelize.py로 진짜 픽셀 격자(4배 확대)로 바꾼다.
 # 2) full: 머리 꼭대기~발끝 길이를 모두 같게 맞추고 발을 바닥선에 맞춘다.
 #    portrait: 머리 크기를 모두 같게 맞춘 정사각 초상화.
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
+from pixelize import pixelize
 
 SRC = 'design/source/'
 OUT = 'assets/heroes/'
@@ -77,12 +79,12 @@ def main():
         b = cutout(f'{SRC}{k}-bust.webp', True, KEEP.get(f'{k}-bust', ()))
         canvas = Image.new('RGBA', (side, side))
         canvas.paste(b.crop((x0, y0, x0 + side, y0 + side)), (0, 0))
-        canvas.resize((PORTRAIT, PORTRAIT), Image.LANCZOS).save(f'{OUT}{k}-portrait.webp', quality=92, method=6)
+        pixelize(canvas.resize((PORTRAIT, PORTRAIT), Image.LANCZOS)).save(f'{OUT}{k}-portrait.webp', lossless=True)
     H = max(h for _, h in fulls.values())
     for k, (img, h) in fulls.items():
         canvas = Image.new('RGBA', (img.width, H))
         canvas.paste(img, (0, H - img.height))
-        canvas.save(f'{OUT}{k}-full.webp', quality=92, method=6)
+        pixelize(canvas).save(f'{OUT}{k}-full.webp', lossless=True)
         print(k, 'full', canvas.size)
 
 

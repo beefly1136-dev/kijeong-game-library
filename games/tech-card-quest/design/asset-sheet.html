@@ -48,6 +48,11 @@ h2 small{font-size:14px;color:var(--mute);font-weight:700}
 .cp.done{background:var(--ok)}
 .cp:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .okline{color:var(--mute);font-size:14px;padding:10px 0}
+.fix{display:grid;grid-template-columns:200px 1fr;gap:14px 20px;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.fix img{image-rendering:pixelated;border-radius:8px;border:1px solid var(--line);grid-row:span 3;width:200px;height:auto}
+.fix ol{margin:0;padding-left:20px}.fix li{margin:4px 0}
+.pr .row{align-items:center;gap:8px}.lbl{margin-right:auto;padding-left:6px;font-size:13px;font-weight:700;color:var(--mute)}
+@media(max-width:640px){.fix{grid-template-columns:1fr}.fix img{grid-row:auto}}
 .tips{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px 22px;margin-top:14px}
 .tips li{margin:9px 0}
 @media(max-width:640px){.it{grid-template-columns:1fr}}
@@ -60,12 +65,24 @@ h2 small{font-size:14px;color:var(--mute);font-weight:700}
   <div class="sum" id="sum"></div>
 
   <ol class="steps">
-    <li><b>묶음마다 새 대화창</b><br>묶음 하나는 한 대화창에서 위에서부터 차례로 뽑아요. 그래야 같은 그림체로 이어져요.</li>
-    <li><b>첫 장이 기준</b><br>묶음의 첫 장이 마음에 들 때까지 다시 뽑은 뒤 다음 장으로 넘어가요.</li>
+    <li><b>묶음마다 새 대화창</b><br>예전 그림이 있는 대화창에서 뽑으면 예전 매끈한 그림체를 따라가요. 꼭 새 대화창에서 시작해요.</li>
+    <li><b>첫 장이 도트인지 확인</b><br>확대했을 때 네모난 픽셀이 또렷해야 해요. 아니면 아래 '도트가 안 나올 때' 순서대로 다시 뽑아요.</li>
     <li><b>이름 없이 올려도 돼요</b><br>채팅에 '배경 3장', '아이콘 묶음'처럼 묶음 이름만 적어 올리면 제가 파일 이름을 붙여요.</li>
     <li><b>새 메시지로 올리기</b><br>제가 작업하는 중에 보낸 그림은 저장되지 않을 수 있어요. 제 답이 끝난 뒤 새 메시지로 올려 주세요.</li>
   </ol>
-  <div class="style"><b>공통 그림체</b> · 모든 프롬프트 앞에 같은 도트 그림체 문장을 붙여 두었어요. 주인공 그림과 같은 고화질 도트예요.</div>
+  <div class="style"><b>공통 그림체</b> · 모든 프롬프트가 'PIXEL ART'로 시작하고, 아주 작은 해상도(예: 96×96)로 그린 뒤 크게 키운 진짜 도트라고 못 박아 두었어요. 그림·애니 일러스트·3D는 금지로 적었어요. 다 받은 그림은 제가 한 번 더 픽셀 격자에 맞춰 정리해요.</div>
+
+  <h2>도트가 안 나올 때</h2>
+  <div class="fix">
+    <img src="pixel-style-reference.png" alt="도트 견본: 녹슨 톱니 골렘을 진짜 픽셀 격자로 정리한 그림" width="200" height="200">
+    <ol>
+      <li>왼쪽 견본 그림을 길게 눌러(또는 오른쪽 클릭) 저장해요.</li>
+      <li>새 대화창에서 견본 그림을 먼저 올리고, 아래 '견본과 함께 쓰는 문장'을 붙인 뒤 그 아래에 원래 프롬프트를 이어 붙여요.</li>
+      <li>그래도 매끈하게 나오면 그 대화창에서 아래 '다시 요청' 문장을 보내요.</li>
+    </ol>
+    <div class="pr"><pre id="fx1">Use the attached image ONLY as a style reference for the pixel size and pixel art rendering (big square pixels, flat colors, dark 1-pixel outline). Do not copy its subject. Draw the following in exactly that pixel art style:</pre><div class="row"><span class="lbl">견본과 함께 쓰는 문장</span><button class="cp" data-t="fx1">복사</button></div></div>
+    <div class="pr"><pre id="fx2">This is not pixel art yet. Redraw it as true low-resolution pixel art: draw it at about 96x96 pixels and scale it up with nearest neighbor so every pixel is a big visible square. Use flat solid colors only, no gradients, no smooth shading, no blur, no anti-aliasing, and a 1-pixel dark outline. Keep the same character and pose.</pre><div class="row"><span class="lbl">다시 요청</span><button class="cp" data-t="fx2">복사</button></div></div>
+  </div>
 
   <div id="groups"></div>
 
@@ -80,18 +97,21 @@ h2 small{font-size:14px;color:var(--mute);font-weight:700}
 
 <script>
 {
-const PX = 'High-detail HD pixel art, crisp hard-edged pixels with no blur, rich limited palette with careful dithering and multi-step shading, ';
+// 도트 그림체 문장: 'HD·고해상도' 같은 말은 빼고, 아주 작은 해상도로 그린 뒤 크게 키운 그림이라고 못 박아요
+const PXR = (res, x)=>'PIXEL ART. Retro 16-bit era game sprite drawn at only '+res+' pixels, then scaled up '+x+'x with nearest neighbor, so every single pixel is a big, clearly visible square block. Flat solid colors from a limited palette of about 24 colors, simple 2 to 3 step cel shading made of hand-placed pixels, 1-pixel dark outline around the silhouette, no gradients, no anti-aliasing, no blur, no soft airbrush shading, no painterly texture, not a digital illustration, not anime art, not 3D. ';
+const PX = PXR('96x96', 10);
+const SAME = 'Keep exactly the same chunky pixel art style, pixel size and palette as the previous image. ';
 const NOTXT = ', no text, no letters, no numbers, no logo';
 const WHITE = ', plain solid white background, centered'+NOTXT;
-const BG = (scene)=>PX+'wide 16:9 background scene for a 2D card battle game, '+scene+', no characters, no creatures, empty open ground in the lower middle for monsters to stand on, darker edges, atmospheric depth'+NOTXT;
-const MON = (who)=>'Same pixel art style as the previous image, now a new monster. '+PX+'full body monster for a turn-based card battle game, '+who+', three-quarter view facing left, cute-but-threatening design suitable for middle school students, not gory'+WHITE;
+const BG = (scene)=>PXR('320x180', 6)+'wide 16:9 background scene for a 2D card battle game, '+scene+', no characters, no creatures, empty open ground in the lower middle for monsters to stand on, darker edges, atmospheric depth'+NOTXT;
+const MON = (who)=>SAME+'Now a new monster. '+PXR('96x96', 12)+'full body monster for a turn-based card battle game, '+who+', three-quarter view facing left, cute-but-threatening design suitable for middle school students, not gory'+WHITE;
 const UI = (what)=>PX+'game UI element, '+what+', fantasy-industrial style with brass, dark iron and warm wood'+WHITE;
-const ICON = (what)=>PX+'single small game icon, '+what+', bold dark outline, readable at 32 pixels'+WHITE;
-const ART = (what)=>PX+'card illustration for a trading card game, '+what+', dynamic composition, 4:3 landscape, fills the whole frame, no border'+NOTXT;
+const ICON = (what)=>PXR('24x24', 32)+'single small game icon, '+what+', bold dark outline, readable at 32 pixels'+WHITE;
+const ART = (what)=>PXR('128x96', 8)+'card illustration for a trading card game, '+what+', dynamic composition, 4:3 landscape, fills the whole frame, no border'+NOTXT;
 
 
-const HERO_FULL = (who, first)=>(first?'':'Same pixel art style as the previous image, but a completely different new character (different face, hair, body, outfit and weapon). ')+PX+'full body character sprite of a fantasy dungeon-crawler RPG adventurer with a small touch of modern technology, '+who+', battle-ready idle pose, three-quarter view facing right, the entire body visible from head to feet with empty margin around it, worn adventuring gear with leather straps, belts and pouches, warm torchlit rim light, heroic and friendly design suitable for middle school students'+WHITE;
-const HERO_BUST = (who)=>'Same character as the previous image. '+PX+'bust portrait from the chest up of the same dungeon adventurer, '+who+', looking at the viewer with a confident expression, warm torchlit rim light'+WHITE;
+const HERO_FULL = (who, first)=>(first?'':SAME+'But draw a completely different new character (different face, hair, body, outfit and weapon). ')+PXR('64x96', 16)+'full body character sprite of a fantasy dungeon-crawler RPG adventurer with a small touch of modern technology, '+who+', battle-ready idle pose, three-quarter view facing right, the entire body visible from head to feet with empty margin around it, worn adventuring gear with leather straps, belts and pouches, warm torchlight from one side, heroic and friendly design suitable for middle school students'+WHITE;
+const HERO_BUST = (who)=>SAME+'Same character as the previous image. '+PXR('64x64', 16)+'bust portrait from the chest up of the same dungeon adventurer, '+who+', looking at the viewer with a confident expression, warm torchlit rim light'+WHITE;
 const H = [
  ['강태오 · 제조 · 전사','manu','a tall young Korean man warrior with short black hair and a determined face, scuffed steel pauldron on one shoulder over a dark navy padded gambeson, wielding a huge two-handed war hammer whose head is a giant adjustable wrench, one gauntlet with brass gears built into the knuckles'],
  ['한라온 · 건설 · 수호 기사','cons','a strong athletic young Korean woman shield knight with a long high black ponytail and a bold grin, no helmet and no hat, mustard-yellow tabard with a faint blueprint grid pattern over chainmail, carrying a tall tower shield built from a riveted steel H-beam frame, a short rebar-like iron mace at her belt'],
@@ -104,16 +124,16 @@ const G = [
  {t:'0. 주인공 (재디자인)', n:'세로형 3:4 · 흰 배경 · design/source/', d:'던전 탐험 RPG 모험가(전사·수호 기사·도적·마법사·드루이드)에 담당 기술을 한 스푼 넣었어요. 한 대화창에서 강태오 전신 → 상반신 → 한라온 전신 → 상반신 순서로 이어서 뽑아요. 올려 주시면 배경 제거·키 맞추기·초상화 자르기는 제가 해요.', items:H.flatMap(([n,k,w],i)=>[[n+' · 전신','heroes/'+k+'-full','need',HERO_FULL(w,i===0)],[n+' · 상반신','heroes/'+k+'-bust','need',HERO_BUST(w)]])},
  {t:'1. 배경', n:'16:9 · 1920×1080 · assets/bg/', d:'전투 배경 6장은 지역마다 하나씩이에요. 한 대화창에서 타이틀부터 차례로 뽑아요.', items:[
   ['타이틀','bg/title','need',BG('an epic view of a broken technology world at dusk: rusty factories, cracked bridges, tangled power lines and a glowing data tower on the horizon, a winding path leading into it')],
-  ['탐험대 기지(선택 화면)','bg/base','need','Same pixel art style as the previous image. '+BG('a cozy exploration base camp workshop at night, workbenches with tools, maps pinned on wooden boards, lanterns and a large window to the broken tech world')],
-  ['원정 지도','bg/map','need','Same pixel art style as the previous image. '+PX+'top-down old parchment exploration map of a broken technology world, five regions from left to right: rusty factory, collapsed construction site, jammed highway, glowing data sea, withered farm, and a dark waste mountain at the far right, faint dotted paths, empty space for map markers'+NOTXT],
-  ['녹슨 공장','bg/factory','need','Same pixel art style as the previous image. '+BG('inside a dark abandoned rusty factory, broken conveyor belts, giant gears, dripping oil, orange sparks, dim hanging lamps')],
-  ['무너진 공사장','bg/site','need','Same pixel art style as the previous image. '+BG('a collapsed construction site at sunset, cracked concrete slabs, bent rebar, a toppled crane, leaking pipes and dust in the air')],
-  ['막힌 고속도로','bg/road','need','Same pixel art style as the previous image. '+BG('a jammed highway under smoggy red sky, abandoned cars bumper to bumper, broken traffic lights, thick exhaust haze')],
-  ['데이터 바다','bg/net','need','Same pixel art style as the previous image. '+BG('an underwater digital sea made of glowing data, floating circuit patterns, broken fiber cables like seaweed, deep blue and violet light')],
-  ['시든 농장','bg/farm','need','Same pixel art style as the previous image. '+BG('a withered smart farm greenhouse, wilted crops, cracked soil, broken sprinklers, sickly yellow-green light')],
-  ['폐기물 산(보스)','bg/dump','need','Same pixel art style as the previous image. '+BG('the foot of a towering mountain of industrial waste and e-waste, toxic green glow, dark stormy sky, ominous boss arena')],
-  ['쉼터(캠프)','bg/camp','need','Same pixel art style as the previous image. '+BG('a small safe campsite at night in a ruined tech world, tents, crates and a toolbox, warm orange light in the middle where a campfire will be placed')],
-  ['탐험 장소','bg/explore','need','Same pixel art style as the previous image. '+BG('a quiet overgrown ruin of an old technology lab with vines, broken machines and sunbeams through the roof, a mysterious discovery spot')],
+  ['탐험대 기지(선택 화면)','bg/base','need',SAME+BG('a cozy exploration base camp workshop at night, workbenches with tools, maps pinned on wooden boards, lanterns and a large window to the broken tech world')],
+  ['원정 지도','bg/map','need',SAME+PXR('320x180', 6)+'top-down old parchment exploration map of a broken technology world, five regions from left to right: rusty factory, collapsed construction site, jammed highway, glowing data sea, withered farm, and a dark waste mountain at the far right, faint dotted paths, empty space for map markers'+NOTXT],
+  ['녹슨 공장','bg/factory','need',SAME+BG('inside a dark abandoned rusty factory, broken conveyor belts, giant gears, dripping oil, orange sparks, dim hanging lamps')],
+  ['무너진 공사장','bg/site','need',SAME+BG('a collapsed construction site at sunset, cracked concrete slabs, bent rebar, a toppled crane, leaking pipes and dust in the air')],
+  ['막힌 고속도로','bg/road','need',SAME+BG('a jammed highway under smoggy red sky, abandoned cars bumper to bumper, broken traffic lights, thick exhaust haze')],
+  ['데이터 바다','bg/net','need',SAME+BG('an underwater digital sea made of glowing data, floating circuit patterns, broken fiber cables like seaweed, deep blue and violet light')],
+  ['시든 농장','bg/farm','need',SAME+BG('a withered smart farm greenhouse, wilted crops, cracked soil, broken sprinklers, sickly yellow-green light')],
+  ['폐기물 산(보스)','bg/dump','need',SAME+BG('the foot of a towering mountain of industrial waste and e-waste, toxic green glow, dark stormy sky, ominous boss arena')],
+  ['쉼터(캠프)','bg/camp','need',SAME+BG('a small safe campsite at night in a ruined tech world, tents, crates and a toolbox, warm orange light in the middle where a campfire will be placed')],
+  ['탐험 장소','bg/explore','need',SAME+BG('a quiet overgrown ruin of an old technology lab with vines, broken machines and sunbeams through the roof, a mysterious discovery spot')],
  ]},
  {t:'2. 몬스터', n:'세로형 · 흰 배경 · assets/monsters/', d:'11종 모두 배경을 지우고 게임에 넣었어요.', items:[
   ['녹슨 톱니 골렘 외 8종','monsters/gear 등 9개','ok',null],
@@ -122,64 +142,64 @@ const G = [
  ]},
  {t:'3. 카드', n:'세로형 2:3 · 600×900 · assets/ui/', d:'카드 틀 3장과 뒷면 1장이에요. 그림 창과 이름 띠는 비워 두고, 글자는 게임이 써요.', items:[
   ['공격 카드 틀','ui/card-frame-attack','need',UI('an empty vertical trading card frame, 2:3 portrait, red and brass metal border with small gear rivets, a blank title banner at the top, a large empty rectangular picture window in the upper half, a blank parchment text box in the lower half, a round empty gem socket at the top-left corner for the cost')],
-  ['기술 카드 틀','ui/card-frame-skill','need','Same pixel art style as the previous image. '+UI('the same empty card frame design but with a blue and steel border with circuit line details')],
-  ['능력 카드 틀','ui/card-frame-power','need','Same pixel art style as the previous image. '+UI('the same empty card frame design but with a gold and purple border with glowing crystal details')],
-  ['카드 뒷면','ui/card-back','need','Same pixel art style as the previous image. '+UI('the back side of a vertical trading card, 2:3 portrait, dark navy with a large brass compass and gear emblem in the center, ornate border')],
+  ['기술 카드 틀','ui/card-frame-skill','need',SAME+UI('the same empty card frame design but with a blue and steel border with circuit line details')],
+  ['능력 카드 틀','ui/card-frame-power','need',SAME+UI('the same empty card frame design but with a gold and purple border with glowing crystal details')],
+  ['카드 뒷면','ui/card-back','need',SAME+UI('the back side of a vertical trading card, 2:3 portrait, dark navy with a large brass compass and gear emblem in the center, ornate border')],
  ]},
  {t:'4. 카드 팩·보상', n:'세로형 · 흰 배경 · assets/ui/', d:'전투에서 이기면 여는 카드 팩과, 탐험 칸의 보급 상자예요.', items:[
   ['카드 팩','ui/pack','need',UI('a sealed foil booster card pack, vertical, blue and brass wrapper with a gear and compass emblem, crimped top and bottom edges, shiny highlights')],
-  ['희귀 카드 팩','ui/pack-rare','need','Same pixel art style as the previous image. '+UI('the same booster card pack but golden and glowing with sparkles and a star emblem, more luxurious')],
-  ['보급 상자','ui/supply-box','need','Same pixel art style as the previous image. '+UI('a closed wooden and iron supply crate with brass corners and a glowing lock, an exploration treasure box')],
-  ['모닥불','ui/campfire','need','Same pixel art style as the previous image. '+UI('a cozy campfire made with scrap metal pieces and logs, bright orange flames, small sparks')],
+  ['희귀 카드 팩','ui/pack-rare','need',SAME+UI('the same booster card pack but golden and glowing with sparkles and a star emblem, more luxurious')],
+  ['보급 상자','ui/supply-box','need',SAME+UI('a closed wooden and iron supply crate with brass corners and a glowing lock, an exploration treasure box')],
+  ['모닥불','ui/campfire','need',SAME+UI('a cozy campfire made with scrap metal pieces and logs, bright orange flames, small sparks')],
  ]},
  {t:'5. 원정 지도 칸', n:'1:1 · 256×256 · 흰 배경 · assets/ui/', d:'지도 위의 둥근 칸 5종이에요. 같은 동그란 메달 모양으로 맞춰요.', items:[
   ['전투 칸','ui/node-battle','need',UI('a round medallion map marker, brass rim, a crossed sword and wrench symbol in the center, 1:1')],
-  ['정예 전투 칸','ui/node-elite','need','Same pixel art style as the previous image. '+UI('the same round medallion map marker with a red rim and a horned skull with gear symbol in the center')],
-  ['쉼터 칸','ui/node-camp','need','Same pixel art style as the previous image. '+UI('the same round medallion map marker with a green rim and a small campfire symbol in the center')],
-  ['탐험 칸','ui/node-explore','need','Same pixel art style as the previous image. '+UI('the same round medallion map marker with a teal rim and a compass with question mark symbol in the center')],
-  ['보스 칸','ui/node-boss','need','Same pixel art style as the previous image. '+UI('a larger version of the same medallion map marker with a dark purple and gold rim and a crowned monster face symbol in the center')],
+  ['정예 전투 칸','ui/node-elite','need',SAME+UI('the same round medallion map marker with a red rim and a horned skull with gear symbol in the center')],
+  ['쉼터 칸','ui/node-camp','need',SAME+UI('the same round medallion map marker with a green rim and a small campfire symbol in the center')],
+  ['탐험 칸','ui/node-explore','need',SAME+UI('the same round medallion map marker with a teal rim and a compass with question mark symbol in the center')],
+  ['보스 칸','ui/node-boss','need',SAME+UI('a larger version of the same medallion map marker with a dark purple and gold rim and a crowned monster face symbol in the center')],
  ]},
  {t:'6. 버튼·체력바·패널', n:'흰 배경 · assets/ui/', d:'버튼은 가로로 긴 판만 뽑아요. 글자는 게임이 써요.', items:[
   ['주 버튼(금색)','ui/btn-gold','need',UI('a wide horizontal blank button plate, 4:1 ratio, polished gold and brass with darker bottom edge for depth, empty center')],
-  ['보조 버튼(어두운색)','ui/btn-dark','need','Same pixel art style as the previous image. '+UI('the same wide horizontal blank button plate, 4:1 ratio, but dark iron and teal-grey, empty center')],
-  ['턴 종료 버튼','ui/btn-endturn','need','Same pixel art style as the previous image. '+UI('a wide horizontal blank button plate, 3:1 ratio, brass with a small hourglass and gear ornament on the left end, empty center')],
-  ['에너지 구슬','ui/energy-orb','need','Same pixel art style as the previous image. '+UI('a round glowing energy orb in a brass gear-shaped holder, bright golden yellow core, empty center for a number, 1:1')],
-  ['체력바 틀','ui/hpbar-frame','need','Same pixel art style as the previous image. '+UI('a very wide thin empty health bar frame, 10:1 ratio, dark iron with brass end caps, the inside completely transparent-looking dark empty slot')],
-  ['정보 패널 틀','ui/panel','need','Same pixel art style as the previous image. '+UI('an empty square window panel frame, 1:1, dark wood and iron with brass corner brackets, dark translucent empty center')],
+  ['보조 버튼(어두운색)','ui/btn-dark','need',SAME+UI('the same wide horizontal blank button plate, 4:1 ratio, but dark iron and teal-grey, empty center')],
+  ['턴 종료 버튼','ui/btn-endturn','need',SAME+UI('a wide horizontal blank button plate, 3:1 ratio, brass with a small hourglass and gear ornament on the left end, empty center')],
+  ['에너지 구슬','ui/energy-orb','need',SAME+UI('a round glowing energy orb in a brass gear-shaped holder, bright golden yellow core, empty center for a number, 1:1')],
+  ['체력바 틀','ui/hpbar-frame','need',SAME+UI('a very wide thin empty health bar frame, 10:1 ratio, dark iron with brass end caps, the inside completely transparent-looking dark empty slot')],
+  ['정보 패널 틀','ui/panel','need',SAME+UI('an empty square window panel frame, 1:1, dark wood and iron with brass corner brackets, dark translucent empty center')],
  ]},
  {t:'7. 전투 아이콘', n:'1:1 · 128×128 · 흰 배경 · assets/ui/icon-*', d:'몬스터 의도, 상태 효과, 카드 더미에 쓰는 작은 아이콘 15개예요. 한 대화창에서 이어서 뽑아요.', items:[
   ['공격','ui/icon-sword','need',ICON('a sword crossed with a wrench, steel and red')],
-  ['방어','ui/icon-shield','need','Same pixel art style as the previous image. '+ICON('a blue steel shield with a gear rivet')],
-  ['체력','ui/icon-heart','need','Same pixel art style as the previous image. '+ICON('a red heart')],
-  ['힘','ui/icon-str','need','Same pixel art style as the previous image. '+ICON('a flexed arm with an orange upward arrow')],
-  ['약화','ui/icon-weak','need','Same pixel art style as the previous image. '+ICON('a cracked broken wrench, grey and purple')],
-  ['취약','ui/icon-vuln','need','Same pixel art style as the previous image. '+ICON('a cracked shield with a red crack mark')],
-  ['자동 효과','ui/icon-auto','need','Same pixel art style as the previous image. '+ICON('two turning gears with a circular arrow, green')],
-  ['위험','ui/icon-skull','need','Same pixel art style as the previous image. '+ICON('a small skull with a gear on its forehead')],
-  ['에너지','ui/icon-bolt','need','Same pixel art style as the previous image. '+ICON('a yellow lightning bolt')],
-  ['뽑을 더미','ui/icon-deck','need','Same pixel art style as the previous image. '+ICON('a neat stack of face-down cards with a blue back')],
-  ['버린 더미','ui/icon-discard','need','Same pixel art style as the previous image. '+ICON('a messy pile of face-down cards with a grey back')],
-  ['소멸','ui/icon-exhaust','need','Same pixel art style as the previous image. '+ICON('a card burning into purple flame')],
-  ['탐험 진행','ui/icon-compass','need','Same pixel art style as the previous image. '+ICON('a brass compass')],
-  ['보스','ui/icon-crown','need','Same pixel art style as the previous image. '+ICON('a dark gold crown')],
-  ['정예','ui/icon-horn','need','Same pixel art style as the previous image. '+ICON('a horned helmet with glowing red eyes')],
+  ['방어','ui/icon-shield','need',SAME+ICON('a blue steel shield with a gear rivet')],
+  ['체력','ui/icon-heart','need',SAME+ICON('a red heart')],
+  ['힘','ui/icon-str','need',SAME+ICON('a flexed arm with an orange upward arrow')],
+  ['약화','ui/icon-weak','need',SAME+ICON('a cracked broken wrench, grey and purple')],
+  ['취약','ui/icon-vuln','need',SAME+ICON('a cracked shield with a red crack mark')],
+  ['자동 효과','ui/icon-auto','need',SAME+ICON('two turning gears with a circular arrow, green')],
+  ['위험','ui/icon-skull','need',SAME+ICON('a small skull with a gear on its forehead')],
+  ['에너지','ui/icon-bolt','need',SAME+ICON('a yellow lightning bolt')],
+  ['뽑을 더미','ui/icon-deck','need',SAME+ICON('a neat stack of face-down cards with a blue back')],
+  ['버린 더미','ui/icon-discard','need',SAME+ICON('a messy pile of face-down cards with a grey back')],
+  ['소멸','ui/icon-exhaust','need',SAME+ICON('a card burning into purple flame')],
+  ['탐험 진행','ui/icon-compass','need',SAME+ICON('a brass compass')],
+  ['보스','ui/icon-crown','need',SAME+ICON('a dark gold crown')],
+  ['정예','ui/icon-horn','need',SAME+ICON('a horned helmet with glowing red eyes')],
  ]},
  {t:'8. 카드 그림', n:'4:3 · 800×600 · assets/cards/', d:'카드 가운데 그림 창에 들어가요. 교과 내용을 넣으면 카드 이름과 효과가 바뀌니, 지금 카드는 확정 뒤에 뽑는 걸 권해요. 미리 뽑고 싶으면 아래 프롬프트를 쓰세요.', items:[
   ['타격','cards/strike','later',ART('a heavy hammer striking a metal plate with bright sparks')],
-  ['방어','cards/defend','later','Same pixel art style as the previous image. '+ART('a sturdy steel shield with rivets blocking flying debris')],
-  ['강타 (강태오)','cards/bash','later','Same pixel art style as the previous image. '+ART('a giant wrench smashing down with a shockwave')],
-  ['방벽 (한라온)','cards/wall','later','Same pixel art style as the previous image. '+ART('steel H-beams slamming into the ground forming a protective wall')],
-  ['연속 질주 (차우진)','cards/twin','later','Same pixel art style as the previous image. '+ART('glowing wheel boots dashing twice leaving red speed trails')],
-  ['분석 (서이음)','cards/analyze','later','Same pixel art style as the previous image. '+ART('a holographic scan grid revealing weak points on a monster silhouette')],
-  ['수리 (윤새봄)','cards/repair','later','Same pixel art style as the previous image. '+ART('a green DNA helix glow healing and sprouting leaves')],
-  ['휩쓸기','cards/sweep','later','Same pixel art style as the previous image. '+ART('a wide spinning slash wave sweeping across the ground')],
-  ['방패 밀치기','cards/shieldbash','later','Same pixel art style as the previous image. '+ART('a shield charging forward with impact lines')],
-  ['설계도','cards/blueprint','later','Same pixel art style as the previous image. '+ART('a glowing blueprint unrolling with floating cards')],
-  ['육중한 일격','cards/heavy','later','Same pixel art style as the previous image. '+ART('a huge industrial press slamming down')],
-  ['집중','cards/focus','later','Same pixel art style as the previous image. '+ART('a calm glowing gear mind with focus rings')],
-  ['과부하','cards/overload','later','Same pixel art style as the previous image. '+ART('an overloaded battery bursting with yellow lightning')],
-  ['자동화 기계','cards/machine','later','Same pixel art style as the previous image. '+ART('a small automated robot arm working on its own')],
-  ['마무리 일격','cards/finisher','later','Same pixel art style as the previous image. '+ART('a final finishing blow with a golden burst of light')],
+  ['방어','cards/defend','later',SAME+ART('a sturdy steel shield with rivets blocking flying debris')],
+  ['강타 (강태오)','cards/bash','later',SAME+ART('a giant wrench smashing down with a shockwave')],
+  ['방벽 (한라온)','cards/wall','later',SAME+ART('steel H-beams slamming into the ground forming a protective wall')],
+  ['연속 질주 (차우진)','cards/twin','later',SAME+ART('glowing wheel boots dashing twice leaving red speed trails')],
+  ['분석 (서이음)','cards/analyze','later',SAME+ART('a holographic scan grid revealing weak points on a monster silhouette')],
+  ['수리 (윤새봄)','cards/repair','later',SAME+ART('a green DNA helix glow healing and sprouting leaves')],
+  ['휩쓸기','cards/sweep','later',SAME+ART('a wide spinning slash wave sweeping across the ground')],
+  ['방패 밀치기','cards/shieldbash','later',SAME+ART('a shield charging forward with impact lines')],
+  ['설계도','cards/blueprint','later',SAME+ART('a glowing blueprint unrolling with floating cards')],
+  ['육중한 일격','cards/heavy','later',SAME+ART('a huge industrial press slamming down')],
+  ['집중','cards/focus','later',SAME+ART('a calm glowing gear mind with focus rings')],
+  ['과부하','cards/overload','later',SAME+ART('an overloaded battery bursting with yellow lightning')],
+  ['자동화 기계','cards/machine','later',SAME+ART('a small automated robot arm working on its own')],
+  ['마무리 일격','cards/finisher','later',SAME+ART('a final finishing blow with a golden burst of light')],
  ]},
 ];
 

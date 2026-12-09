@@ -10,6 +10,7 @@ from scipy import ndimage as nd
 sys.path.insert(0, 'design')
 from importlib import import_module
 cutout = import_module('cut-background').cutout
+from pixelize import pixelize
 
 SRC = 'design/source/mon-'
 OUT = 'assets/monsters/'
@@ -48,7 +49,7 @@ def main():
         img = img.crop(img.getbbox())
         s = MON_H / img.height
         img = img.resize((round(img.width * s), MON_H), Image.LANCZOS)
-        img.save(f'{OUT}{k}.webp', quality=92, method=6)
+        pixelize(img).save(f'{OUT}{k}.webp', lossless=True)
         print(k, img.size)
 
 
