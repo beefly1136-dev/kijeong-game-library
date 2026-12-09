@@ -1019,19 +1019,29 @@
       const R = RELICS[id], sel = i === this.sel, fr = G.img.ui_card_relic;
       c.save();
       if (sel) { c.translate(x + cw / 2, y + ch / 2); c.scale(1.05, 1.05); c.translate(-(x + cw / 2), -(y + ch / 2)); }
-      c.fillStyle = 'rgba(236,228,206,0.96)'; c.fillRect(x + 20, y + 20, cw - 40, ch - 40);
-      if (fr) c.drawImage(fr, x, y, cw, ch);
-      else { c.strokeStyle = INK; c.lineWidth = 5; c.strokeRect(x + 26, y + 26, cw - 52, ch - 52); c.lineWidth = 2; c.strokeRect(x + 40, y + 40, cw - 80, ch - 80); }
+      const cx = x + cw / 2;
+      if (fr) {
+        // 테두리 그림: 위쪽 둥근 자리에 한자 낙관, 아래 매듭 사이에 꼬리표
+        c.fillStyle = 'rgba(236,228,206,0.97)'; c.fillRect(x + cw * 0.11, y + ch * 0.1, cw * 0.78, ch * 0.81);
+        c.drawImage(fr, x, y, cw, ch);
+        c.fillStyle = 'rgba(236,228,206,1)'; c.beginPath(); c.arc(cx, y + ch * 0.126, cw * 0.085, 0, Math.PI * 2); c.fill();
+        G.seal(c, cx, y + ch * 0.126, cw * 0.12, R.hanja, -0.05);
+      } else {
+        c.fillStyle = 'rgba(236,228,206,0.96)'; c.fillRect(x + 20, y + 20, cw - 40, ch - 40);
+        c.strokeStyle = INK; c.lineWidth = 5; c.strokeRect(x + 26, y + 26, cw - 52, ch - 52); c.lineWidth = 2; c.strokeRect(x + 40, y + 40, cw - 80, ch - 80);
+      }
       // 법보 그림 (없으면 커다란 낙관)
-      const im = G.img['relic_' + id];
-      if (im) c.drawImage(im, x + cw / 2 - 115, y + 60, 230, 230);
-      else { c.fillStyle = 'rgba(22,17,13,0.06)'; c.beginPath(); c.arc(x + cw / 2, y + 175, 105, 0, Math.PI * 2); c.fill(); G.seal(c, x + cw / 2, y + 175, 140, R.hanja, -0.05); }
-      G.text(c, R.name, x + cw / 2, y + 330, R.name.length > 5 ? 44 : 52, INK);
-      c.save(); c.font = `600 26px ${G.FONT_SERIF}`; const dl = wrapPx(c, R.desc, cw - 120); c.restore();
-      dl.forEach((ln, j) => G.text(c, ln, x + cw / 2, y + 388 + j * 36, 26, 'rgba(22,17,13,0.85)', { serif: true, weight: 600 }));
-      const tag = R.cursed ? '흉물 · 대가가 따른다' : '법보', tc = R.cursed ? RED : '#3a3128';
-      c.fillStyle = tc; G.brushBarPath(c, x + 70, y + ch - 100, cw - 140, 40, 5 + i); c.fill();
-      G.text(c, tag, x + cw / 2, y + ch - 79, 24, PAPER, { serif: true, weight: 700 });
+      const im = G.img['relic_' + id], top = fr ? 118 : 60, isz = fr ? 180 : 230;
+      if (im) c.drawImage(im, cx - isz / 2, y + top, isz, isz);
+      else { c.fillStyle = 'rgba(22,17,13,0.06)'; c.beginPath(); c.arc(cx, y + top + isz / 2, 90, 0, Math.PI * 2); c.fill(); G.seal(c, cx, y + top + isz / 2, 120, R.hanja, -0.05); }
+      const ny = y + top + isz + 34;
+      G.text(c, R.name, cx, ny, R.name.length > 5 ? 40 : 48, INK);
+      c.save(); c.font = `600 24px ${G.FONT_SERIF}`; const dl = wrapPx(c, R.desc, cw - 110); c.restore();
+      dl.slice(0, 3).forEach((ln, j) => G.text(c, ln, cx, ny + 46 + j * 32, 24, 'rgba(22,17,13,0.85)', { serif: true, weight: 600 }));
+      const tag = R.cursed ? (fr ? '흉물' : '흉물 · 대가가 따른다') : '법보', tc = R.cursed ? RED : '#3a3128';
+      const tw = R.cursed && !fr ? cw - 150 : 120, ty = fr ? y + ch * 0.905 - 38 : y + ch - 100;
+      c.fillStyle = tc; G.brushBarPath(c, cx - tw / 2, ty, tw, 36, 5 + i); c.fill();
+      G.text(c, tag, cx, ty + 19, 22, PAPER, { serif: true, weight: 700 });
       if (sel) { c.strokeStyle = RED; c.lineWidth = 7; c.strokeRect(x + 8, y + 8, cw - 16, ch - 16); }
       c.restore();
       this.g.ui.region(x, y, cw, ch, () => { if (this.sel === i) this.pickCard(i); else { this.sel = i; G.audio.play('move'); } });
