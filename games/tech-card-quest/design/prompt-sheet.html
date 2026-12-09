@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>캐릭터 프롬프트 시트</title>
-<meta name="claude:search" content="카드 배틀 게임 '기술 카드 원정대'의 캐릭터와 몬스터 디자인을 제미나이 앱에서 뽑기 위한 프롬프트 시트입니다. 도트, 반실사, 실사, 비주얼 노벨풍 그림체 중 하나를 고르면 주인공 5명과 기술 문제 몬스터의 이미지 요청문이 그 그림체로 바뀌고, 복사 버튼으로 바로 붙여 넣을 수 있습니다. 캐릭터 설정서와 작업 순서도 함께 있습니다.">
+<meta name="claude:search" content="카드 배틀 게임 '기술 카드 원정대'의 캐릭터와 몬스터 디자인을 제미나이 앱에서 뽑기 위한 프롬프트 시트입니다. 고화질 도트 그림체로 주인공 5명과 기술 문제 몬스터의 이미지 요청문을 담았고, 복사 버튼으로 바로 붙여 넣을 수 있습니다. 캐릭터 설정서와 작업 순서도 함께 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -27,11 +27,6 @@ h2{font-size:24px;margin:44px 0 6px;font-weight:900}
 .steps li{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;counter-increment:s}
 .steps li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;font-size:14px;margin-right:8px}
 .steps b{font-size:16px}.steps p{margin:6px 0 0;color:var(--mute);font-size:14px}
-.switch{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
-.opt{all:unset;cursor:pointer;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:16px 18px;display:block}
-.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.opt[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
-.opt b{font-size:18px;display:block}.opt span{color:var(--mute);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .band{height:10px;background:var(--c)}
@@ -58,25 +53,23 @@ dt{color:var(--mute)}dd{margin:0}
   <p class="lead">제미나이 앱에 붙여 넣어 주인공 5명과 몬스터 시안을 뽑는 요청문 모음이에요. 아래에서 그림체를 고르면 모든 요청문이 그 그림체로 바뀌어요. 요청문은 영어가 그림체를 더 일정하게 지켜서 영어로 썼어요.</p>
 
   <ol class="steps">
-    <li><b>그림체 비교</b><p>'제조' 주인공 한 명으로 A~D 그림체를 각각 새 대화창에서 뽑아 비교해요.</p></li>
-    <li><b>그림체 확정</b><p>마음에 드는 쪽을 아래 스위치에서 고르면 나머지 요청문이 맞춰져요.</p></li>
+    <li><b>새 대화창 하나</b><p>제미나이 앱에서 새 대화를 열고 '제조' 전신부터 붙여 넣어요.</p></li>
+    <li><b>순서대로 이어서</b><p>같은 대화창에서 다음 주인공을 이어 뽑으면 도트 그림체가 일정하게 유지돼요.</p></li>
     <li><b>주인공 5명</b><p>한 대화창에서 순서대로 뽑으면 그림체가 더 잘 이어져요.</p></li>
     <li><b>채팅에 올리기</b><p>고른 그림을 이 작업 채팅에 올려 주시면 배경 제거·크기 맞추기·게임 적용을 해요.</p></li>
   </ol>
 
-  <h2>1. 그림체 고르기</h2>
-  <p class="lead">처음에는 네 그림체를 모두 뽑아 보고, 정한 뒤에는 하나만 켜 두세요. 실사(C)는 캐릭터가 중학생이라 제미나이가 가끔 거절할 수 있어요. 그러면 "15-year-old"를 "young"으로 바꿔 다시 요청하세요.</p>
-  <div class="switch" id="sw"></div>
+  <p class="lead" style="margin-top:22px"><b>그림체: 고화질 도트(확정)</b> · 주인공은 서로 다른 사람으로, 담당 기술을 보여 주는 특징만 몇 가지 넣었어요.</p>
 
-  <h2>2. 주인공 5명</h2>
+  <h2>1. 주인공 5명</h2>
   <p class="lead">전투 화면용 전신(오른쪽을 보는 자세)과 파티 목록용 상반신, 두 장씩 뽑아요.</p>
   <div class="grid" id="heroes"></div>
 
-  <h2>3. 기술 문제 몬스터</h2>
+  <h2>2. 기술 문제 몬스터</h2>
   <p class="lead">몬스터는 왼쪽(주인공 쪽)을 보도록 했어요. '약점'은 나중에 교과서 개념 카드와 연결할 자리예요.</p>
   <div class="grid" id="mons"></div>
 
-  <h2>4. 제미나이에서 잘 뽑는 요령</h2>
+  <h2>3. 제미나이에서 잘 뽑는 요령</h2>
   <ul class="tips">
     <li><b>한 대화창에서 이어서</b> 뽑고, 두 번째부터는 "앞 그림과 같은 그림체로"를 앞에 붙이면 그림체가 잘 유지돼요. 아래 요청문에도 넣어 두었어요.</li>
     <li>마음에 드는 그림이 나오면 그 그림을 다시 올리고 <b>"이 캐릭터를 상반신으로"</b>처럼 고쳐 달라고 하면 같은 얼굴로 나와요.</li>
@@ -103,25 +96,24 @@ const STYLES = {
      pre:'Japanese visual novel character standing sprite art, polished anime illustration, clean thin lineart, soft cel shading with gentle gradients, bright clear colors, large expressive eyes, glossy hair highlights, wholesome school-adventure tone, ',
      post:', plain solid white background, centered, no text, no logo, no frame'}
 };
-let style = 'B';
-try{ style = localStorage.getItem('tcq-style') || 'B' }catch(e){}
+const style = 'A';
 
 const HEROES = [
   {k:'manu', field:'제조', title:'메이커 (가칭)', c:'#e0742a', role:'공격형 · 가공과 조립으로 큰 피해',
-   look:'짧은 갈색 머리, 이마에 올린 보안경, 주황 작업 앞치마, 가죽 장갑', tool:'커다란 몽키 스패너, 공구 벨트(드라이버·버니어 캘리퍼스)',
-   who:'a 15-year-old Korean student maker and blacksmith, short messy brown hair, safety goggles pushed up on the forehead, orange work apron over a dark navy work shirt with rolled sleeves, leather gloves, tool belt with a screwdriver and a vernier caliper, wielding an oversized adjustable wrench like a weapon, confident grin'},
+   look:'남학생. 키 크고 마른 체격, 짧은 검은 머리', tool:'커다란 몽키 스패너, 장갑의 톱니바퀴 무늬',
+   who:'a tall lanky Korean teenage boy, short neat black hair, sharp focused eyes, simple dark navy work jacket, two signature details only: an oversized adjustable wrench carried on his shoulder and a gear emblem on his gloves'},
   {k:'cons', field:'건설', title:'빌더 (가칭)', c:'#d9a400', role:'방어형 · 구조물을 세워 막아 냄',
-   look:'노란 안전모, 형광 안전 조끼, 단단한 체격, 묶은 머리', tool:'H형 철골로 만든 큰 방패, 측량용 줄자',
-   who:'a 15-year-old Korean student construction engineer, sturdy build, hair tied back under a yellow hard hat, high-visibility orange-and-silver safety vest over a navy jacket, steel-toe boots, holding a large shield made from an H-shaped steel beam and a measuring tape on the belt, calm determined expression'},
+   look:'여학생. 탄탄한 체격, 높게 묶은 긴 포니테일', tool:'어깨에 멘 H형 철골, 재킷의 설계도 격자무늬',
+   who:'a strong athletic Korean teenage girl, long high ponytail, confident smile, no helmet and no hat, sleeveless mustard-yellow jacket, two signature details only: a steel H-beam carried on her shoulder like a giant hammer and a blueprint grid pattern on her jacket'},
   {k:'tran', field:'수송', title:'드라이버 (가칭)', c:'#d23a3a', role:'속도형 · 카드를 빨리 돌려 연속 공격',
-   look:'빨간 레이싱 재킷, 고글 달린 헬멧을 목에 걸침, 바퀴 문양', tool:'바퀴가 달린 호버 부츠, 렌치 모양 스로틀 레버',
-   who:'a 15-year-old Korean student driver and mechanic, spiky black hair, red and white racing jacket with a wheel emblem, aviator goggles around the neck, fingerless gloves, hover boots with small glowing wheels, holding a lever-shaped throttle baton, energetic dynamic stance'},
+   look:'남학생. 작고 날렵한 체격, 빨갛게 물들인 삐죽 머리', tool:'바퀴 달린 부츠, 가슴의 바퀴 문양',
+   who:'a small quick Korean teenage boy, spiky dyed red hair, cheeky energetic grin, red and white zip-up jacket, two signature details only: boots with glowing wheels on the soles and a steering wheel emblem on his chest'},
   {k:'ict', field:'정보통신', title:'링커 (가칭)', c:'#7a4fd6', role:'조작형 · 적을 약화시키고 카드를 조작',
-   look:'헤드셋, 후드 달린 보라 재킷, 홀로그램 화면', tool:'손목 홀로그램 태블릿, 작은 안테나 드론',
-   who:'a 15-year-old Korean student network engineer, long dark hair with a cyan streak, wireless headset, purple hooded tech jacket with glowing circuit lines, wrist-mounted holographic tablet projecting cyan screens, a small antenna drone floating beside, clever smile'},
+   look:'여학생. 은보라색 단발, 둥근 안경, 차분한 표정', tool:'무선 헤드셋, 손끝에서 퍼지는 와이파이 신호 홀로그램',
+   who:'a calm clever Korean teenage girl, short silver-lavender bob hair, round glasses, oversized purple hoodie, two signature details only: a wireless headset and cyan holographic wifi signal waves glowing from her fingertips'},
   {k:'bio', field:'생명', title:'바이오 (가칭)', c:'#2f9a5a', role:'회복형 · 치유와 지속 효과',
-   look:'흰 실험복, 초록 포인트, 잎사귀 머리핀, DNA 무늬', tool:'씨앗을 쏘는 피펫 모양 장치, 허리의 시험관 홀더',
-   who:'a 15-year-old Korean student biotechnology researcher, bob-cut hair with a leaf hairpin, white lab coat with green trim and a subtle DNA pattern, rubber gloves, test tube holder on the belt, holding a large pipette-shaped seed launcher with a sprouting plant tip, gentle kind expression'},
+   look:'여학생. 긴 웨이브 머리를 한쪽으로 땋음, 부드러운 인상', tool:'새싹 머리 장식, DNA 나선 모양 지팡이',
+   who:'a gentle kind Korean teenage girl, long wavy brown hair in a side braid, soft warm smile, short white lab coat over a green dress, two signature details only: a sprout leaf hair ornament and a staff shaped like a glowing green DNA double helix'},
 ];
 
 const MONS = [
@@ -138,24 +130,22 @@ const MONS = [
 
 const esc = s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const S = ()=>STYLES[style];
-const chain = (first)=> first ? '' : 'Same art style as the previous image. ';
+const chain = (first, newPerson)=> first ? '' : newPerson ? 'Same pixel art style as the previous image, but a completely different new character (different face, hair, body and outfit). ' : 'Same art style as the previous image. ';
 
 function heroPrompts(h,i){
   return [
-    ['전투용 전신', chain(i===0)+S().pre+'full body character, '+h.who+', battle-ready idle pose, three-quarter view facing right'+S().post],
-    ['파티 목록용 상반신', chain(false)+S().pre+'bust portrait from the chest up, '+h.who+', looking at the viewer'+S().post],
+    ['전투용 전신', chain(i===0, true)+S().pre+'full body character, '+h.who+', battle-ready idle pose, three-quarter view facing right'+S().post],
+    ['파티 목록용 상반신', 'Same character as the previous image. '+S().pre+'bust portrait from the chest up, '+h.who+', looking at the viewer'+S().post],
   ];
 }
 function monPrompt(m){
-  return chain(false)+S().pre+'full body monster for a turn-based card battle game, '+m.who+', three-quarter view facing left, cute-but-threatening design suitable for middle school students, not gory'+S().post;
+  return 'Same pixel art style as the previous image, now a new monster. '+S().pre+'full body monster for a turn-based card battle game, '+m.who+', three-quarter view facing left, cute-but-threatening design suitable for middle school students, not gory'+S().post;
 }
 function prBlock(label,text,id){
   return `<div class="pr"><header><span>${esc(label)}</span><button class="cp" data-t="${id}">복사</button></header><pre id="${id}">${esc(text)}</pre></div>`;
 }
 
 function render(){
-  document.getElementById('sw').innerHTML = Object.entries(STYLES).map(([k,v])=>
-    `<button class="opt" data-s="${k}" aria-pressed="${k===style}"><b>${esc(v.name)}</b><span>${esc(v.desc)}</span></button>`).join('');
   document.getElementById('heroes').innerHTML = HEROES.map((h,i)=>`
     <article class="card" style="--c:${h.c}"><div class="band"></div><div class="cb">
       <span class="tag">${h.field} 담당</span><h3>${esc(h.title)}</h3>
@@ -171,8 +161,6 @@ function render(){
 }
 
 document.addEventListener('click', async e=>{
-  const o = e.target.closest('.opt');
-  if(o){ style=o.dataset.s; try{localStorage.setItem('tcq-style',style)}catch(_){} render(); return; }
   const b = e.target.closest('.cp');
   if(!b) return;
   const el = document.getElementById(b.dataset.t);
