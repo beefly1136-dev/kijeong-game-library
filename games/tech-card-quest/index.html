@@ -44,6 +44,19 @@ h1{font-size:clamp(28px,6vw,52px);margin:0;color:var(--accent);text-shadow:0 3px
 #battle .field{flex:1;display:flex;align-items:center;justify-content:space-around;padding:10px 4vw;min-height:0}
 .ent{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-radius:14px;transition:transform .15s}
 .ent .face{font-size:clamp(56px,11vw,110px);line-height:1;filter:drop-shadow(0 6px 4px #0007)}
+.ent .face img{display:block;height:clamp(150px,34vh,300px);width:auto;image-rendering:auto}
+/* 캐릭터 선택 */
+.heroes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:min(1100px,94vw)}
+.hero{all:unset;cursor:pointer;background:#ffffff10;border:3px solid #ffffff22;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-align:left;transition:transform .15s}
+.hero:hover,.hero:focus-visible{transform:translateY(-6px);border-color:var(--c)}
+.hero .pic{height:clamp(150px,26vh,240px);background:radial-gradient(circle at 50% 80%,color-mix(in srgb,var(--c) 55%,transparent),transparent 70%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.hero .pic img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom}
+.hero .info{padding:10px 12px 14px;display:flex;flex-direction:column;gap:4px}
+.hero .f{font-size:12px;font-weight:800;color:var(--c)}
+.hero .n{font-size:18px;font-weight:900}
+.hero .r{font-size:13px;opacity:.85;line-height:1.45}
+.hero .sig{font-size:12px;opacity:.7}
+.mini{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top;background:#ffffff22;border:2px solid var(--accent)}
 .ent.hit .face{animation:shake .3s}
 .ent.act .face{animation:lunge .35s}
 .ent.dead{opacity:.2;pointer-events:none}
@@ -107,6 +120,8 @@ h1{font-size:clamp(28px,6vw,52px);margin:0;color:var(--accent);text-shadow:0 3px
 .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#000c;padding:8px 18px;border-radius:10px;z-index:70;display:none}
 .toast.on{display:block}
 @media (max-width:760px){
+  .heroes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ent .face img{height:clamp(120px,24vh,200px)}
   .map{flex-direction:column;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;gap:4px}
   .step{flex-direction:row}
   .step .lbl{width:34px}
@@ -119,7 +134,7 @@ h1{font-size:clamp(28px,6vw,52px);margin:0;color:var(--accent);text-shadow:0 3px
   .hand .card{width:24vw;margin:0 -3.5vw}
   .endbtn{padding:10px 18px}
 }
-@media (max-height:520px){.hand{min-height:140px}.ent .face{font-size:52px}}
+@media (max-height:520px){.hand{min-height:140px}.ent .face{font-size:52px}.ent .face img{height:120px}}
 </style>
 </head>
 <body>
@@ -133,9 +148,17 @@ h1{font-size:clamp(28px,6vw,52px);margin:0;color:var(--accent);text-shadow:0 3px
   <p class="sub" style="font-size:13px;opacity:.5">골조 버전 · 카드와 몬스터는 임시 내용입니다</p>
 </section>
 
+<!-- 캐릭터 선택 -->
+<section id="select" class="screen center" style="overflow-y:auto;justify-content:safe center">
+  <h1 style="font-size:clamp(24px,4vw,38px)">함께할 주인공을 고르세요</h1>
+  <p class="sub" style="margin:0">주인공마다 체력과 시작 카드가 달라요</p>
+  <div class="heroes" id="heroList"></div>
+  <button class="btn ghost" id="backTitle">처음으로</button>
+</section>
+
 <!-- 지도 -->
 <section id="map" class="screen">
-  <div class="topbar"><b>🗺️ 원정 지도</b><span class="grow"></span><span class="chip" id="mapHp"></span><button class="btn ghost" style="padding:4px 12px;font-size:14px" data-deck>🂠 덱 보기</button></div>
+  <div class="topbar"><img class="mini" id="mapMini" alt=""><b>🗺️ 원정 지도</b><span class="grow"></span><span class="chip" id="mapHp"></span><button class="btn ghost" style="padding:4px 12px;font-size:14px" data-deck>🂠 덱 보기</button></div>
   <p style="text-align:center;margin:14px 0 0;opacity:.8">빛나는 칸 중 하나를 골라 이동하세요</p>
   <div class="map" id="mapNodes"></div>
 </section>
@@ -227,7 +250,16 @@ const CARDS = {
              play:(b,t)=>attack(b,t,30)},
 };
 const TYPE_NAME = {attack:'공격', skill:'기술', power:'능력'};
-const STARTER = ['strike','strike','strike','strike','strike','defend','defend','defend','defend','bash'];
+const BASE_DECK = ['strike','strike','strike','strike','strike','defend','defend','defend','defend'];
+/* 주인공 5명 — 그림: assets/heroes/{key}-full.webp(전투), -bust.webp(선택·지도) */
+const HEROES = [
+  {key:'manu', field:'제조',     name:'메이커',   c:'#e0742a', hp:70, sig:'bash',     role:'공격형 · 가공과 조립으로 큰 피해'},
+  {key:'cons', field:'건설',     name:'빌더',     c:'#d9a400', hp:80, sig:'wall',     role:'방어형 · 구조물을 세워 막아 냄'},
+  {key:'tran', field:'수송',     name:'드라이버', c:'#d23a3a', hp:65, sig:'twin',     role:'속도형 · 빠른 연속 공격'},
+  {key:'ict',  field:'정보통신', name:'링커',     c:'#8a63e0', hp:65, sig:'analyze',  role:'조작형 · 적을 약화시키고 카드를 뽑음'},
+  {key:'bio',  field:'생명',     name:'바이오',   c:'#2f9a5a', hp:72, sig:'repair',   role:'회복형 · 치유와 지속 효과'},
+];
+const heroImg = (h,kind)=>`assets/heroes/${h.key}-${kind}.webp`;
 
 /* =========================================================
    데이터: 몬스터 (임시) — pattern 순서대로 반복 행동
@@ -288,8 +320,20 @@ function genMap(){
   return steps;
 }
 
-function newRun(){
-  G = {hp:70, maxHp:70, deck:STARTER.map(mkCard), step:0, map:genMap(), path:[]};
+function showSelect(){
+  $('#heroList').innerHTML = HEROES.map((h,i)=>`
+    <button class="hero" style="--c:${h.c}" data-i="${i}">
+      <div class="pic"><img src="${heroImg(h,'bust')}" alt="${h.field} 담당 ${h.name}"></div>
+      <div class="info"><span class="f">${h.field} 담당</span><span class="n">${h.name}</span>
+      <span class="r">${h.role}</span><span class="sig">체력 ${h.hp} · 시작 카드 '${CARDS[h.sig].name}'</span></div>
+    </button>`).join('');
+  document.querySelectorAll('.hero').forEach(b=>b.onclick=()=>newRun(HEROES[+b.dataset.i]));
+  show('select');
+}
+
+function newRun(hero){
+  G = {hero, hp:hero.hp, maxHp:hero.hp, deck:[...BASE_DECK, hero.sig].map(mkCard), step:0, map:genMap(), path:[]};
+  $('#mapMini').src = heroImg(hero,'bust');
   showMap();
 }
 
@@ -509,7 +553,7 @@ function render(){
   // 플레이어
   const pb = $('#playerBox');
   pb.className = 'ent'; pb.dataset.player = '1';
-  pb.innerHTML = entHTML('나', '🧑‍🔧', G.hp, G.maxHp, B.p.block, B.p.st, '<div style="height:24px"></div>');
+  pb.innerHTML = entHTML(G.hero.name, `<img src="${heroImg(G.hero,'full')}" alt="">`, G.hp, G.maxHp, B.p.block, B.p.st, '<div style="height:24px"></div>');
   // 적
   const eb = $('#enemyBox'); eb.innerHTML='';
   B.enemies.forEach(e=>{
@@ -629,7 +673,8 @@ function openDeck(){
 }
 
 /* ========================= 이벤트 연결 ========================= */
-$('#startBtn').onclick = newRun;
+$('#startBtn').onclick = showSelect;
+$('#backTitle').onclick = ()=>show('title');
 $('#againBtn').onclick = ()=>show('title');
 $('#endTurn').onclick = endTurn;
 document.querySelectorAll('[data-deck]').forEach(b=>b.onclick=openDeck);
