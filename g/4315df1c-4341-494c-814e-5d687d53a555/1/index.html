@@ -1468,6 +1468,93 @@
       line-height: 1.4;
     }
 
+
+    /* ===== 새 작업대 (2026-12 개선) ===== */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 1100px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+    .stage-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .stage-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    .lg-thread { width: 18px; height: 5px; border-radius: 3px; background: #c8102e; display: inline-block; }
+    .lg-thread.hidden { background: repeating-linear-gradient(90deg, rgba(200,16,46,0.55) 0 4px, transparent 4px 7px); height: 3px; }
+    .lg-target { width: 11px; height: 11px; border-radius: 50%; border: 3px solid #f59e0b; display: inline-block; }
+    .section-wrap { background: #f8fafc; }
+    .stage-note {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #334155;
+      padding: 8px 14px;
+      background: #f8fafc;
+      border-top: 1.5px solid #e2e8f0;
+      line-height: 1.45;
+      word-break: keep-all;
+      min-height: 38px;
+    }
+    .surface-toggle-btn.xray-on { background: #fef3c7; color: #92400e; }
+    .choice-panel {
+      background: linear-gradient(90deg, #1e293b 0%, #334155 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .choice-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .choice-tag {
+      background: #f59e0b; color: #1e293b; font-weight: 900; font-size: 0.8rem;
+      padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .choice-q { font-size: 1.02rem; font-weight: 900; line-height: 1.45; word-break: keep-all; }
+    .choice-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .choice-btns:empty { display: none; }
+    @media (max-width: 700px) { .choice-btns { grid-template-columns: 1fr; } }
+    .choice-btn {
+      background: #ffffff; color: #0f172a; border: 3px solid #94a3b8; border-radius: 14px;
+      padding: 12px 14px; font-size: 0.98rem; font-weight: 900; cursor: pointer; text-align: left;
+      line-height: 1.4; word-break: keep-all; transition: transform 0.1s, border-color 0.15s;
+    }
+    .choice-btn:hover { border-color: #f59e0b; transform: translateY(-1px); }
+    .choice-btn.wrong { background: #fff1f2; border-color: #f43f5e; color: #9f1239; }
+    .choice-btn small { display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-top: 2px; }
+    .choice-feedback { font-size: 0.92rem; font-weight: 800; line-height: 1.5; word-break: keep-all; }
+    .choice-feedback:empty { display: none; }
+    .choice-feedback.bad { background: #fff1f2; color: #9f1239; border-radius: 10px; padding: 8px 12px; }
+    .choice-feedback.good { background: #ecfdf5; color: #065f46; border-radius: 10px; padding: 8px 12px; }
+    .complete-tip { font-size: 0.92rem; font-weight: 800; color: #065f46; margin-top: 6px; word-break: keep-all; }
+    .side-guide-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1.2fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 1000px) { .side-guide-row { grid-template-columns: 1fr; } }
+    .side-guide-row .formula-steps { font-size: 0.82rem; }
+
+    /* 낮은 가로 화면(휴대폰 가로)에서는 머리글을 작게, 고정 해제 */
+    @media (max-height: 560px) {
+      header { position: static; padding: 6px 12px; gap: 6px; }
+      .brand-sub { display: none; }
+      .brand-mascot { width: 36px; height: 36px; }
+      .brand-title { font-size: 1rem; }
+      .nav-tab-btn { padding: 6px 10px; font-size: 0.8rem; }
+      .ctrl-pill-btn { padding: 5px 10px; font-size: 0.76rem; }
+      main { padding-top: 8px; }
+    }
   </style>
 <link rel="preload" as="image" href="assets/fast-f35bef2c8985daaaa4570265.webp" fetchpriority="high"><style id="gc-fullscreen-only">
 html.gc-fullscreen,html.gc-fullscreen body{width:100%;min-height:100%;min-height:100dvh;margin:0!important;padding:0!important;box-sizing:border-box}
@@ -1665,9 +1752,9 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
                 <span style="font-size:0.75rem; color:#64748b;">(3면 관찰)</span>
               </div>
               <div class="view-preview-body" style="background:#f8fafc; padding:4px;">
-                <canvas id="introPreviewCanvas" width="360" height="185" style="width:100%; height:185px; border-radius:10px; background:#ffffff; border:1px solid #e2e8f0;"></canvas>
+                <canvas id="introPreviewCanvas" width="720" height="492" style="width:100%; height:auto; border-radius:10px; background:#ffffff; border:1px solid #e2e8f0;"></canvas>
               </div>
-              <div class="view-preview-caption">옆(단면) · 위(앞면) · 아래(뒷면) 구조</div>
+              <div class="view-preview-caption">위: 입체·단면 모습 / 아래 왼쪽: 앞면 / 아래 오른쪽: 뒷면</div>
             </div>
 
           </div>
@@ -1679,7 +1766,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       <!-- [STEP 2 화면] 작업대에서 순서 클릭하며 방법 확인하기 -->
       <!-- ======================================================== -->
       <div id="workspacePracticeView" class="workspace-container">
-        
+
         <!-- 작업대 상단 요약 바 -->
         <div class="top-info-banner">
           <div class="banner-desc-col">
@@ -1694,7 +1781,6 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
             <p class="banner-tech-usage" id="infoUsage"></p>
           </div>
 
-          <!-- 교과서 도안 & 실제 완성 사진 미니 썸네일 -->
           <div class="reference-thumbs-box">
             <div class="thumb-item" onclick="openCurrentTechModal('tb')" title="클릭하여 교과서 도안 확대 보기" style="cursor:zoom-in;">
               <img id="bannerTbImg" src="assets/fast-ccdb14681555149d98eb2eb7.webp" alt="교과서 도안">
@@ -1706,147 +1792,112 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
             </div>
           </div>
 
-          <!-- 현재 클릭 순서 안내 박스 (1문장 핵심어!) -->
           <div class="current-mission-box">
             <div class="mission-header">
-              <span id="missionStepTag">🎯 클릭 순서 (1 / 8)</span>
+              <span id="missionStepTag">🎯 1 / 8 단계</span>
               <div class="mission-btn-group" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <button class="btn-replay" style="padding:5px 12px; font-size:0.82rem; font-weight:800; border-radius:8px; cursor:pointer;" onclick="replayLastMotion()">🔍 방금 모션</button>
+                <button class="btn-replay" style="padding:5px 12px; font-size:0.82rem; font-weight:800; border-radius:8px; cursor:pointer;" onclick="replayLastMotion()">🔍 방금 동작 다시</button>
                 <button class="btn-demo" style="padding:5px 12px; font-size:0.82rem; font-weight:800; border-radius:8px; cursor:pointer;" id="autoDemoBtn" onclick="toggleAutoDemo()">▶️ 자동시범</button>
                 <button class="btn-reset" style="padding:5px 12px; font-size:0.82rem; font-weight:800; border-radius:8px; cursor:pointer;" onclick="resetSewing()">🔄 처음부터</button>
               </div>
             </div>
-            <div class="mission-body" id="missionText">
-              <strong>1번 구멍</strong> 또는 <strong>바늘</strong>을 클릭하세요!
-            </div>
+            <div class="mission-body" id="missionText"></div>
           </div>
         </div>
 
-        <!-- 메인 듀얼 뷰 작업대 + 우측 핵심 요약 -->
-        <div class="workspace-layout">
-          
-          <!-- 좌측: [상단] 옆에서 본 단면 투시 뷰 + [하단] 위/아래에서 본 표면 뷰 -->
-          <div class="dual-stage-card">
-            
-            <!-- [옆에서 본 모습] 스테이지 블록 -->
-            <div id="sideViewStageBlock">
-              <div class="stage-bar" style="background:#f0f9ff; border-bottom-color:#bae6fd;">
-                <div class="stage-bar-title" style="color:#0369a1;">
-                  <span style="width:11px; height:11px; border-radius:50%; background:#0284c7; display:inline-block;"></span>
-                  <span>[옆에서 본 모습] 천의 단면 투시 뷰 (바늘의 관통과 실의 이동 경로)</span>
-                </div>
-                <div class="stage-legend">
-                  <span class="legend-chip"><span style="width:12px; height:4px; background:#e11d48; display:inline-block; border-radius:2px;"></span> 겉면 실</span>
-                  <span class="legend-chip"><span style="width:12px; height:4px; background:#2563eb; display:inline-block; border-radius:2px;"></span> 안쪽/숨은 실</span>
-                  <span class="legend-chip"><span style="width:9px; height:9px; background:#f59e0b; display:inline-block; border-radius:50%;"></span> 나오기(OUT)</span>
-                  <span class="legend-chip"><span style="width:9px; height:9px; background:#10b981; display:inline-block; border-radius:50%;"></span> 찌르기(IN)</span>
-                </div>
+        <!-- 두 화면 나란히: 입체(단면) + 천 표면 -->
+        <div class="stage-grid">
+          <div class="stage-card">
+            <div class="stage-bar" style="background:#f0f9ff; border-bottom-color:#bae6fd;">
+              <div class="stage-bar-title" style="color:#0369a1;">
+                <span class="stage-dot" style="background:#0284c7;"></span>
+                <span id="sectionTitle">옆에서 자른 모습</span>
               </div>
-
-              <!-- Side Cross-Section View -->
-              <div class="canvas-wrapper" style="background:#f8fafc; min-height:280px;">
-                <canvas id="sideCanvas" class="interactive-canvas" width="840" height="280" style="height:280px;"></canvas>
+              <div class="stage-legend">
+                <span class="legend-chip"><span class="lg-thread"></span> 보이는 실</span>
+                <span class="legend-chip"><span class="lg-thread hidden"></span> 천에 가려진 실</span>
+                <span class="legend-chip"><span class="lg-target"></span> 다음 바늘 자리</span>
               </div>
             </div>
-
-            <!-- 중간 모션 상태 브릿지 & 원클릭 실행 버튼 -->
-            <div class="motion-bridge-bar" id="motionBridgeBar">
-              <div class="motion-phase-steps">
-                <span style="color:#94a3b8;">바늘 모션:</span>
-                <span class="phase-pill active" id="phasePill-1">① 위치 확인</span>
-                <span>➔</span>
-                <span class="phase-pill" id="phasePill-2">② 바늘 찌르기</span>
-                <span>➔</span>
-                <span class="phase-pill" id="phasePill-3">③ 바늘 빼기·실 당기기</span>
-              </div>
-
-              <button class="big-stitch-trigger-btn" style="padding:15px 30px; font-size:1.15rem; font-weight:900;" id="mainActionBtn" onclick="triggerCurrentStep()">
-                🪡 <span id="mainActionBtnText">1번 순서 실행 (원형 번호 또는 구멍 클릭)</span>
-              </button>
+            <div class="canvas-wrapper section-wrap">
+              <canvas id="sectionCanvas" class="interactive-canvas" width="840" height="380"></canvas>
             </div>
-
-            <!-- [위에서 본 모습] 스테이지 블록 -->
-            <div id="topViewStageBlock">
-              <div class="stage-bar">
-                <div class="stage-bar-title">
-                  <span style="width:11px; height:11px; border-radius:50%; background:#e11d48; display:inline-block;" id="surfaceTitleDot"></span>
-                  <span id="surfaceViewTitleText">[위에서 본 모습] 옷감 앞면(작업면) 뷰</span>
-                </div>
-
-                <div class="surface-toggle-group">
-                  <button class="surface-toggle-btn active-top" id="btnViewTop" onclick="setSurfaceViewMode('top')">
-                    ☀️ 위에서 본 모습 (앞면/작업면)
-                  </button>
-                  <button class="surface-toggle-btn" id="btnViewBottom" onclick="setSurfaceViewMode('bottom')">
-                    🌙 아래에서 본 모습 (뒷면/바깥면 뒤집기)
-                  </button>
-                </div>
-              </div>
-
-              <!-- Top / Bottom Surface View -->
-              <div class="canvas-wrapper">
-                <canvas id="topCanvas" class="interactive-canvas" width="840" height="240"></canvas>
-              </div>
-            </div>
-
-            <!-- 완성 축하 및 교과서/실제 비교 박스 -->
-            <div class="complete-celebration" id="completeBox" style="display:none; margin-top:16px;">
-              <h4>🎉 바느질 완성! 교과서 도안 및 실제 완성 모습과 비교해 보세요!</h4>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px;">
-                <div style="background:#ffffff; padding:10px; border-radius:12px; border:1px solid #e2e8f0; text-align:center;">
-                  <div style="font-size:0.85rem; font-weight:800; color:#0369a1; margin-bottom:6px;">📘 교과서 완성 도안 (클릭 확대)</div>
-                  <img id="completeDiagramImg" class="cursor-zoom" src="" alt="교과서 도안" style="max-height:130px; max-width:100%; object-fit:contain; border-radius:8px;" onclick="openCompleteBoxModal('diagram')">
-                </div>
-                <div style="background:#ffffff; padding:10px; border-radius:12px; border:1px solid #e2e8f0; text-align:center;">
-                  <div style="font-size:0.85rem; font-weight:800; color:#15803d; margin-bottom:6px;">📸 실제 바느질 완성 모습 (클릭 확대)</div>
-                  <img id="completeRealImg" class="cursor-zoom" src="" alt="실제 완성 모습" style="max-height:130px; max-width:100%; object-fit:contain; border-radius:8px;" onclick="openCompleteBoxModal('real')">
-                </div>
-              </div>
-              <button class="btn-next-stage" style="margin-top:16px; width:100%;" onclick="nextTechnique()">다음 바느질 기법 배우기 ➔</button>
-            </div>
-
-            <!-- 하단 한 줄 핵심 해설 -->
-            <div class="side-caption-bar">
-              <div id="sideRealtimeCaption">
-                💡 바늘이나 번호 구멍을 클릭하며 바늘이 들어가고 나오는 순서를 확인하세요!
-              </div>
-            </div>
-
+            <div class="stage-note" id="sectionNote"></div>
           </div>
 
-          <!-- 우측: 핵심 키워드 요약 패널 -->
-          <div class="side-guide-col">
-            
-            <div class="mascot-coach-card">
-              <div class="mascot-coach-top">
-                <img src="assets/fast-f35bef2c8985daaaa4570265.webp" alt="한땀이" class="mascot-coach-img">
-                <div class="mascot-coach-bubble" id="mascotSpeech"></div>
+          <div class="stage-card">
+            <div class="stage-bar">
+              <div class="stage-bar-title">
+                <span class="stage-dot" id="surfaceTitleDot" style="background:#e11d48;"></span>
+                <span id="surfaceTitle">위에서 본 천</span>
+              </div>
+              <div class="surface-toggle-group">
+                <button class="surface-toggle-btn active-top" id="btnFaceFront" onclick="setSurfaceFace('front')">☀️ 앞면</button>
+                <button class="surface-toggle-btn" id="btnFaceBack" onclick="setSurfaceFace('back')">🔄 뒤집어 뒷면 보기</button>
+                <button class="surface-toggle-btn xray-on" id="btnXray" onclick="toggleXray()">👁 가려진 실: 보기</button>
               </div>
             </div>
-
-            <div class="formula-card">
-              <h3>📐 바느질 순서 핵심 요약</h3>
-              <div class="formula-steps" id="formulaStepsList"></div>
-
-              <div class="progress-widget">
-                <div class="progress-top">
-                  <span>진행 순서</span>
-                  <span style="color:#e11d48;" id="progressText">0% (0 / 8)</span>
-                </div>
-                <div class="progress-bar-bg">
-                  <div class="progress-bar-fill" id="progressBar"></div>
-                </div>
-              </div>
-
-              </div>
-
-            <div class="formula-card" style="background:#fffbeb; border-color:#fde68a;">
-              <h3 style="border-bottom-color:#fef3c7; color:#92400e;">⚠️ 수행평가 핵심 포인트</h3>
-              <ul id="examTipsList" style="padding-left:16px; font-size:0.76rem; color:#78350f; display:flex; flex-direction:column; gap:5px; line-height:1.4; font-weight:700;"></ul>
+            <div class="canvas-wrapper">
+              <canvas id="surfaceCanvas" class="interactive-canvas" width="840" height="380"></canvas>
             </div>
+            <div class="stage-note" id="surfaceNote"></div>
+          </div>
+        </div>
 
+        <!-- 바늘 동작 고르기 -->
+        <div class="choice-panel" id="choicePanel">
+          <div class="choice-head">
+            <span class="choice-tag" id="choiceTag">다음 동작</span>
+            <span class="choice-q" id="choiceQuestion">빨간 원(다음 바늘 자리)을 눌러 보세요.</span>
+          </div>
+          <div class="choice-btns" id="choiceButtons"></div>
+          <div class="choice-feedback" id="choiceFeedback"></div>
+        </div>
+
+        <!-- 완성 축하 및 교과서/실제 비교 박스 -->
+        <div class="complete-celebration" id="completeBox" style="display:none;">
+          <h4>🎉 바느질 완성! 교과서 도안 및 실제 완성 모습과 비교해 보세요!</h4>
+          <p class="complete-tip" id="completeTip"></p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px;">
+            <div style="background:#ffffff; padding:10px; border-radius:12px; border:1px solid #e2e8f0; text-align:center;">
+              <div style="font-size:0.85rem; font-weight:800; color:#0369a1; margin-bottom:6px;">📘 교과서 완성 도안 (클릭 확대)</div>
+              <img id="completeDiagramImg" class="cursor-zoom" src="" alt="교과서 도안" style="max-height:130px; max-width:100%; object-fit:contain; border-radius:8px;" onclick="openCompleteBoxModal('diagram')">
+            </div>
+            <div style="background:#ffffff; padding:10px; border-radius:12px; border:1px solid #e2e8f0; text-align:center;">
+              <div style="font-size:0.85rem; font-weight:800; color:#15803d; margin-bottom:6px;">📸 실제 바느질 완성 모습 (클릭 확대)</div>
+              <img id="completeRealImg" class="cursor-zoom" src="" alt="실제 완성 모습" style="max-height:130px; max-width:100%; object-fit:contain; border-radius:8px;" onclick="openCompleteBoxModal('real')">
+            </div>
+          </div>
+          <button class="btn-next-stage" style="margin-top:16px; width:100%;" onclick="nextTechnique()">다음 바느질 기법 배우기 ➔</button>
+        </div>
+
+        <!-- 아래: 한땀이 + 순서 요약 + 핵심 포인트 -->
+        <div class="side-guide-row">
+          <div class="mascot-coach-card">
+            <div class="mascot-coach-top">
+              <img src="assets/fast-f35bef2c8985daaaa4570265.webp" alt="한땀이" class="mascot-coach-img">
+              <div class="mascot-coach-bubble" id="mascotSpeech"></div>
+            </div>
+            <div class="progress-widget" style="margin-top:10px;">
+              <div class="progress-top">
+                <span>진행 순서</span>
+                <span style="color:#e11d48;" id="progressText">0% (0 / 8)</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar"></div>
+              </div>
+            </div>
           </div>
 
+          <div class="formula-card">
+            <h3>📐 바느질 순서 핵심 요약</h3>
+            <div class="formula-steps" id="formulaStepsList"></div>
+          </div>
+
+          <div class="formula-card" style="background:#fffbeb; border-color:#fde68a;">
+            <h3 style="border-bottom-color:#fef3c7; color:#92400e;">⚠️ 수행평가 핵심 포인트</h3>
+            <ul id="examTipsList" style="padding-left:16px; font-size:0.8rem; color:#78350f; display:flex; flex-direction:column; gap:5px; line-height:1.45; font-weight:700;"></ul>
+          </div>
         </div>
 
       </div>
@@ -2215,215 +2266,233 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       document.getElementById('soundStatusText').innerText = sfx.on ? '효과음 켜짐' : '효과음 꺼짐';
     }
 
-    // --- 5대 기법 데이터 (모든 설명을 1~2문장 핵심 단어로만 간결하게 구성!) ---
+    // --- 5대 기법 데이터 ---
+    // steps: 학생이 누르는 한 단계(바늘 동작) 하나. 그림 좌표는 840×380 논리 좌표.
+    const Q_SEAM_IN = {
+      q: '이 구멍에서 바늘을 어떻게 움직일까요?',
+      right: '앞면에서 뒷면으로 찌르기 (IN)',
+      wrong: '뒷면에서 앞면으로 빼기 (OUT)',
+      why: '바늘이 지금 천 앞면에 있어요. 앞면에서 뒷면으로 찔러야 해요.'
+    };
+    const Q_SEAM_OUT = {
+      q: '이 구멍에서 바늘을 어떻게 움직일까요?',
+      right: '뒷면에서 앞면으로 빼기 (OUT)',
+      wrong: '앞면에서 뒷면으로 찌르기 (IN)',
+      why: '바늘이 지금 천 뒷면에 있어요. 뒷면에서 앞면으로 빼야 해요.'
+    };
+    const Q_SEAM_FIRST = {
+      q: '첫 바늘은 어떻게 시작할까요?',
+      right: '뒷면에서 앞면으로 빼기 (매듭은 뒷면에)',
+      wrong: '앞면에서 뒷면으로 찌르기 (매듭은 앞면에)',
+      why: '매듭이 앞면(겉)에 보이면 안 돼요. 매듭을 뒷면에 두고 뒤에서 앞으로 첫 바늘을 빼요.'
+    };
+
     const TECHNIQUES = {
       running: {
         id: 'running',
+        layout: 'seam',
         name: '1. 홈질 (Running Stitch)',
         category: '솔기가 뜯어졌을 때',
         directionText: '진행: 오른쪽 ➔ 왼쪽',
+        progressDir: -1,
         whenHtml: '<span class="kw-highlight">솔기가 뜯어졌을 때</span>나 두 천을 잇고 <span class="kw-highlight">주름</span>을 잡을 때 사용해요.',
         howHtml: '바늘을 <span class="kw-highlight-red">아래➔위, 위➔아래</span>로 일정하게 통과시켜 앞·뒤 모두 <span class="kw-highlight-red">점선(- - - -)</span> 모양을 만들어요.',
         shortUsage: '용도: 솔기 수선, 주름 잡기 | 특징: 앞·뒷면 모두 일정한 점선(- - - -) 모양',
-        mascotIntro: '"홈질은 아래➔위, 위➔아래를 번갈아 클릭하면 돼! 간격이 일정한 점선을 만들어 봐!"',
+        mascotIntro: '"홈질은 뒤➔앞, 앞➔뒤를 번갈아 하면 돼! 앞면과 뒷면 모두 점선이 생기는지 뒤집어서 확인해 봐!"',
+        sectionTitle: '옆에서 자른 모습 (실이 천을 드나드는 길)',
+        surfaceTitle: '위에서 본 천',
+        sectionNote: '천 두 장을 솔기선을 따라 잘라 옆에서 본 모습이에요. 실이 앞면 위, 뒷면 아래를 번갈아 지나가요.',
+        frontNote: '앞면: 실이 있는 곳과 없는 곳이 번갈아 나와 점선이 돼요.',
+        backNote: '뒷면: 앞면과 엇갈린 자리에 같은 길이의 점선이 생겨요.',
+        completeTip: '앞면과 뒷면 모두 같은 길이의 점선인지 [뒤집어 뒷면 보기]로 확인해 보세요.',
         rules: [
-          '① <strong>첫 땀(OUT):</strong> 천 아래(뒤) ➔ 위(앞)로 바늘 빼기',
-          '② <strong>찌르기(IN):</strong> 왼쪽으로 이동해 위(앞) ➔ 아래(뒤)로 찌르기',
-          '③ <strong>반복:</strong> 0.2~0.3cm 간격으로 위·아래 교대 통과',
+          '① <strong>첫 땀(OUT):</strong> 매듭을 뒷면에 두고 뒤 ➔ 앞으로 바늘 빼기',
+          '② <strong>찌르기(IN):</strong> 왼쪽으로 한 땀 가서 앞 ➔ 뒤로 찌르기',
+          '③ <strong>반복:</strong> 같은 간격으로 앞·뒤를 번갈아 통과',
           '④ <strong>완성:</strong> 앞면·뒷면 모두 고른 <strong>점선(━ ━ ━)</strong>'
         ],
         tips: [
-          '앞면 땀과 뒷면 땀 길이가 1:1로 일정해야 해요.',
-          '[아래에서 본 모습] 버튼으로 뒷면 점선도 확인해 보세요.'
+          '앞면 땀과 뒷면 땀의 길이가 같아야 해요.',
+          '[뒤집어 뒷면 보기]로 뒷면 점선도 확인해 보세요.'
         ],
-        hasHemFold: false,
-        points: [
-          { x: 720, y: 122, sideY: 94,  action: 'out', angle: Math.PI, badgeDx: 0, badgeDy: -22, label: '1번: 첫 바늘 빼기(아래➔위 OUT)', desc: '천 아래(안쪽)에서 위(겉면)로 첫 바늘을 빼내세요. (매듭 숨김)' },
-          { x: 648, y: 122, sideY: 142, action: 'in',  angle: Math.PI, badgeDx: 0, badgeDy: 24,  label: '2번: 바늘 찌르기(위➔아래 IN)',   desc: '왼쪽으로 이동해 위(겉면)에서 아래(안쪽)로 바늘을 찌르세요.' },
-          { x: 576, y: 122, sideY: 94,  action: 'out', angle: Math.PI, badgeDx: 0, badgeDy: -22, label: '3번: 바늘 빼기(아래➔위 OUT)',    desc: '아래(안쪽)에서 위(겉면)로 바늘을 빼내세요.' },
-          { x: 504, y: 122, sideY: 142, action: 'in',  angle: Math.PI, badgeDx: 0, badgeDy: 24,  label: '4번: 바늘 찌르기(위➔아래 IN)',   desc: '위(겉면)에서 아래(안쪽)로 바늘을 찌르세요.' },
-          { x: 432, y: 122, sideY: 94,  action: 'out', angle: Math.PI, badgeDx: 0, badgeDy: -22, label: '5번: 바늘 빼기(아래➔위 OUT)',    desc: '아래(안쪽)에서 위(겉면)로 바늘을 빼내세요.' },
-          { x: 360, y: 122, sideY: 142, action: 'in',  angle: Math.PI, badgeDx: 0, badgeDy: 24,  label: '6번: 바늘 찌르기(위➔아래 IN)',   desc: '위(겉면)에서 아래(안쪽)로 바늘을 찌르세요.' },
-          { x: 288, y: 122, sideY: 94,  action: 'out', angle: Math.PI, badgeDx: 0, badgeDy: -22, label: '7번: 바늘 빼기(아래➔위 OUT)',    desc: '아래(안쪽)에서 위(겉면)로 바늘을 빼내세요.' },
-          { x: 216, y: 122, sideY: 142, action: 'in',  angle: Math.PI, badgeDx: 0, badgeDy: 24,  label: '8번: 마무리 찌르기(위➔아래 IN)',  desc: '마지막 땀을 아래(안쪽)로 찔러 홈질을 완성하세요!' }
-        ],
-        segments: [
-          { from: 0, to: 1, layer: 'front' },
-          { from: 1, to: 2, layer: 'back' },
-          { from: 2, to: 3, layer: 'front' },
-          { from: 3, to: 4, layer: 'back' },
-          { from: 4, to: 5, layer: 'front' },
-          { from: 5, to: 6, layer: 'back' },
-          { from: 6, to: 7, layer: 'front' }
+        steps: [
+          { x: 720, act: 'out', label: '첫 바늘 빼기', desc: '매듭을 뒷면에 두고, 뒷면에서 앞면으로 첫 바늘을 빼요.', ask: Q_SEAM_FIRST },
+          { x: 648, act: 'in',  label: '앞 ➔ 뒤 찌르기', desc: '왼쪽으로 한 땀 가서 앞면에서 뒷면으로 찔러요.' },
+          { x: 576, act: 'out', label: '뒤 ➔ 앞 빼기', desc: '천 아래로 한 땀 가서 뒷면에서 앞면으로 빼요.' },
+          { x: 504, act: 'in',  label: '앞 ➔ 뒤 찌르기', desc: '앞면에서 뒷면으로 찔러요.' },
+          { x: 432, act: 'out', label: '뒤 ➔ 앞 빼기', desc: '뒷면에서 앞면으로 빼요.' },
+          { x: 360, act: 'in',  label: '앞 ➔ 뒤 찌르기', desc: '앞면에서 뒷면으로 찔러요.' },
+          { x: 288, act: 'out', label: '뒤 ➔ 앞 빼기', desc: '뒷면에서 앞면으로 빼요.' },
+          { x: 216, act: 'in',  label: '마무리 찌르기', desc: '마지막 땀을 뒷면으로 찔러 홈질을 마무리해요. (끝매듭은 뒷면에)' }
         ]
       },
 
       backstitch: {
         id: 'backstitch',
+        layout: 'seam',
         name: '2. 박음질 (Backstitch)',
         category: '솔기가 뜯어졌을 때',
-        directionText: '진행: 오른쪽 ➔ 왼쪽 (1땀 후진 + 2땀 전진)',
+        directionText: '진행: 오른쪽 ➔ 왼쪽 (1땀 뒤로 + 2땀 앞으로)',
+        progressDir: -1,
         whenHtml: '뜯어진 <span class="kw-highlight">솔기를 가장 튼튼하게</span> 이어 꿰맬 때 사용해요.',
         howHtml: '바늘이 나온 곳에서 <span class="kw-highlight-red">한 땀 뒤로 되돌아 찌르고</span>, 천 아래로 <span class="kw-highlight-red">두 땀 앞으로 나오는 것</span>을 반복해 <span class="kw-highlight-red">실선(━━━━)</span>을 만들어요.',
-        shortUsage: '용도: 튼튼한 솔기 수선 | 특징: 앞면은 빈틈없는 실선(━━━━), 뒷면은 두 겹 겹침',
-        mascotIntro: '"박음질은 [오른쪽으로 한 땀 후진 찌르기 ➔ 왼쪽으로 두 땀 전진 빼기]만 기억하면 돼!"',
+        shortUsage: '용도: 튼튼한 솔기 수선 | 특징: 앞면은 빈틈없는 실선(━━━━), 뒷면은 실이 겹쳐 두 땀 길이',
+        mascotIntro: '"박음질은 [한 땀 뒤로 찌르기 ➔ 천 아래로 두 땀 앞으로 빼기]만 기억하면 돼!"',
+        sectionTitle: '옆에서 자른 모습 (실이 천을 드나드는 길)',
+        surfaceTitle: '위에서 본 천',
+        sectionNote: '앞면에서는 바늘이 오른쪽(한 땀 뒤)으로, 뒷면에서는 왼쪽(두 땀 앞)으로 움직여요. 그래서 뒷면 실이 겹쳐요.',
+        frontNote: '앞면: 땀과 땀 사이에 틈이 없는 실선이 돼요.',
+        backNote: '뒷면: 두 땀 길이의 실이 서로 겹쳐 보여요.',
+        completeTip: '앞면은 빈틈없는 실선, 뒷면은 겹친 실인지 [뒤집어 뒷면 보기]로 확인해 보세요.',
         rules: [
-          '① <strong>첫 땀(OUT):</strong> 한 땀 앞에서 아래(뒤) ➔ 위(앞)로 바늘 빼기',
-          '② <strong>후진(IN):</strong> 오른쪽(한 땀 뒤)으로 되돌아가 찌르기',
-          '③ <strong>전진(OUT):</strong> 천 아래로 두 땀 앞(왼쪽)으로 바늘 빼기',
-          '④ <strong>완성:</strong> 앞면은 <strong>빈틈없는 실선(━━━)</strong>, 뒷면은 두 겹 겹침'
+          '① <strong>첫 땀(OUT):</strong> 한 땀 앞에서 뒤 ➔ 앞으로 바늘 빼기',
+          '② <strong>뒤로(IN):</strong> 오른쪽 한 땀 뒤로 되돌아가 앞 ➔ 뒤로 찌르기',
+          '③ <strong>앞으로(OUT):</strong> 천 아래로 두 땀 앞(왼쪽)에서 빼기',
+          '④ <strong>완성:</strong> 앞면은 <strong>빈틈없는 실선(━━━)</strong>, 뒷면은 겹친 실'
         ],
         tips: [
           '되돌아 찌를 때 이전 구멍 자리에 정확히 넣어야 실선이 끊기지 않아요.',
-          '[아래에서 본 모습] 버튼으로 뒷면 실이 겹쳐진 모습을 확인해 보세요.'
+          '[뒤집어 뒷면 보기]로 뒷면 실이 겹친 모습을 확인해 보세요.'
         ],
-        hasHemFold: false,
-        points: [
-          { x: 620, y: 122, sideY: 94,  action: 'out', angle: 0,        badgeDx: 0, badgeDy: -24, label: '1번: 첫 바늘 빼기(아래➔위 OUT)',      desc: '시작 위치에서 아래(안쪽)➔위(겉면)로 첫 바늘을 빼내세요.' },
-          { x: 710, y: 122, sideY: 142, action: 'in',  angle: 0,        badgeDx: 0, badgeDy: 24,  label: '2번: 한 땀 뒤(오른쪽)로 후진 찌르기(IN)', desc: '오른쪽(한 땀 뒤)으로 되돌아가 위➔아래로 바늘을 찌르세요!' },
-          { x: 530, y: 122, sideY: 94,  action: 'out', angle: Math.PI,  badgeDx: 0, badgeDy: -24, label: '3번: 두 땀 앞(왼쪽)으로 전진 빼기(OUT)',  desc: '천 아래를 따라 왼쪽 두 땀 앞(3번)으로 바늘을 빼내세요!' },
-          { x: 620, y: 122, sideY: 142, action: 'in',  angle: 0,        badgeDx: 0, badgeDy: 24,  label: '4번: 한 땀 뒤(1번 자리)로 후진 찌르기(IN)', desc: '다시 오른쪽 한 땀 뒤(1번 구멍 자리)로 되돌아가 찌르세요!' },
-          { x: 440, y: 122, sideY: 94,  action: 'out', angle: Math.PI,  badgeDx: 0, badgeDy: -24, label: '5번: 두 땀 앞(왼쪽)으로 전진 빼기(OUT)',  desc: '천 아래로 두 땀 왼쪽(5번)으로 바늘을 빼내세요.' },
-          { x: 530, y: 122, sideY: 142, action: 'in',  angle: 0,        badgeDx: 0, badgeDy: 24,  label: '6번: 한 땀 뒤(3번 자리)로 후진 찌르기(IN)', desc: '오른쪽 한 땀 뒤(3번 구멍 자리)로 되돌아가 찌르세요.' },
-          { x: 350, y: 122, sideY: 94,  action: 'out', angle: Math.PI,  badgeDx: 0, badgeDy: -24, label: '7번: 두 땀 앞(왼쪽)으로 전진 빼기(OUT)',  desc: '천 아래로 두 땀 왼쪽(7번)으로 바늘을 빼내세요.' },
-          { x: 440, y: 122, sideY: 142, action: 'in',  angle: 0,        badgeDx: 0, badgeDy: 24,  label: '8번: 마무리 후진 찌르기(5번 자리 IN)',   desc: '오른쪽 한 땀 뒤(5번 자리)로 되돌아 찔러 박음질을 완성하세요!' }
-        ],
-        segments: [
-          { from: 0, to: 1, layer: 'front' },
-          { from: 1, to: 2, layer: 'back', arcDepth: 20, backBowY: 18 },
-          { from: 2, to: 3, layer: 'front' },
-          { from: 3, to: 4, layer: 'back', arcDepth: 30, backBowY: -18 },
-          { from: 4, to: 5, layer: 'front' },
-          { from: 5, to: 6, layer: 'back', arcDepth: 20, backBowY: 18 },
-          { from: 6, to: 7, layer: 'front' }
+        steps: [
+          { x: 620, act: 'out', dir: -1, label: '첫 바늘 빼기', desc: '시작 자리에서 한 땀 앞(왼쪽)으로 가서 뒷면에서 앞면으로 빼요.', ask: Q_SEAM_FIRST },
+          { x: 710, act: 'in',  dir: 1,  label: '한 땀 뒤로 찌르기', desc: '오른쪽으로 한 땀 되돌아가 앞면에서 뒷면으로 찔러요.',
+            ask: { q: '바늘을 어디로 찌를까요?', right: '한 땀 뒤(오른쪽)로 되돌아가 찌르기', wrong: '한 땀 앞(왼쪽)으로 나아가 찌르기', why: '앞으로 찌르면 땀 사이에 틈이 생겨 홈질이 돼요. 박음질은 한 땀 뒤로 되돌아가 찔러야 빈틈없는 실선이 돼요.' } },
+          { x: 530, act: 'out', dir: -1, label: '두 땀 앞으로 빼기', desc: '천 아래로 두 땀 왼쪽까지 가서 뒷면에서 앞면으로 빼요.',
+            ask: { q: '천 아래에서 바늘을 어디로 뺄까요?', right: '두 땀 앞(왼쪽)에서 빼기', wrong: '한 땀 앞(왼쪽)에서 빼기', why: '한 땀만 나가면 바늘이 나온 자리와 앞 땀이 붙어 버려요. 두 땀 앞으로 나와야 다시 한 땀 뒤로 되돌아갈 자리가 생겨요.' } },
+          { x: 620, act: 'in',  dir: 1,  label: '한 땀 뒤로 찌르기', desc: '오른쪽 한 땀 뒤(1번 바늘이 나온 구멍)로 되돌아가 찔러요.',
+            ask: { q: '바늘을 어디로 찌를까요?', right: '한 땀 뒤(앞 땀이 끝난 구멍)로 찌르기', wrong: '한 땀 앞(왼쪽)으로 찌르기', why: '앞 땀이 끝난 바로 그 구멍에 찔러야 땀이 빈틈없이 이어져요.' } },
+          { x: 440, act: 'out', dir: -1, label: '두 땀 앞으로 빼기', desc: '천 아래로 두 땀 왼쪽에서 빼요.',
+            ask: { q: '천 아래에서 바늘을 어디로 뺄까요?', right: '두 땀 앞(왼쪽)에서 빼기', wrong: '한 땀 앞(왼쪽)에서 빼기', why: '두 땀 앞으로 나와야 다음에 한 땀 뒤로 되돌아갈 수 있어요.' } },
+          { x: 530, act: 'in',  dir: 1,  label: '한 땀 뒤로 찌르기', desc: '오른쪽 한 땀 뒤(앞 땀이 끝난 구멍)로 되돌아가 찔러요.',
+            ask: { q: '바늘을 어디로 찌를까요?', right: '한 땀 뒤(앞 땀이 끝난 구멍)로 찌르기', wrong: '한 땀 앞(왼쪽)으로 찌르기', why: '앞 땀이 끝난 바로 그 구멍에 찔러야 땀이 빈틈없이 이어져요.' } },
+          { x: 350, act: 'out', dir: -1, label: '두 땀 앞으로 빼기', desc: '천 아래로 두 땀 왼쪽에서 빼요.',
+            ask: { q: '천 아래에서 바늘을 어디로 뺄까요?', right: '두 땀 앞(왼쪽)에서 빼기', wrong: '한 땀 앞(왼쪽)에서 빼기', why: '두 땀 앞으로 나와야 다음에 한 땀 뒤로 되돌아갈 수 있어요.' } },
+          { x: 440, act: 'in',  dir: 1,  label: '마무리: 한 땀 뒤로 찌르기', desc: '한 땀 뒤로 찔러 박음질을 마무리해요. (끝매듭은 뒷면에)',
+            ask: { q: '바늘을 어디로 찌를까요?', right: '한 땀 뒤(앞 땀이 끝난 구멍)로 찌르기', wrong: '한 땀 앞(왼쪽)으로 찌르기', why: '앞 땀이 끝난 바로 그 구멍에 찔러야 땀이 빈틈없이 이어져요.' } }
         ]
       },
 
       slip: {
         id: 'slip',
+        layout: 'ladder',
         name: '3. 공그르기 (Slip Stitch)',
-        category: '단 수선 & 창구멍 막기',
-        directionText: '진행: 오른쪽 ➔ 왼쪽 (마주보는 양쪽 접힌 선 속 지그재그 통과)',
-        whenHtml: '바지·치마 <span class="kw-highlight">단이 뜯어졌을 때</span>나 인형·소품의 <span class="kw-highlight">창구멍을 막을 때</span> 겉에서 <span class="kw-highlight">바느질 실이 전혀 안 보이게</span> 꿰맬 때 사용해요.',
-        howHtml: '시접 안쪽에서 매듭을 숨기고, <span class="kw-highlight-red">마주보는 양쪽 접힌 선 속(터널)</span>으로 바늘을 번갈아 한 땀(2~3mm)씩 통과시킨 뒤 실을 당겨 감춰요.',
-        shortUsage: '용도: 감쪽같은 밑단 수선 & 창구멍 막기 | 핵심: 마주보는 접힌 선 속을 번갈아 통과해 실 숨기기',
-        mascotIntro: '"공그르기는 밑단 수선뿐만 아니라 창구멍 막기에도 최고야! 마주보는 접힌 선 속(터널)으로 번갈아 한 땀씩 건너가며 실을 당기면 감쪽같이 숨겨져!"',
+        category: '창구멍 막기 & 단 수선',
+        directionText: '진행: 오른쪽 ➔ 왼쪽 (마주 보는 두 접힌 선을 번갈아)',
+        progressDir: -1,
+        whenHtml: '인형·소품의 <span class="kw-highlight">창구멍을 막거나</span> 바지·치마 <span class="kw-highlight">단을 수선할 때</span>, 겉에서 <span class="kw-highlight">바느질 실이 보이지 않게</span> 꿰맬 때 사용해요.',
+        howHtml: '두 천의 <span class="kw-highlight-red">접힌 선을 맞대고</span>, 한쪽 접힌 선 속을 한 땀 지나 <span class="kw-highlight-red">맞은편 접힌 선 속으로 건너가기</span>를 번갈아 한 뒤 실을 당겨 감춰요.',
+        shortUsage: '용도: 창구멍 막기, 감쪽같은 단 수선 | 핵심: 맞대 놓은 두 접힌 선 속을 번갈아 지나 실 숨기기',
+        mascotIntro: '"공그르기는 두 접힌 선을 맞대고, 접힌 선 속을 한 땀씩 번갈아 지나가! 마지막에 실을 당기면 실이 감쪽같이 숨어!"',
+        sectionTitle: '접힌 선을 앞에서 본 모습 (수업 영상과 같은 방향)',
+        surfaceTitle: '두 천을 펼쳐서 위에서 본 모습',
+        sectionNote: '두 천의 접힌 선을 위아래로 맞대어 잡은 모습이에요. 바늘은 접힌 선 속(터널)으로 지나가고, 두 접힌 선 사이로만 실이 건너가요.',
+        frontNote: '접힌 선 속을 지나는 실은 천에 가려 보이지 않고, 두 접힌 선 사이를 건너는 실만 사다리처럼 보여요.',
+        backNote: '뒷면에서도 접힌 선 속의 실은 보이지 않아요. 실을 당기면 사이를 건너는 실까지 숨어요.',
+        completeTip: '실을 당기자 두 접힌 선이 맞닿고, 실이 접힌 선 속으로 숨어 겉에서 보이지 않아요.',
         rules: [
-          '① <strong>매듭 숨기기:</strong> 접힌 시접 속 안쪽에서 첫 바늘을 빼내 매듭을 안으로 숨깁니다.',
-          '② <strong>맞은편 한 땀:</strong> 마주보는 반대편 접힌 선 속으로 들어가 한 땀(2~3mm) 통과 후 뺍니다.',
-          '③ <strong>다시 건너편 한 땀:</strong> 다시 마주보는 접힌 선 속으로 건너가 한 땀(2~3mm) 통과 후 뺍니다.',
-          '④ <strong>실 당겨 완성:</strong> 양쪽을 번갈아 통과한 뒤 실을 살짝 당기면 실이 안으로 숨겨져 겉에서 보이지 않습니다.'
+          '① <strong>매듭 숨기기:</strong> 한쪽 접힌 선 속에서 첫 바늘을 빼 매듭을 안에 숨겨요.',
+          '② <strong>맞은편 한 땀:</strong> 바로 맞은편 접힌 선 속으로 들어가 한 땀 지나 빼요.',
+          '③ <strong>번갈아 반복:</strong> 다시 건너편 접힌 선 속으로, 같은 간격으로 번갈아 떠요.',
+          '④ <strong>실 당겨 완성:</strong> 실을 적당히 당기면 두 접힌 선이 맞닿고 실이 숨어요.'
         ],
         tips: [
-          '실을 너무 세게 당기면 천이 울고, 너무 헐렁하면 틈이 벌어지므로 적당한 힘으로 당겨야 해요.',
-          '접힌 선의 모서리 터널 속으로 바늘이 지나가야 실이 겉으로 드러나지 않아요.',
-          '교과 영상처럼 양쪽 접힌 선 속을 사다리 모양으로 번갈아 뜬 뒤 실을 당기면 마술처럼 실이 사라져요!'
+          '건너가는 실은 접힌 선에 직각이 되도록, 나온 자리 바로 맞은편으로 들어가요.',
+          '실을 너무 세게 당기면 천이 울고, 너무 헐렁하면 틈이 벌어져요.',
+          '수업 영상처럼 접힌 선 위에 초크로 간격을 표시하면 고르게 뜰 수 있어요.'
         ],
-        hasHemFold: true,
-        points: [
-          { x: 720, y: 158, sideY: 88,  action: 'out', angle: Math.PI, badgeDx: 14,  badgeDy: 24,  label: '1번: 접힌 단 속에서 첫 바늘 빼기(OUT)', desc: '접힌 단(시접) 속에서 첫 바늘을 빼내세요. (매듭 숨김)' },
-          { x: 695, y: 94,  sideY: 120, action: 'in',  angle: Math.PI, badgeDx: 14,  badgeDy: -22, label: '2번: 위 바탕천 1~2올 찌르기(IN)',     desc: '바로 위 바탕천을 1~2올만 살짝 찌르세요. (겉면까지 안 뚫림)' },
-          { x: 650, y: 94,  sideY: 120, action: 'out', angle: Math.PI, badgeDx: -14, badgeDy: -22, label: '3번: 바탕천 1~2올 떠서 빼기(OUT)',    desc: '바탕천을 1~2올만 살짝 떠서 바늘을 빼내세요.' },
-          { x: 625, y: 158, sideY: 88,  action: 'in',  angle: Math.PI, badgeDx: -14, badgeDy: 24,  label: '4번: 접힌 단 속 터널로 넣기(IN)',     desc: '아래 접힌 단 속(터널)으로 바늘을 넣으세요.' },
-          { x: 495, y: 158, sideY: 88,  action: 'out', angle: Math.PI, badgeDx: 14,  badgeDy: 24,  label: '5번: 단 속 터널 통과해 빼기(OUT)',    desc: '접힌 단 속 터널로 숨어서 이동한 뒤 5번으로 빼내세요!' },
-          { x: 470, y: 94,  sideY: 120, action: 'in',  angle: Math.PI, badgeDx: 14,  badgeDy: -22, label: '6번: 위 바탕천 1~2올 찌르기(IN)',     desc: '다시 위 바탕천을 1~2올만 살짝 찌르세요.' },
-          { x: 425, y: 94,  sideY: 120, action: 'out', angle: Math.PI, badgeDx: -14, badgeDy: -22, label: '7번: 바탕천 1~2올 떠서 빼기(OUT)',    desc: '바탕천을 1~2올만 살짝 떠서 바늘을 빼내세요.' },
-          { x: 400, y: 158, sideY: 88,  action: 'in',  angle: Math.PI, badgeDx: -14, badgeDy: 24,  label: '8번: 접힌 단 속 터널로 넣기(IN)',     desc: '다시 아래 접힌 단 속(터널)으로 바늘을 넣으세요.' },
-          { x: 270, y: 158, sideY: 88,  action: 'out', angle: Math.PI, badgeDx: 0,   badgeDy: 24,  label: '9번: 단 속 터널 통과해 마무리(OUT)',  desc: '단 속 터널을 통과해 바늘을 빼내면 공그르기 완성!' }
-        ],
-        segments: [
-          { from: 0, to: 1, layer: 'front' },
-          { from: 1, to: 2, layer: 'pick' },
-          { from: 2, to: 3, layer: 'front' },
-          { from: 3, to: 4, layer: 'tunnel' },
-          { from: 4, to: 5, layer: 'front' },
-          { from: 5, to: 6, layer: 'pick' },
-          { from: 6, to: 7, layer: 'front' },
-          { from: 7, to: 8, layer: 'tunnel' }
+        marks: [770, 730, 670, 610, 550, 490, 430, 370],
+        steps: [
+          { side: 'A', xIn: 770, xOut: 730, label: '매듭 숨기고 첫 바늘 빼기', desc: '위 천의 접힌 선 속에서 바늘을 빼요. 매듭은 접힌 선 속에 숨어요.',
+            ask: { q: '매듭은 어디에 숨길까요?', right: '접힌 선 속에서 바늘을 빼 매듭을 안에 숨기기', wrong: '천 겉면에서 바로 시작해 매듭을 겉에 두기', why: '공그르기는 실이 겉에 보이지 않게 하는 바느질이라 매듭도 접힌 선 속에 숨겨야 해요.' } },
+          { side: 'B', xIn: 730, xOut: 670, label: '맞은편 접힌 선 속 한 땀', desc: '바로 맞은편(아래 천) 접힌 선 속으로 들어가 한 땀 지나 빼요.' },
+          { side: 'A', xIn: 670, xOut: 610, label: '건너편 접힌 선 속 한 땀', desc: '다시 위 천 접힌 선 속으로 건너가 한 땀 지나 빼요.' },
+          { side: 'B', xIn: 610, xOut: 550, label: '맞은편 접힌 선 속 한 땀', desc: '아래 천 접힌 선 속으로 건너가 한 땀 지나 빼요.' },
+          { side: 'A', xIn: 550, xOut: 490, label: '건너편 접힌 선 속 한 땀', desc: '위 천 접힌 선 속으로 건너가 한 땀 지나 빼요.' },
+          { side: 'B', xIn: 490, xOut: 430, label: '맞은편 접힌 선 속 한 땀', desc: '아래 천 접힌 선 속으로 건너가 한 땀 지나 빼요.' },
+          { side: 'A', xIn: 430, xOut: 370, label: '건너편 접힌 선 속 한 땀', desc: '위 천 접힌 선 속으로 건너가 한 땀 지나 빼요.' },
+          { pull: true, x: 370, label: '실 당기기', desc: '실을 적당히 당겨 두 접힌 선을 맞붙여요.',
+            ask: { q: '모두 떴어요. 실을 어떻게 당길까요?', right: '두 접힌 선이 맞닿을 만큼 적당히 당기기', wrong: '있는 힘껏 세게 당기기', why: '너무 세게 당기면 천이 울고 주름이 생겨요. 두 접힌 선이 맞닿을 만큼만 당겨요.' } }
         ]
       },
 
       overcast: {
         id: 'overcast',
+        layout: 'edge',
         name: '4. 감침질 (Overcasting Stitch)',
         category: '단이 뜯어졌거나 올이 풀릴 때',
-        directionText: '진행: 오른쪽 ➔ 왼쪽 (사선 / / / / 감아 넘기기)',
+        directionText: '진행: 오른쪽 ➔ 왼쪽 (가장자리를 감아 넘기기)',
+        progressDir: -1,
         whenHtml: '단이 뜯어졌을 때 <span class="kw-highlight">단을 고정</span>하거나 옷감 가장자리 <span class="kw-highlight">올 풀림을 막을 때</span> 사용해요.',
-        howHtml: '<span class="kw-highlight-red">항상 뒤에서 앞으로</span> 바늘을 빼내어, 실로 원단 가장자리를 감싸 넘기며 <span class="kw-highlight-red">일정한 사선(/ / / /)</span>을 만들어요.',
-        shortUsage: '용도: 단 고정, 올 풀림 방지 | 특징: 항상 뒤➔앞으로 빼며 가장자리를 감싸는 사선(/ / / /) 모양',
-        mascotIntro: '"감침질은 바늘을 항상 뒤에서 앞으로 빼고, 실로 가장자리를 감싸 넘기며 일정한 사선(/)을 만들어!"',
+        howHtml: '실을 <span class="kw-highlight-red">가장자리 너머로 감아 넘기고</span>, 바늘은 <span class="kw-highlight-red">항상 뒤에서 앞으로</span> 넣어 빼요. 앞면에 <span class="kw-highlight-red">일정한 사선</span>이 생겨요.',
+        shortUsage: '용도: 단 고정, 올 풀림 방지 | 특징: 실이 가장자리를 감싸고, 앞면에 일정한 사선 모양',
+        mascotIntro: '"감침질은 실로 가장자리를 감아 넘긴 다음, 바늘을 항상 뒤에서 앞으로 넣어! 실이 가장자리를 고리처럼 감싸는지 봐!"',
+        sectionTitle: '가장자리를 비스듬히 본 모습 (실이 가장자리를 감는 모습)',
+        surfaceTitle: '위에서 본 천',
+        sectionNote: '천 가장자리를 비스듬히 본 모습이에요. 실이 천 위 ➔ 가장자리 너머 ➔ 천 아래로 돌아 고리처럼 감겨요.',
+        frontNote: '앞면: 실이 가장자리를 넘어가며 일정한 사선이 생겨요.',
+        backNote: '뒷면: 바늘을 뒤에서 넣었기 때문에 가장자리에서 구멍까지 짧고 곧은 땀이 보여요.',
+        completeTip: '실이 가장자리를 고리처럼 감싸서 올이 풀리지 않아요. 뒷면도 확인해 보세요.',
         rules: [
-          '① <strong>첫 땀(OUT):</strong> 원단 뒤 ➔ 앞으로 바늘 빼기',
-          '② <strong>가장자리 감싸기:</strong> 실을 원단 위 가장자리 너머로 감아 넘기기',
-          '③ <strong>사선 땀(OUT):</strong> 왼쪽 대각선 뒤 ➔ 앞으로 바늘 빼기',
-          '④ <strong>완성:</strong> 일정한 사선(/ / / /) 모양으로 가장자리 올 풀림 방지'
+          '① <strong>첫 땀(OUT):</strong> 매듭을 뒷면에 두고 뒤 ➔ 앞으로 바늘 빼기',
+          '② <strong>감아 넘기기:</strong> 실을 가장자리 너머로 넘겨 뒤쪽으로 보내기',
+          '③ <strong>뒤 ➔ 앞:</strong> 왼쪽으로 한 땀 가서 다시 뒤 ➔ 앞으로 바늘 빼기',
+          '④ <strong>완성:</strong> 실이 가장자리를 감싸 올 풀림 방지, 앞면은 일정한 사선'
         ],
         tips: [
-          '바늘을 앞➔뒤로 찌르는 것이 아니라, 항상 뒤➔앞으로 빼내야 실이 가장자리를 감싸게 돼요.',
-          '사선의 기울기와 땀 간격이 일정해야 완성된 모양이 깔끔해요.'
+          '바늘을 앞 ➔ 뒤로 찌르는 것이 아니라, 항상 뒤 ➔ 앞으로 빼야 실이 가장자리를 감싸요.',
+          '가장자리에서 같은 깊이, 같은 간격으로 떠야 사선이 고르게 나와요.'
         ],
-        hasHemFold: false,
-        points: [
-          { x: 720, y: 130, sideY: 96,  action: 'out', angle: -2.3, badgeDx: 0, badgeDy: 24,  label: '1번: 원단 뒤 ➔ 앞으로 첫 바늘 빼기(OUT)',    desc: '원단 뒤에서 앞으로 첫 바늘을 빼내어 시작하세요. (매듭 숨김)' },
-          { x: 650, y: 130, sideY: 96,  action: 'out', angle: -2.3, badgeDx: 0, badgeDy: 24,  label: '2번: 가장자리 감싸고 뒤 ➔ 앞으로 빼기(OUT)',  desc: '가장자리를 실로 감아 넘긴 뒤, 왼쪽 뒤에서 앞으로 바늘을 빼내세요!' },
-          { x: 580, y: 130, sideY: 96,  action: 'out', angle: -2.3, badgeDx: 0, badgeDy: 24,  label: '3번: 가장자리 감싸고 뒤 ➔ 앞으로 빼기(OUT)',  desc: '실을 감아 넘기며 일정한 사선(/) 모양을 만드세요.' },
-          { x: 510, y: 130, sideY: 96,  action: 'out', angle: -2.3, badgeDx: 0, badgeDy: 24,  label: '4번: 가장자리 감싸고 뒤 ➔ 앞으로 빼기(OUT)',  desc: '뒤에서 앞으로 바늘을 빼내어 사선 땀을 이어가세요.' },
-          { x: 440, y: 130, sideY: 96,  action: 'out', angle: -2.3, badgeDx: 0, badgeDy: 24,  label: '5번: 가장자리 감싸고 뒤 ➔ 앞으로 빼기(OUT)',  desc: '땀 간격을 일정하게 유지하며 가장자리를 튼튼히 감싸세요.' },
-          { x: 370, y: 130, sideY: 96,  action: 'out', angle: -2.3, badgeDx: 0, badgeDy: 24,  label: '6번: 가장자리 감싸고 뒤 ➔ 앞으로 빼기(OUT)',  desc: '실을 감아 넘기며 올 풀림을 깔끔하게 막아주세요.' },
-          { x: 300, y: 130, sideY: 96,  action: 'out', angle: -2.3, badgeDx: 0, badgeDy: 24,  label: '7번: 가장자리 감싸고 뒤 ➔ 앞으로 빼기(OUT)',  desc: '뒤에서 앞으로 바늘을 빼내어 마지막 땀을 준비하세요.' },
-          { x: 230, y: 130, sideY: 96,  action: 'out', angle: -2.3, badgeDx: 0, badgeDy: 24,  label: '8번: 마지막 감침 땀 빼기 및 마무리(OUT)',     desc: '마지막 사선 땀을 빼고 뒷면에서 매듭을 지어 감침질 완성!' }
-        ],
-        segments: [
-          { from: 0, to: 1, layer: 'wrap' },
-          { from: 1, to: 2, layer: 'wrap' },
-          { from: 2, to: 3, layer: 'wrap' },
-          { from: 3, to: 4, layer: 'wrap' },
-          { from: 4, to: 5, layer: 'wrap' },
-          { from: 5, to: 6, layer: 'wrap' },
-          { from: 6, to: 7, layer: 'wrap' }
+        steps: [
+          { x: 720, label: '첫 바늘 빼기', desc: '매듭을 뒷면에 두고, 뒷면에서 앞면으로 첫 바늘을 빼요.',
+            ask: { q: '첫 바늘은 어떻게 시작할까요?', right: '뒷면에서 앞면으로 빼기 (매듭은 뒷면에)', wrong: '앞면에서 뒷면으로 찌르기 (매듭은 앞면에)', why: '매듭은 뒷면에 숨겨요. 감침질은 처음부터 뒤에서 앞으로 바늘을 빼요.' } },
+          { x: 650, label: '감아 넘기고 뒤 ➔ 앞', desc: '실을 가장자리 너머로 넘긴 뒤, 왼쪽 한 땀 자리에서 뒤 ➔ 앞으로 바늘을 빼요.' },
+          { x: 580, label: '감아 넘기고 뒤 ➔ 앞', desc: '실을 가장자리 너머로 넘기고 뒤 ➔ 앞으로 빼요.' },
+          { x: 510, label: '감아 넘기고 뒤 ➔ 앞', desc: '같은 깊이, 같은 간격으로 뒤 ➔ 앞으로 빼요.' },
+          { x: 440, label: '감아 넘기고 뒤 ➔ 앞', desc: '실을 가장자리 너머로 넘기고 뒤 ➔ 앞으로 빼요.' },
+          { x: 370, label: '감아 넘기고 뒤 ➔ 앞', desc: '실을 가장자리 너머로 넘기고 뒤 ➔ 앞으로 빼요.' },
+          { x: 300, label: '감아 넘기고 뒤 ➔ 앞', desc: '실을 가장자리 너머로 넘기고 뒤 ➔ 앞으로 빼요.' },
+          { x: 230, label: '마지막 땀', desc: '마지막으로 감아 넘겨 뒤 ➔ 앞으로 뺀 뒤, 뒷면에서 매듭을 지어 마무리해요.' }
         ]
       },
 
       herringbone: {
         id: 'herringbone',
+        layout: 'hem',
         name: '5. 새발뜨기 (Herringbone Stitch)',
         category: '단이 뜯어졌을 때',
         directionText: '★진행: 왼쪽 ➔ 오른쪽 (바늘끝은 오른쪽 ➔ 왼쪽!)',
+        progressDir: 1,
         whenHtml: '<span class="kw-highlight">두꺼운 모직물</span>이나 <span class="kw-highlight">신축성 있는 옷의 단</span>이 뜯어졌을 때 사용해요.',
-        howHtml: '<span class="kw-highlight-red">왼쪽➔오른쪽</span>으로 진행하며, 위·아래를 번갈아 <span class="kw-highlight-red">바늘끝을 오른쪽➔왼쪽</span>으로 떠서 <span class="kw-highlight-red">X자(XXXX)</span> 모양을 만들어요.',
+        howHtml: '<span class="kw-highlight-red">왼쪽➔오른쪽</span>으로 진행하며, 바탕천과 접은 단을 번갈아 <span class="kw-highlight-red">바늘끝을 오른쪽➔왼쪽</span>으로 떠서 <span class="kw-highlight-red">X자(XXXX)</span> 모양을 만들어요.',
         shortUsage: '용도: 두꺼운 옷·신축성 단 수선 | 특징: 좌➔우 진행, 우➔좌 바늘 뜨기, X자(XXXX) 교차',
-        mascotIntro: '"새발뜨기는 [진행은 왼쪽➔오른쪽, 바늘끝은 오른쪽➔왼쪽]으로 떠서 X자 모양을 만드는 게 핵심이야!"',
+        mascotIntro: '"새발뜨기는 [진행은 왼쪽➔오른쪽, 바늘끝은 오른쪽➔왼쪽]! 위(바탕천)와 아래(단)를 번갈아 뜨면 X자가 생겨!"',
+        sectionTitle: '비스듬히 본 입체 모습',
+        surfaceTitle: '옷 안쪽(단을 접은 면)에서 본 모습',
+        sectionNote: '바탕천 위에 접은 단이 올라가 있어요. 바늘은 바탕천과 단을 번갈아 1~2올씩만 떠요.',
+        frontNote: '옷 안쪽: 위(바탕천)와 아래(단)를 번갈아 뜬 실이 X자로 엇갈려요.',
+        backNote: '옷 바깥(겉): 바탕천을 1~2올만 떴기 때문에 작은 점만 보여요.',
+        completeTip: '안쪽에는 X자가, 옷 바깥에는 작은 점만 보여요. [뒤집어 뒷면 보기]로 확인해 보세요.',
         rules: [
           '① <strong>방향:</strong> 전체 진행은 <strong>[왼쪽 ➔ 오른쪽]</strong>!',
           '② <strong>바늘끝:</strong> 바늘은 항상 <strong>[오른쪽 ➔ 왼쪽]</strong>으로 1~2올 뜨기!',
-          '③ <strong>교차:</strong> 위(바탕천)와 아래(접힌 단)를 지그재그로 번갈아 뜨기',
-          '④ <strong>완성:</strong> 신축성을 유지하는 <strong>X자(X X X X)</strong> 교차 모양'
+          '③ <strong>교차:</strong> 위(바탕천)와 아래(접은 단)를 번갈아 뜨기',
+          '④ <strong>완성:</strong> 신축성을 살리는 <strong>X자(X X X X)</strong> 교차 모양'
         ],
         tips: [
-          '전체 진행(좌➔우)과 바늘 찌르는 방향(우➔좌)이 반대라 X자로 교차돼요.',
-          '[아래에서 본 모습(바깥 겉면)]에서는 작은 점땀만 보여 깔끔해요.'
+          '전체 진행(좌➔우)과 바늘 뜨는 방향(우➔좌)이 반대라서 실이 X자로 엇갈려요.',
+          '[뒤집어 뒷면 보기]로 옷 바깥에는 작은 점만 보이는지 확인해 보세요.'
         ],
-        hasHemFold: true,
-        points: [
-          { x: 220, y: 160, sideY: 88,  action: 'out', angle: Math.PI, badgeDx: 0,   badgeDy: 24,  label: '1번: 왼쪽 단에서 첫 바늘 빼기(OUT)',    desc: '왼쪽 아래 접힌 단 속에서 첫 바늘을 빼내세요.' },
-          { x: 335, y: 94,  sideY: 120, action: 'in',  angle: Math.PI, badgeDx: 14,  badgeDy: -22, label: '2번: 오른쪽 위 바탕천 찌르기(우➔좌 IN)', desc: '오른쪽 위 바탕천에서 바늘끝을 왼쪽으로 향하게 찌르세요!' },
-          { x: 285, y: 94,  sideY: 120, action: 'out', angle: Math.PI, badgeDx: -14, badgeDy: -22, label: '3번: 왼쪽으로 1~2올 떠서 빼기(OUT)',    desc: '오른쪽➔왼쪽(2번➔3번)으로 1~2올 떠서 빼내세요!' },
-          { x: 445, y: 160, sideY: 88,  action: 'in',  angle: Math.PI, badgeDx: 14,  badgeDy: 24,  label: '4번: 오른쪽 아래 단 찌르기(우➔좌 IN)',   desc: '오른쪽 아래 단으로 내려가 바늘을 왼쪽으로 찌르세요. (첫 X자 교차!)' },
-          { x: 395, y: 160, sideY: 88,  action: 'out', angle: Math.PI, badgeDx: -14, badgeDy: 24,  label: '5번: 왼쪽으로 단 떠서 빼기(OUT)',       desc: '오른쪽➔왼쪽(4번➔5번)으로 단을 떠서 빼내세요!' },
-          { x: 555, y: 94,  sideY: 120, action: 'in',  angle: Math.PI, badgeDx: 14,  badgeDy: -22, label: '6번: 오른쪽 위 바탕천 찌르기(우➔좌 IN)', desc: '오른쪽 위 바탕천으로 올라가 바늘을 왼쪽으로 찌르세요! (두 번째 X자!)' },
-          { x: 505, y: 94,  sideY: 120, action: 'out', angle: Math.PI, badgeDx: -14, badgeDy: -22, label: '7번: 왼쪽으로 1~2올 떠서 빼기(OUT)',    desc: '오른쪽➔왼쪽(6번➔7번)으로 바탕천을 떠서 빼내세요!' },
-          { x: 665, y: 160, sideY: 88,  action: 'in',  angle: Math.PI, badgeDx: 14,  badgeDy: 24,  label: '8번: 오른쪽 아래 단 찌르기(우➔좌 IN)',   desc: '오른쪽 아래 단으로 내려가 바늘을 왼쪽으로 찌르세요. (세 번째 X자!)' },
-          { x: 615, y: 160, sideY: 88,  action: 'out', angle: Math.PI, badgeDx: -14, badgeDy: 24,  label: '9번: 왼쪽으로 단 떠서 마무리(OUT)',     desc: '바늘을 빼내고 실을 당기면 X자 모양 새발뜨기 완성!' }
-        ],
-        segments: [
-          { from: 0, to: 1, layer: 'front' },
-          { from: 1, to: 2, layer: 'pick' },
-          { from: 2, to: 3, layer: 'front' },
-          { from: 3, to: 4, layer: 'tunnel' },
-          { from: 4, to: 5, layer: 'front' },
-          { from: 5, to: 6, layer: 'pick' },
-          { from: 6, to: 7, layer: 'front' },
-          { from: 7, to: 8, layer: 'tunnel' }
+        steps: [
+          { start: true, x: 150, label: '매듭 숨기고 첫 바늘 빼기', desc: '접은 단 속에서 바늘을 빼요. 매듭은 단 속에 숨어요.',
+            ask: { q: '매듭은 어디에 숨길까요?', right: '접은 단 속에서 바늘을 빼 매듭 숨기기', wrong: '바탕천 겉면(옷 바깥)에서 시작하기', why: '옷 바깥에 매듭이 보이면 안 돼요. 매듭은 접은 단 속에 숨겨요.' } },
+          { lane: 'base', xIn: 260, xOut: 232, label: '오른쪽 위 바탕천 뜨기', desc: '오른쪽 위 바탕천에 바늘끝을 왼쪽으로 향하게 1~2올 떠요.' },
+          { lane: 'hem',  xIn: 340, xOut: 312, label: '오른쪽 아래 단 뜨기', desc: '오른쪽 아래 단으로 내려가 바늘끝을 왼쪽으로 향하게 떠요. 첫 X자가 생겨요.' },
+          { lane: 'base', xIn: 420, xOut: 392, label: '오른쪽 위 바탕천 뜨기', desc: '다시 오른쪽 위 바탕천을 오른쪽 ➔ 왼쪽으로 1~2올 떠요.' },
+          { lane: 'hem',  xIn: 500, xOut: 472, label: '오른쪽 아래 단 뜨기', desc: '오른쪽 아래 단을 오른쪽 ➔ 왼쪽으로 떠요.' },
+          { lane: 'base', xIn: 580, xOut: 552, label: '오른쪽 위 바탕천 뜨기', desc: '오른쪽 위 바탕천을 오른쪽 ➔ 왼쪽으로 1~2올 떠요.' },
+          { lane: 'hem',  xIn: 660, xOut: 632, label: '오른쪽 아래 단 뜨기', desc: '오른쪽 아래 단을 오른쪽 ➔ 왼쪽으로 떠요.' },
+          { lane: 'base', xIn: 740, xOut: 712, label: '마지막 바탕천 뜨기', desc: '마지막으로 바탕천을 떠서 X자를 완성하고, 단 속에서 매듭을 지어요.' }
         ]
       }
     };
@@ -2476,47 +2545,934 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       }
     ];
 
+    // ==============================================================
+    // 작업대 엔진 (2026-12 개선): 두 화면(입체/단면 + 천 표면), 질감 있는 천·굵은 실·큰 바늘,
+    // 실 당기기 동작, 돋보기, 방향 화살표, 앞뒤 뒤집기, 바늘 동작 고르기
+    // ==============================================================
+    const LW = 840, LH = 380;
+    const THREAD = '#c8102e', THREAD_DARK = '#6b0716';
+    const NEEDLE_L = 120;
+
     // --- 전역 상태 ---
     let curTech = TECHNIQUES.running;
-    let curStep = 0;
-    let learningPhase = 'intro'; // 'intro' (1단계: 설명 & 완성 모습 확인) or 'work' (2단계: 작업대 실습)
-    let surfaceViewMode = 'top';
+    let curStep = 0;              // 끝낸 단계 수
+    let learningPhase = 'intro';
     let slowMode = true;
     let isAnimating = false;
-    let animStepIdx = -1;
+    let anim = null;              // { step, t, t0, dur, pierced, pulled }
     let autoDemoActive = false;
-    let currentPhasePill = 1;
+    let choiceOpen = false;
+    let surfaceFace = 'front';
+    let flipT = 0, flipTarget = 0;
+    let xray = true;
+    let missFlashUntil = 0;
+    let lastFrame = performance.now();
 
-    let needlePose = {
-      topTipX: 720, topTipY: 122, topAngle: Math.PI, pierceDepth: 0,
-      sideTipX: 720, sideTipY: 130, sideTailX: 730, sideTailY: 185, threadTighten: 0
+    const sectionCanvas = document.getElementById('sectionCanvas');
+    const surfaceCanvas = document.getElementById('surfaceCanvas');
+    const introPreviewCanvas = document.getElementById('introPreviewCanvas');
+
+    // ---------- 작은 수학 도구 ----------
+    function easeInOutCubic(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+    function P(x, y) { return { x, y }; }
+    function lerpP(a, b, t) { return P(lerp(a.x, b.x, t), lerp(a.y, b.y, t)); }
+    function addP(a, u, s) { return P(a.x + u.x * s, a.y + u.y * s); }
+    function dirOf(ang) { return P(Math.cos(ang), Math.sin(ang)); }
+    function bow(a, b, amt) {
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+      return [a, P((a.x + b.x) / 2 - dy / len * amt, (a.y + b.y) / 2 + dx / len * amt), b];
+    }
+    function partialPts(pts, frac) {
+      if (frac >= 1) return pts.slice();
+      let total = 0;
+      for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      let goal = total * Math.max(0, frac), out = [pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        const l = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        if (goal <= l) { out.push(lerpP(pts[i - 1], pts[i], l ? goal / l : 0)); return out; }
+        goal -= l; out.push(pts[i]);
+      }
+      return out;
+    }
+
+    // ---------- 캔버스 크기 (선명하게: 화면 배율 반영) ----------
+    function fitCanvas(cv) {
+      const w = cv.clientWidth;
+      if (!w) return false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const h = Math.round(w * LH / LW);
+      if (cv._cssW !== w || cv._dpr !== dpr) {
+        cv.style.height = h + 'px';
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+        cv._cssW = w; cv._dpr = dpr;
+      }
+      cv._k = cv.width / LW;
+      return true;
+    }
+    function beginDraw(cv) {
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.setTransform(cv._k, 0, 0, cv._k, 0, 0);
+      return ctx;
+    }
+
+    // ---------- 천 질감 ----------
+    const FABRICS = {
+      main:     ['#f3e4c4', 'rgba(255,255,255,0.55)', 'rgba(150,110,50,0.18)', '#b8955a'],
+      mainBack: ['#e4cfa4', 'rgba(255,255,255,0.40)', 'rgba(120,85,35,0.22)', '#a07c44'],
+      second:   ['#d6e8f5', 'rgba(255,255,255,0.55)', 'rgba(50,95,140,0.16)', '#7fa6c4'],
+      hem:      ['#f6d4df', 'rgba(255,255,255,0.55)', 'rgba(150,50,90,0.15)', '#cf8aa4']
+    };
+    const patCache = {};
+    function fabricFill(ctx, key) {
+      const f = FABRICS[key];
+      if (!patCache[key]) {
+        const c = document.createElement('canvas');
+        c.width = c.height = 8;
+        const g = c.getContext('2d');
+        g.fillStyle = f[0]; g.fillRect(0, 0, 8, 8);
+        g.fillStyle = f[1]; g.fillRect(0, 0, 1.5, 8); g.fillRect(4, 0, 1.5, 8);
+        g.fillStyle = f[2]; g.fillRect(0, 2, 8, 1.3); g.fillRect(0, 6, 8, 1.3);
+        g.fillStyle = 'rgba(0,0,0,0.05)'; g.fillRect(4, 2, 1.5, 1.3); g.fillRect(0, 6, 1.5, 1.3);
+        patCache[key] = c;
+      }
+      return ctx.createPattern(patCache[key], 'repeat');
+    }
+    function fabricPoly(ctx, pts, key, o = {}) {
+      ctx.save();
+      ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+      ctx.closePath();
+      if (o.shadow) { ctx.shadowColor = 'rgba(15,23,42,0.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; }
+      ctx.fillStyle = fabricFill(ctx, key);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      if (o.shade) { ctx.fillStyle = o.shade; ctx.fill(); }
+      ctx.strokeStyle = FABRICS[key][3];
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+    }
+    function rectPts(x0, y0, x1, y1) { return [P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)]; }
+    function creaseBand(ctx, x0, x1, y0, y1, key) {
+      // 접힌 선: 둥글게 접힌 느낌의 밝고 어두운 띠
+      const g = ctx.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, 'rgba(255,255,255,0.0)');
+      g.addColorStop(0.45, 'rgba(255,255,255,0.55)');
+      g.addColorStop(1, 'rgba(60,40,20,0.22)');
+      ctx.save();
+      ctx.fillStyle = fabricFill(ctx, key);
+      ctx.beginPath(); ctx.roundRect(x0, Math.min(y0, y1), x1 - x0, Math.abs(y1 - y0), 4); ctx.fill();
+      ctx.fillStyle = g; ctx.fill();
+      ctx.restore();
+    }
+
+    // ---------- 실·바늘·표시 ----------
+    function tracePath(ctx, pts, smooth) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      if (smooth && pts.length > 2) {
+        for (let i = 1; i < pts.length - 1; i++) {
+          const last = (i === pts.length - 2);
+          const ex = last ? pts[i + 1].x : (pts[i].x + pts[i + 1].x) / 2;
+          const ey = last ? pts[i + 1].y : (pts[i].y + pts[i + 1].y) / 2;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, ex, ey);
+        }
+      } else {
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      }
+    }
+    function drawThread(ctx, pts, hidden, smooth, w = 5.5) {
+      if (!pts || pts.length < 2) return;
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (hidden) {
+        ctx.globalAlpha = 0.6;
+        ctx.setLineDash([7, 6]);
+        ctx.strokeStyle = THREAD;
+        ctx.lineWidth = 2.6;
+        tracePath(ctx, pts, smooth); ctx.stroke();
+        ctx.restore();
+        return;
+      }
+      ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1.5;
+      ctx.strokeStyle = THREAD_DARK; ctx.lineWidth = w + 1.8;
+      tracePath(ctx, pts, smooth); ctx.stroke();
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = THREAD; ctx.lineWidth = w;
+      tracePath(ctx, pts, smooth); ctx.stroke();
+      ctx.setLineDash([2.5, 3.5]);
+      ctx.strokeStyle = 'rgba(80,0,15,0.5)'; ctx.lineWidth = w * 0.42;
+      tracePath(ctx, pts, smooth); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.translate(0, -w * 0.22);
+      ctx.strokeStyle = 'rgba(255,200,212,0.85)'; ctx.lineWidth = 1.1;
+      tracePath(ctx, pts, smooth); ctx.stroke();
+      ctx.restore();
+    }
+    function drawKnot(ctx, p, hidden) {
+      ctx.save();
+      if (hidden) { ctx.globalAlpha = 0.55; ctx.setLineDash([3, 3]); ctx.strokeStyle = THREAD; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.stroke(); }
+      else {
+        ctx.fillStyle = THREAD_DARK; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = THREAD; ctx.beginPath(); ctx.arc(p.x - 1, p.y - 1, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    function drawHole(ctx, p) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(40,30,20,0.55)';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    // 바늘: tip=바늘끝, ang=바늘끝 방향. parts=[{s0,s1,ghost}] (s: 바늘귀에서부터 거리)
+    function drawNeedle(ctx, tip, ang, parts, showGhost) {
+      const u = dirOf(ang), n = P(-u.y, u.x);
+      const eye = addP(tip, u, -NEEDLE_L);
+      const hw = 3.3;
+      const shape = () => {
+        ctx.beginPath();
+        const a = addP(addP(eye, n, hw), u, 4), b = addP(addP(tip, u, -24), n, hw * 0.9);
+        const c = addP(addP(tip, u, -24), n, -hw * 0.9), d = addP(addP(eye, n, -hw), u, 4);
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(tip.x, tip.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y);
+        ctx.arc(eye.x + u.x * 4, eye.y + u.y * 4, hw, ang + Math.PI / 2, ang + Math.PI * 1.5, false);
+        ctx.closePath();
+      };
+      parts.forEach(pt => {
+        if (pt.ghost && !showGhost) return;
+        const s0 = Math.max(-2, pt.s0), s1 = Math.min(NEEDLE_L + 2, pt.s1);
+        if (s1 <= s0) return;
+        ctx.save();
+        const p0 = addP(eye, u, s0), p1 = addP(eye, u, s1);
+        ctx.beginPath();
+        const q = [addP(p0, n, 30), addP(p1, n, 30), addP(p1, n, -30), addP(p0, n, -30)];
+        q.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+        ctx.closePath(); ctx.clip();
+        shape();
+        if (pt.ghost) {
+          ctx.globalAlpha = 0.45;
+          ctx.fillStyle = 'rgba(148,163,184,0.5)'; ctx.fill();
+          ctx.setLineDash([4, 3]); ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.2; ctx.stroke();
+        } else {
+          ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+          const g = ctx.createLinearGradient(eye.x + n.x * hw, eye.y + n.y * hw, eye.x - n.x * hw, eye.y - n.y * hw);
+          g.addColorStop(0, '#f8fafc'); g.addColorStop(0.45, '#cbd5e1'); g.addColorStop(1, '#64748b');
+          ctx.fillStyle = g; ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.1; ctx.stroke();
+          // 바늘귀
+          const ec = addP(eye, u, 11);
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.ellipse(ec.x, ec.y, 5, 1.4, ang, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      });
+      return addP(eye, u, 11);
+    }
+    function needleS(tip, ang, p) { const u = dirOf(ang); return NEEDLE_L - ((tip.x - p.x) * u.x + (tip.y - p.y) * u.y); }
+    function needleEye(tip, ang) { return addP(tip, dirOf(ang), -(NEEDLE_L - 11)); }
+
+    function drawTarget(ctx, p, label, now, missing) {
+      const pulse = (Math.sin(now / 220) + 1) / 2;
+      ctx.save();
+      ctx.strokeStyle = missing ? '#ef4444' : '#f59e0b';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 13 + pulse * 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.25; ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 13 + pulse * 6, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
+      if (label) drawTag(ctx, label, p.x, p.y - 36, '#f59e0b', '#1e293b');
+      ctx.restore();
+    }
+    function drawTag(ctx, text, x, y, bg, fg, align = 'center') {
+      ctx.save();
+      ctx.font = '800 17px Pretendard, "Malgun Gothic", sans-serif';
+      const w = ctx.measureText(text).width + 18;
+      let x0 = align === 'center' ? x - w / 2 : (align === 'right' ? x - w : x);
+      x0 = Math.max(4, Math.min(LW - w - 4, x0));
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.roundRect(x0, y - 15, w, 30, 8); ctx.fill();
+      ctx.fillStyle = fg; ctx.textBaseline = 'middle';
+      ctx.fillText(text, x0 + 9, y + 1);
+      ctx.restore();
+    }
+    function drawText(ctx, text, x, y, color, size = 16, align = 'left') {
+      ctx.save();
+      ctx.font = `800 ${size}px Pretendard, "Malgun Gothic", sans-serif`;
+      ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+    function drawArrow(ctx, a, b, color, dashed, lift = -40) {
+      const mid = P((a.x + b.x) / 2, Math.min(a.y, b.y) + lift);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      if (dashed) ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(mid.x, mid.y, b.x, b.y); ctx.stroke();
+      ctx.setLineDash([]);
+      const ang = Math.atan2(b.y - mid.y, b.x - mid.x);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - Math.cos(ang - 0.45) * 14, b.y - Math.sin(ang - 0.45) * 14);
+      ctx.lineTo(b.x - Math.cos(ang + 0.45) * 14, b.y - Math.sin(ang + 0.45) * 14);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    function drawProgressArrow(ctx, dir, y) {
+      const x0 = dir < 0 ? 560 : 280, x1 = dir < 0 ? 280 : 560;
+      ctx.save();
+      ctx.globalAlpha = 0.75;
+      ctx.strokeStyle = '#64748b'; ctx.fillStyle = '#64748b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1 - dir * -12 * -1, y - 7); ctx.lineTo(x1 - dir * 12, y + 7); ctx.closePath();
+      ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1 - dir * 13, y - 8); ctx.lineTo(x1 - dir * 13, y + 8); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      drawText(ctx, '진행 방향', (x0 + x1) / 2, y - 15, '#475569', 15, 'center');
+    }
+
+    // ---------- 단계 공통 정보 ----------
+    function stepCount(tech) { return tech.steps.length; }
+    function defaultAsk(tech, i) {
+      const st = tech.steps[i];
+      if (st.ask) return st.ask;
+      if (tech.layout === 'seam') return st.act === 'in' ? Q_SEAM_IN : Q_SEAM_OUT;
+      if (tech.layout === 'edge') return {
+        q: '실을 가장자리 너머로 넘겼어요. 바늘을 어떻게 넣을까요?',
+        right: '뒷면에서 앞면으로 넣어 빼기',
+        wrong: '앞면에서 뒷면으로 찌르기',
+        why: '감침질은 항상 뒤에서 앞으로 넣어야 실이 가장자리를 감싸요. 앞에서 찌르면 실이 가장자리를 감지 못해요.'
+      };
+      if (tech.layout === 'ladder') return {
+        q: '다음 땀은 어디를 뜰까요?',
+        right: '바로 맞은편 접힌 선 속으로 건너가 뜨기',
+        wrong: '같은 쪽 접힌 선 속을 이어서 뜨기',
+        why: '같은 쪽만 뜨면 두 천이 이어지지 않아요. 맞은편으로 번갈아 건너가야 실을 당겼을 때 두 접힌 선이 맞붙어요.'
+      };
+      return {
+        q: '바늘끝을 어느 방향으로 향하게 뜰까요?',
+        right: '바늘끝을 왼쪽으로 (오른쪽 ➔ 왼쪽으로 뜨기)',
+        wrong: '바늘끝을 오른쪽으로 (왼쪽 ➔ 오른쪽으로 뜨기)',
+        why: '새발뜨기는 진행은 왼쪽 ➔ 오른쪽이지만 바늘은 오른쪽 ➔ 왼쪽으로 떠야 실이 X자로 엇갈려요.'
+      };
+    }
+    // 애니메이션 단계값: travel(바늘 이동), pull(실 당기기)
+    function animPhases(t, pre = 0) {
+      const travelEnd = 0.72;
+      return {
+        pre: pre ? clamp01(t / pre) : 1,
+        travel: easeInOutCubic(clamp01((t - pre) / (travelEnd - pre))),
+        pull: easeInOutCubic(clamp01((t - travelEnd) / (1 - travelEnd)))
+      };
+    }
+
+    // ==============================================================
+    // 레이아웃별 그림
+    // 각 build 함수는 { paths:[{pts,vis,smooth}], knots:[{p,vis}], holes:[p], needle, dots:[{p,vis}] } 를 돌려준다.
+    // vis: 'front' | 'back' | 'both' | 'hidden'
+    // ==============================================================
+
+    // ----- 1) 솔기(홈질·박음질) -----
+    const SEAM = {
+      Y: 200,
+      surfacePoint(tech, i) { return P(tech.steps[i].x, this.Y); },
+      threadEnd(tech, done) { return done ? P(tech.steps[done - 1].x, this.Y) : null; },
+      segVis(tech, k) { return tech.steps[k - 1].act === 'out' ? 'front' : 'back'; },
+      segPts(tech, k, slack = 0) {
+        const a = P(tech.steps[k - 1].x, this.Y), b = P(tech.steps[k].x, this.Y);
+        const vis = this.segVis(tech, k);
+        let amt = 0;
+        if (vis === 'back' && tech.id === 'backstitch') amt = (k % 4 === 1 ? 9 : -9);
+        amt += slack;
+        return amt ? bow(a, b, amt) : [a, b];
+      },
+      buildSurface(tech, done, an) {
+        const S = tech.steps, out = { paths: [], knots: [], holes: [], dots: [], needle: null };
+        for (let k = 1; k < done; k++) out.paths.push({ pts: this.segPts(tech, k), vis: this.segVis(tech, k), smooth: true });
+        for (let k = 0; k < done; k++) out.holes.push(P(S[k].x, this.Y));
+        if (done > 0 || an) out.knots.push({ p: P(S[0].x + 8, this.Y + 2), vis: 'back' });
+        if (an) {
+          const i = an.step, st = S[i], B = P(st.x, this.Y);
+          const dir = st.dir || tech.progressDir;
+          const ang = dir < 0 ? Math.PI - 0.22 : 0.22;
+          const u = dirOf(ang);
+          const ph = animPhases(an.t);
+          let tip = st.act === 'in' ? lerpP(addP(B, u, -60), addP(B, u, 52), ph.travel)
+                                    : lerpP(addP(B, u, -4), addP(B, u, 92), ph.travel);
+          tip = addP(tip, u, (NEEDLE_L + 30) * ph.pull);
+          const s = needleS(tip, ang, B);
+          const sideA = st.act === 'in' ? 'front' : 'back', sideB = st.act === 'in' ? 'back' : 'front';
+          out.needle = { tip, ang, parts: [{ s0: -5, s1: s, side: sideA }, { s0: s, s1: NEEDLE_L + 5, side: sideB }] };
+          const eye = needleEye(tip, ang);
+          const prev = i === 0 ? P(S[0].x + 8, this.Y + 2) : P(S[i - 1].x, this.Y);
+          const travelVis = i === 0 ? 'back' : this.segVis(tech, i);
+          if (s - 11 > 0) {
+            out.paths.push({ pts: bow(prev, eye, 10), vis: travelVis, smooth: true });
+          } else {
+            const slack = (1 - ph.pull) * 26 * (travelVis === 'front' ? -1 : 1) * (tech.progressDir < 0 ? 1 : -1);
+            const pts = i === 0 ? [prev, B] : this.segPts(tech, i, slack);
+            out.paths.push({ pts, vis: travelVis, smooth: true });
+            out.paths.push({ pts: [B, eye], vis: sideB, smooth: false });
+          }
+        }
+        return out;
+      },
+      drawSurfaceFabric(ctx, tech, face) {
+        const under = face === 'front' ? 'second' : 'main';
+        const over = face === 'front' ? 'main' : 'second';
+        fabricPoly(ctx, rectPts(52, 82, 812, 336), under, { shadow: true });
+        fabricPoly(ctx, rectPts(36, 64, 796, 318), over, { shadow: true });
+        if (face === 'front') {
+          ctx.save(); ctx.setLineDash([10, 8]); ctx.strokeStyle = 'rgba(37,99,235,0.35)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(50, this.Y); ctx.lineTo(782, this.Y); ctx.stroke(); ctx.restore();
+        }
+      },
+      surfaceLabels(ctx, tech, face, my) {
+        drawText(ctx, face === 'front' ? '윗장 (앞면)' : '아랫장 (뒷면)', 52, my(92), '#7c5a26', 16);
+        if (face === 'front') drawText(ctx, '초크선(바느질할 선)', 52, my(this.Y) - 20, 'rgba(37,99,235,0.85)', 14);
+      },
+      // --- 옆에서 자른 모습 ---
+      SY_TOP: 170, SY_MID: 200, SY_BOT: 230,
+      sectionPoint(tech, i) { return P(tech.steps[i].x, this.SY_MID); },
+      sideY(vis, k, tech) {
+        if (vis === 'front') return this.SY_TOP - 3;
+        return this.SY_BOT + 3 + (tech.id === 'backstitch' && k % 4 === 1 ? 9 : 0);
+      },
+      drawSection(ctx, tech, done, an, o) {
+        const S = tech.steps;
+        // 천 덩어리(입체)
+        fabricPoly(ctx, [P(40, this.SY_TOP), P(800, this.SY_TOP), P(834, 134), P(74, 134)], 'main', { shade: 'rgba(255,255,255,0.18)' });
+        fabricPoly(ctx, [P(800, this.SY_TOP), P(834, 134), P(834, 194), P(800, this.SY_BOT)], 'second', { shade: 'rgba(0,0,0,0.12)' });
+        fabricPoly(ctx, rectPts(40, this.SY_TOP, 800, this.SY_MID), 'main', { shade: 'rgba(120,80,30,0.10)' });
+        fabricPoly(ctx, rectPts(40, this.SY_MID, 800, this.SY_BOT), 'second', { shade: 'rgba(30,60,100,0.08)' });
+        // 자른 면 결
+        ctx.save(); ctx.strokeStyle = 'rgba(90,60,20,0.15)'; ctx.lineWidth = 1;
+        for (let x = 46; x < 800; x += 7) { ctx.beginPath(); ctx.moveTo(x, this.SY_TOP + 3); ctx.lineTo(x + 2, this.SY_BOT - 3); ctx.stroke(); }
+        ctx.restore();
+        const items = [];
+        for (let k = 1; k < done; k++) {
+          const vis = this.segVis(tech, k), y = this.sideY(vis, k, tech);
+          const a = P(S[k - 1].x, y), b = P(S[k].x, y);
+          items.push({ pts: bow(a, b, vis === 'front' ? (b.x > a.x ? -10 : 10) : (b.x > a.x ? 10 : -10)), smooth: true });
+        }
+        for (let k = 0; k < done; k++) items.push({ pts: [P(S[k].x, this.SY_TOP - 3), P(S[k].x, this.SY_BOT + 3)] });
+        items.forEach(it => drawThread(ctx, it.pts, false, it.smooth, 4.5));
+        if (done > 0 || an) drawKnot(ctx, P(S[0].x + 8, this.SY_BOT + 9), false);
+        let needle = null;
+        if (an) {
+          const i = an.step, st = S[i];
+          const dir = st.dir || tech.progressDir;
+          const pin = P(st.x, st.act === 'in' ? this.SY_TOP : this.SY_BOT);
+          const pout = P(st.x, st.act === 'in' ? this.SY_BOT : this.SY_TOP);
+          const ang = (st.act === 'in' ? Math.PI / 2 : -Math.PI / 2) - dir * (st.act === 'in' ? 0.28 : -0.28);
+          const u = dirOf(ang), ph = animPhases(an.t);
+          let tip = lerpP(addP(pin, u, -50), addP(pout, u, 48), ph.travel);
+          tip = addP(tip, u, (NEEDLE_L + 30) * ph.pull);
+          const sIn = needleS(tip, ang, pin), sOut = needleS(tip, ang, pout);
+          const eye = needleEye(tip, ang);
+          const prevVis = i === 0 ? 'back' : this.segVis(tech, i);
+          const prev = i === 0 ? P(S[0].x + 8, this.SY_BOT + 9) : P(S[i - 1].x, this.sideY(prevVis, i, tech));
+          let pts;
+          if (sIn - 11 > 0) pts = bow(prev, eye, 12);
+          else if (sOut - 11 > 0) pts = [prev, pin, eye];
+          else pts = [prev, pin, pout, eye];
+          if (sIn - 11 <= 0 && i > 0) {
+            const lift = (1 - ph.pull) * 30 * (prevVis === 'front' ? -1 : 1);
+            pts[0] = prev; pts.splice(1, 0, P((prev.x + pin.x) / 2, (prev.y + pin.y) / 2 + lift));
+            drawThread(ctx, pts, false, true, 4.5);
+          } else drawThread(ctx, pts, false, true, 4.5);
+          needle = { tip, ang, parts: [{ s0: -5, s1: sIn }, { s0: sIn, s1: sOut, ghost: true }, { s0: sOut, s1: NEEDLE_L + 5 }] };
+        }
+        if (needle) drawNeedle(ctx, needle.tip, needle.ang, needle.parts, true);
+      },
+      sectionLabels(ctx) {
+        drawText(ctx, '▲ 앞면 쪽 (바느질하는 사람이 보는 쪽)', 44, 70, '#0369a1', 17);
+        drawText(ctx, '▼ 뒷면 쪽', 44, 318, '#b45309', 17);
+        drawText(ctx, '윗장 자른 면', 50, this.SY_TOP + 15, '#7c5a26', 16);
+        drawText(ctx, '아랫장 자른 면', 50, this.SY_MID + 15, '#2f5a7c', 16);
+      }
     };
 
-    const topCanvas = document.getElementById('topCanvas');
-    const topCtx = topCanvas.getContext('2d');
-    const sideCanvas = document.getElementById('sideCanvas');
-    const sideCtx = sideCanvas.getContext('2d');
-    const introPreviewCanvas = document.getElementById('introPreviewCanvas');
-    const introPreviewCtx = introPreviewCanvas.getContext('2d');
+    // ----- 2) 가장자리(감침질) -----
+    const EDGE = {
+      EY: 130, HY: 192,
+      surfacePoint(tech, i) { return P(tech.steps[i].x, this.HY); },
+      threadEnd(tech, done) { return done ? P(tech.steps[done - 1].x, this.HY) : null; },
+      buildSurface(tech, done, an) {
+        const S = tech.steps, out = { paths: [], knots: [], holes: [], dots: [], needle: null };
+        const wrapPaths = (k, frac = 1) => {
+          const front = [P(S[k - 1].x, this.HY), P(S[k].x, this.EY)];
+          const lp = [P(S[k].x, this.EY), P(S[k].x - 3, this.EY - 9), P(S[k].x + 2, this.EY)];
+          if (frac >= 1) return [{ pts: front, vis: 'front' }, { pts: lp, vis: 'both', smooth: true }];
+          return [{ pts: partialPts(front, frac), vis: 'front' }];
+        };
+        for (let k = 1; k < done; k++) {
+          wrapPaths(k).forEach(p => out.paths.push(p));
+          out.paths.push({ pts: [P(S[k].x, this.EY), P(S[k].x, this.HY)], vis: 'back' });
+        }
+        for (let k = 0; k < done; k++) out.holes.push(P(S[k].x, this.HY));
+        if (done > 0 || an) out.knots.push({ p: P(S[0].x + 6, this.HY + 6), vis: 'back' });
+        if (an) {
+          const i = an.step, Bh = P(S[i].x, this.HY), Be = P(S[i].x, this.EY);
+          const ph = animPhases(an.t, i > 0 ? 0.32 : 0);
+          if (i > 0) wrapPaths(i, ph.pre).forEach(p => out.paths.push(p));
+          const ang = Math.PI / 2 + 0.16, u = dirOf(ang);
+          let tip = lerpP(addP(Bh, u, -4), addP(Bh, u, 70), ph.travel);
+          tip = addP(tip, u, (NEEDLE_L + 30) * ph.pull);
+          const s = needleS(tip, ang, Bh), eye = needleEye(tip, ang);
+          out.needle = { tip, ang, parts: [{ s0: -5, s1: s, side: 'back' }, { s0: s, s1: NEEDLE_L + 5, side: 'front' }] };
+          const from = i > 0 ? Be : P(S[0].x + 6, this.HY + 6);
+          if (i === 0 || ph.pre >= 1) {
+            if (s - 11 > 0) out.paths.push({ pts: [from, eye], vis: 'back' });
+            else {
+              out.paths.push({ pts: [from, Bh], vis: 'back' });
+              out.paths.push({ pts: [Bh, eye], vis: 'front' });
+            }
+          }
+        }
+        return out;
+      },
+      drawSurfaceFabric(ctx, tech, face) {
+        fabricPoly(ctx, rectPts(36, this.EY, 800, 342), face === 'front' ? 'main' : 'mainBack', { shadow: true });
+        // 올이 풀린 가장자리
+        ctx.save(); ctx.strokeStyle = '#c9a66b'; ctx.lineWidth = 1.3;
+        for (let x = 40; x < 798; x += 6) {
+          const h = 4 + ((x * 37) % 7);
+          ctx.beginPath(); ctx.moveTo(x, this.EY); ctx.lineTo(x + ((x % 3) - 1) * 1.5, this.EY - h); ctx.stroke();
+        }
+        ctx.restore();
+      },
+      surfaceLabels(ctx, tech, face, my) {
+        drawText(ctx, '올이 풀리는 천 가장자리', 44, my(this.EY) + (face === 'front' ? -24 : 24), '#92400e', 15);
+        drawText(ctx, face === 'front' ? '천 앞면' : '천 뒷면', 44, my(320), '#7c5a26', 16);
+      },
+      // --- 비스듬히 본 가장자리 ---
+      PO(x, d, z) { return P(x * 0.9 + 80 - d * 0.45, 276 - d * 0.62 - z); },
+      sectionPoint(tech, i) { return this.PO(tech.steps[i].x, 62, 0); },
+      drawSection(ctx, tech, done, an) {
+        const S = tech.steps, PO = this.PO.bind(this), T = 20;
+        const hidden = [], visible = [];
+        for (let k = 1; k < done; k++) {
+          visible.push({ pts: [PO(S[k - 1].x, 62, 1), PO(S[k].x, 0, 1)] });
+          visible.push({ pts: [PO(S[k].x, 0, 1), PO(S[k].x, -8, -T / 2), PO(S[k].x, 0, -T - 1)], smooth: true });
+          hidden.push({ pts: [PO(S[k].x, 0, -T - 1), PO(S[k].x, 62, -T - 1), PO(S[k].x, 62, 1)] });
+        }
+        let needle = null;
+        if (an) {
+          const i = an.step, ph = animPhases(an.t, i > 0 ? 0.32 : 0);
+          if (i > 0) {
+            const full = [PO(S[i - 1].x, 62, 1), PO(S[i].x, 0, 1), PO(S[i].x, -8, -T / 2), PO(S[i].x, 0, -T - 1)];
+            visible.push({ pts: partialPts(full, ph.pre), smooth: true });
+          }
+          const pin = PO(S[i].x, 62, -T - 1), pout = PO(S[i].x, 62, 1);
+          const ang = -Math.PI / 2 - 0.12, u = dirOf(ang);
+          let tip = lerpP(addP(pin, u, -30), addP(pout, u, 78), ph.travel);
+          tip = addP(tip, u, (NEEDLE_L + 30) * ph.pull);
+          const sOut = needleS(tip, ang, pout), eye = needleEye(tip, ang);
+          needle = { tip, ang, parts: [{ s0: -5, s1: sOut, ghost: true }, { s0: sOut, s1: NEEDLE_L + 5 }] };
+          const from = i > 0 ? PO(S[i].x, 0, -T - 1) : PO(S[0].x, 62, -T - 1);
+          if (i === 0 || ph.pre >= 1) {
+            if (sOut - 11 > 0) hidden.push({ pts: [from, PO(S[i].x, 62, -T - 1), eye] });
+            else { hidden.push({ pts: [from, pin, pout] }); visible.push({ pts: [pout, eye] }); }
+          }
+        }
+        // 천 (윗면, 가장자리 면, 오른쪽 면)
+        fabricPoly(ctx, [PO(40, 0, 0), PO(800, 0, 0), PO(800, 215, 0), PO(40, 215, 0)], 'main', { shadow: true });
+        fabricPoly(ctx, [PO(800, 0, 0), PO(800, 215, 0), PO(800, 215, -T), PO(800, 0, -T)], 'mainBack', { shade: 'rgba(0,0,0,0.12)' });
+        fabricPoly(ctx, [PO(40, 0, 0), PO(800, 0, 0), PO(800, 0, -T), PO(40, 0, -T)], 'mainBack', { shade: 'rgba(0,0,0,0.08)' });
+        ctx.save(); ctx.strokeStyle = '#c9a66b'; ctx.lineWidth = 1.2;
+        for (let x = 44; x < 798; x += 7) { const a = PO(x, 0, -T); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + 1, a.y + 4 + (x % 5)); ctx.stroke(); }
+        ctx.restore();
+        if (xray) hidden.forEach(h => drawThread(ctx, h.pts, true, false));
+        if (done > 0 || an) drawKnot(ctx, PO(S[0].x + 8, 62, -T - 1), true);
+        visible.forEach(v => drawThread(ctx, v.pts, false, v.smooth, 5));
+        for (let k = 0; k < done; k++) drawHole(ctx, PO(S[k].x, 62, 0));
+        if (needle) drawNeedle(ctx, needle.tip, needle.ang, needle.parts, xray);
+      },
+      sectionLabels(ctx) {
+        const a = this.PO(60, 0, -10);
+        drawText(ctx, '▲ 천 가장자리 (올이 풀리는 곳)', a.x + 10, a.y + 34, '#92400e', 16);
+        drawText(ctx, '천 윗면(앞면)', this.PO(60, 190, 0).x + 14, this.PO(60, 190, 0).y + 18, '#7c5a26', 15);
+      }
+    };
 
-    function easeInOutCubic(x) {
-      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-    }
-    function easeOutCubic(x) {
-      return 1 - Math.pow(1 - x, 3);
-    }
-    function lerp(a, b, t) {
-      return a + (b - a) * t;
+    // ----- 3) 접힌 선 두 개(공그르기, 수업 영상 방식) -----
+    const LADDER = {
+      closeAmount(tech, done, an) {
+        const n = tech.steps.length;
+        if (done >= n) return 1;
+        if (an && tech.steps[an.step].pull) return easeInOutCubic(clamp01(an.t));
+        return 0;
+      },
+      folds(close) { const g = 56 * (1 - close); return { A: 200 - g / 2 - 2, B: 200 + g / 2 + 2 }; },
+      lane(side, f) { return side === 'A' ? f.A - 9 : f.B + 9; },
+      edge(side, f) { return side === 'A' ? f.A : f.B; },
+      lastScoop(tech) { return tech.steps.filter(s => !s.pull).slice(-1)[0]; },
+      surfacePoint(tech, i) {
+        const st = tech.steps[i], f = this.folds(0);
+        if (st.pull) { const l = this.lastScoop(tech); return P(l.xOut - 50, f.A - 30); }
+        return P(st.xIn, this.edge(st.side, f));
+      },
+      threadEnd(tech, done) {
+        if (!done) return null;
+        const st = tech.steps[done - 1], f = this.folds(0);
+        return st.pull ? null : P(st.xOut, this.edge(st.side, f));
+      },
+      buildGeneric(tech, done, an, f, laneFn, edgeFn) {
+        const S = tech.steps, out = { paths: [], knots: [], holes: [], dots: [], needle: null };
+        const close = this.closeAmount(tech, done, an);
+        const scoopDone = k => k < done && !S[k].pull;
+        for (let k = 0; k < S.length; k++) {
+          if (!scoopDone(k)) continue;
+          const st = S[k];
+          out.paths.push({ pts: [P(st.xIn, laneFn(st.side)), P(st.xOut, laneFn(st.side))], vis: 'hidden' });
+          if (k > 0 && close < 0.98) {
+            const pv = S[k - 1];
+            out.paths.push({ pts: [P(pv.xOut, edgeFn(pv.side)), P(st.xIn, edgeFn(st.side))], vis: 'both' });
+          }
+          out.paths.push({ pts: [P(st.xIn, edgeFn(st.side)), P(st.xIn, laneFn(st.side))], vis: 'hidden' });
+          out.paths.push({ pts: [P(st.xOut, laneFn(st.side)), P(st.xOut, edgeFn(st.side))], vis: 'hidden' });
+        }
+        if (done > 0 || an) out.knots.push({ p: P(S[0].xIn + 6, laneFn('A')), vis: 'hidden' });
+        // 마지막 실 꼬리
+        const last = this.lastScoop(tech);
+        const lastIdx = S.indexOf(last);
+        if (done > lastIdx) {
+          const e = P(last.xOut, edgeFn(last.side));
+          const pullLen = close;
+          out.paths.push({ pts: bow(e, P(e.x - 70 - 30 * pullLen, e.y - 46), 14 * (1 - pullLen)), vis: 'both', smooth: true });
+        }
+        if (an && !S[an.step].pull) {
+          const i = an.step, st = S[i];
+          const ang = Math.PI, ph = animPhases(an.t);
+          const y = laneFn(st.side);
+          const E = P(st.xIn, y), X = P(st.xOut, y);
+          let tip = lerpP(P(st.xIn + 46, y), P(st.xOut - 52, y), ph.travel);
+          tip = addP(tip, dirOf(ang), (NEEDLE_L + 30) * ph.pull);
+          const sIn = needleS(tip, ang, E), sOut = needleS(tip, ang, X), eye = needleEye(tip, ang);
+          out.needle = { tip, ang, parts: [{ s0: -5, s1: sIn, side: 'both' }, { s0: sIn, s1: sOut, side: 'hidden' }, { s0: sOut, s1: NEEDLE_L + 5, side: 'both' }] };
+          const Ee = P(st.xIn, edgeFn(st.side)), Xe = P(st.xOut, edgeFn(st.side));
+          const from = i === 0 ? P(S[0].xIn + 6, laneFn('A')) : P(S[i - 1].xOut, edgeFn(S[i - 1].side));
+          const fromVis = i === 0 ? 'hidden' : 'both';
+          if (sIn - 11 > 0) out.paths.push({ pts: [from, eye], vis: fromVis });
+          else {
+            out.paths.push({ pts: [from, Ee], vis: fromVis });
+            out.paths.push({ pts: [Ee, E], vis: 'hidden' });
+            if (sOut - 11 > 0) out.paths.push({ pts: [E, eye], vis: 'hidden' });
+            else {
+              out.paths.push({ pts: [E, X, Xe], vis: 'hidden' });
+              out.paths.push({ pts: bow(Xe, eye, (1 - ph.pull) * 16), vis: 'both', smooth: true });
+            }
+          }
+        }
+        return out;
+      },
+      buildSurface(tech, done, an) {
+        const f = this.folds(this.closeAmount(tech, done, an));
+        return this.buildGeneric(tech, done, an, f, s => this.lane(s, f), s => this.edge(s, f));
+      },
+      drawSurfaceFabric(ctx, tech, face, done, an) {
+        const f = this.folds(this.closeAmount(tech, done, an));
+        const key = face === 'front' ? 'main' : 'mainBack';
+        fabricPoly(ctx, rectPts(36, 40, 800, f.A), key, { shadow: true });
+        fabricPoly(ctx, rectPts(36, f.B, 800, 360), face === 'front' ? 'second' : 'second', { shadow: true, shade: face === 'front' ? null : 'rgba(0,0,0,0.06)' });
+        creaseBand(ctx, 36, 800, f.A - 18, f.A, key);
+        creaseBand(ctx, 36, 800, f.B + 18, f.B, 'second');
+        // 초크 표시
+        ctx.save(); ctx.strokeStyle = 'rgba(71,85,105,0.55)'; ctx.lineWidth = 2;
+        (tech.marks || []).forEach(x => {
+          ctx.beginPath(); ctx.moveTo(x, f.A - 26); ctx.lineTo(x, f.A - 20); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, f.B + 20); ctx.lineTo(x, f.B + 26); ctx.stroke();
+        });
+        ctx.restore();
+      },
+      surfaceLabels(ctx, tech, face, my) {
+        drawText(ctx, '위 천', 48, my(60), '#7c5a26', 16);
+        drawText(ctx, '아래 천', 48, my(340), '#2f5a7c', 16);
+        drawText(ctx, '접힌 선', 48, my(178), '#92400e', 14);
+      },
+      // --- 접힌 선을 앞에서 본 모습 ---
+      SF(close) { const gap = 30 * (1 - close); return { aTop: 104, aBot: 158, bTop: 158 + gap, bBot: 212 + gap }; },
+      sectionPoint(tech, i) {
+        const st = tech.steps[i], g = this.SF(0);
+        if (st.pull) { const l = this.lastScoop(tech); return P(l.xOut - 50, g.aTop - 10); }
+        return P(st.xIn, st.side === 'A' ? g.aBot : g.bTop);
+      },
+      drawSection(ctx, tech, done, an) {
+        const close = this.closeAmount(tech, done, an), g = this.SF(close);
+        // 위 천: 윗면 + 앞(접힌 선) + 끝면
+        fabricPoly(ctx, [P(40, g.aTop), P(800, g.aTop), P(828, g.aTop - 24), P(68, g.aTop - 24)], 'main', { shade: 'rgba(255,255,255,0.15)' });
+        const face = (y0, y1, key) => {
+          fabricPoly(ctx, rectPts(40, y0, 800, y1), key, { shadow: true });
+          const gr = ctx.createLinearGradient(0, y0, 0, y1);
+          gr.addColorStop(0, 'rgba(0,0,0,0.10)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0.16)');
+          ctx.fillStyle = gr; ctx.fillRect(40, y0, 760, y1 - y0);
+          // 끝면: 두 겹이 접힌 모양(⊂)
+          fabricPoly(ctx, [P(800, y0), P(828, y0 - 24), P(828, y1 - 24), P(800, y1)], key, { shade: 'rgba(0,0,0,0.12)' });
+          ctx.save(); ctx.strokeStyle = 'rgba(80,50,20,0.55)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(828, (y0 + y1) / 2 - 24); ctx.quadraticCurveTo(806, (y0 + y1) / 2 - 12, 804, (y0 + y1) / 2 - 2); ctx.stroke();
+          ctx.restore();
+        };
+        face(g.bTop, g.bBot, 'second');
+        face(g.aTop, g.aBot, 'main');
+        // 초크 표시
+        ctx.save(); ctx.strokeStyle = 'rgba(51,65,85,0.6)'; ctx.lineWidth = 2;
+        (tech.marks || []).forEach(x => {
+          ctx.beginPath(); ctx.moveTo(x, g.aTop + 4); ctx.lineTo(x, g.aTop + 11); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, g.bBot - 11); ctx.lineTo(x, g.bBot - 4); ctx.stroke();
+        });
+        ctx.restore();
+        const laneFn = s => s === 'A' ? (g.aTop + g.aBot) / 2 : (g.bTop + g.bBot) / 2;
+        const edgeFn = s => s === 'A' ? g.aBot : g.bTop;
+        const b = this.buildGeneric(tech, done, an, null, laneFn, edgeFn);
+        if (xray) b.paths.filter(p => p.vis === 'hidden').forEach(p => drawThread(ctx, p.pts, true, p.smooth));
+        b.knots.forEach(k => drawKnot(ctx, k.p, true));
+        b.paths.filter(p => p.vis !== 'hidden').forEach(p => drawThread(ctx, p.pts, false, p.smooth, 4.5));
+        if (b.needle) drawNeedle(ctx, b.needle.tip, b.needle.ang, b.needle.parts.map(pt => ({ s0: pt.s0, s1: pt.s1, ghost: pt.side === 'hidden' })), xray);
+      },
+      sectionLabels(ctx, tech, done, an) {
+        const g = this.SF(this.closeAmount(tech, done, an));
+        drawText(ctx, '위 천의 접힌 선', 50, g.aTop + 16, '#7c5a26', 15);
+        drawText(ctx, '아래 천의 접힌 선', 50, g.bBot - 14, '#2f5a7c', 15);
+        drawText(ctx, '점선: 접힌 선 속(터널)을 지나는 실', 44, 300, '#475569', 16);
+      }
+    };
+
+    // ----- 4) 접은 단(새발뜨기) -----
+    const HEM = {
+      HE: 200, BASE: 140, HEMY: 262,
+      laneY(l) { return l === 'base' ? this.BASE : this.HEMY; },
+      surfacePoint(tech, i) {
+        const st = tech.steps[i];
+        return st.start ? P(st.x, this.HEMY) : P(st.xIn, this.laneY(st.lane));
+      },
+      exitOf(tech, k) { const st = tech.steps[k]; return st.start ? P(st.x, this.HEMY) : P(st.xOut, this.laneY(st.lane)); },
+      threadEnd(tech, done) { return done ? this.exitOf(tech, done - 1) : null; },
+      buildSurface(tech, done, an, lift = 0) {
+        const S = tech.steps, out = { paths: [], knots: [], holes: [], dots: [], needle: null };
+        const ly = (l, y) => l === 'hem' ? y + lift : y;
+        const pt = (x, l) => P(x, ly(l, this.laneY(l)));
+        const exitP = k => S[k].start ? pt(S[k].x, 'hem') : pt(S[k].xOut, S[k].lane);
+        const exitLane = k => S[k].start ? 'hem' : S[k].lane;
+        if (done > 0 || an) out.knots.push({ p: pt(S[0].x - 12, 'hem'), vis: 'hidden' });
+        for (let k = 1; k < done; k++) {
+          const st = S[k];
+          out.paths.push({ pts: [exitP(k - 1), pt(st.xIn, st.lane)], vis: 'front' });
+          out.paths.push({ pts: [pt(st.xIn, st.lane), pt(st.xOut, st.lane)], vis: 'hidden' });
+          if (st.lane === 'base') out.dots.push({ p: pt((st.xIn + st.xOut) / 2, 'base'), vis: 'back' });
+        }
+        if (done > 0) out.paths.push({ pts: [pt(S[0].x - 12, 'hem'), pt(S[0].x, 'hem')], vis: 'hidden' });
+        if (an) {
+          const i = an.step, st = S[i], ph = animPhases(an.t);
+          if (st.start) {
+            const B = pt(st.x, 'hem'), ang = -0.85, u = dirOf(ang);
+            let tip = lerpP(addP(B, u, -4), addP(B, u, 72), ph.travel);
+            tip = addP(tip, u, (NEEDLE_L + 30) * ph.pull);
+            const s = needleS(tip, ang, B), eye = needleEye(tip, ang);
+            out.needle = { tip, ang, parts: [{ s0: -5, s1: s, side: 'hidden' }, { s0: s, s1: NEEDLE_L + 5, side: 'front' }] };
+            const k0 = pt(st.x - 12, 'hem');
+            if (s - 11 > 0) out.paths.push({ pts: [k0, eye], vis: 'hidden' });
+            else { out.paths.push({ pts: [k0, B], vis: 'hidden' }); out.paths.push({ pts: [B, eye], vis: 'front' }); }
+          } else {
+            const ang = Math.PI, E = pt(st.xIn, st.lane), X = pt(st.xOut, st.lane);
+            let tip = lerpP(P(st.xIn + 44, E.y), P(st.xOut - 50, E.y), ph.travel);
+            tip = addP(tip, dirOf(ang), (NEEDLE_L + 30) * ph.pull);
+            const sIn = needleS(tip, ang, E), sOut = needleS(tip, ang, X), eye = needleEye(tip, ang);
+            out.needle = { tip, ang, parts: [{ s0: -5, s1: sIn, side: 'front' }, { s0: sIn, s1: sOut, side: 'hidden' }, { s0: sOut, s1: NEEDLE_L + 5, side: 'front' }] };
+            const from = exitP(i - 1);
+            if (sIn - 11 > 0) out.paths.push({ pts: [from, eye], vis: 'front' });
+            else {
+              out.paths.push({ pts: [from, E], vis: 'front' });
+              if (sOut - 11 > 0) out.paths.push({ pts: [E, eye], vis: 'hidden' });
+              else {
+                out.paths.push({ pts: [E, X], vis: 'hidden' });
+                out.paths.push({ pts: bow(X, eye, (1 - ph.pull) * 18), vis: 'front', smooth: true });
+                if (st.lane === 'base') out.dots.push({ p: pt((st.xIn + st.xOut) / 2, 'base'), vis: 'back' });
+              }
+            }
+          }
+        }
+        return out;
+      },
+      drawSurfaceFabric(ctx, tech, face, done, an, lift = 0) {
+        if (face === 'back') {
+          fabricPoly(ctx, rectPts(36, 40, 800, 352), 'mainBack', { shadow: true });
+          return;
+        }
+        fabricPoly(ctx, rectPts(36, 40, 800, 352), 'main', { shadow: true });
+        if (lift) {
+          ctx.save(); ctx.fillStyle = 'rgba(15,23,42,0.22)'; ctx.filter = 'blur(4px)';
+          ctx.fillRect(36, this.HE + 4, 764, 352 - this.HE); ctx.restore();
+        }
+        fabricPoly(ctx, rectPts(36, this.HE + lift, 800, 352 + lift), 'hem', { shadow: !lift });
+        creaseBand(ctx, 36, 800, this.HE + lift + 14, this.HE + lift, 'hem');
+        if (lift) {
+          fabricPoly(ctx, rectPts(36, 352 + lift, 800, 352), 'hem', { shade: 'rgba(0,0,0,0.22)' });
+          ctx.save(); ctx.strokeStyle = 'rgba(60,20,40,0.45)'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(36, this.HE + lift); ctx.lineTo(800, this.HE + lift); ctx.stroke(); ctx.restore();
+        }
+      },
+      surfaceLabels(ctx, tech, face, my) {
+        if (face === 'front') {
+          drawText(ctx, '바탕천 (1~2올만 떠요)', 48, my(64), '#7c5a26', 16);
+          drawText(ctx, '접어 올린 단', 48, my(334), '#9d174d', 16);
+        } else {
+          drawText(ctx, '옷 바깥(겉): 바탕천에 작은 점만 보여요', 48, my(64), '#7c5a26', 16);
+        }
+      },
+      // --- 비스듬히 본 입체 모습: 표면 그림을 기울여서 ---
+      M: [0.92, 0, -0.28, 0.58, 70, 95],
+      tf(p, lift) { const m = this.M; return P(m[0] * p.x + m[2] * (p.y + (lift || 0)) + m[4], m[1] * p.x + m[3] * (p.y + (lift || 0)) + m[5]); },
+      LIFT: -22,
+      sectionPoint(tech, i) {
+        const st = tech.steps[i];
+        const lane = st.start ? 'hem' : st.lane;
+        return this.tf(this.surfacePoint(tech, i), lane === 'hem' ? this.LIFT : 0);
+      },
+      drawSection(ctx, tech, done, an) {
+        ctx.save();
+        ctx.transform(...this.M);
+        this.drawSurfaceFabric(ctx, tech, 'front', done, an, this.LIFT);
+        const b = this.buildSurface(tech, done, an, this.LIFT);
+        if (xray) b.paths.filter(p => p.vis === 'hidden').forEach(p => drawThread(ctx, p.pts, true, p.smooth));
+        b.knots.forEach(k => drawKnot(ctx, k.p, true));
+        b.paths.filter(p => p.vis !== 'hidden').forEach(p => drawThread(ctx, p.pts, false, p.smooth, 5));
+        if (b.needle) drawNeedle(ctx, b.needle.tip, b.needle.ang, b.needle.parts.map(pt => ({ s0: pt.s0, s1: pt.s1, ghost: pt.side === 'hidden' })), xray);
+        ctx.restore();
+      },
+      sectionLabels(ctx) {
+        drawText(ctx, '바탕천', 120, 135, '#7c5a26', 16);
+        drawText(ctx, '접어 올린 단 (도톰하게 올라와 있어요)', 30, 330, '#9d174d', 16);
+      }
+    };
+
+    const LAYOUTS = { seam: SEAM, edge: EDGE, ladder: LADDER, hem: HEM };
+    function LAY(tech) { return LAYOUTS[tech.layout]; }
+
+    // ==============================================================
+    // 화면 그리기
+    // ==============================================================
+    function surfaceScene(ctx, tech, done, an, face, showXray) {
+      const L = LAY(tech);
+      L.drawSurfaceFabric(ctx, tech, face, done, an);
+      const b = L.buildSurface(tech, done, an);
+      const isVis = v => v === 'both' || v === face;
+      if (showXray) b.paths.filter(p => !isVis(p.vis)).forEach(p => drawThread(ctx, p.pts, true, p.smooth));
+      b.knots.forEach(k => { if (isVis(k.vis)) drawKnot(ctx, k.p, false); else if (showXray) drawKnot(ctx, k.p, true); });
+      b.holes.forEach(h => drawHole(ctx, h));
+      b.paths.filter(p => isVis(p.vis)).forEach(p => drawThread(ctx, p.pts, false, p.smooth));
+      b.dots.forEach(d => {
+        if (!isVis(d.vis)) return;
+        ctx.save(); ctx.fillStyle = THREAD_DARK; ctx.beginPath(); ctx.arc(d.p.x, d.p.y, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = THREAD; ctx.beginPath(); ctx.arc(d.p.x - 0.6, d.p.y - 0.6, 3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      });
+      if (b.needle) {
+        const n = b.needle;
+        drawNeedle(ctx, n.tip, n.ang, n.parts.map(pt => ({ s0: pt.s0, s1: pt.s1, ghost: !isVis(pt.side) })), showXray);
+      }
+      return b;
     }
 
-    // --- 학습 단계 전환 ([① 설명 듣기] <-> [② 작업대 클릭 실습]) ---
+    function renderSurface(ctx, tech, done, an, o) {
+      const L = LAY(tech);
+      const sy = Math.cos(o.flip * Math.PI);
+      const face = o.flip < 0.5 ? 'front' : 'back';
+      const my = y => LH / 2 + (y - LH / 2) * sy;
+      ctx.save();
+      ctx.translate(0, LH / 2); ctx.scale(1, Math.abs(sy) < 0.02 ? 0.02 * Math.sign(sy || 1) : sy); ctx.translate(0, -LH / 2);
+      const b = surfaceScene(ctx, tech, done, an, face, o.xray);
+      ctx.restore();
+      if (Math.abs(sy) < 0.35) return;
+      L.surfaceLabels(ctx, tech, face, my);
+      drawTag(ctx, face === 'front' ? (tech.layout === 'hem' ? '옷 안쪽 (작업하는 면)' : '앞면') : (tech.layout === 'hem' ? '옷 바깥 (뒤집은 모습)' : '뒷면 (뒤집은 모습)'),
+        LW / 2, 20, face === 'front' ? '#e11d48' : '#2563eb', '#ffffff', 'center');
+      drawProgressArrow(ctx, tech.progressDir, LH - 14);
+      const n = stepCount(tech);
+      if (o.guide && !an && done < n) {
+        const tp = L.surfacePoint(tech, done), tpm = P(tp.x, my(tp.y));
+        const te = L.threadEnd(tech, done);
+        if (te && Math.hypot(te.x - tp.x, te.y - tp.y) > 30) drawArrow(ctx, P(te.x, my(te.y)), tpm, 'rgba(245,158,11,0.9)', true, face === 'front' ? -46 : 46);
+        drawTarget(ctx, tpm, `${done + 1}`, o.now, o.now < missFlashUntil);
+      }
+      // 돋보기: 바늘이 움직일 때, 고르는 중일 때
+      if (o.magnify && an && b.needle) {
+        const fp = L.surfacePoint(tech, an.step);
+        const focus = P(fp.x, my(fp.y));
+        const r = 70, zoom = 2.3;
+        const cx = focus.x > LW / 2 ? 96 : LW - 96, cy = 116;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.clip();
+        ctx.translate(cx, cy); ctx.scale(zoom, zoom); ctx.translate(-focus.x, -focus.y);
+        ctx.translate(0, LH / 2); ctx.scale(1, Math.abs(sy) < 0.02 ? 0.02 : sy); ctx.translate(0, -LH / 2);
+        surfaceScene(ctx, tech, done, an, face, o.xray);
+        ctx.restore();
+        ctx.save();
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 7; ctx.lineCap = 'round';
+        const hx = cx + (focus.x > LW / 2 ? 1 : -1) * r * 0.72, hy = cy + r * 0.72;
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + (focus.x > LW / 2 ? 1 : -1) * 22, hy + 22); ctx.stroke();
+        ctx.restore();
+        drawTag(ctx, '🔍 돋보기', cx, cy + r + 16, '#334155', '#ffffff');
+      }
+    }
+
+    function renderSection(ctx, tech, done, an, o) {
+      const L = LAY(tech);
+      L.drawSection(ctx, tech, done, an, o);
+      L.sectionLabels(ctx, tech, done, an);
+      const n = stepCount(tech);
+      if (o.guide && !an && done < n) {
+        drawTarget(ctx, L.sectionPoint(tech, done), `${done + 1}`, o.now, o.now < missFlashUntil);
+      }
+    }
+
+    function renderAll(now) {
+      if (!fitCanvas(sectionCanvas) || !fitCanvas(surfaceCanvas)) return;
+      const o = { xray, guide: true, now, flip: flipT, magnify: true, choosing: choiceOpen };
+      renderSection(beginDraw(sectionCanvas), curTech, curStep, anim, o);
+      renderSurface(beginDraw(surfaceCanvas), curTech, curStep, anim, o);
+    }
+
+    // 설명 화면의 완성 모습 미리보기 (단면 + 앞면 + 뒷면)
+    function drawIntroCompletedPreview() {
+      const cv = introPreviewCanvas;
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const n = stepCount(curTech);
+      const mk = () => { const c = document.createElement('canvas'); c.width = LW; c.height = LH; return c; };
+      const a = mk(), f = mk(), bk = mk();
+      renderSection(a.getContext('2d'), curTech, n, null, { guide: false, now: 0 });
+      renderSurface(f.getContext('2d'), curTech, n, null, { guide: false, now: 0, flip: 0, xray: false });
+      renderSurface(bk.getContext('2d'), curTech, n, null, { guide: false, now: 0, flip: 1, xray: false });
+      const W = cv.width;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, cv.height);
+      const h1 = W * LH / LW;
+      ctx.drawImage(a, 0, 0, W, h1);
+      const w2 = (W - 6) / 2, h2 = w2 * LH / LW;
+      ctx.drawImage(f, 0, h1 + 4, w2, h2);
+      ctx.drawImage(bk, w2 + 6, h1 + 4, w2, h2);
+      ctx.strokeStyle = '#e2e8f0'; ctx.strokeRect(0.5, h1 + 4.5, w2 - 1, h2 - 1); ctx.strokeRect(w2 + 6.5, h1 + 4.5, w2 - 1, h2 - 1);
+    }
+
+    // ==============================================================
+    // 진행·선택
+    // ==============================================================
     function setLearningPhase(phase) {
       learningPhase = phase;
       const introView = document.getElementById('introBriefingView');
       const workView = document.getElementById('workspacePracticeView');
       const btnIntro = document.getElementById('flowBtn-intro');
       const btnWork = document.getElementById('flowBtn-work');
-
       if (phase === 'intro') {
         autoDemoActive = false;
         introView.style.display = 'flex';
@@ -2529,239 +3485,23 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
         workView.style.display = 'flex';
         btnIntro.classList.remove('active-flow');
         btnWork.classList.add('active-flow');
-        drawAll();
+        renderAll(performance.now());
       }
     }
 
-    // --- 1단계 브리핑 화면의 [옆·위·아래 완성 구조도] 캔버스 렌더링 ---
-    function drawIntroCompletedPreview() {
-      const ctx = introPreviewCtx;
-      const W = introPreviewCanvas.width;
-      const H = introPreviewCanvas.height;
-      ctx.clearRect(0, 0, W, H);
-
-      // 3단 분할:
-      // 1) 상단(y: 6~62): 옆에서 본 단면 완성 모습
-      // 2) 중단(y: 68~122): 위(앞면)에서 본 완성 모습
-      // 3) 하단(y: 128~180): 아래(뒷면/바깥면)에서 본 완성 모습
-      ctx.fillStyle = '#f0f9ff';
-      ctx.beginPath(); ctx.roundRect(6, 6, W - 12, 54, 8); ctx.fill();
-      ctx.fillStyle = '#fffbeb';
-      ctx.beginPath(); ctx.roundRect(6, 66, W - 12, 54, 8); ctx.fill();
-      ctx.fillStyle = '#fdf2f8';
-      ctx.beginPath(); ctx.roundRect(6, 126, W - 12, 54, 8); ctx.fill();
-
-      ctx.font = 'bold 11px Pretendard, sans-serif';
-      ctx.fillStyle = '#0369a1';
-      ctx.fillText('① 옆(단면) 완성 모습', 16, 26);
-      ctx.fillStyle = '#b45309';
-      ctx.fillText('② 위(앞/작업면) 완성 모습', 16, 86);
-      ctx.fillStyle = '#9d174d';
-      ctx.fillText('③ 아래(뒷면/바깥면) 완성 모습', 16, 146);
-
-      // 각 기법별 3방향 완성 실 그림
-      const startX = 165;
-      const endX = 395;
-
-      // ① 옆(단면) 천 그리기
-      ctx.fillStyle = '#fde68a';
-      ctx.fillRect(startX - 10, 28, endX - startX + 20, 14);
-      ctx.strokeStyle = '#d97706';
-      ctx.strokeRect(startX - 10, 28, endX - startX + 20, 14);
-
-      if (curTech.id === 'running') {
-        // 홈질: 옆(파동), 위(점선), 아래(점선)
-        for (let i = 0; i < 4; i++) {
-          const x1 = startX + i * 56;
-          const x2 = x1 + 28;
-          const x3 = x1 + 56;
-          // 옆면 위 실
-          ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 3.5;
-          ctx.beginPath(); ctx.moveTo(x1, 26); ctx.lineTo(x2, 26); ctx.stroke();
-          // 옆면 아래 실
-          if (i < 3) {
-            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.moveTo(x2, 44); ctx.lineTo(x3, 44); ctx.stroke();
-          }
-          // 윗면 점선
-          ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.moveTo(x1, 95); ctx.lineTo(x2, 95); ctx.stroke();
-          // 아랫면 점선
-          if (i < 3) {
-            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(x2, 155); ctx.lineTo(x3, 155); ctx.stroke();
-          }
-        }
-      } else if (curTech.id === 'backstitch') {
-        // 박음질: 옆(위 실선 + 아래 겹침 고리), 위(일직선 실선), 아래(두 겹 겹침)
-        ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(startX, 26); ctx.lineTo(endX - 20, 26); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(startX, 95); ctx.lineTo(endX - 20, 95); ctx.stroke();
-
-        for (let i = 0; i < 3; i++) {
-          const x1 = startX + i * 55;
-          const x2 = x1 + 95;
-          ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(x1, 43); ctx.quadraticCurveTo((x1+x2)/2, 54, x2, 43); ctx.stroke();
-          ctx.lineWidth = 3.5;
-          ctx.beginPath(); ctx.moveTo(x1, 152); ctx.quadraticCurveTo((x1+x2)/2, 165 - (i%2)*22, x2, 152); ctx.stroke();
-        }
-      } else if (curTech.id === 'slip') {
-        // 공그르기: 옆(단 터널 속 통과 + 1올 뜨기), 위(단 속 점선 + 작은 땀), 아래(바깥면: 작은 점만 보임)
-        for (let i = 0; i < 3; i++) {
-          const x1 = startX + i * 75;
-          // 옆면
-          ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2.5; ctx.setLineDash([4, 3]);
-          ctx.beginPath(); ctx.moveTo(x1, 32); ctx.lineTo(x1 + 55, 32); ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(x1 + 55, 32); ctx.lineTo(x1 + 65, 39); ctx.stroke();
-          // 윗면(안쪽 작업면)
-          ctx.strokeStyle = '#7c3aed'; ctx.setLineDash([4, 3]);
-          ctx.beginPath(); ctx.moveTo(x1, 98); ctx.lineTo(x1 + 55, 98); ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 3.5;
-          ctx.beginPath(); ctx.moveTo(x1 + 55, 88); ctx.lineTo(x1 + 65, 88); ctx.stroke();
-          // 아랫면(바깥 겉면: 아주 작은 점만 보임!)
-          ctx.fillStyle = '#2563eb';
-          ctx.beginPath(); ctx.arc(x1 + 60, 155, 2.5, 0, Math.PI * 2); ctx.fill();
-        }
-      } else if (curTech.id === 'overcast') {
-        // 감침질: 옆(나선 감기), 위(사선 / / / /), 아래(바깥면 작은 점)
-        for (let i = 0; i < 4; i++) {
-          const x1 = startX + i * 52;
-          ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 3.5;
-          ctx.beginPath(); ctx.moveTo(x1, 25); ctx.lineTo(x1 + 22, 43); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(x1, 105); ctx.lineTo(x1 + 24, 82); ctx.stroke();
-          ctx.fillStyle = '#2563eb';
-          ctx.beginPath(); ctx.arc(x1 + 24, 155, 2.5, 0, Math.PI * 2); ctx.fill();
-        }
-      } else if (curTech.id === 'herringbone') {
-        // 새발뜨기: 옆(교차), 위(X X X X 교차), 아래(바깥면 작은 점)
-        ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 3;
-        ctx.beginPath();
-        for (let i = 0; i < 3; i++) {
-          const x = startX + i * 68;
-          ctx.moveTo(x, 105); ctx.lineTo(x + 42, 82);
-          ctx.moveTo(x + 30, 82); ctx.lineTo(x + 68, 105);
-          ctx.moveTo(x, 42); ctx.lineTo(x + 42, 26);
-          ctx.moveTo(x + 30, 26); ctx.lineTo(x + 68, 42);
-          ctx.fillStyle = '#2563eb';
-          ctx.fillRect(x + 30, 153, 8, 3);
-        }
-        ctx.stroke();
-      }
-    }
-
-    function setSurfaceViewMode(mode) {
-      surfaceViewMode = mode;
-      const btnTop = document.getElementById('btnViewTop');
-      const btnBot = document.getElementById('btnViewBottom');
-      const titleText = document.getElementById('surfaceViewTitleText');
-      const dot = document.getElementById('surfaceTitleDot');
-      const imgs = EMBEDDED_IMAGES[curTech.id];
-
-      if (mode === 'top') {
-        if (btnTop) btnTop.className = 'surface-toggle-btn active-top';
-        if (btnBot) btnBot.className = 'surface-toggle-btn';
-        if (titleText) titleText.innerText = '[위에서 본 모습] 옷감 앞면(작업면) 뷰';
-        if (dot) dot.style.background = '#e11d48';
-        const compImg = document.getElementById('completeRealImg');
-        if (compImg && imgs) compImg.src = imgs.realFront || imgs.real;
-      } else {
-        if (btnTop) btnTop.className = 'surface-toggle-btn';
-        if (btnBot) btnBot.className = 'surface-toggle-btn active-bottom';
-        if (titleText) titleText.innerText = '[아래에서 본 모습] 옷감 뒷면(바깥면 뒤집기) 뷰';
-        if (dot) dot.style.background = '#2563eb';
-        const compImg = document.getElementById('completeRealImg');
-        if (compImg && imgs && imgs.realBack) compImg.src = imgs.realBack;
-      }
-      drawAll();
-    }
-
-    function toggleSpeed() {
-      slowMode = !slowMode;
-      document.getElementById('speedStatusText').innerText = slowMode
-        ? '모션 속도: 학습용(천천히)'
-        : '모션 속도: 보통 속도';
-    }
-
-    function getStepStartPose(stepIdx) {
-      const pt = curTech.points[stepIdx];
-      const dirX = Math.cos(pt.angle);
-      const dirY = Math.sin(pt.angle);
-      const isOut = (pt.action === 'out');
-
-      return {
-        topTipX: pt.x - dirX * 16,
-        topTipY: pt.y - dirY * 16 + (isOut ? 6 : -6),
-        topAngle: pt.angle,
-        pierceDepth: -0.8,
-        sideTipX: pt.x,
-        sideTipY: isOut ? (pt.sideY + 26) : (pt.sideY - 26),
-        sideTailX: pt.x - dirX * 12,
-        sideTailY: isOut ? (pt.sideY + 78) : (pt.sideY - 78),
-        threadTighten: 0
-      };
-    }
-
-    function getStepEndPose(stepIdx) {
-      const pt = curTech.points[stepIdx];
-      const dirX = Math.cos(pt.angle);
-      const dirY = Math.sin(pt.angle);
-      const isOut = (pt.action === 'out');
-
-      return {
-        topTipX: pt.x + dirX * 48,
-        topTipY: pt.y + dirY * 48 + (isOut ? -6 : 6),
-        topAngle: pt.angle,
-        pierceDepth: 1.0,
-        sideTipX: pt.x + dirX * 16,
-        sideTipY: isOut ? (pt.sideY - 50) : (pt.sideY + 50),
-        sideTailX: pt.x + dirX * 4,
-        sideTailY: isOut ? (pt.sideY - 4) : (pt.sideY + 4),
-        threadTighten: 1
-      };
-    }
-
-    function applyPose(pose) {
-      needlePose.topTipX = pose.topTipX;
-      needlePose.topTipY = pose.topTipY;
-      needlePose.topAngle = pose.topAngle;
-      needlePose.pierceDepth = pose.pierceDepth;
-      needlePose.sideTipX = pose.sideTipX;
-      needlePose.sideTipY = pose.sideTipY;
-      needlePose.sideTailX = pose.sideTailX;
-      needlePose.sideTailY = pose.sideTailY;
-      needlePose.threadTighten = pose.threadTighten;
-    }
-
-    function updatePhasePillDOM(num) {
-      if (currentPhasePill === num) return;
-      currentPhasePill = num;
-      [1, 2, 3].forEach(n => {
-        const el = document.getElementById(`phasePill-${n}`);
-        if (el) {
-          if (n === num) el.classList.add('active');
-          else el.classList.remove('active');
-        }
-      });
-    }
-
-    // --- 기법 선택 시: 항상 [1단계: 설명 & 앞·옆·위 완성 모습 브리핑]부터 시작! ---
     function selectTechnique(techKey, skipIntro = false) {
       autoDemoActive = false;
       document.getElementById('autoDemoBtn').innerText = '▶️ 자동시범';
       curTech = TECHNIQUES[techKey];
       curStep = 0;
       isAnimating = false;
-      animStepIdx = -1;
+      anim = null;
+      closeChoice();
 
       document.querySelectorAll('.tech-btn').forEach(b => b.classList.remove('active'));
       const btn = document.getElementById(`techBtn-${techKey}`);
       if (btn) btn.classList.add('active');
 
-      // 1) 브리핑 화면(STEP 1) 정보 업데이트
       document.getElementById('introCategoryBadge').innerText = curTech.category;
       document.getElementById('introDirectionBadge').innerText = curTech.directionText;
       document.getElementById('introTechTitle').innerText = curTech.name;
@@ -2770,953 +3510,246 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
 
       const imgs = EMBEDDED_IMAGES[techKey];
       if (imgs) {
-        const frontImg = document.getElementById('introRealPhoto');
-        if (frontImg) frontImg.src = imgs.realFront || imgs.real;
-        const tbImg = document.getElementById('introTbDiagram');
-        if (tbImg) tbImg.src = imgs.tb;
-        const bTb = document.getElementById('bannerTbImg');
-        if (bTb) bTb.src = imgs.tb;
-        const bReal = document.getElementById('bannerRealImg');
-        if (bReal) bReal.src = imgs.realFront || imgs.real;
+        document.getElementById('introRealPhoto').src = imgs.realFront || imgs.real;
+        document.getElementById('introTbDiagram').src = imgs.tb;
+        document.getElementById('bannerTbImg').src = imgs.tb;
+        document.getElementById('bannerRealImg').src = imgs.realFront || imgs.real;
         const backCard = document.getElementById('introRealBackCard');
-        if (backCard) {
-          // 공그르기, 감침질, 새발뜨기 등 뒷면 사진이 없는 기법은 뒷면 카드 숨김 (공그르기 아래 실제 사진 삭제 요청 반영)
-          if (imgs.realBack) {
-            backCard.style.display = 'flex';
-            const backImg = document.getElementById('introRealPhotoBack');
-            if (backImg) backImg.src = imgs.realBack;
-          } else {
-            backCard.style.display = 'none';
-          }
+        if (imgs.realBack) {
+          backCard.style.display = 'flex';
+          document.getElementById('introRealPhotoBack').src = imgs.realBack;
+        } else {
+          backCard.style.display = 'none';
         }
-        const compReal = document.getElementById('completeRealImg');
-        if (compReal) compReal.src = imgs.realFront || imgs.real;
-        const compTb = document.getElementById('completeDiagramImg');
-        if (compTb) compTb.src = imgs.tb;
+        document.getElementById('completeRealImg').src = imgs.realFront || imgs.real;
+        document.getElementById('completeDiagramImg').src = imgs.tb;
       }
-      const compBox = document.getElementById('completeBox');
-      if (compBox) compBox.style.display = 'none';
 
-      // [새발뜨기 & 공그르기] 위에서 본 모습과 옆에서 본 모습의 위치 동적 전환
-      updateViewStagesOrder(techKey);
-
-    function updateViewStagesOrder(techId) {
-      const container = document.querySelector('.dual-stage-card');
-      const sideBlock = document.getElementById('sideViewStageBlock');
-      const topBlock = document.getElementById('topViewStageBlock');
-      const bridge = document.getElementById('motionBridgeBar');
-      const complete = document.getElementById('completeBox');
-      if (!container || !sideBlock || !topBlock || !bridge || !complete) return;
-
-      if (techId === 'herringbone' || techId === 'slip') {
-        // [새발뜨기 & 공그르기] 위에서 본 모습(Top)을 상단, 옆에서 본 모습(Side)을 하단으로 배치
-        container.insertBefore(topBlock, bridge);
-        container.insertBefore(sideBlock, complete);
-      } else {
-        // [홈질, 박음질, 감침질] 옆에서 본 모습(Side)을 상단, 위에서 본 모습(Top)을 하단으로 배치
-        container.insertBefore(sideBlock, bridge);
-        container.insertBefore(topBlock, complete);
-      }
-    }
-
-      // 2) 작업대 화면(STEP 2) 정보 업데이트
       document.getElementById('infoCategory').innerText = curTech.category;
       document.getElementById('infoDirectionBadge').innerText = curTech.directionText;
       document.getElementById('infoTitle').innerText = curTech.name;
       document.getElementById('infoUsage').innerText = curTech.shortUsage;
       document.getElementById('mascotSpeech').innerHTML = curTech.mascotIntro;
-
+      document.getElementById('sectionTitle').innerText = curTech.sectionTitle;
+      document.getElementById('surfaceTitle').innerText = curTech.surfaceTitle;
+      document.getElementById('sectionNote').innerText = curTech.sectionNote;
       document.getElementById('formulaStepsList').innerHTML = curTech.rules
-        .map(r => `<div style="padding:3px 0; border-bottom:1px dashed #e2e8f0;">${r}</div>`)
-        .join('');
-
-      document.getElementById('examTipsList').innerHTML = curTech.tips
-        .map(t => `<li>${t}</li>`)
-        .join('');
-
+        .map(r => `<div style="padding:4px 0; border-bottom:1px dashed #e2e8f0;">${r}</div>`).join('');
+      document.getElementById('examTipsList').innerHTML = curTech.tips.map(t => `<li>${t}</li>`).join('');
       document.getElementById('completeBox').style.display = 'none';
 
-      setSurfaceViewMode('top');
-      applyPose(getStepStartPose(0));
-      updatePhasePillDOM(1);
+      setSurfaceFace('front', true);
       updateMissionUI();
-
-      // 기법 선택 시 먼저 [① 설명 & 완성 모습 보기] 화면을 보여줌
       setLearningPhase(skipIntro ? 'work' : 'intro');
     }
 
-    function triggerCurrentStep() {
-      if (isAnimating) return;
-      if (curStep >= curTech.points.length) {
-        resetSewing();
-        return;
-      }
-      runSmoothStepAnimation(curStep);
+    function setSurfaceFace(face, instant) {
+      surfaceFace = face;
+      flipTarget = face === 'front' ? 0 : 1;
+      if (instant) flipT = flipTarget;
+      document.getElementById('btnFaceFront').className = 'surface-toggle-btn' + (face === 'front' ? ' active-top' : '');
+      document.getElementById('btnFaceBack').className = 'surface-toggle-btn' + (face === 'back' ? ' active-bottom' : '');
+      document.getElementById('surfaceTitleDot').style.background = face === 'front' ? '#e11d48' : '#2563eb';
+      document.getElementById('surfaceNote').innerText = face === 'front' ? curTech.frontNote : curTech.backNote;
     }
 
-    function replayLastMotion() {
-      if (isAnimating) return;
-      if (curStep > 0) {
-        curStep--;
-        applyPose(getStepStartPose(curStep));
-        runSmoothStepAnimation(curStep);
-      } else {
-        applyPose(getStepStartPose(0));
-        runSmoothStepAnimation(0);
-      }
+    function toggleXray() {
+      xray = !xray;
+      const b = document.getElementById('btnXray');
+      b.innerText = xray ? '👁 가려진 실: 보기' : '👁 가려진 실: 숨기기';
+      b.className = 'surface-toggle-btn' + (xray ? ' xray-on' : '');
     }
 
-    function runSmoothStepAnimation(stepIdx) {
-      isAnimating = true;
-      animStepIdx = stepIdx;
-
-      const startPose = getStepStartPose(stepIdx);
-      const endPose = getStepEndPose(stepIdx);
-      const nextReadyPose = (stepIdx + 1 < curTech.points.length)
-        ? getStepStartPose(stepIdx + 1)
-        : endPose;
-
-      const totalDuration = slowMode ? 1150 : 650;
-      const t0 = performance.now();
-      sfx.pierce();
-      let pullPlayed = false;
-
-      function animateFrame(now) {
-        const rawT = Math.min(1, (now - t0) / totalDuration);
-
-        if (rawT <= 0.72) {
-          const u = easeInOutCubic(rawT / 0.72);
-          updatePhasePillDOM(u < 0.55 ? 2 : 3);
-
-          if (!pullPlayed && u > 0.45) {
-            sfx.pullThread();
-            pullPlayed = true;
-          }
-
-          needlePose.topTipX = lerp(startPose.topTipX, endPose.topTipX, u);
-          needlePose.topTipY = lerp(startPose.topTipY, endPose.topTipY, u);
-          needlePose.topAngle = startPose.topAngle;
-          needlePose.pierceDepth = lerp(startPose.pierceDepth, endPose.pierceDepth, u);
-          needlePose.sideTipX = lerp(startPose.sideTipX, endPose.sideTipX, u);
-          needlePose.sideTipY = lerp(startPose.sideTipY, endPose.sideTipY, u);
-          needlePose.sideTailX = lerp(startPose.sideTailX, endPose.sideTailX, u);
-          needlePose.sideTailY = lerp(startPose.sideTailY, endPose.sideTailY, u);
-          needlePose.threadTighten = easeOutCubic(Math.max(0, (u - 0.2) / 0.8));
-        } else {
-          const v = easeInOutCubic((rawT - 0.72) / 0.28);
-          updatePhasePillDOM(1);
-
-          needlePose.topTipX = lerp(endPose.topTipX, nextReadyPose.topTipX, v);
-          needlePose.topTipY = lerp(endPose.topTipY, nextReadyPose.topTipY, v);
-          needlePose.topAngle = nextReadyPose.topAngle;
-          needlePose.pierceDepth = lerp(endPose.pierceDepth, nextReadyPose.pierceDepth, v);
-          needlePose.sideTipX = lerp(endPose.sideTipX, nextReadyPose.sideTipX, v);
-          needlePose.sideTipY = lerp(endPose.sideTipY, nextReadyPose.sideTipY, v);
-          needlePose.sideTailX = lerp(endPose.sideTailX, nextReadyPose.sideTailX, v);
-          needlePose.sideTailY = lerp(endPose.sideTailY, nextReadyPose.sideTailY, v);
-          needlePose.threadTighten = 1;
-        }
-
-        drawAll();
-
-        if (rawT < 1) {
-          requestAnimationFrame(animateFrame);
-        } else {
-          isAnimating = false;
-          animStepIdx = -1;
-          curStep = stepIdx + 1;
-
-          if (curStep >= curTech.points.length) {
-            sfx.fanfare();
-            document.getElementById('completeBox').style.display = 'block';
-            document.getElementById('mascotSpeech').innerHTML =
-              `"완성했어! <strong>[🌙 아래에서 본 모습]</strong> 버튼을 눌러 뒷면 모양도 확인해 봐!"`;
-          } else {
-            applyPose(getStepStartPose(curStep));
-          }
-          updateMissionUI();
-          drawAll();
-        }
-      }
-
-      requestAnimationFrame(animateFrame);
+    function toggleSpeed() {
+      slowMode = !slowMode;
+      document.getElementById('speedStatusText').innerText = slowMode ? '모션 속도: 학습용(천천히)' : '모션 속도: 보통 속도';
     }
 
     function updateMissionUI() {
-      const total = curTech.points.length;
+      const total = stepCount(curTech);
       const pct = Math.round((curStep / total) * 100);
-
       document.getElementById('progressText').innerText = `${pct}% (${curStep} / ${total})`;
       document.getElementById('progressBar').style.width = `${pct}%`;
-
-      const missionTag = document.getElementById('missionStepTag');
-      const missionText = document.getElementById('missionText');
-      const mainActionBtnText = document.getElementById('mainActionBtnText');
-      const sideCaption = document.getElementById('sideRealtimeCaption');
-
+      const tag = document.getElementById('missionStepTag');
+      const txt = document.getElementById('missionText');
       if (curStep < total) {
-        const pt = curTech.points[curStep];
-        missionTag.innerText = `🎯 클릭 순서 (${curStep + 1} / ${total})`;
-        const badgeColor = pt.action === 'out' ? '#d97706' : '#059669';
-        const actionWord = pt.action === 'out' ? '바늘 빼내기(OUT)' : '바늘 찌르기(IN)';
-
-        missionText.innerHTML = `<span style="color:${badgeColor};">[${pt.label}]</span> — ${pt.desc}`;
-        mainActionBtnText.innerText = `${curStep + 1}번 순서: ${actionWord} (바늘/구멍 클릭 또는 Space)`;
-        sideCaption.innerHTML = `🔍 <strong>${curStep + 1}번 순서:</strong> ${pt.desc}`;
+        const st = curTech.steps[curStep];
+        tag.innerText = `🎯 ${curStep + 1} / ${total} 단계 · ${st.label}`;
+        txt.innerHTML = st.desc;
       } else {
-        missionTag.innerText = `🎉 완성! (${total} / ${total})`;
-        missionText.innerHTML = `<span style="color:#059669;">모든 순서를 완료했습니다!</span> [🌙 아래에서 본 모습] 버튼으로 뒷면도 확인하세요.`;
-        mainActionBtnText.innerText = `🔄 처음부터 다시 연습하기`;
-        sideCaption.innerHTML = `🎉 <strong>완성!</strong> 옆(단면), 위(앞면), 아래(뒷면) 모습을 비교해 보세요!`;
+        tag.innerText = `🎉 완성! (${total} / ${total})`;
+        txt.innerHTML = `<span style="color:#059669;">모든 단계를 마쳤어요!</span> ${curTech.completeTip}`;
+      }
+      if (!choiceOpen) setIdleChoice();
+    }
+
+    function setIdleChoice() {
+      const total = stepCount(curTech);
+      document.getElementById('choiceButtons').innerHTML = '';
+      const fb = document.getElementById('choiceFeedback');
+      if (isAnimating) {
+        document.getElementById('choiceTag').innerText = '바늘이 움직이는 중';
+        document.getElementById('choiceQuestion').innerText = curTech.steps[anim ? anim.step : curStep].desc;
+      } else if (curStep >= total) {
+        document.getElementById('choiceTag').innerText = '완성';
+        document.getElementById('choiceQuestion').innerText = '[뒤집어 뒷면 보기]로 뒷면도 확인하고, 교과서 도안과 비교해 보세요.';
+        fb.innerText = ''; fb.className = 'choice-feedback';
+      } else {
+        document.getElementById('choiceTag').innerText = `${curStep + 1}단계`;
+        document.getElementById('choiceQuestion').innerText = '반짝이는 노란 원(다음 바늘 자리)을 누르면, 바늘을 어떻게 움직일지 고를 수 있어요.';
       }
     }
 
-    function drawAll() {
-      drawSideView();
-      drawSurfaceView();
-    }
-
-    // ==============================================================
-    // [상단 캔버스] 옆에서 본 옷감 단면 투시 뷰
-    // ==============================================================
-    function drawSideView() {
-      const ctx = sideCtx;
-      const W = sideCanvas.width;
-      const H = sideCanvas.height;
-      ctx.clearRect(0, 0, W, H);
-
-      ctx.fillStyle = '#f0f9ff';
-      ctx.fillRect(0, 0, W, 115);
-      ctx.fillStyle = '#fff7ed';
-      ctx.fillRect(0, 115, W, 115);
-
-      // [캔버스 상하 여백 최적화 (H=280 대응)]
-      ctx.fillStyle = '#0369a1';
-      ctx.font = 'bold 12px Pretendard, sans-serif';
-      ctx.fillText('▲ 위쪽: 작업 겉면 방향 (학생이 내려다보는 시선)', 45, 26);
-      ctx.fillStyle = '#c2410c';
-      ctx.fillText('▼ 아래쪽: 안쪽/바닥면 방향 (책상 바닥 쪽)', 45, H - 16);
-
-      // [학생 시선 아이콘 & 사람 얼굴: 상단 우측 독립 배치 (x=W-52, y=30)]
-      ctx.save();
-      const faceX = W - 52;
-      const faceY = 30;
-
-      // 귀엽고 친근한 학생 얼굴 (천을 내려다보는 시선)
-      ctx.beginPath();
-      ctx.arc(faceX, faceY, 16, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffedd5';
-      ctx.fill();
-      ctx.strokeStyle = '#ea580c';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // 머리카락
-      ctx.beginPath();
-      ctx.arc(faceX, faceY - 5, 16, Math.PI, Math.PI * 2);
-      ctx.fillStyle = '#7c2d12';
-      ctx.fill();
-
-      // 옷감을 내려다보는 눈
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(faceX - 5, faceY + 3.5, 2.2, 0, Math.PI * 2);
-      ctx.arc(faceX + 5, faceY + 3.5, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 미소 입
-      ctx.beginPath();
-      ctx.arc(faceX, faceY + 5.5, 6, 0.2 * Math.PI, 0.8 * Math.PI);
-      ctx.strokeStyle = '#c2410c';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      // 옷감을 향한 시선 유도선
-      ctx.strokeStyle = 'rgba(234, 88, 12, 0.65)';
-      ctx.setLineDash([3, 3]);
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(faceX - 4, faceY + 16);
-      ctx.lineTo(faceX - 12, 56);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // 얼굴 아래 세로 라벨 (좌우 텍스트 겹침 절대 없음)
-      ctx.fillStyle = '#9a3412';
-      ctx.font = 'bold 10px Pretendard, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('학생 시선 👁️', faceX, 68);
-      ctx.fillStyle = '#e11d48';
-      ctx.font = '900 9.5px Pretendard, sans-serif';
-      ctx.fillText('(겉면 내려다봄)', faceX, 81);
-      ctx.restore();
-
-      if (curTech.hasHemFold) {
-        ctx.fillStyle = '#fbcfe8';
-        ctx.strokeStyle = '#db2777';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(42, 75, W - 84, 26, 12);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(190, 24, 93, 0.35)';
-        ctx.setLineDash([5, 4]);
-        ctx.beginPath();
-        ctx.moveTo(190, 88);
-        ctx.lineTo(W - 60, 88);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = '#fde68a';
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(42, 107, W - 84, 35, 6);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#9d174d';
-        ctx.font = 'bold 11.5px Pretendard, sans-serif';
-        ctx.fillText('접어 올린 단(시접 터널)', 52, 92);
-        ctx.fillStyle = '#92400e';
-        ctx.fillText('바탕 옷감(1~2올만 뜸)', 52, 128);
-      } else {
-        ctx.fillStyle = '#fef08a';
-        ctx.strokeStyle = '#ca8a04';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(42, 94, W - 84, 24, 4);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#fde047';
-        ctx.strokeStyle = '#a16207';
-        ctx.beginPath();
-        ctx.roundRect(42, 118, W - 84, 24, 4);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#713f12';
-        ctx.font = 'bold 11.5px Pretendard, sans-serif';
-        ctx.fillText('윗장 옷감 단면', 52, 110);
-        ctx.fillText('아랫장 옷감 단면', 52, 134);
-      }
-
-      if (curStep > 0 || isAnimating) {
-        const firstPt = curTech.points[0];
-        const knotY = curTech.hasHemFold ? 88 : 150;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(firstPt.x, knotY, 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#e11d48';
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.fillStyle = '#be123c';
-        ctx.font = 'bold 10.5px Pretendard, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('시작 매듭', firstPt.x, knotY + 15);
-        ctx.restore();
-      }
-
-      for (let i = 0; i < curStep; i++) {
-        const pt = curTech.points[i];
-        ctx.save();
-        ctx.strokeStyle = pt.action === 'out' ? '#f59e0b' : '#10b981';
-        ctx.lineWidth = 2.8;
-        ctx.beginPath();
-        if (curTech.hasHemFold) {
-          ctx.moveTo(pt.x, 78);
-          ctx.lineTo(pt.x, pt.sideY);
-        } else {
-          ctx.moveTo(pt.x, 94);
-          ctx.lineTo(pt.x, 142);
-        }
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      const completedSegCount = Math.max(0, curStep - 1);
-      for (let i = 0; i < completedSegCount; i++) {
-        if (i >= curTech.segments.length) break;
-        const seg = curTech.segments[i];
-        drawSideSegment(ctx, curTech.points[seg.from], curTech.points[seg.to], seg, 1.0);
-      }
-
-      if (isAnimating && animStepIdx > 0) {
-        const segIdx = animStepIdx - 1;
-        if (segIdx < curTech.segments.length) {
-          const seg = curTech.segments[segIdx];
-          drawSideSegment(ctx, curTech.points[seg.from], curTech.points[seg.to], seg, needlePose.threadTighten);
-        }
-      }
-
-      const activeIdx = isAnimating ? animStepIdx : curStep;
-      curTech.points.forEach((pt, idx) => {
-        const isDone = idx < curStep;
-        const isCurrent = (idx === activeIdx);
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.sideY, isCurrent ? 8 : 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = isCurrent
-          ? (pt.action === 'out' ? '#f59e0b' : '#10b981')
-          : (isDone ? '#334155' : '#ffffff');
-        ctx.fill();
-        ctx.strokeStyle = isCurrent ? '#ffffff' : '#64748b';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        const badgeX = pt.x + (pt.badgeDx || 0) * 0.5;
-        const badgeY = pt.badgeDy < 0 ? 56 : 168;
-
-        ctx.beginPath();
-        ctx.arc(badgeX, badgeY, isCurrent ? 11 : 8.5, 0, Math.PI * 2);
-        ctx.fillStyle = isCurrent ? '#e11d48' : (isDone ? '#cbd5e1' : '#ffffff');
-        ctx.fill();
-        ctx.strokeStyle = isCurrent ? '#ffffff' : '#94a3b8';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.fillStyle = isCurrent ? '#ffffff' : '#1e293b';
-        ctx.font = isCurrent ? '900 11px Pretendard, sans-serif' : 'bold 10px Pretendard, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(String(idx + 1), badgeX, badgeY);
-        ctx.restore();
+    function openChoice() {
+      const i = curStep, ask = defaultAsk(curTech, i);
+      choiceOpen = true;
+      document.getElementById('choiceTag').innerText = `${i + 1}단계 · 골라 보세요`;
+      document.getElementById('choiceQuestion').innerText = ask.q;
+      const opts = [{ text: ask.right, ok: true }, { text: ask.wrong, ok: false }];
+      if (Math.random() < 0.5) opts.reverse();
+      const box = document.getElementById('choiceButtons');
+      box.innerHTML = '';
+      opts.forEach(op => {
+        const b = document.createElement('button');
+        b.className = 'choice-btn';
+        b.innerText = op.text;
+        b.onclick = () => answerChoice(op.ok, b, ask);
+        box.appendChild(b);
       });
-
-      if (activeIdx >= 0 && activeIdx < curTech.points.length) {
-        const pt = curTech.points[activeIdx];
-        ctx.save();
-        const calloutX = Math.max(260, Math.min(520, pt.x));
-        const calloutY = 23;
-        const text = `📍 ${activeIdx + 1}번(${pt.action === 'out' ? '위로 빼기 OUT' : '아래로 찌르기 IN'}) 클릭!`;
-        ctx.font = 'bold 12px Pretendard, sans-serif';
-        const tw = ctx.measureText(text).width + 22;
-
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.roundRect(calloutX - tw / 2, calloutY - 14, tw, 24, 8);
-        ctx.fill();
-
-        ctx.fillStyle = '#facc15';
-        ctx.textAlign = 'center';
-        ctx.fillText(text, calloutX, calloutY + 2);
-        ctx.restore();
-
-        drawSideNeedleSmooth(ctx, pt);
-      }
+      const fb = document.getElementById('choiceFeedback');
+      fb.innerText = ''; fb.className = 'choice-feedback';
+      document.getElementById('choicePanel').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-
-    function drawSideSegment(ctx, p1, p2, seg, tighten) {
-      ctx.save();
-      ctx.beginPath();
-      const midX = (p1.x + p2.x) / 2;
-
-      if (seg.layer === 'front') {
-        const topY = curTech.hasHemFold ? 73 : 91;
-        const bulge = (1 - tighten) * -32;
-        ctx.moveTo(p1.x, topY);
-        ctx.quadraticCurveTo(midX, topY - 10 + bulge, p2.x, topY);
-        ctx.strokeStyle = '#e11d48';
-        ctx.lineWidth = 4;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-      } else if (seg.layer === 'tunnel') {
-        ctx.moveTo(p1.x, 88);
-        ctx.lineTo(p2.x, 88);
-        ctx.strokeStyle = '#7c3aed';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([5, 3]);
-        ctx.stroke();
-      } else if (seg.layer === 'pick') {
-        ctx.moveTo(p1.x, 120);
-        ctx.quadraticCurveTo(midX, 126, p2.x, 120);
-        ctx.strokeStyle = '#2563eb';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      } else {
-        const botY = curTech.hasHemFold ? 120 : 144;
-        const depth = seg.arcDepth || 15;
-        const bulge = (1 - tighten) * 26;
-        ctx.moveTo(p1.x, botY);
-        ctx.quadraticCurveTo(midX, botY + depth + bulge, p2.x, botY);
-        ctx.strokeStyle = '#2563eb';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([5, 3]);
-        ctx.stroke();
-      }
-      ctx.restore();
+    function closeChoice() {
+      choiceOpen = false;
+      const box = document.getElementById('choiceButtons');
+      if (box) box.innerHTML = '';
     }
-
-    function drawSideNeedleSmooth(ctx, targetPt) {
-      ctx.save();
-      const tipX = needlePose.sideTipX;
-      const tipY = needlePose.sideTipY;
-      const tailX = needlePose.sideTailX;
-      const tailY = needlePose.sideTailY;
-
-      // [바늘과 실 연결] 이전 바느질 땀 구멍(또는 시작 매듭)에서 바늘귀(tailX, tailY)로 연결되는 실 렌더링
-      const activeIdx = isAnimating ? animStepIdx : curStep;
-      let fromX, fromY;
-      if (activeIdx > 0 && curTech.points[activeIdx - 1]) {
-        const prevPt = curTech.points[activeIdx - 1];
-        fromX = prevPt.x;
-        fromY = prevPt.sideY;
-      } else {
-        const firstPt = curTech.points[0];
-        fromX = firstPt.x;
-        fromY = curTech.hasHemFold ? 88 : 150;
-      }
-
-      // 원단에서 바늘귀로 이어지는 실 (자연스러운 완만한 곡선)
-      ctx.beginPath();
-      const midX = (fromX + tailX) / 2;
-      const midY = Math.min(fromY, tailY) - 15;
-      ctx.moveTo(fromX, fromY);
-      ctx.quadraticCurveTo(midX, midY, tailX, tailY);
-      ctx.strokeStyle = '#e11d48';
-      ctx.lineWidth = 3.6;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-
-      // [바늘귀 잔여 실 가닥 완전 제거] 오직 직물에서 바늘귀로 연결되는 연속된 실만 렌더링됨
-      // (불필요한 꼬리/가닥 일체 없음)
-
-      // 바늘 본체 (어두운 회색 메탈)
-      ctx.beginPath();
-      ctx.moveTo(tailX, tailY);
-      ctx.lineTo(tipX, tipY);
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 5.5;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-
-      // 바늘 광택 하이라이트 (은색 광원)
-      ctx.beginPath();
-      ctx.moveTo(tailX, tailY);
-      ctx.lineTo(tipX, tipY);
-      ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-
-      // 바늘 끝(tip) 포인트
-      ctx.beginPath();
-      ctx.arc(tipX, tipY, 4, 0, Math.PI * 2);
-      ctx.fillStyle = targetPt.action === 'out' ? '#f59e0b' : '#10b981';
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    // ==============================================================
-    // [하단 캔버스] 위에서 본 모습 & 아래에서 본 모습
-    // ==============================================================
-    function drawSurfaceView() {
-      const ctx = topCtx;
-      const W = topCanvas.width;
-      const H = topCanvas.height;
-      ctx.clearRect(0, 0, W, H);
-
-      const isBottomView = (surfaceViewMode === 'bottom');
-
-      if (curTech.hasHemFold) {
-        if (!isBottomView) {
-          ctx.fillStyle = '#fdf2f8';
-          ctx.fillRect(36, 18, W - 72, 102);
-
-          const grad = ctx.createLinearGradient(0, 120, 0, 222);
-          grad.addColorStop(0, '#f9a8d4');
-          grad.addColorStop(0.2, '#fbcfe8');
-          grad.addColorStop(1, '#f472b6');
-          ctx.fillStyle = grad;
-          ctx.fillRect(36, 120, W - 72, 102);
-
-          ctx.strokeStyle = '#db2777';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(36, 120);
-          ctx.lineTo(W - 36, 120);
-          ctx.stroke();
-
-          ctx.fillStyle = '#9d174d';
-          ctx.font = 'bold 11.5px Pretendard, sans-serif';
-          ctx.fillText('바탕 옷감 (안쪽면)', 48, 44);
-          ctx.fillText('1~2올만 살짝 뜨는 곳', 48, 62);
-
-          ctx.fillStyle = '#831843';
-          ctx.fillText('접어 올린 단 (시접)', 48, 150);
-          ctx.fillText('매듭·실을 숨기는 곳', 48, 168);
-        } else {
-          ctx.fillStyle = '#fce7f3';
-          ctx.fillRect(36, 18, W - 72, H - 36);
-          ctx.strokeStyle = '#ec4899';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(36, 18, W - 72, H - 36);
-
-          ctx.strokeStyle = 'rgba(219, 39, 119, 0.3)';
-          ctx.setLineDash([6, 6]);
-          ctx.beginPath();
-          ctx.moveTo(36, 120);
-          ctx.lineTo(W - 36, 120);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          ctx.fillStyle = '#9d174d';
-          ctx.font = 'bold 12px Pretendard, sans-serif';
-          ctx.fillText('🌙 [옷의 바깥 겉면]', 48, 44);
-          ctx.font = 'bold 11px Pretendard, sans-serif';
-          ctx.fillText('1~2올만 떴기 때문에', 48, 64);
-          ctx.fillText('바깥엔 작은 점만 보여요!', 48, 80);
-        }
-      } else {
-        ctx.fillStyle = isBottomView ? '#fef3c7' : '#fef9e7';
-        ctx.fillRect(36, 18, W - 72, H - 36);
-        ctx.strokeStyle = isBottomView ? '#d97706' : '#ca8a04';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(36, 18, W - 72, H - 36);
-
-        ctx.strokeStyle = '#93c5fd';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 5]);
-        ctx.beginPath();
-        ctx.moveTo(190, 122);
-        ctx.lineTo(W - 60, 122);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = '#78350f';
-        ctx.font = 'bold 12px Pretendard, sans-serif';
-        ctx.fillText(isBottomView ? '🌙 [옷감 뒷면(안쪽)]' : '☀️ [옷감 앞면(겉면)]', 48, 44);
-        ctx.font = 'bold 11px Pretendard, sans-serif';
-        ctx.fillText(isBottomView ? '시작 매듭과 뒷면 실이' : '겉면 실이 선명한', 48, 64);
-        ctx.fillText('실선으로 보입니다!', 48, 80);
-      }
-
-      if (isBottomView && !curTech.hasHemFold && (curStep > 0 || isAnimating)) {
-        const firstPt = curTech.points[0];
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(firstPt.x + 12, firstPt.y - 10, 6, 0, Math.PI * 2);
-        ctx.fillStyle = '#e11d48';
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.fillStyle = '#be123c';
-        ctx.font = 'bold 10.5px Pretendard, sans-serif';
-        ctx.fillText('시작 매듭', firstPt.x + 18, firstPt.y - 16);
-        ctx.restore();
-      }
-
-      const completedSegCount = Math.max(0, curStep - 1);
-      for (let i = 0; i < completedSegCount; i++) {
-        if (i >= curTech.segments.length) break;
-        const seg = curTech.segments[i];
-        drawSurfaceSegment(ctx, curTech.points[seg.from], curTech.points[seg.to], seg, 1.0, isBottomView);
-      }
-
-      if (isAnimating && animStepIdx > 0) {
-        const segIdx = animStepIdx - 1;
-        if (segIdx < curTech.segments.length) {
-          const seg = curTech.segments[segIdx];
-          drawSurfaceSegment(ctx, curTech.points[seg.from], curTech.points[seg.to], seg, needlePose.threadTighten, isBottomView);
-        }
-      }
-
-      const activeIdx = isAnimating ? animStepIdx : curStep;
-      curTech.points.forEach((pt, idx) => {
-        const isDone = idx < curStep;
-        const isCurrent = (idx === activeIdx);
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, isCurrent ? 9.5 : 5, 0, Math.PI * 2);
-        ctx.fillStyle = isCurrent
-          ? (pt.action === 'out' ? '#f59e0b' : '#10b981')
-          : (isDone ? '#1e293b' : '#ffffff');
-        ctx.fill();
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = isCurrent ? '#ffffff' : '#64748b';
-        ctx.stroke();
-
-        if (isCurrent) {
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 15, 0, Math.PI * 2);
-          ctx.strokeStyle = pt.action === 'out' ? '#d97706' : '#059669';
-          ctx.lineWidth = 2;
-          ctx.setLineDash([4, 3]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-
-        const bx = pt.x + (pt.badgeDx || 0);
-        const by = pt.y + (pt.badgeDy || -22);
-
-        ctx.beginPath();
-        ctx.arc(bx, by, isCurrent ? 11.5 : 9, 0, Math.PI * 2);
-        ctx.fillStyle = isCurrent ? '#e11d48' : (isDone ? '#cbd5e1' : '#ffffff');
-        ctx.fill();
-        ctx.strokeStyle = isCurrent ? '#ffffff' : '#94a3b8';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.fillStyle = isCurrent ? '#ffffff' : '#1e293b';
-        ctx.font = isCurrent ? '900 11px Pretendard, sans-serif' : 'bold 10px Pretendard, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(String(idx + 1), bx, by);
-        ctx.restore();
-      });
-
-      if (activeIdx >= 0 && activeIdx < curTech.points.length) {
-        const pt = curTech.points[activeIdx];
-        ctx.save();
-        const calloutX = Math.max(300, Math.min(W - 170, pt.x));
-        const calloutY = 23;
-        const actionDesc = isBottomView
-          ? (pt.action === 'in' ? '뒷면으로 바늘 나오기' : '뒷면에서 앞면으로 찌르기')
-          : (pt.action === 'out' ? '앞면으로 바늘 빼기(OUT)' : '앞면에서 안쪽으로 찌르기(IN)');
-        const text = `🪡 ${activeIdx + 1}번 구멍: ${actionDesc} (클릭!)`;
-        ctx.font = 'bold 12px Pretendard, sans-serif';
-        const tw = ctx.measureText(text).width + 22;
-
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.roundRect(calloutX - tw / 2, calloutY - 14, tw, 24, 8);
-        ctx.fill();
-
-        ctx.fillStyle = '#facc15';
-        ctx.textAlign = 'center';
-        ctx.fillText(text, calloutX, calloutY + 2);
-        ctx.restore();
-
-        drawSurfaceNeedleSmooth(ctx, pt, isBottomView);
-      }
-    }
-
-    function drawSurfaceSegment(ctx, p1, p2, seg, tighten, isBottomView) {
-      ctx.save();
-      ctx.beginPath();
-      const midX = (p1.x + p2.x) / 2;
-      const midY = (p1.y + p2.y) / 2;
-
-      // [감침질 사선 감싸기 렌더링: 가장자리를 감싸는 대각선 땀]
-      if (seg.layer === 'wrap') {
-        const edgeY = 72; // 원단 가장자리 선
-        const slantX = p2.x + 18; // 대각선 기울기 (/ / / /)
-        if (!isBottomView) {
-          // 겉면: 이전 구멍(p1)에서 원단 위 가장자리(slantX, edgeY)로 감아 올라가는 선명한 사선(/)
-          const loop = (1 - tighten) * -18;
-          ctx.moveTo(p1.x, p1.y);
-          ctx.quadraticCurveTo(midX + 6, edgeY + loop, slantX, edgeY);
-          ctx.strokeStyle = '#e11d48';
-          ctx.lineWidth = 4.5;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-        } else {
-          // 뒷면: 가장자리에서 다음 구멍(p2) 뒤로 넘어가는 선
-          ctx.moveTo(slantX, edgeY);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = '#2563eb';
-          ctx.lineWidth = 4.0;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-        }
-        ctx.restore();
+    function answerChoice(ok, btn, ask) {
+      const fb = document.getElementById('choiceFeedback');
+      if (!ok) {
+        sfx.miss();
+        btn.classList.add('wrong');
+        fb.className = 'choice-feedback bad';
+        fb.innerText = '❌ ' + ask.why;
         return;
       }
+      fb.className = 'choice-feedback good';
+      fb.innerText = '✅ 맞아요! ' + ask.right;
+      closeChoice();
+      runStep(curStep);
+    }
 
-      if (!isBottomView) {
-        if (seg.layer === 'front') {
-          const loopOffset = (1 - tighten) * -28;
-          ctx.moveTo(p1.x, p1.y);
-          ctx.quadraticCurveTo(midX, midY + loopOffset, p2.x, p2.y);
-          ctx.strokeStyle = '#e11d48';
-          ctx.lineWidth = 4.5;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-        } else {
-          const bow = seg.backBowY ? seg.backBowY * 0.5 : 0;
-          ctx.moveTo(p1.x, p1.y);
-          ctx.quadraticCurveTo(midX, midY + bow, p2.x, p2.y);
-          ctx.strokeStyle = seg.layer === 'tunnel' ? '#7c3aed' : '#2563eb';
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([5, 4]);
-          ctx.stroke();
-        }
+    function hitTarget(canvas, evt, isSurface) {
+      const r = canvas.getBoundingClientRect();
+      const x = (evt.clientX - r.left) * LW / r.width, y = (evt.clientY - r.top) * LH / r.height;
+      const L = LAY(curTech);
+      let tp = isSurface ? L.surfacePoint(curTech, curStep) : L.sectionPoint(curTech, curStep);
+      if (isSurface) { const sy = Math.cos(flipT * Math.PI); tp = P(tp.x, LH / 2 + (tp.y - LH / 2) * sy); }
+      return Math.hypot(x - tp.x, y - tp.y) <= 36;
+    }
+    function onStageClick(canvas, isSurface, evt) {
+      if (isAnimating || autoDemoActive) return;
+      if (curStep >= stepCount(curTech)) return;
+      if (hitTarget(canvas, evt, isSurface)) {
+        openChoice();
       } else {
-        if (curTech.hasHemFold) {
-          if (seg.layer === 'pick') {
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = '#2563eb';
-            ctx.lineWidth = 3.5;
-            ctx.lineCap = 'round';
-            ctx.stroke();
-          } else {
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = 'rgba(225, 29, 72, 0.22)';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([4, 4]);
-            ctx.stroke();
-          }
-        } else {
-          if (seg.layer === 'back') {
-            const bow = seg.backBowY || 0;
-            ctx.moveTo(p1.x, p1.y);
-            ctx.quadraticCurveTo(midX, midY + bow, p2.x, p2.y);
-            ctx.strokeStyle = '#2563eb';
-            ctx.lineWidth = 4.5;
-            ctx.lineCap = 'round';
-            ctx.stroke();
-          } else {
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = 'rgba(225, 29, 72, 0.28)';
-            ctx.lineWidth = 2.5;
-            ctx.setLineDash([4, 4]);
-            ctx.stroke();
-          }
-        }
+        sfx.miss();
+        missFlashUntil = performance.now() + 900;
+        const fb = document.getElementById('choiceFeedback');
+        fb.className = 'choice-feedback bad';
+        fb.innerText = '여기가 아니에요. 반짝이는 노란 원이 다음 바늘 자리예요.';
       }
-      ctx.restore();
     }
+    sectionCanvas.addEventListener('click', e => onStageClick(sectionCanvas, false, e));
+    surfaceCanvas.addEventListener('click', e => onStageClick(surfaceCanvas, true, e));
 
-    function drawSurfaceNeedleSmooth(ctx, targetPt, isBottomView) {
-      ctx.save();
-      const needleLen = 64;
-      const angle = needlePose.topAngle;
-      const dirX = Math.cos(angle);
-      const dirY = Math.sin(angle);
-
-      const headX = needlePose.topTipX;
-      const headY = needlePose.topTipY;
-      const tailX = headX - dirX * needleLen;
-      const tailY = headY - dirY * needleLen - 12;
-
-      // [바늘과 실 연결] 이전 바느질 땀 구멍에서 바늘귀(tailX, tailY)로 연결되는 실 렌더링
-      const activeIdx = isAnimating ? animStepIdx : curStep;
-      let fromX, fromY;
-      if (activeIdx > 0 && curTech.points[activeIdx - 1]) {
-        const prevPt = curTech.points[activeIdx - 1];
-        fromX = prevPt.x;
-        fromY = prevPt.y;
-      } else {
-        const firstPt = curTech.points[0];
-        fromX = firstPt.x;
-        fromY = firstPt.y;
+    function runStep(i, onDone) {
+      isAnimating = true;
+      const isPull = !!curTech.steps[i].pull;
+      anim = { step: i, t: 0, t0: performance.now(), dur: isPull ? (slowMode ? 1800 : 1100) : (slowMode ? 2000 : 1100), pierced: false, pulled: false, onDone };
+      setIdleChoice();
+    }
+    function finishStep() {
+      const done = anim.onDone;
+      curStep = anim.step + 1;
+      anim = null;
+      isAnimating = false;
+      if (curStep >= stepCount(curTech)) {
+        sfx.fanfare();
+        document.getElementById('completeBox').style.display = 'block';
+        document.getElementById('completeTip').innerText = curTech.completeTip;
+        document.getElementById('mascotSpeech').innerHTML = `"완성! <strong>[🔄 뒤집어 뒷면 보기]</strong>로 뒷면도 꼭 확인해 봐!"`;
       }
-
-      // 원단 표면에서 바늘귀로 이어지는 실 (곡선)
-      ctx.beginPath();
-      const midX = (fromX + tailX) / 2;
-      const midY = (fromY + tailY) / 2 - 16;
-      ctx.moveTo(fromX, fromY);
-      ctx.quadraticCurveTo(midX, midY, tailX, tailY);
-      ctx.strokeStyle = '#e11d48';
-      ctx.lineWidth = 3.6;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-
-      // [바늘귀 잔여 실 가닥 완전 제거] 오직 직물에서 바늘귀로 연결되는 연속된 실만 렌더링됨
-      // (불필요한 꼬리/가닥 일체 없음)
-
-      const isUnder = (!isBottomView && targetPt.action === 'out' && needlePose.pierceDepth < 0) ||
-                      (isBottomView && targetPt.action === 'in' && needlePose.pierceDepth < 0);
-
-      // 바늘 본체
-      ctx.beginPath();
-      ctx.moveTo(tailX, tailY);
-      ctx.lineTo(headX, headY);
-      ctx.strokeStyle = isUnder ? 'rgba(71, 85, 105, 0.45)' : '#334155';
-      ctx.lineWidth = 5.5;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-
-      // 바늘 광택
-      ctx.beginPath();
-      ctx.moveTo(tailX, tailY);
-      ctx.lineTo(headX, headY);
-      ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-
-      // 바늘귀 구멍
-      ctx.beginPath();
-      ctx.arc(tailX + dirX * 5, tailY + 1, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#e11d48';
-      ctx.fill();
-
-      ctx.restore();
+      updateMissionUI();
+      if (done) done();
     }
 
-    function getCanvasPos(canvas, evt) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
-      return {
-        x: (clientX - rect.left) * (canvas.width / rect.width),
-        y: (clientY - rect.top) * (canvas.height / rect.height)
-      };
+    function replayLastMotion() {
+      if (isAnimating || autoDemoActive) return;
+      closeChoice();
+      if (curStep > 0) curStep--;
+      document.getElementById('completeBox').style.display = 'none';
+      updateMissionUI();
+      runStep(curStep);
     }
 
-    function onStageClick(canvas, isSide, evt) {
+    function resetSewing() {
+      autoDemoActive = false;
+      document.getElementById('autoDemoBtn').innerText = '▶️ 자동시범';
+      curStep = 0;
+      isAnimating = false;
+      anim = null;
+      closeChoice();
+      document.getElementById('completeBox').style.display = 'none';
+      document.getElementById('mascotSpeech').innerHTML = curTech.mascotIntro;
+      const fb = document.getElementById('choiceFeedback');
+      fb.innerText = ''; fb.className = 'choice-feedback';
+      updateMissionUI();
+    }
+
+    function toggleAutoDemo() {
+      if (autoDemoActive) {
+        autoDemoActive = false;
+        document.getElementById('autoDemoBtn').innerText = '▶️ 자동시범';
+        return;
+      }
       if (isAnimating) return;
-      if (curStep >= curTech.points.length) return;
-
-      const pos = getCanvasPos(canvas, evt);
-      const pt = curTech.points[curStep];
-
-      // 1) 원형 번호 뱃지(1, 2, 3...) 위치 계산 및 거리 측정
-      let distBadge;
-      if (isSide) {
-        const badgeX = pt.x + (pt.badgeDx || 0) * 0.5;
-        const badgeY = pt.badgeDy < 0 ? 56 : 168;
-        distBadge = Math.hypot(pos.x - badgeX, pos.y - badgeY);
-      } else {
-        const badgeX = pt.x + (pt.badgeDx || 0);
-        const badgeY = pt.y + (pt.badgeDy || 0);
-        distBadge = Math.hypot(pos.x - badgeX, pos.y - badgeY);
-      }
-
-      // 2) 바늘구멍 중심 거리 측정
-      const targetY = isSide ? pt.sideY : pt.y;
-      const distHole = Math.hypot(pos.x - pt.x, pos.y - targetY);
-
-      // 3) 바늘 끝 거리 측정
-      const nX = isSide ? needlePose.sideTipX : needlePose.topTipX;
-      const nY = isSide ? needlePose.sideTipY : needlePose.topTipY;
-      const distNeedle = Math.hypot(pos.x - nX, pos.y - nY);
-
-      // [정답 클릭 판정] 원형 번호 뱃지(반경 36px), 바늘구멍(반경 28px), 바늘(반경 32px)을 정확히 클릭했을 때만 실행!
-      // (기존의 Math.abs(pos.x - pt.x) <= 95 제거로 엉뚱한 위치 클릭 및 자동 1,2,3,4 완료 버그 완벽 해결)
-      if (distBadge <= 36 || distHole <= 28 || distNeedle <= 32) {
-        triggerCurrentStep();
-      }
+      closeChoice();
+      autoDemoActive = true;
+      document.getElementById('autoDemoBtn').innerText = '⏹️ 정지';
+      if (curStep >= stepCount(curTech)) resetSewing(), autoDemoActive = true, document.getElementById('autoDemoBtn').innerText = '⏹️ 정지';
+      const next = () => {
+        if (!autoDemoActive || curStep >= stepCount(curTech)) {
+          autoDemoActive = false;
+          document.getElementById('autoDemoBtn').innerText = '▶️ 자동시범';
+          return;
+        }
+        runStep(curStep, () => setTimeout(next, slowMode ? 450 : 200));
+      };
+      next();
     }
 
-    sideCanvas.addEventListener('click', (e) => onStageClick(sideCanvas, true, e));
-    topCanvas.addEventListener('click', (e) => onStageClick(topCanvas, false, e));
-
-    window.addEventListener('keydown', (e) => {
-      // Space/Enter 키를 통한 바느질 진행은 학생의 정확한 위치 클릭 학습을 위해 비활성화
-      if (false && (e.code === 'Space' || e.code === 'Enter')) {
-        const sec = document.getElementById('section-practice');
-        if (sec.style.display !== 'none') {
-          e.preventDefault();
-          if (learningPhase === 'intro') {
-            setLearningPhase('work');
-          } else {
-            triggerCurrentStep();
-          }
-        }
+    // ---------- 매 프레임 ----------
+    function frame(now) {
+      const dt = Math.min(64, now - lastFrame);
+      lastFrame = now;
+      if (flipT !== flipTarget) {
+        const d = dt / 520;
+        flipT = flipTarget > flipT ? Math.min(flipTarget, flipT + d) : Math.max(flipTarget, flipT - d);
       }
-    });
+      if (anim) {
+        anim.t = clamp01((now - anim.t0) / anim.dur);
+        if (!anim.pierced && anim.t > 0.3) { anim.pierced = true; sfx.pierce(); }
+        if (!anim.pulled && anim.t > 0.72) { anim.pulled = true; sfx.pullThread(); }
+      }
+      const practiceVisible = learningPhase === 'work' && document.getElementById('section-practice').style.display !== 'none';
+      if (practiceVisible) renderAll(now);
+      if (anim && anim.t >= 1) finishStep();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    window.addEventListener('resize', () => { if (learningPhase === 'intro') drawIntroCompletedPreview(); });
 
         function startGameSimulation() {
       sfx.fanfare();
@@ -3732,44 +3765,6 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       // 게임 시작 화면이 먼저 표시되므로, 기본 세팅만 수행
       curTech = TECHNIQUES['running'];
       initQuiz();
-    }
-
-    function resetSewing() {
-      autoDemoActive = false;
-      document.getElementById('autoDemoBtn').innerText = '▶️ 자동시범';
-      curStep = 0;
-      isAnimating = false;
-      animStepIdx = -1;
-      document.getElementById('completeBox').style.display = 'none';
-      applyPose(getStepStartPose(0));
-      updatePhasePillDOM(1);
-      updateMissionUI();
-      drawAll();
-    }
-
-    async function toggleAutoDemo() {
-      if (autoDemoActive) {
-        autoDemoActive = false;
-        document.getElementById('autoDemoBtn').innerText = '▶️ 자동시범';
-        return;
-      }
-      autoDemoActive = true;
-      document.getElementById('autoDemoBtn').innerText = '⏹️ 정지';
-      if (curStep >= curTech.points.length) {
-        curStep = 0;
-        applyPose(getStepStartPose(0));
-        updateMissionUI();
-        drawAll();
-      }
-
-      while (autoDemoActive && curStep < curTech.points.length) {
-        if (!isAnimating) {
-          runSmoothStepAnimation(curStep);
-        }
-        await new Promise(r => setTimeout(r, slowMode ? 1300 : 750));
-      }
-      autoDemoActive = false;
-      document.getElementById('autoDemoBtn').innerText = '▶️ 자동시범';
     }
 
     function nextTechnique() {
