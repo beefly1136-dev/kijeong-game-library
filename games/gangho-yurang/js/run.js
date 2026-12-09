@@ -491,8 +491,9 @@
     innPick(list) {
       const r = this.r, nd = this.curNode || {};
       if (!nd.innPick) {
-        const rest = list.slice(1).map((_, i) => i + 1);
-        nd.innPick = r.hp < r.hpMax ? [0, ...shuffle(Math.random, rest).slice(0, 2)] : shuffle(Math.random, rest).slice(0, 3);
+        // 체력이 절반 아래일 때만 '쉬어 간다'를 반드시 넣고, 그 외에는 6가지 중 무작위 3개.
+        const all = list.map((_, i) => i), rest = all.slice(1);
+        nd.innPick = r.hp < r.hpMax * 0.5 ? [0, ...shuffle(Math.random, rest).slice(0, 2)] : shuffle(Math.random, all).slice(0, 3);
         nd.innPick.sort((a, b) => a - b);
       }
       return nd.innPick.map((i) => list[i]);
