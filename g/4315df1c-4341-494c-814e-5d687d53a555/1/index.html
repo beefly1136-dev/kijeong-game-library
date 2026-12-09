@@ -61,6 +61,12 @@
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.12rem; white-space: nowrap; }
     .mascot svg, .mascot img { width: 100%; height: 100%; display: block; object-fit: contain; }
     .brand-mascot { width: 40px; height: 40px; }
+    @keyframes kogiHop { 0%,100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-10%) scale(1.04); } 60% { transform: translateY(0) scale(0.97, 1.03); } }
+    @keyframes kogiWobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+    .mascot[data-pose="cheer"] img { animation: kogiHop 0.9s ease-in-out infinite; transform-origin: 50% 100%; }
+    .mascot[data-pose="oops"] img { animation: kogiWobble 0.5s ease-in-out 3; transform-origin: 50% 90%; }
+    @media (prefers-reduced-motion: reduce) { .mascot img { animation: none !important; } }
+
     .say { display: flex; align-items: flex-start; gap: 8px; }
     .say-mascot { width: 88px; height: 88px; flex: none; margin-top: -6px; }
     .say-bubble { position: relative; background: #fff6e8; border: 1.5px solid #f3dcb8; border-radius: 14px; padding: 8px 12px; font-size: 0.92rem; font-weight: 700; line-height: 1.5; color: #5c3d1c; }
@@ -2394,7 +2400,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     function setPose(el, pose) { if (!el) return; el.dataset.pose = pose; mountMascots(); }
     const MASCOT = {
       name: '콕이',
-      poses: { hello: 'assets/kogi-hello-5faa7e10a3368ca76be9f0ed.webp', explain: 'assets/kogi-explain-8f582b1ed99d9407a06fa257.webp', cheer: 'assets/kogi-cheer-9b66e0f8dd2350d6fcf2f83e.webp', oops: 'assets/kogi-oops-c619cc207bf09062d66526d6.webp' },
+      poses: { hello: 'assets/kogi-hello-anim-a0cad3dff32db0e0dd287a6d.webp', explain: 'assets/kogi-explain-anim-b9b38675bcecccba93dfaf75.webp', cheer: 'assets/kogi-cheer-9b66e0f8dd2350d6fcf2f83e.webp', oops: 'assets/kogi-oops-c619cc207bf09062d66526d6.webp' },
       svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"> <ellipse cx="150" cy="272" rx="70" ry="10" fill="#000" opacity=".08"/> <g transform="rotate(18 196 70)"> <rect x="192" y="20" width="9" height="88" rx="4.5" fill="#cfd6df" stroke="#7b8794" stroke-width="2.5"/> <ellipse cx="196.5" cy="34" rx="2.2" ry="7" fill="#fff" stroke="#7b8794" stroke-width="2"/> </g> <path d="M202 40 C 240 20, 262 60, 232 78 C 214 88, 214 104, 226 112" fill="none" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/> <circle cx="150" cy="168" r="92" fill="#ef6b6f" stroke="#b8323a" stroke-width="5"/> <g fill="none" stroke="#d4454c" stroke-width="5" stroke-linecap="round" opacity=".85"> <path d="M70 140 C 120 110, 190 112, 232 146"/> <path d="M64 176 C 120 150, 196 152, 240 186"/> <path d="M80 220 C 130 196, 190 198, 226 228"/> <path d="M118 82 C 96 130, 98 200, 126 254"/> </g> <ellipse cx="150" cy="182" rx="66" ry="50" fill="#fff4ee"/> <circle cx="124" cy="176" r="12" fill="#2b2118"/><circle cx="128" cy="171" r="4.2" fill="#fff"/> <circle cx="176" cy="176" r="12" fill="#2b2118"/><circle cx="180" cy="171" r="4.2" fill="#fff"/> <ellipse cx="106" cy="198" rx="11" ry="7" fill="#ffb3b0"/><ellipse cx="194" cy="198" rx="11" ry="7" fill="#ffb3b0"/> <path d="M138 200 Q 150 212 162 200" fill="#c7363c" stroke="#2b2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/> <path d="M60 190 Q 36 176 40 150" fill="none" stroke="#b8323a" stroke-width="9" stroke-linecap="round"/> <path d="M240 190 Q 262 204 268 226" fill="none" stroke="#b8323a" stroke-width="9" stroke-linecap="round"/> <ellipse cx="120" cy="262" rx="20" ry="11" fill="#b8323a"/><ellipse cx="180" cy="262" rx="20" ry="11" fill="#b8323a"/> <path d="M236 214 C 262 236, 250 262, 276 270" fill="none" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/> <!--POSE--></svg>`
     };
     function mountMascots() {
