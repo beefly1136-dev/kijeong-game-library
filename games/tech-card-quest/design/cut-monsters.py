@@ -15,7 +15,7 @@ SRC = 'design/source/mon-'
 OUT = 'assets/monsters/'
 KEYS = ['gear', 'mimic', 'concrete', 'smoke', 'jam', 'angler', 'virus', 'pest', 'boss', 'pipe', 'mold']
 MON_H = 640
-UNMIX = {'smoke', 'angler'}   # 연기·빛 번짐이 있는 몬스터만
+UNMIX = {'smoke', 'angler', 'pipe', 'mold'}   # 연기·물·빛 번짐이 있는 몬스터만
 BAND = 28        # 배경에서 이 거리(px) 안쪽 가장자리만 흰색 빼기
 
 
