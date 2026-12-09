@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}</style></head><body>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="자연 탐험대"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}</style></head><body>
 <title>강화중 자연 탐험대</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
@@ -202,6 +202,31 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
   .detail{grid-template-columns:1fr}
 }
 .chip.snd{cursor:pointer;font-family:var(--emoji);padding:3px 9px}
+#app{position:relative;max-width:100vw;overflow:hidden}
+.dock .dtog{display:none}
+/* 모바일: 아래 메뉴줄 대신 지도 왼쪽에 작은 반투명 세로 메뉴(☰로 접기) */
+@media (pointer:coarse),(max-width:700px),(max-height:500px){
+  .keys{display:none}
+  .brand{font-size:0;gap:0}.brand img{height:28px}
+  .hud{padding-block:4px;gap:4px 5px;min-width:0;max-width:100%}
+  .hud::-webkit-scrollbar{display:none}
+  .hud .chip{font-size:.76rem;padding:2px 7px;flex:none}
+  .dock{position:absolute;left:max(8px,env(safe-area-inset-left,0px));bottom:10px;z-index:6;display:flex;flex-direction:column;gap:4px;padding:5px;border:1.5px solid var(--line);border-radius:16px;background:rgba(251,250,242,.8);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .dock button{width:42px;height:42px;padding:0;font-size:0;gap:0;justify-content:center}
+  .dock .ico{font-size:1.3rem}
+  .dock .dot{top:2px;right:2px}
+  .dock .dtog{display:flex;font-size:1.15rem;color:var(--ink)}
+  .dock.min button:not(.dtog){display:none}
+  .dock.min{padding:3px;background:rgba(251,250,242,.65)}
+}
+@media (max-height:500px){
+  .hud{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .dock{gap:2px;padding:3px;bottom:8px}
+  .dock button{width:34px;height:34px}
+  .dock .ico{font-size:1.1rem}
+}
+#bFull{font-family:inherit}#bFull[aria-pressed="false"]{opacity:1}
+.fs-steps{margin:8px 0 12px;padding-left:1.4em;line-height:1.9}
 .chip.snd[aria-pressed="false"]{opacity:.55}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #ending{position:fixed;inset:0;z-index:45;overflow:hidden;background:linear-gradient(160deg,#ffe8a8,#3f7a4a 55%,#1d3327);color:#fff;display:flex;align-items:flex-end;animation:cutIn 1.6s ease-out}
@@ -252,6 +277,7 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
     <span class="chip" id="cStolen" hidden title="원숭이에게 빼앗긴 물건">🐒 <b id="cStolenT"></b></span>
     <span class="chip chain" id="cChain" title="연속 관찰 체인: 실패하거나 뛰어서 생물을 놀라게 하면 끊겨요">체인 <b id="cChainN">0</b></span>
     <button class="chip snd" id="bAdmin" hidden title="교사용 관리자 모드">🛠️<span class="sr">교사용 관리</span></button>
+    <button class="chip snd" id="bFull" title="전체 화면">⛶<span class="sr">전체 화면</span></button>
     <button class="chip snd" id="bSnd" aria-pressed="true" title="소리 켜기/끄기">🔊<span class="sr">소리</span></button>
   </header>
   <main class="stage">
@@ -265,7 +291,8 @@ h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:18px 0 8p
     <div class="keys">이동 WASD·방향키 / 화면 탭<br>Shift 달리기(생물이 놀라요) · E·Space 관찰</div>
     <div class="fab"><button id="bRun" aria-pressed="false">달리기</button></div>
   </main>
-  <nav class="dock">
+  <nav class="dock" id="dock">
+    <button class="dtog" id="dTog" aria-label="메뉴 접기" aria-expanded="true">☰</button>
     <button data-open="dex"><span class="ico">📒</span>도감</button>
     <button data-open="missions"><span class="ico">🎯</span>미션<span class="dot" id="mDot" hidden></span></button>
     <button data-open="shop"><span class="ico">🎒</span>장비</button>
@@ -1285,10 +1312,34 @@ function closeSheet(force){if(sheetKind==='title'&&force!==true)return;$('#sheet
 function openSheet(k){sheetKind=k;$('#sheet').hidden=false;renderSheet();}
 function renderSheet(){
   if(!sheetKind)return;const body=$('#sheetBody');
-  const titles={dex:'생물 도감',missions:'오늘의 미션',shop:'탐험 장비',report:'생물 제보함',rank:'탐험 랭킹',restore:'🌱 생태 복원',intro:'탐험 방법',title:'강화중 자연 탐험대',admin:'🛠️ 교사용 관리자 모드'};
+  const titles={dex:'생물 도감',missions:'오늘의 미션',shop:'탐험 장비',report:'생물 제보함',rank:'탐험 랭킹',restore:'🌱 생태 복원',intro:'탐험 방법',full:'📱 전체 화면으로 하기',title:'강화중 자연 탐험대',admin:'🛠️ 교사용 관리자 모드'};
   $('#sheetTitle').textContent=titles[sheetKind]||'';
   $('#sheetClose').hidden=sheetKind==='title';
-  ({dex:renderDex,missions:renderMissions,shop:renderShop,report:renderReport,rank:renderRank,intro:renderIntro,title:renderTitle,admin:renderAdmin,restore:renderRestore})[sheetKind](body);
+  ({dex:renderDex,missions:renderMissions,shop:renderShop,report:renderReport,rank:renderRank,intro:renderIntro,title:renderTitle,admin:renderAdmin,restore:renderRestore,full:renderFull})[sheetKind](body);
+}
+/* ---------- 전체 화면 (아이폰은 홈 화면 추가 안내) ---------- */
+function renderFull(b){
+  const ios=/iPhone|iPod|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  b.innerHTML=`<p>${ios?'아이폰 Safari는 버튼으로 전체 화면을 켤 수 없어요.':'이 브라우저는 버튼으로 전체 화면을 켤 수 없어요.'} 대신 <b>홈 화면에 추가</b>해서 실행하면 주소창 없이 앱처럼 꽉 찬 화면으로 할 수 있어요.</p>
+  <ol class="fs-steps"><li>Safari의 <b>공유 버튼</b>(네모에 위쪽 화살표)을 눌러요.</li><li><b>홈 화면에 추가</b>를 누르고, 오른쪽 위 <b>추가</b>를 눌러요.</li><li>홈 화면에 생긴 아이콘으로 게임을 실행해요.</li></ol>
+  <p class="muted">⚠️ 홈 화면 아이콘으로 실행한 게임은 Safari와 저장 기록이 따로라서 처음부터 시작해요. 이후에는 계속 그 아이콘으로 하면 기록이 이어져요.</p>
+  <p class="muted">💡 휴대폰을 가로로 돌리면 화면이 더 넓어져요. 왼쪽 메뉴 맨 위의 ✕ 버튼으로 메뉴를 접고, ☰ 버튼으로 다시 펼칠 수 있어요.</p>`;
+}
+{const doc=document,de=doc.documentElement,bF=$('#bFull');
+ const fsEl=()=>doc.fullscreenElement||doc.webkitFullscreenElement;
+ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const canFS=()=>!!(de.requestFullscreen||de.webkitRequestFullscreen)&&(doc.fullscreenEnabled||doc.webkitFullscreenEnabled);
+ const sync=()=>{bF.hidden=standalone();bF.setAttribute('aria-pressed',fsEl()?'true':'false');bF.title=fsEl()?'전체 화면 끄기':'전체 화면';};
+ sync();doc.addEventListener('fullscreenchange',sync);doc.addEventListener('webkitfullscreenchange',sync);
+ bF.onclick=async()=>{
+   if(fsEl()){try{await (doc.exitFullscreen||doc.webkitExitFullscreen).call(doc)}catch(e){}return;}
+   if(canFS()){try{await (de.requestFullscreen||de.webkitRequestFullscreen).call(de);try{await screen.orientation.lock('landscape')}catch(e){}return;}catch(e){}}
+   if(mode==='map'||mode==='sea')openSheet('full');else toast('탐험 화면에서 다시 눌러 주세요.');
+ };
+ const dk=$('#dock'),dt=$('#dTog');
+ const setMin=m=>{dk.classList.toggle('min',m);dt.setAttribute('aria-expanded',m?'false':'true');dt.setAttribute('aria-label',m?'메뉴 펼치기':'메뉴 접기');dt.textContent=m?'☰':'✕';try{localStorage.setItem('gnx_dockMin',m?'1':'0')}catch(e){}};
+ let m0=false;try{m0=localStorage.getItem('gnx_dockMin')==='1'}catch(e){}
+ setMin(m0);dt.onclick=()=>setMin(!dk.classList.contains('min'));
 }
 /* ---------- 시작 화면: 이어하기 / 새로 시작하기 ---------- */
 let freshStart=false,titleConfirm=false;
