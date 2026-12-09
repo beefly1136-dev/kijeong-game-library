@@ -19,7 +19,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1211;color:#fff;font-family:var(--font);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 img{-webkit-user-drag:none;image-rendering:auto}
-.pic{display:inline-grid;place-items:center}
+.pic{display:inline-grid;place-items:center;grid-template-rows:100%;grid-template-columns:100%}
 .pic>*{grid-area:1/1}
 .ic{width:1em;height:1em;fill:currentColor;flex:none;vertical-align:-.12em}
 .ico img{width:1.2em;height:1.2em;object-fit:contain}
@@ -106,13 +106,13 @@ img{-webkit-user-drag:none;image-rendering:auto}
 #battle{touch-action:none}
 #battle .stage{position:absolute;top:46px;left:clamp(120px,13vw,190px);right:clamp(96px,10vw,150px);bottom:calc(var(--cw)*.9);display:flex;align-items:flex-end;justify-content:center}
 .enemies{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,3vw,48px);width:100%;padding-bottom:4%}
-.enemy{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;--mh:clamp(120px,30vh,280px);cursor:default}
-.enemy.elite{--mh:clamp(140px,35vh,320px)}
-.enemy.boss{--mh:clamp(170px,44vh,400px)}
-.enemies.many .enemy{--mh:clamp(100px,24vh,220px)}
-.enemy .body{height:var(--mh);display:flex;align-items:flex-end;justify-content:center;transform-origin:bottom center;transition:filter .2s}
-.enemy .body .pic{height:100%}
-.enemy .body img{height:100%;width:auto;max-width:34vw;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 0 #0005)}
+.enemy{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;--mh:clamp(150px,44vh,420px);cursor:default}
+.enemy.elite{--mh:clamp(170px,50vh,480px)}
+.enemy.boss{--mh:clamp(200px,52vh,500px)}
+.enemies.many .enemy{--mh:clamp(130px,38vh,360px)}
+.enemy .body{height:calc(var(--mh)*var(--ms,1));display:flex;align-items:flex-end;justify-content:center;transform-origin:bottom center;transition:filter .2s}
+.enemy .body .pic{height:100%;max-width:40vw}
+.enemy .body img{height:100%;width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 0 #0005)}
 .enemy .emo{font-size:calc(var(--mh)*.62);line-height:1;filter:drop-shadow(0 8px 0 #0006)}
 .enemy .shadow{position:absolute;bottom:52px;width:70%;height:18px;border-radius:50%;background:#0007;filter:blur(3px);z-index:-1}
 .intent{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;background:linear-gradient(#fff4d6,#e6cf98);color:#3a2408;font-weight:700;font-size:15px;box-shadow:0 0 0 2px #5a3d1c,0 4px 0 #0006;min-height:30px}
@@ -135,7 +135,7 @@ img{-webkit-user-drag:none;image-rendering:auto}
 
 .side{position:absolute;top:58px;display:flex;flex-direction:column;gap:10px;z-index:4}
 .side.left{left:10px;width:clamp(104px,11.5vw,170px)}
-.side.right{right:10px;width:clamp(84px,8.6vw,132px)}
+.side.right{right:10px;width:auto}
 .hero{padding:6px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .portrait{position:relative;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 70%,var(--c,#556),#1a2524 75%);box-shadow:inset 0 0 0 2px #0008}
 .portrait img{width:100%;height:100%;object-fit:cover;display:block}
@@ -252,7 +252,7 @@ svg.arrow path{fill:none;stroke:#ff6b3d;stroke-width:7;stroke-linecap:round;stro
   .side{top:48px}.side.left{width:84px}.side.right{width:auto}
   .hero .nm{font-size:12px}
   .piles{flex-direction:row;padding:4px;gap:4px}.pile{padding:4px 6px;min-height:32px}.pile .tx{display:none}
-  .enemy{--mh:clamp(90px,22vh,180px)}.enemy.elite{--mh:clamp(110px,26vh,210px)}.enemy.boss{--mh:clamp(130px,30vh,260px)}.enemies.many .enemy{--mh:clamp(80px,18vh,150px)}
+  .enemy{--mh:clamp(110px,30vh,240px)}.enemy.elite{--mh:clamp(130px,34vh,270px)}.enemy.boss{--mh:clamp(150px,38vh,320px)}.enemies.many .enemy{--mh:clamp(100px,24vh,200px)}
   .plate{min-width:0}.bar{width:clamp(84px,24vw,130px)}
   .hand{width:94vw;bottom:calc(var(--cw)*-.22)}
   .energy{bottom:calc(var(--cw)*1.18);width:58px;font-size:18px}
@@ -436,6 +436,8 @@ const REGIONS = {
   dump:   {name:'폐기물 산',     c:'#8fd14f', fights:[], elite:null},
 };
 // img: assets/monsters/{img}.webp — 행동: atk(피해,times), block, str, weak/vuln(주인공에게)
+// 몬스터 그림 크기(키 기준). 납작하거나 작은 몬스터는 줄여요
+const MON_SCALE = {mimic:.85, smoke:.9, virus:.7, angler:.8, pest:.75, jam:.95, mold:.75};
 const ENEMIES = {
   gear:    {name:'녹슨 톱니 골렘',     img:'gear',     emo:'⚙️', hp:[26,30], pat:[{atk:7},{block:6,atk:4},{atk:9}]},
   gear_e:  {name:'거대 톱니 골렘',     img:'gear',     emo:'⚙️', hp:[50,54], elite:true, pat:[{atk:12},{block:12,str:2},{atk:6,times:2}]},
@@ -750,7 +752,7 @@ function buildEnemies(){
   const box = $('#enemies');
   box.classList.toggle('many', B.enemies.length>1);
   box.innerHTML = B.enemies.map(e=>{const d=ENEMIES[e.key];return `
-    <div class="enemy ${d.elite?'elite':''} ${d.boss?'boss':''}" data-i="${e.i}">
+    <div class="enemy ${d.elite?'elite':''} ${d.boss?'boss':''}" data-i="${e.i}" style="--ms:${MON_SCALE[d.img]||1}">
       <div class="intent"></div>
       <div class="body">${pic(A.mon(d.img), `<span class="emo">${d.emo}</span>`)}</div>
       <div class="shadow"></div>
@@ -1194,7 +1196,7 @@ addEventListener('keydown', e=>{
   if((e.key==='e'||e.key==='E') && B && !B.busy && $('#battle').classList.contains('on')) endTurn();
 });
 // 테스트·디버그용
-window.__game = {get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS};
+window.__game = {startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS};
 }
 </script>
 </body>
