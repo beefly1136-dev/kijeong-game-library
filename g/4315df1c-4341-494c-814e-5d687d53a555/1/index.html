@@ -1555,6 +1555,33 @@
       .ctrl-pill-btn { padding: 5px 10px; font-size: 0.76rem; }
       main { padding-top: 8px; }
     }
+
+    /* ---- 2차: 혼자 해 보기 · 기록 · 챌린지 다시 보기 ---- */
+    .mode-toggle { display:inline-flex; background:#e2e8f0; border-radius:10px; padding:3px; gap:2px; }
+    .mode-btn { border:none; background:transparent; padding:5px 12px; font-size:0.84rem; font-weight:900; border-radius:8px; cursor:pointer; color:#475569; font-family:inherit; }
+    .mode-btn.active { background:#ffffff; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,0.18); }
+    #modeSoloBtn.active { background:#7c3aed; color:#ffffff; }
+    .tb-badge { margin-left:4px; font-size:0.85em; }
+    .solo-mode .legend-chip:has(.lg-target) { display:none !important; }
+    #quizOptionsContainer .quiz-choice-btn { width:100%; text-align:left; }
+    .report-dialog { max-width:620px; }
+    .report-body { padding:18px 20px; display:flex; flex-direction:column; gap:12px; font-size:0.95rem; color:#0f172a; text-align:left; }
+    .report-name { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-weight:800; }
+    .report-name input { flex:1; min-width:160px; padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:1rem; font-family:inherit; }
+    .report-table { width:100%; border-collapse:collapse; }
+    .report-table th, .report-table td { border:1px solid #e2e8f0; padding:8px 10px; text-align:left; }
+    .report-table th { background:#f1f5f9; font-weight:900; }
+    .report-status { padding:10px 12px; border-radius:10px; background:#f1f5f9; color:#475569; font-weight:800; }
+    .report-status.done { background:#ecfdf5; color:#065f46; border:1.5px solid #34d399; }
+    .report-reset { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.82rem; color:#64748b; border-top:1px dashed #e2e8f0; padding-top:10px; }
+    .report-reset button { border:1.5px solid #fda4af; background:#fff1f2; color:#9f1239; border-radius:8px; padding:5px 10px; font-weight:800; cursor:pointer; font-family:inherit; }
+    #quizReviewList { text-align:left; display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
+    #quizReviewList h4 { font-size:1rem; font-weight:900; color:#0f172a; }
+    .review-item { display:flex; gap:12px; align-items:flex-start; background:#fff; border:1.5px solid #fecdd3; border-radius:12px; padding:10px; }
+    .review-item img { width:120px; height:auto; max-height:90px; object-fit:contain; border-radius:8px; border:1px solid #e2e8f0; cursor:zoom-in; background:#fff; flex-shrink:0; }
+    .review-q { font-weight:800; font-size:0.9rem; }
+    .review-a { color:#059669; font-weight:900; font-size:0.9rem; margin-top:4px; }
+    .review-e { color:#475569; font-size:0.85rem; margin-top:2px; line-height:1.5; }
   </style>
 <link rel="preload" as="image" href="assets/fast-f35bef2c8985daaaa4570265.webp" fetchpriority="high"><style id="gc-fullscreen-only">
 html.gc-fullscreen,html.gc-fullscreen body{width:100%;min-height:100%;min-height:100dvh;margin:0!important;padding:0!important;box-sizing:border-box}
@@ -1611,11 +1638,12 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
         📖 완성 사진 도감 & 용구
       </button>
       <button class="nav-tab-btn" id="tabBtn-challenge" onclick="switchTab('challenge')">
-        🏆 실전 수선 챌린지 (5문항)
+        🏆 실전 수선 챌린지 (문제 은행)
       </button>
     </nav>
 
     <div class="header-controls">
+      <button class="ctrl-pill-btn" onclick="openReport()">📋 나의 기록</button>
       <button class="ctrl-pill-btn" id="speedToggleBtn" onclick="toggleSpeed()">
         🐢 <span id="speedStatusText">모션 속도: 학습용(천천히)</span>
       </button>
@@ -1796,6 +1824,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
             <div class="mission-header">
               <span id="missionStepTag">🎯 1 / 8 단계</span>
               <div class="mission-btn-group" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <div class="mode-toggle"><button id="modeFollowBtn" class="mode-btn active" onclick="setPracticeMode('follow')">👣 따라하기</button><button id="modeSoloBtn" class="mode-btn" onclick="setPracticeMode('solo')">🧠 혼자 해 보기</button></div>
                 <button class="btn-replay" style="padding:5px 12px; font-size:0.82rem; font-weight:800; border-radius:8px; cursor:pointer;" onclick="replayLastMotion()">🔍 방금 동작 다시</button>
                 <button class="btn-demo" style="padding:5px 12px; font-size:0.82rem; font-weight:800; border-radius:8px; cursor:pointer;" id="autoDemoBtn" onclick="toggleAutoDemo()">▶️ 자동시범</button>
                 <button class="btn-reset" style="padding:5px 12px; font-size:0.82rem; font-weight:800; border-radius:8px; cursor:pointer;" onclick="resetSewing()">🔄 처음부터</button>
@@ -2052,12 +2081,12 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
           </div>
 
           <!-- 실물 수선 상황 사진 관찰 카드 -->
-          <div class="quiz-scenario-card">
+          <div class="quiz-scenario-card" id="quizScenarioCard">
             <div class="quiz-scenario-header">
-              <span style="font-weight:800; font-size:0.95rem; color:#0f172a;">📸 수선할 옷감의 손상 상태 관찰하기</span>
-              <span class="zoom-hint-pill" onclick="openCurrentQuizModal()">🔍 실물 사진 크게 보기</span>
+              <span id="quizScenarioTitle" style="font-weight:800; font-size:0.95rem; color:#0f172a;">📸 수선할 옷 관찰하기</span>
+              <span class="zoom-hint-pill" onclick="openCurrentQuizModal()">🔍 크게 보기</span>
             </div>
-            <div class="quiz-scenario-img-wrapper" onclick="openCurrentQuizModal()">
+            <div class="quiz-scenario-img-wrapper" id="quizImgWrap" onclick="openCurrentQuizModal()">
               <img id="quizPhotoImg" class="quiz-scenario-img" src="" alt="수선 상황 사진">
               <div class="quiz-scenario-img-badge">🔎 사진을 클릭하면 초고해상도로 확대됩니다</div>
             </div>
@@ -2083,11 +2112,16 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
             <span style="color:#64748b; font-weight:700;">맞힌 문항 수:</span>
             <strong id="finalScoreText" style="color:#0f172a;">5 / 5 (100점)</strong>
           </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:#64748b; font-weight:700;">나의 최고 점수:</span>
+            <strong id="bestScoreText" style="color:#7c3aed;">0점</strong>
+          </div>
           
         </div>
 
+        <div id="quizReviewList"></div>
         <button class="big-stitch-trigger-btn" style="width:100%; justify-content:center;" onclick="initQuiz()">
-          🔄 챌린지 다시 풀기
+          🔄 새 문제로 다시 풀기 (문제 은행에서 5문항)
         </button>
       </div>
     </section>
@@ -2497,53 +2531,6 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       }
     };
 
-    const QUIZ_DATA = [
-      {
-        cat: '[실전 수선 1] 뜯어진 셔츠 솔기',
-        photoCaption: '🔍 상황 관찰: 얇은 면직물 셔츠의 일직선 솔기가 가볍게 뜯어져 실밥이 풀린 모습',
-        img: "assets/fast-c17fe1943f3653cd30146f41.webp",
-        q: '위 실물 사진처럼 셔츠의 일직선 솔기가 가볍게 뜯어졌거나 천에 고른 주름을 잡아야 할 때, 바늘을 아래➔위, 위➔아래로 일정하게 통과시켜 앞뒤 모두 점선(- - - -) 모양을 만드는 기본 바느질은?',
-        opts: ['홈질', '박음질', '공그르기', '새발뜨기'],
-        ans: 0,
-        exp: '홈질(Running Stitch)은 바늘이 앞뒤를 일정하게 통과하여 점선 모양을 만들며, 가벼운 솔기 수선과 주름 잡기에 적합합니다.'
-      },
-      {
-        cat: '[실전 수선 2] 큰 힘을 받는 바지 솔기',
-        photoCaption: '🔍 상황 관찰: 튼튼한 청바지 옆솔기와 주머니 부분이 큰 장력을 받아 완전히 터져 벌어진 모습',
-        img: "assets/fast-1a6a1af9527c77513c8b3267.webp",
-        q: '위 실물 사진처럼 활동량이 많아 큰 힘을 받는 바지 옆솔기나 주머니 솔기가 터졌습니다. 손바느질 중 가장 튼튼하며, 한 땀 뒤로 되돌아가 찌르고 두 땀 앞으로 나와 겉면에 빈틈없는 실선(━━━━)을 만드는 기법은?',
-        opts: ['감침질', '박음질', '홈질', '공그르기'],
-        ans: 1,
-        exp: '박음질(Backstitch)은 손바느질 중 가장 튼튼하여 큰 힘을 받는 바지 솔기 수선에 필수적입니다.'
-      },
-      {
-        cat: '[실전 수선 3] 풀려버린 교복 바지 밑단',
-        photoCaption: '🔍 상황 관찰: 교복 바지 밑단의 접힌 단 실밥이 풀려 겉에서 실이 보이지 않게 단을 올려야 하는 모습',
-        img: "assets/fast-a7ec2f1ee785ab8fd1a494b3.webp",
-        q: '위 실물 사진처럼 교복 바지나 치마 밑단이 뜯어져 수선할 때, 겉면에 바느질 땀이 전혀 드러나지 않도록 접힌 단 속(터널)으로 바늘을 통과시키는 기법은?',
-        opts: ['홈질', '공그르기', '박음질', '감침질'],
-        ans: 1,
-        exp: '공그르기(Slip Stitch)는 단 속으로 바늘을 숨겨 통과시키므로 겉에서 실이 보이지 않는 깔끔한 단 수선 기법입니다.'
-      },
-      {
-        cat: '[실전 수선 4] 가장자리 올 풀림 방지',
-        photoCaption: '🔍 상황 관찰: 잘라낸 직물 원단의 가장자리 실밥이 너덜너덜하게 풀려나오는 모습',
-        img: "assets/fast-68652863e5b8b96872603b9a.webp",
-        q: '위 실물 사진처럼 직물 가장자리의 올이 풀리지 않도록 실을 비스듬히 감아 넘기며 사선(/ / / /) 모양으로 가장자리를 감싸 꿰매는 손바느질은?',
-        opts: ['감침질', '홈질', '공그르기', '새발뜨기'],
-        ans: 0,
-        exp: '감침질(Overcasting Stitch)은 실로 가장자리를 둥글게 감아 넘겨 올 풀림을 막고 단을 고정합니다.'
-      },
-      {
-        cat: '[실전 수선 5] 두꺼운 모직 코트 밑단',
-        photoCaption: '🔍 상황 관찰: 두꺼운 겨울 외투(모직 코트)의 안쪽 접힌 단이 풀려 단을 튼튼하고 신축성 있게 고정해야 하는 모습',
-        img: "assets/fast-63a62ebb7c565e8fdcb5751e.webp",
-        q: '위 실물 사진처럼 두꺼운 모직 코트나 신축성 있는 니트의 밑단이 풀렸을 때, 왼쪽에서 오른쪽으로 진행하며 실이 X자 모양으로 엇갈리도록 떠올려 신축성을 살리는 손바느질은?',
-        opts: ['박음질', '홈질', '새발뜨기', '공그르기'],
-        ans: 2,
-        exp: '새발뜨기(Herringbone Stitch)는 왼쪽에서 오른쪽으로 진행하며 실이 X자로 교차되어 신축성이 뛰어나 두꺼운 모직 코트나 니트류의 단 수선에 가장 적합합니다.'
-      }
-    ];
 
     // ==============================================================
     // 작업대 엔진 (2026-12 개선): 두 화면(입체/단면 + 천 표면), 질감 있는 천·굵은 실·큰 바늘,
@@ -3389,12 +3376,19 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       const b = surfaceScene(ctx, tech, done, an, face, o.xray);
       ctx.restore();
       if (Math.abs(sy) < 0.35) return;
+      if (o.bare) return;
       L.surfaceLabels(ctx, tech, face, my);
       drawTag(ctx, face === 'front' ? (tech.layout === 'hem' ? '옷 안쪽 (작업하는 면)' : '앞면') : (tech.layout === 'hem' ? '옷 바깥 (뒤집은 모습)' : '뒷면 (뒤집은 모습)'),
         LW / 2, 20, face === 'front' ? '#e11d48' : '#2563eb', '#ffffff', 'center');
-      drawProgressArrow(ctx, tech.progressDir, LH - 14);
+      if (!o.solo) drawProgressArrow(ctx, tech.progressDir, LH - 14);
       const n = stepCount(tech);
-      if (o.guide && !an && done < n) {
+      if (o.solo && !an && done < n) {
+        candidatesFor(tech, done).forEach(c => drawCandidate(ctx, P(c.x, my(c.y))));
+        if (wrongPreview && o.now < wrongPreview.until) {
+          const te = L.threadEnd(tech, done);
+          drawWrongPreview(ctx, te ? P(te.x, my(te.y)) : null, P(wrongPreview.p.x, my(wrongPreview.p.y)));
+        }
+      } else if (o.guide && !an && done < n) {
         const tp = L.surfacePoint(tech, done), tpm = P(tp.x, my(tp.y));
         const te = L.threadEnd(tech, done);
         if (te && Math.hypot(te.x - tp.x, te.y - tp.y) > 30) drawArrow(ctx, P(te.x, my(te.y)), tpm, 'rgba(245,158,11,0.9)', true, face === 'front' ? -46 : 46);
@@ -3428,16 +3422,17 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     function renderSection(ctx, tech, done, an, o) {
       const L = LAY(tech);
       L.drawSection(ctx, tech, done, an, o);
+      if (o.bare) return;
       L.sectionLabels(ctx, tech, done, an);
       const n = stepCount(tech);
-      if (o.guide && !an && done < n) {
+      if (o.guide && !o.solo && !an && done < n) {
         drawTarget(ctx, L.sectionPoint(tech, done), `${done + 1}`, o.now, o.now < missFlashUntil);
       }
     }
 
     function renderAll(now) {
       if (!fitCanvas(sectionCanvas) || !fitCanvas(surfaceCanvas)) return;
-      const o = { xray, guide: true, now, flip: flipT, magnify: true, choosing: choiceOpen };
+      const o = { xray, guide: true, solo: soloMode, now, flip: flipT, magnify: true, choosing: choiceOpen };
       renderSection(beginDraw(sectionCanvas), curTech, curStep, anim, o);
       renderSurface(beginDraw(surfaceCanvas), curTech, curStep, anim, o);
     }
@@ -3494,6 +3489,8 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       document.getElementById('autoDemoBtn').innerText = '▶️ 자동시범';
       curTech = TECHNIQUES[techKey];
       curStep = 0;
+      soloMistakes = 0;
+      wrongPreview = null;
       isAnimating = false;
       anim = null;
       closeChoice();
@@ -3574,10 +3571,15 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       const txt = document.getElementById('missionText');
       if (curStep < total) {
         const st = curTech.steps[curStep];
-        tag.innerText = `🎯 ${curStep + 1} / ${total} 단계 · ${st.label}`;
-        txt.innerHTML = st.desc;
+        if (soloMode) {
+          tag.innerText = `🧠 혼자 해 보기 · ${curStep + 1} / ${total} 단계 · 틀린 횟수 ${soloMistakes}번`;
+          txt.innerHTML = '안내가 없어요. 규칙을 떠올려 <strong>위에서 본 천</strong>의 동그라미 중 다음 바늘 자리를 골라 보세요.';
+        } else {
+          tag.innerText = `🎯 ${curStep + 1} / ${total} 단계 · ${st.label}`;
+          txt.innerHTML = st.desc;
+        }
       } else {
-        tag.innerText = `🎉 완성! (${total} / ${total})`;
+        tag.innerText = soloMode ? `🏅 혼자서 완성! (틀린 횟수 ${soloMistakes}번)` : `🎉 완성! (${total} / ${total})`;
         txt.innerHTML = `<span style="color:#059669;">모든 단계를 마쳤어요!</span> ${curTech.completeTip}`;
       }
       if (!choiceOpen) setIdleChoice();
@@ -3589,14 +3591,16 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       const fb = document.getElementById('choiceFeedback');
       if (isAnimating) {
         document.getElementById('choiceTag').innerText = '바늘이 움직이는 중';
-        document.getElementById('choiceQuestion').innerText = curTech.steps[anim ? anim.step : curStep].desc;
+        document.getElementById('choiceQuestion').innerText = soloMode ? '바늘이 어떻게 지나가는지 단면과 천을 함께 보세요.' : curTech.steps[anim ? anim.step : curStep].desc;
       } else if (curStep >= total) {
         document.getElementById('choiceTag').innerText = '완성';
         document.getElementById('choiceQuestion').innerText = '[뒤집어 뒷면 보기]로 뒷면도 확인하고, 교과서 도안과 비교해 보세요.';
         fb.innerText = ''; fb.className = 'choice-feedback';
       } else {
         document.getElementById('choiceTag').innerText = `${curStep + 1}단계`;
-        document.getElementById('choiceQuestion').innerText = '반짝이는 노란 원(다음 바늘 자리)을 누르면, 바늘을 어떻게 움직일지 고를 수 있어요.';
+        document.getElementById('choiceQuestion').innerText = soloMode
+          ? '위에서 본 천의 동그라미 가운데 다음 바늘 자리를 눌러 보세요. 틀리면 바늘이 어떻게 잘못 가는지 보여 줘요.'
+          : '반짝이는 노란 원(다음 바늘 자리)을 누르면, 바늘을 어떻게 움직일지 고를 수 있어요.';
       }
     }
 
@@ -3629,6 +3633,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       const fb = document.getElementById('choiceFeedback');
       if (!ok) {
         sfx.miss();
+        if (soloMode && !btn.classList.contains('wrong')) { soloMistakes++; updateMissionUI(); }
         btn.classList.add('wrong');
         fb.className = 'choice-feedback bad';
         fb.innerText = '❌ ' + ask.why;
@@ -3651,6 +3656,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     function onStageClick(canvas, isSurface, evt) {
       if (isAnimating || autoDemoActive) return;
       if (curStep >= stepCount(curTech)) return;
+      if (soloMode) { onSoloClick(canvas, isSurface, evt); return; }
       if (hitTarget(canvas, evt, isSurface)) {
         openChoice();
       } else {
@@ -3677,6 +3683,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       isAnimating = false;
       if (curStep >= stepCount(curTech)) {
         sfx.fanfare();
+        if (!autoDemoActive) recordTechDone(curTech.id, soloMode, soloMistakes);
         document.getElementById('completeBox').style.display = 'block';
         document.getElementById('completeTip').innerText = curTech.completeTip;
         document.getElementById('mascotSpeech').innerHTML = `"완성! <strong>[🔄 뒤집어 뒷면 보기]</strong>로 뒷면도 꼭 확인해 봐!"`;
@@ -3700,9 +3707,11 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       curStep = 0;
       isAnimating = false;
       anim = null;
+      soloMistakes = 0;
+      wrongPreview = null;
       closeChoice();
       document.getElementById('completeBox').style.display = 'none';
-      document.getElementById('mascotSpeech').innerHTML = curTech.mascotIntro;
+      document.getElementById('mascotSpeech').innerHTML = soloMode ? '"이번엔 안내 없이 해 보자! 동그라미 중에서 다음 바늘 자리를 골라 봐."' : curTech.mascotIntro;
       const fb = document.getElementById('choiceFeedback');
       fb.innerText = ''; fb.className = 'choice-feedback';
       updateMissionUI();
@@ -3750,6 +3759,211 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     }
     requestAnimationFrame(frame);
     window.addEventListener('resize', () => { if (learningPhase === 'intro') drawIntroCompletedPreview(); });
+
+
+    // ==============================================================
+    // 2차: 혼자 해 보기(안내 없이 바늘 자리 고르기) · 기록 · 완료 카드
+    // ==============================================================
+    let soloMode = false;
+    let soloMistakes = 0;
+    let wrongPreview = null;   // { p, until }
+
+    // 혼자 해 보기에서 보여 줄 후보 바늘 자리(위에서 본 천 기준)
+    function candidatesFor(tech, done) {
+      const st = tech.steps[done];
+      const L = LAY(tech);
+      if (st.pull) return [L.surfacePoint(tech, done)];
+      if (tech.layout === 'seam') {
+        const xs = [...new Set(tech.steps.map(s => s.x))];
+        if (tech.id === 'backstitch') xs.push(260);
+        return xs.map(x => P(x, SEAM.Y));
+      }
+      if (tech.layout === 'edge') return tech.steps.map(s => P(s.x, EDGE.HY));
+      if (tech.layout === 'ladder') {
+        const f = LADDER.folds(0);
+        const out = [];
+        (tech.marks || []).forEach(x => { out.push(P(x, f.A)); out.push(P(x, f.B)); });
+        return out;
+      }
+      // hem
+      const out = [P(150, HEM.HEMY), P(150, HEM.BASE)];
+      tech.steps.filter(s => !s.start).forEach(s => { out.push(P(s.xIn, HEM.BASE)); out.push(P(s.xIn, HEM.HEMY)); });
+      return out;
+    }
+
+    // 틀린 자리를 골랐을 때의 설명
+    function explainWrong(tech, done, p) {
+      const S = tech.steps, st = S[done];
+      if (tech.layout === 'seam') {
+        const prevX = done ? S[done - 1].x : null;
+        if (tech.id === 'running') {
+          if (done === 0) return '홈질은 오른쪽 끝에서 시작해 왼쪽으로 나아가요.';
+          if (p.x > prevX) return '홈질은 한 방향(왼쪽)으로만 나아가요. 뒤로 돌아가지 않아요.';
+          return '이 자리로 가면 땀 길이가 달라져요. 바로 다음 한 땀 자리(왼쪽으로 한 칸)로 가요.';
+        }
+        if (done === 0) return '박음질은 시작 자리에서 한 땀 앞(왼쪽)에서 첫 바늘을 빼요.';
+        if (st.act === 'in') {
+          if (p.x < prevX) return '앞으로 찌르면 땀 사이에 틈이 생겨 홈질처럼 돼요. 한 땀 뒤(오른쪽)로 되돌아가요.';
+          return '너무 멀리 되돌아갔어요. 바로 앞 땀이 끝난 구멍(한 땀 뒤)으로 찔러요.';
+        }
+        if (p.x > st.x) return '한 땀만 나가면 되돌아갈 자리가 없어요. 천 아래로 두 땀 앞(왼쪽)에서 빼요.';
+        return '너무 멀리 갔어요. 천 아래로 두 땀 앞(왼쪽)에서 빼요.';
+      }
+      if (tech.layout === 'edge') {
+        if (done === 0) return '감침질은 오른쪽 끝에서 시작해 왼쪽으로 나아가요.';
+        if (p.x > S[done - 1].x) return '감침질은 왼쪽으로 나아가요. 뒤로 돌아가지 않아요.';
+        return '간격이 달라지면 사선이 고르지 않아요. 바로 다음 한 땀 자리로 가요.';
+      }
+      if (tech.layout === 'ladder') {
+        const side = p.y < 200 ? 'A' : 'B';
+        if (done === 0) return '첫 바늘은 위 천 접힌 선의 오른쪽 끝, 접힌 선 속에서 시작해요.';
+        if (side === S[done - 1].side) return '같은 쪽 접힌 선만 뜨면 두 천이 이어지지 않아요. 맞은편 접힌 선으로 건너가요.';
+        return '실이 나온 자리 바로 맞은편으로 들어가야 건너는 실이 접힌 선에 직각이 되고, 당겼을 때 감쪽같이 숨어요.';
+      }
+      // hem
+      if (done === 0) return '새발뜨기는 왼쪽 끝, 접은 단 속에서 시작해요.';
+      const lane = p.y < 200 ? 'base' : 'hem';
+      const prevLane = S[done - 1].start ? 'hem' : S[done - 1].lane;
+      if (lane === prevLane) return '새발뜨기는 위(바탕천)와 아래(접은 단)를 번갈아 떠요.';
+      if (p.x < st.xIn) return '진행은 왼쪽 ➔ 오른쪽이에요. 오른쪽으로 나아가며 떠요.';
+      return '한 칸씩 오른쪽으로 나아가며 떠요. 너무 멀리 가면 X자가 고르지 않아요.';
+    }
+
+    function drawCandidate(ctx, p) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    function drawWrongPreview(ctx, from, p) {
+      ctx.save();
+      if (from) {
+        ctx.strokeStyle = 'rgba(234,88,12,0.95)'; ctx.lineWidth = 4; ctx.setLineDash([9, 6]); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p.x - 11, p.y - 11); ctx.lineTo(p.x + 11, p.y + 11);
+      ctx.moveTo(p.x + 11, p.y - 11); ctx.lineTo(p.x - 11, p.y + 11); ctx.stroke();
+      ctx.restore();
+      drawTag(ctx, '여기가 아니에요', p.x, p.y - 34, '#dc2626', '#ffffff');
+    }
+
+    function setPracticeMode(mode) {
+      soloMode = mode === 'solo';
+      document.body.classList.toggle('solo-mode', soloMode);
+      document.getElementById('modeFollowBtn').className = 'mode-btn' + (soloMode ? '' : ' active');
+      document.getElementById('modeSoloBtn').className = 'mode-btn' + (soloMode ? ' active' : '');
+      resetSewing();
+    }
+
+    // ---------- 기록(이 기기에 저장) ----------
+    const PROGRESS_KEY = 'sewSim.progress.v1';
+    function loadProgress() {
+      try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch (e) { return {}; }
+    }
+    function saveProgress(pr) {
+      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(pr)); } catch (e) {}
+    }
+    function recordTechDone(techId, solo, mistakes) {
+      const pr = loadProgress();
+      const r = pr[techId] || {};
+      if (solo) {
+        r.solo = true;
+        r.soloMistakes = (r.soloMistakes === undefined) ? mistakes : Math.min(r.soloMistakes, mistakes);
+      } else {
+        r.follow = true;
+      }
+      pr[techId] = r;
+      saveProgress(pr);
+      updateTechBadges();
+    }
+    function recordQuiz(score) {
+      const pr = loadProgress();
+      pr.quizBest = Math.max(pr.quizBest || 0, score);
+      pr.quizLast = score;
+      saveProgress(pr);
+    }
+    function updateTechBadges() {
+      const pr = loadProgress();
+      Object.keys(TECHNIQUES).forEach(k => {
+        const b = document.getElementById('techBtn-' + k);
+        if (!b) return;
+        let badge = b.querySelector('.tb-badge');
+        if (!badge) { badge = document.createElement('span'); badge.className = 'tb-badge'; b.appendChild(badge); }
+        const r = pr[k] || {};
+        badge.innerText = (r.follow ? '👣' : '') + (r.solo ? '🏅' : '');
+        badge.style.display = badge.innerText ? 'inline-block' : 'none';
+      });
+    }
+
+    function openReport() {
+      const pr = loadProgress();
+      const rows = Object.keys(TECHNIQUES).map(k => {
+        const t = TECHNIQUES[k], r = pr[k] || {};
+        const solo = r.solo ? `✅ 완료 (틀린 횟수 ${r.soloMistakes}번)` : '—';
+        return `<tr><td>${t.name.replace(/\s*\(.*\)/, '')}</td><td>${r.follow ? '✅ 완료' : '—'}</td><td>${solo}</td></tr>`;
+      }).join('');
+      const allSolo = Object.keys(TECHNIQUES).every(k => (pr[k] || {}).solo);
+      document.getElementById('reportTableBody').innerHTML = rows;
+      document.getElementById('reportQuiz').innerText = pr.quizBest !== undefined ? `${pr.quizBest}점 (최근 ${pr.quizLast}점)` : '아직 풀지 않았어요';
+      document.getElementById('reportDate').innerText = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+      document.getElementById('reportStatus').innerText = allSolo
+        ? '🎉 다섯 기법을 모두 혼자 해 보기까지 마쳤어요! 이 화면을 캡처해 제출하세요.'
+        : '다섯 기법 모두 [혼자 해 보기]를 마치면 완료 카드가 완성돼요.';
+      document.getElementById('reportStatus').className = 'report-status' + (allSolo ? ' done' : '');
+      document.getElementById('reportModal').classList.add('open');
+    }
+    function closeReport(e) {
+      if (e && e.target && e.target.id !== 'reportModal' && !e.target.classList.contains('image-modal-close')) return;
+      document.getElementById('reportModal').classList.remove('open');
+    }
+    function resetReport() {
+      if (!document.getElementById('reportResetConfirm').checked) {
+        document.getElementById('reportResetConfirm').parentElement.style.color = '#dc2626';
+        return;
+      }
+      saveProgress({});
+      updateTechBadges();
+      openReport();
+      document.getElementById('reportResetConfirm').checked = false;
+    }
+
+    function onSoloClick(canvas, isSurface, evt) {
+      const fb = document.getElementById('choiceFeedback');
+      if (!isSurface) {
+        fb.className = 'choice-feedback bad';
+        fb.innerText = '혼자 해 보기에서는 오른쪽(위에서 본 천)의 동그라미를 눌러 골라요.';
+        return;
+      }
+      if (choiceOpen) return;
+      const r = canvas.getBoundingClientRect();
+      const x = (evt.clientX - r.left) * LW / r.width, y = (evt.clientY - r.top) * LH / r.height;
+      const sy = Math.cos(flipT * Math.PI);
+      const my = yy => LH / 2 + (yy - LH / 2) * sy;
+      const cands = candidatesFor(curTech, curStep);
+      let best = null, bd = 1e9;
+      cands.forEach(c => { const d = Math.hypot(x - c.x, y - my(c.y)); if (d < bd) { bd = d; best = c; } });
+      if (!best || bd > 26) {
+        fb.className = 'choice-feedback bad';
+        fb.innerText = '동그라미(바늘을 넣을 수 있는 자리) 가운데 하나를 눌러 골라요.';
+        return;
+      }
+      const L = LAY(curTech), tp = L.surfacePoint(curTech, curStep);
+      if (Math.hypot(best.x - tp.x, best.y - tp.y) < 2) {
+        wrongPreview = null;
+        openChoice();
+        return;
+      }
+      soloMistakes++;
+      sfx.miss();
+      wrongPreview = { p: best, until: performance.now() + 2200 };
+      fb.className = 'choice-feedback bad';
+      fb.innerText = '❌ ' + explainWrong(curTech, curStep, best);
+      updateMissionUI();
+    }
 
         function startGameSimulation() {
       sfx.fanfare();
@@ -3833,11 +4047,118 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     // ==============================================================
     // [실전 수선 챌린지 퀴즈 엔진: 항상 무작위 출제 & 중복 클릭 방지 100점 만점 보장]
     // ==============================================================
+    // ==============================================================
+    // [실전 수선 챌린지] 문제 은행에서 유형별로 뽑아 5문항 출제
+    // img: 사진 경로, 또는 { gen: 'front'|'back'|'section', tech, variant, done } (작업대 그림으로 만들기)
+    // ==============================================================
+    const QUIZ_BANK = [
+      // --- 1) 사진 보고 알맞은 기법 고르기 ---
+      { type: 'photo', cat: '뜯어진 셔츠 솔기', img: "assets/fast-c17fe1943f3653cd30146f41.webp",
+        photoCaption: '🔍 얇은 면 셔츠의 솔기가 조금 뜯어져 실밥이 풀린 모습',
+        q: '사진처럼 얇은 셔츠의 솔기가 조금 뜯어졌어요. 간단하게 꿰매기에 알맞은 기본 손바느질은?',
+        opts: ['홈질', '공그르기', '감침질', '새발뜨기'], ans: 0,
+        exp: '홈질은 앞뒤로 일정하게 땀을 떠 점선을 만드는 기본 바느질로, 가볍게 뜯어진 솔기를 잇거나 주름을 잡을 때 써요.' },
+      { type: 'photo', cat: '크게 터진 청바지 솔기', img: "assets/fast-1a6a1af9527c77513c8b3267.webp",
+        photoCaption: '🔍 청바지 옆솔기와 주머니 부분이 힘을 받아 크게 터진 모습',
+        q: '사진처럼 힘을 많이 받는 바지 솔기가 터졌어요. 가장 튼튼하게 꿰매려면 어떤 바느질이 알맞을까요?',
+        opts: ['감침질', '박음질', '홈질', '공그르기'], ans: 1,
+        exp: '박음질은 한 땀 뒤로 되돌아가며 꿰매 앞면에 빈틈없는 실선이 생겨요. 손바느질 중 가장 튼튼해요.' },
+      { type: 'photo', cat: '풀린 교복 바지 밑단', img: "assets/fast-a7ec2f1ee785ab8fd1a494b3.webp",
+        photoCaption: '🔍 교복 바지 밑단의 접힌 단이 풀려 내려온 모습',
+        q: '사진처럼 교복 바지 밑단이 풀렸어요. 겉에서 바느질 실이 보이지 않게 고치려면?',
+        opts: ['홈질', '공그르기', '박음질', '감침질'], ans: 1,
+        exp: '공그르기는 실이 접힌 선 속으로 지나가서 겉에서 실이 거의 보이지 않아요.' },
+      { type: 'photo', cat: '올이 풀리는 천 가장자리', img: "assets/fast-68652863e5b8b96872603b9a.webp",
+        photoCaption: '🔍 자른 천 가장자리의 올이 너덜너덜하게 풀려 나오는 모습',
+        q: '사진처럼 천 가장자리의 올이 계속 풀려요. 가장자리를 실로 감싸 올 풀림을 막으려면?',
+        opts: ['감침질', '홈질', '공그르기', '새발뜨기'], ans: 0,
+        exp: '감침질은 실을 가장자리 너머로 감아 넘기며 꿰매서 올이 풀리지 않게 막아요.' },
+      { type: 'photo', cat: '두꺼운 모직 코트 밑단', img: "assets/fast-63a62ebb7c565e8fdcb5751e.webp",
+        photoCaption: '🔍 두꺼운 겨울 코트의 안쪽 접힌 단이 풀린 모습',
+        q: '사진처럼 두꺼운 모직 코트의 단이 풀렸어요. 두꺼운 천의 단을 신축성 있게 고정하기 알맞은 바느질은?',
+        opts: ['박음질', '홈질', '새발뜨기', '공그르기'], ans: 2,
+        exp: '새발뜨기는 실이 X자로 엇갈려 신축성이 있어서 두꺼운 천이나 늘어나는 옷의 단에 알맞아요.' },
+      { type: 'rule', cat: '인형의 창구멍', img: null,
+        q: '인형에 솜을 넣고 뒤집은 뒤 남은 창구멍을, 겉에서 실이 보이지 않게 막으려면 어떤 바느질을 할까요?',
+        opts: ['공그르기', '홈질', '박음질', '새발뜨기'], ans: 0,
+        exp: '두 접힌 선을 맞대고 번갈아 뜬 뒤 실을 당기는 공그르기를 하면 창구멍이 감쪽같이 막혀요.' },
+
+      // --- 2) 그림 보고 기법 알아보기 ---
+      { type: 'view', cat: '뒷면 보고 알아보기', img: { gen: 'back', tech: 'running' },
+        photoCaption: '🔍 바느질을 마친 천을 뒤집어 본 뒷면',
+        q: '어떤 바느질을 한 천의 뒷면일까요?',
+        opts: ['홈질', '박음질', '감침질', '새발뜨기'], ans: 0,
+        exp: '홈질은 앞면과 뒷면 모두 같은 길이의 점선이 생겨요. 박음질 뒷면은 실이 겹쳐 보여요.' },
+      { type: 'view', cat: '뒷면 보고 알아보기', img: { gen: 'back', tech: 'backstitch' },
+        photoCaption: '🔍 바느질을 마친 천을 뒤집어 본 뒷면',
+        q: '뒷면에서 실이 서로 겹쳐 보여요. 어떤 바느질의 뒷면일까요?',
+        opts: ['홈질', '박음질', '공그르기', '새발뜨기'], ans: 1,
+        exp: '박음질은 천 아래로 두 땀씩 나아가서 뒷면 실이 겹쳐요. 앞면은 빈틈없는 실선이에요.' },
+      { type: 'view', cat: '옷 바깥 보고 알아보기', img: { gen: 'back', tech: 'herringbone' },
+        photoCaption: '🔍 옷 바깥(겉)에서 단 부분을 본 모습',
+        q: '옷 바깥에서 보니 작은 점만 보여요. 옷 안쪽에서 보면 실이 어떤 모양일까요?',
+        opts: ['X자로 엇갈린 모양', '빈틈없는 실선', '앞뒤가 같은 점선', '실이 전혀 없음'], ans: 0,
+        exp: '새발뜨기는 바탕천을 1~2올만 떠서 바깥에는 작은 점만 보이고, 안쪽에는 실이 X자로 엇갈려요.' },
+      { type: 'view', cat: '앞면 보고 알아보기', img: { gen: 'front', tech: 'overcast' },
+        photoCaption: '🔍 천 가장자리에 바느질을 한 모습',
+        q: '천 가장자리에 이렇게 바느질했어요. 어떤 바느질일까요?',
+        opts: ['감침질', '새발뜨기', '홈질', '박음질'], ans: 0,
+        exp: '감침질은 실이 가장자리를 감아 넘어가서 앞면에 일정한 사선이 생겨요.' },
+      { type: 'view', cat: '안쪽 보고 알아보기', img: { gen: 'front', tech: 'herringbone' },
+        photoCaption: '🔍 옷 안쪽에서 접은 단을 본 모습',
+        q: '옷 안쪽에서 단을 보니 이런 모양이에요. 어떤 바느질일까요?',
+        opts: ['새발뜨기', '감침질', '공그르기', '박음질'], ans: 0,
+        exp: '바탕천과 접은 단을 번갈아 오른쪽 ➔ 왼쪽으로 떠서 실이 X자로 엇갈리는 새발뜨기예요.' },
+
+      // --- 3) 잘못된 땀 찾기 ---
+      { type: 'wrong', cat: '잘못된 곳 찾기', img: { gen: 'front', tech: 'running' },
+        photoCaption: '🔍 박음질을 하려고 했는데 앞면이 이렇게 되었어요',
+        q: '박음질을 하려고 했는데 앞면에 땀 사이 틈이 생겼어요. 무엇을 잘못했을까요?',
+        opts: ['한 땀 뒤로 되돌아가지 않고 앞으로만 찔렀다', '실을 너무 세게 당겼다', '매듭을 앞면에 지었다', '바늘을 뒤에서 앞으로 뺐다'], ans: 0,
+        exp: '박음질은 한 땀 뒤로 되돌아가 찔러야 땀이 이어져요. 앞으로만 찌르면 홈질처럼 틈이 생겨요.' },
+      { type: 'wrong', cat: '잘못된 곳 찾기', img: { gen: 'front', tech: 'herringbone', variant: 'hbWrong' },
+        photoCaption: '🔍 새발뜨기를 했는데 실이 이렇게 되었어요',
+        q: '새발뜨기를 했는데 X자가 생기지 않고 지그재그만 생겼어요. 무엇을 잘못했을까요?',
+        opts: ['바늘끝을 왼쪽 ➔ 오른쪽으로 떴다', '위·아래를 번갈아 떴다', '바탕천을 1~2올만 떴다', '왼쪽 ➔ 오른쪽으로 나아갔다'], ans: 0,
+        exp: '새발뜨기는 나아가는 방향(왼쪽 ➔ 오른쪽)과 반대로 바늘끝을 오른쪽 ➔ 왼쪽으로 떠야 실이 X자로 엇갈려요.' },
+      { type: 'wrong', cat: '잘못된 곳 찾기', img: { gen: 'front', tech: 'slip', done: 7 },
+        photoCaption: '🔍 공그르기를 끝냈는데 두 천 사이가 이렇게 보여요',
+        q: '공그르기를 다 떴는데 두 천 사이에 실이 사다리처럼 보여요. 무엇을 하지 않았을까요?',
+        opts: ['실을 적당히 당겨 두 접힌 선을 맞붙이기', '매듭을 앞면에 짓기', '실을 두 겹으로 꿰기', '같은 쪽 접힌 선만 뜨기'], ans: 0,
+        exp: '공그르기는 마지막에 실을 적당히 당겨야 두 접힌 선이 맞붙고 실이 접힌 선 속으로 숨어요.' },
+
+      // --- 4) 바느질 규칙 ---
+      { type: 'rule', cat: '바느질 규칙', img: null,
+        q: '새발뜨기의 진행 방향과 바늘끝 방향을 바르게 짝지은 것은?',
+        opts: ['진행: 왼쪽 ➔ 오른쪽 / 바늘끝: 오른쪽 ➔ 왼쪽', '진행: 오른쪽 ➔ 왼쪽 / 바늘끝: 오른쪽 ➔ 왼쪽', '진행: 왼쪽 ➔ 오른쪽 / 바늘끝: 왼쪽 ➔ 오른쪽', '진행: 오른쪽 ➔ 왼쪽 / 바늘끝: 왼쪽 ➔ 오른쪽'], ans: 0,
+        exp: '진행 방향과 바늘끝 방향이 서로 반대여서 실이 X자로 엇갈려요.' },
+      { type: 'rule', cat: '바느질 규칙', img: null,
+        q: '감침질에서 실을 가장자리 너머로 넘긴 뒤, 바늘은 어떻게 넣을까요?',
+        opts: ['뒷면에서 앞면으로', '앞면에서 뒷면으로', '가장자리 옆면으로', '방금 나온 구멍으로 다시'], ans: 0,
+        exp: '감침질은 항상 뒤에서 앞으로 넣어야 실이 가장자리를 감싸요.' },
+      { type: 'rule', cat: '바느질 규칙', img: null,
+        q: '박음질 한 땀의 순서로 옳은 것은?',
+        opts: ['한 땀 뒤로 찌르고, 천 아래로 두 땀 앞에서 뺀다', '한 땀 앞으로 찌르고, 한 땀 앞에서 뺀다', '두 땀 뒤로 찌르고, 한 땀 앞에서 뺀다', '가장자리를 감아 넘긴 뒤 뒤에서 앞으로 뺀다'], ans: 0,
+        exp: '한 땀 뒤로 되돌아가 찌르고 천 아래로 두 땀 앞에서 빼는 것을 반복해요. 두 번째 보기는 홈질이에요.' },
+      { type: 'rule', cat: '바느질 규칙', img: null,
+        q: '공그르기에서 한쪽 접힌 선 속을 지나 바늘을 뺀 뒤, 다음에는 어디로 들어갈까요?',
+        opts: ['실이 나온 자리 바로 맞은편 접힌 선 속', '같은 쪽 접힌 선 속', '맞은편 천의 겉면', '비스듬히 한 땀 앞의 맞은편 겉면'], ans: 0,
+        exp: '바로 맞은편 접힌 선 속으로 들어가야 건너는 실이 접힌 선에 직각이 되고, 당겼을 때 실이 숨어요.' },
+      { type: 'rule', cat: '단추 달기', img: null,
+        q: '단추를 달 때 단추와 옷 사이에 실을 여러 번 감아 실기둥을 만드는 까닭은?',
+        opts: ['단추를 채우기 편하도록 여유를 주려고', '실을 아끼려고', '단추 구멍을 막으려고', '매듭을 숨기려고'], ans: 0,
+        exp: '실기둥이 있어야 단추와 옷 사이에 여유가 생겨 단추를 편하게 채울 수 있어요.' },
+      { type: 'rule', cat: '바느질 규칙', img: null,
+        q: '손바느질을 시작할 때 매듭은 어디에 두는 것이 좋을까요?',
+        opts: ['옷의 안쪽(뒷면)이나 접힌 단 속', '옷의 겉면', '단추 위', '매듭은 짓지 않는다'], ans: 0,
+        exp: '매듭이 겉에 보이지 않도록 안쪽이나 접힌 단 속에 숨겨요.' }
+    ];
+
     let activeQuizList = [];
     let qIdx = 0;
-    let userAnswers = {}; // { 0: true, 1: false, ... } - 각 문항당 1회 정답 여부 기록
+    let userAnswers = {};
+    const quizImgCache = {};
 
-    // 피셔-예이츠 셔플 알고리즘 (문항 및 보기 순서 무작위 믹스)
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -3847,20 +4168,37 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       return copy;
     }
 
-    function initQuiz() {
-      // 1. 항상 문제를 무작위(Random)로 섞어 새 세트 구성
-      activeQuizList = shuffleArray(QUIZ_DATA).map(item => {
-        // 보기(opts)도 무작위 셔플하고 정답 인덱스(ans) 동기화
-        const optPairs = item.opts.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
-        const shuffledPairs = shuffleArray(optPairs);
-        const newAns = shuffledPairs.findIndex(p => p.isCorrect);
-        return {
-          ...item,
-          opts: shuffledPairs.map(p => p.text),
-          ans: newAns
-        };
-      });
+    // 작업대 그림으로 문제 그림 만들기 (글자·안내 없이)
+    function quizImage(spec) {
+      if (!spec) return '';
+      if (typeof spec === 'string') return spec;
+      const key = JSON.stringify(spec);
+      if (quizImgCache[key]) return quizImgCache[key];
+      let tech = TECHNIQUES[spec.tech];
+      if (spec.variant === 'hbWrong') {
+        tech = Object.assign({}, tech, { steps: tech.steps.map(s => s.start ? s : Object.assign({}, s, { xOut: s.xIn + 28 })) });
+      }
+      const c = document.createElement('canvas');
+      c.width = LW; c.height = LH;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, LW, LH);
+      const keepX = xray; xray = false;
+      const done = spec.done !== undefined ? spec.done : tech.steps.length;
+      if (spec.gen === 'section') renderSection(ctx, tech, done, null, { guide: false, now: 0, bare: true });
+      else renderSurface(ctx, tech, done, null, { guide: false, now: 0, flip: spec.gen === 'back' ? 1 : 0, xray: false, bare: true });
+      xray = keepX;
+      quizImgCache[key] = c.toDataURL('image/png');
+      return quizImgCache[key];
+    }
 
+    function initQuiz() {
+      // 유형별로 섞어 뽑기: 사진 2 + 그림 1 + 잘못된 곳 찾기 1 + 규칙 1
+      const pick = (type, n) => shuffleArray(QUIZ_BANK.filter(q => q.type === type)).slice(0, n);
+      const chosen = shuffleArray([...pick('photo', 2), ...pick('view', 1), ...pick('wrong', 1), ...pick('rule', 1)]);
+      activeQuizList = chosen.map(item => {
+        const pairs = shuffleArray(item.opts.map((text, idx) => ({ text, ok: idx === item.ans })));
+        return Object.assign({}, item, { opts: pairs.map(p => p.text), ans: pairs.findIndex(p => p.ok), imgSrc: quizImage(item.img) });
+      });
       qIdx = 0;
       userAnswers = {};
       document.getElementById('quizMainBox').style.display = 'block';
@@ -3871,100 +4209,101 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     function openCurrentQuizModal() {
       if (qIdx < activeQuizList.length) {
         const item = activeQuizList[qIdx];
-        openImageModal(item.img, item.cat, item.photoCaption);
+        if (item.imgSrc) openImageModal(item.imgSrc, item.cat, item.photoCaption || '');
       }
     }
 
     function renderQuizItem() {
-      // 퀴즈 완료 시 채점 결과 화면 (중복 클릭 방지 & 100점 만점 엄격 보장)
+      if (qIdx > 0) document.getElementById('section-challenge').scrollIntoView({ block: 'start' });
       if (qIdx >= activeQuizList.length) {
         document.getElementById('quizMainBox').style.display = 'none';
         document.getElementById('quizResultBox').style.display = 'block';
-
         const totalQ = activeQuizList.length;
-        // userAnswers 객체의 true 개수만 엄격히 집계 (최대 totalQ개 = 5개)
-        const correctCount = Math.min(totalQ, Object.values(userAnswers).filter(Boolean).length);
-        const scorePct = Math.min(100, Math.round((correctCount / totalQ) * 100));
-
+        const correctCount = Object.values(userAnswers).filter(Boolean).length;
+        const scorePct = Math.round((correctCount / totalQ) * 100);
+        recordQuiz(scorePct);
+        const pr = loadProgress();
         document.getElementById('finalScoreText').innerText = `${correctCount} / ${totalQ} (${scorePct}점)`;
+        document.getElementById('bestScoreText').innerText = `${pr.quizBest}점`;
+        const wrong = activeQuizList.filter((it, i) => !userAnswers[i]);
+        document.getElementById('quizReviewList').innerHTML = wrong.length
+          ? '<h4>📝 틀린 문항 다시 보기</h4>' + wrong.map(it => `
+              <div class="review-item">
+                ${it.imgSrc ? `<img src="${it.imgSrc}" alt="문제 그림" onclick="openImageModal(this.src, '${it.cat}', '')">` : ''}
+                <div>
+                  <div class="review-q">${it.q}</div>
+                  <div class="review-a">정답: ${it.opts[it.ans]}</div>
+                  <div class="review-e">${it.exp}</div>
+                </div>
+              </div>`).join('')
+          : '<h4>🎉 모두 맞혔어요!</h4>';
         return;
       }
-
       const item = activeQuizList[qIdx];
-      // 문항 번호와 카테고리 표시 (무작위 출제되더라도 [실전 수선 1~5]로 일관성 있게 표시)
-      const cleanCat = item.cat.replace(/\[실전 수선 \d*\]\s*/, '');
-      document.getElementById('quizCatBadge').innerText = `[실전 수선 ${qIdx + 1}] ${cleanCat}`;
+      document.getElementById('quizCatBadge').innerText = `[문항 ${qIdx + 1}] ${item.cat}`;
       document.getElementById('quizProgressBadge').innerText = `${qIdx + 1} / ${activeQuizList.length} 문항`;
-      document.getElementById('quizPhotoImg').src = item.img;
-      document.getElementById('quizPhotoCaption').innerText = item.photoCaption;
+      const card = document.getElementById('quizScenarioCard');
+      if (item.imgSrc) {
+        card.style.display = 'flex';
+        document.getElementById('quizPhotoImg').src = item.imgSrc;
+        document.getElementById('quizScenarioTitle').innerText = typeof item.img === 'string' ? '📸 수선할 옷 관찰하기' : '🔎 그림 관찰하기';
+        document.getElementById('quizImgWrap').style.background = typeof item.img === 'string' ? '#0f172a' : '#ffffff';
+        const cap = document.getElementById('quizPhotoCaption');
+        cap.innerText = item.photoCaption || '';
+        cap.style.display = item.photoCaption ? 'block' : 'none';
+      } else {
+        card.style.display = 'none';
+      }
       document.getElementById('quizQuestionText').innerText = item.q;
       document.getElementById('quizFeedbackBox').style.display = 'none';
-
       const container = document.getElementById('quizOptionsContainer');
       container.innerHTML = '';
       item.opts.forEach((optText, i) => {
         const btn = document.createElement('button');
         btn.className = 'quiz-choice-btn';
-        btn.innerHTML = `<span style="width:28px;height:28px;border-radius:50%;background:#e2e8f0;display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:900;">${i + 1}</span> <span style="font-size:0.98rem;">${optText}</span>`;
+        btn.innerHTML = `<span style="width:28px;height:28px;border-radius:50%;background:#e2e8f0;display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:900;flex-shrink:0;">${i + 1}</span> <span style="font-size:0.98rem;">${optText}</span>`;
         btn.onclick = () => checkAnswer(i);
         container.appendChild(btn);
       });
     }
 
     function checkAnswer(choiceIdx) {
-      // 이미 답변한 문항이면 중복 실행 방지 (120점 등 점수 뻥튀기 버그 원천 차단)
       if (userAnswers[qIdx] !== undefined) return;
-
       const item = activeQuizList[qIdx];
       const isCorrect = (choiceIdx === item.ans);
-      userAnswers[qIdx] = isCorrect; // 1회만 정확히 기록
-
-      // 보기 버튼들 비활성화 및 정답/오답 스타일 표시
-      const container = document.getElementById('quizOptionsContainer');
-      const buttons = container.querySelectorAll('.quiz-choice-btn');
+      userAnswers[qIdx] = isCorrect;
+      const buttons = document.getElementById('quizOptionsContainer').querySelectorAll('.quiz-choice-btn');
       buttons.forEach((b, idx) => {
         b.disabled = true;
         b.style.cursor = 'default';
         if (idx === item.ans) {
-          b.style.borderColor = '#10b981';
-          b.style.background = '#ecfdf5';
-          b.style.color = '#065f46';
-          b.style.fontWeight = 'bold';
+          b.style.borderColor = '#10b981'; b.style.background = '#ecfdf5'; b.style.color = '#065f46'; b.style.fontWeight = 'bold';
         } else if (idx === choiceIdx && !isCorrect) {
-          b.style.borderColor = '#f43f5e';
-          b.style.background = '#fff1f2';
-          b.style.color = '#9f1239';
+          b.style.borderColor = '#f43f5e'; b.style.background = '#fff1f2'; b.style.color = '#9f1239';
         } else {
           b.style.opacity = '0.5';
         }
       });
-
       const fb = document.getElementById('quizFeedbackBox');
       fb.style.display = 'flex';
-
+      const last = qIdx === activeQuizList.length - 1;
       if (isCorrect) {
         sfx.fanfare();
-        fb.style.background = '#ecfdf5';
-        fb.style.border = '2px solid #34d399';
-        fb.style.color = '#065f46';
-        fb.innerHTML = `
-          <div><strong>✅ 정답입니다!</strong> ${item.exp}</div>
-          <button class="big-stitch-trigger-btn" onclick="qIdx++; renderQuizItem();">다음 문항 ➔</button>
-        `;
+        fb.style.background = '#ecfdf5'; fb.style.border = '2px solid #34d399'; fb.style.color = '#065f46';
+        fb.innerHTML = `<div><strong>✅ 정답입니다!</strong> ${item.exp}</div>
+          <button class="big-stitch-trigger-btn" onclick="qIdx++; renderQuizItem();">${last ? '결과 보기 ➔' : '다음 문항 ➔'}</button>`;
       } else {
-        sfx.pullThread();
-        fb.style.background = '#fff1f2';
-        fb.style.border = '2px solid #fda4af';
-        fb.style.color = '#9f1239';
-        fb.innerHTML = `
-          <div><strong>❌ 아쉽네요!</strong> ${item.exp}</div>
-          <button class="big-stitch-trigger-btn" style="background:#e11d48; border-color:#fda4af;" onclick="qIdx++; renderQuizItem();">다음 문항 ➔</button>
-        `;
+        sfx.miss();
+        fb.style.background = '#fff1f2'; fb.style.border = '2px solid #fda4af'; fb.style.color = '#9f1239';
+        fb.innerHTML = `<div><strong>❌ 아쉬워요!</strong> ${item.exp}</div>
+          <button class="big-stitch-trigger-btn" style="background:#e11d48; border-color:#fda4af;" onclick="qIdx++; renderQuizItem();">${last ? '결과 보기 ➔' : '다음 문항 ➔'}</button>`;
       }
     }
+
     window.addEventListener('DOMContentLoaded', () => {
       buildDictionaryRealCards();
       selectTechnique('running');
+      updateTechBadges();
     });
   </script>
 
@@ -3981,6 +4320,30 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
         <img id="imageModalImg" class="image-modal-img" src="" alt="확대 이미지">
       </div>
       <div id="imageModalCaption" class="image-modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- [나의 기록 · 완료 카드] -->
+  <div id="reportModal" class="image-modal-backdrop" onclick="closeReport(event)">
+    <div class="image-modal-dialog report-dialog" onclick="event.stopPropagation()">
+      <div class="image-modal-header">
+        <h3 class="image-modal-title">📋 손바느질 실습 완료 카드</h3>
+        <button class="image-modal-close" onclick="closeReport({target:this})">&times;</button>
+      </div>
+      <div class="report-body">
+        <div class="report-name">이름 <input id="reportName" type="text" placeholder="학번과 이름을 적어요" autocomplete="off"></div>
+        <div style="color:#64748b; font-size:0.85rem;">확인한 날: <span id="reportDate"></span></div>
+        <table class="report-table">
+          <thead><tr><th>기법</th><th>👣 따라하기</th><th>🧠 혼자 해 보기</th></tr></thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+        <div><strong>🏆 실전 수선 챌린지 최고 점수:</strong> <span id="reportQuiz"></span></div>
+        <div id="reportStatus" class="report-status"></div>
+        <div class="report-reset">
+          <span>기록은 이 기기의 브라우저에만 저장돼요.</span>
+          <span><label><input type="checkbox" id="reportResetConfirm"> 기록을 지울게요</label> <button onclick="resetReport()">기록 지우기</button></span>
+        </div>
+      </div>
     </div>
   </div>
 
