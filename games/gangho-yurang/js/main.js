@@ -96,7 +96,7 @@
     prefetchList(keys) { return keys.map((k) => { const s = G.SECTS[k]; return s ? ['atl/' + (s.sprite || s.key), s.img.cutin, 'ko_' + (s.sprite || s.key), s.ultFx] : []; }).flat(); }
     prefetch(keys) { G.need(this.prefetchList(keys)); }
     toTitle() {
-      this.runFight = null; this.tut = null; this.stage = this.stages.ch1; this.story = null; this.prac = null; this.trial = null; this.pracAI = null;
+      this.runFight = null; this.toast = null; this.tut = null; this.stage = this.stages.ch1; this.story = null; this.prac = null; this.trial = null; this.pracAI = null;
       const rec = G.Records.get();
       this.titleMenu.items = [
         { label: '복수행', act: 'run', note: '본편' },
