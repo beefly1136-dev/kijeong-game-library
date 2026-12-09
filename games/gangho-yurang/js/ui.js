@@ -108,7 +108,7 @@
 
     // ------------------------------------------------------------- 문파 선택
     drawSelect(sel) {
-      const c = this.ctx, g = this.g, order = G.SECT_ORDER;
+      const c = this.ctx, g = this.g, order = sel.order || G.SECT_ORDER;
       this.paperOverlay(0.55);
       // 선택된 문파 전신
       const s1 = G.SECTS[order[sel.cur[0]]], s2 = G.SECTS[order[sel.cur[1]]];
@@ -124,7 +124,7 @@
         const gr = c.createLinearGradient(gx, 0, gx + 430, 0);
         gr.addColorStop(align === 'left' ? 0 : 1, 'rgba(236,228,206,0.92)'); gr.addColorStop(align === 'left' ? 1 : 0, 'rgba(236,228,206,0)');
         c.fillStyle = gr; c.fillRect(gx, 560, 430, 440);
-        if (s.locked) { G.text(c, s.name, x, 660, 64, 'rgba(22,17,13,0.5)', { align }); G.text(c, '준비 중', x, 722, 38, RED, { align }); return; }
+        if (s.locked) { G.text(c, s.boss ? '???' : s.name, x, 660, 64, 'rgba(22,17,13,0.5)', { align }); G.text(c, s.lockNote || '준비 중', x, 722, s.lockNote ? 32 : 38, RED, { align }); return; }
         G.text(c, who, x, 590, 30, RED, { align });
         G.text(c, s.name, x, 642, 66, INK, { align });
         G.text(c, s.title, x, 700, 38, 'rgba(22,17,13,0.75)', { align });
@@ -142,15 +142,20 @@
       if (sel.mode === 'trial' && !s1.locked) G.text(c, `과제 ${Math.min((G.Records.get().trials || {})[s1.key] || 0, 7)} / 7 완료`, 600, 545, 38, RED, { align: 'left' });
       // 문파 카드
       const many = order.length > 6, cw = many ? 128 : 150, gap = many ? 16 : 26, pr = many ? 56 : 64, total = order.length * cw + (order.length - 1) * gap, x0 = G.W / 2 - total / 2, cy = 360;
+      // 카드 줄 뒤에 옅은 종이 띠 (전신 그림 위에서도 이름이 읽히게)
+      { const bx = x0 - 40, bw = total + 80, gr = c.createLinearGradient(bx, 0, bx + bw, 0);
+        gr.addColorStop(0, 'rgba(236,228,206,0)'); gr.addColorStop(0.06, 'rgba(236,228,206,0.82)'); gr.addColorStop(0.94, 'rgba(236,228,206,0.82)'); gr.addColorStop(1, 'rgba(236,228,206,0)');
+        c.fillStyle = gr; c.fillRect(bx, cy - pr - 64, bw, pr + 64 + 152); }
       order.forEach((k, i) => {
         const s = G.SECTS[k], cx = x0 + i * (cw + gap) + cw / 2;
         this.portrait(s, cx, cy, pr, !!s.locked);
-        G.text(c, s.name, cx, cy + 100, many ? 31 : 36, s.locked ? 'rgba(22,17,13,0.45)' : INK);
-        if (s.locked) G.text(c, '준비 중', cx, cy + 134, 22, 'rgba(163,36,26,0.7)', { serif: true });
+        G.text(c, s.locked && s.boss ? '???' : s.name, cx, cy + 100, many ? 31 : 36, s.locked ? 'rgba(22,17,13,0.45)' : INK);
+        if (s.locked) G.text(c, s.boss ? '봉인' : '준비 중', cx, cy + 134, 22, 'rgba(163,36,26,0.7)', { serif: true });
+        else if (s.boss) G.text(c, '원수', cx, cy + 134, 22, 'rgba(163,36,26,0.8)', { serif: true });
         const mark = (who, col, dy) => { c.strokeStyle = col; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, pr + 18 + dy, 0, Math.PI * 2); c.stroke(); G.text(c, who, cx, cy - pr - 34 - dy, 30, col); };
         if (sel.cur[0] === i && (sel.mode === 'versus' || sel.step === 0)) mark(sel.mode !== 'versus' ? '나' : '1P', RED, 0);
         if (sel.cur[1] === i && (sel.mode === 'versus' || (soloish && sel.step === 1))) mark(sel.mode === 'solo' ? 'CPU' : sel.mode === 'practice' ? '허수' : '2P', '#2b3a52', 10);
-        this.region(cx - 80, cy - 90, 160, 240, () => g.selectTap(i));
+        { const rw = Math.min(160, cw + gap); this.region(cx - rw / 2, cy - 90, rw, 240, () => g.selectTap(i)); }
       });
       // 확정 표시
       if (sel.mode === 'versus') {
@@ -498,7 +503,7 @@
       c.save();
       // 바탕: 먹으로 물든 화면
       c.globalAlpha = a; c.fillStyle = '#120e0b'; c.fillRect(0, 0, G.W, G.H);
-      const foe = this.g.fighters.find((x) => x !== f), special = (foe && G.img['ko_boss_' + foe.sect.sprite]) || G.img['ko_' + f.sect.sprite];
+      const foe = this.g.fighters.find((x) => x !== f), special = (foe && !f.sect.boss && G.img['ko_boss_' + foe.sect.sprite]) || G.img['ko_' + f.sect.sprite];
       if (special) {
         const s = Math.max(G.W / special.width, G.H / special.height) * (1.06 - 0.06 * clamp(t / dur, 0, 1));
         const w = special.width * s, h = special.height * s;
