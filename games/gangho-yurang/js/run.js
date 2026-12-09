@@ -487,21 +487,30 @@
     // 값: 협기 30% · 여의주 20% · 객잔 단골 10% 할인
     priceMul() { const r = this.r; let m = r.karma <= -50 ? 0.7 : 1; if (this.hasRelic('yeouiju')) m *= 0.8; if (G.Meta.get().regular) m *= 0.9; return m; }
     potCap() { return this.hasRelic('yaknang') ? 3 : 2; }
+    // 객잔은 들를 때마다 3가지만 내놓는다 (다쳤으면 쉬기는 꼭 포함)
+    innPick(list) {
+      const r = this.r, nd = this.curNode || {};
+      if (!nd.innPick) {
+        const rest = list.slice(1).map((_, i) => i + 1);
+        nd.innPick = r.hp < r.hpMax ? [0, ...shuffle(Math.random, rest).slice(0, 2)] : shuffle(Math.random, rest).slice(0, 3);
+        nd.innPick.sort((a, b) => a - b);
+      }
+      return nd.innPick.map((i) => list[i]);
+    }
     inn() {
       const r = this.r, disc = this.priceMul(), cost = (v) => Math.round(v * disc), forge = r.forge || 0, pots = r.potions || 0, cap = this.potCap();
       const c1 = cost(20), c2 = cost(40), c3 = cost(r.bossBuff ? 30 : 15), c4 = cost(30 + forge * 15), c5 = cost(25), c6 = cost(60);
       const rid = this.relicPool(1)[0], R = rid && RELICS[rid];
       this.panel({
         bg: 'bg_inn', portrait: 'npc_innkeeper', title: '객잔', lines: ['"어서 오시오, 손님. 무엇이 필요하시오?"', `가진 은자 ${r.silver}냥` + (disc < 1 ? ` · ${Math.round((1 - disc) * 100)}% 할인` : '')],
-        options: [
+        options: this.innPick([
           { label: `쉬어 간다 (은자 ${c1})`, note: '체력 30% 회복', disabled: r.silver < c1 || r.hp >= r.hpMax, fn: () => { r.silver -= c1; const h = Math.round(r.hpMax * 0.3); r.hp = Math.min(r.hpMax, r.hp + h); this.toast(`체력 +${h}`); this.complete(); } },
           { label: `비급을 산다 (은자 ${c2})`, note: '비급 3권 중 1권', disabled: r.silver < c2, fn: () => { r.silver -= c2; this.rewardCards('common', false, '객잔 주인이 내놓은 비급'); } },
           { label: R ? `법보 「${R.name}」 (은자 ${c6})` : '법보 · 더 내놓을 물건이 없다', note: R ? R.desc : '', relic: rid, disabled: !R || r.silver < c6, fn: () => { r.silver -= c6; this.gainRelic(rid); this.complete(); } },
           { label: forge >= 3 ? '대장간 · 더 벼릴 수 없다' : `대장간에서 칼을 벼린다 (은자 ${c4})`, note: `주는 피해 +8% (지금 ${forge}/3번)`, disabled: forge >= 3 || r.silver < c4, fn: () => { r.silver -= c4; r.forge = forge + 1; G.audio.play('block'); this.toast(`칼날이 한층 날카로워졌다 (주는 피해 +${r.forge * 8}%)`); this.complete(); } },
           { label: `금창약을 산다 (은자 ${c5})`, note: `전투 중 체력 25% 아래에서 30% 회복 (지금 ${pots}/${cap}개)`, disabled: pots >= cap || r.silver < c5, fn: () => { r.silver -= c5; r.potions = pots + 1; this.toast('금창약을 품에 넣었다'); this.complete(); } },
           { label: `정보를 산다 (은자 ${c3})`, note: r.bossBuff ? '무영루의 행방 · 복수록 단서 +1' : `원수 ${BOSSES[r.ch].name}의 버릇 · 다음 원수전 주는 피해 +10%`, disabled: r.silver < c3, fn: () => { r.silver -= c3; if (r.bossBuff) { r.clues++; this.toast(`무영루의 행방을 들었다 (복수록 ${r.clues})`); } else { r.bossBuff = true; this.toast(`${BOSSES[r.ch].name}의 버릇을 알아냈다`); } this.complete(); } },
-          { label: '그냥 떠난다', fn: () => this.complete() },
-        ],
+        ]).concat([{ label: '그냥 떠난다', fn: () => this.complete() }]),
       });
     }
 
@@ -642,13 +651,15 @@
     openShrine() { this.r = null; this.g.go('run'); G.audio.startMusic('title'); G.need(['bg_shrine']); this.shrinePanel(0); }
     shrinePanel(sel) {
       const M = G.Meta.get(), han = G.Run.hanTotal();
-      this.panel({ bg: 'bg_shrine', title: '한(恨)의 사당', lines: ['쓰러져 간 복수행의 한이 이곳에 쌓인다.', `쌓인 한 ${han} — 한을 바쳐 다음 복수행을 준비한다.`],
-        options: UNLOCKS.map((u) => {
+      // 아직 다 갖추지 않은 공덕 중 값이 싼 3가지만 보인다 (하나를 갖추면 다음 것이 나타난다)
+      const left = UNLOCKS.filter((u) => (M[u.k] || 0) < u.max), avail = left.slice().sort((a, b) => a.cost[M[a.k] || 0] - b.cost[M[b.k] || 0]).slice(0, 3);
+      this.panel({ bg: 'bg_shrine', title: '한(恨)의 사당', lines: [`쌓인 한 ${han} — 한을 바쳐 다음 복수행을 준비한다.`, left.length ? `하나를 갖추면 다음 공덕이 나타난다 (남은 공덕 ${left.length}가지)` : '모든 공덕을 갖췄다.'],
+        options: avail.map((u) => {
           const lv = M[u.k] || 0, full = lv >= u.max, c = u.cost[lv];
           return { icon: u.icon, label: full ? `${u.name} · 다 갖춤` : `${u.name} (한 ${c})` + (u.max > 1 ? ` ${lv}/${u.max}` : ''), note: u.desc(lv), disabled: full || han < c,
             fn: () => { LS.set(HAN, han - c); M[u.k] = lv + 1; G.Meta.set(M); G.audio.play('gong'); this.toast(`「${u.name}」 — 다음 복수행부터`); this.shrinePanel(this.sel); } };
         }).concat([{ label: '돌아간다', fn: () => this.g.toTitle() }]) });
-      if (sel != null && !this.p.options[sel].disabled) this.sel = sel;
+      if (sel != null && this.p.options[sel] && !this.p.options[sel].disabled) this.sel = sel;
     }
     grave() {
       const r = this.r, her = r.sect + '_l', s = SECRETS[her];
