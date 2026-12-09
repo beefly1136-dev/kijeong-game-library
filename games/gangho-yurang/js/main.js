@@ -113,7 +113,7 @@
       ];
       this.titleMenu.sel = G.Run.hasSave() ? 1 : rec.tutorial ? 0 : this.titleMenu.items.findIndex((it) => it.act === 'tutorial'); this.cam.reset(); this.go('title'); G.audio.startMusic('title');
     }
-    toSelect(mode) { this.mode = mode; this.sel = { mode, step: 0, cur: [0, 1], ready: [false, false], level: Math.min(2, this.level), diff: this.runDiff }; this.go('select'); G.audio.startMusic('title'); }
+    toSelect(mode) { this.mode = mode; this.sel = { mode, order: G.selectOrder(mode), step: 0, cur: [0, 1], ready: [false, false], level: Math.min(2, this.level), diff: this.runDiff }; this.go('select'); G.audio.startMusic('title'); }
     menuPick(i) {
       G.audio.play('select');
       if (this.scene === 'title') {
@@ -149,31 +149,31 @@
     selectConfirm(p = 0) {
       const s = this.sel;
       if (s.mode === 'run') {
-        const k = G.SECT_ORDER[s.cur[0]];
+        const k = s.order[s.cur[0]];
         if (G.SECTS[k].locked) { G.audio.play('deny'); return; }
         if (s.step === 0) { G.audio.play('select'); s.step = 1; return; }
         this.runDiff = s.diff; G.audio.play('gong'); this.run.newRun(k, s.diff); return;
       }
       if (s.mode === 'trial' || s.mode === 'story') {
-        const k = G.SECT_ORDER[s.cur[0]];
+        const k = s.order[s.cur[0]];
         if (G.SECTS[k].locked) { G.audio.play('deny'); return; }
         G.audio.play('gong'); if (s.mode === 'trial') this.startTrial(k); else this.startStory(k); return;
       }
       if (s.mode === 'practice' && s.step === 1) {
-        const k = G.SECT_ORDER[s.cur[1]];
+        const k = s.order[s.cur[1]];
         if (G.SECTS[k].locked) { G.audio.play('deny'); return; }
-        G.audio.play('gong'); this.mode = 'solo'; this.startPractice(G.SECT_ORDER[s.cur[0]], k); return;
+        G.audio.play('gong'); this.mode = 'solo'; this.startPractice(s.order[s.cur[0]], k); return;
       }
       if (s.mode === 'solo' || s.mode === 'practice') {
-        if (s.step === 2) { this.level = s.level; G.audio.play('gong'); this.sel1 = [G.SECT_ORDER[s.cur[0]], G.SECT_ORDER[s.cur[1]]]; this.startMatch(); return; }
-        const k = G.SECT_ORDER[s.cur[s.step]];
+        if (s.step === 2) { this.level = s.level; G.audio.play('gong'); this.sel1 = [s.order[s.cur[0]], s.order[s.cur[1]]]; this.startMatch(); return; }
+        const k = s.order[s.cur[s.step]];
         if (G.SECTS[k].locked) { G.audio.play('deny'); return; }
         G.audio.play('select'); s.step++;
       } else {
-        const k = G.SECT_ORDER[s.cur[p]];
+        const k = s.order[s.cur[p]];
         if (G.SECTS[k].locked) { G.audio.play('deny'); return; }
         s.ready[p] = true; G.audio.play('select');
-        if (s.ready[0] && s.ready[1]) { G.audio.play('gong'); this.sel1 = [G.SECT_ORDER[s.cur[0]], G.SECT_ORDER[s.cur[1]]]; this.startMatch(); }
+        if (s.ready[0] && s.ready[1]) { G.audio.play('gong'); this.sel1 = [s.order[s.cur[0]], s.order[s.cur[1]]]; this.startMatch(); }
       }
     }
     onTap(x, y, kind) {
@@ -688,7 +688,7 @@
       } else if (this.scene === 'controls' || this.scene === 'records') {
         if (I.any(MK.back) || I.any(MK.ok)) this.back();
       } else if (this.scene === 'select') {
-        const s = this.sel, n = G.SECT_ORDER.length;
+        const s = this.sel, n = s.order.length;
         if (I.any(MK.back)) { this.back(); return; }
         if (s.mode !== 'versus') {
           if (s.step < G.levelStep(s)) {
@@ -724,7 +724,7 @@
       else if (this.scene === 'story') this.stepStory();
       else if (this.scene !== 'loading') this.stepMenus();
       // 고르는 중인 문파 · 복수행 내 문파 그림을 미리 받아 둔다
-      const pk = this.scene === 'select' && this.sel ? this.sel.cur.map((i) => G.SECT_ORDER[i]) : this.scene === 'run' && this.run.r ? [this.run.r.sect] : null;
+      const pk = this.scene === 'select' && this.sel ? this.sel.cur.map((i) => this.sel.order[i]) : this.scene === 'run' && this.run.r ? [this.run.r.sect] : null;
       if (pk && pk.join() !== this.pfKey) { this.pfKey = pk.join(); this.prefetch(pk); G.trimAtlases(this.prefetchList(pk)); }
       if (this.fade > 0) this.fade = Math.max(0, this.fade - 0.06);
       G.input.endFrame(); G.touch.endFrame();

@@ -42,7 +42,7 @@
       const opMove = op.state === 'move' ? op.move : null;
       if (opMove && opMove.ult && dist < 900 && R() < p.react * 3) this.guardT = 45;
       if (opMove && !opMove.ult && op.mf < opMove.firstHit && dist < 440 && this.guardT === 0 && R() < p.react * 1.7) {
-        if (me.sect.key === 'jongnam' && R() < p.skill * 0.9) { o.sP = true; return o; }
+        if ((me.sect.baseKey || me.sect.key) === 'jongnam' && R() < p.skill * 0.9) { o.sP = true; return o; }
         this.guardT = 14 + ((R() * 12) | 0); this.guardLow = opMove.hits.some((h) => h.lv === 'low'); this.guardHigh = opMove.hits.some((h) => h.lv === 'high');
       }
       if (this.guardT > 0) { this.guardT--; o.guard = true; o.down = this.guardLow && !(this.guardHigh && R() < 0.5); return o; }
@@ -57,7 +57,7 @@
       this.retreat = false; this.approach = false;
 
       // 필살
-      const ultRange = me.sect.key === 'hwasan' ? 600 : 1000;
+      const ultRange = (me.sect.baseKey || me.sect.key) === 'hwasan' ? 600 : 1000;
       if (me.qi >= 100 && dist < ultRange && op.state !== 'down' && R() < p.ult * 0.5) { o.ultP = true; this.cool = 50; return o; }
 
       if (dist > 380) {
@@ -70,7 +70,7 @@
       if (r < p.aggr * 0.45) { o.aP = true; this.cool = 8 + ((R() * p.think) | 0); }
       else if (r < p.aggr * 0.62) { o.aP = true; o.down = true; this.cool = 14 + ((R() * p.think) | 0); }
       else if (r < p.aggr * 0.8) { o.aP = true; o.up = true; this.cool = 22 + ((R() * p.think) | 0); }
-      else if (r < p.aggr * 0.8 + 0.08) { o.sP = true; if (me.qi >= G.QS * 2 && R() < 0.3) o.guard = true; if (me.sect.key === 'jongnam') o[tw] = true; this.cool = 32; }
+      else if (r < p.aggr * 0.8 + 0.08) { o.sP = true; if (me.qi >= G.QS * 2 && R() < 0.3) o.guard = true; if ((me.sect.baseKey || me.sect.key) === 'jongnam') o[tw] = true; this.cool = 32; }
       else if (r < 0.9) { this.retreat = true; this.cool = 12 + ((R() * 20) | 0); if (R() < 0.2) o.dashDir = dx > 0 ? -1 : 1; }
       else { o.upP = true; o[tw] = true; this.cool = 16; }
       return o;

@@ -157,6 +157,33 @@
   // 숨은 장: 복수록 단서 5개 이상이면 루주 뒤에 나타난다
   const HIDDEN = { base: 'jongnam', sprite: 'heukmak', name: '청허자', title: '무영루를 세운 자', hp: 270, level: 3, ultName: '천마회귀', stage: 'hidden', stageName: '숨은 장',
     face: { cx: 0.27, cy: 0.32, r: 0.1 }, last: '정파니 사파니… 모두 내가 쥔 바둑돌이었다…' };
+  // ----- 복수행을 끝낸 뒤 원수를 직접 고를 수 있다 (비무 · CPU 대전 · 연습)
+  const PLAYABLE = [
+    [BOSSES[1], '鬼', '복수행을 끝내면 풀린다', '낮게 엎드려 파고드는 쇠손톱 암살자. 당가처럼 빠르고 몸이 가볍다.'],
+    [BOSSES[2], '血', '복수행을 끝내면 풀린다', '녹림을 피로 물들인 거한. 팽가의 대도를 쥐고 한 번에 크게 벤다.'],
+    [BOSSES[3], '影', '복수행을 끝내면 풀린다', '눈을 가린 검객. 모습을 감추고 다가가 보이지 않는 검으로 벤다.'],
+    [BOSSES[4], '樓', '복수행을 끝내면 풀린다', '무영루의 주인. 바닥을 기는 검은 불길과 분신술로 등 뒤를 노린다.'],
+    [Object.assign({}, HIDDEN, { img: { full: 'heukmak_full', portrait: 'heukmak_portrait', cutin: 'heukmak_cutin' }, ultFx: 'fx_boss_heukmak', face: { cx: 0.54, cy: 0.23, r: 0.14 } }),
+      '魔', '진상 엔딩을 보면 풀린다', '정파 원로로 숨어 지낸 흑막. 장력으로 크게 밀어내고 천마를 부린다.'],
+  ];
+  const WIN_LINE = { gwisu: '크흐흐… 목덜미가 비었더군.', hyeoldo: '칼이 무거우냐? 목숨은 더 무겁지!', muhyeong: '보이지 않았겠지. 그게 무형이다.',
+    rujoo: '무영루의 그림자는 지지 않는다.', heukmak: '바둑돌이 판을 거스를 수는 없는 법.' };
+  G.BOSS_ORDER = [];
+  for (const [b, hanja, lockNote, desc] of PLAYABLE) {
+    const base = G.SECTS[b.base], bm = G.bossMoves(b.sprite);
+    const moves = Object.assign({}, base.moves, bm, { ULT: Object.assign({}, base.moves.ULT, { name: b.ultName }) });
+    const skills = base.skills.map((k) => Object.assign({}, k, { name: moves[k.key].name, img: null }));
+    G.SECTS[b.sprite] = Object.assign({}, base, { key: b.sprite, baseKey: b.base, sprite: b.sprite, boss: true, name: b.name, title: b.title, hanja, seal: hanja,
+      desc, img: b.img, face: b.face, ultFx: b.ultFx || base.ultFx, hp: base.hp, skills, moves, lockNote, needTrue: b === PLAYABLE[4][0], salFace: null, winLine: WIN_LINE[b.sprite] });
+    G.BOSS_ORDER.push(b.sprite);
+  }
+  // 고를 수 있는 순서: 대전 모드에서만 원수를 붙이고, 풀리지 않은 원수는 잠가 둔다
+  G.selectOrder = function (mode) {
+    if (!['versus', 'solo', 'practice'].includes(mode)) return G.SECT_ORDER;
+    const e = G.Records.get().endings || {}, cleared = Object.keys(e).length > 0;
+    for (const k of G.BOSS_ORDER) { const s = G.SECTS[k]; s.locked = !(s.needTrue ? e.true : cleared); }
+    return G.SECT_ORDER.concat(G.BOSS_ORDER);
+  };
   const INTRO = {
     hwasan:  ['혈월이 뜬 밤, 화산의 매화림이 붉게 물들었다.', '사부는 마지막 숨으로 두 글자를 남겼다 — 無影.', '매화검 한 자루를 쥐고, 나는 산을 내려간다.'],
     jongnam: ['운해가 걷힌 새벽, 종남의 도관은 고요했다.', '스승의 가슴에는 그림자 없는 칼자국이 있었다.', '검은 바르게, 복수는 끝까지.'],
@@ -478,8 +505,10 @@
       const r = this.r; LS.set(HAN, G.Run.hanTotal() + r.han); LS.del(SAVE);
       const key = r.hiddenWon ? 'true' : r.karma >= 50 ? 'bokgwi' : r.karma <= -50 ? 'hyeopgaek' : 'nangin';
       let first = false;
-      G.Records.add((d) => { first = !d.endings[key]; d.endings[key] = true; d.clears[r.diff ?? 1] = true; d.bestCh = 4; });
-      this.ending = { key, first, han: r.han, clues: r.clues, secrets: r.secrets.length, relics: (r.relics || []).length }; this.screen = 'ending'; this.t = 0; G.need([ENDINGS[key].img]);
+      let unlock = '';
+      G.Records.add((d) => { first = !d.endings[key]; if (!Object.keys(d.endings).length) unlock = '원수 넷을 비무에서 고를 수 있다'; if (key === 'true' && !d.endings.true) unlock = unlock ? '원수 다섯을 모두 비무에서 고를 수 있다' : '흑막 청허자를 비무에서 고를 수 있다';
+        d.endings[key] = true; d.clears[r.diff ?? 1] = true; d.bestCh = 4; });
+      this.ending = { key, first, unlock, han: r.han, clues: r.clues, secrets: r.secrets.length, relics: (r.relics || []).length }; this.screen = 'ending'; this.t = 0; G.need([ENDINGS[key].img]);
       G.audio.startMusic('title'); G.audio.play('gong');
     }
 
@@ -839,6 +868,7 @@
       G.seal(c, 200, 160, 120, E.hanja.length > 2 ? E.hanja.slice(0, 2) : E.hanja, -0.08, a(40));
       G.text(c, `엔딩 · ${E.name}`, 300, 160, 96, '#f4ead2', { align: 'left', alpha: a(40), stroke: 'rgba(16,12,9,0.9)', strokeW: 10 });
       if (e.first) G.text(c, '새 엔딩!', 310, 240, 40, '#e0a090', { align: 'left', alpha: a(70), serif: true, weight: 700 });
+      if (e.unlock) G.text(c, '해금 · ' + e.unlock, 310, 292, 36, '#f4ead2', { align: 'left', alpha: a(90), serif: true, weight: 700, stroke: 'rgba(16,12,9,0.95)', strokeW: 8 });
       E.lines.forEach((ln, i) => G.text(c, ln, G.W / 2, 780 + i * 58, 42, '#f4ead2', { serif: true, weight: 600, alpha: a(70 + i * 40), stroke: 'rgba(16,12,9,0.9)', strokeW: 6 }));
       G.text(c, `얻은 한(恨) ${e.han} · 복수록 단서 ${e.clues} · 익힌 비급 ${e.secrets} · 법보 ${e.relics || 0}`, G.W / 2, 980, 28, 'rgba(244,234,210,0.75)', { serif: true, alpha: a(200) });
       if (t > 90) G.text(c, G.touchUI ? '화면을 눌러 처음으로' : 'Z · Enter 로 처음으로', G.W / 2, 1040, 28, 'rgba(244,234,210,0.7)', { serif: true });
