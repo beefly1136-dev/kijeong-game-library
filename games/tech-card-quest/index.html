@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>기술 카드 원정대 (골조)</title>
+<style>
+:root{
+  --bg1:#1d2433;--bg2:#2b3550;--panel:#f6efe0;--ink:#2a2418;--accent:#e9b949;
+  --atk:#c8553d;--skl:#3d7ec8;--pow:#8a5cc8;--hp:#d64545;--block:#5a8fd6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#fff;background:radial-gradient(ellipse at top,var(--bg2),var(--bg1));overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;cursor:pointer}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.center{align-items:center;justify-content:center;text-align:center;gap:18px;padding:20px}
+h1{font-size:clamp(28px,6vw,52px);margin:0;color:var(--accent);text-shadow:0 3px 0 #0006}
+.sub{opacity:.8;max-width:520px;line-height:1.6}
+.btn{border:0;border-radius:12px;padding:12px 26px;background:var(--accent);color:#2a2000;font-weight:800;font-size:18px;box-shadow:0 4px 0 #9a7420}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #9a7420}
+.btn.ghost{background:#ffffff22;color:#fff;box-shadow:none}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* 상단 바 */
+.topbar{display:flex;align-items:center;gap:14px;padding:10px 14px;background:#0005;font-size:15px;flex-wrap:wrap}
+.topbar .grow{flex:1}
+.chip{background:#ffffff1a;border-radius:999px;padding:4px 12px}
+
+/* 지도 */
+.map{flex:1;display:flex;align-items:center;justify-content:safe center;gap:10px;padding:20px;overflow-x:auto}
+.step{display:flex;flex-direction:column;gap:10px;align-items:center}
+.step .lbl{font-size:12px;opacity:.6}
+.node{width:76px;height:76px;border-radius:50%;border:3px solid #ffffff33;background:#ffffff12;color:#fff;font-size:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.node small{font-size:11px;margin-top:4px}
+.node.avail{border-color:var(--accent);background:#e9b94933;animation:pulse 1.2s infinite}
+.node.done{opacity:.35}
+.node.locked{opacity:.55;cursor:default}
+.arrow{opacity:.4;font-size:22px}
+@keyframes pulse{50%{transform:scale(1.07)}}
+
+/* 전투 */
+#battle .field{flex:1;display:flex;align-items:center;justify-content:space-around;padding:10px 4vw;min-height:0}
+.ent{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-radius:14px;transition:transform .15s}
+.ent .face{font-size:clamp(56px,11vw,110px);line-height:1;filter:drop-shadow(0 6px 4px #0007)}
+.ent.hit .face{animation:shake .3s}
+.ent.act .face{animation:lunge .35s}
+.ent.dead{opacity:.2;pointer-events:none}
+.ent.targetable{outline:3px dashed var(--accent);cursor:pointer}
+.enemies{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}
+.bar{width:130px;height:14px;background:#0008;border-radius:7px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0;background:var(--hp);transform-origin:left}
+.bar span{position:absolute;inset:0;font-size:11px;text-align:center;line-height:14px;font-weight:700}
+.blk{position:absolute;left:-14px;top:50%;transform:translateY(-50%);background:var(--block);border-radius:6px;padding:0 5px;font-size:12px;font-weight:800;z-index:1}
+.nm{font-size:13px;font-weight:700}
+.sts{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:18px}
+.st{font-size:11px;background:#0007;border-radius:6px;padding:1px 6px}
+.intent{background:#fff;color:#222;border-radius:10px;padding:3px 10px;font-size:13px;font-weight:800;box-shadow:0 2px 0 #0005}
+.bottom{display:flex;align-items:flex-end;gap:10px;padding:6px 12px calc(10px + env(safe-area-inset-bottom))}
+.energy{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#e0a31c);color:#3a2800;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #e9b94988;flex:none}
+.piles{display:flex;flex-direction:column;gap:6px;font-size:12px;flex:none}
+.hand{flex:1;display:flex;justify-content:center;align-items:flex-end;min-height:170px;padding-bottom:4px}
+.hand .card{margin:0 -10px}
+.hand .card:hover,.hand .card.sel{transform:translateY(-22px) scale(1.06);z-index:5}
+.hand .card.unplayable{filter:grayscale(.7) brightness(.75)}
+.endbtn{flex:none}
+
+/* 카드 */
+.card{position:relative;width:clamp(96px,14vw,128px);aspect-ratio:5/7;border-radius:12px;background:var(--panel);color:var(--ink);border:4px solid #8a7a5a;box-shadow:0 6px 12px #0008;display:flex;flex-direction:column;align-items:center;padding:6px 6px 8px;transition:transform .15s;cursor:pointer;flex:none}
+.card.attack{border-color:var(--atk)}
+.card.skill{border-color:var(--skl)}
+.card.power{border-color:var(--pow)}
+.card.uncommon{box-shadow:0 0 0 2px #7fd1ff,0 6px 12px #0008}
+.card.rare{box-shadow:0 0 0 3px #ffd34d,0 0 16px #ffd34d99,0 6px 12px #0008}
+.card .cost{position:absolute;left:-10px;top:-10px;width:30px;height:30px;border-radius:50%;background:#e0a31c;color:#3a2800;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.card .cname{font-weight:800;font-size:clamp(12px,1.6vw,15px);margin-top:4px;text-align:center}
+.card .art{font-size:clamp(30px,5vw,44px);flex:1;display:flex;align-items:center}
+.card .ctype{font-size:10px;opacity:.6}
+.card .ctext{font-size:clamp(10px,1.3vw,12px);text-align:center;line-height:1.35;min-height:3em;word-break:keep-all}
+
+/* 오버레이 */
+.overlay{position:fixed;inset:0;background:#000b;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:50;padding:20px;text-align:center}
+.overlay.on{display:flex}
+.cardgrid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-height:70vh;overflow:auto;padding:14px}
+.banner{font-size:clamp(22px,4vw,34px);font-weight:900;color:var(--accent)}
+
+/* 카드 팩 */
+.pack{width:170px;height:240px;border-radius:16px;background:linear-gradient(135deg,#3d7ec8,#8a5cc8);border:4px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:20px;cursor:pointer;box-shadow:0 10px 30px #0009;animation:wobble 1.6s infinite}
+.pack.rare{background:linear-gradient(135deg,#e9b949,#c8553d)}
+.pack .pi{font-size:60px}
+.pack.tear{animation:tear .5s forwards}
+@keyframes wobble{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes tear{to{transform:scale(1.4);opacity:0}}
+.flip{perspective:800px}
+.flip .inner{position:relative;transition:transform .5s;transform-style:preserve-3d}
+.flip .inner .card{backface-visibility:hidden}
+.flip .back{position:absolute;inset:0;border-radius:12px;background:linear-gradient(135deg,#3d7ec8,#8a5cc8);border:4px solid #fff;backface-visibility:hidden;transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;font-size:40px}
+.flip.hidden .inner{transform:rotateY(180deg)}
+.flip.picked .card{transform:translateY(-14px) scale(1.08);outline:4px solid var(--accent)}
+
+.floater{position:fixed;font-weight:900;font-size:28px;pointer-events:none;z-index:60;text-shadow:0 2px 0 #000;animation:floatup .9s forwards}
+.floater.dmg{color:#ff6b6b}.floater.blk{color:#8ec5ff}.floater.heal{color:#7dff9a}.floater.info{color:#ffe27a;font-size:18px}
+@keyframes floatup{to{transform:translateY(-60px);opacity:0}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes lunge{50%{transform:translateX(-30px) scale(1.1)}}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#000c;padding:8px 18px;border-radius:10px;z-index:70;display:none}
+.toast.on{display:block}
+@media (max-width:760px){
+  .map{flex-direction:column;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;gap:4px}
+  .step{flex-direction:row}
+  .step .lbl{width:34px}
+  .arrow{transform:rotate(90deg)}
+  .node{width:64px;height:64px;font-size:26px}
+  .bottom{flex-wrap:wrap;justify-content:space-between;align-items:center}
+  .piles{flex-direction:row;align-items:center;gap:10px}
+  .energy{width:52px;height:52px;font-size:18px}
+  .hand{order:3;flex:0 0 100%;min-height:150px}
+  .hand .card{width:24vw;margin:0 -3.5vw}
+  .endbtn{padding:10px 18px}
+}
+@media (max-height:520px){.hand{min-height:140px}.ent .face{font-size:52px}}
+</style>
+</head>
+<body>
+
+<!-- 시작 화면 -->
+<section id="title" class="screen center on">
+  <div style="font-size:72px">🛠️🃏</div>
+  <h1>기술 카드 원정대</h1>
+  <p class="sub">카드로 몬스터를 물리치고, 승리할 때마다 카드 팩을 열어 덱을 강화하세요.<br>6칸을 지나 마지막 보스를 쓰러뜨리면 클리어!</p>
+  <button class="btn" id="startBtn">원정 시작</button>
+  <p class="sub" style="font-size:13px;opacity:.5">골조 버전 · 카드와 몬스터는 임시 내용입니다</p>
+</section>
+
+<!-- 지도 -->
+<section id="map" class="screen">
+  <div class="topbar"><b>🗺️ 원정 지도</b><span class="grow"></span><span class="chip" id="mapHp"></span><button class="btn ghost" style="padding:4px 12px;font-size:14px" data-deck>🂠 덱 보기</button></div>
+  <p style="text-align:center;margin:14px 0 0;opacity:.8">빛나는 칸 중 하나를 골라 이동하세요</p>
+  <div class="map" id="mapNodes"></div>
+</section>
+
+<!-- 전투 -->
+<section id="battle" class="screen">
+  <div class="topbar"><b id="bTitle">전투</b><span class="grow"></span><span class="chip" id="turnChip"></span><button class="btn ghost" style="padding:4px 12px;font-size:14px" data-deck>🂠 덱 보기</button></div>
+  <div class="field">
+    <div id="playerBox"></div>
+    <div class="enemies" id="enemyBox"></div>
+  </div>
+  <div class="bottom">
+    <div class="piles"><div class="energy" id="energy">3/3</div><span id="drawCount"></span><span id="discCount"></span></div>
+    <div class="hand" id="hand"></div>
+    <button class="btn endbtn" id="endTurn">턴 종료</button>
+  </div>
+</section>
+
+<!-- 휴식 -->
+<section id="rest" class="screen center">
+  <div style="font-size:80px">🔥</div>
+  <h1>휴식처</h1>
+  <p class="sub" id="restText"></p>
+  <button class="btn" id="restBtn">쉬기</button>
+</section>
+
+<!-- 결과 -->
+<section id="end" class="screen center">
+  <div style="font-size:80px" id="endIcon"></div>
+  <h1 id="endTitle"></h1>
+  <p class="sub" id="endText"></p>
+  <button class="btn" id="againBtn">다시 하기</button>
+</section>
+
+<!-- 카드 팩 보상 -->
+<div class="overlay" id="reward">
+  <div class="banner" id="rewardTitle">승리!</div>
+  <div id="rewardBody"></div>
+  <div id="rewardBtns" style="display:flex;gap:10px"></div>
+</div>
+
+<!-- 덱 보기 -->
+<div class="overlay" id="deckView">
+  <div class="banner" id="deckTitle">내 덱</div>
+  <div class="cardgrid" id="deckGrid"></div>
+  <button class="btn" id="deckClose">닫기</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   데이터: 카드 (임시 내용 — 이후 교과서 개념으로 교체)
+   type: attack / skill / power
+   rarity: basic / common / uncommon / rare
+   target: true 이면 적 하나를 골라야 함
+   ========================================================= */
+const CARDS = {
+  strike:   {name:'타격',        cost:1, type:'attack', rarity:'basic',   icon:'🔨', target:true,  text:'피해 6',
+             play:(b,t)=>attack(b,t,6)},
+  defend:   {name:'방어',        cost:1, type:'skill',  rarity:'basic',   icon:'🛡️', text:'방어도 5',
+             play:(b)=>gainBlock(b,5)},
+  bash:     {name:'강타',        cost:2, type:'attack', rarity:'basic',   icon:'💥', target:true,  text:'피해 8\n취약 2',
+             play:(b,t)=>{attack(b,t,8);addStatus(t,'vuln',2)}},
+  twin:     {name:'연속 타격',   cost:1, type:'attack', rarity:'common',  icon:'⚒️', target:true,  text:'피해 4를 2번',
+             play:(b,t)=>{attack(b,t,4);attack(b,t,4)}},
+  sweep:    {name:'휩쓸기',      cost:1, type:'attack', rarity:'common',  icon:'🌀', text:'모든 적에게 피해 5',
+             play:(b)=>aliveEnemies(b).forEach(e=>attack(b,e,5))},
+  shieldbash:{name:'방패 밀치기',cost:1, type:'attack', rarity:'common',  icon:'🪵', target:true,  text:'방어도 5\n피해 5',
+             play:(b,t)=>{gainBlock(b,5);attack(b,t,5)}},
+  blueprint:{name:'설계도',      cost:0, type:'skill',  rarity:'common',  icon:'📐', text:'카드 2장 뽑기',
+             play:(b)=>drawCards(b,2)},
+  wall:     {name:'튼튼한 벽',   cost:2, type:'skill',  rarity:'common',  icon:'🧱', text:'방어도 13',
+             play:(b)=>gainBlock(b,13)},
+  analyze:  {name:'약점 분석',   cost:1, type:'skill',  rarity:'uncommon',icon:'🔍', target:true,  text:'약화 2\n카드 1장 뽑기',
+             play:(b,t)=>{addStatus(t,'weak',2);drawCards(b,1)}},
+  heavy:    {name:'무거운 일격', cost:2, type:'attack', rarity:'uncommon',icon:'🪓', target:true,  text:'피해 15',
+             play:(b,t)=>attack(b,t,15)},
+  repair:   {name:'응급 수리',   cost:1, type:'skill',  rarity:'uncommon',icon:'🩹', exhaust:true, text:'체력 6 회복\n소멸',
+             play:(b)=>healPlayer(6)},
+  focus:    {name:'집중',        cost:1, type:'power',  rarity:'uncommon',icon:'🎯', text:'이번 전투 동안\n힘 +2',
+             play:(b)=>addStatus(b.p,'str',2)},
+  overload: {name:'과부하',      cost:0, type:'skill',  rarity:'rare',    icon:'⚡', exhaust:true, text:'에너지 +2\n소멸',
+             play:(b)=>{b.p.energy+=2}},
+  machine:  {name:'자동화 기계', cost:2, type:'power',  rarity:'rare',    icon:'⚙️', text:'매 턴 시작 시\n방어도 6',
+             play:(b)=>addStatus(b.p,'auto',6)},
+  finisher: {name:'필살 일격',   cost:3, type:'attack', rarity:'rare',    icon:'☄️', target:true,  text:'피해 30',
+             play:(b,t)=>attack(b,t,30)},
+};
+const TYPE_NAME = {attack:'공격', skill:'기술', power:'능력'};
+const STARTER = ['strike','strike','strike','strike','strike','defend','defend','defend','defend','bash'];
+
+/* =========================================================
+   데이터: 몬스터 (임시) — pattern 순서대로 반복 행동
+   행동: atk(피해, 횟수), block, str(힘), weak/vuln(플레이어에게)
+   ========================================================= */
+const ENEMIES = {
+  gear:  {name:'녹슨 톱니',     icon:'⚙️', hp:[20,24], pattern:[{atk:6},{atk:6},{block:6,atk:3}]},
+  bot:   {name:'고장 로봇',     icon:'🤖', hp:[26,30], pattern:[{atk:8},{str:2,block:4},{atk:10}]},
+  bat:   {name:'먼지 박쥐',     icon:'🦇', hp:[12,15], pattern:[{atk:3,times:2},{weak:1,atk:2}]},
+  boiler:{name:'과열 보일러',   icon:'🔥', hp:[48,52], elite:true, pattern:[{atk:12},{vuln:2,atk:6},{block:10,str:3}]},
+  boss:  {name:'폐기물 거대괴수',icon:'👾', hp:[100,100], boss:true, pattern:[{atk:10},{atk:4,times:3},{block:15,str:3},{atk:20}]},
+};
+const NORMAL_FIGHTS = [['gear'],['bot'],['bat','bat'],['gear','bat']];
+const NODE_INFO = {
+  battle:{icon:'⚔️', label:'전투'},
+  elite: {icon:'💀', label:'정예'},
+  rest:  {icon:'🔥', label:'휴식'},
+  boss:  {icon:'👑', label:'보스'},
+};
+
+/* ========================= 유틸 ========================= */
+const $ = s=>document.querySelector(s);
+const rand = (a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick = arr=>arr[Math.floor(Math.random()*arr.length)];
+const shuffle = arr=>{for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr};
+const sleep = ms=>new Promise(r=>setTimeout(r,ms));
+let uidSeq = 0;
+const mkCard = id=>({id, uid:++uidSeq});
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1400)}
+
+function cardHTML(id, extra=''){
+  const c = CARDS[id];
+  return `<div class="card ${c.type} ${c.rarity} ${extra}" data-id="${id}">
+    <div class="cost">${c.cost}</div>
+    <div class="cname">${c.name}</div>
+    <div class="art">${c.icon}</div>
+    <div class="ctype">${TYPE_NAME[c.type]}${c.rarity==='rare'?' · 희귀':c.rarity==='uncommon'?' · 고급':''}</div>
+    <div class="ctext">${c.text.replace(/\n/g,'<br>')}</div>
+  </div>`;
+}
+
+/* ========================= 원정(런) ========================= */
+let G = null;   // 원정 전체 상태
+let B = null;   // 현재 전투 상태
+
+function genMap(){
+  // 6칸: 1칸 전투 → 2~5칸은 두 갈래 중 선택 → 6칸 보스
+  const steps = [['battle']];
+  const pool = ['battle','battle','elite','rest'];
+  for(let i=0;i<4;i++){
+    let a = pick(pool), c = pick(pool);
+    while(c===a && Math.random()<.7) c = pick(pool);
+    steps.push([a,c]);
+  }
+  steps.push(['boss']);
+  return steps;
+}
+
+function newRun(){
+  G = {hp:70, maxHp:70, deck:STARTER.map(mkCard), step:0, map:genMap(), path:[]};
+  showMap();
+}
+
+function showMap(){
+  $('#mapHp').textContent = `❤️ ${G.hp}/${G.maxHp} · 🂠 ${G.deck.length}장`;
+  const box = $('#mapNodes'); box.innerHTML = '';
+  G.map.forEach((opts,i)=>{
+    if(i>0){const ar=document.createElement('div');ar.className='arrow';ar.textContent='➜';box.appendChild(ar)}
+    const col = document.createElement('div'); col.className='step';
+    col.innerHTML = `<div class="lbl">${i+1}칸</div>`;
+    opts.forEach((kind,k)=>{
+      const n = document.createElement('button');
+      const info = NODE_INFO[kind];
+      n.className = 'node ' + (i<G.step ? 'done' : i===G.step ? 'avail' : 'locked');
+      if(i<G.step && G.path[i]!==k) n.style.opacity = .15;
+      n.innerHTML = `${info.icon}<small>${info.label}</small>`;
+      if(i===G.step) n.onclick = ()=>enterNode(kind,k);
+      col.appendChild(n);
+    });
+    box.appendChild(col);
+  });
+  show('map');
+}
+
+function enterNode(kind, k){
+  G.path[G.step] = k;
+  if(kind==='rest') return showRest();
+  if(kind==='battle') return startBattle(pick(NORMAL_FIGHTS),'battle');
+  if(kind==='elite') return startBattle(['boiler'],'elite');
+  if(kind==='boss') return startBattle(['boss'],'boss');
+}
+
+function advance(){
+  G.step++;
+  if(G.step>=G.map.length) return endGame(true);
+  showMap();
+}
+
+/* ========================= 휴식 ========================= */
+function showRest(){
+  const heal = Math.ceil(G.maxHp*0.3);
+  $('#restText').textContent = `체력을 ${heal} 회복합니다. (현재 ${G.hp}/${G.maxHp})`;
+  $('#restBtn').onclick = ()=>{G.hp=Math.min(G.maxHp,G.hp+heal); toast(`❤️ +${heal}`); advance()};
+  show('rest');
+}
+
+/* ========================= 전투 ========================= */
+function startBattle(keys, kind){
+  B = {
+    kind,
+    p:{isPlayer:true, block:0, energy:3, maxEnergy:3, st:{}},
+    enemies: keys.map((k,i)=>{const d=ENEMIES[k];const hp=rand(d.hp[0],d.hp[1]);
+      return {key:k, idx:i, name:d.name, icon:d.icon, hp, max:hp, block:0, st:{}, pat:i%d.pattern.length, intent:null}}),
+    draw: shuffle(G.deck.map(c=>({...c}))), hand:[], discard:[], exhaust:[],
+    selected:null, busy:false, turn:0, fx:[],
+  };
+  B.enemies.forEach(e=>setIntent(e));
+  $('#bTitle').textContent = kind==='boss'?'👑 보스 전투':kind==='elite'?'💀 정예 전투':'⚔️ 전투';
+  show('battle');
+  startPlayerTurn();
+}
+
+const aliveEnemies = b=>b.enemies.filter(e=>e.hp>0);
+
+function setIntent(e){
+  const d = ENEMIES[e.key];
+  e.intent = d.pattern[e.pat % d.pattern.length];
+  e.pat++;
+}
+
+function calcDamage(attacker, target, base){
+  let d = base + (attacker.st.str||0);
+  if(attacker.st.weak) d = Math.floor(d*0.75);
+  if(target.st.vuln) d = Math.floor(d*1.5);
+  return Math.max(0,d);
+}
+
+function dealDamage(target, amount){
+  let left = amount;
+  if(target.block>0){const used=Math.min(target.block,left);target.block-=used;left-=used;if(used)B.fx.push([target,`🛡${used}`,'blk'])}
+  if(target.isPlayer){G.hp=Math.max(0,G.hp-left)} else {target.hp=Math.max(0,target.hp-left)}
+  B.fx.push([target, left>0?`-${left}`:'막음', left>0?'dmg':'blk', 'hit']);
+}
+
+function attack(b, target, base){
+  if(!target || target.hp<=0) return;
+  dealDamage(target, calcDamage(b.p, target, base));
+}
+function gainBlock(b, n){b.p.block+=n; b.fx.push([b.p,`+${n}🛡`,'blk'])}
+function addStatus(ent, key, n){if(!ent)return; ent.st[key]=(ent.st[key]||0)+n}
+function healPlayer(n){const before=G.hp;G.hp=Math.min(G.maxHp,G.hp+n);B.fx.push([B.p,`+${G.hp-before}`,'heal'])}
+
+function drawCards(b, n){
+  for(let i=0;i<n;i++){
+    if(b.hand.length>=10) break;
+    if(!b.draw.length){ if(!b.discard.length) break; b.draw = shuffle(b.discard); b.discard=[]; }
+    b.hand.push(b.draw.pop());
+  }
+}
+
+function startPlayerTurn(){
+  B.turn++;
+  B.p.block = 0;
+  if(B.p.st.auto) gainBlock(B, B.p.st.auto);
+  B.p.energy = B.p.maxEnergy;
+  drawCards(B, 5);
+  B.busy = false;
+  render();
+}
+
+function canPlay(card){return CARDS[card.id].cost <= B.p.energy && !B.busy}
+
+function onCardClick(uid){
+  if(B.busy) return;
+  const card = B.hand.find(c=>c.uid===uid); if(!card) return;
+  const def = CARDS[card.id];
+  if(!canPlay(card)){toast('에너지가 부족해요');return}
+  if(B.selected===uid){B.selected=null;render();return}
+  if(def.target){
+    const alive = aliveEnemies(B);
+    if(alive.length===1) return playCard(card, alive[0]);
+    B.selected = uid; render(); toast('공격할 적을 고르세요'); return;
+  }
+  playCard(card, null);
+}
+
+function onEnemyClick(idx){
+  if(B.busy || B.selected==null) return;
+  const card = B.hand.find(c=>c.uid===B.selected);
+  const e = B.enemies[idx];
+  if(card && e.hp>0) playCard(card, e);
+}
+
+function playCard(card, target){
+  const def = CARDS[card.id];
+  B.selected = null;
+  B.p.energy -= def.cost;
+  B.hand = B.hand.filter(c=>c.uid!==card.uid);
+  def.play(B, target);
+  if(def.exhaust || def.type==='power') B.exhaust.push(card); else B.discard.push(card);
+  render();
+  checkBattleEnd();
+}
+
+function checkBattleEnd(){
+  if(G.hp<=0){B.busy=true; setTimeout(()=>endGame(false),700); return true}
+  if(!aliveEnemies(B).length){B.busy=true; setTimeout(winBattle,700); return true}
+  return false;
+}
+
+function tickStatuses(ent){
+  ['weak','vuln'].forEach(k=>{ if(ent.st[k]){ent.st[k]--; if(!ent.st[k]) delete ent.st[k]} });
+}
+
+async function endTurn(){
+  if(B.busy) return;
+  B.busy = true; B.selected = null;
+  B.discard.push(...B.hand); B.hand = [];
+  tickStatuses(B.p);
+  render();
+  await sleep(300);
+  for(const e of aliveEnemies(B)){
+    e.block = 0;
+    const it = e.intent;
+    if(it.block){e.block+=it.block; B.fx.push([e,`+${it.block}🛡`,'blk'])}
+    if(it.str){addStatus(e,'str',it.str); B.fx.push([e,`힘 +${it.str}`,'info'])}
+    if(it.weak){addStatus(B.p,'weak',it.weak); B.fx.push([B.p,`약화 ${it.weak}`,'info'])}
+    if(it.vuln){addStatus(B.p,'vuln',it.vuln); B.fx.push([B.p,`취약 ${it.vuln}`,'info'])}
+    render(); flashAct(e.idx); await sleep(200);
+    if(it.atk){
+      for(let i=0;i<(it.times||1);i++){
+        dealDamage(B.p, calcDamage(e, B.p, it.atk));
+        render(); await sleep(220);
+        if(G.hp<=0) break;
+      }
+    }
+    tickStatuses(e);
+    setIntent(e);
+    render();
+    if(checkBattleEnd()) return;
+    await sleep(420);
+  }
+  startPlayerTurn();
+}
+
+function flashAct(idx){
+  const el = document.querySelector(`[data-enemy="${idx}"]`);
+  if(el){el.classList.remove('act');void el.offsetWidth;el.classList.add('act')}
+}
+
+/* ---------- 전투 화면 그리기 ---------- */
+function statusHTML(st){
+  const L = {str:'💪힘',weak:'😵약화',vuln:'💔취약',auto:'⚙️자동'};
+  return Object.entries(st).filter(([,v])=>v).map(([k,v])=>`<span class="st">${L[k]} ${v}</span>`).join('');
+}
+
+function intentText(e){
+  const it = e.intent, parts=[];
+  if(it.atk){const d=calcDamage(e,B.p,it.atk);parts.push(`🗡️ ${d}${it.times>1?'×'+it.times:''}`)}
+  if(it.block) parts.push('🛡️');
+  if(it.str) parts.push('⬆️');
+  if(it.weak||it.vuln) parts.push('☠️');
+  return parts.join(' ');
+}
+
+function entHTML(name, icon, hp, max, block, st, extra){
+  return `${block>0?`<div class="blk">🛡${block}</div>`:''}
+    ${extra||''}
+    <div class="face">${icon}</div>
+    <div class="bar"><i style="transform:scaleX(${Math.max(0,hp/max)})"></i><span>${hp}/${max}</span></div>
+    <div class="nm">${name}</div>
+    <div class="sts">${statusHTML(st)}</div>`;
+}
+
+function render(){
+  if(!B) return;
+  // 플레이어
+  const pb = $('#playerBox');
+  pb.className = 'ent'; pb.dataset.player = '1';
+  pb.innerHTML = entHTML('나', '🧑‍🔧', G.hp, G.maxHp, B.p.block, B.p.st, '<div style="height:24px"></div>');
+  // 적
+  const eb = $('#enemyBox'); eb.innerHTML='';
+  B.enemies.forEach(e=>{
+    const d = document.createElement('div');
+    d.className = 'ent' + (e.hp<=0?' dead':'') + (B.selected!=null && e.hp>0?' targetable':'');
+    d.dataset.enemy = e.idx;
+    d.innerHTML = entHTML(e.name, e.icon, e.hp, e.max, e.block, e.st, e.hp>0?`<div class="intent">${intentText(e)}</div>`:'<div style="height:24px"></div>');
+    d.onclick = ()=>onEnemyClick(e.idx);
+    eb.appendChild(d);
+  });
+  // 손패
+  const h = $('#hand'); h.innerHTML='';
+  B.hand.forEach(c=>{
+    const wrap = document.createElement('div');
+    wrap.innerHTML = cardHTML(c.id, (canPlay(c)?'':'unplayable') + (B.selected===c.uid?' sel':''));
+    const el = wrap.firstElementChild;
+    el.onclick = ()=>onCardClick(c.uid);
+    h.appendChild(el);
+  });
+  $('#energy').textContent = `${B.p.energy}/${B.p.maxEnergy}`;
+  $('#drawCount').textContent = `뽑을 더미 ${B.draw.length}`;
+  $('#discCount').textContent = `버린 더미 ${B.discard.length}`;
+  $('#turnChip').textContent = `${B.turn}턴`;
+  $('#endTurn').disabled = B.busy;
+  flushFx();
+}
+
+function flushFx(){
+  const fx = B.fx; B.fx = [];
+  fx.forEach(([ent,text,cls,anim],i)=>{
+    const el = ent.isPlayer ? $('#playerBox') : document.querySelector(`[data-enemy="${ent.idx}"]`);
+    if(!el) return;
+    if(anim==='hit'){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}
+    const r = el.getBoundingClientRect();
+    const f = document.createElement('div');
+    f.className = 'floater '+cls; f.textContent = text;
+    f.style.left = (r.left + r.width/2 - 20 + (i%3)*14) + 'px';
+    f.style.top = (r.top + r.height*0.3 - (i%3)*10) + 'px';
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(), 900);
+  });
+}
+
+/* ========================= 승리 → 카드 팩 보상 ========================= */
+function rollRarity(rarePack){
+  const r = Math.random()*100;
+  if(rarePack) return r<30?'rare':r<80?'uncommon':'common';
+  return r<8?'rare':r<35?'uncommon':'common';
+}
+function rollPack(rarePack){
+  const ids = [];
+  while(ids.length<3){
+    const rar = rollRarity(rarePack);
+    const pool = Object.keys(CARDS).filter(k=>CARDS[k].rarity===rar && !ids.includes(k));
+    if(pool.length) ids.push(pick(pool));
+  }
+  // 정예 팩은 최소 1장 희귀 보장
+  if(rarePack && !ids.some(k=>CARDS[k].rarity==='rare')){
+    const rares = Object.keys(CARDS).filter(k=>CARDS[k].rarity==='rare' && !ids.includes(k));
+    ids[2] = pick(rares);
+  }
+  return ids;
+}
+
+function winBattle(){
+  if(B.kind==='boss'){ B=null; return endGame(true) }
+  const rarePack = B.kind==='elite';
+  B = null;
+  const ov = $('#reward');
+  $('#rewardTitle').textContent = rarePack ? '정예 처치! 희귀 카드 팩 획득' : '승리! 카드 팩 획득';
+  $('#rewardBody').innerHTML = `<div class="pack ${rarePack?'rare':''}" id="pack"><div class="pi">${rarePack?'🌟':'🎁'}</div>${rarePack?'희귀 팩':'카드 팩'}<div style="font-size:13px;font-weight:400;margin-top:8px">눌러서 열기</div></div>`;
+  $('#rewardBtns').innerHTML = '';
+  ov.classList.add('on');
+  $('#pack').onclick = e=>{
+    e.currentTarget.onclick = null;
+    e.currentTarget.classList.add('tear');
+    setTimeout(()=>openPack(rollPack(rarePack)), 450);
+  };
+}
+
+function openPack(ids){
+  $('#rewardTitle').textContent = '카드 1장을 골라 덱에 넣으세요';
+  const body = $('#rewardBody');
+  body.innerHTML = `<div class="cardgrid">${ids.map((id,i)=>`<div class="flip hidden" data-i="${i}"><div class="inner">${cardHTML(id)}<div class="back">❔</div></div></div>`).join('')}</div>`;
+  const flips = [...body.querySelectorAll('.flip')];
+  flips.forEach((f,i)=>setTimeout(()=>f.classList.remove('hidden'), 250+i*350));
+  let chosen = null;
+  const btns = $('#rewardBtns');
+  btns.innerHTML = `<button class="btn ghost" id="skipBtn">건너뛰기</button><button class="btn" id="takeBtn" disabled>덱에 넣기</button>`;
+  flips.forEach((f,i)=>f.onclick=()=>{
+    if(f.classList.contains('hidden')) return;
+    flips.forEach(x=>x.classList.remove('picked')); f.classList.add('picked'); chosen=i; $('#takeBtn').disabled=false;
+  });
+  $('#skipBtn').onclick = ()=>closeReward();
+  $('#takeBtn').onclick = ()=>{ if(chosen==null) return; G.deck.push(mkCard(ids[chosen])); toast(`'${CARDS[ids[chosen]].name}' 카드를 덱에 넣었어요`); closeReward(); };
+}
+
+function closeReward(){$('#reward').classList.remove('on'); advance()}
+
+/* ========================= 종료 ========================= */
+function endGame(win){
+  B = null;
+  $('#endIcon').textContent = win?'🏆':'💀';
+  $('#endTitle').textContent = win?'원정 성공!':'원정 실패…';
+  $('#endText').textContent = win
+    ? `보스를 물리쳤어요! 최종 덱 ${G.deck.length}장, 남은 체력 ${G.hp}/${G.maxHp}`
+    : `${G.step+1}칸에서 쓰러졌어요. 덱을 더 강하게 만들어 다시 도전해 보세요.`;
+  show('end');
+}
+
+/* ========================= 덱 보기 ========================= */
+function openDeck(){
+  const ids = G.deck.map(c=>c.id).sort((a,b)=>Object.keys(CARDS).indexOf(a)-Object.keys(CARDS).indexOf(b));
+  $('#deckTitle').textContent = `내 덱 (${ids.length}장)`;
+  $('#deckGrid').innerHTML = ids.map(id=>cardHTML(id)).join('');
+  $('#deckView').classList.add('on');
+}
+
+/* ========================= 이벤트 연결 ========================= */
+$('#startBtn').onclick = newRun;
+$('#againBtn').onclick = ()=>show('title');
+$('#endTurn').onclick = endTurn;
+document.querySelectorAll('[data-deck]').forEach(b=>b.onclick=openDeck);
+$('#deckClose').onclick = ()=>$('#deckView').classList.remove('on');
+</script>
+</body>
+</html>
