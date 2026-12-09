@@ -29,21 +29,21 @@
 
   // ------------------------------------------------------------- 비급 15종
   const SECRETS = {
-    cheolpo:   { name: '철포삼', type: 'common', desc: '최대 체력 +15 (지금 체력도 +15)', gain(r) { r.hpMax += 15; r.hp += 15; } },
-    ungi:      { name: '운기조식', type: 'common', desc: '막기에 성공하면 내공 +8', mod: { qiOnBlock: 8 } },
-    seonsu:    { name: '선수필승', type: 'common', desc: '전투를 내공 40으로 시작한다', mod: { startQi: 40 } },
-    heup:      { name: '흡혈공', type: 'common', desc: '적중할 때마다 체력 1 회복', mod: { lifesteal: 1 } },
-    yeonhwan:  { name: '연환각', type: 'common', desc: '3연계 마무리 피해 +50%', mod: { finMul: 1.5 } },
-    gyeonggong:{ name: '경공술', type: 'common', desc: '경공(앞·뒤 두 번) 중 무적 시간 2배', mod: { dashInv: true } },
-    geumgang:  { name: '금강불괴', type: 'common', desc: '받는 피해 -10%', mul: { def: 0.9 } },
-    kwaegeom:  { name: '쾌검술', type: 'common', desc: '주는 피해 +10%', mul: { atk: 1.1 } },
+    cheolpo:   { name: '철포삼', type: 'common', desc: '최대 체력 +15 (지금 체력도 +15)', gain(r) { r.hpMax += 15; r.hp += 15; }, up: { desc: '최대 체력 +15 더 (모두 +30)', gain(r) { r.hpMax += 15; r.hp += 15; } } },
+    ungi:      { name: '운기조식', type: 'common', desc: '막기에 성공하면 내공 +8', mod: { qiOnBlock: 8 }, up: { desc: '막기에 성공하면 내공 +16', mod: { qiOnBlock: 16 } } },
+    seonsu:    { name: '선수필승', type: 'common', desc: '전투를 내공 40으로 시작한다', mod: { startQi: 40 }, up: { desc: '전투를 내공 70으로 시작한다', mod: { startQi: 70 } } },
+    heup:      { name: '흡혈공', type: 'common', desc: '적중할 때마다 체력 1 회복', mod: { lifesteal: 1 }, up: { desc: '적중할 때마다 체력 2 회복', mod: { lifesteal: 2 } } },
+    yeonhwan:  { name: '연환각', type: 'common', desc: '3연계 마무리 피해 +50%', mod: { finMul: 1.5 }, up: { desc: '3연계 마무리 피해 +100%', mod: { finMul: 2 } } },
+    gyeonggong:{ name: '경공술', type: 'common', desc: '경공(앞·뒤 두 번) 중 무적 시간 2배', mod: { dashInv: true }, up: { desc: '경공 무적 2배 · 받는 피해 -6%', mod: { dashInv: true }, mul: { def: 0.94 } } },
+    geumgang:  { name: '금강불괴', type: 'common', desc: '받는 피해 -10%', mul: { def: 0.9 }, up: { desc: '받는 피해 -20%', mul: { def: 0.8 } } },
+    kwaegeom:  { name: '쾌검술', type: 'common', desc: '주는 피해 +10%', mul: { atk: 1.1 }, up: { desc: '주는 피해 +22%', mul: { atk: 1.22 } } },
     hwasan_l:  { name: '매화이십사수', type: 'heritage', sect: 'hwasan', desc: '매화낙영이 3타로 늘어난다' },
-    jongnam_l: { name: '천하삼분검', type: 'heritage', sect: 'jongnam', desc: '간파 반격 피해 +60%', mod: { ripMul: 1.6 } },
-    peng_l:    { name: '혼원벽력도', type: 'heritage', sect: 'peng', desc: '버팀 중 받는 피해 -50%', mod: { armorDef: 0.5 } },
+    jongnam_l: { name: '천하삼분검', type: 'heritage', sect: 'jongnam', desc: '간파 반격 피해 +60%', mod: { ripMul: 1.6 }, up: { desc: '간파 반격 피해 +120%', mod: { ripMul: 2.2 } } },
+    peng_l:    { name: '혼원벽력도', type: 'heritage', sect: 'peng', desc: '버팀 중 받는 피해 -50%', mod: { armorDef: 0.5 }, up: { desc: '버팀 중 받는 피해 -75%', mod: { armorDef: 0.25 } } },
     shaolin_l: { name: '금종조', type: 'heritage', sect: 'shaolin', desc: '백보신권 권풍이 2발 나간다' },
     tang_l:    { name: '칠보추혼', type: 'heritage', sect: 'tang', desc: '독무의 피해 2배' },
-    emei_l:    { name: '금정심법', type: 'heritage', sect: 'emei', desc: '막기에 성공하면 내공 +6 · 받는 피해 -8%', mod: { qiOnBlock: 6 }, mul: { def: 0.92 } },
-    jegal_l:   { name: '팔진천기도', type: 'heritage', sect: 'jegal', desc: '주는 피해 +6% · 막기에 성공하면 내공 +4', mod: { qiOnBlock: 4 }, mul: { atk: 1.06 } },
+    emei_l:    { name: '금정심법', type: 'heritage', sect: 'emei', desc: '막기에 성공하면 내공 +6 · 받는 피해 -8%', mod: { qiOnBlock: 6 }, mul: { def: 0.92 }, up: { desc: '막기 성공 내공 +12 · 받는 피해 -15%', mod: { qiOnBlock: 12 }, mul: { def: 0.85 } } },
+    jegal_l:   { name: '팔진천기도', type: 'heritage', sect: 'jegal', desc: '주는 피해 +6% · 막기에 성공하면 내공 +4', mod: { qiOnBlock: 4 }, mul: { atk: 1.06 }, up: { desc: '주는 피해 +12% · 막기 성공 내공 +8', mod: { qiOnBlock: 8 }, mul: { atk: 1.12 } } },
     gwisu_s:   { name: '귀수의 조법', type: 'stolen', desc: '적중하면 출혈 (3초간 지속 피해)', mod: { bleed: true } },
     hyeoldo_s: { name: '혈도의 광기', type: 'stolen', desc: '체력 30% 이하일 때 주는 피해 +40%', mod: { berserk: true } },
     muhyeong_s:{ name: '무형검의 심법', type: 'stolen', desc: '주는 피해 +15% · 내공 30으로 시작', mod: { startQi: 30 }, mul: { atk: 1.15 } },
@@ -57,6 +57,59 @@
     { k: '흡혈', desc: '때릴 때마다 체력 회복', mods: { lifesteal: 2 } },
     { k: '쾌검', desc: '주는 피해 +20%', mods: { atk: 1.2 } },
   ];
+  // 법보 — 들고 다니면 복수행의 규칙이 바뀐다 (그림이 없으면 낙관 글자로 그린다)
+  const RELICS = {
+    okpae:     { name: '매화 옥패', hanja: '玉', desc: '전투를 내공 +25 더 갖고 시작한다', mod: { startQi: 25 } },
+    hyeolok:   { name: '혈옥 반지', hanja: '血', desc: '전투에 이길 때마다 체력 +8' },
+    hosim:     { name: '호심경', hanja: '鏡', desc: '받는 피해 -12%', mul: { def: 0.88 } },
+    gwimyeon:  { name: '귀면 탈', hanja: '鬼', desc: '주는 피해 +15% · 받는 피해 +8%', mul: { atk: 1.15, def: 1.08 } },
+    geumseom:  { name: '금두꺼비', hanja: '金', desc: '전투에 이길 때마다 은자 +10' },
+    horo:      { name: '술 호리병', hanja: '酒', desc: '전투에 들어가기 전 체력 +6' },
+    yeomju:    { name: '낡은 염주', hanja: '念', desc: '적을 살려 보낼 때 체력 +10' },
+    bujeok:    { name: '피 묻은 부적', hanja: '符', desc: '적을 벨 때 은자 +10' },
+    bisu:      { name: '쌍비수', hanja: '匕', desc: '적중하면 출혈 (3초간 지속 피해)', mod: { bleed: true } },
+    dongyeong: { name: '청동 거울', hanja: '銅', desc: '간파 반격 피해 +40%', mul: { ripMul: 1.4 } },
+    yeouiju:   { name: '여의주', hanja: '珠', desc: '객잔 · 상인 값 20% 할인' },
+    sansam:    { name: '천년 산삼', hanja: '蔘', desc: '얻는 즉시 최대 체력 +12', gain(r) { r.hpMax += 12; r.hp += 12; } },
+    pungdae:   { name: '바람 띠', hanja: '風', desc: '막기에 성공하면 내공 +5', mod: { qiOnBlock: 5 } },
+    baduk:     { name: '사부의 바둑돌', hanja: '棋', desc: '원수전에서 주는 피해 +15%' },
+    inju:      { name: '인주 함', hanja: '印', desc: '전투 목표 보상이 두 배' },
+    heukhyang: { name: '검은 향', hanja: '香', desc: '장이 바뀔 때 체력을 30% 더 회복' },
+    yaknang:   { name: '약낭', hanja: '藥', desc: '금창약을 3개까지 지닌다 · 얻을 때 금창약 1개', gain(r) { r.potions = Math.min(3, (r.potions || 0) + 1); } },
+    hyunggeom: { name: '흉검', hanja: '凶', cursed: true, desc: '주는 피해 +25% · 전투에 들어갈 때마다 체력 -5', mul: { atk: 1.25 } },
+  };
+  G.RELICS = RELICS;
+  // 전투 목표 — 지도에서 미리 보이고, 해내면 은자 · 한을 더 준다
+  const OBJS = {
+    nohit: { name: '무상', desc: '체력을 10 넘게 잃지 않고 이긴다', ok: (s) => s.lost <= 10, fail: (s) => s.lost > 10 },
+    fast:  { name: '속전', desc: '25초 안에 이긴다', ok: (s) => s.frames <= 1500, fail: (s) => s.frames > 1500 },
+    combo: { name: '연격', desc: '4연격 이상을 넣는다', ok: (s) => s.maxCombo >= 4, done: (s) => s.maxCombo >= 4 },
+    ult:   { name: '필살', desc: '필살기로 끝낸다', ok: (s) => s.byUlt },
+  };
+  G.RUN_OBJS = OBJS;
+  // 한(恨)의 사당 — 쓰러질 때마다 쌓인 한으로 다음 복수행을 준비한다
+  const META = 'gangho_meta';
+  G.Meta = { get() { return Object.assign({}, LS.get(META) || {}); }, set(m) { LS.set(META, m); } };
+  const UNLOCKS = [
+    { k: 'silver', name: '노잣돈', max: 3, cost: [30, 60, 100], desc: (lv) => `시작 은자 +20씩 (지금 +${lv * 20})` },
+    { k: 'body', name: '단련된 몸', max: 3, cost: [40, 80, 130], desc: (lv) => `시작 최대 체력 +8씩 (지금 +${lv * 8})` },
+    { k: 'potion', name: '상비약', max: 1, cost: [50], desc: () => '금창약 1개를 품고 시작한다' },
+    { k: 'insight', name: '풍문 듣기', max: 1, cost: [60], desc: () => '지도에서 풍문(?) 길의 정체가 보인다' },
+    { k: 'regular', name: '객잔 단골', max: 1, cost: [70], desc: () => '객잔 · 상인 값 10% 할인' },
+    { k: 'relic', name: '가보', max: 1, cost: [90], desc: () => '법보 하나를 들고 시작한다' },
+    { k: 'secret', name: '첫 비급', max: 1, cost: [120], desc: () => '시작할 때 비급 3권 중 1권을 고른다' },
+  ];
+  const MYST = { ev: '기연이 기다린다', ambush: '매복이 숨어 있다', silver: '묻힌 은자가 있다', relic: '주인 잃은 법보가 있다' };
+  // 새 그림 (없으면 기존 그림으로 대신)
+  const FALLBACK = { bg_shrine: 'bg_grave', ev_gamble: 'bg_inn', ev_shrine: 'bg_grave', ev_spy: 'bg_hyeolwolya', ev_merchant: 'bg_inn', ev_cursed: 'bg_hyeolwolya', ev_ronin: 'bg_inn', ev_train: 'bg_grave' };
+  const RUN_EXTRA = ['ui_node_treasure', 'ui_node_train', 'ui_node_mystery', 'ui_card_relic', 'npc_merchant', 'npc_spy', 'npc_ronin', ...Object.keys(FALLBACK), ...Object.keys(RELICS).map((k) => 'relic_' + k)];
+  G.RUN_EXTRA = RUN_EXTRA;
+  for (const n of RUN_EXTRA) G.ALL_IMAGES.add(n); // 처음엔 받지 않고 복수행에 들어갈 때 받는다
+  const ADD = { qiOnBlock: 1, startQi: 1, lifesteal: 1 };
+  function applyMods(m, mod, mul) {
+    if (mod) for (const k in mod) { const v = mod[k]; if (typeof v === 'boolean') m[k] = m[k] || v; else if (ADD[k]) m[k] += v; else m[k] *= v; }
+    if (mul) for (const k in mul) m[k] *= mul[k];
+  }
   // 엔딩
   const ENDINGS = {
     hyeopgaek: { name: '협객', hanja: '俠客', img: 'end_hyeopgaek', how: '협기로 끝까지 간다', lines: ['무영루는 무너졌고, 나는 칼을 거두었다.', '살려 보낸 자들이 강호에 내 이름을 전한다.', '복수 대신 협(俠)을 남긴 길이었다.'] },
@@ -110,8 +163,10 @@
     tang:    ['사천의 독이 듣지 않는 자들이 왔다.', '가주는 독침 하나 쏘지 못하고 쓰러졌다.', '당가의 빚은 반드시 갚는다.'],
   };
   const MASTER_IMG = { hwasan: 'npc_master_hwasan', jongnam: 'npc_master_jongnam', peng: 'npc_master_paeng', shaolin: 'npc_master_sorim', tang: 'npc_master_dang', emei: 'npc_master_emei', jegal: 'npc_master_jegal' };
-  const NODE_NAME = { duel: '결투', chase: '추격', inn: '객잔', encounter: '기연', grave: '사부의 묘', boss: '원수' };
-  const NODE_DESC = { duel: '무영루에 매수된 무인과 1:1', chase: '강한 정예 · 이기면 단서', inn: '회복 · 비급 구매 · 정보', encounter: '무슨 일이 생길지 모른다', grave: '사부의 유산 또는 회복', boss: '원수와의 결전 (3판 2선승)' };
+  const NODE_NAME = { duel: '결투', chase: '추격', inn: '객잔', encounter: '기연', grave: '사부의 묘', boss: '원수', treasure: '보물', train: '수련터', mystery: '풍문' };
+  const NODE_DESC = { duel: '무영루에 매수된 무인과 1:1', chase: '강한 정예 · 이기면 단서 · 법보를 떨굴 때가 있다', inn: '회복 · 비급 · 법보 · 정보', encounter: '사람을 만난다 · 선택이 뒤에 돌아온다', grave: '사부의 유산 또는 회복', boss: '원수와의 결전 (3판 2선승) · 이기면 법보',
+    treasure: '법보 3개 중 하나를 챙긴다', train: '비급을 오의로 끌어올리거나 몸을 단련한다', mystery: '기연 · 매복 · 은자 · 법보 중 무엇일지 모른다' };
+  const NODE_HANJA = { treasure: '寶', train: '修', mystery: '謎', duel: '決', chase: '追', inn: '客', encounter: '奇', grave: '墓', boss: '仇' };
 
   // ------------------------------------------------------------- 유틸
   const pickW = (rng, w) => { let t = 0; for (const k in w) t += w[k]; let x = rng() * t; for (const k in w) { x -= w[k]; if (x <= 0) return k; } return Object.keys(w)[0]; };
@@ -124,18 +179,29 @@
     m.firstHit = f.length ? Math.min(...f) : (m.counter ? m.counter[0] : 999); return m;
   }
 
-  function genMap(seed) {
+  function genMap(seed, ch = 1) {
     const rng = G.seeded(seed), cols = [];
     for (let c = 0; c < 7; c++) {
       const n = c === 3 || c === 6 ? 1 : c === 0 ? 2 : 2 + (rng() < 0.5 ? 1 : 0), col = [];
       for (let i = 0; i < n; i++) {
-        let type = c === 6 ? 'boss' : c === 3 ? 'grave' : c === 0 ? 'duel' : pickW(rng, { duel: 45, chase: 15, inn: 15, encounter: 15 });
+        let type = c === 6 ? 'boss' : c === 3 ? 'grave' : c === 0 ? 'duel'
+          : pickW(rng, c <= 2 ? { duel: 40, chase: 10, inn: 9, encounter: 14, mystery: 15, treasure: 6, train: 6 } : { duel: 32, chase: 15, inn: 13, encounter: 12, mystery: 12, treasure: 7, train: 9 });
         if (c === 5 && type === 'chase' && rng() < 0.5) type = 'inn'; // 원수 직전엔 쉼터가 조금 더 자주
-        const ys = n === 1 ? [560] : n === 2 ? [430, 700] : [360, 565, 770];
-        col.push({ id: c * 10 + i, c, i, type, next: [], done: false, x: 250 + c * 236 + (rng() - 0.5) * 40, y: ys[i] + (rng() - 0.5) * 50 });
+        const ys = n === 1 ? [530] : n === 2 ? [420, 650] : [345, 535, 725];
+        const nd = { id: c * 10 + i, c, i, type, next: [], done: false, x: 250 + c * 236 + (rng() - 0.5) * 40, y: ys[i] + (rng() - 0.5) * 40 };
+        // 싸움 길: 적 특성과 목표를 미리 정해 지도에 보여 준다
+        if (type === 'duel' || type === 'chase') {
+          const tc = type === 'chase' ? [0.3, 1, 1, 1][ch - 1] : [0.15, 0.35, 0.55, 0.75][ch - 1];
+          nd.trait = rng() < tc ? (rng() * TRAITS.length) | 0 : -1;
+          nd.obj = Object.keys(OBJS)[(rng() * 4) | 0];
+        }
+        if (type === 'mystery') nd.myst = pickW(rng, { ev: 48, ambush: 20, silver: 16, relic: 16 });
+        col.push(nd);
       }
       cols.push(col);
     }
+    // 장마다 보물이나 수련터가 적어도 하나는 있게
+    if (!cols.flat().some((n) => n.type === 'treasure' || n.type === 'train')) { const col = cols[rng() < 0.5 ? 4 : 5], nd = col[(rng() * col.length) | 0]; delete nd.trait; delete nd.obj; nd.type = rng() < 0.5 ? 'treasure' : 'train'; }
     for (let c = 0; c < 6; c++) {
       const a = cols[c], b = cols[c + 1];
       a.forEach((nd, i) => {
@@ -161,14 +227,18 @@
     // ----- 시작 · 저장
     newRun(sect, diff = 1) {
       const base = G.SECTS[sect];
-      this.r = { v: 1, sect, diff, ch: 1, seed: (Math.random() * 1e9) | 0, pos: null, hp: base.hp, hpMax: base.hp, silver: 30, clues: 0, karma: 0,
-        secrets: [], han: 0, benefactorUsed: false, bossBuff: false, kills: 0 };
-      this.r.map = genMap(this.r.seed + 1);
+      const M = G.Meta.get(), hp = base.hp + 8 * (M.body || 0);
+      this.r = { v: 1, sect, diff, ch: 1, seed: (Math.random() * 1e9) | 0, pos: null, hp, hpMax: hp, silver: 30 + 20 * (M.silver || 0), clues: 0, karma: 0,
+        secrets: [], han: 0, benefactorUsed: false, bossBuff: false, kills: 0, potions: M.potion ? 1 : 0, relics: [], up: [], flags: {}, startPick: !!M.secret };
+      this.r.map = genMap(this.r.seed + 1, 1);
+      if (M.relic) { const id = this.relicPool(1)[0]; if (id) this.gainRelic(id, true); }
+      G.need(RUN_EXTRA);
       G.Records.add((d) => { d.runs++; d.sects[sect] = (d.sects[sect] || 0) + 1; });
       this.toIntro(); this.g.go('run'); G.audio.startMusic('title');
     }
     continueRun() {
-      const s = LS.get(SAVE); if (!s) return false; this.r = s; this.g.go('run'); G.audio.startMusic('title');
+      const s = LS.get(SAVE); if (!s) return false; this.r = s; this.g.go('run'); G.audio.startMusic('title'); G.need(RUN_EXTRA);
+      s.relics = s.relics || []; s.up = s.up || []; s.flags = s.flags || {};
       const rs = s.resume;
       if (rs && typeof this[rs.fn] === 'function') { this.curNode = rs.node != null ? this.node(rs.node) : null; this.screen = 'map'; this[rs.fn](...(rs.args || [])); }
       else this.toMap();
@@ -186,9 +256,13 @@
 
     // ----- 화면 전환
     toIntro() { this.screen = 'intro'; this.page = 0; this.t = 0; }
+    introNext() {
+      this.page++; this.t = 0; if (this.page < 2) return;
+      if (this.r.startPick) { this.r.startPick = false; this.rewardCards('common', false, '사부가 남긴 첫 비급'); } else this.toMap();
+    }
     toMap() { this.screen = 'map'; this.sel = 0; this.t = 0; if (this.r) this.r.resume = null; this.save(); }
     panel(p) { this.screen = 'panel'; this.p = p; this.sel = Math.max(0, p.options.findIndex((o) => !o.disabled)); this.t = 0; }
-    cards(ids, title, onDone, skipText) { this.screen = 'cards'; this.cardIds = ids; this.cardTitle = title; this.cardDone = onDone; this.cardSkip = skipText || '넘긴다 (은자 +10)'; this.sel = 0; this.t = 0; }
+    cards(ids, title, onDone, skipText, kind) { this.screen = 'cards'; this.cardIds = ids; this.cardTitle = title; this.cardDone = onDone; this.cardSkip = skipText || '넘긴다 (은자 +10)'; this.cardKind = kind || 'secret'; this.sel = 0; this.t = 0; }
     toast(text) { this.g.toast = { text, t: 160 }; }
 
     // ----- 노드
@@ -198,6 +272,9 @@
       else if (nd.type === 'inn') this.inn();
       else if (nd.type === 'encounter') this.encounter();
       else if (nd.type === 'grave') this.grave();
+      else if (nd.type === 'treasure') this.relicCards('보물 — 하나만 챙길 수 있다', () => this.complete());
+      else if (nd.type === 'train') this.train();
+      else if (nd.type === 'mystery') this.mystery(nd);
     }
     complete() {
       const nd = this.curNode; if (nd) { nd.done = true; this.r.pos = nd.id; }
@@ -227,7 +304,9 @@
     }
     playerMods(isBoss) {
       const m = G.defaultMods(), r = this.r;
-      for (const id of r.secrets) { const s = SECRETS[id]; if (s.mod) Object.assign(m, s.mod); if (s.mul) for (const k in s.mul) m[k] *= s.mul[k]; }
+      for (const id of r.secrets) { const s = SECRETS[id], u = (r.up || []).includes(id) && s.up; applyMods(m, u ? u.mod : s.mod, u ? u.mul : s.mul); }
+      for (const id of r.relics || []) applyMods(m, RELICS[id].mod, RELICS[id].mul);
+      if (isBoss && this.hasRelic('baduk')) m.atk *= 1.15;
       if (r.karma >= 50) m.atk *= 1.15;   // 살기 50+
       if (r.karma >= 80) m.def *= 1.2;    // 주화입마: 받는 피해 +20%
       if (isBoss && r.bossBuff) m.atk *= 1.1;
@@ -270,40 +349,61 @@
       }
       return Object.assign({}, base, { name, title: '매수된 ' + base.name + ' 무인', hp: Math.round(base.hp * hpMul) });
     }
-    fight(kind) {
-      const r = this.r; this.fightKind = kind;
+    hasRelic(id) { return (this.r.relics || []).includes(id); }
+    fight(kind, opt = {}) {
+      const r = this.r, nd = this.curNode; this.fightKind = kind; this.fightOpt = opt;
+      if (this.hasRelic('horo')) r.hp = Math.min(r.hpMax, r.hp + 6);
+      if (this.hasRelic('hyunggeom')) r.hp = Math.max(1, r.hp - 5);
       const D = G.RUN_DIFF[r.diff ?? 1];
       const base = kind === 'hidden' ? HIDDEN.level : kind === 'boss' ? BOSSES[r.ch].level : kind === 'trial' ? 2 : kind === 'chase' ? Math.min(2, r.ch) : Math.min(2, r.ch - 1);
       const level = G.clamp(base + D.ai, 0, G.AI_LEVELS.length - 1);
       const enemy = this.enemySect(kind); enemy.hp = Math.round(enemy.hp * D.hp);
       const emods = { atk: D.atk };
       const tChance = kind === 'chase' ? [0.3, 1, 1, 1][r.ch - 1] : kind === 'duel' ? [0.15, 0.35, 0.55, 0.75][r.ch - 1] : 0;
-      if (Math.random() < tChance) {
-        const t = TRAITS[(Math.random() * TRAITS.length) | 0];
+      let t = null;
+      if (nd && nd.trait != null && kind === nd.type) t = nd.trait >= 0 ? TRAITS[nd.trait] : null; // 지도에서 미리 본 특성
+      else if (opt.forceTrait || Math.random() < tChance) t = TRAITS[(Math.random() * TRAITS.length) | 0];
+      const obj = kind === 'duel' || kind === 'chase' ? (nd && nd.obj && kind === nd.type ? nd.obj : Object.keys(OBJS)[(Math.random() * 4) | 0]) : null;
+      this.fightObj = obj;
+      const msg = [];
+      if (t) {
         Object.assign(emods, t.mods, { atk: D.atk * (t.mods.atk || 1) });
-        enemy.name = `${enemy.name} · ${t.k}`;
-        setTimeout(() => this.toast(`적의 특성 「${t.k}」 — ${t.desc}`), 50);
+        enemy.name = `${enemy.name} · ${t.k}`; msg.push(`적의 특성 「${t.k}」 ${t.desc}`);
       }
+      if (obj) msg.push(`목표 「${OBJS[obj].name}」 ${OBJS[obj].desc}`);
+      if (msg.length) setTimeout(() => this.toast(msg.join(' · ')), 50);
       this.g.startRunFight({
         player: this.playerSect(), enemy, level, need: kind === 'boss' || kind === 'hidden' ? 2 : 1,
         hp: r.hp, hpMax: r.hpMax, pmods: this.playerMods(kind === 'boss' || kind === 'hidden'), emods, potion: (r.potions || 0) > 0,
         stage: kind === 'hidden' ? HIDDEN.stage : CHAPTERS[r.ch].stage, stageName: kind === 'hidden' ? HIDDEN.stageName : CHAPTERS[r.ch].name, music: kind === 'boss' || kind === 'hidden' ? 'boss' : 'fight',
-        benefactor: r.karma <= -80 && !r.benefactorUsed,
+        benefactor: r.karma <= -80 && !r.benefactorUsed, obj,
       });
     }
     useBenefactor() { this.r.benefactorUsed = true; }
     usePotion() { this.r.potions = Math.max(0, (this.r.potions || 0) - 1); }
-    afterFight(win, hp) {
+    afterFight(win, hp, st) {
       const r = this.r, kind = this.fightKind; this.g.go('run'); G.audio.startMusic('title');
       if (!win) { this.death(); return; }
       r.hp = Math.max(1, Math.min(r.hpMax, Math.round(hp)));
+      const msg = [];
+      if (this.hasRelic('hyeolok')) { r.hp = Math.min(r.hpMax, r.hp + 8); msg.push('혈옥 반지 · 체력 +8'); }
+      if (this.hasRelic('geumseom')) { r.silver += 10; msg.push('금두꺼비 · 은자 +10'); }
+      const show = () => { if (msg.length) this.toast(msg.join(' · ')); };
+      show();
       if (kind === 'trial') { this.saveResume('rewardCards', ['common', false, '은거 고수의 가르침']); this.rewardCards('common', false, '은거 고수의 가르침'); return; }
       if (kind === 'boss') { this.saveResume('bossDefeated'); this.bossDefeated(); return; }
       if (kind === 'hidden') { r.hiddenWon = true; G.Records.add((d) => { d.kills++; d.bosses++; }); this.finish(); return; }
-      const silver = kind === 'chase' ? 25 : 15 + ((Math.random() * 11) | 0);
+      let silver = kind === 'chase' ? 25 : 15 + ((Math.random() * 11) | 0);
+      const o = this.fightObj && OBJS[this.fightObj];
+      if (o && st && o.ok(st)) { const b = 15 * (this.hasRelic('inju') ? 2 : 1); silver += b; r.han += 2; msg.push(`목표 「${o.name}」 달성 · 은자 +${b} · 한 +2`); G.Records.add((d) => { d.objs = (d.objs || 0) + 1; }); }
+      else if (o) msg.push(`목표 「${o.name}」 실패`);
+      if (r.wager) { silver += r.wager; msg.push(`내기에 이겼다 · 은자 +${r.wager}`); r.wager = 0; }
       r.silver += silver; r.han += kind === 'chase' ? 5 : 1; r.kills++;
       G.Records.add((d) => { d.kills++; });
-      if (kind === 'chase') { r.clues++; this.toast(`단서를 얻었다 (복수록 ${r.clues})`); }
+      if (kind === 'chase') { r.clues++; msg.push(`단서 +1 (복수록 ${r.clues})`); }
+      const relicP = kind === 'chase' ? 0.35 : (this.fightOpt && this.fightOpt.relicChance) || 0;
+      if (Math.random() < relicP) { const id = this.relicPool(1)[0]; if (id) { this.gainRelic(id, true); msg.push(`적이 떨군 법보 「${RELICS[id].name}」`); } }
+      this.fightObj = null; this.fightOpt = null; show();
       this.saveResume('mercy', [silver]);
       this.mercy(silver);
     }
@@ -311,9 +411,9 @@
       this.panel({
         bg: 'bg_hyeolwolya', title: '쓰러진 적', lines: ['적이 무릎을 꿇고 목숨을 구걸한다.', `적의 전대에서 은자 ${silver}냥을 챙겼다.`],
         options: [
-          { label: '벤다', note: '살기 +15 · 탈취 무공이 보상에 섞인다', fn: () => { this.addKarma(15); G.audio.play('hitH'); this.rewardCards('common', true); } },
-          { label: '살려 보낸다', note: '협기 +15 · 은자나 단서를 줄 때가 있다', fn: () => {
-            this.addKarma(-15); const r = this.r;
+          { label: '벤다', note: '살기 +15 · 탈취 무공이 보상에 섞인다' + (this.hasRelic('bujeok') ? ' · 부적: 은자 +10' : ''), fn: () => { this.addKarma(15); if (this.hasRelic('bujeok')) this.r.silver += 10; G.audio.play('hitH'); this.rewardCards('common', true); } },
+          { label: '살려 보낸다', note: '협기 +15 · 은자나 단서를 줄 때가 있다' + (this.hasRelic('yeomju') ? ' · 염주: 체력 +10' : ''), fn: () => {
+            this.addKarma(-15); const r = this.r; if (this.hasRelic('yeomju')) r.hp = Math.min(r.hpMax, r.hp + 10);
             if (Math.random() < (r.karma <= -50 ? 0.5 : 0.25)) { if (Math.random() < 0.5) { r.clues++; this.toast(`목숨을 건진 자가 단서를 알려 주었다 (복수록 ${r.clues})`); } else { r.silver += 10; this.toast('은혜를 갚겠다며 은자 10냥을 건넸다'); } }
             this.rewardCards('common', false); } },
         ],
@@ -339,18 +439,19 @@
       this.panel({
         bg: 'bg_hyeolwolya', portrait: b.img.portrait, title: `원수 ${b.name}`, lines: ['「' + b.last + '」', `(단서 +1 · 복수록 ${r.clues})`],
         options: [
-          { label: '벤다', note: `살기 +15 · 탈취 무공 「${SECRETS[b.steal].name}」을 빼앗는다`, fn: () => { this.addKarma(15); this.learn(b.steal); this.nextChapter(); } },
-          { label: '무공을 폐하고 살려 보낸다', note: '협기 +15 · 단서 +1', fn: () => { this.addKarma(-15); r.clues++; this.nextChapter(); } },
+          { label: '벤다', note: `살기 +15 · 탈취 무공 「${SECRETS[b.steal].name}」을 빼앗는다`, fn: () => { this.addKarma(15); this.learn(b.steal); this.bossRelic(); } },
+          { label: '무공을 폐하고 살려 보낸다', note: '협기 +15 · 단서 +1', fn: () => { this.addKarma(-15); r.clues++; this.bossRelic(); } },
         ],
       });
     }
+    bossRelic() { this.saveResume('bossRelic'); this.relicCards(`${BOSSES[this.r.ch].name}의 소지품 — 법보 하나를 챙긴다`, () => this.nextChapter()); }
     nextChapter() {
       const r = this.r;
       if (this.curNode) { this.curNode.done = true; r.pos = this.curNode.id; this.curNode = null; }
       r.han += 10;
       if (r.ch >= MAX_CH) { if (r.clues >= 5) { this.saveResume('hiddenReveal'); this.hiddenReveal(); } else this.finish(); return; }
-      r.ch++; r.map = genMap(r.seed + r.ch * 7); r.pos = null; r.bossBuff = false;
-      const heal = Math.round(r.hpMax * 0.3); r.hp = Math.min(r.hpMax, r.hp + heal);
+      r.ch++; r.map = genMap(r.seed + r.ch * 7, r.ch); r.pos = null; r.bossBuff = false;
+      const heal = Math.round(r.hpMax * (this.hasRelic('heukhyang') ? 0.6 : 0.3)); r.hp = Math.min(r.hpMax, r.hp + heal);
       this.panel({ bg: 'bg_map', title: `제${r.ch}장 · ${CHAPTERS[r.ch].name}`, lines: [CHAPTERS[r.ch].intro, `길을 떠나기 전 숨을 고른다. (체력 +${heal})`],
         options: [{ label: '길을 나선다', fn: () => this.toMap() }] });
     }
@@ -366,7 +467,7 @@
     death() {
       const r = this.r; LS.set(HAN, G.Run.hanTotal() + r.han); LS.del(SAVE);
       G.Records.add((d) => { d.deaths++; d.bestCh = Math.max(d.bestCh, r.ch - 1); });
-      this.panel({ bg: 'bg_hyeolwolya', title: '복수는 여기서 끊겼다', lines: [r.hidden ? '숨은 장에서 흑막 청허자의 손에 쓰러졌다.' : `제${r.ch}장 ${CHAPTERS[r.ch].name}에서 쓰러졌다.`, `얻은 한(恨) ${r.han} · 쌓인 한 ${G.Run.hanTotal()} · 익힌 비급 ${r.secrets.length}개`],
+      this.panel({ bg: 'bg_hyeolwolya', title: '복수는 여기서 끊겼다', lines: [r.hidden ? '숨은 장에서 흑막 청허자의 손에 쓰러졌다.' : `제${r.ch}장 ${CHAPTERS[r.ch].name}에서 쓰러졌다.`, `얻은 한(恨) ${r.han} · 쌓인 한 ${G.Run.hanTotal()} · 익힌 비급 ${r.secrets.length}개 · 법보 ${(r.relics || []).length}개`, '쌓인 한은 제목 화면의 「한의 사당」에서 다음 복수행을 위해 쓸 수 있다.'],
         options: [{ label: '처음으로', fn: () => this.g.toTitle() }] });
     }
     finish() {
@@ -374,43 +475,176 @@
       const key = r.hiddenWon ? 'true' : r.karma >= 50 ? 'bokgwi' : r.karma <= -50 ? 'hyeopgaek' : 'nangin';
       let first = false;
       G.Records.add((d) => { first = !d.endings[key]; d.endings[key] = true; d.clears[r.diff ?? 1] = true; d.bestCh = 4; });
-      this.ending = { key, first, han: r.han, clues: r.clues, secrets: r.secrets.length }; this.screen = 'ending'; this.t = 0; G.need([ENDINGS[key].img]);
+      this.ending = { key, first, han: r.han, clues: r.clues, secrets: r.secrets.length, relics: (r.relics || []).length }; this.screen = 'ending'; this.t = 0; G.need([ENDINGS[key].img]);
       G.audio.startMusic('title'); G.audio.play('gong');
     }
 
     // ----- 객잔 · 기연 · 사부의 묘
+    // 값: 협기 30% · 여의주 20% · 객잔 단골 10% 할인
+    priceMul() { const r = this.r; let m = r.karma <= -50 ? 0.7 : 1; if (this.hasRelic('yeouiju')) m *= 0.8; if (G.Meta.get().regular) m *= 0.9; return m; }
+    potCap() { return this.hasRelic('yaknang') ? 3 : 2; }
     inn() {
-      const r = this.r, disc = r.karma <= -50 ? 0.7 : 1, cost = (v) => Math.round(v * disc), forge = r.forge || 0, pots = r.potions || 0;
-      const c1 = cost(20), c2 = cost(40), c3 = cost(r.bossBuff ? 30 : 15), c4 = cost(30 + forge * 15), c5 = cost(25);
+      const r = this.r, disc = this.priceMul(), cost = (v) => Math.round(v * disc), forge = r.forge || 0, pots = r.potions || 0, cap = this.potCap();
+      const c1 = cost(20), c2 = cost(40), c3 = cost(r.bossBuff ? 30 : 15), c4 = cost(30 + forge * 15), c5 = cost(25), c6 = cost(60);
+      const rid = this.relicPool(1)[0], R = rid && RELICS[rid];
       this.panel({
-        bg: 'bg_inn', portrait: 'npc_innkeeper', title: '객잔', lines: ['"어서 오시오, 손님. 무엇이 필요하시오?"', `가진 은자 ${r.silver}냥` + (disc < 1 ? ' · 협기 덕에 30% 할인' : '')],
+        bg: 'bg_inn', portrait: 'npc_innkeeper', title: '객잔', lines: ['"어서 오시오, 손님. 무엇이 필요하시오?"', `가진 은자 ${r.silver}냥` + (disc < 1 ? ` · ${Math.round((1 - disc) * 100)}% 할인` : '')],
         options: [
           { label: `쉬어 간다 (은자 ${c1})`, note: '체력 30% 회복', disabled: r.silver < c1 || r.hp >= r.hpMax, fn: () => { r.silver -= c1; const h = Math.round(r.hpMax * 0.3); r.hp = Math.min(r.hpMax, r.hp + h); this.toast(`체력 +${h}`); this.complete(); } },
           { label: `비급을 산다 (은자 ${c2})`, note: '비급 3권 중 1권', disabled: r.silver < c2, fn: () => { r.silver -= c2; this.rewardCards('common', false, '객잔 주인이 내놓은 비급'); } },
+          { label: R ? `법보 「${R.name}」 (은자 ${c6})` : '법보 · 더 내놓을 물건이 없다', note: R ? R.desc : '', disabled: !R || r.silver < c6, fn: () => { r.silver -= c6; this.gainRelic(rid); this.complete(); } },
           { label: forge >= 3 ? '대장간 · 더 벼릴 수 없다' : `대장간에서 칼을 벼린다 (은자 ${c4})`, note: `주는 피해 +8% (지금 ${forge}/3번)`, disabled: forge >= 3 || r.silver < c4, fn: () => { r.silver -= c4; r.forge = forge + 1; G.audio.play('block'); this.toast(`칼날이 한층 날카로워졌다 (주는 피해 +${r.forge * 8}%)`); this.complete(); } },
-          { label: `금창약을 산다 (은자 ${c5})`, note: `전투 중 체력 25% 아래에서 30% 회복 (지금 ${pots}/2개)`, disabled: pots >= 2 || r.silver < c5, fn: () => { r.silver -= c5; r.potions = pots + 1; this.toast('금창약을 품에 넣었다'); this.complete(); } },
+          { label: `금창약을 산다 (은자 ${c5})`, note: `전투 중 체력 25% 아래에서 30% 회복 (지금 ${pots}/${cap}개)`, disabled: pots >= cap || r.silver < c5, fn: () => { r.silver -= c5; r.potions = pots + 1; this.toast('금창약을 품에 넣었다'); this.complete(); } },
           { label: `정보를 산다 (은자 ${c3})`, note: r.bossBuff ? '무영루의 행방 · 복수록 단서 +1' : `원수 ${BOSSES[r.ch].name}의 버릇 · 다음 원수전 주는 피해 +10%`, disabled: r.silver < c3, fn: () => { r.silver -= c3; if (r.bossBuff) { r.clues++; this.toast(`무영루의 행방을 들었다 (복수록 ${r.clues})`); } else { r.bossBuff = true; this.toast(`${BOSSES[r.ch].name}의 버릇을 알아냈다`); } this.complete(); } },
           { label: '그냥 떠난다', fn: () => this.complete() },
         ],
       });
     }
+
+    // ----- 법보
+    relicPool(n) { const r = this.r; return shuffle(Math.random, Object.keys(RELICS).filter((k) => !RELICS[k].cursed && !(r.relics || []).includes(k))).slice(0, n); }
+    gainRelic(id, quiet) {
+      const r = this.r, R = RELICS[id]; r.relics = r.relics || []; if (r.relics.includes(id)) return;
+      r.relics.push(id); if (R.gain) R.gain(r);
+      if (!quiet) { this.toast(`법보 「${R.name}」 — ${R.desc}`); G.audio.play('gong'); }
+      G.Records.add((d) => { d.relics = d.relics || {}; d.relics[id] = true; });
+    }
+    relicCards(title, onDone) {
+      const ids = this.relicPool(3);
+      if (!ids.length) { this.r.silver += 30; this.toast('챙길 법보가 없다. 은자 +30'); onDone(); return; }
+      this.cards(ids, title, (id) => { if (id) this.gainRelic(id); onDone(); }, '넘긴다 (은자 +10)', 'relic');
+    }
+
+    // ----- 수련터 · 오의
+    upgradable() { const r = this.r; return r.secrets.filter((id) => SECRETS[id].up && !(r.up || []).includes(id)); }
+    upCards(title, onDone) {
+      const ids = shuffle(Math.random, this.upgradable()).slice(0, 3);
+      this.cards(ids, title, (id) => { if (id) this.upgrade(id); onDone(); }, '넘긴다 (은자 +10)', 'up');
+    }
+    upgrade(id) {
+      const r = this.r, s = SECRETS[id]; r.up = r.up || []; if (r.up.includes(id)) return;
+      r.up.push(id); if (s.up.gain) s.up.gain(r);
+      this.toast(`「${s.name}」이 오의(奧義)에 이르렀다 — ${s.up.desc}`); G.audio.play('gong');
+    }
+    train() {
+      const r = this.r, ups = this.upgradable();
+      this.panel({ bg: 'ev_train', title: '수련터', lines: ['폭포 아래 너럭바위. 홀로 검을 갈고닦기 좋은 곳이다.', ups.length ? '익힌 비급 하나를 오의(奧義)까지 끌어올릴 수 있다.' : '오의까지 끌어올릴 비급이 아직 없다.'],
+        options: [
+          { label: '비급을 오의로 끌어올린다', note: ups.length ? `${ups.length}권 가운데 하나 · 효과가 한 단계 강해진다` : '끌어올릴 비급이 없다 (일반 비급 · 일부 유산만 가능)', disabled: !ups.length, fn: () => this.upCards('오의로 끌어올릴 비급', () => this.complete()) },
+          { label: '몸을 단련한다', note: '최대 체력 +6 · 체력 +6', fn: () => { r.hpMax += 6; r.hp += 6; this.toast('몸이 단단해졌다 (최대 체력 +6)'); this.complete(); } },
+          { label: '좌선하며 숨을 고른다', note: '체력 25% 회복 · 살기·협기가 가운데로 15 돌아온다', fn: () => {
+            r.hp = Math.min(r.hpMax, r.hp + Math.round(r.hpMax * 0.25)); r.karma = r.karma > 0 ? Math.max(0, r.karma - 15) : Math.min(0, r.karma + 15);
+            this.toast('마음이 가라앉는다'); this.complete(); } },
+        ] });
+    }
+
+    // ----- 풍문 (정체를 모르는 길)
+    mystery(nd) {
+      const r = this.r, k = (nd && nd.myst) || pickW(Math.random, { ev: 48, ambush: 20, silver: 16, relic: 16 });
+      if (k === 'ev') this.encounter();
+      else if (k === 'ambush') this.panel({ bg: 'bg_hyeolwolya', title: '풍문 · 매복', lines: ['풍문을 좇아 들어선 골목 — 무영루의 매복이었다.', '물러설 길은 이미 막혔다.'],
+        options: [{ label: '맞서 싸운다', note: '특성이 붙은 적과 결투 · 이기면 법보를 얻을 때가 많다', fn: () => { this.save(); this.fight('duel', { forceTrait: true, relicChance: 0.6 }); } }] });
+      else if (k === 'silver') { const n = 20 + ((Math.random() * 21) | 0);
+        this.panel({ bg: 'bg_map', title: '풍문 · 묻힌 은자', lines: ['무너진 담 아래에서 누군가 묻어 둔 전대를 찾았다.'],
+          options: [{ label: `챙긴다 (은자 +${n})`, fn: () => { r.silver += n; this.complete(); } }, { label: '관아에 맡긴다', note: '협기 +10', fn: () => { this.addKarma(-10); this.complete(); } }] }); }
+      else this.relicCards('풍문 · 주인 잃은 법보', () => this.complete());
+    }
+
+    // ----- 기연 (이어지는 인연은 뒤에 다시 돌아온다)
     encounter() {
-      const r = this.r, ev = (Math.random() * 4) | 0;
-      if (ev === 0) this.panel({ bg: 'bg_grave', title: '기연 · 동굴', lines: ['비를 피해 들어간 동굴 깊은 곳에 낡은 비급 한 권이 놓여 있다.'],
-        options: [{ label: '펼쳐 본다', note: '비급 1권', fn: () => this.rewardCards('common', false, '동굴 속 비급') }, { label: '그냥 지나간다', fn: () => this.complete() }] });
-      else if (ev === 1) this.panel({ bg: 'bg_map', title: '기연 · 함정', lines: ['길목에 무영루가 깔아 둔 독침 함정이 있다.'],
+      const r = this.r, f = r.flags = r.flags || {};
+      if (f.helped && !f.repaid && Math.random() < 0.5) return this.ev('repay');
+      if (f.spyFreed && !f.spyBack && Math.random() < 0.45) return this.ev('spyBack');
+      const ALL = ['cave', 'trap', 'hermit', 'wounded', 'gamble', 'shrine', 'spy', 'merchant', 'cursed', 'friend', 'ronin'];
+      let left = ALL.filter((k) => !(f.seen || []).includes(k));
+      if (!left.length) { f.seen = []; left = ALL; }
+      const k = left[(Math.random() * left.length) | 0]; f.seen = (f.seen || []).concat(k);
+      this.ev(k);
+    }
+    ev(k) {
+      const r = this.r, f = r.flags, done = () => this.complete(), disc = this.priceMul(), cost = (v) => Math.round(v * disc);
+      const P = (o) => this.panel(o);
+      if (k === 'cave') P({ bg: 'bg_grave', title: '기연 · 동굴', lines: ['비를 피해 들어간 동굴 깊은 곳에 낡은 비급 한 권이 놓여 있다.'],
+        options: [{ label: '펼쳐 본다', note: '비급 1권', fn: () => this.rewardCards('common', false, '동굴 속 비급') }, { label: '그냥 지나간다', fn: done }] });
+      else if (k === 'trap') P({ bg: 'bg_map', title: '기연 · 함정', lines: ['길목에 무영루가 깔아 둔 독침 함정이 있다.'],
         options: [
-          { label: '뚫고 지나간다', note: '체력 -12', fn: () => { r.hp = Math.max(1, r.hp - 12); G.audio.play('hitL'); this.toast('독침에 찔렸다 (체력 -12)'); this.complete(); } },
-          { label: '멀리 돌아간다', note: '은자 -15 (뱃삯)', disabled: r.silver < 15, fn: () => { r.silver -= 15; this.complete(); } },
+          { label: '뚫고 지나간다', note: '체력 -12', fn: () => { r.hp = Math.max(1, r.hp - 12); G.audio.play('hitL'); this.toast('독침에 찔렸다 (체력 -12)'); done(); } },
+          { label: '함정을 걷어 내 챙긴다', note: '체력 -20 · 법보 「쌍비수」', disabled: this.hasRelic('bisu') || r.hp <= 21, fn: () => { r.hp -= 20; G.audio.play('hitL'); this.gainRelic('bisu'); done(); } },
+          { label: '멀리 돌아간다', note: '은자 -15 (뱃삯)', disabled: r.silver < 15, fn: () => { r.silver -= 15; done(); } },
         ] });
-      else if (ev === 2) this.panel({ bg: 'bg_grave', portrait: 'npc_hermit', title: '기연 · 은거 고수', lines: ['백발의 노인이 길을 막는다.', '"실력을 보여 주면 가르침을 주마."'],
-        options: [{ label: '비무에 응한다', note: '이기면 비급 · 지면 복수행이 끝난다', fn: () => { this.save(); this.fight('trial'); } }, { label: '정중히 사양한다', fn: () => this.complete() }] });
-      else this.panel({ bg: 'bg_inn', title: '기연 · 다친 행인', lines: ['무영루에게 당한 행인이 길가에 쓰러져 있다.'],
+      else if (k === 'hermit') P({ bg: 'bg_grave', portrait: 'npc_hermit', title: '기연 · 은거 고수', lines: ['백발의 노인이 길을 막는다.', '"실력을 보여 주면 가르침을 주마."'],
+        options: [{ label: '비무에 응한다', note: '이기면 비급 · 지면 복수행이 끝난다', fn: () => { this.save(); this.fight('trial'); } }, { label: '정중히 사양한다', fn: done }] });
+      else if (k === 'wounded') P({ bg: 'bg_inn', title: '기연 · 다친 행인', lines: ['무영루에게 당한 행인이 길가에 쓰러져 있다.'],
         options: [
-          { label: '은자 10을 주고 돕는다', note: '협기 +10', disabled: r.silver < 10, fn: () => { r.silver -= 10; this.addKarma(-10); if (Math.random() < 0.4) { r.clues++; this.toast(`행인이 무영루의 행방을 알려 주었다 (복수록 ${r.clues})`); } this.complete(); } },
-          { label: '가진 것을 빼앗는다', note: '살기 +10 · 은자 +15', fn: () => { this.addKarma(10); r.silver += 15; this.complete(); } },
-          { label: '지나친다', fn: () => this.complete() },
+          { label: '은자 10을 주고 돕는다', note: '협기 +10 · 이 인연은 언젠가 돌아온다', disabled: r.silver < 10, fn: () => { r.silver -= 10; this.addKarma(-10); f.helped = true; if (Math.random() < 0.4) { r.clues++; this.toast(`행인이 무영루의 행방을 알려 주었다 (복수록 ${r.clues})`); } done(); } },
+          { label: '가진 것을 빼앗는다', note: '살기 +10 · 은자 +15', fn: () => { this.addKarma(10); r.silver += 15; done(); } },
+          { label: '지나친다', fn: done },
         ] });
+      else if (k === 'repay') P({ bg: 'bg_inn', title: '인연 · 은혜 갚는 행인', lines: ['언젠가 길에서 도와준 행인이 너를 찾아왔다.', '"그날의 은혜를 잊지 않았소. 우리 집안의 가보요."'],
+        options: [{ label: '고맙게 받는다', note: '법보 1개 · 협기 +5', fn: () => { f.repaid = true; this.addKarma(-5); const id = this.relicPool(1)[0]; if (id) this.gainRelic(id); else r.silver += 40; done(); } }] });
+      else if (k === 'gamble') P({ bg: 'ev_gamble', title: '기연 · 노름판', lines: ['허름한 노름판에서 주사위 소리가 요란하다.', `가진 은자 ${r.silver}냥`],
+        options: [
+          { label: '은자 20을 건다', note: '반반 — 이기면 은자 +40', disabled: r.silver < 20, fn: () => { r.silver -= 20; if (Math.random() < 0.5) { r.silver += 40; this.toast('이겼다! 은자 +40'); G.audio.play('coin'); } else this.toast('주사위가 등을 돌렸다…'); done(); } },
+          { label: '판을 엎는다', note: '살기 +10 · 은자 +25 · 몸싸움에 체력 -8', fn: () => { this.addKarma(10); r.silver += 25; r.hp = Math.max(1, r.hp - 8); G.audio.play('hitH'); done(); } },
+          { label: '지나친다', fn: done },
+        ] });
+      else if (k === 'shrine') P({ bg: 'ev_shrine', title: '기연 · 무너진 사당', lines: ['이끼 낀 불상 앞에 오래된 공물이 놓여 있다.', '누군가 정성껏 모시던 물건 같다.'],
+        options: [
+          { label: '피를 바쳐 기도한다', note: '체력 -10 · 법보 1개', disabled: r.hp <= 11, fn: () => { r.hp -= 10; const id = this.relicPool(1)[0]; if (id) this.gainRelic(id); done(); } },
+          { label: '시주함을 턴다', note: '살기 +10 · 은자 +20', fn: () => { this.addKarma(10); r.silver += 20; done(); } },
+          { label: '향을 피우고 지나간다', note: '협기 +5 · 체력 +8', fn: () => { this.addKarma(-5); r.hp = Math.min(r.hpMax, r.hp + 8); done(); } },
+        ] });
+      else if (k === 'spy') P({ bg: 'ev_spy', portrait: G.img.npc_spy ? 'npc_spy' : null, title: '기연 · 무영루 첩자', lines: ['무영루의 첩자를 붙잡았다. 겁에 질려 떨고 있다.'],
+        options: [
+          { label: '캐묻는다', note: '살기 +10 · 단서 +1', fn: () => { this.addKarma(10); r.clues++; this.toast(`첩자가 입을 열었다 (복수록 ${r.clues})`); done(); } },
+          { label: '풀어 준다', note: '협기 +10 · 이 인연은 언젠가 돌아온다', fn: () => { this.addKarma(-10); f.spyFreed = true; done(); } },
+          { label: '벤다', note: '살기 +15 · 은자 +20', fn: () => { this.addKarma(15); r.silver += 20; G.audio.play('hitH'); done(); } },
+        ] });
+      else if (k === 'spyBack') {
+        f.spyBack = true;
+        if (Math.random() < 0.55) P({ bg: 'ev_spy', title: '인연 · 돌아온 첩자', lines: ['풀어 준 첩자가 무영루를 등지고 너를 찾아왔다.', '"목숨 값이오. 원수가 숨긴 약점을 알려 드리지."'],
+          options: [{ label: '이야기를 듣는다', note: '단서 +2 · 다음 원수전 주는 피해 +10%', fn: () => { r.clues += 2; r.bossBuff = true; this.toast(`복수록 ${r.clues} · 원수의 약점을 알았다`); done(); } }] });
+        else P({ bg: 'bg_hyeolwolya', title: '인연 · 배신', lines: ['풀어 준 첩자가 무영루 정예를 끌고 돌아왔다.', '"미안하게 됐소. 나도 살아야지."'],
+          options: [{ label: '맞서 싸운다', note: '정예와 결투 · 이기면 단서', fn: () => { this.save(); this.fight('chase'); } },
+            { label: '은자를 던지고 달아난다', note: '은자 -25', disabled: r.silver < 25, fn: () => { r.silver -= 25; done(); } }] });
+      } else if (k === 'merchant') {
+        const rid = this.relicPool(1)[0], R = rid && RELICS[rid], c1 = cost(45), c2 = cost(20), pots = r.potions || 0;
+        P({ bg: 'ev_merchant', portrait: G.img.npc_merchant ? 'npc_merchant' : null, title: '기연 · 떠돌이 상인', lines: ['봇짐을 멘 상인이 수상한 물건들을 펼쳐 보인다.', `"싸게 드리리다." · 가진 은자 ${r.silver}냥`],
+          options: [
+            { label: R ? `「${R.name}」 (은자 ${c1})` : '팔 물건이 없다', note: R ? R.desc : '', disabled: !R || r.silver < c1, fn: () => { r.silver -= c1; this.gainRelic(rid); done(); } },
+            { label: `금창약 (은자 ${c2})`, note: `지금 ${pots}/${this.potCap()}개`, disabled: pots >= this.potCap() || r.silver < c2, fn: () => { r.silver -= c2; r.potions = pots + 1; this.toast('금창약을 품에 넣었다'); done(); } },
+            { label: '짐을 빼앗는다', note: '살기 +15 · 은자 +20', fn: () => { this.addKarma(15); r.silver += 20; done(); } },
+            { label: '지나친다', fn: done },
+          ] });
+      } else if (k === 'cursed') P({ bg: 'ev_cursed', title: '기연 · 흉검', lines: ['길가 무덤에 검 한 자루가 꽂혀 있다.', '칼날에서 아직 피 냄새가 난다.'],
+        options: [
+          { label: '뽑아 든다', note: `법보 「흉검」 · ${RELICS.hyunggeom.desc} · 살기 +10`, disabled: this.hasRelic('hyunggeom'), fn: () => { this.addKarma(10); this.gainRelic('hyunggeom'); done(); } },
+          { label: '무덤에 절하고 지나간다', note: '협기 +5', fn: () => { this.addKarma(-5); done(); } },
+        ] });
+      else if (k === 'friend') { const ups = this.upgradable();
+        P({ bg: 'bg_grave', portrait: 'npc_hermit', title: '기연 · 사부의 옛 벗', lines: ['사부의 옛 벗이라는 노인이 너를 알아본다.', '"그 아이의 제자로구나. 한 수 일러 주마."'],
+          options: [
+            { label: '가르침을 청한다', note: ups.length ? '비급 하나를 오의로 끌어올린다' : '비급 1권', fn: () => ups.length ? this.upCards('노인이 짚어 준 비급', done) : this.rewardCards('common', false, '노인의 가르침') },
+            { label: '안부만 전한다', note: '체력 20% 회복', fn: () => { r.hp = Math.min(r.hpMax, r.hp + Math.round(r.hpMax * 0.2)); done(); } },
+          ] }); }
+      else if (k === 'ronin') P({ bg: 'ev_ronin', portrait: G.img.npc_ronin ? 'npc_ronin' : null, title: '기연 · 낭인의 내기', lines: ['술 취한 낭인이 은자 주머니를 던지며 칼을 뽑는다.', '"내기 한 판 하자. 이기면 이 은자 40냥은 네 것이다."'],
+        options: [
+          { label: '받아 준다', note: '결투 · 이기면 은자 +40 더', fn: () => { r.wager = 40; this.save(); this.fight('duel'); } },
+          { label: '거절한다', fn: done },
+        ] });
+    }
+
+    // ----- 한(恨)의 사당 (제목 화면에서)
+    openShrine() { this.r = null; this.g.go('run'); G.audio.startMusic('title'); G.need(['bg_shrine']); this.shrinePanel(0); }
+    shrinePanel(sel) {
+      const M = G.Meta.get(), han = G.Run.hanTotal();
+      this.panel({ bg: 'bg_shrine', title: '한(恨)의 사당', lines: ['쓰러져 간 복수행의 한이 이곳에 쌓인다.', `쌓인 한 ${han} — 한을 바쳐 다음 복수행을 준비한다.`],
+        options: UNLOCKS.map((u) => {
+          const lv = M[u.k] || 0, full = lv >= u.max, c = u.cost[lv];
+          return { label: full ? `${u.name} · 다 갖춤` : `${u.name} (한 ${c})` + (u.max > 1 ? ` ${lv}/${u.max}` : ''), note: u.desc(lv), disabled: full || han < c,
+            fn: () => { LS.set(HAN, han - c); M[u.k] = lv + 1; G.Meta.set(M); G.audio.play('gong'); this.toast(`「${u.name}」 — 다음 복수행부터`); this.shrinePanel(this.sel); } };
+        }).concat([{ label: '돌아간다', fn: () => this.g.toTitle() }]) });
+      if (sel != null && !this.p.options[sel].disabled) this.sel = sel;
     }
     grave() {
       const r = this.r, her = r.sect + '_l', s = SECRETS[her];
@@ -442,7 +676,7 @@
         return;
       }
       if (this.screen === 'intro') {
-        if (this.t > 20 && I.any(MK.ok)) { G.audio.play('move'); this.page++; this.t = 0; if (this.page >= 2) this.toMap(); }
+        if (this.t > 20 && I.any(MK.ok)) { G.audio.play('move'); this.introNext(); }
       } else if (this.screen === 'map') {
         const opts = this.reachable().filter((n) => !n.done), n = opts.length;
         if (!n) return;
@@ -453,6 +687,7 @@
         if (I.any(['Escape', 'KeyP'])) { this.g.openPause(); return; }
       } else if (this.screen === 'panel') {
         const o = this.p.options, n = o.length;
+        if (!this.r && this.t > 10 && I.any(['Escape', 'KeyX', 'Backspace'])) { G.audio.play('move'); this.g.toTitle(); return; }
         if (I.any(MK.up)) { this.sel = (this.sel + n - 1) % n; G.audio.play('move'); }
         if (I.any(MK.down)) { this.sel = (this.sel + 1) % n; G.audio.play('move'); }
         if (this.t > 20 && I.any(MK.ok)) this.pickPanel(this.sel);
@@ -472,7 +707,7 @@
 
     // =========================================================== 그리기
     bgImage(c, key, dim) {
-      const im = G.img[key];
+      const im = G.img[key] || G.img[FALLBACK[key]];
       if (im) { const s = Math.max(G.W / im.width, G.H / im.height); c.drawImage(im, (G.W - im.width * s) / 2, (G.H - im.height * s) / 2, im.width * s, im.height * s); }
       else { c.fillStyle = PAPER; c.fillRect(0, 0, G.W, G.H); }
       if (dim) { c.fillStyle = `rgba(236,226,201,${dim})`; c.fillRect(0, 0, G.W, G.H); }
@@ -524,11 +759,28 @@
       let x = 40;
       G.text(c, '비급', x, 1040, 30, RED, { align: 'left' }); x += 70;
       for (const id of r.secrets) {
-        const s = SECRETS[id], w = 30 + s.name.length * 28;
+        const s = SECRETS[id], up = (r.up || []).includes(id), nm = s.name + (up ? '+' : ''), w = 30 + nm.length * 28;
         c.fillStyle = s.type === 'stolen' ? 'rgba(120,20,15,0.85)' : s.type === 'heritage' ? 'rgba(80,60,20,0.85)' : 'rgba(22,17,13,0.82)';
         G.brushBarPath(c, x, 1018, w, 44, s.name.length); c.fill();
-        G.text(c, s.name, x + w / 2, 1041, 30, PAPER); x += w + 14;
+        G.text(c, nm, x + w / 2, 1041, 30, up ? '#f0b8a8' : PAPER); x += w + 14;
       }
+    }
+    relicsBar(c, y) {
+      const r = this.r, list = r.relics || []; if (!list.length) return;
+      let x = 40; G.text(c, '법보', x, y, 30, RED, { align: 'left' }); x += 74;
+      c.save(); c.font = `700 24px ${G.FONT_SERIF}`;
+      for (const id of list) {
+        const R = RELICS[id], w = 52 + c.measureText(R.name).width + 14;
+        if (x + w > G.W - 40) { G.text(c, `외 ${list.length - list.indexOf(id)}개`, x + 10, y, 24, INK, { align: 'left', serif: true, weight: 700 }); break; }
+        c.fillStyle = 'rgba(236,228,206,0.85)'; c.fillRect(x, y - 22, w, 44);
+        this.relicIcon(c, id, x + 22, y, 38);
+        G.text(c, R.name, x + 46, y + 1, 24, R.cursed ? RED : INK, { align: 'left', serif: true, weight: 700 }); x += w + 10;
+      }
+      c.restore();
+    }
+    relicIcon(c, id, x, y, s) {
+      const im = G.img['relic_' + id];
+      if (im) c.drawImage(im, x - s / 2, y - s / 2, s, s); else G.seal(c, x, y, s * 0.86, RELICS[id].hanja, -0.06);
     }
     render(c) {
       const g = this.g, ui = g.ui, r = this.r;
@@ -549,7 +801,7 @@
           G.text(c, '원수: 귀수 · 혈도 · 무형검 · 루주', 1250, 610, 34, '#e0a090', { serif: true, weight: 600 });
         }
         if (this.t > 20) G.text(c, G.touchUI ? '화면을 눌러 넘기기' : 'Z · Enter 로 넘기기', G.W / 2, 1030, 30, '#f4ead2', { serif: true, stroke: 'rgba(16,12,9,0.9)', strokeW: 6 });
-        ui.region(0, 0, G.W, G.H, () => { if (this.t > 20) { this.page++; this.t = 0; if (this.page >= 2) this.toMap(); } });
+        ui.region(0, 0, G.W, G.H, () => { if (this.t > 20) this.introNext(); });
         return;
       }
       if (this.screen === 'ending') return this.renderEnding(c);
@@ -572,7 +824,7 @@
       G.text(c, `엔딩 · ${E.name}`, 300, 160, 96, '#f4ead2', { align: 'left', alpha: a(40), stroke: 'rgba(16,12,9,0.9)', strokeW: 10 });
       if (e.first) G.text(c, '새 엔딩!', 310, 240, 40, '#e0a090', { align: 'left', alpha: a(70), serif: true, weight: 700 });
       E.lines.forEach((ln, i) => G.text(c, ln, G.W / 2, 780 + i * 58, 42, '#f4ead2', { serif: true, weight: 600, alpha: a(70 + i * 40), stroke: 'rgba(16,12,9,0.9)', strokeW: 6 }));
-      G.text(c, `얻은 한(恨) ${e.han} · 복수록 단서 ${e.clues} · 익힌 비급 ${e.secrets}`, G.W / 2, 980, 28, 'rgba(244,234,210,0.75)', { serif: true, alpha: a(200) });
+      G.text(c, `얻은 한(恨) ${e.han} · 복수록 단서 ${e.clues} · 익힌 비급 ${e.secrets} · 법보 ${e.relics || 0}`, G.W / 2, 980, 28, 'rgba(244,234,210,0.75)', { serif: true, alpha: a(200) });
       if (t > 90) G.text(c, G.touchUI ? '화면을 눌러 처음으로' : 'Z · Enter 로 처음으로', G.W / 2, 1040, 28, 'rgba(244,234,210,0.7)', { serif: true });
       ui.region(0, 0, G.W, G.H, () => { if (this.t > 90) this.g.toTitle(); });
     }
@@ -595,19 +847,28 @@
         if (sel) { const p = 1 + Math.sin(this.t * 0.15) * 0.06; c.translate(nd.x, nd.y); c.scale(p, p); c.translate(-nd.x, -nd.y); }
         c.fillStyle = 'rgba(236,228,206,0.9)'; c.beginPath(); c.arc(nd.x, nd.y, s * 0.55, 0, Math.PI * 2); c.fill();
         if (im) c.drawImage(im, nd.x - s / 2, nd.y - s / 2, s, s);
+        else { G.text(c, NODE_HANJA[nd.type] || '?', nd.x, nd.y + 4, s * 0.5, INK); if (nd.type === 'mystery') G.text(c, '?', nd.x + s * 0.3, nd.y - s * 0.28, s * 0.3, RED); }
         if (sel) { c.strokeStyle = RED; c.lineWidth = 6; c.beginPath(); c.arc(nd.x, nd.y, s * 0.62, 0, Math.PI * 2); c.stroke(); }
         else if (reach) { c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.arc(nd.x, nd.y, s * 0.58, 0, Math.PI * 2); c.stroke(); }
         c.restore();
         G.text(c, NODE_NAME[nd.type], nd.x, nd.y + s * 0.62 + 24, 32, nd.done ? 'rgba(22,17,13,0.45)' : INK, { stroke: 'rgba(236,228,206,0.85)', strokeW: 6 });
         if (nd.done) G.seal(c, nd.x + 34, nd.y - 34, 34, '了', 0.1, 0.85);
+        else if (nd.trait >= 0) G.seal(c, nd.x - 40, nd.y - 40, 34, TRAITS[nd.trait].k[0], -0.1, 0.95);
         if (reach) ui.region(nd.x - s / 2, nd.y - s / 2, s, s, () => { const i = opts.indexOf(nd); if (this.sel === i) this.enter(nd); else { this.sel = i; G.audio.play('move'); } });
       }
       // 현재 위치
       const cur = r.pos != null ? this.node(r.pos) : null;
       if (cur) ui.portrait(G.SECTS[r.sect], cur.x, cur.y - 110, 34);
       if (selN) {
-        G.text(c, `${NODE_NAME[selN.type]} — ${NODE_DESC[selN.type]}`, G.W / 2, 960, 40, INK, { stroke: 'rgba(236,228,206,0.9)', strokeW: 8 });
+        G.text(c, `${NODE_NAME[selN.type]} — ${NODE_DESC[selN.type]}`, G.W / 2, 895, 38, INK, { stroke: 'rgba(236,228,206,0.9)', strokeW: 8 });
+        const ex = [];
+        if (selN.trait >= 0) ex.push(`적 특성 「${TRAITS[selN.trait].k}」 ${TRAITS[selN.trait].desc}`);
+        if (selN.obj) ex.push(`목표 「${OBJS[selN.obj].name}」 ${OBJS[selN.obj].desc} → 은자 +${this.hasRelic('inju') ? 30 : 15}`);
+        if (selN.type === 'mystery' && selN.myst && G.Meta.get().insight) ex.push(`풍문: ${MYST[selN.myst]}`);
+        if (ex.length) G.text(c, ex.join('   ·   '), G.W / 2, 940, 28, RED, { serif: true, weight: 700, stroke: 'rgba(236,228,206,0.9)', strokeW: 6 });
       }
+      if ((r.relics || []).length || r.secrets.length) { c.fillStyle = 'rgba(236,228,206,0.78)'; c.fillRect(0, (r.relics || []).length ? 962 : 1012, G.W, 120); }
+      this.relicsBar(c, 988);
       this.secretsBar(c);
       G.text(c, G.touchUI ? '노드를 눌러 고르고, 한 번 더 눌러 들어가기' : '방향키로 길 고르기 · Z 들어가기 · Esc 멈춤', G.W - 30, 1040, 24, 'rgba(22,17,13,0.6)', { align: 'right', serif: true });
     }
@@ -622,7 +883,7 @@
       const paras = p.lines.map((ln) => wrapPx(c, ln, maxW));
       c.restore();
       const textH = paras.reduce((a, ls) => a + ls.length * LH, 0) + PG * (paras.length - 1);
-      const many = p.options.length >= 5, GAP = many ? 10 : 16, optH = (o) => (o.note ? (many ? 86 : 104) : (many ? 66 : 84)), optsH = p.options.reduce((a, o) => a + optH(o) + GAP, 0);
+      const many = p.options.length >= 5, dense = p.options.length >= 7, GAP = dense ? 8 : many ? 10 : 16, optH = (o) => (o.note ? (dense ? 76 : many ? 86 : 104) : (dense ? 58 : many ? 66 : 84)), optsH = p.options.reduce((a, o) => a + optH(o) + GAP, 0);
       const h = Math.min(bottom - top, 140 + textH + 40 + optsH + 30), y = top + Math.max(0, (bottom - top - h) / 2);
       if (p.portrait) ui.fullArt(p.portrait, 330, Math.max(top, 190), Math.min(760, bottom - Math.max(top, 190)), 1);
       ui.inkPanel(x, y, w, h, 0.94);
@@ -636,11 +897,11 @@
         if (sel) { c.fillStyle = 'rgba(22,17,13,0.9)'; G.brushBarPath(c, x + 50, oy, w - 100, oh, 11 + i); c.fill(); }
         else { c.fillStyle = 'rgba(22,17,13,0.06)'; c.fillRect(x + 60, oy + 4, w - 120, oh - 8); }
         const col = o.disabled ? 'rgba(120,110,100,0.7)' : sel ? PAPER : INK;
-        G.text(c, o.label, x + w / 2, o.note ? cy - (many ? 15 : 18) : cy, many ? 40 : 44, col);
+        G.text(c, o.label, x + w / 2, o.note ? cy - (dense ? 13 : many ? 15 : 18) : cy, dense ? 36 : many ? 40 : 44, col);
         if (o.note) {
           let note = o.note; while (c.measureText(note).width > w - 160 && note.length > 4) note = note.slice(0, -2);
           if (note !== o.note) note += '…';
-          G.text(c, note, x + w / 2, cy + (many ? 22 : 26), many ? 22 : 24, o.disabled ? 'rgba(120,110,100,0.7)' : sel ? 'rgba(236,226,201,0.9)' : 'rgba(22,17,13,0.7)', { serif: true, weight: 600 });
+          G.text(c, note, x + w / 2, cy + (dense ? 20 : many ? 22 : 26), many ? 22 : 24, o.disabled ? 'rgba(120,110,100,0.7)' : sel ? 'rgba(236,226,201,0.9)' : 'rgba(22,17,13,0.7)', { serif: true, weight: 600 });
         }
         ui.region(x + 50, oy, w - 100, oh, () => { if (this.sel === i) this.pickPanel(i); else { this.sel = i; G.audio.play('move'); } });
         oy += oh + GAP;
@@ -653,26 +914,50 @@
       this.statusBar(c);
       G.text(c, this.cardTitle, G.W / 2, 220, 76, INK);
       const n = this.cardIds.length, cw = 380, ch = 560, gap = 60, x0 = G.W / 2 - (n * cw + (n - 1) * gap) / 2;
+      const kind = this.cardKind || 'secret';
       this.cardIds.forEach((id, i) => {
-        const s = SECRETS[id], x = x0 + i * (cw + gap), y = 290, sel = i === this.sel, im = G.img[CARD_IMG[s.type]];
+        if (kind === 'relic') return this.relicCard(c, id, i, x0 + i * (cw + gap), 290, cw, ch);
+        const s0 = SECRETS[id], s = kind === 'up' ? Object.assign({}, s0, { name: s0.name + '+', desc: s0.up.desc }) : s0;
+        const x = x0 + i * (cw + gap), y = 290, sel = i === this.sel, im = G.img[CARD_IMG[s.type]];
         c.save();
         if (sel) { c.translate(x + cw / 2, y + ch / 2); c.scale(1.05, 1.05); c.translate(-(x + cw / 2), -(y + ch / 2)); }
         c.fillStyle = 'rgba(236,228,206,0.96)'; c.fillRect(x + 20, y + 20, cw - 40, ch - 40);
         if (im) c.drawImage(im, x, y, cw, ch);
         c.fillStyle = 'rgba(240,233,214,0.94)'; c.fillRect(x + 56, y + 70, cw - 112, ch - 140);
-        G.drawScroll(c, x + 66, y + 84, cw - 132, 150, s.type, id, s.name[0]);
+        G.drawScroll(c, x + 66, y + 84, cw - 132, 150, s.type, id, kind === 'up' ? '極' : s.name[0]);
         G.text(c, s.name, x + cw / 2, y + 278, s.name.length > 5 ? 44 : 54, INK);
         c.save(); c.font = `600 26px ${G.FONT_SERIF}`; const dl = wrapPx(c, s.desc, cw - 140); c.restore();
         dl.forEach((ln, j) => G.text(c, ln, x + cw / 2, y + 336 + j * 38, 26, 'rgba(22,17,13,0.85)', { serif: true, weight: 600 }));
-        const tag = TYPE_NAME[s.type] + (s.type === 'stolen' ? ' · 적을 벨 때만' : ''), tc = s.type === 'stolen' ? RED : s.type === 'heritage' ? '#6b4e12' : '#2f3e4f';
+        const tag = kind === 'up' ? '오의 · 한 단계 위로' : TYPE_NAME[s.type] + (s.type === 'stolen' ? ' · 적을 벨 때만' : ''), tc = s.type === 'stolen' ? RED : s.type === 'heritage' ? '#6b4e12' : '#2f3e4f';
         c.fillStyle = tc; G.brushBarPath(c, x + 70, y + ch - 118, cw - 140, 40, 5 + i); c.fill();
         G.text(c, tag, x + cw / 2, y + ch - 97, tag.length > 8 ? 20 : 24, PAPER, { serif: true, weight: 700 });
         if (sel) { c.strokeStyle = RED; c.lineWidth = 7; c.strokeRect(x + 8, y + 8, cw - 16, ch - 16); }
         c.restore();
         ui.region(x, y, cw, ch, () => { if (this.sel === i) this.pickCard(i); else { this.sel = i; G.audio.play('move'); } });
       });
-      G.text(c, G.touchUI ? '카드를 두 번 눌러 고르기' : `←·→ 고르기 · Z 익히기 · X ${this.cardSkip}`, G.W / 2, 930, 30, 'rgba(22,17,13,0.7)', { serif: true });
+      G.text(c, G.touchUI ? '카드를 두 번 눌러 고르기' : `←·→ 고르기 · Z ${kind === 'relic' ? '챙기기' : kind === 'up' ? '끌어올리기' : '익히기'} · X ${this.cardSkip}`, G.W / 2, 930, 30, 'rgba(22,17,13,0.7)', { serif: true });
       if (G.touchUI) { c.fillStyle = 'rgba(22,17,13,0.6)'; G.brushBarPath(c, G.W / 2 - 160, 960, 320, 60, 3); c.fill(); G.text(c, this.cardSkip, G.W / 2, 992, 30, PAPER); ui.region(G.W / 2 - 160, 960, 320, 60, () => this.pickCard(-1)); }
+    }
+    relicCard(c, id, i, x, y, cw, ch) {
+      const R = RELICS[id], sel = i === this.sel, fr = G.img.ui_card_relic;
+      c.save();
+      if (sel) { c.translate(x + cw / 2, y + ch / 2); c.scale(1.05, 1.05); c.translate(-(x + cw / 2), -(y + ch / 2)); }
+      c.fillStyle = 'rgba(236,228,206,0.96)'; c.fillRect(x + 20, y + 20, cw - 40, ch - 40);
+      if (fr) c.drawImage(fr, x, y, cw, ch);
+      else { c.strokeStyle = INK; c.lineWidth = 5; c.strokeRect(x + 26, y + 26, cw - 52, ch - 52); c.lineWidth = 2; c.strokeRect(x + 40, y + 40, cw - 80, ch - 80); }
+      // 법보 그림 (없으면 커다란 낙관)
+      const im = G.img['relic_' + id];
+      if (im) c.drawImage(im, x + cw / 2 - 115, y + 60, 230, 230);
+      else { c.fillStyle = 'rgba(22,17,13,0.06)'; c.beginPath(); c.arc(x + cw / 2, y + 175, 105, 0, Math.PI * 2); c.fill(); G.seal(c, x + cw / 2, y + 175, 140, R.hanja, -0.05); }
+      G.text(c, R.name, x + cw / 2, y + 330, R.name.length > 5 ? 44 : 52, INK);
+      c.save(); c.font = `600 26px ${G.FONT_SERIF}`; const dl = wrapPx(c, R.desc, cw - 120); c.restore();
+      dl.forEach((ln, j) => G.text(c, ln, x + cw / 2, y + 388 + j * 36, 26, 'rgba(22,17,13,0.85)', { serif: true, weight: 600 }));
+      const tag = R.cursed ? '흉물 · 대가가 따른다' : '법보', tc = R.cursed ? RED : '#3a3128';
+      c.fillStyle = tc; G.brushBarPath(c, x + 70, y + ch - 100, cw - 140, 40, 5 + i); c.fill();
+      G.text(c, tag, x + cw / 2, y + ch - 79, 24, PAPER, { serif: true, weight: 700 });
+      if (sel) { c.strokeStyle = RED; c.lineWidth = 7; c.strokeRect(x + 8, y + 8, cw - 16, ch - 16); }
+      c.restore();
+      this.g.ui.region(x, y, cw, ch, () => { if (this.sel === i) this.pickCard(i); else { this.sel = i; G.audio.play('move'); } });
     }
   };
 })(window.G);

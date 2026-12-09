@@ -101,6 +101,7 @@
       this.titleMenu.items = [
         { label: '복수행', act: 'run', note: '본편' },
         ...(G.Run.hasSave() ? [{ label: '이어하기', act: 'cont', note: G.Run.saveSummary() }] : []),
+        ...(G.Run.hanTotal() > 0 || Object.keys(G.Meta.get()).length ? [{ label: '한의 사당', act: 'shrine', note: `쌓인 한 ${G.Run.hanTotal()}` }] : []),
         { label: '수련', act: 'tutorial', note: rec.tutorial ? '' : '처음이라면 여기부터' },
         { label: '문파 이야기', act: 'story', note: '문파마다 네 판' },
         { label: '빠른 비무', act: 'solo' },
@@ -122,6 +123,7 @@
         else if (it.act === 'records') this.go('records');
         else if (it.act === 'tutorial') this.startTutorial();
         else if (it.act === 'cont') this.run.continueRun();
+        else if (it.act === 'shrine') this.run.openShrine();
         else this.toSelect(it.act);
         if (G.isTouch && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
       } else if (this.scene === 'fight' && this.fstate === 'result') {
@@ -182,7 +184,7 @@
     }
 
     // =========================================================== 멈춤 (전투 · 복수행 어디서나)
-    canPause() { return (this.scene === 'fight' && this.fstate !== 'result' && this.fstate !== 'versus') || (this.scene === 'run' && this.run.screen !== 'ending'); }
+    canPause() { return (this.scene === 'fight' && this.fstate !== 'result' && this.fstate !== 'versus') || (this.scene === 'run' && this.run.screen !== 'ending' && !!this.run.r); }
     openPause() {
       if (!this.canPause() || this.pz) return;
       this.pz = { screen: 'menu', sel: 0 }; G.audio.play('select');
@@ -312,7 +314,7 @@
     // =========================================================== 대전
     // 본편 전투: 체력 이어짐 · 비급 보정 · 장 배경 · need 판 선승
     startRunFight(cfg) {
-      this.runFight = cfg; this.mode = 'solo'; this.tut = null;
+      this.runFight = cfg; this.mode = 'solo'; this.tut = null; cfg.stat = { lost: 0, frames: 0, maxCombo: 0, byUlt: false };
       this.f1 = new G.Fighter(cfg.player, 0); this.f2 = new G.Fighter(cfg.enemy, 1); this.fighters = [this.f1, this.f2];
       Object.assign(this.f1.mods, cfg.pmods || {}); Object.assign(this.f2.mods, cfg.emods || {});
       this.pads = [new G.Pad('solo', true), null]; this.ai = new G.AI(cfg.level);
@@ -324,7 +326,7 @@
     }
     finishRunFight() {
       const rf = this.runFight, win = this.wins[0] >= rf.need, hp = this.f1.hp;
-      this.runFight = null; this.stage = this.stages.ch1; this.run.afterFight(win, hp);
+      this.runFight = null; this.stage = this.stages.ch1; this.run.afterFight(win, hp, rf.stat);
     }
     startMatch(pair, opt = {}) {
       this.runFight = null; this.tut = null; this.stage = this.stages.ch1; this.prac = null; this.trial = null; this.pracAI = null;
@@ -343,7 +345,7 @@
     startRound() {
       this.f1.reset(G.WORLD_W / 2 - 330, 1); this.f2.reset(G.WORLD_W / 2 + 330, -1);
       if (this.runFight) { const rf = this.runFight; this.f1.hpMax = rf.hpMax; this.f1.hp = this.f1.lagHp = rf.hp; }
-      this.f1.qi = this.f1.mods.startQi; this.f2.qi = this.f2.mods.startQi;
+      this.f1.qi = Math.min(100, this.f1.mods.startQi); this.f2.qi = Math.min(100, this.f2.mods.startQi);
       this.cam.reset(); this.fx.parts.length = 0; this.fx.big.length = 0; this.projs = [];
       this.timer = 60 * 60; this.fstate = 'intro'; this.introT = 0; this.hitstop = 0; this.cutin = null; this.koCut = null; this.combo = [0, 0];
       const HAN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
@@ -364,7 +366,7 @@
     afterimage(f) { f.wantAfter = true; }
     startUlt(f) { this.cutin = { f, t: 0, dur: 64 }; G.audio.play('ult'); this.flash = 0.6; }
     lockVictim(v, frames) { v.setState('locked'); v.lock = frames; v.move = null; }
-    damage(d, dmg) { d.hp = Math.max(0, d.hp - dmg); d.lagT = 45; }
+    damage(d, dmg) { if (this.runFight && d === this.f1 && this.fstate === 'fight') this.runFight.stat.lost += Math.min(d.hp, dmg); d.hp = Math.max(0, d.hp - dmg); d.lagT = 45; }
     ultSlash(me, v, dmg, last) {
       const hx = v.x, hy = v.y - 190;
       this.damage(v, dmg); if (v.hp <= 0) v.hp = 0.5; this.trialHit(me, 'ULT'); this.pracHit(me, dmg);
@@ -520,7 +522,7 @@
       if (armored) dmg *= dm.armorDef;
       d.comboScale = Math.max(0.45, d.comboScale * 0.88);
       this.damage(d, Math.round(dmg * 10) / 10);
-      const ai0 = a === this.f1 ? 0 : 1; this.combo[ai0]++; this.pracHit(a, Math.round(dmg * 10) / 10); this.trialHit(a, a.moveKey);
+      const ai0 = a === this.f1 ? 0 : 1; this.combo[ai0]++; if (this.runFight && !ai0) this.runFight.stat.maxCombo = Math.max(this.runFight.stat.maxCombo, this.combo[0]); this.pracHit(a, Math.round(dmg * 10) / 10); this.trialHit(a, a.moveKey);
       if (am.lifesteal) a.hp = Math.min(a.hpMax, a.hp + am.lifesteal);
       if (am.bleed) d.bleed = 180;
       a.qi = Math.min(100, a.qi + 7); d.qi = Math.min(100, d.qi + 5);
@@ -554,6 +556,7 @@
     }
     ko(a, d, dir, byUlt) {
       if (this.tut || this.prac || this.trial) { d.hp = d.hpMax; return; } // 수련 · 연습에서는 쓰러지지 않는다
+      if (byUlt && a === this.f1 && this.runFight) this.runFight.stat.byUlt = true;
       if (byUlt && this.fstate === 'fight') this.koCut = { f: a, v: d, t: 0, dur: 170 };
       if (byUlt && a === this.f1 && this.mode === 'solo') G.Records.add((rc) => { rc.ultKO++; });
       d.setState('ko'); d.vy = -13; d.y = Math.min(d.y, -1); d.vx = dir * 11; d.move = null;
@@ -628,6 +631,7 @@
       this.flash *= 0.9;
       // 협기 80+ : 위기에서 한 번 은인이 나타남
       const rf = this.runFight;
+      if (rf && live) rf.stat.frames++;
       if (rf && rf.benefactor && live && this.f1.hp > 0 && this.f1.hp < this.f1.hpMax * 0.25) {
         rf.benefactor = false; this.run.useBenefactor();
         const h = Math.round(this.f1.hpMax * 0.3); this.f1.hp = Math.min(this.f1.hpMax, this.f1.hp + h);

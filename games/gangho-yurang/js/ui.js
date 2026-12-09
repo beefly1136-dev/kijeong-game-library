@@ -84,7 +84,7 @@
       G.text(c, '江 湖 流 浪', cx, 372, 34, 'rgba(22,17,13,0.8)', { serif: true, weight: 700 });
       G.seal(c, cx + 320, 180, 78, '復讐', -0.08);
       G.text(c, '— 혈월야, 사부를 잃은 밤 —', cx, 430, 36, 'rgba(22,17,13,0.75)');
-      const n = menu.items.length, y0 = n > 5 ? 500 : 580, dy = n > 5 ? Math.min(70, 430 / (n - 1)) : 96, fs = n > 8 ? 44 : n > 5 ? 52 : 62, bh = n > 8 ? 50 : n > 5 ? 60 : 72;
+      const n = menu.items.length, y0 = n > 10 ? 492 : n > 5 ? 500 : 580, dy = n > 5 ? Math.min(70, (n > 10 ? 496 : 430) / (n - 1)) : 96, fs = n > 10 ? 38 : n > 8 ? 44 : n > 5 ? 52 : 62, bh = n > 10 ? 44 : n > 8 ? 50 : n > 5 ? 60 : 72;
       menu.items.forEach((it, i) => {
         const y = y0 + i * dy, sel = i === menu.sel;
         if (sel) { c.fillStyle = 'rgba(22,17,13,0.92)'; G.brushBarPath(c, cx - 250, y - bh / 2, 500, bh, 9 + i); c.fill(); }
@@ -368,6 +368,11 @@
       c.beginPath(); c.arc(G.W / 2, 92, 58, -1.2, 4.75); c.stroke();
       G.text(c, g.prac || g.trial ? '∞' : String(Math.ceil(g.timer / 60)), G.W / 2, 96, 78, INK);
       G.text(c, `제${g.round}합`, G.W / 2, 178, 32, 'rgba(22,17,13,0.75)');
+      const rf = g.runFight, O = rf && rf.obj && G.RUN_OBJS[rf.obj];
+      if (O) {
+        const st = rf.stat, fail = O.fail && O.fail(st), ok = O.done && O.done(st);
+        G.text(c, `목표 「${O.name}」 ${O.desc}` + (fail ? ' — 실패' : ok ? ' — 달성' : ''), 218, 214, 26, fail ? 'rgba(22,17,13,0.45)' : ok ? '#a3241a' : 'rgba(22,17,13,0.8)', { align: 'left', serif: true, weight: 700, stroke: 'rgba(236,226,204,0.85)', strokeW: 6 });
+      }
     }
     drawBanner(b) {
       if (!b) return;
