@@ -6,1584 +6,312 @@
   <title>바느질 시뮬레이터 - 중학교 기술·가정</title>
   <style>
     :root {
-      --primary: #e11d48;
-      --primary-hover: #be123c;
-      --primary-soft: #ffe4e6;
-      --blue: #2563eb;
-      --blue-soft: #dbeafe;
-      --amber: #d97706;
-      --emerald: #059669;
-      --slate-900: #0f172a;
-      --slate-800: #1e293b;
-      --slate-700: #334155;
-      --slate-600: #475569;
-      --slate-500: #64748b;
-      --slate-200: #e2e8f0;
-      --slate-100: #f1f5f9;
+      --bg: #fbf5ea; --card: #ffffff; --ink: #2b2118; --muted: #7a6a58; --line: #eadfcd;
+      --accent: #e5484d; --accent-d: #c7363c; --accent-soft: #fdecec;
+      --blue: #2f6fdb; --blue-soft: #e8f0fd; --gold: #f2a516; --green: #16a34a;
+      --radius: 14px; --shadow: 0 2px 10px rgba(91, 64, 30, 0.08);
+      --hdr: 56px;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
     body {
-      background: linear-gradient(180deg, #fffaf5 0%, #f1f5f9 100%);
-      color: var(--slate-900);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+      background: var(--bg); color: var(--ink); letter-spacing: -0.01em; -webkit-font-smoothing: antialiased;
     }
+    button { font-family: inherit; cursor: pointer; }
+    #app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
-    /* 상단 헤더 */
-    header {
-      background: #ffffff;
-      border-bottom: 2px solid #fed7aa;
-      padding: 10px 24px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-mascot {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 3px solid #fb7185;
-      object-fit: cover;
-      box-shadow: 0 3px 10px rgba(225, 29, 72, 0.2);
-      background: #fff1f2;
-    }
-
-    .brand-title {
-      font-size: 1.28rem;
-      font-weight: 900;
-      color: var(--slate-900);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .badge-grade {
-      font-size: 0.73rem;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: #ffe4e6;
-      color: #be123c;
-      border: 1px solid #fecdd3;
-    }
-
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--slate-500);
-      margin-top: 2px;
-      font-weight: 600;
-    }
-
-    /* 네비게이션 탭 */
-    .nav-tabs {
-      display: flex;
-      background: #f1f5f9;
-      padding: 5px;
-      border-radius: 14px;
-      border: 1px solid #e2e8f0;
-      gap: 4px;
-    }
-
-    .nav-tab-btn {
-      padding: 8px 16px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--slate-600);
-      font-size: 0.86rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .nav-tab-btn:hover {
-      color: var(--slate-900);
-      background: rgba(255,255,255,0.6);
-    }
-
-    .nav-tab-btn.active {
-      background: #ffffff;
-      color: #e11d48;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-    }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ctrl-pill-btn {
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--slate-700);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.15s;
-    }
-
-    .ctrl-pill-btn:hover {
-      background: #f8fafc;
-      border-color: #94a3b8;
-    }
-
-    /* 메인 영역 */
-    main {
-      flex: 1;
-      max-width: 1440px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 14px 20px 26px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    /* 기법 선택 바 */
-    .tech-selector-bar {
-      background: #ffffff;
-      border: 1.5px solid #fed7aa;
-      border-radius: 18px;
-      padding: 9px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 4px 12px rgba(251, 146, 60, 0.06);
-    }
-
-    .tech-btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tech-btn {
-      padding: 9px 17px;
-      border-radius: 12px;
-      border: 2px solid #e2e8f0;
-      background: #f8fafc;
-      color: var(--slate-700);
-      font-size: 0.88rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-
-    .tech-btn:hover {
-      border-color: #fdba74;
-      background: #fff7ed;
-      color: #c2410c;
-    }
-
-    .tech-btn.active {
-      background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
-      color: #ffffff;
-      border-color: #be123c;
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
-    }
-
-    /* 학습 진행 단계 스텝퍼 ([STEP 1: 설명 듣기] -> [STEP 2: 작업대 실습하기]) */
-    .learning-flow-stepper {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #f8fafc;
-      padding: 4px 6px;
-      border-radius: 12px;
-      border: 1.5px solid #cbd5e1;
-    }
-
-    .flow-step-btn {
-      padding: 7px 14px;
-      border-radius: 9px;
-      border: none;
-      font-size: 0.8rem;
-      font-weight: 900;
-      cursor: pointer;
-      background: transparent;
-      color: var(--slate-600);
-      transition: all 0.18s;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .flow-step-btn.active-flow {
-      background: #0f172a;
-      color: #facc15;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
-    }
-
-    /* ============================================================== */
-    /* [STEP 1 화면] 기법 시작 전 핵심 설명 & 앞·옆·위 완성 모습 브리핑 뷰 */
-    /* ============================================================== */
-    .intro-briefing-card {
-      background: #ffffff;
-      border: 2.5px solid #fb923c;
-      border-radius: 24px;
-      padding: 24px 28px;
-      box-shadow: 0 12px 32px rgba(234, 88, 12, 0.1);
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .intro-top-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      border-bottom: 2px dashed #fed7aa;
-      padding-bottom: 16px;
-    }
-
-    .intro-title-group {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .intro-mascot-avatar {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      border: 3px solid #fb923c;
-      object-fit: cover;
-      background: #fff7ed;
-    }
-
-    /* 핵심 1~2문장 설명 카드 그리드 */
-    .intro-summary-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 860px) {
-      .intro-summary-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .summary-keyword-box {
-      background: #fffbeb;
-      border: 2px solid #fde68a;
-      border-radius: 18px;
-      padding: 16px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .summary-keyword-box.how-box {
-      background: #fff1f2;
-      border-color: #fecdd3;
-    }
-
-    .summary-label {
-      font-size: 0.8rem;
-      font-weight: 900;
-      color: #b45309;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .summary-keyword-box.how-box .summary-label {
-      color: #be123c;
-    }
-
-    .summary-sentence {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--slate-900);
-      line-height: 1.5;
-      word-break: keep-all;
-    }
-
-    .kw-highlight {
-      background: #fef08a;
-      color: #9a3412;
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-weight: 900;
-    }
-
-    .kw-highlight-red {
-      background: #ffe4e6;
-      color: #be123c;
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-weight: 900;
-    }
-
-    /* 앞·옆·위 완성된 모습 3종 시각 자료 그리드 */
-    .completed-views-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.35fr;
-      gap: 16px;
-      align-items: stretch;
-    }
-
-    @media (max-width: 1080px) {
-      .completed-views-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .view-preview-card {
-      background: #f8fafc;
-      border: 2px solid #cbd5e1;
-      border-radius: 18px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .view-preview-header {
-      background: #f1f5f9;
-      padding: 9px 14px;
-      font-size: 0.82rem;
-      font-weight: 900;
-      color: var(--slate-800);
-      border-bottom: 1.5px solid #cbd5e1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .view-preview-body {
-      flex: 1;
-      background: #ffffff;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .view-preview-body img {
-      width: 100%;
-      height: 175px;
-      object-fit: contain;
-      border-radius: 10px;
-    }
-
-    .view-preview-body img.cover-photo {
-      object-fit: cover;
-      border: 1.5px solid #e2e8f0;
-    }
-
-    .view-preview-caption {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--slate-600);
-      text-align: center;
-    }
-
-    .start-practice-cta-btn {
-      background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
-      color: #ffffff;
-      border: none;
-      padding: 15px 28px;
-      border-radius: 16px;
-      font-size: 1.08rem;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.32);
-      transition: transform 0.15s;
-    }
-
-    .start-practice-cta-btn:hover {
-      transform: translateY(-2px);
-    }
-
-    /* ============================================================== */
-    /* [STEP 2 화면] 작업대에서 순서 클릭하며 방법 확인하기 뷰 */
-    /* ============================================================== */
-    .workspace-container {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .top-info-banner {
-      background: linear-gradient(135deg, #fffbeb 0%, #ffedd5 100%);
-      border: 2px solid #fcd34d;
-      border-radius: 18px;
-      padding: 11px 16px;
-      display: grid;
-      grid-template-columns: 1fr auto 340px;
-      align-items: center;
-      gap: 14px;
-    }
-
-    @media (max-width: 1200px) {
-      .top-info-banner {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .banner-desc-col {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .banner-badges {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .cat-pill {
-      background: #ea580c;
-      color: #ffffff;
-      font-size: 0.73rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 7px;
-    }
-
-    .diff-pill {
-      background: #ffffff;
-      color: #b45309;
-      border: 1px solid #fcd34d;
-      font-size: 0.73rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 7px;
-    }
-
-    .banner-tech-title {
-      font-size: 1.18rem;
-      font-weight: 900;
-      color: var(--slate-900);
-    }
-
-    .banner-tech-usage {
-      font-size: 0.84rem;
-      color: #431407;
-      line-height: 1.4;
-      font-weight: 700;
-    }
-
-    .reference-thumbs-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #ffffff;
-      padding: 6px 10px;
-      border-radius: 12px;
-      border: 1.5px solid #fde68a;
-    }
-
-    .thumb-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .thumb-item img {
-      height: 58px;
-      width: 98px;
-      object-fit: cover;
-      border-radius: 7px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-    }
-
-    .thumb-item span {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: var(--slate-700);
-    }
-
-    .current-mission-box {
-      background: #ffffff;
-      border: 2.5px solid #e11d48;
-      border-radius: 14px;
-      padding: 10px 14px;
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.1);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .mission-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      font-weight: 900;
-      color: #e11d48;
-    }
-
-    .mission-body {
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: var(--slate-900);
-      line-height: 1.38;
-    }
-
-    .workspace-layout {
-      display: grid;
-      grid-template-columns: 1fr 315px;
-      gap: 14px;
-      align-items: start;
-    }
-
-    @media (max-width: 1080px) {
-      .workspace-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .dual-stage-card {
-      background: #ffffff;
-      border: 2px solid #cbd5e1;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .stage-bar {
-      background: #f8fafc;
-      padding: 8px 16px;
-      border-bottom: 1.5px solid #e2e8f0;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .stage-bar-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
-      font-weight: 900;
-      color: var(--slate-900);
-    }
-
-    .stage-badge {
-      background: #ffe4e6;
-      color: #be123c;
-      font-size: 0.73rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid #fecdd3;
-    }
-
-    .stage-legend {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--slate-600);
-    }
-
-    .legend-chip {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .surface-toggle-group {
-      display: flex;
-      background: #e2e8f0;
-      padding: 3px;
-      border-radius: 10px;
-      gap: 4px;
-    }
-
-    .surface-toggle-btn {
-      padding: 5px 11px;
-      border-radius: 8px;
-      border: none;
-      font-size: 0.76rem;
-      font-weight: 800;
-      cursor: pointer;
-      background: transparent;
-      color: var(--slate-700);
-      transition: all 0.15s;
-    }
-
-    .surface-toggle-btn.active-top {
-      background: #e11d48;
-      color: #ffffff;
-    }
-
-    .surface-toggle-btn.active-bottom {
-      background: #2563eb;
-      color: #ffffff;
-    }
-
-    .canvas-wrapper {
-      position: relative;
-      width: 100%;
-      background: #fbf7ee;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-    }
-
-    canvas.interactive-canvas {
-      width: 100%;
-      height: auto;
-      display: block;
-      cursor: pointer;
-    }
-
-    .motion-bridge-bar {
-      background: linear-gradient(90deg, #1e293b 0%, #334155 100%);
-      color: #ffffff;
-      padding: 8px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .motion-phase-steps {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.76rem;
-      font-weight: 800;
-    }
-
-    .phase-pill {
-      padding: 4px 9px;
-      border-radius: 7px;
-      background: rgba(255,255,255,0.12);
-      color: #cbd5e1;
-    }
-
-    .phase-pill.active {
-      background: #f59e0b;
-      color: #0f172a;
-    }
-
-    .big-stitch-trigger-btn {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #ffffff;
-      border: 2px solid #a7f3d0;
-      padding: 7px 16px;
-      border-radius: 10px;
-      font-size: 0.83rem;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .side-caption-bar {
-      background: #f8fafc;
-      border-top: 1.5px solid #e2e8f0;
-      padding: 8px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--slate-700);
-    }
-
-    .side-guide-col {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .mascot-coach-card {
-      background: #ffffff;
-      border: 2px solid #fed7aa;
-      border-radius: 18px;
-      padding: 12px;
-    }
-
-    .mascot-coach-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .mascot-coach-img {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      border: 3px solid #fb923c;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .mascot-coach-bubble {
-      background: #fff7ed;
-      border: 1.5px solid #fed7aa;
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #9a3412;
-      line-height: 1.4;
-      flex: 1;
-    }
-
-    .formula-card {
-      background: #ffffff;
-      border: 2px solid #e2e8f0;
-      border-radius: 18px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .formula-card h3 {
-      font-size: 0.86rem;
-      font-weight: 900;
-      color: var(--slate-900);
-      padding-bottom: 5px;
-      border-bottom: 1.5px solid #f1f5f9;
-    }
-
-    .formula-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.78rem;
-      color: var(--slate-700);
-      line-height: 1.4;
-    }
-
-    .progress-widget {
-      background: #f8fafc;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 11px;
-      padding: 8px 10px;
-    }
-
-    .progress-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    .progress-bar-bg {
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #f59e0b 0%, #e11d48 100%);
-      transition: width 0.3s;
-    }
-
-    .complete-celebration {
-      display: none;
-      background: #ecfdf5;
-      border: 2px solid #34d399;
-      border-radius: 14px;
-      padding: 11px;
-      text-align: center;
-    }
-
-    .complete-celebration h4 {
-      color: #065f46;
-      font-size: 0.88rem;
-      font-weight: 900;
-      margin-bottom: 4px;
-    }
-
-    .complete-real-photo {
-      width: 100%;
-      height: 100px;
-      object-fit: cover;
-      border-radius: 9px;
-      border: 2px solid #10b981;
-      margin: 6px 0;
-    }
-
-    .btn-next-stage {
-      width: 100%;
-      background: #059669;
-      color: #ffffff;
-      border: none;
-      padding: 8px;
-      border-radius: 9px;
-      font-size: 0.79rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-demo {
-      background: #f59e0b;
-      color: #ffffff;
-      border: none;
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-replay {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1.5px solid #bfdbfe;
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-reset {
-      background: #f1f5f9;
-      color: var(--slate-700);
-      border: 1.5px solid #cbd5e1;
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* ================= 바느질 도감 & 용구 탭 ================= */
-    #section-dictionary {
-      display: none;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .dict-card {
-      background: #ffffff;
-      border: 2px solid #e2e8f0;
-      border-radius: 22px;
-      padding: 20px;
-    }
-
-    .dict-header {
-      margin-bottom: 14px;
-    }
-
-    .dict-header h2 {
-      font-size: 1.18rem;
-      font-weight: 900;
-    }
-
-    .dict-header p {
-      font-size: 0.81rem;
-      color: var(--slate-500);
-      margin-top: 2px;
-      font-weight: 600;
-    }
-
-    .real-tech-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 14px;
-    }
-
-    .real-tech-card {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .real-tech-imgs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .real-tech-imgs img {
-      width: 100%;
-      height: 90px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-    }
-
-    .tools-grid-6 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .tool-item-card {
-      background: #fffaf5;
-      border: 1.5px solid #fed7aa;
-      border-radius: 16px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 6px;
-    }
-
-    .tool-svg-box {
-      width: 105px;
-      height: 76px;
-      background: #ffffff;
-      border-radius: 12px;
-      border: 1px solid #fde68a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ref-images-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 900px) {
-      .ref-images-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .ref-img-box {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .ref-img-box img {
-      width: 100%;
-      max-height: 330px;
-      object-fit: contain;
-      background: #ffffff;
-      padding: 8px;
-    }
-
-    .ref-img-caption {
-      padding: 9px 14px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--slate-700);
-      border-top: 1px solid #e2e8f0;
-      background: #f1f5f9;
-    }
-
-    .button-sew-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-    }
-
-    .button-step-card {
-      background: #f0f9ff;
-      border: 1.5px solid #bae6fd;
-      border-radius: 16px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 6px;
-    }
-
-    /* ================= 실전 수선 챌린지 탭 ================= */
-    #section-challenge {
-      display: none;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .challenge-box {
-      background: #ffffff;
-      border: 2px solid #cbd5e1;
-      border-radius: 24px;
-      padding: 26px;
-      max-width: 820px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .quiz-opt-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 16px;
-    }
-
-    @media (max-width: 640px) {
-      .quiz-opt-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .quiz-choice-btn {
-      padding: 15px;
-      border-radius: 14px;
-      border: 2px solid #e2e8f0;
-      background: #f8fafc;
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--slate-800);
-      cursor: pointer;
-      text-align: left;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .quiz-choice-btn:hover {
-      background: #fff1f2;
-      border-color: #fb7185;
-      color: #be123c;
-    }
-
-    footer {
-      background: #ffffff;
-      border-top: 1px solid #e2e8f0;
-      padding: 12px;
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--slate-500);
-      font-weight: 600;
-    }
-  
-    /* --- [v7] 추가 개선 스타일 --- */
-    /* 전반적 텍스트 줄바꿈 및 박스 벗어남 방지 */
-    body, button, input, select, textarea, div, p, span, h1, h2, h3, h4, li {
-      word-break: keep-all;
-      overflow-wrap: break-word;
-    }
-    .btn-replay, .btn-demo, .btn-reset {
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-    .btn-replay:hover, .btn-demo:hover, .btn-reset:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-    }
-
-    /* 대형 이미지 확대 모달 */
-    .image-modal-backdrop {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 99999;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-    .image-modal-backdrop.open {
-      display: flex;
-    }
-    .image-modal-dialog {
-      background: #ffffff;
-      border-radius: 20px;
-      max-width: 900px;
-      width: 94%;
-      max-height: 90vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.5);
-      border: 2px solid #cbd5e1;
-      overflow: hidden;
-      animation: modalPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    @keyframes modalPop {
-      from { transform: scale(0.92); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    .image-modal-header {
-      padding: 16px 22px;
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .image-modal-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #0f172a;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .image-modal-close {
-      background: #e2e8f0;
-      border: none;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 1.3rem;
-      font-weight: bold;
-      color: #475569;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s;
-    }
-    .image-modal-close:hover {
-      background: #f43f5e;
-      color: #ffffff;
-    }
-    .image-modal-body {
-      padding: 20px;
-      overflow-y: auto;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #0f172a;
-    }
-    .image-modal-img {
-      max-width: 100%;
-      max-height: 65vh;
-      border-radius: 12px;
-      object-fit: contain;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-    }
-    .image-modal-footer {
-      padding: 14px 22px;
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
-      font-size: 0.92rem;
-      color: #475569;
-      line-height: 1.5;
-    }
-
-
-    /* --- [v9] 텍스트 박스 벗어남 방지 및 상단 작업대 반응형 레이아웃 강화 --- */
-    * {
-      box-sizing: border-box;
-    }
-    .top-info-banner {
-      grid-template-columns: minmax(260px, 1fr) auto minmax(440px, 1.35fr) !important;
-      align-items: stretch !important;
-      width: 100% !important;
-      gap: 16px !important;
-    }
-    @media (max-width: 1200px) {
-      .top-info-banner {
-        grid-template-columns: 1fr !important;
-      }
-    }
-    .current-mission-box {
-      min-width: 0 !important;
-      overflow: hidden !important;
-      justify-content: center !important;
-      gap: 6px !important;
-      padding: 10px 14px !important;
-    }
-    .mission-header {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      gap: 8px !important;
-      flex-wrap: wrap !important;
-      min-width: 0 !important;
-    }
-    .mission-btn-group {
-      display: flex !important;
-      gap: 5px !important;
-      align-items: center !important;
-      flex-wrap: wrap !important;
-    }
-    .mission-btn-group button, .btn-replay, .btn-demo, .btn-reset {
-      white-space: nowrap !important;
-      padding: 5px 12px !important;
-      font-size: 0.82rem !important;
-      font-weight: 800 !important;
-      border-radius: 8px !important;
-      cursor: pointer !important;
-      flex-shrink: 0 !important;
-    }
-    .mission-body {
-      font-size: 0.88rem !important;
-      font-weight: 800 !important;
-      line-height: 1.45 !important;
-      word-break: keep-all !important;
-      overflow-wrap: break-word !important;
-      white-space: normal !important;
-      min-width: 0 !important;
-    }
-
-    /* 모든 안내 박스, 설명 카드, 팁 리스트 텍스트 오버플로우 방지 */
-    .mascot-coach-bubble, .formula-card, .formula-steps, .formula-steps div,
-    #examTipsList li, .side-caption-bar, #sideRealtimeCaption,
-    .banner-desc-col, .banner-tech-usage, .stage-bar-title,
-    .quiz-scenario-card, .quiz-question, .quiz-choice-btn, #quizFeedbackBox {
-      word-break: keep-all !important;
-      overflow-wrap: break-word !important;
-      min-width: 0 !important;
-      box-sizing: border-box !important;
-    }
-
-    /* 클릭 시 확대 가능함을 나타내는 커서 및 뱃지 */
-    .cursor-zoom {
-      cursor: zoom-in;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .cursor-zoom:hover {
-      transform: scale(1.02);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-    }
-    .zoom-hint-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #2563eb;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      padding: 2px 8px;
-      border-radius: 12px;
-      margin-left: 6px;
-      cursor: pointer;
-    }
-
-    /* 게임 시작 오버레이 화면 */
+    /* ---------- 시작 화면 ---------- */
     #gameStartScreen {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      color: #ffffff;
-      padding: 20px;
-      text-align: center;
+      position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(1200px 600px at 50% 0%, #fff8ec 0%, #f6ead4 60%, #efdcbc 100%);
+      transition: opacity .4s ease;
+      padding: 16px;
     }
-    .start-card {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 28px;
-      padding: 44px 36px;
-      max-width: 660px;
-      width: 92%;
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
-      animation: floatUp 0.6s ease-out;
+    .start-wrap { width: min(900px, 100%); display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.2vh, 20px); }
+    .start-cover { display: block; width: auto; max-width: 100%; max-height: 60vh; border-radius: 22px; box-shadow: 0 18px 40px rgba(120, 80, 30, 0.22), 0 0 0 6px #fffaf1; background: #fffaf1; }
+    .start-hero { display: flex; align-items: center; gap: 14px; }
+    .start-mascot { width: clamp(150px, 30vh, 240px); height: clamp(150px, 30vh, 240px); animation: bob 2.4s ease-in-out infinite; }
+    .start-bubble { background: #fff; border-radius: 18px; padding: 12px 16px; font-weight: 800; font-size: clamp(0.95rem, 2.2vh, 1.15rem); line-height: 1.5; box-shadow: 0 6px 16px rgba(120,80,30,.15); position: relative; }
+    .start-bubble::before { content: ''; position: absolute; left: -10px; top: 50%; transform: translateY(-50%); border: 10px solid transparent; border-right-color: #fff; border-left: 0; }
+    .start-title span {
+      display: inline-block; font-size: clamp(2rem, 6.5vh, 3.4rem); font-weight: 900; color: #e5484d; padding: 8px 26px; border-radius: 22px;
+      background: #fffaf1; border: 3px dashed #f19a9d; box-shadow: 0 0 0 6px #fffaf1, 0 10px 24px rgba(120,80,30,.18); letter-spacing: -0.02em;
     }
-    @keyframes floatUp {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes bob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+    .start-sub { font-size: clamp(0.95rem, 2vh, 1.15rem); font-weight: 700; color: #5c4630; text-align: center; }
+    .start-steps { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .start-steps span {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+      background: #fffaf1; border: 1.5px dashed #d9b98d; font-weight: 800; font-size: 0.92rem; color: #6b4b26;
     }
-    .start-mascot-glow {
-      width: 110px;
-      height: 110px;
-      margin: 0 auto 20px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 4px solid #fb7185;
-      box-shadow: 0 0 35px rgba(244, 63, 94, 0.55);
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .start-mascot-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-      display: block;
-    }
-    .start-title {
-      font-size: 2.2rem;
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      margin-bottom: 8px;
-      background: linear-gradient(90deg, #fbcfe8, #fda4af, #fef08a);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .start-subtitle {
-      font-size: 1.08rem;
-      color: #cbd5e1;
-      margin-bottom: 24px;
-      line-height: 1.6;
-    }
+    .start-steps b { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; display: inline-grid; place-items: center; font-size: 0.8rem; }
     .start-btn {
-      background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
-      color: #ffffff;
-      font-size: 1.25rem;
-      font-weight: 800;
-      padding: 16px 42px;
-      border-radius: 50px;
-      border: 3px solid #fecdd3;
-      cursor: pointer;
-      box-shadow: 0 12px 30px rgba(225, 29, 72, 0.5);
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
+      border: none; border-radius: 999px; padding: 15px 44px; font-size: 1.2rem; font-weight: 900; color: #fff;
+      background: linear-gradient(180deg, #f0626a, var(--accent-d)); box-shadow: 0 8px 20px rgba(199, 54, 60, 0.35), inset 0 -3px 0 rgba(0,0,0,0.12);
+      transition: transform .15s ease;
     }
-    .start-btn:hover {
-      transform: translateY(-3px) scale(1.04);
-      box-shadow: 0 18px 36px rgba(225, 29, 72, 0.65);
-      background: linear-gradient(135deg, #be123c 0%, #e11d48 100%);
-    }
+    .start-btn:hover { transform: translateY(-2px); }
 
-    /* 실전 수선 챌린지 카드 스타일 */
-    .quiz-scenario-card {
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    /* ---------- 머리글 ---------- */
+    header.top {
+      flex: none; height: var(--hdr); display: flex; align-items: center; gap: 14px; padding: 0 16px;
+      background: #fffdf8; border-bottom: 1px solid var(--line);
     }
-    .quiz-scenario-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .quiz-scenario-img-wrapper {
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 2px solid #cbd5e1;
-      background: #0f172a;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      max-height: 280px;
-    }
-    .quiz-scenario-img {
-      max-width: 100%;
-      max-height: 270px;
-      object-fit: cover;
-      cursor: zoom-in;
-      transition: transform 0.2s ease;
-    }
-    .quiz-scenario-img:hover {
-      transform: scale(1.03);
-    }
-    .quiz-scenario-img-badge {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(15, 23, 42, 0.78);
-      color: #ffffff;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 20px;
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      pointer-events: none;
-    }
-    .quiz-scenario-caption {
-      font-size: 0.88rem;
-      color: #475569;
-      background: #eff6ff;
-      border-left: 4px solid #3b82f6;
-      padding: 8px 12px;
-      border-radius: 0 8px 8px 0;
-      line-height: 1.4;
-    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.12rem; white-space: nowrap; }
+    .mascot svg, .mascot img { width: 100%; height: 100%; display: block; object-fit: contain; }
+    .brand-mascot { width: 40px; height: 40px; }
+    @keyframes kogiHop { 0%,100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-10%) scale(1.04); } 60% { transform: translateY(0) scale(0.97, 1.03); } }
+    @keyframes kogiWobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+    .mascot[data-pose="cheer"] img { animation: kogiHop 0.9s ease-in-out infinite; transform-origin: 50% 100%; }
+    .mascot[data-pose="oops"] img { animation: kogiWobble 0.5s ease-in-out 3; transform-origin: 50% 90%; }
+    @media (prefers-reduced-motion: reduce) { .mascot img { animation: none !important; } }
 
-
-    /* ===== 새 작업대 (2026-12 개선) ===== */
-    .stage-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    .say { display: flex; align-items: flex-start; gap: 8px; }
+    .say-mascot { width: 88px; height: 88px; flex: none; margin-top: -6px; }
+    .say-bubble { position: relative; background: #fff6e8; border: 1.5px solid #f3dcb8; border-radius: 14px; padding: 8px 12px; font-size: 0.92rem; font-weight: 700; line-height: 1.5; color: #5c3d1c; }
+    .say-bubble::before { content: ''; position: absolute; left: -8px; top: 18px; border: 8px solid transparent; border-right-color: #f3dcb8; border-left: 0; }
+    .status-mascot { width: 42px; height: 42px; flex: none; margin: -8px 0; }
+    .complete-mascot { width: 96px; height: 96px; margin: -62px auto 4px; animation: bob 2.4s ease-in-out infinite; }
+    .result-mascot { width: 90px; height: 90px; margin: 0 auto; }
+    .nav-tabs { display: flex; gap: 4px; background: #f4ecdf; padding: 4px; border-radius: 12px; margin: 0 auto; }
+    .nav-tab-btn {
+      border: none; background: transparent; padding: 7px 16px; border-radius: 9px; font-weight: 800; font-size: 0.93rem; color: #6b5a47; white-space: nowrap;
     }
+    .nav-tab-btn.active { background: #fff; color: var(--accent-d); box-shadow: 0 1px 4px rgba(91, 64, 30, 0.15); }
+    .header-controls { display: flex; gap: 6px; }
+    .icon-btn {
+      border: 1px solid var(--line); background: #fff; border-radius: 10px; height: 36px; padding: 0 11px; font-weight: 800; font-size: 0.85rem; color: #5c4a36;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .icon-btn:hover { background: #fff6ea; }
+
+    main { flex: 1; min-height: 0; padding: 12px 16px 14px; display: flex; flex-direction: column; }
+    main > section { flex: 1; min-height: 0; display: none; flex-direction: column; gap: 10px; }
+    main > section.show { display: flex; }
+
+    /* ---------- 기법 고르기 + 단계 ---------- */
+    .tech-bar { flex: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tech-btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tech-btn {
+      border: 1.5px solid var(--line); background: #fff; border-radius: 11px; padding: 8px 14px; font-weight: 900; font-size: 0.95rem; color: #4a3a2a;
+    }
+    .tech-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(229, 72, 77, 0.3); }
+    .tb-badge { margin-left: 4px; font-size: 0.85em; }
+    .flow { margin-left: auto; display: flex; align-items: center; gap: 6px; background: #f4ecdf; padding: 4px; border-radius: 12px; }
+    .flow-step-btn {
+      border: none; background: transparent; padding: 7px 14px; border-radius: 9px; font-weight: 800; font-size: 0.9rem; color: #7a6a58; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .flow-step-btn b { width: 20px; height: 20px; border-radius: 50%; background: #d8c8b0; color: #fff; display: inline-grid; place-items: center; font-size: 0.75rem; }
+    .flow-step-btn.active-flow { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(91, 64, 30, 0.15); }
+    .flow-step-btn.active-flow b { background: var(--accent); }
+    .flow-arrow { color: #b9a688; font-weight: 900; }
+
+    /* ---------- ① 살펴보기 ---------- */
+    .intro { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 0.85fr) 1.6fr; gap: 12px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-height: 0; }
+    .intro-info { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; background: #fff1dc; color: #9a5a10; }
+    .pill.dir { background: var(--blue-soft); color: #1d4fa8; }
+    .intro-info h2 { font-size: 1.55rem; font-weight: 900; line-height: 1.2; }
+    .info-block h3 { font-size: 0.85rem; font-weight: 900; color: var(--muted); margin-bottom: 4px; }
+    .info-block p { font-size: 1.02rem; font-weight: 700; line-height: 1.55; }
+    .rule-list { list-style: none; display: flex; flex-direction: column; gap: 6px; counter-reset: r; }
+    .rule-list li { position: relative; padding-left: 30px; font-size: 0.95rem; line-height: 1.45; font-weight: 600; }
+    .rule-list li::before {
+      counter-increment: r; content: counter(r); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent-soft); color: var(--accent-d); font-weight: 900; font-size: 0.8rem; display: grid; place-items: center;
+    }
+    .kw-highlight { background: #fff1b8; padding: 0 3px; border-radius: 4px; font-weight: 900; }
+    .kw-highlight-red { color: var(--accent-d); font-weight: 900; }
+    .go-practice {
+      margin-top: auto; border: none; border-radius: 14px; padding: 13px 16px; text-align: left; color: #fff;
+      background: linear-gradient(180deg, #f0626a, var(--accent-d)); box-shadow: 0 6px 16px rgba(199, 54, 60, 0.3);
+      display: flex; align-items: center; gap: 12px; transition: transform .15s ease;
+    }
+    .go-practice:hover { transform: translateY(-2px); }
+    .go-practice .gp-icon { font-size: 1.7rem; }
+    .go-practice .gp-main { font-size: 1.12rem; font-weight: 900; display: block; }
+    .go-practice .gp-sub { font-size: 0.82rem; font-weight: 700; opacity: 0.9; display: block; margin-top: 1px; }
+    .go-practice .gp-arrow { margin-left: auto; font-size: 1.5rem; font-weight: 900; }
+
+    .intro-view { display: flex; flex-direction: column; overflow: hidden; }
+    .view-tabs { flex: none; display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
+    .view-tab {
+      border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 13px; font-weight: 800; font-size: 0.9rem; color: #5c4a36;
+    }
+    .view-tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .view-hint { margin-left: auto; font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .canvas-box { flex: 1; min-height: 0; position: relative; }
+    .canvas-box canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; }
+    .view-caption { flex: none; padding: 9px 14px; font-size: 0.95rem; font-weight: 700; border-top: 1px solid var(--line); background: #fffcf6; border-radius: 0 0 var(--radius) var(--radius); }
+
+    /* ---------- ② 직접 해 보기 ---------- */
+    .work { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; position: relative; }
+    .work-bar {
+      flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .mode-toggle { display: inline-flex; background: #f4ecdf; border-radius: 10px; padding: 3px; gap: 2px; flex: none; }
+    .mode-btn { border: none; background: transparent; padding: 6px 11px; font-size: 0.85rem; font-weight: 900; border-radius: 8px; color: #6b5a47; }
+    .mode-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(91, 64, 30, 0.18); }
+    #modeSoloBtn.active { background: #7c3aed; color: #fff; }
+    .mission { flex: 1; min-width: 0; }
+    .mission-tag { font-size: 0.8rem; font-weight: 900; color: var(--accent-d); }
+    .mission-text { font-size: 1.02rem; font-weight: 800; line-height: 1.35; }
+    .progress { height: 5px; background: #f1e7d7; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+    .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+    .work-btns { display: flex; gap: 6px; flex: none; }
+    .work-btns button {
+      border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 7px 10px; font-weight: 800; font-size: 0.84rem; color: #5c4a36; white-space: nowrap;
+    }
+    .work-btns #autoDemoBtn { background: #fff4dc; border-color: #f3d18a; color: #8a5a00; }
+
+    .stage-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stage-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .stage-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); min-height: 42px; }
+    .stage-title { font-weight: 900; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px; }
+    .stage-dot { width: 10px; height: 10px; border-radius: 50%; background: #0ea5e9; display: inline-block; }
+    .legend { margin-left: auto; display: flex; gap: 10px; font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .lg-thread { width: 18px; height: 4px; border-radius: 3px; background: #c81e3a; display: inline-block; }
+    .lg-hidden { width: 18px; border-top: 3px dashed #e48aa0; display: inline-block; }
+    .lg-target { width: 11px; height: 11px; border-radius: 50%; border: 3px solid var(--gold); display: inline-block; }
+    .solo-mode .legend span:has(.lg-target) { display: none; }
+    .face-btns { margin-left: auto; display: flex; gap: 4px; }
+    .surface-toggle-btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 9px; font-weight: 800; font-size: 0.8rem; color: #5c4a36; white-space: nowrap; }
+    .surface-toggle-btn.active-top { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .surface-toggle-btn.active-bottom { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .surface-toggle-btn.xray-on { background: #fff4dc; border-color: #f3d18a; color: #8a5a00; }
+    .stage-card canvas { cursor: pointer; }
+
+    .status-bar {
+      flex: none; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 12px; background: #2b2118; color: #fff; font-weight: 800; font-size: 0.98rem; min-height: 42px;
+    }
+    .status-bar .st-tag { flex: none; background: var(--gold); color: #2b2118; border-radius: 8px; padding: 2px 9px; font-size: 0.8rem; font-weight: 900; }
+    .status-bar.bad { background: #9f1d2b; }
+    .status-bar.good { background: #13663a; }
+
+    .complete-pop {
+      display: none; position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); z-index: 20;
+      width: min(440px, 92%); background: #fff; border-radius: 18px; padding: 20px 22px; text-align: center;
+      box-shadow: 0 20px 50px rgba(43, 33, 24, 0.35); border: 3px solid #ffd27a;
+    }
+    .complete-pop h3 { font-size: 1.35rem; font-weight: 900; margin-bottom: 6px; }
+    .complete-pop p { font-size: 0.98rem; font-weight: 700; color: #5c4a36; line-height: 1.5; }
+    .complete-pop .cp-btns { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    .complete-pop button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 14px; font-weight: 900; font-size: 0.92rem; }
+    .complete-pop button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ---------- 완성 모습 & 용구 ---------- */
+    .dict-techs { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .dict-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .dict-card h4 { font-size: 1rem; font-weight: 900; }
+    .dict-imgs { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .dict-img { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); cursor: zoom-in; background: #fff; }
+    .dict-img img { display: block; width: 100%; height: auto; max-height: 22vh; object-fit: contain; }
+    .dict-img span { position: absolute; left: 6px; top: 6px; background: rgba(43,33,24,0.78); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 1px 7px; border-radius: 6px; }
+    .dict-card p { font-size: 0.83rem; font-weight: 700; color: #5c4a36; line-height: 1.4; }
+    .dict-bottom { flex: none; display: grid; grid-template-columns: 1.45fr 1fr; gap: 10px; }
+    .dict-box { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; }
+    .dict-box h3 { font-size: 1rem; font-weight: 900; }
+    .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tool { display: flex; align-items: center; gap: 8px; background: #fffaf2; border: 1px solid #f1e4cf; border-radius: 10px; padding: 6px 8px; }
+    .tool svg { flex: none; width: 54px; height: 36px; }
+    .tool b { display: block; font-size: 0.88rem; font-weight: 900; color: #7c2d12; }
+    .tool small { display: block; font-size: 0.76rem; font-weight: 700; color: #5c4a36; line-height: 1.3; }
+    .button-steps { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .button-steps li { background: var(--blue-soft); border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; font-weight: 700; color: #26415f; line-height: 1.35; }
+    .button-steps li b { display: block; color: #1d4fa8; font-size: 0.88rem; font-weight: 900; margin-bottom: 2px; }
+
+    /* ---------- 챌린지 ---------- */
+    #section-challenge { align-items: center; overflow: auto; }
+    .challenge-box { width: min(880px, 100%); background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .quiz-top { display: flex; justify-content: space-between; align-items: center; }
+    .cat-pill { padding: 4px 11px; border-radius: 999px; background: #fff1dc; color: #9a5a10; font-weight: 900; font-size: 0.88rem; }
+    .quiz-body { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+    .quiz-body.no-img { grid-template-columns: 1fr; }
+    .quiz-scenario-card { display: flex; flex-direction: column; gap: 6px; }
+    .quiz-scenario-header { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 0.9rem; }
+    .zoom-hint-pill { font-size: 0.76rem; font-weight: 800; color: var(--blue); background: var(--blue-soft); padding: 2px 8px; border-radius: 99px; cursor: pointer; }
+    .quiz-scenario-img-wrapper { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); cursor: zoom-in; display: grid; place-items: center; }
+    .quiz-scenario-img { display: block; width: 100%; max-height: 34vh; object-fit: contain; }
+    .quiz-scenario-caption { font-size: 0.84rem; font-weight: 700; color: #5c4a36; }
+    #quizQuestionText { font-size: 1.1rem; font-weight: 900; line-height: 1.5; }
+    .quiz-options-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .quiz-choice-btn {
+      width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: #fffcf6; font-weight: 800; color: var(--ink);
+    }
+    .quiz-choice-btn:hover:not(:disabled) { border-color: #f3b0a8; background: #fff4f2; }
+    .quiz-feedback-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; font-size: 0.92rem; line-height: 1.5; }
+    .big-stitch-trigger-btn { border: none; border-radius: 10px; padding: 9px 16px; font-weight: 900; color: #fff; background: var(--green); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    #quizResultBox { text-align: center; align-items: stretch; }
+    .score-line { display: flex; justify-content: space-between; font-weight: 800; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+    #quizReviewList { text-align: left; display: flex; flex-direction: column; gap: 8px; }
+    #quizReviewList h4 { font-size: 1rem; font-weight: 900; }
+    .review-item { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1.5px solid #fecdd3; border-radius: 12px; padding: 10px; }
+    .review-item img { width: 120px; height: auto; max-height: 90px; object-fit: contain; border-radius: 8px; border: 1px solid var(--line); cursor: zoom-in; background: #fff; flex-shrink: 0; }
+    .review-q { font-weight: 800; font-size: 0.9rem; }
+    .review-a { color: #059669; font-weight: 900; font-size: 0.9rem; margin-top: 4px; }
+    .review-e { color: #475569; font-size: 0.85rem; margin-top: 2px; line-height: 1.5; }
+
+    /* ---------- 팝업(확대·기록) ---------- */
+    .image-modal-backdrop { position: fixed; inset: 0; z-index: 4000; background: rgba(43, 33, 24, 0.6); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .image-modal-backdrop.open { display: flex; }
+    .image-modal-dialog { background: #fff; border-radius: 16px; width: min(1100px, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+    .image-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+    .image-modal-title { font-size: 1.05rem; font-weight: 900; }
+    .image-modal-close { border: none; background: #f4ecdf; width: 34px; height: 34px; border-radius: 50%; font-size: 1.3rem; font-weight: 900; }
+    .image-modal-body { flex: 1; min-height: 0; display: grid; place-items: center; background: #fffcf6; padding: 10px; }
+    .image-modal-img { max-width: 100%; max-height: 72vh; object-fit: contain; }
+    .image-modal-footer { padding: 10px 16px; font-weight: 700; font-size: 0.92rem; color: #5c4a36; }
+    .report-dialog { max-width: 620px; overflow: auto; }
+    .report-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; font-size: 0.95rem; text-align: left; }
+    .report-name { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 800; }
+    .report-name input { flex: 1; min-width: 160px; padding: 7px 10px; border: 1.5px solid #d6c6ae; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+    .report-table { width: 100%; border-collapse: collapse; }
+    .report-table th, .report-table td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+    .report-table th { background: #f8f1e4; font-weight: 900; }
+    .report-status { padding: 10px 12px; border-radius: 10px; background: #f8f1e4; color: #5c4a36; font-weight: 800; }
+    .report-status.done { background: #ecfdf5; color: #065f46; border: 1.5px solid #34d399; }
+    .report-reset { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
+    .report-reset button { border: 1.5px solid #fda4af; background: #fff1f2; color: #9f1239; border-radius: 8px; padding: 5px 10px; font-weight: 800; }
+
+    /* ---------- 작은 화면 ---------- */
     @media (max-width: 1100px) {
+      .brand span { display: none; }
+      .intro { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      .intro-info { overflow: visible; }
+      .dict-techs { grid-template-columns: repeat(3, 1fr); }
+      .dict-bottom { grid-template-columns: 1fr; }
+      .quiz-body { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      #app { height: auto; min-height: 100dvh; overflow: visible; }
+      header.top { height: auto; flex-wrap: wrap; padding: 8px 10px; gap: 8px; }
+      .nav-tabs { order: 3; width: 100%; margin: 0; }
+      .nav-tab-btn { flex: 1; padding: 7px 6px; font-size: 0.85rem; }
+      .header-controls { margin-left: auto; }
+      .icon-btn .lbl { display: none; }
+      main { padding: 10px; }
       .stage-grid { grid-template-columns: 1fr; }
+      .canvas-box { flex: none; aspect-ratio: 840 / 380; }
+      .intro .canvas-box { aspect-ratio: 840 / 380; }
+      .work-bar { flex-wrap: wrap; }
+      .flow { margin-left: 0; }
+      .dict-techs { grid-template-columns: 1fr 1fr; }
+      .tools { grid-template-columns: 1fr 1fr; }
     }
-    .stage-card {
-      background: #ffffff;
-      border: 2px solid #cbd5e1;
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .stage-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-    .lg-thread { width: 18px; height: 5px; border-radius: 3px; background: #c8102e; display: inline-block; }
-    .lg-thread.hidden { background: repeating-linear-gradient(90deg, rgba(200,16,46,0.55) 0 4px, transparent 4px 7px); height: 3px; }
-    .lg-target { width: 11px; height: 11px; border-radius: 50%; border: 3px solid #f59e0b; display: inline-block; }
-    .section-wrap { background: #f8fafc; }
-    .stage-note {
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: #334155;
-      padding: 8px 14px;
-      background: #f8fafc;
-      border-top: 1.5px solid #e2e8f0;
-      line-height: 1.45;
-      word-break: keep-all;
-      min-height: 38px;
-    }
-    .surface-toggle-btn.xray-on { background: #fef3c7; color: #92400e; }
-    .choice-panel {
-      background: linear-gradient(90deg, #1e293b 0%, #334155 100%);
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .choice-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .choice-tag {
-      background: #f59e0b; color: #1e293b; font-weight: 900; font-size: 0.8rem;
-      padding: 4px 10px; border-radius: 999px; white-space: nowrap;
-    }
-    .choice-q { font-size: 1.02rem; font-weight: 900; line-height: 1.45; word-break: keep-all; }
-    .choice-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .choice-btns:empty { display: none; }
-    @media (max-width: 700px) { .choice-btns { grid-template-columns: 1fr; } }
-    .choice-btn {
-      background: #ffffff; color: #0f172a; border: 3px solid #94a3b8; border-radius: 14px;
-      padding: 12px 14px; font-size: 0.98rem; font-weight: 900; cursor: pointer; text-align: left;
-      line-height: 1.4; word-break: keep-all; transition: transform 0.1s, border-color 0.15s;
-    }
-    .choice-btn:hover { border-color: #f59e0b; transform: translateY(-1px); }
-    .choice-btn.wrong { background: #fff1f2; border-color: #f43f5e; color: #9f1239; }
-    .choice-btn small { display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-top: 2px; }
-    .choice-feedback { font-size: 0.92rem; font-weight: 800; line-height: 1.5; word-break: keep-all; }
-    .choice-feedback:empty { display: none; }
-    .choice-feedback.bad { background: #fff1f2; color: #9f1239; border-radius: 10px; padding: 8px 12px; }
-    .choice-feedback.good { background: #ecfdf5; color: #065f46; border-radius: 10px; padding: 8px 12px; }
-    .complete-tip { font-size: 0.92rem; font-weight: 800; color: #065f46; margin-top: 6px; word-break: keep-all; }
-    .side-guide-row {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr 1.2fr;
-      gap: 12px;
-      align-items: stretch;
-    }
-    @media (max-width: 1000px) { .side-guide-row { grid-template-columns: 1fr; } }
-    .side-guide-row .formula-steps { font-size: 0.82rem; }
-
-    /* 낮은 가로 화면(휴대폰 가로)에서는 머리글을 작게, 고정 해제 */
-    @media (max-height: 560px) {
-      header { position: static; padding: 6px 12px; gap: 6px; }
-      .brand-sub { display: none; }
-      .brand-mascot { width: 36px; height: 36px; }
-      .brand-title { font-size: 1rem; }
-      .nav-tab-btn { padding: 6px 10px; font-size: 0.8rem; }
-      .ctrl-pill-btn { padding: 5px 10px; font-size: 0.76rem; }
+    @media (max-height: 560px) and (min-width: 901px) {
+      :root { --hdr: 46px; }
       main { padding-top: 8px; }
+      .work-bar { padding: 5px 10px; }
+      .mission-text { font-size: 0.92rem; }
+      .status-bar { min-height: 34px; padding: 5px 12px; font-size: 0.9rem; }
+      .stage-head { min-height: 34px; padding: 4px 10px; }
     }
-
-    /* ---- 2차: 혼자 해 보기 · 기록 · 챌린지 다시 보기 ---- */
-    .mode-toggle { display:inline-flex; background:#e2e8f0; border-radius:10px; padding:3px; gap:2px; }
-    .mode-btn { border:none; background:transparent; padding:5px 12px; font-size:0.84rem; font-weight:900; border-radius:8px; cursor:pointer; color:#475569; font-family:inherit; }
-    .mode-btn.active { background:#ffffff; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,0.18); }
-    #modeSoloBtn.active { background:#7c3aed; color:#ffffff; }
-    .tb-badge { margin-left:4px; font-size:0.85em; }
-    .solo-mode .legend-chip:has(.lg-target) { display:none !important; }
-    #quizOptionsContainer .quiz-choice-btn { width:100%; text-align:left; }
-    .report-dialog { max-width:620px; }
-    .report-body { padding:18px 20px; display:flex; flex-direction:column; gap:12px; font-size:0.95rem; color:#0f172a; text-align:left; }
-    .report-name { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-weight:800; }
-    .report-name input { flex:1; min-width:160px; padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:1rem; font-family:inherit; }
-    .report-table { width:100%; border-collapse:collapse; }
-    .report-table th, .report-table td { border:1px solid #e2e8f0; padding:8px 10px; text-align:left; }
-    .report-table th { background:#f1f5f9; font-weight:900; }
-    .report-status { padding:10px 12px; border-radius:10px; background:#f1f5f9; color:#475569; font-weight:800; }
-    .report-status.done { background:#ecfdf5; color:#065f46; border:1.5px solid #34d399; }
-    .report-reset { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.82rem; color:#64748b; border-top:1px dashed #e2e8f0; padding-top:10px; }
-    .report-reset button { border:1.5px solid #fda4af; background:#fff1f2; color:#9f1239; border-radius:8px; padding:5px 10px; font-weight:800; cursor:pointer; font-family:inherit; }
-    #quizReviewList { text-align:left; display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
-    #quizReviewList h4 { font-size:1rem; font-weight:900; color:#0f172a; }
-    .review-item { display:flex; gap:12px; align-items:flex-start; background:#fff; border:1.5px solid #fecdd3; border-radius:12px; padding:10px; }
-    .review-item img { width:120px; height:auto; max-height:90px; object-fit:contain; border-radius:8px; border:1px solid #e2e8f0; cursor:zoom-in; background:#fff; flex-shrink:0; }
-    .review-q { font-weight:800; font-size:0.9rem; }
-    .review-a { color:#059669; font-weight:900; font-size:0.9rem; margin-top:4px; }
-    .review-e { color:#475569; font-size:0.85rem; margin-top:2px; line-height:1.5; }
   </style>
-<link rel="preload" as="image" href="assets/fast-f35bef2c8985daaaa4570265.webp" fetchpriority="high"><style id="gc-fullscreen-only">
+<style id="gc-fullscreen-only">
 html.gc-fullscreen,html.gc-fullscreen body{width:100%;min-height:100%;min-height:100dvh;margin:0!important;padding:0!important;box-sizing:border-box}
 html.gc-fullscreen #app,html.gc-fullscreen #root{width:100%;min-height:100dvh}
 html.gc-fullscreen .wrapper,html.gc-fullscreen .dashboard,html.gc-fullscreen main{max-width:none}
@@ -1598,577 +326,212 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
 </style></head>
 <body>
 
-  <!-- [게임 시작 화면] -->
+  <!-- 시작 화면 -->
   <div id="gameStartScreen">
-    <div class="start-card">
-      <div class="start-mascot-glow">
-        <img src="assets/fast-f35bef2c8985daaaa4570265.webp" alt="한땀이" class="start-mascot-img">
+    <div class="start-wrap">
+      <img class="start-cover" src="assets/fast-f92b7b11b278c5b145f52c9a.webp" alt="바느질 시뮬레이터">
+      <p class="start-sub">다섯 가지 손바느질을 눈으로 살펴보고, 바늘 자리를 직접 눌러 꿰매 보세요.</p>
+      <div class="start-steps">
+        <span><b>1</b>완성 모습 살펴보기</span>
+        <span><b>2</b>작업대에서 직접 해 보기</span>
+        <span><b>3</b>수선 챌린지</span>
       </div>
-      <h1 class="start-title">🪡 바느질 시뮬레이터</h1>
-      <p class="start-subtitle">
-        중학교 기술·가정 수행평가 완벽 대비!<br>
-        옷 수선에 필요한 <strong>5대 손바느질 기법</strong>을 눈으로 관찰하고,<br>
-        직접 바늘을 클릭하며 바느질 마스터가 되어보세요!
-      </p>
-      <button class="start-btn" onclick="startGameSimulation()">
-        🎮 게임 시작 (바느질 시뮬레이션 시작) ➔
-      </button>
+      <button class="start-btn" onclick="startGameSimulation()">🪡 바느질 시작하기</button>
     </div>
   </div>
 
-
-  <!-- 상단 헤더 -->
-  <header>
-    <div class="brand-box">
-      <img src="assets/fast-f35bef2c8985daaaa4570265.webp" alt="바느질 요정 한땀이" class="brand-mascot">
-      <div>
-        <div class="brand-title">
-          🪡 바느질 시뮬레이터
-          
-        </div>
-        <p class="brand-sub">① 완성 모습과 핵심 설명 확인하기 ➔ ② 작업대에서 바늘 순서 클릭하며 실습하기</p>
+  <div id="app">
+    <header class="top">
+      <div class="brand">
+        <div class="mascot brand-mascot" data-pose="hello"></div>
+        <span>바느질 시뮬레이터</span>
       </div>
-    </div>
-
-    <nav class="nav-tabs">
-      <button class="nav-tab-btn active" id="tabBtn-practice" onclick="switchTab('practice')">
-        📍 5대 기법 학습 & 실습
-      </button>
-      <button class="nav-tab-btn" id="tabBtn-dictionary" onclick="switchTab('dictionary')">
-        📖 완성 사진 도감 & 용구
-      </button>
-      <button class="nav-tab-btn" id="tabBtn-challenge" onclick="switchTab('challenge')">
-        🏆 실전 수선 챌린지 (문제 은행)
-      </button>
-    </nav>
-
-    <div class="header-controls">
-      <button class="ctrl-pill-btn" onclick="openReport()">📋 나의 기록</button>
-      <button class="ctrl-pill-btn" id="speedToggleBtn" onclick="toggleSpeed()">
-        🐢 <span id="speedStatusText">모션 속도: 학습용(천천히)</span>
-      </button>
-      <button class="ctrl-pill-btn" id="soundToggleBtn" onclick="toggleSound()">
-        🔊 <span id="soundStatusText">효과음 켜짐</span>
-      </button>
-    </div>
-  </header>
-
-  <main>
-    <!-- ========================================================== -->
-    <!-- 1. [5대 기법 학습 & 실습 탭] -->
-    <!-- ========================================================== -->
-    <section id="section-practice" style="display:flex; flex-direction:column; gap:12px;">
-      
-      <!-- 바느질 기법 5종 선택 바 + [1단계 설명 듣기 / 2단계 작업대 실습] 스텝퍼 -->
-      <div class="tech-selector-bar">
-        <div class="tech-btn-group">
-          <button class="tech-btn active" id="techBtn-running" onclick="selectTechnique('running')">1. 홈질</button>
-          <button class="tech-btn" id="techBtn-backstitch" onclick="selectTechnique('backstitch')">2. 박음질</button>
-          <button class="tech-btn" id="techBtn-slip" onclick="selectTechnique('slip')">3. 공그르기</button>
-          <button class="tech-btn" id="techBtn-overcast" onclick="selectTechnique('overcast')">4. 감침질</button>
-          <button class="tech-btn" id="techBtn-herringbone" onclick="selectTechnique('herringbone')">5. 새발뜨기</button>
-        </div>
-
-        <!-- 2단계 학습 순서 스텝퍼 -->
-        <div class="learning-flow-stepper">
-          <button class="flow-step-btn active-flow" id="flowBtn-intro" onclick="setLearningPhase('intro')">
-            ① 설명 & 완성 모습 보기
-          </button>
-          <span style="color:#94a3b8; font-weight:900;">➔</span>
-          <button class="flow-step-btn" id="flowBtn-work" onclick="setLearningPhase('work')">
-            ② 작업대에서 클릭 실습하기
-          </button>
-        </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab-btn active" id="tabBtn-practice" onclick="switchTab('practice')">🪡 기법 익히기</button>
+        <button class="nav-tab-btn" id="tabBtn-dictionary" onclick="switchTab('dictionary')">📖 완성 모습·용구</button>
+        <button class="nav-tab-btn" id="tabBtn-challenge" onclick="switchTab('challenge')">🏆 수선 챌린지</button>
+      </nav>
+      <div class="header-controls">
+        <button class="icon-btn" onclick="openReport()" title="나의 기록">📋 <span class="lbl">나의 기록</span></button>
+        <button class="icon-btn" id="speedToggleBtn" onclick="toggleSpeed()" title="바늘 속도"><span id="speedIcon">🐢</span> <span class="lbl" id="speedStatusText">천천히</span></button>
+        <button class="icon-btn" id="soundToggleBtn" onclick="toggleSound()" title="효과음"><span id="soundIcon">🔊</span> <span class="lbl" id="soundStatusText">소리 켬</span></button>
       </div>
+    </header>
 
-      <!-- ======================================================== -->
-      <!-- [STEP 1 화면] 바느질 시작 전: 핵심 1~2문장 설명 & 앞·옆·위 완성 모습 브리핑 -->
-      <!-- ======================================================== -->
-      <div id="introBriefingView" class="intro-briefing-card">
-        
-        <div class="intro-top-row">
-          <div class="intro-title-group">
-            <img src="assets/fast-f35bef2c8985daaaa4570265.webp" alt="한땀이" class="intro-mascot-avatar">
+    <main>
+      <!-- 1. 기법 익히기 -->
+      <section id="section-practice" class="show">
+        <div class="tech-bar">
+          <div class="tech-btn-group">
+            <button class="tech-btn active" id="techBtn-running" onclick="selectTechnique('running')">홈질</button>
+            <button class="tech-btn" id="techBtn-backstitch" onclick="selectTechnique('backstitch')">박음질</button>
+            <button class="tech-btn" id="techBtn-slip" onclick="selectTechnique('slip')">공그르기</button>
+            <button class="tech-btn" id="techBtn-overcast" onclick="selectTechnique('overcast')">감침질</button>
+            <button class="tech-btn" id="techBtn-herringbone" onclick="selectTechnique('herringbone')">새발뜨기</button>
+          </div>
+          <div class="flow">
+            <button class="flow-step-btn active-flow" id="flowBtn-intro" onclick="setLearningPhase('intro')"><b>1</b>살펴보기</button>
+            <span class="flow-arrow">›</span>
+            <button class="flow-step-btn" id="flowBtn-work" onclick="setLearningPhase('work')"><b>2</b>직접 해 보기</button>
+          </div>
+        </div>
+
+        <!-- ① 살펴보기 -->
+        <div id="introBriefingView" class="intro">
+          <div class="panel intro-info">
+            <div class="pill-row">
+              <span class="pill" id="introCategoryBadge"></span>
+              <span class="pill dir" id="introDirectionBadge"></span>
+            </div>
+            <h2 id="introTechTitle"></h2>
+            <div class="say"><div class="mascot say-mascot"></div><div class="say-bubble" id="introMascotSay"></div></div>
+            <div class="info-block">
+              <h3>언제 쓰나요?</h3>
+              <p id="introWhenSentence"></p>
+            </div>
+            <div class="info-block">
+              <h3>이렇게 꿰매요</h3>
+              <ol class="rule-list" id="introRules"></ol>
+            </div>
+            <button class="go-practice" onclick="setLearningPhase('work')">
+              <span class="gp-icon">✋</span>
+              <span><span class="gp-main">직접 해 보기</span><span class="gp-sub">작업대에서 바늘 자리를 눌러 꿰매요</span></span>
+              <span class="gp-arrow">➔</span>
+            </button>
+          </div>
+
+          <div class="panel intro-view">
+            <div class="view-tabs" id="introViewTabs"></div>
+            <div class="canvas-box"><canvas id="introCanvas"></canvas></div>
+            <div class="view-caption" id="introViewCaption"></div>
+          </div>
+        </div>
+
+        <!-- ② 직접 해 보기 -->
+        <div id="workspacePracticeView" class="work" style="display:none;">
+          <div class="work-bar">
+            <div class="mode-toggle">
+              <button id="modeFollowBtn" class="mode-btn active" onclick="setPracticeMode('follow')">👣 따라 하기</button>
+              <button id="modeSoloBtn" class="mode-btn" onclick="setPracticeMode('solo')">🧠 혼자 해 보기</button>
+            </div>
+            <div class="mission">
+              <div class="mission-tag" id="missionStepTag"></div>
+              <div class="mission-text" id="missionText"></div>
+              <div class="progress"><div id="progressBar"></div></div>
+            </div>
+            <div class="work-btns">
+              <button onclick="replayLastMotion()">↩ 다시 보기</button>
+              <button id="autoDemoBtn" onclick="toggleAutoDemo()">▶ 자동 시범</button>
+              <button onclick="resetSewing()">⟲ 처음부터</button>
+            </div>
+          </div>
+
+          <div class="stage-grid">
+            <div class="stage-card">
+              <div class="stage-head">
+                <span class="stage-title"><span class="stage-dot"></span><span id="sectionTitle"></span></span>
+                <div class="legend">
+                  <span><i class="lg-thread"></i>보이는 실</span>
+                  <span><i class="lg-hidden"></i>가려진 실</span>
+                  <span><i class="lg-target"></i>다음 바늘 자리</span>
+                </div>
+              </div>
+              <div class="canvas-box"><canvas id="sectionCanvas"></canvas></div>
+            </div>
+            <div class="stage-card">
+              <div class="stage-head">
+                <span class="stage-title"><span class="stage-dot" id="surfaceTitleDot" style="background:#e5484d"></span><span id="surfaceTitle"></span></span>
+                <div class="face-btns">
+                  <button class="surface-toggle-btn active-top" id="btnFaceFront" onclick="setSurfaceFace('front')">앞면</button>
+                  <button class="surface-toggle-btn" id="btnFaceBack" onclick="setSurfaceFace('back')">🔄 뒷면</button>
+                  <button class="surface-toggle-btn xray-on" id="btnXray" onclick="toggleXray()">👁 가려진 실</button>
+                </div>
+              </div>
+              <div class="canvas-box"><canvas id="surfaceCanvas"></canvas></div>
+            </div>
+          </div>
+
+          <div class="status-bar" id="statusBar"><div class="mascot status-mascot"></div><span class="st-tag" id="statusTag"></span><span id="choiceFeedback"></span></div>
+
+          <div class="complete-pop" id="completeBox">
+            <div class="mascot complete-mascot" data-pose="cheer"></div>
+            <h3 id="completeTitle">🎉 완성!</h3>
+            <p id="completeTip"></p>
+            <div class="cp-btns">
+              <button onclick="setSurfaceFace('back'); closeComplete();">🔄 뒷면 보기</button>
+              <button onclick="closeComplete(); resetSewing();">⟲ 다시 하기</button>
+              <button class="primary" onclick="nextTechnique()">다음 기법 ➔</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 완성 모습·용구 -->
+      <section id="section-dictionary">
+        <div class="dict-techs" id="dictRealTechGrid"></div>
+        <div class="dict-bottom">
+          <div class="dict-box">
+            <h3>✂️ 수선에 필요한 용구</h3>
+            <div class="tools">
+              <div class="tool"><svg viewBox="0 0 120 80"><ellipse cx="45" cy="42" rx="28" ry="20" fill="#eab308" stroke="#a16207" stroke-width="2"/><ellipse cx="45" cy="36" rx="28" ry="18" fill="#facc15" stroke="#a16207" stroke-width="2"/><ellipse cx="45" cy="36" rx="8" ry="5" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/><path d="M 65 44 Q 90 45 108 32 L 108 44 Q 90 57 65 56 Z" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/></svg><div><b>줄자</b><small>치수를 잴 때</small></div></div>
+              <div class="tool"><svg viewBox="0 0 120 80"><rect x="18" y="28" width="18" height="36" rx="5" transform="rotate(-12 27 46)" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/><rect x="42" y="30" width="18" height="36" rx="5" transform="rotate(8 51 48)" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.5"/><rect x="76" y="10" width="10" height="54" rx="3" transform="rotate(-18 81 37)" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/></svg><div><b>초크·초크 펜</b><small>옷감에 선을 그을 때</small></div></div>
+              <div class="tool"><svg viewBox="0 0 120 80"><polygon points="12,42 72,28 72,38" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/><polygon points="12,46 72,52 72,40" fill="#94a3b8" stroke="#475569" stroke-width="1.8"/><ellipse cx="92" cy="28" rx="16" ry="10" fill="none" stroke="#1e293b" stroke-width="5"/><ellipse cx="92" cy="52" rx="18" ry="12" fill="none" stroke="#1e293b" stroke-width="5"/></svg><div><b>재단 가위</b><small>옷감을 자를 때 (무겁고 뾰족해요)</small></div></div>
+              <div class="tool"><svg viewBox="0 0 120 80"><polygon points="25,22 55,40 48,46" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/><path d="M 52 38 L 90 58 Q 102 64 96 70 Q 88 74 76 66 L 46 44 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.8"/></svg><div><b>쪽가위</b><small>실을 자를 때 (끝이 뾰족해요)</small></div></div>
+              <div class="tool"><svg viewBox="0 0 120 80"><line x1="35" y1="22" x2="48" y2="66" stroke="#64748b" stroke-width="2"/><circle cx="35" cy="20" r="5" fill="#ec4899"/><line x1="58" y1="16" x2="60" y2="66" stroke="#64748b" stroke-width="2"/><circle cx="58" cy="14" r="5" fill="#eab308"/><line x1="82" y1="22" x2="72" y2="66" stroke="#64748b" stroke-width="2"/><circle cx="82" cy="20" r="5" fill="#10b981"/></svg><div><b>시침 핀</b><small>두 옷감을 고정할 때</small></div></div>
+              <div class="tool"><svg viewBox="0 0 120 80"><ellipse cx="48" cy="52" rx="26" ry="16" fill="#f43f5e" stroke="#be123c" stroke-width="1.8"/><line x1="38" y1="16" x2="44" y2="44" stroke="#64748b" stroke-width="2.2"/><rect x="82" y="16" width="22" height="50" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/></svg><div><b>바늘·바늘꽂이</b><small>꿰맬 때 쓰고 바늘꽂이에 보관</small></div></div>
+            </div>
+          </div>
+          <div class="dict-box">
+            <h3>🔘 단추 달기 4단계</h3>
+            <ol class="button-steps">
+              <li><b>① 첫 바늘 빼기</b>안쪽에서 바늘을 빼 단춧구멍을 통과시켜요.</li>
+              <li><b>② 4~5번 반복</b>단추와 옷 사이 실을 조금 느슨하게 해요.</li>
+              <li><b>③ 실기둥 만들기</b>단추와 옷 사이로 바늘을 빼 실을 5~6번 감아요.</li>
+              <li><b>④ 안쪽에서 매듭</b>바늘을 안쪽으로 빼 매듭을 지어요.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 수선 챌린지 -->
+      <section id="section-challenge">
+        <div class="challenge-box" id="quizMainBox">
+          <div class="quiz-top">
+            <span class="cat-pill" id="quizCatBadge"></span>
+            <span style="font-weight:800; color:var(--muted);" id="quizProgressBadge"></span>
+          </div>
+          <div class="quiz-body" id="quizBody">
+            <div class="quiz-scenario-card" id="quizScenarioCard">
+              <div class="quiz-scenario-header">
+                <span id="quizScenarioTitle">📸 수선할 옷 관찰하기</span>
+                <span class="zoom-hint-pill" onclick="openCurrentQuizModal()">🔍 크게 보기</span>
+              </div>
+              <div class="quiz-scenario-img-wrapper" id="quizImgWrap" onclick="openCurrentQuizModal()">
+                <img id="quizPhotoImg" class="quiz-scenario-img" src="" alt="문제 그림">
+              </div>
+              <div id="quizPhotoCaption" class="quiz-scenario-caption"></div>
+            </div>
             <div>
-              <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-                <span class="cat-pill" id="introCategoryBadge">솔기가 뜯어졌을 때</span>
-                <span class="diff-pill" id="introDirectionBadge">진행: 오른쪽 ➔ 왼쪽</span>
-              </div>
-              <h2 style="font-size:1.5rem; font-weight:900; color:#0f172a;" id="introTechTitle">1. 홈질 (Running Stitch)</h2>
+              <h3 id="quizQuestionText"></h3>
+              <div id="quizOptionsContainer" class="quiz-options-list"></div>
             </div>
           </div>
-
-          <button class="start-practice-cta-btn" onclick="setLearningPhase('work')">
-            🪡 설명 확인 완료! 작업대에서 직접 클릭하며 연습하기 ➔
-          </button>
+          <div id="quizFeedbackBox" class="quiz-feedback-box" style="display:none;"></div>
         </div>
 
-        <!-- 줄글 없이 1~2문장 핵심 단어만 사용한 초간단 요약 카드 2개 -->
-        <div class="intro-summary-grid">
-          <div class="summary-keyword-box">
-            <div class="summary-label">📌 언제 사용할까? (사용 상황)</div>
-            <div class="summary-sentence" id="introWhenSentence">
-              <!-- JS 주입 (1문장 핵심 키워드) -->
-            </div>
-          </div>
-
-          <div class="summary-keyword-box how-box">
-            <div class="summary-label">🪡 어떻게 바느질할까? (핵심 방법)</div>
-            <div class="summary-sentence" id="introHowSentence">
-              <!-- JS 주입 (1~2문장 핵심 키워드) -->
-            </div>
-          </div>
+        <div class="challenge-box" id="quizResultBox" style="display:none; max-width:620px;">
+          <div class="mascot result-mascot" data-pose="cheer"></div>
+          <h3 style="font-size:1.3rem; font-weight:900;">수선 챌린지 결과</h3>
+          <div class="score-line"><span>맞힌 문항</span><strong id="finalScoreText"></strong></div>
+          <div class="score-line"><span>나의 최고 점수</span><strong id="bestScoreText" style="color:#7c3aed;"></strong></div>
+          <div id="quizReviewList"></div>
+          <button class="big-stitch-trigger-btn" style="justify-content:center;" onclick="initQuiz()">🔄 새 문제로 다시 풀기</button>
         </div>
+      </section>
+    </main>
+  </div>
 
-        <!-- 앞(위), 뒤(아래), 옆(단면)에서 본 완성된 모습 3종 비교 -->
-        <div>
-          <h3 style="font-size:0.95rem; font-weight:900; color:#334155; margin-bottom:10px;">
-            👀 바느질 시작 전, <span style="color:#e11d48;">위(앞)·아래(뒤)·옆(단면)에서 본 완성 모습</span>을 먼저 확인하세요!
-          </h3>
-
-          <div class="completed-views-grid">
-            
-            <!-- 1) 교과서 완성 도안 카드 (클릭 시 대형 확대 모달 오픈) -->
-            <div class="view-preview-card" style="border-color:#bae6fd;">
-              <div class="view-preview-header">
-                <span style="font-weight:800; color:#0369a1; display:inline-flex; align-items:center;">
-                  📘 교과서 완성 도안
-                  <span class="zoom-hint-pill" onclick="openCurrentTechModal('tb')">🔍 확대</span>
-                </span>
-                <span style="font-size:0.75rem; color:#64748b;">(클릭하여 크게 보기)</span>
-              </div>
-              <div class="view-preview-body" style="background:#ffffff; padding:8px; cursor:zoom-in;" onclick="openCurrentTechModal('tb')">
-                <img id="introTbDiagram" class="cover-photo cursor-zoom" src="assets/fast-ccdb14681555149d98eb2eb7.webp" alt="교과서 완성 도안">
-              </div>
-              <div class="view-preview-caption">교과서 기준 실과 바늘땀 형성도</div>
-            </div>
-
-            <!-- 2) 실제 완성 모습 (앞면/겉면) -->
-            <div class="view-preview-card" style="border-color:#bbf7d0;">
-              <div class="view-preview-header">
-                <span style="font-weight:800; color:#15803d; display:inline-flex; align-items:center;">
-                  📸 실제 완성 모습 (앞면/겉면)
-                  <span class="zoom-hint-pill" onclick="openCurrentTechModal('realFront')">🔍 확대</span>
-                </span>
-                <span style="font-size:0.75rem; color:#64748b;">(클릭하여 크게 보기)</span>
-              </div>
-              <div class="view-preview-body" style="background:#0f172a; padding:6px; cursor:zoom-in;" onclick="openCurrentTechModal('realFront')">
-                <img id="introRealPhoto" class="cover-photo cursor-zoom" src="assets/fast-c06e4b073fdbff2290425fb3.webp" alt="실제 완성 바느질 사진(앞면)">
-              </div>
-              <div class="view-preview-caption" id="introRealPhotoFrontCaption">원단 위 실제 손바느질 모습 (겉면)</div>
-            </div>
-
-            <!-- 3) 실제 완성 모습 (뒷면/안쪽) - 홈질/박음질 전용 -->
-            <div class="view-preview-card" id="introRealBackCard" style="border-color:#fed7aa;">
-              <div class="view-preview-header">
-                <span style="font-weight:800; color:#c2410c; display:inline-flex; align-items:center;">
-                  🔄 실제 완성 모습 (뒷면/안쪽)
-                  <span class="zoom-hint-pill" onclick="openCurrentTechModal('realBack')">🔍 확대</span>
-                </span>
-                <span style="font-size:0.75rem; color:#64748b;">(클릭하여 크게 보기)</span>
-              </div>
-              <div class="view-preview-body" style="background:#0f172a; padding:6px; cursor:zoom-in;" onclick="openCurrentTechModal('realBack')">
-                <img id="introRealPhotoBack" class="cover-photo cursor-zoom" src="assets/fast-372945d2940041678995abf2.webp" alt="실제 완성 바느질 사진(뒷면)">
-              </div>
-              <div class="view-preview-caption">원단 아래 실제 바느질 뒷면 모습</div>
-            </div>
-
-            <!-- 4) 옆·위·아래 단면 완성 구조도 (3단 분할 캔버스) -->
-            <div class="view-preview-card" style="border-color:#cbd5e1;">
-              <div class="view-preview-header">
-                <span style="font-weight:800; color:#334155;">📐 입체 단면 투시도</span>
-                <span style="font-size:0.75rem; color:#64748b;">(3면 관찰)</span>
-              </div>
-              <div class="view-preview-body" style="background:#f8fafc; padding:4px;">
-                <canvas id="introPreviewCanvas" width="720" height="492" style="width:100%; height:auto; border-radius:10px; background:#ffffff; border:1px solid #e2e8f0;"></canvas>
-              </div>
-              <div class="view-preview-caption">위: 입체·단면 모습 / 아래 왼쪽: 앞면 / 아래 오른쪽: 뒷면</div>
-            </div>
-
-          </div>
-        </div>
-
-      </div>
-
-      <!-- ======================================================== -->
-      <!-- [STEP 2 화면] 작업대에서 순서 클릭하며 방법 확인하기 -->
-      <!-- ======================================================== -->
-      <div id="workspacePracticeView" class="workspace-container">
-
-        <!-- 작업대 상단 요약 바 -->
-        <div class="top-info-banner">
-          <div class="banner-desc-col">
-            <div class="banner-badges">
-              <span class="cat-pill" id="infoCategory">솔기가 뜯어졌을 때</span>
-              <span class="diff-pill" id="infoDirectionBadge" style="background:#eff6ff; color:#1d4ed8; border-color:#93c5fd;">진행: 오른쪽 ➔ 왼쪽</span>
-              <button class="btn-replay" onclick="setLearningPhase('intro')" style="padding:3px 10px; font-size:0.74rem;">
-                📖 설명 & 완성 사진 다시 보기
-              </button>
-            </div>
-            <h2 class="banner-tech-title" id="infoTitle">홈질 (Running Stitch)</h2>
-            <p class="banner-tech-usage" id="infoUsage"></p>
-          </div>
-
-          <div class="reference-thumbs-box">
-            <div class="thumb-item" onclick="openCurrentTechModal('tb')" title="클릭하여 교과서 도안 확대 보기" style="cursor:zoom-in;">
-              <img id="bannerTbImg" src="assets/fast-ccdb14681555149d98eb2eb7.webp" alt="교과서 도안">
-              <span>📘 교과서 도안 🔍</span>
-            </div>
-            <div class="thumb-item" onclick="openCurrentTechModal('realFront')" title="클릭하여 실제 완성 사진 확대 보기" style="cursor:zoom-in;">
-              <img id="bannerRealImg" src="assets/fast-c06e4b073fdbff2290425fb3.webp" alt="실제 완성 사진">
-              <span>📸 실제 완성 모습 🔍</span>
-            </div>
-          </div>
-
-          <div class="current-mission-box">
-            <div class="mission-header">
-              <span id="missionStepTag">🎯 1 / 8 단계</span>
-              <div class="mission-btn-group" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <div class="mode-toggle"><button id="modeFollowBtn" class="mode-btn active" onclick="setPracticeMode('follow')">👣 따라하기</button><button id="modeSoloBtn" class="mode-btn" onclick="setPracticeMode('solo')">🧠 혼자 해 보기</button></div>
-                <button class="btn-replay" style="padding:5px 12px; font-size:0.82rem; font-weight:800; border-radius:8px; cursor:pointer;" onclick="replayLastMotion()">🔍 방금 동작 다시</button>
-                <button class="btn-demo" style="padding:5px 12px; font-size:0.82rem; font-weight:800; border-radius:8px; cursor:pointer;" id="autoDemoBtn" onclick="toggleAutoDemo()">▶️ 자동시범</button>
-                <button class="btn-reset" style="padding:5px 12px; font-size:0.82rem; font-weight:800; border-radius:8px; cursor:pointer;" onclick="resetSewing()">🔄 처음부터</button>
-              </div>
-            </div>
-            <div class="mission-body" id="missionText"></div>
-          </div>
-        </div>
-
-        <!-- 두 화면 나란히: 입체(단면) + 천 표면 -->
-        <div class="stage-grid">
-          <div class="stage-card">
-            <div class="stage-bar" style="background:#f0f9ff; border-bottom-color:#bae6fd;">
-              <div class="stage-bar-title" style="color:#0369a1;">
-                <span class="stage-dot" style="background:#0284c7;"></span>
-                <span id="sectionTitle">옆에서 자른 모습</span>
-              </div>
-              <div class="stage-legend">
-                <span class="legend-chip"><span class="lg-thread"></span> 보이는 실</span>
-                <span class="legend-chip"><span class="lg-thread hidden"></span> 천에 가려진 실</span>
-                <span class="legend-chip"><span class="lg-target"></span> 다음 바늘 자리</span>
-              </div>
-            </div>
-            <div class="canvas-wrapper section-wrap">
-              <canvas id="sectionCanvas" class="interactive-canvas" width="840" height="380"></canvas>
-            </div>
-            <div class="stage-note" id="sectionNote"></div>
-          </div>
-
-          <div class="stage-card">
-            <div class="stage-bar">
-              <div class="stage-bar-title">
-                <span class="stage-dot" id="surfaceTitleDot" style="background:#e11d48;"></span>
-                <span id="surfaceTitle">위에서 본 천</span>
-              </div>
-              <div class="surface-toggle-group">
-                <button class="surface-toggle-btn active-top" id="btnFaceFront" onclick="setSurfaceFace('front')">☀️ 앞면</button>
-                <button class="surface-toggle-btn" id="btnFaceBack" onclick="setSurfaceFace('back')">🔄 뒤집어 뒷면 보기</button>
-                <button class="surface-toggle-btn xray-on" id="btnXray" onclick="toggleXray()">👁 가려진 실: 보기</button>
-              </div>
-            </div>
-            <div class="canvas-wrapper">
-              <canvas id="surfaceCanvas" class="interactive-canvas" width="840" height="380"></canvas>
-            </div>
-            <div class="stage-note" id="surfaceNote"></div>
-          </div>
-        </div>
-
-        <!-- 바늘 동작 고르기 -->
-        <div class="choice-panel" id="choicePanel">
-          <div class="choice-head">
-            <span class="choice-tag" id="choiceTag">다음 동작</span>
-            <span class="choice-q" id="choiceQuestion">빨간 원(다음 바늘 자리)을 눌러 보세요.</span>
-          </div>
-          <div class="choice-btns" id="choiceButtons"></div>
-          <div class="choice-feedback" id="choiceFeedback"></div>
-        </div>
-
-        <!-- 완성 축하 및 교과서/실제 비교 박스 -->
-        <div class="complete-celebration" id="completeBox" style="display:none;">
-          <h4>🎉 바느질 완성! 교과서 도안 및 실제 완성 모습과 비교해 보세요!</h4>
-          <p class="complete-tip" id="completeTip"></p>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px;">
-            <div style="background:#ffffff; padding:10px; border-radius:12px; border:1px solid #e2e8f0; text-align:center;">
-              <div style="font-size:0.85rem; font-weight:800; color:#0369a1; margin-bottom:6px;">📘 교과서 완성 도안 (클릭 확대)</div>
-              <img id="completeDiagramImg" class="cursor-zoom" src="" alt="교과서 도안" style="max-height:130px; max-width:100%; object-fit:contain; border-radius:8px;" onclick="openCompleteBoxModal('diagram')">
-            </div>
-            <div style="background:#ffffff; padding:10px; border-radius:12px; border:1px solid #e2e8f0; text-align:center;">
-              <div style="font-size:0.85rem; font-weight:800; color:#15803d; margin-bottom:6px;">📸 실제 바느질 완성 모습 (클릭 확대)</div>
-              <img id="completeRealImg" class="cursor-zoom" src="" alt="실제 완성 모습" style="max-height:130px; max-width:100%; object-fit:contain; border-radius:8px;" onclick="openCompleteBoxModal('real')">
-            </div>
-          </div>
-          <button class="btn-next-stage" style="margin-top:16px; width:100%;" onclick="nextTechnique()">다음 바느질 기법 배우기 ➔</button>
-        </div>
-
-        <!-- 아래: 한땀이 + 순서 요약 + 핵심 포인트 -->
-        <div class="side-guide-row">
-          <div class="mascot-coach-card">
-            <div class="mascot-coach-top">
-              <img src="assets/fast-f35bef2c8985daaaa4570265.webp" alt="한땀이" class="mascot-coach-img">
-              <div class="mascot-coach-bubble" id="mascotSpeech"></div>
-            </div>
-            <div class="progress-widget" style="margin-top:10px;">
-              <div class="progress-top">
-                <span>진행 순서</span>
-                <span style="color:#e11d48;" id="progressText">0% (0 / 8)</span>
-              </div>
-              <div class="progress-bar-bg">
-                <div class="progress-bar-fill" id="progressBar"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="formula-card">
-            <h3>📐 바느질 순서 핵심 요약</h3>
-            <div class="formula-steps" id="formulaStepsList"></div>
-          </div>
-
-          <div class="formula-card" style="background:#fffbeb; border-color:#fde68a;">
-            <h3 style="border-bottom-color:#fef3c7; color:#92400e;">⚠️ 수행평가 핵심 포인트</h3>
-            <ul id="examTipsList" style="padding-left:16px; font-size:0.8rem; color:#78350f; display:flex; flex-direction:column; gap:5px; line-height:1.45; font-weight:700;"></ul>
-          </div>
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- ========================================================== -->
-    <!-- 2. [완성 사진 도감 & 용구 탭] -->
-    <!-- ========================================================== -->
-    <section id="section-dictionary">
-      
-      <div class="dict-card">
-        <div class="dict-header">
-          <h2>📸 [II-17] 5대 바느질 기법 완료된 실제 사진 & 핵심 요약</h2>
-          <p>각 바느질 기법의 완성된 실제 모습과 언제 어떻게 쓰이는지 핵심 단어로 확인하세요.</p>
-        </div>
-        <div class="real-tech-grid" id="dictRealTechGrid"></div>
-      </div>
-
-      <div class="dict-card">
-        <div class="dict-header">
-          <h2>✂️ [II-16] 수선에 필요한 용구와 안전한 사용법</h2>
-          <p>솔기가 뜯어지거나 단추가 떨어지는 등 간단하게 수선할 수 있는 옷은 손바느질로 고쳐 입을 수 있습니다.</p>
-        </div>
-
-        <div class="tools-grid-6">
-          <div class="tool-item-card">
-            <div class="tool-svg-box">
-              <svg viewBox="0 0 120 80" width="95" height="65">
-                <ellipse cx="45" cy="42" rx="28" ry="20" fill="#eab308" stroke="#a16207" stroke-width="2"/>
-                <ellipse cx="45" cy="36" rx="28" ry="18" fill="#facc15" stroke="#a16207" stroke-width="2"/>
-                <ellipse cx="45" cy="36" rx="8" ry="5" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
-                <path d="M 65 44 Q 90 45 108 32 L 108 44 Q 90 57 65 56 Z" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
-              </svg>
-            </div>
-            <h4 style="font-size:0.9rem; font-weight:900; color:#7c2d12;">줄자</h4>
-            <p style="font-size:0.76rem; color:#475569; font-weight:700;">치수를 잴 때 사용한다.</p>
-          </div>
-
-          <div class="tool-item-card">
-            <div class="tool-svg-box">
-              <svg viewBox="0 0 120 80" width="95" height="65">
-                <rect x="18" y="28" width="18" height="36" rx="5" transform="rotate(-12 27 46)" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/>
-                <rect x="42" y="30" width="18" height="36" rx="5" transform="rotate(8 51 48)" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.5"/>
-                <rect x="76" y="10" width="10" height="54" rx="3" transform="rotate(-18 81 37)" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
-              </svg>
-            </div>
-            <h4 style="font-size:0.9rem; font-weight:900; color:#7c2d12;">초크, 초크 펜</h4>
-            <p style="font-size:0.76rem; color:#475569; font-weight:700;">옷감에 선을 그을 때 사용한다.</p>
-          </div>
-
-          <div class="tool-item-card">
-            <div class="tool-svg-box">
-              <svg viewBox="0 0 120 80" width="95" height="65">
-                <polygon points="12,42 72,28 72,38" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/>
-                <polygon points="12,46 72,52 72,40" fill="#94a3b8" stroke="#475569" stroke-width="1.8"/>
-                <ellipse cx="92" cy="28" rx="16" ry="10" fill="none" stroke="#1e293b" stroke-width="5"/>
-                <ellipse cx="92" cy="52" rx="18" ry="12" fill="none" stroke="#1e293b" stroke-width="5"/>
-              </svg>
-            </div>
-            <h4 style="font-size:0.9rem; font-weight:900; color:#7c2d12;">재단 가위</h4>
-            <p style="font-size:0.76rem; color:#475569; font-weight:700;">옷감을 자를 때 사용한다. 무겁고 뾰족해 주의한다.</p>
-          </div>
-
-          <div class="tool-item-card">
-            <div class="tool-svg-box">
-              <svg viewBox="0 0 120 80" width="95" height="65">
-                <polygon points="25,22 55,40 48,46" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
-                <path d="M 52 38 L 90 58 Q 102 64 96 70 Q 88 74 76 66 L 46 44 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.8"/>
-              </svg>
-            </div>
-            <h4 style="font-size:0.9rem; font-weight:900; color:#7c2d12;">쪽가위</h4>
-            <p style="font-size:0.76rem; color:#475569; font-weight:700;">실을 자를 때 사용한다. 끝이 뾰족해 주의한다.</p>
-          </div>
-
-          <div class="tool-item-card">
-            <div class="tool-svg-box">
-              <svg viewBox="0 0 120 80" width="95" height="65">
-                <line x1="35" y1="22" x2="48" y2="66" stroke="#64748b" stroke-width="2"/>
-                <circle cx="35" cy="20" r="5" fill="#ec4899"/>
-                <line x1="58" y1="16" x2="60" y2="66" stroke="#64748b" stroke-width="2"/>
-                <circle cx="58" cy="14" r="5" fill="#eab308"/>
-                <line x1="82" y1="22" x2="72" y2="66" stroke="#64748b" stroke-width="2"/>
-                <circle cx="82" cy="20" r="5" fill="#10b981"/>
-              </svg>
-            </div>
-            <h4 style="font-size:0.9rem; font-weight:900; color:#7c2d12;">시침 핀</h4>
-            <p style="font-size:0.76rem; color:#475569; font-weight:700;">두 장의 옷감을 고정할 때 사용한다.</p>
-          </div>
-
-          <div class="tool-item-card">
-            <div class="tool-svg-box">
-              <svg viewBox="0 0 120 80" width="95" height="65">
-                <ellipse cx="48" cy="52" rx="26" ry="16" fill="#f43f5e" stroke="#be123c" stroke-width="1.8"/>
-                <line x1="38" y1="16" x2="44" y2="44" stroke="#64748b" stroke-width="2.2"/>
-                <rect x="82" y="16" width="22" height="50" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
-              </svg>
-            </div>
-            <h4 style="font-size:0.9rem; font-weight:900; color:#7c2d12;">바늘 & 바늘꽂이</h4>
-            <p style="font-size:0.76rem; color:#475569; font-weight:700;">옷감을 꿰맬 때 사용하며 바늘꽂이에 보관한다.</p>
-          </div>
-        </div>
-
-        <div class="ref-images-grid">
-          <div class="ref-img-box">
-            <img src="assets/fast-4859cf032c43d4ca94b867be.webp" alt="바느질 도구 3D 일러스트 세트">
-            <div class="ref-img-caption">▲ 3D 바느질 수선 도구 세트 일러스트</div>
-          </div>
-          <div class="ref-img-box">
-            <img src="assets/fast-0b7d673bc6d6b57488096ae2.webp" alt="교과서 원본 수선 방법 참고자료">
-            <div class="ref-img-caption">▲ 교과서 [II-16 수선에 필요한 용구] 및 [II-17 간단한 수선 방법]</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="dict-card">
-        <div class="dict-header">
-          <h2>🔘 [II-17] 단추 달기 4단계 핵심 요약</h2>
-          <p>단추와 옷 사이에 실기둥을 만들어 단추를 편하게 채울 수 있게 다는 순서입니다.</p>
-        </div>
-
-        <div class="button-sew-grid">
-          <div class="button-step-card">
-            <h4 style="color:#1e40af; font-size:0.88rem; font-weight:900;">① 첫 바늘 빼기</h4>
-            <p style="font-size:0.76rem; color:#334155; font-weight:700;">안쪽에서 바늘을 겉으로 빼내 단춧구멍을 통과시킨다.</p>
-          </div>
-          <div class="button-step-card">
-            <h4 style="color:#1e40af; font-size:0.88rem; font-weight:900;">② 4~5회 느슨하게 반복</h4>
-            <p style="font-size:0.76rem; color:#334155; font-weight:700;">4~5회 반복하되 단추와 옷 사이의 실을 조금 느슨하게 한다.</p>
-          </div>
-          <div class="button-step-card">
-            <h4 style="color:#1e40af; font-size:0.88rem; font-weight:900;">③ 실기둥 만들기 (핵심!)</h4>
-            <p style="font-size:0.76rem; color:#334155; font-weight:700;">옷과 단추 사이로 바늘을 뺀 후 실을 5~6회 감아 실기둥을 만든다.</p>
-          </div>
-          <div class="button-step-card">
-            <h4 style="color:#1e40af; font-size:0.88rem; font-weight:900;">④ 안쪽 매듭 마무리</h4>
-            <p style="font-size:0.76rem; color:#334155; font-weight:700;">바늘을 옷감 안쪽으로 뽑은 후 매듭을 지어 마무리한다.</p>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ========================================================== -->
-    <!-- 3. [실전 수선 챌린지 탭] -->
-    <!-- ========================================================== -->
-    <section id="section-challenge">
-      <div class="challenge-box" id="quizMainBox">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <span class="cat-pill" id="quizCatBadge" style="background:#e0e7ff; color:#3730a3; font-weight:800; font-size:0.95rem;">[실전 수선] 솔기가 터졌을 때</span>
-            <span style="font-size:0.92rem; font-weight:800; color:#64748b;" id="quizProgressBadge">1 / 5 문항</span>
-          </div>
-
-          <!-- 실물 수선 상황 사진 관찰 카드 -->
-          <div class="quiz-scenario-card" id="quizScenarioCard">
-            <div class="quiz-scenario-header">
-              <span id="quizScenarioTitle" style="font-weight:800; font-size:0.95rem; color:#0f172a;">📸 수선할 옷 관찰하기</span>
-              <span class="zoom-hint-pill" onclick="openCurrentQuizModal()">🔍 크게 보기</span>
-            </div>
-            <div class="quiz-scenario-img-wrapper" id="quizImgWrap" onclick="openCurrentQuizModal()">
-              <img id="quizPhotoImg" class="quiz-scenario-img" src="" alt="수선 상황 사진">
-              <div class="quiz-scenario-img-badge">🔎 사진을 클릭하면 초고해상도로 확대됩니다</div>
-            </div>
-            <div id="quizPhotoCaption" class="quiz-scenario-caption"></div>
-          </div>
-
-          <h3 id="quizQuestionText" style="font-size:1.15rem; font-weight:900; color:#0f172a; margin-bottom:16px; line-height:1.55;">
-            문제 텍스트
-          </h3>
-
-          <div id="quizOptionsContainer" class="quiz-options-list"></div>
-
-          <div id="quizFeedbackBox" class="quiz-feedback-box" style="display:none; margin-top:16px;"></div>
-        </div>
-
-      <div class="challenge-box" id="quizResultBox" style="display:none; text-align:center; max-width:560px; background:linear-gradient(180deg,#fffbeb 0%,#ffffff 100%); border-color:#f59e0b;">
-        <div style="font-size:3rem; margin-bottom:6px;">🏆</div>
-        <h3 style="font-size:1.35rem; font-weight:900; color:#0f172a;">손바느질 수행평가 대비 최종 성적표</h3>
-        <p style="font-size:0.84rem; color:#64748b; margin-top:4px; margin-bottom:16px;">5대 바느질 기법 용도 및 동선 마스터 결과</p>
-
-        <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:16px; padding:16px; text-align:left; font-size:0.88rem; display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
-          <div style="display:flex; justify-content:space-between;">
-            <span style="color:#64748b; font-weight:700;">맞힌 문항 수:</span>
-            <strong id="finalScoreText" style="color:#0f172a;">5 / 5 (100점)</strong>
-          </div>
-          <div style="display:flex; justify-content:space-between;">
-            <span style="color:#64748b; font-weight:700;">나의 최고 점수:</span>
-            <strong id="bestScoreText" style="color:#7c3aed;">0점</strong>
-          </div>
-          
-        </div>
-
-        <div id="quizReviewList"></div>
-        <button class="big-stitch-trigger-btn" style="width:100%; justify-content:center;" onclick="initQuiz()">
-          🔄 새 문제로 다시 풀기 (문제 은행에서 5문항)
-        </button>
-      </div>
-    </section>
-
-  </main>
-
-  <footer>
-    바느질 시뮬레이터 &copy; 중학교 기술·가정 바느질 수행평가 사전 실습 프로그램
-  </footer>
-
-  <!-- ========================================================== -->
-  <!-- 핵심 듀얼 캔버스 & 60FPS 연속 보간 바늘 모션 엔진 -->
-  <!-- ========================================================== -->
   <script>
-    const EMBEDDED_IMAGES = {
-      running: {
-        real: "assets/fast-c06e4b073fdbff2290425fb3.webp",
-        realFront: "assets/fast-c06e4b073fdbff2290425fb3.webp",
-        realBack: "assets/fast-372945d2940041678995abf2.webp",
-        tb: "assets/fast-ccdb14681555149d98eb2eb7.webp"
-      },
-      backstitch: {
-        real: "assets/fast-eae6f9ac4b65da0c5c92024d.webp",
-        realFront: "assets/fast-eae6f9ac4b65da0c5c92024d.webp",
-        realBack: "assets/fast-729f6808b3619ffefd169b27.webp",
-        tb: "assets/fast-4b541ab91d45769dd08748e5.webp"
-      },
-      slip: {
-        real: "assets/fast-64ead97403dd40c6415bc334.webp",
-        realFront: "assets/fast-64ead97403dd40c6415bc334.webp",
-        realBack: "",
-        tb: "assets/fast-6c3737c6d3b5c5ea0205d4ee.webp"
-      },
-      overcast: {
-        real: "assets/fast-13feb2c53eeba2c9a44198ef.webp",
-        realFront: "assets/fast-13feb2c53eeba2c9a44198ef.webp",
-        realBack: "",
-        tb: "assets/fast-f93d8bdca30ad1fd19f7b31e.webp"
-      },
-      herringbone: {
-        real: "assets/fast-bde54043038e8e82675b8757.webp",
-        realFront: "assets/fast-bde54043038e8e82675b8757.webp",
-        realBack: "",
-        tb: "assets/fast-e675ddabab834b236631a0de.webp"
-      }
-    };
-
     // [대형 이미지 확대 모달 함수]
     function openImageModal(src, title, caption) {
       if (!src) return;
@@ -2190,27 +553,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       if (modal) modal.classList.remove('open');
     }
 
-    function openCurrentTechModal(type) {
-      const imgs = EMBEDDED_IMAGES[curTech.id];
-      if (!imgs) return;
-      if (type === 'tb') {
-        openImageModal(imgs.tb, '📘 ' + curTech.name + ' - 교과서 완성 도안', '실과 바늘의 이동 경로 및 완성된 땀의 구조를 꼼꼼히 확인하세요.');
-      } else if (type === 'realFront') {
-        openImageModal(imgs.realFront || imgs.real, '📸 ' + curTech.name + ' - 실제 바느질 완성 모습 (앞면/겉면)', curTech.shortUsage);
-      } else if (type === 'realBack') {
-        openImageModal(imgs.realBack, '🔄 ' + curTech.name + ' - 실제 바느질 완성 모습 (뒷면/안쪽)', '뒷면 땀 모양을 앞면과 비교해 보세요.');
-      }
-    }
 
-    function openCompleteBoxModal(type) {
-      const imgs = EMBEDDED_IMAGES[curTech.id];
-      if (!imgs) return;
-      if (type === 'diagram') {
-        openImageModal(imgs.tb, '📘 ' + curTech.name + ' - 교과서 완성 도안', '실습 완료! 교과서 도안과 내가 꿰맨 땀을 비교해 보세요.');
-      } else {
-        openImageModal(imgs.realFront || imgs.real, '📸 ' + curTech.name + ' - 실제 완성 모습', curTech.shortUsage);
-      }
-    }
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -2295,10 +638,6 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     }
     const sfx = new SoundFX();
 
-    function toggleSound() {
-      sfx.on = !sfx.on;
-      document.getElementById('soundStatusText').innerText = sfx.on ? '효과음 켜짐' : '효과음 꺼짐';
-    }
 
     // --- 5대 기법 데이터 ---
     // steps: 학생이 누르는 한 단계(바늘 동작) 하나. 그림 좌표는 840×380 논리 좌표.
@@ -2557,7 +896,6 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
 
     const sectionCanvas = document.getElementById('sectionCanvas');
     const surfaceCanvas = document.getElementById('surfaceCanvas');
-    const introPreviewCanvas = document.getElementById('introPreviewCanvas');
 
     // ---------- 작은 수학 도구 ----------
     function easeInOutCubic(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
@@ -2587,11 +925,17 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
 
     // ---------- 캔버스 크기 (선명하게: 화면 배율 반영) ----------
     function fitCanvas(cv) {
-      const w = cv.clientWidth;
-      if (!w) return false;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      // 캔버스를 감싼 상자 크기에 맞춰, 가로세로 비율(840×380)을 지키며 가장 크게
+      const box = cv.parentElement;
+      const bw = box.clientWidth, bh = box.clientHeight;
+      if (!bw) return false;
+      let w = bw;
+      if (bh > 20) w = Math.min(bw, bh * LW / LH);
+      w = Math.floor(w);
       const h = Math.round(w * LH / LW);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       if (cv._cssW !== w || cv._dpr !== dpr) {
+        cv.style.width = w + 'px';
         cv.style.height = h + 'px';
         cv.width = Math.round(w * dpr);
         cv.height = Math.round(h * dpr);
@@ -2986,6 +1330,41 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       }
     };
 
+    // ---- 바늘 동작 보조: 경로 따라가기, 가려진 부분 나누기 ----
+    function pathAt(pts, u) {
+      const seg = []; let tot = 0;
+      for (let k = 1; k < pts.length; k++) { const d = Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y); seg.push(d); tot += d; }
+      let target = clamp01(u) * tot, k = 0;
+      while (k < seg.length - 1 && target > seg[k]) { target -= seg[k]; k++; }
+      const f = seg[k] ? target / seg[k] : 0;
+      const p = lerpP(pts[k], pts[k + 1], f);
+      return { p, seg: k, ang: Math.atan2(pts[k + 1].y - pts[k].y, pts[k + 1].x - pts[k].x) };
+    }
+    function lerpAng(a, b, t) { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * t; }
+    function inPoly(p, poly) {
+      let c = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const a = poly[i], b = poly[j];
+        if (((a.y > p.y) !== (b.y > p.y)) && (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)) c = !c;
+      }
+      return c;
+    }
+    function splitNeedle(tip, ang, hiddenFn, hidTag, visTag) {
+      const u = dirOf(ang), eye = addP(tip, u, -NEEDLE_L), parts = [];
+      let cur = null;
+      for (let sv = -5; sv <= NEEDLE_L + 5; sv += 3) {
+        const h = !!hiddenFn(addP(eye, u, sv));
+        if (!cur || cur.h !== h) { if (cur) cur.s1 = sv; cur = { s0: sv, h }; parts.push(cur); }
+      }
+      cur.s1 = NEEDLE_L + 5;
+      return parts.map(pt => Object.assign({ s0: pt.s0, s1: pt.s1 }, pt.h ? hidTag : visTag));
+    }
+    // 감침질 한 땀의 시간 나누기: 가장자리 감아 넘기기(A) → 뒤에서 앞으로 찌르기(B) → 실 당기기(C)
+    function edgePhases(i, t) {
+      const tA = i > 0 ? 0.42 : 0, tB = 0.76;
+      return { tA, a: tA ? clamp01(t / tA) : 1, b: easeInOutCubic(clamp01((t - tA) / (tB - tA))), c: easeInOutCubic(clamp01((t - tB) / (1 - tB))), wrapping: t < tA };
+    }
+
     // ----- 2) 가장자리(감침질) -----
     const EDGE = {
       EY: 130, HY: 192,
@@ -3006,20 +1385,43 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
         for (let k = 0; k < done; k++) out.holes.push(P(S[k].x, this.HY));
         if (done > 0 || an) out.knots.push({ p: P(S[0].x + 6, this.HY + 6), vis: 'back' });
         if (an) {
-          const i = an.step, Bh = P(S[i].x, this.HY), Be = P(S[i].x, this.EY);
-          const ph = animPhases(an.t, i > 0 ? 0.32 : 0);
-          if (i > 0) wrapPaths(i, ph.pre).forEach(p => out.paths.push(p));
-          const ang = Math.PI / 2 + 0.16, u = dirOf(ang);
-          let tip = lerpP(addP(Bh, u, -4), addP(Bh, u, 70), ph.travel);
-          tip = addP(tip, u, (NEEDLE_L + 30) * ph.pull);
-          const s = needleS(tip, ang, Bh), eye = needleEye(tip, ang);
-          out.needle = { tip, ang, parts: [{ s0: -5, s1: s, side: 'back' }, { s0: s, s1: NEEDLE_L + 5, side: 'front' }] };
-          const from = i > 0 ? Be : P(S[0].x + 6, this.HY + 6);
-          if (i === 0 || ph.pre >= 1) {
-            if (s - 11 > 0) out.paths.push({ pts: [from, eye], vis: 'back' });
+          const i = an.step, H = P(S[i].x, this.HY), E = P(S[i].x, this.EY);
+          const angD = Math.PI / 2 + 0.16, uD = dirOf(angD);
+          const ph = edgePhases(i, an.t);
+          const EYv = this.EY;
+          if (ph.wrapping) {
+            // 앞에서 나온 바늘을 위로 올려 가장자리를 넘긴 뒤, 천 뒤쪽으로 돌린다
+            const Hp = P(S[i - 1].x, this.HY);
+            const K0 = addP(Hp, uD, NEEDLE_L + 10), K1 = P(S[i].x + 6, this.EY - 50), K2 = addP(H, uD, -34);
+            let tip, ang, behind = false;
+            if (ph.a < 0.5) {
+              const b = easeInOutCubic(ph.a / 0.5);
+              tip = lerpP(K0, K1, b); ang = angD - Math.PI * b;
+            } else {
+              const b = easeInOutCubic((ph.a - 0.5) / 0.5);
+              tip = lerpP(K1, K2, b); ang = angD - Math.PI - Math.PI * b; behind = b > 0.2;
+            }
+            const eye = needleEye(tip, ang);
+            out.needle = { tip, ang, parts: splitNeedle(tip, ang, p => behind && p.y > EYv && p.x > 36 && p.x < 800, { side: 'back' }, { side: 'front' }) };
+            if (!behind) out.paths.push({ pts: [Hp, eye], vis: 'front' });
             else {
-              out.paths.push({ pts: [from, Bh], vis: 'back' });
-              out.paths.push({ pts: [Bh, eye], vis: 'front' });
+              out.paths.push({ pts: [Hp, E], vis: 'front' });
+              out.paths.push({ pts: [E, eye], vis: eye.y > EYv ? 'back' : 'both' });
+            }
+          } else {
+            // 뒤에서 앞으로 찔러 나오고, 실을 당긴다
+            let tip = lerpP(addP(H, uD, -34), addP(H, uD, 60), ph.b);
+            tip = lerpP(tip, addP(H, uD, NEEDLE_L + 10), ph.c);
+            const sv = needleS(tip, angD, H), eye = needleEye(tip, angD), e0 = addP(tip, uD, -NEEDLE_L);
+            // 구멍보다 바늘귀 쪽이면서 천 위에 있는 부분만 천 뒤(가려짐)
+            out.needle = { tip, ang: angD, parts: splitNeedle(tip, angD, p => ((p.x - e0.x) * uD.x + (p.y - e0.y) * uD.y) < sv && p.y > EYv && p.x > 36 && p.x < 800, { side: 'back' }, { side: 'front' }) };
+            let from;
+            if (i > 0) { wrapPaths(i).forEach(p => out.paths.push(p)); from = E; }
+            else from = P(S[0].x + 6, this.HY + 6);
+            if (sv - 11 > 0) out.paths.push({ pts: [from, eye], vis: 'back' });
+            else {
+              out.paths.push({ pts: [from, H], vis: 'back' });
+              out.paths.push({ pts: [H, eye], vis: 'front' });
             }
           }
         }
@@ -3040,7 +1442,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
         drawText(ctx, face === 'front' ? '천 앞면' : '천 뒷면', 44, my(320), '#7c5a26', 16);
       },
       // --- 비스듬히 본 가장자리 ---
-      PO(x, d, z) { return P(x * 0.9 + 80 - d * 0.45, 276 - d * 0.62 - z); },
+      PO(x, d, z) { return P(x * 0.9 + 80 - d * 0.45, 250 - d * 0.62 - z); },
       sectionPoint(tech, i) { return this.PO(tech.steps[i].x, 62, 0); },
       drawSection(ctx, tech, done, an) {
         const S = tech.steps, PO = this.PO.bind(this), T = 20;
@@ -3052,20 +1454,35 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
         }
         let needle = null;
         if (an) {
-          const i = an.step, ph = animPhases(an.t, i > 0 ? 0.32 : 0);
-          if (i > 0) {
-            const full = [PO(S[i - 1].x, 62, 1), PO(S[i].x, 0, 1), PO(S[i].x, -8, -T / 2), PO(S[i].x, 0, -T - 1)];
-            visible.push({ pts: partialPts(full, ph.pre), smooth: true });
-          }
-          const pin = PO(S[i].x, 62, -T - 1), pout = PO(S[i].x, 62, 1);
-          const ang = -Math.PI / 2 - 0.12, u = dirOf(ang);
-          let tip = lerpP(addP(pin, u, -30), addP(pout, u, 78), ph.travel);
-          tip = addP(tip, u, (NEEDLE_L + 30) * ph.pull);
-          const sOut = needleS(tip, ang, pout), eye = needleEye(tip, ang);
-          needle = { tip, ang, parts: [{ s0: -5, s1: sOut, ghost: true }, { s0: sOut, s1: NEEDLE_L + 5 }] };
-          const from = i > 0 ? PO(S[i].x, 0, -T - 1) : PO(S[0].x, 62, -T - 1);
-          if (i === 0 || ph.pre >= 1) {
-            if (sOut - 11 > 0) hidden.push({ pts: [from, PO(S[i].x, 62, -T - 1), eye] });
+          const i = an.step, x = S[i].x, ph = edgePhases(i, an.t);
+          const pin = PO(x, 62, -T - 1), pout = PO(x, 62, 1);
+          const angU = -Math.PI / 2 - 0.3, uU = dirOf(angU);
+          const W0 = PO(x, 0, 1), W1 = PO(x, -8, -T / 2), W2 = PO(x, 0, -T - 1);
+          const slab = [[PO(40, 0, 0), PO(800, 0, 0), PO(800, 215, 0), PO(40, 215, 0)], [PO(40, 0, 0), PO(800, 0, 0), PO(800, 0, -T), PO(40, 0, -T)], [PO(800, 0, 0), PO(800, 215, 0), PO(800, 215, -T), PO(800, 0, -T)]];
+          const under = p => slab.some(poly => inPoly(p, poly));
+          if (ph.wrapping) {
+            const anchor = PO(S[i - 1].x, 62, 1);
+            // 바늘 가운데를 기준으로 경로를 따라가며 돌려서, 바늘 전체가 늘 화면 안에 있게 한다
+            const half = NEEDLE_L / 2;
+            const pts = [addP(anchor, uU, NEEDLE_L + 10 - half), PO(x, -30, 55), PO(x, -48, -5), PO(x, -30, -T - 20), addP(pin, uU, -22 - half)];
+            const a = easeInOutCubic(ph.a), at = pathAt(pts, a);
+            let ang = at.ang;
+            if (ph.a < 0.25) ang = lerpAng(angU, at.ang, ph.a / 0.25);
+            if (ph.a > 0.75) ang = lerpAng(at.ang, angU, (ph.a - 0.75) / 0.25);
+            const tip = addP(at.p, dirOf(ang), half), eye = needleEye(tip, ang), isUnder = at.seg >= 3;
+            needle = { tip, ang, parts: splitNeedle(tip, ang, p => isUnder && under(p), { ghost: true }, {}) };
+            if (at.seg < 2) visible.push({ pts: [anchor, eye] });
+            else if (at.seg < 3) visible.push({ pts: [anchor, W0, W1, eye], smooth: true });
+            else { visible.push({ pts: [anchor, W0, W1, W2], smooth: true }); hidden.push({ pts: [W2, eye] }); }
+          } else {
+            let tip = lerpP(addP(pin, uU, -22), addP(pout, uU, 60), ph.b);
+            tip = lerpP(tip, addP(pout, uU, NEEDLE_L + 10), ph.c);
+            const sOut = needleS(tip, angU, pout), eye = needleEye(tip, angU);
+            needle = { tip, ang: angU, parts: [{ s0: -5, s1: sOut, ghost: true }, { s0: sOut, s1: NEEDLE_L + 5 }] };
+            let from;
+            if (i > 0) { visible.push({ pts: [PO(S[i - 1].x, 62, 1), W0, W1, W2], smooth: true }); from = W2; }
+            else from = PO(S[0].x, 62, -T - 1);
+            if (sOut - 11 > 0) hidden.push({ pts: [from, pin, eye] });
             else { hidden.push({ pts: [from, pin, pout] }); visible.push({ pts: [pout, eye] }); }
           }
         }
@@ -3380,7 +1797,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       L.surfaceLabels(ctx, tech, face, my);
       drawTag(ctx, face === 'front' ? (tech.layout === 'hem' ? '옷 안쪽 (작업하는 면)' : '앞면') : (tech.layout === 'hem' ? '옷 바깥 (뒤집은 모습)' : '뒷면 (뒤집은 모습)'),
         LW / 2, 20, face === 'front' ? '#e11d48' : '#2563eb', '#ffffff', 'center');
-      if (!o.solo) drawProgressArrow(ctx, tech.progressDir, LH - 14);
+      if (!o.solo && !o.plain) drawProgressArrow(ctx, tech.progressDir, LH - 14);
       const n = stepCount(tech);
       if (o.solo && !an && done < n) {
         candidatesFor(tech, done).forEach(c => drawCandidate(ctx, P(c.x, my(c.y))));
@@ -3438,204 +1855,24 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     }
 
     // 설명 화면의 완성 모습 미리보기 (단면 + 앞면 + 뒷면)
-    function drawIntroCompletedPreview() {
-      const cv = introPreviewCanvas;
-      const ctx = cv.getContext('2d');
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      const n = stepCount(curTech);
-      const mk = () => { const c = document.createElement('canvas'); c.width = LW; c.height = LH; return c; };
-      const a = mk(), f = mk(), bk = mk();
-      renderSection(a.getContext('2d'), curTech, n, null, { guide: false, now: 0 });
-      renderSurface(f.getContext('2d'), curTech, n, null, { guide: false, now: 0, flip: 0, xray: false });
-      renderSurface(bk.getContext('2d'), curTech, n, null, { guide: false, now: 0, flip: 1, xray: false });
-      const W = cv.width;
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, cv.height);
-      const h1 = W * LH / LW;
-      ctx.drawImage(a, 0, 0, W, h1);
-      const w2 = (W - 6) / 2, h2 = w2 * LH / LW;
-      ctx.drawImage(f, 0, h1 + 4, w2, h2);
-      ctx.drawImage(bk, w2 + 6, h1 + 4, w2, h2);
-      ctx.strokeStyle = '#e2e8f0'; ctx.strokeRect(0.5, h1 + 4.5, w2 - 1, h2 - 1); ctx.strokeRect(w2 + 6.5, h1 + 4.5, w2 - 1, h2 - 1);
-    }
 
     // ==============================================================
     // 진행·선택
     // ==============================================================
-    function setLearningPhase(phase) {
-      learningPhase = phase;
-      const introView = document.getElementById('introBriefingView');
-      const workView = document.getElementById('workspacePracticeView');
-      const btnIntro = document.getElementById('flowBtn-intro');
-      const btnWork = document.getElementById('flowBtn-work');
-      if (phase === 'intro') {
-        autoDemoActive = false;
-        introView.style.display = 'flex';
-        workView.style.display = 'none';
-        btnIntro.classList.add('active-flow');
-        btnWork.classList.remove('active-flow');
-        drawIntroCompletedPreview();
-      } else {
-        introView.style.display = 'none';
-        workView.style.display = 'flex';
-        btnIntro.classList.remove('active-flow');
-        btnWork.classList.add('active-flow');
-        renderAll(performance.now());
-      }
-    }
 
-    function selectTechnique(techKey, skipIntro = false) {
-      autoDemoActive = false;
-      document.getElementById('autoDemoBtn').innerText = '▶️ 자동시범';
-      curTech = TECHNIQUES[techKey];
-      curStep = 0;
-      soloMistakes = 0;
-      wrongPreview = null;
-      isAnimating = false;
-      anim = null;
-      closeChoice();
 
-      document.querySelectorAll('.tech-btn').forEach(b => b.classList.remove('active'));
-      const btn = document.getElementById(`techBtn-${techKey}`);
-      if (btn) btn.classList.add('active');
 
-      document.getElementById('introCategoryBadge').innerText = curTech.category;
-      document.getElementById('introDirectionBadge').innerText = curTech.directionText;
-      document.getElementById('introTechTitle').innerText = curTech.name;
-      document.getElementById('introWhenSentence').innerHTML = curTech.whenHtml;
-      document.getElementById('introHowSentence').innerHTML = curTech.howHtml;
 
-      const imgs = EMBEDDED_IMAGES[techKey];
-      if (imgs) {
-        document.getElementById('introRealPhoto').src = imgs.realFront || imgs.real;
-        document.getElementById('introTbDiagram').src = imgs.tb;
-        document.getElementById('bannerTbImg').src = imgs.tb;
-        document.getElementById('bannerRealImg').src = imgs.realFront || imgs.real;
-        const backCard = document.getElementById('introRealBackCard');
-        if (imgs.realBack) {
-          backCard.style.display = 'flex';
-          document.getElementById('introRealPhotoBack').src = imgs.realBack;
-        } else {
-          backCard.style.display = 'none';
-        }
-        document.getElementById('completeRealImg').src = imgs.realFront || imgs.real;
-        document.getElementById('completeDiagramImg').src = imgs.tb;
-      }
 
-      document.getElementById('infoCategory').innerText = curTech.category;
-      document.getElementById('infoDirectionBadge').innerText = curTech.directionText;
-      document.getElementById('infoTitle').innerText = curTech.name;
-      document.getElementById('infoUsage').innerText = curTech.shortUsage;
-      document.getElementById('mascotSpeech').innerHTML = curTech.mascotIntro;
-      document.getElementById('sectionTitle').innerText = curTech.sectionTitle;
-      document.getElementById('surfaceTitle').innerText = curTech.surfaceTitle;
-      document.getElementById('sectionNote').innerText = curTech.sectionNote;
-      document.getElementById('formulaStepsList').innerHTML = curTech.rules
-        .map(r => `<div style="padding:4px 0; border-bottom:1px dashed #e2e8f0;">${r}</div>`).join('');
-      document.getElementById('examTipsList').innerHTML = curTech.tips.map(t => `<li>${t}</li>`).join('');
-      document.getElementById('completeBox').style.display = 'none';
 
-      setSurfaceFace('front', true);
-      updateMissionUI();
-      setLearningPhase(skipIntro ? 'work' : 'intro');
-    }
 
-    function setSurfaceFace(face, instant) {
-      surfaceFace = face;
-      flipTarget = face === 'front' ? 0 : 1;
-      if (instant) flipT = flipTarget;
-      document.getElementById('btnFaceFront').className = 'surface-toggle-btn' + (face === 'front' ? ' active-top' : '');
-      document.getElementById('btnFaceBack').className = 'surface-toggle-btn' + (face === 'back' ? ' active-bottom' : '');
-      document.getElementById('surfaceTitleDot').style.background = face === 'front' ? '#e11d48' : '#2563eb';
-      document.getElementById('surfaceNote').innerText = face === 'front' ? curTech.frontNote : curTech.backNote;
-    }
-
-    function toggleXray() {
-      xray = !xray;
-      const b = document.getElementById('btnXray');
-      b.innerText = xray ? '👁 가려진 실: 보기' : '👁 가려진 실: 숨기기';
-      b.className = 'surface-toggle-btn' + (xray ? ' xray-on' : '');
-    }
-
-    function toggleSpeed() {
-      slowMode = !slowMode;
-      document.getElementById('speedStatusText').innerText = slowMode ? '모션 속도: 학습용(천천히)' : '모션 속도: 보통 속도';
-    }
-
-    function updateMissionUI() {
-      const total = stepCount(curTech);
-      const pct = Math.round((curStep / total) * 100);
-      document.getElementById('progressText').innerText = `${pct}% (${curStep} / ${total})`;
-      document.getElementById('progressBar').style.width = `${pct}%`;
-      const tag = document.getElementById('missionStepTag');
-      const txt = document.getElementById('missionText');
-      if (curStep < total) {
-        const st = curTech.steps[curStep];
-        if (soloMode) {
-          tag.innerText = `🧠 혼자 해 보기 · ${curStep + 1} / ${total} 단계 · 틀린 횟수 ${soloMistakes}번`;
-          txt.innerHTML = '안내가 없어요. 규칙을 떠올려 <strong>위에서 본 천</strong>의 동그라미 중 다음 바늘 자리를 골라 보세요.';
-        } else {
-          tag.innerText = `🎯 ${curStep + 1} / ${total} 단계 · ${st.label}`;
-          txt.innerHTML = st.desc;
-        }
-      } else {
-        tag.innerText = soloMode ? `🏅 혼자서 완성! (틀린 횟수 ${soloMistakes}번)` : `🎉 완성! (${total} / ${total})`;
-        txt.innerHTML = `<span style="color:#059669;">모든 단계를 마쳤어요!</span> ${curTech.completeTip}`;
-      }
-      if (!choiceOpen) setIdleChoice();
-    }
-
-    function setIdleChoice() {
-      const total = stepCount(curTech);
-      document.getElementById('choiceButtons').innerHTML = '';
-      const fb = document.getElementById('choiceFeedback');
-      if (isAnimating) {
-        document.getElementById('choiceTag').innerText = '바늘이 움직이는 중';
-        document.getElementById('choiceQuestion').innerText = soloMode ? '바늘이 어떻게 지나가는지 단면과 천을 함께 보세요.' : curTech.steps[anim ? anim.step : curStep].desc;
-      } else if (curStep >= total) {
-        document.getElementById('choiceTag').innerText = '완성';
-        document.getElementById('choiceQuestion').innerText = '[뒤집어 뒷면 보기]로 뒷면도 확인하고, 교과서 도안과 비교해 보세요.';
-        fb.innerText = ''; fb.className = 'choice-feedback';
-      } else {
-        document.getElementById('choiceTag').innerText = `${curStep + 1}단계`;
-        document.getElementById('choiceQuestion').innerText = soloMode
-          ? '위에서 본 천의 동그라미 가운데 다음 바늘 자리를 눌러 보세요. 틀리면 바늘이 어떻게 잘못 가는지 보여 줘요.'
-          : '반짝이는 노란 원(다음 바늘 자리)을 누르면, 바늘을 어떻게 움직일지 고를 수 있어요.';
-      }
-    }
-
-    function openChoice() {
-      const i = curStep, ask = defaultAsk(curTech, i);
-      choiceOpen = true;
-      document.getElementById('choiceTag').innerText = `${i + 1}단계 · 골라 보세요`;
-      document.getElementById('choiceQuestion').innerText = ask.q;
-      const opts = [{ text: ask.right, ok: true }, { text: ask.wrong, ok: false }];
-      if (Math.random() < 0.5) opts.reverse();
-      const box = document.getElementById('choiceButtons');
-      box.innerHTML = '';
-      opts.forEach(op => {
-        const b = document.createElement('button');
-        b.className = 'choice-btn';
-        b.innerText = op.text;
-        b.onclick = () => answerChoice(op.ok, b, ask);
-        box.appendChild(b);
-      });
-      const fb = document.getElementById('choiceFeedback');
-      fb.innerText = ''; fb.className = 'choice-feedback';
-      document.getElementById('choicePanel').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-    function closeChoice() {
-      choiceOpen = false;
-      const box = document.getElementById('choiceButtons');
-      if (box) box.innerHTML = '';
-    }
     function answerChoice(ok, btn, ask) {
       const fb = document.getElementById('choiceFeedback');
       if (!ok) {
         sfx.miss();
         if (soloMode && !btn.classList.contains('wrong')) { soloMistakes++; updateMissionUI(); }
         btn.classList.add('wrong');
-        fb.className = 'choice-feedback bad';
+        document.getElementById('statusBar').className = 'status-bar bad'; document.getElementById('statusTag').style.display = 'none';
         fb.innerText = '❌ ' + ask.why;
         return;
       }
@@ -3653,91 +1890,19 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       if (isSurface) { const sy = Math.cos(flipT * Math.PI); tp = P(tp.x, LH / 2 + (tp.y - LH / 2) * sy); }
       return Math.hypot(x - tp.x, y - tp.y) <= 36;
     }
-    function onStageClick(canvas, isSurface, evt) {
-      if (isAnimating || autoDemoActive) return;
-      if (curStep >= stepCount(curTech)) return;
-      if (soloMode) { onSoloClick(canvas, isSurface, evt); return; }
-      if (hitTarget(canvas, evt, isSurface)) {
-        openChoice();
-      } else {
-        sfx.miss();
-        missFlashUntil = performance.now() + 900;
-        const fb = document.getElementById('choiceFeedback');
-        fb.className = 'choice-feedback bad';
-        fb.innerText = '여기가 아니에요. 반짝이는 노란 원이 다음 바늘 자리예요.';
-      }
-    }
     sectionCanvas.addEventListener('click', e => onStageClick(sectionCanvas, false, e));
     surfaceCanvas.addEventListener('click', e => onStageClick(surfaceCanvas, true, e));
 
     function runStep(i, onDone) {
       isAnimating = true;
       const isPull = !!curTech.steps[i].pull;
-      anim = { step: i, t: 0, t0: performance.now(), dur: isPull ? (slowMode ? 1800 : 1100) : (slowMode ? 2000 : 1100), pierced: false, pulled: false, onDone };
+      const wrapMul = (curTech.layout === 'edge' && i > 0) ? 1.6 : 1;
+      anim = { step: i, t: 0, t0: performance.now(), dur: (isPull ? (slowMode ? 1800 : 1100) : (slowMode ? 2000 : 1100)) * wrapMul, pierced: false, pulled: false, onDone };
       setIdleChoice();
     }
-    function finishStep() {
-      const done = anim.onDone;
-      curStep = anim.step + 1;
-      anim = null;
-      isAnimating = false;
-      if (curStep >= stepCount(curTech)) {
-        sfx.fanfare();
-        if (!autoDemoActive) recordTechDone(curTech.id, soloMode, soloMistakes);
-        document.getElementById('completeBox').style.display = 'block';
-        document.getElementById('completeTip').innerText = curTech.completeTip;
-        document.getElementById('mascotSpeech').innerHTML = `"완성! <strong>[🔄 뒤집어 뒷면 보기]</strong>로 뒷면도 꼭 확인해 봐!"`;
-      }
-      updateMissionUI();
-      if (done) done();
-    }
 
-    function replayLastMotion() {
-      if (isAnimating || autoDemoActive) return;
-      closeChoice();
-      if (curStep > 0) curStep--;
-      document.getElementById('completeBox').style.display = 'none';
-      updateMissionUI();
-      runStep(curStep);
-    }
 
-    function resetSewing() {
-      autoDemoActive = false;
-      document.getElementById('autoDemoBtn').innerText = '▶️ 자동시범';
-      curStep = 0;
-      isAnimating = false;
-      anim = null;
-      soloMistakes = 0;
-      wrongPreview = null;
-      closeChoice();
-      document.getElementById('completeBox').style.display = 'none';
-      document.getElementById('mascotSpeech').innerHTML = soloMode ? '"이번엔 안내 없이 해 보자! 동그라미 중에서 다음 바늘 자리를 골라 봐."' : curTech.mascotIntro;
-      const fb = document.getElementById('choiceFeedback');
-      fb.innerText = ''; fb.className = 'choice-feedback';
-      updateMissionUI();
-    }
 
-    function toggleAutoDemo() {
-      if (autoDemoActive) {
-        autoDemoActive = false;
-        document.getElementById('autoDemoBtn').innerText = '▶️ 자동시범';
-        return;
-      }
-      if (isAnimating) return;
-      closeChoice();
-      autoDemoActive = true;
-      document.getElementById('autoDemoBtn').innerText = '⏹️ 정지';
-      if (curStep >= stepCount(curTech)) resetSewing(), autoDemoActive = true, document.getElementById('autoDemoBtn').innerText = '⏹️ 정지';
-      const next = () => {
-        if (!autoDemoActive || curStep >= stepCount(curTech)) {
-          autoDemoActive = false;
-          document.getElementById('autoDemoBtn').innerText = '▶️ 자동시범';
-          return;
-        }
-        runStep(curStep, () => setTimeout(next, slowMode ? 450 : 200));
-      };
-      next();
-    }
 
     // ---------- 매 프레임 ----------
     function frame(now) {
@@ -3752,13 +1917,13 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
         if (!anim.pierced && anim.t > 0.3) { anim.pierced = true; sfx.pierce(); }
         if (!anim.pulled && anim.t > 0.72) { anim.pulled = true; sfx.pullThread(); }
       }
-      const practiceVisible = learningPhase === 'work' && document.getElementById('section-practice').style.display !== 'none';
+      const practiceVisible = learningPhase === 'work' && document.getElementById('section-practice').classList.contains('show');
       if (practiceVisible) renderAll(now);
       if (anim && anim.t >= 1) finishStep();
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    window.addEventListener('resize', () => { if (learningPhase === 'intro') drawIntroCompletedPreview(); });
+    window.addEventListener('resize', () => { if (learningPhase === 'intro') drawIntroView(); });
 
 
     // ==============================================================
@@ -3934,7 +2099,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
     function onSoloClick(canvas, isSurface, evt) {
       const fb = document.getElementById('choiceFeedback');
       if (!isSurface) {
-        fb.className = 'choice-feedback bad';
+        document.getElementById('statusBar').className = 'status-bar bad'; document.getElementById('statusTag').style.display = 'none';
         fb.innerText = '혼자 해 보기에서는 오른쪽(위에서 본 천)의 동그라미를 눌러 골라요.';
         return;
       }
@@ -3947,7 +2112,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       let best = null, bd = 1e9;
       cands.forEach(c => { const d = Math.hypot(x - c.x, y - my(c.y)); if (d < bd) { bd = d; best = c; } });
       if (!best || bd > 26) {
-        fb.className = 'choice-feedback bad';
+        document.getElementById('statusBar').className = 'status-bar bad'; document.getElementById('statusTag').style.display = 'none';
         fb.innerText = '동그라미(바늘을 넣을 수 있는 자리) 가운데 하나를 눌러 골라요.';
         return;
       }
@@ -3960,89 +2125,13 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       soloMistakes++;
       sfx.miss();
       wrongPreview = { p: best, until: performance.now() + 2200 };
-      fb.className = 'choice-feedback bad';
-      fb.innerText = '❌ ' + explainWrong(curTech, curStep, best);
       updateMissionUI();
+      setStatus('여기가 아니에요', explainWrong(curTech, curStep, best), 'bad');
     }
 
-        function startGameSimulation() {
-      sfx.fanfare();
-      const screen = document.getElementById('gameStartScreen');
-      if (screen) {
-        screen.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-        screen.style.opacity = '0';
-        screen.style.transform = 'scale(1.05)';
-        setTimeout(() => {
-          screen.style.display = 'none';
-        }, 400);
-      }
-      // 게임 시작 화면이 먼저 표시되므로, 기본 세팅만 수행
-      curTech = TECHNIQUES['running'];
-      initQuiz();
-    }
 
-    function nextTechnique() {
-      const keys = Object.keys(TECHNIQUES);
-      const idx = keys.indexOf(curTech.id);
-      selectTechnique(keys[(idx + 1) % keys.length]);
-    }
 
-    function buildDictionaryRealCards() {
-      const container = document.getElementById('dictRealTechGrid');
-      if (!container) return;
-      container.innerHTML = Object.keys(TECHNIQUES).map(key => {
-        const t = TECHNIQUES[key];
-        const imgs = EMBEDDED_IMAGES[key];
-        const frontSrc = (imgs && (imgs.realFront || imgs.real)) || '';
-        const backSrc = (imgs && imgs.realBack) || '';
-        const tbSrc = (imgs && imgs.tb) || '';
 
-        return `
-          <div class="tech-real-card" style="display:flex; flex-direction:column; gap:8px;">
-            <div style="font-weight:900; color:#0f172a; font-size:1.02rem; border-bottom:2px solid #e2e8f0; padding-bottom:6px;">
-              ${t.name}
-            </div>
-
-            <div style="display:grid; grid-template-columns:${backSrc ? '1fr 1fr' : '1fr'}; gap:8px;">
-              <div style="text-align:center;">
-                <div style="font-size:0.75rem; font-weight:800; color:#15803d; margin-bottom:3px;">앞면(겉면)</div>
-                <img class="cursor-zoom" src="${frontSrc}" alt="${t.name} 앞면" style="width:100%; height:110px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1;" onclick="openImageModal('${frontSrc}', '${t.name} (앞면/겉면)', '${t.shortUsage}')">
-              </div>
-              ${backSrc ? `
-              <div style="text-align:center;">
-                <div style="font-size:0.75rem; font-weight:800; color:#c2410c; margin-bottom:3px;">뒷면(안쪽)</div>
-                <img class="cursor-zoom" src="${backSrc}" alt="${t.name} 뒷면" style="width:100%; height:110px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1;" onclick="openImageModal('${backSrc}', '${t.name} (뒷면/안쪽)', '뒷면 땀 모양 확인')">
-              </div>
-              ` : ''}
-            </div>
-
-            <div style="text-align:center; margin-top:2px;">
-              <div style="font-size:0.75rem; font-weight:800; color:#0369a1; margin-bottom:3px;">📘 교과서 완성 도안</div>
-              <img class="cursor-zoom" src="${tbSrc}" alt="${t.name} 교과서 도안" style="width:100%; height:80px; object-fit:contain; border-radius:8px; border:1px solid #bae6fd; background:#ffffff;" onclick="openImageModal('${tbSrc}', '${t.name} (교과서 도안)', '교과서 바느질 도안')">
-            </div>
-
-            <div style="font-size:0.83rem; color:#475569; margin-top:4px; line-height:1.4;">
-              ${t.shortUsage}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function switchTab(tabName) {
-      autoDemoActive = false;
-      ['practice', 'dictionary', 'challenge'].forEach(t => {
-        document.getElementById(`section-${t}`).style.display = (t === tabName) ? 'flex' : 'none';
-        const btn = document.getElementById(`tabBtn-${t}`);
-        if (btn) {
-          if (t === tabName) btn.classList.add('active');
-          else btn.classList.remove('active');
-        }
-      });
-      if (tabName === 'challenge') {
-        initQuiz();
-      }
-    }
 
     // ==============================================================
     // [실전 수선 챌린지 퀴즈 엔진: 항상 무작위 출제 & 중복 클릭 방지 100점 만점 보장]
@@ -4068,7 +2157,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
         q: '사진처럼 교복 바지 밑단이 풀렸어요. 겉에서 바느질 실이 보이지 않게 고치려면?',
         opts: ['홈질', '공그르기', '박음질', '감침질'], ans: 1,
         exp: '공그르기는 실이 접힌 선 속으로 지나가서 겉에서 실이 거의 보이지 않아요.' },
-      { type: 'photo', cat: '올이 풀리는 천 가장자리', img: "assets/fast-68652863e5b8b96872603b9a.webp",
+      { type: 'photo', cat: '올이 풀리는 천 가장자리', img: { gen: 'front', tech: 'overcast', done: 0 },
         photoCaption: '🔍 자른 천 가장자리의 올이 너덜너덜하게 풀려 나오는 모습',
         q: '사진처럼 천 가장자리의 올이 계속 풀려요. 가장자리를 실로 감싸 올 풀림을 막으려면?',
         opts: ['감침질', '홈질', '공그르기', '새발뜨기'], ans: 0,
@@ -4187,7 +2276,7 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       if (spec.gen === 'section') renderSection(ctx, tech, done, null, { guide: false, now: 0, bare: true });
       else renderSurface(ctx, tech, done, null, { guide: false, now: 0, flip: spec.gen === 'back' ? 1 : 0, xray: false, bare: true });
       xray = keepX;
-      quizImgCache[key] = c.toDataURL('image/png');
+      quizImgCache[key] = trimCanvas(c, 14).toDataURL('image/png');
       return quizImgCache[key];
     }
 
@@ -4243,11 +2332,12 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       document.getElementById('quizCatBadge').innerText = `[문항 ${qIdx + 1}] ${item.cat}`;
       document.getElementById('quizProgressBadge').innerText = `${qIdx + 1} / ${activeQuizList.length} 문항`;
       const card = document.getElementById('quizScenarioCard');
+      document.getElementById('quizBody').classList.toggle('no-img', !item.imgSrc);
       if (item.imgSrc) {
         card.style.display = 'flex';
         document.getElementById('quizPhotoImg').src = item.imgSrc;
         document.getElementById('quizScenarioTitle').innerText = typeof item.img === 'string' ? '📸 수선할 옷 관찰하기' : '🔎 그림 관찰하기';
-        document.getElementById('quizImgWrap').style.background = typeof item.img === 'string' ? '#0f172a' : '#ffffff';
+        document.getElementById('quizImgWrap').style.background = typeof item.img === 'string' ? '#2b2118' : '#ffffff';
         const cap = document.getElementById('quizPhotoCaption');
         cap.innerText = item.photoCaption || '';
         cap.style.display = item.photoCaption ? 'block' : 'none';
@@ -4290,18 +2380,362 @@ html.gc-fullscreen #interaction-panel{max-height:55dvh;overflow-y:auto}
       if (isCorrect) {
         sfx.fanfare();
         fb.style.background = '#ecfdf5'; fb.style.border = '2px solid #34d399'; fb.style.color = '#065f46';
-        fb.innerHTML = `<div><strong>✅ 정답입니다!</strong> ${item.exp}</div>
+        fb.innerHTML = `<div class="mascot status-mascot" data-pose="cheer" style="width:46px;height:46px;"></div><div style="flex:1"><strong>✅ 정답이에요!</strong> ${item.exp}</div>
           <button class="big-stitch-trigger-btn" onclick="qIdx++; renderQuizItem();">${last ? '결과 보기 ➔' : '다음 문항 ➔'}</button>`;
       } else {
         sfx.miss();
         fb.style.background = '#fff1f2'; fb.style.border = '2px solid #fda4af'; fb.style.color = '#9f1239';
-        fb.innerHTML = `<div><strong>❌ 아쉬워요!</strong> ${item.exp}</div>
+        fb.innerHTML = `<div class="mascot status-mascot" data-pose="oops" style="width:46px;height:46px;"></div><div style="flex:1"><strong>❌ 아쉬워요!</strong> ${item.exp}</div>
           <button class="big-stitch-trigger-btn" style="background:#e11d48; border-color:#fda4af;" onclick="qIdx++; renderQuizItem();">${last ? '결과 보기 ➔' : '다음 문항 ➔'}</button>`;
+      }
+      mountMascots();
+    }
+
+    // ==============================================================
+    // 3차: 캐릭터, 화면 연결
+    // ==============================================================
+    // 표정·동작별 그림(이미지가 있으면 그것을 쓰고, 없으면 기본 그림)
+    const MASCOT_SWEAT = '<path d="M236 92 C 228 108, 230 120, 240 120 C 250 120, 250 106, 236 92 Z" fill="#9fd3f5" stroke="#3b82c4" stroke-width="3"/>';
+    const MASCOT_SPARK = '<g fill="#f2a516"><path d="M40 70 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z"/><path d="M262 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/></g>';
+    function setPose(el, pose) { if (!el) return; el.dataset.pose = pose; mountMascots(); }
+    const MASCOT = {
+      name: '콕이',
+      poses: { hello: 'assets/kogi-hello-anim-a0cad3dff32db0e0dd287a6d.webp', explain: 'assets/kogi-explain-anim-b9b38675bcecccba93dfaf75.webp', cheer: 'assets/kogi-cheer-9b66e0f8dd2350d6fcf2f83e.webp', oops: 'assets/kogi-oops-c619cc207bf09062d66526d6.webp' },
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"> <ellipse cx="150" cy="272" rx="70" ry="10" fill="#000" opacity=".08"/> <g transform="rotate(18 196 70)"> <rect x="192" y="20" width="9" height="88" rx="4.5" fill="#cfd6df" stroke="#7b8794" stroke-width="2.5"/> <ellipse cx="196.5" cy="34" rx="2.2" ry="7" fill="#fff" stroke="#7b8794" stroke-width="2"/> </g> <path d="M202 40 C 240 20, 262 60, 232 78 C 214 88, 214 104, 226 112" fill="none" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/> <circle cx="150" cy="168" r="92" fill="#ef6b6f" stroke="#b8323a" stroke-width="5"/> <g fill="none" stroke="#d4454c" stroke-width="5" stroke-linecap="round" opacity=".85"> <path d="M70 140 C 120 110, 190 112, 232 146"/> <path d="M64 176 C 120 150, 196 152, 240 186"/> <path d="M80 220 C 130 196, 190 198, 226 228"/> <path d="M118 82 C 96 130, 98 200, 126 254"/> </g> <ellipse cx="150" cy="182" rx="66" ry="50" fill="#fff4ee"/> <circle cx="124" cy="176" r="12" fill="#2b2118"/><circle cx="128" cy="171" r="4.2" fill="#fff"/> <circle cx="176" cy="176" r="12" fill="#2b2118"/><circle cx="180" cy="171" r="4.2" fill="#fff"/> <ellipse cx="106" cy="198" rx="11" ry="7" fill="#ffb3b0"/><ellipse cx="194" cy="198" rx="11" ry="7" fill="#ffb3b0"/> <path d="M138 200 Q 150 212 162 200" fill="#c7363c" stroke="#2b2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/> <path d="M60 190 Q 36 176 40 150" fill="none" stroke="#b8323a" stroke-width="9" stroke-linecap="round"/> <path d="M240 190 Q 262 204 268 226" fill="none" stroke="#b8323a" stroke-width="9" stroke-linecap="round"/> <ellipse cx="120" cy="262" rx="20" ry="11" fill="#b8323a"/><ellipse cx="180" cy="262" rx="20" ry="11" fill="#b8323a"/> <path d="M236 214 C 262 236, 250 262, 276 270" fill="none" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/> <!--POSE--></svg>`
+    };
+    function mountMascots() {
+      document.querySelectorAll('.mascot').forEach(el => {
+        const pose = el.dataset.pose || 'explain';
+        if (el.dataset.on === pose) return;
+        el.innerHTML = MASCOT.poses[pose] ? `<img src="${MASCOT.poses[pose]}" alt="${MASCOT.name}">` : MASCOT.svg.replace('<!--POSE-->', pose === 'oops' ? MASCOT_SWEAT : pose === 'cheer' ? MASCOT_SPARK : '');
+        el.dataset.on = pose;
+      });
+      document.querySelectorAll('.mascot-name').forEach(el => el.innerText = MASCOT.name);
+    }
+    function say(html) { const el = document.getElementById('introMascotSay'); if (el) el.innerHTML = html; }
+
+    // ---------- 기법 그림 (작업대 그림을 크게 그려 만든다) ----------
+    const techImgCache = {};
+    function techViews(tech) {
+      const L = tech.layout;
+      if (L === 'ladder') return [
+        { key: 'before', label: '당기기 전', cap: '두 접힌 선 속을 번갈아 지나간 실이 사다리처럼 보여요. 아직 실을 당기기 전이에요.' },
+        { key: 'front', label: '실을 당긴 뒤', cap: '실을 적당히 당기면 두 접힌 선이 맞붙고, 실이 접힌 선 속으로 숨어 거의 보이지 않아요.' },
+        { key: 'section', label: '접힌 선을 앞에서 본 모습', cap: tech.sectionNote }
+      ];
+      if (L === 'hem') return [
+        { key: 'front', label: '옷 안쪽 (작업하는 면)', cap: tech.frontNote },
+        { key: 'back', label: '옷 바깥 (겉)', cap: tech.backNote },
+        { key: 'section', label: '비스듬히 본 모습', cap: tech.sectionNote }
+      ];
+      if (L === 'edge') return [
+        { key: 'front', label: '앞면', cap: tech.frontNote },
+        { key: 'back', label: '뒷면', cap: tech.backNote },
+        { key: 'section', label: '비스듬히 본 가장자리', cap: tech.sectionNote }
+      ];
+      return [
+        { key: 'front', label: '앞면', cap: tech.frontNote },
+        { key: 'back', label: '뒷면', cap: tech.backNote },
+        { key: 'section', label: '옆에서 자른 모습', cap: tech.sectionNote }
+      ];
+    }
+    function drawTechView(ctx, tech, key, bare) {
+      const n = stepCount(tech);
+      const keepX = xray;
+      if (key === 'section') {
+        xray = true;
+        renderSection(ctx, tech, n, null, { guide: false, now: 0, bare });
+      } else if (key === 'before') {
+        xray = false;
+        renderSurface(ctx, tech, n - 1, null, { guide: false, now: 0, flip: 0, xray: false, bare, plain: true });
+      } else {
+        xray = false;
+        renderSurface(ctx, tech, n, null, { guide: false, now: 0, flip: key === 'back' ? 1 : 0, xray: false, bare, plain: true });
+      }
+      xray = keepX;
+    }
+    function techImage(techId, key, bare) {
+      const k = techId + ':' + key + ':' + (bare ? 1 : 0);
+      if (techImgCache[k]) return techImgCache[k];
+      const c = document.createElement('canvas');
+      c.width = LW * 2; c.height = LH * 2;
+      const ctx = c.getContext('2d');
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, LW, LH);
+      drawTechView(ctx, TECHNIQUES[techId], key, bare);
+      techImgCache[k] = (bare ? trimCanvas(c, 16) : c).toDataURL('image/png');
+      return techImgCache[k];
+    }
+
+    // 흰 여백 잘라 내기
+    function trimCanvas(c, pad) {
+      const ctx = c.getContext('2d'), W = c.width, H = c.height, d = ctx.getImageData(0, 0, W, H).data;
+      let x0 = W, y0 = H, x1 = 0, y1 = 0;
+      for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+        const i = (y * W + x) * 4;
+        if (d[i] < 245 || d[i + 1] < 245 || d[i + 2] < 245) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 <= x0) return c;
+      x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W, x1 + pad); y1 = Math.min(H, y1 + pad);
+      const o = document.createElement('canvas'); o.width = x1 - x0; o.height = y1 - y0;
+      const oc = o.getContext('2d'); oc.fillStyle = '#fff'; oc.fillRect(0, 0, o.width, o.height);
+      oc.drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+      return o;
+    }
+
+    // ---------- ① 살펴보기 ----------
+    let introView = 'front';
+    function setIntroView(key) {
+      introView = key;
+      const views = techViews(curTech);
+      const v = views.find(x => x.key === key) || views[0];
+      document.getElementById('introViewTabs').innerHTML = views.map(x =>
+        `<button class="view-tab${x.key === v.key ? ' active' : ''}" onclick="setIntroView('${x.key}')">${x.label}</button>`).join('') +
+        '<span class="view-hint">그림을 누르면 크게 볼 수 있어요</span>';
+      document.getElementById('introViewCaption').innerText = v.cap;
+      drawIntroView();
+    }
+    function drawIntroView() {
+      const cv = document.getElementById('introCanvas');
+      if (!fitCanvas(cv)) return;
+      const ctx = beginDraw(cv);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, LW, LH);
+      drawTechView(ctx, curTech, introView, false);
+    }
+    // 예전 이름 유지
+    function drawIntroCompletedPreview() { drawIntroView(); }
+
+    function setLearningPhase(phase) {
+      learningPhase = phase;
+      const introV = document.getElementById('introBriefingView');
+      const workV = document.getElementById('workspacePracticeView');
+      document.getElementById('flowBtn-intro').classList.toggle('active-flow', phase === 'intro');
+      document.getElementById('flowBtn-work').classList.toggle('active-flow', phase === 'work');
+      if (phase === 'intro') {
+        autoDemoActive = false;
+        introV.style.display = 'grid';
+        workV.style.display = 'none';
+        requestAnimationFrame(drawIntroView);
+      } else {
+        introV.style.display = 'none';
+        workV.style.display = 'flex';
+        renderAll(performance.now());
       }
     }
 
+    function selectTechnique(techKey, skipIntro = false) {
+      autoDemoActive = false;
+      document.getElementById('autoDemoBtn').innerText = '▶ 자동 시범';
+      curTech = TECHNIQUES[techKey];
+      curStep = 0;
+      soloMistakes = 0;
+      wrongPreview = null;
+      isAnimating = false;
+      anim = null;
+      closeComplete();
+
+      document.querySelectorAll('.tech-btn').forEach(b => b.classList.toggle('active', b.id === `techBtn-${techKey}`));
+      document.getElementById('introCategoryBadge').innerText = curTech.category;
+      document.getElementById('introDirectionBadge').innerText = curTech.directionText;
+      document.getElementById('introTechTitle').innerText = curTech.name.replace(/^\d+\.\s*/, '');
+      document.getElementById('introWhenSentence').innerHTML = curTech.whenHtml;
+      document.getElementById('introRules').innerHTML = curTech.rules.map(r => `<li>${r.replace(/^[①②③④⑤⑥]\s*/, '')}</li>`).join('');
+      say(curTech.mascotIntro.replace(/^"|"$/g, ''));
+      document.getElementById('sectionTitle').innerText = curTech.sectionTitle;
+      document.getElementById('surfaceTitle').innerText = curTech.surfaceTitle;
+      const hem = curTech.layout === 'hem';
+      document.getElementById('btnFaceFront').innerText = hem ? '옷 안쪽' : '앞면';
+      document.getElementById('btnFaceBack').innerText = hem ? '🔄 옷 바깥' : '🔄 뒷면';
+
+      setSurfaceFace('front', true);
+      setIntroView(techViews(curTech)[0].key);
+      updateMissionUI();
+      setLearningPhase(skipIntro ? 'work' : 'intro');
+    }
+
+    function setSurfaceFace(face, instant) {
+      surfaceFace = face;
+      flipTarget = face === 'front' ? 0 : 1;
+      if (instant) flipT = flipTarget;
+      document.getElementById('btnFaceFront').className = 'surface-toggle-btn' + (face === 'front' ? ' active-top' : '');
+      document.getElementById('btnFaceBack').className = 'surface-toggle-btn' + (face === 'back' ? ' active-bottom' : '');
+      document.getElementById('surfaceTitleDot').style.background = face === 'front' ? '#e5484d' : '#2f6fdb';
+      if (!isAnimating && learningPhase === 'work' && curTech) setStatus('', face === 'front' ? curTech.frontNote : curTech.backNote);
+    }
+
+    function toggleXray() {
+      xray = !xray;
+      const b = document.getElementById('btnXray');
+      b.innerText = xray ? '👁 가려진 실' : '🙈 가려진 실';
+      b.className = 'surface-toggle-btn' + (xray ? ' xray-on' : '');
+    }
+
+    function toggleSpeed() {
+      slowMode = !slowMode;
+      document.getElementById('speedIcon').innerText = slowMode ? '🐢' : '🐇';
+      document.getElementById('speedStatusText').innerText = slowMode ? '천천히' : '보통';
+    }
+    function toggleSound() {
+      sfx.on = !sfx.on;
+      document.getElementById('soundIcon').innerText = sfx.on ? '🔊' : '🔇';
+      document.getElementById('soundStatusText').innerText = sfx.on ? '소리 켬' : '소리 끔';
+    }
+
+    // ---------- ② 직접 해 보기: 안내 줄 ----------
+    function setStatus(tag, text, kind) {
+      const bar = document.getElementById('statusBar');
+      bar.className = 'status-bar' + (kind ? ' ' + kind : '');
+      setPose(bar.querySelector('.mascot'), kind === 'bad' ? 'oops' : kind === 'good' ? 'cheer' : 'explain');
+      const t = document.getElementById('statusTag');
+      t.innerText = tag || '';
+      t.style.display = tag ? '' : 'none';
+      document.getElementById('choiceFeedback').innerText = text;
+    }
+
+    function updateMissionUI() {
+      const total = stepCount(curTech);
+      const pct = Math.round((curStep / total) * 100);
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      const tag = document.getElementById('missionStepTag');
+      const txt = document.getElementById('missionText');
+      if (curStep < total) {
+        const st = curTech.steps[curStep];
+        if (soloMode) {
+          tag.innerText = `🧠 혼자 해 보기 · ${curStep + 1} / ${total} 단계 · 틀린 횟수 ${soloMistakes}번`;
+          txt.innerText = '안내 없이 해 봐요. 오른쪽 천의 동그라미 중 다음 바늘 자리를 눌러요.';
+        } else {
+          tag.innerText = `${curStep + 1} / ${total} 단계 · ${st.label}`;
+          txt.innerText = st.desc;
+        }
+      } else {
+        tag.innerText = soloMode ? `🏅 혼자서 완성! 틀린 횟수 ${soloMistakes}번` : `🎉 완성! (${total} / ${total})`;
+        txt.innerText = curTech.completeTip;
+      }
+      setIdleChoice();
+    }
+
+    function setIdleChoice() {
+      const total = stepCount(curTech);
+      if (isAnimating) {
+        setStatus('바늘이 움직여요', soloMode ? '바늘이 천을 어떻게 지나가는지 두 그림을 함께 보세요.' : curTech.steps[anim ? anim.step : curStep].desc);
+      } else if (curStep >= total) {
+        setStatus('완성', '뒷면도 뒤집어 보고, 땀 모양을 확인해 보세요.', 'good');
+      } else if (soloMode) {
+        setStatus(`${curStep + 1}단계`, '동그라미 가운데 다음 바늘 자리를 눌러요. 틀리면 실이 어떻게 잘못 가는지 보여 줄게요.');
+      } else {
+        setStatus(`${curStep + 1}단계`, '반짝이는 노란 원을 누르면 바늘이 움직여요.');
+      }
+    }
+    // 바늘 동작 고르기 단계는 없앴다: 자리만 맞히면 바로 움직인다
+    function openChoice() { runStep(curStep); }
+    function closeChoice() { choiceOpen = false; }
+    function closeComplete() { const b = document.getElementById('completeBox'); if (b) b.style.display = 'none'; }
+
+    function onStageClick(canvas, isSurface, evt) {
+      if (isAnimating || autoDemoActive) return;
+      if (curStep >= stepCount(curTech)) return;
+      if (soloMode) { onSoloClick(canvas, isSurface, evt); return; }
+      if (hitTarget(canvas, evt, isSurface)) {
+        runStep(curStep);
+      } else {
+        sfx.miss();
+        missFlashUntil = performance.now() + 900;
+        setStatus('여기가 아니에요', '반짝이는 노란 원이 다음 바늘 자리예요.', 'bad');
+      }
+    }
+
+    function finishStep() {
+      const done = anim.onDone;
+      curStep = anim.step + 1;
+      anim = null;
+      isAnimating = false;
+      if (curStep >= stepCount(curTech)) {
+        sfx.fanfare();
+        if (!autoDemoActive) recordTechDone(curTech.id, soloMode, soloMistakes);
+        document.getElementById('completeTitle').innerText = soloMode ? `🏅 혼자서 완성! (틀린 횟수 ${soloMistakes}번)` : '🎉 완성!';
+        document.getElementById('completeTip').innerText = curTech.completeTip;
+        document.getElementById('completeBox').style.display = 'block';
+      }
+      updateMissionUI();
+      if (done) done();
+    }
+
+    function replayLastMotion() {
+      if (isAnimating || autoDemoActive) return;
+      closeComplete();
+      if (curStep > 0) curStep--;
+      updateMissionUI();
+      runStep(curStep);
+    }
+
+    function resetSewing() {
+      autoDemoActive = false;
+      document.getElementById('autoDemoBtn').innerText = '▶ 자동 시범';
+      curStep = 0;
+      isAnimating = false;
+      anim = null;
+      soloMistakes = 0;
+      wrongPreview = null;
+      closeComplete();
+      updateMissionUI();
+    }
+
+    function toggleAutoDemo() {
+      const btn = document.getElementById('autoDemoBtn');
+      if (autoDemoActive) { autoDemoActive = false; btn.innerText = '▶ 자동 시범'; return; }
+      if (isAnimating) return;
+      if (curStep >= stepCount(curTech)) resetSewing();
+      closeComplete();
+      autoDemoActive = true;
+      btn.innerText = '⏸ 멈추기';
+      const next = () => {
+        if (!autoDemoActive || curStep >= stepCount(curTech)) { autoDemoActive = false; btn.innerText = '▶ 자동 시범'; return; }
+        runStep(curStep, () => setTimeout(next, slowMode ? 450 : 200));
+      };
+      next();
+    }
+
+    function startGameSimulation() {
+      sfx.fanfare();
+      const screen = document.getElementById('gameStartScreen');
+      screen.style.opacity = '0';
+      setTimeout(() => { screen.style.display = 'none'; drawIntroView(); }, 400);
+    }
+
+    function nextTechnique() {
+      const keys = Object.keys(TECHNIQUES);
+      const idx = keys.indexOf(curTech.id);
+      selectTechnique(keys[(idx + 1) % keys.length]);
+    }
+
+    function buildDictionaryRealCards() {
+      const box = document.getElementById('dictRealTechGrid');
+      box.innerHTML = Object.keys(TECHNIQUES).map(k => {
+        const t = TECHNIQUES[k], views = techViews(t).filter(v => v.key !== 'section').slice(0, 2);
+        const title = t.name.replace(/^\d+\.\s*/, '').replace(/\s*\(.*\)/, '');
+        return `<div class="dict-card"><h4>${title}</h4><div class="dict-imgs">` +
+          views.map(v => `<div class="dict-img" onclick="openImageModal(techImage('${k}','${v.key}',false), '${title} · ${v.label}', '${v.cap.replace(/'/g, '')}')"><img alt="${title} ${v.label}" src="${techImage(k, v.key, true)}"><span>${v.label}</span></div>`).join('') +
+          `</div><p>${t.shortUsage.replace(/^용도:\s*/, '')}</p></div>`;
+      }).join('');
+    }
+
+    function switchTab(tabName) {
+      autoDemoActive = false;
+      ['practice', 'dictionary', 'challenge'].forEach(t => {
+        document.getElementById(`section-${t}`).classList.toggle('show', t === tabName);
+        document.getElementById(`tabBtn-${t}`).classList.toggle('active', t === tabName);
+      });
+      if (tabName === 'dictionary' && !document.getElementById('dictRealTechGrid').innerHTML) buildDictionaryRealCards();
+      if (tabName === 'challenge') initQuiz();
+      if (tabName === 'practice' && learningPhase === 'intro') requestAnimationFrame(drawIntroView);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
-      buildDictionaryRealCards();
+      mountMascots();
+      document.getElementById('introCanvas').addEventListener('click', () => {
+        const v = techViews(curTech).find(x => x.key === introView);
+        openImageModal(techImage(curTech.id, introView, false), curTech.name.replace(/^\d+\.\s*/, '') + ' · ' + v.label, v.cap);
+      });
       selectTechnique('running');
       updateTechBadges();
     });
