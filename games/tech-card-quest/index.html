@@ -251,6 +251,8 @@ svg.arrow path{fill:none;stroke:#ff6b3d;stroke-width:7;stroke-linecap:round;stro
 .tear img{width:100%;height:100%;display:block}
 .tear .pBody{clip-path:polygon(0 16%,8% 13%,17% 16.5%,26% 13%,35% 16.5%,44% 13%,53% 16.5%,62% 13%,71% 16.5%,80% 13%,89% 16.5%,100% 13.5%,100% 100%,0 100%);filter:brightness(.55)}
 .tear .pFront{clip-path:polygon(0 36%,100% 36%,100% 100%,0 100%)}
+/* 찢기 전에는 찢는 선 아래 띠를 원래 팩 그림으로 덮어 안쪽(어두운 속)이 비치지 않게 */
+.tear .pCover{clip-path:polygon(0 16%,8% 13%,17% 16.5%,26% 13%,35% 16.5%,44% 13%,53% 16.5%,62% 13%,71% 16.5%,80% 13%,89% 16.5%,100% 13.5%,100% 37%,0 37%)}
 .tear .pTop{clip-path:polygon(0 0,100% 0,100% 13.5%,89% 16.5%,80% 13%,71% 16.5%,62% 13%,53% 16.5%,44% 13%,35% 16.5%,26% 13%,17% 16.5%,8% 13%,0 16%);transform-origin:20% 15%}
 .tear .pCards{overflow:visible}
 .tear .pCards .cardback{position:absolute;left:50%;top:20%;width:var(--cw);transform:translate(-50%,0)}
@@ -3062,7 +3064,7 @@ function openReward(kind, {gold=0, relic=null, quiz=null}={}){
         <div class="pBody"><img src="${src}" alt=""></div>
         <div class="pRays"></div><div class="pGlow"></div>
         <div class="pCards">${[0,1,2].map(i=>`<div class="cardback" style="--i:${i}"></div>`).join('')}</div>
-        <div class="pFront"><img src="${src}" alt=""></div>
+        <div class="pFront"><img src="${src}" alt=""></div><div class="pCover"><img src="${src}" alt=""></div>
         <div class="pTop"><img src="${src}" alt=""></div><div class="pSeam"></div></div>`;
       const t = pack.firstChild, top = t.querySelector('.pTop'), seam = t.querySelector('.pSeam');
       const glow = t.querySelector('.pGlow'), rays = t.querySelector('.pRays');
@@ -3076,6 +3078,7 @@ function openReward(kind, {gold=0, relic=null, quiz=null}={}){
       top.style.transformOrigin = '100% 15%';
       top.animate([{transform:'none'},{transform:'rotate(-10deg)',offset:.3},{transform:'translate(55%,-170%) rotate(-48deg)',opacity:0}],{duration:620,easing:'cubic-bezier(.3,.5,.4,1)',fill:'forwards'});
       seam.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'});
+      t.querySelector('.pCover').animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-in',fill:'forwards'});
       glow.animate([{opacity:0},{opacity:1}],{duration:260,fill:'forwards'});
       rays.animate([{opacity:0},{opacity:.75}],{duration:380,fill:'forwards'});
       burst(r.left + r.width/2, r.top + r.height*.15, cols, 26, {speed:6});
