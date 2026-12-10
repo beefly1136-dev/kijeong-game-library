@@ -40,6 +40,7 @@ img{-webkit-user-drag:none;image-rendering:auto}
 .bg-dump   {background-image:url(assets/bg/dump.webp),   linear-gradient(180deg,#1c2318,#34402a 58%,#2a2a1c 58.2%,#141710)}
 .bg-camp   {background-image:url(assets/bg/camp.webp),   radial-gradient(ellipse at 50% 70%,#7a3f17,#231812 60%,#0c0a08)}
 .bg-tower  {background-image:url(assets/bg/tower.webp),  linear-gradient(180deg,#141a2a,#2a2540 60%,#0d0f18)}
+.bg-plant  {background-image:url(assets/bg/plant.webp),  linear-gradient(180deg,#1a1210,#3a2418 60%,#0d0806)}
 .bg-explore{background-image:url(assets/bg/explore.webp),linear-gradient(180deg,#2d4a52,#4d6b55 60%,#2f3a28)}
 
 .panel{background:var(--panel);border:2px solid var(--line);border-radius:10px;box-shadow:0 0 0 2px #0008,inset 0 0 0 1px #fff2,0 8px 18px #0008}
@@ -691,6 +692,14 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 .scene.a2::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#7b2cbf22,#3a0a5a77);z-index:0}
 .enemy.a2 .body .pic img{filter:drop-shadow(0 0 var(--P) #c08cff) drop-shadow(0 0 var(--P) #7b2cbf)}
 .enemy.a2 .plate .nm{color:#e2c6ff}
+/* ============ 3지역: 정전으로 깜깜해진 곳 ============ */
+.scene.a3{filter:brightness(.6) saturate(1.25) hue-rotate(18deg) contrast(1.08)}
+.scene.a3::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#ff7a1f22,#2a0c0088);z-index:0}
+.enemy.a3 .body .pic img{filter:drop-shadow(0 0 var(--P) #ffb057) drop-shadow(0 0 var(--P) #ff5a1f)}
+.enemy.a3 .plate .nm{color:#ffd2a8}
+.actTag.a3{background:#c2410c}
+.enemy.titan .body .pic img{filter:grayscale(.5) sepia(.6) hue-rotate(-25deg) saturate(2.2) brightness(.85) drop-shadow(0 0 var(--P2) #ff7a1f)}
+.pic.titan img,.tbox .face.titan img{filter:grayscale(.5) sepia(.6) hue-rotate(-25deg) saturate(2.2) brightness(.85)}
 .enemy.core .body .pic img{filter:hue-rotate(170deg) saturate(1.6) brightness(1.1) drop-shadow(0 0 var(--P2) #7fd1ff)}
 .pic.core img{filter:hue-rotate(170deg) saturate(1.6)}
 .tbox .face.core img{filter:hue-rotate(170deg) saturate(1.6)}
@@ -899,21 +908,21 @@ const icon = n=>pic(A.ui('icon-'+n), ic(n), 'ico');
    v: 기본 수치, u: 강화(+) 수치. text의 {d}·{b}… 자리에 수치가 들어가요.
    d 피해, b 방어도, x 상태 이상, n 뽑기, h 회복, s 힘, e 에너지 */
 const CARDS = {
-  strike:   {name:'타격',       cost:1, type:'attack', rarity:'basic',   emo:'🔨', target:true, v:{d:6}, u:{d:9}, text:'피해 {d}',
+  strike:   {name:'망치질',       cost:1, type:'attack', rarity:'basic',   emo:'🔨', target:true, v:{d:6}, u:{d:9}, text:'피해 {d}',
              play:async(b,t,v)=>{await attack(t,v.d)}},
-  defend:   {name:'방어',       cost:1, type:'skill',  rarity:'basic',   emo:'🛡️', v:{b:5}, u:{b:8}, text:'방어도 {b}',
+  defend:   {name:'안전 보호구',       cost:1, type:'skill',  rarity:'basic',   emo:'🛡️', v:{b:5}, u:{b:8}, text:'방어도 {b}',
              play:async(b,t,v)=>{gainBlock(v.b)}},
-  bash:     {name:'강타',       cost:2, type:'attack', rarity:'basic',   emo:'💥', target:true, v:{d:8,x:2}, u:{d:10,x:3}, text:'피해 {d}\n취약 {x}',
+  bash:     {name:'프레스 가공',       cost:2, type:'attack', rarity:'basic',   emo:'💥', target:true, v:{d:8,x:2}, u:{d:10,x:3}, text:'피해 {d}\n취약 {x}',
              play:async(b,t,v)=>{await attack(t,v.d,true);addStatus(t,'vuln',v.x)}},
-  twin:     {name:'연속 타격',  cost:1, type:'attack', rarity:'common',  emo:'⚒️', target:true, v:{d:4}, u:{d:6}, text:'피해 {d}를 2번',
+  twin:     {name:'피스톤 왕복',  cost:1, type:'attack', rarity:'common',  emo:'⚒️', target:true, v:{d:4}, u:{d:6}, text:'피해 {d}를 2번',
              play:async(b,t,v)=>{await attack(t,v.d);await attack(t,v.d)}},
-  sweep:    {name:'휩쓸기',     cost:1, type:'attack', rarity:'common',  emo:'🌀', v:{d:5}, u:{d:8}, text:'모든 적에게\n피해 {d}',
+  sweep:    {name:'선반 절삭',     cost:1, type:'attack', rarity:'common',  emo:'🌀', v:{d:5}, u:{d:8}, text:'모든 적에게\n피해 {d}',
              play:async(b,t,v)=>{for(const e of alive()) await attack(e,v.d)}},
-  shieldbash:{name:'방패 밀치기',cost:1,type:'attack', rarity:'common',  emo:'🪵', target:true, v:{b:5,d:5}, u:{b:7,d:7}, text:'방어도 {b}\n피해 {d}',
+  shieldbash:{name:'H빔 밀치기',cost:1,type:'attack', rarity:'common',  emo:'🪵', target:true, v:{b:5,d:5}, u:{b:7,d:7}, text:'방어도 {b}\n피해 {d}',
              play:async(b,t,v)=>{gainBlock(v.b);await attack(t,v.d)}},
   blueprint:{name:'설계도',     cost:0, type:'skill',  rarity:'common',  emo:'📐', v:{n:2}, u:{n:3}, text:'카드 {n}장 뽑기',
              play:async(b,t,v)=>{await drawFx(v.n)}},
-  wall:     {name:'튼튼한 벽',  cost:2, type:'skill',  rarity:'common',  emo:'🧱', v:{b:13}, u:{b:18}, text:'방어도 {b}',
+  wall:     {name:'철근 콘크리트 벽',  cost:2, type:'skill',  rarity:'common',  emo:'🧱', v:{b:13}, u:{b:18}, text:'방어도 {b}',
              play:async(b,t,v)=>{gainBlock(v.b)}},
   conveyor: {name:'컨베이어',   cost:1, type:'skill',  rarity:'common',  emo:'🛤️', v:{b:4}, u:{b:7}, text:'방어도 {b}\n카드 1장 뽑기',
              play:async(b,t,v)=>{gainBlock(v.b);await drawFx(1)}},
@@ -921,11 +930,11 @@ const CARDS = {
              play:async(b,t,v)=>{await attack(t,v.d);await drawFx(1)}},
   drone:    {name:'정찰 드론',  cost:0, type:'skill',  rarity:'common',  emo:'🛸', v:{x:1}, u:{x:2}, text:'모든 적에게\n약화 {x}',
              play:async(b,t,v)=>{alive().forEach(e=>addStatus(e,'weak',v.x))}},
-  analyze:  {name:'약점 분석',  cost:1, type:'skill',  rarity:'uncommon',emo:'🔍', target:true, v:{x:2,n:1}, u:{x:3,n:2}, text:'약화 {x}\n카드 {n}장 뽑기',
+  analyze:  {name:'빅데이터 분석',  cost:1, type:'skill',  rarity:'uncommon',emo:'🔍', target:true, v:{x:2,n:1}, u:{x:3,n:2}, text:'약화 {x}\n카드 {n}장 뽑기',
              play:async(b,t,v)=>{addStatus(t,'weak',v.x);await drawFx(v.n)}},
-  heavy:    {name:'무거운 일격',cost:2, type:'attack', rarity:'uncommon',emo:'🪓', target:true, v:{d:15}, u:{d:20}, text:'피해 {d}',
+  heavy:    {name:'말뚝 박기',cost:2, type:'attack', rarity:'uncommon',emo:'🪓', target:true, v:{d:15}, u:{d:20}, text:'피해 {d}',
              play:async(b,t,v)=>{await attack(t,v.d,true)}},
-  repair:   {name:'응급 수리',  cost:1, type:'skill',  rarity:'uncommon',emo:'🩹', exhaust:true, v:{h:6}, u:{h:10}, text:'체력 {h} 회복\n소멸',
+  repair:   {name:'바이오 의약품',  cost:1, type:'skill',  rarity:'uncommon',emo:'🩹', exhaust:true, v:{h:6}, u:{h:10}, text:'체력 {h} 회복\n소멸',
              play:async(b,t,v)=>{heal(v.h)}},
   firewall: {name:'방화벽',     cost:1, type:'skill',  rarity:'uncommon',emo:'🧯', v:{b:8}, u:{b:11}, text:'방어도 {b}\n내 약화·취약 해제',
              play:async(b,t,v)=>{gainBlock(v.b);delete b.p.st.weak;delete b.p.st.vuln;updateHero()}},
@@ -939,15 +948,15 @@ const CARDS = {
                const c = b.discard.splice(Math.floor(Math.random()*b.discard.length),1)[0];
                b.hand.push(c); layoutHand(new Set([c.uid])); updatePiles();
              }},
-  focus:    {name:'집중',       cost:1, type:'power',  rarity:'uncommon',emo:'🎯', v:{s:2}, u:{s:3}, text:'이번 전투 동안\n힘 +{s}',
+  focus:    {name:'문제 확인',       cost:1, type:'power',  rarity:'uncommon',emo:'🎯', v:{s:2}, u:{s:3}, text:'이번 전투 동안\n힘 +{s}',
              play:async(b,t,v)=>{addStatus(b.p,'str',v.s)}},
   smartfarm:{name:'스마트 팜',  cost:1, type:'power',  rarity:'rare',    emo:'🌱', v:{h:2}, u:{h:3}, text:'매 턴 시작 시\n체력 {h} 회복',
              play:async(b,t,v)=>{addStatus(b.p,'regen',v.h)}},
-  overload: {name:'과부하',     cost:0, type:'skill',  rarity:'rare',    emo:'⚡', exhaust:true, v:{e:2}, u:{e:3}, text:'에너지 +{e}\n소멸',
+  overload: {name:'고속 충전',     cost:0, type:'skill',  rarity:'rare',    emo:'⚡', exhaust:true, v:{e:2}, u:{e:3}, text:'에너지 +{e}\n소멸',
              play:async(b,t,v)=>{b.p.energy+=v.e;updateEnergy(true);floatAt($('#energy'),'+'+v.e,'info')}},
   machine:  {name:'자동화 기계',cost:2, type:'power',  rarity:'rare',    emo:'⚙️', v:{b:6}, u:{b:9}, text:'매 턴 시작 시\n방어도 {b}',
              play:async(b,t,v)=>{addStatus(b.p,'auto',v.b)}},
-  finisher: {name:'필살 일격',  cost:3, type:'attack', rarity:'rare',    emo:'☄️', target:true, v:{d:30}, u:{d:40}, text:'피해 {d}',
+  finisher: {name:'레이저 가공',  cost:3, type:'attack', rarity:'rare',    emo:'☄️', target:true, v:{d:30}, u:{d:40}, text:'피해 {d}',
              play:async(b,t,v)=>{await attack(t,v.d,true)}},
   // ---- 손패를 바꾸는 카드 ----
   swap:     {name:'부품 교체',  cost:1, ucost:0, type:'skill', rarity:'common', emo:'🔄', v:{}, u:{}, text:'골라서 버리고\n그만큼 뽑기',
@@ -955,13 +964,13 @@ const CARDS = {
                const cs = await pickHand(b.hand, {title:'바꿀 카드를 고르세요', note:'고른 카드를 버리고 같은 수만큼 새로 뽑아요', max:b.hand.length, min:0, ok:'바꾸기'});
                if(!cs.length) return; await discardCards(cs); await drawFx(cs.length);
              }},
-  brainstorm:{name:'아이디어 회의',cost:1, type:'skill', rarity:'common', emo:'💡', v:{n:3}, u:{n:4}, text:'카드 {n}장 뽑고\n1장 버리기',
+  brainstorm:{name:'브레인스토밍',cost:1, type:'skill', rarity:'common', emo:'💡', v:{n:3}, u:{n:4}, text:'카드 {n}장 뽑고\n1장 버리기',
              play:async(b,t,v)=>{
                await drawFx(v.n); if(!b.hand.length) return;
                const cs = await pickHand(b.hand, {title:'버릴 카드 1장을 고르세요', max:1, min:1, ok:'버리기'});
                await discardCards(cs);
              }},
-  recharge: {name:'폐부품 충전',cost:0, type:'skill', rarity:'common', emo:'🔋', v:{e:1}, u:{e:2}, text:'손패 1장 소멸\n에너지 +{e}',
+  recharge: {name:'업사이클링',cost:0, type:'skill', rarity:'common', emo:'🔋', v:{e:1}, u:{e:2}, text:'손패 1장 소멸\n에너지 +{e}',
              play:async(b,t,v)=>{
                if(!b.hand.length){ toast('손에 카드가 없어요'); return }
                const cs = await pickHand(b.hand, {title:'소멸시킬 카드 1장을 고르세요', note:'소멸한 카드는 이번 전투에서만 빠져요', max:1, min:1, ok:'소멸시키기'});
@@ -974,7 +983,7 @@ const CARDS = {
                const cs = await pickHand(list, {title:'가져올 공격 카드를 고르세요', max:1, min:1, ok:'가져오기'});
                b.draw = b.draw.filter(c=>!cs.includes(c)); b.hand.push(...cs); layoutHand(new Set(cs.map(c=>c.uid))); updatePiles();
              }},
-  prepare:  {name:'사전 준비',  cost:0, type:'skill', rarity:'common', emo:'📋', v:{b:3,n:1}, u:{b:5,n:2}, text:'방어도 {b}\n다음 턴\n{n}장 더 뽑기',
+  prepare:  {name:'측량',  cost:0, type:'skill', rarity:'common', emo:'📋', v:{b:3,n:1}, u:{b:5,n:2}, text:'방어도 {b}\n다음 턴\n{n}장 더 뽑기',
              play:async(b,t,v)=>{gainBlock(v.b);addStatus(b.p,'next',v.n)}},
   reboot:   {name:'재부팅',     cost:1, ucost:0, type:'skill', rarity:'uncommon', emo:'🔁', v:{n:1}, u:{n:1}, text:'손패를 모두 버림\n버린 수+{n}장\n뽑기',
              play:async(b,t,v)=>{ const k = b.hand.length; await discardCards([...b.hand]); await drawFx(k+v.n) }},
@@ -984,11 +993,11 @@ const CARDS = {
                const [c] = await pickHand(b.hand, {title:'복사할 카드를 고르세요', note:'복사본은 이번 전투에서만 써요', max:1, min:1, ok:'복사하기'});
                const n = {...mkCard(c.id), up:c.up, temp:true}; b.hand.push(n); layoutHand(new Set([n.uid])); updatePiles();
              }},
-  scatter:  {name:'데이터 폭풍',cost:1, type:'attack', rarity:'uncommon', emo:'🌪️', target:true, v:{d:3}, u:{d:4}, text:'손패 1장당\n피해 {d}',
+  scatter:  {name:'광섬유 전송',cost:1, type:'attack', rarity:'uncommon', emo:'🌪️', target:true, v:{d:3}, u:{d:4}, text:'손패 1장당\n피해 {d}',
              play:async(b,t,v)=>{ const k = b.hand.length; if(!k){ toast('손에 카드가 없어서 피해가 없어요'); return } await attack(t, v.d*k, k>=4) }},
   plan:     {name:'작업 계획표',cost:2, ucost:1, type:'power', rarity:'uncommon', emo:'🗓️', v:{n:1}, u:{n:1}, text:'매 턴 시작 시\n{n}장 더 뽑기',
              play:async(b,t,v)=>{addStatus(b.p,'draw',v.n)}},
-  tuneup:   {name:'최적화',     cost:1, type:'skill', rarity:'rare', emo:'🛠️', v:{n:1}, u:{n:2}, text:'손패 {n}장 골라\n이번 턴\n비용 0',
+  tuneup:   {name:'스마트 공장',     cost:1, type:'skill', rarity:'rare', emo:'🛠️', v:{n:1}, u:{n:2}, text:'손패 {n}장 골라\n이번 턴\n비용 0',
              play:async(b,t,v)=>{
                const list = b.hand.filter(c=>cost(c)>0);
                if(!list.length){ toast('비용을 줄일 카드가 없어요'); return }
@@ -1008,7 +1017,7 @@ const RELICS = {
   wrench:  {name:'만능 렌치',     emo:'🔧', text:'전투 시작 시 힘 +1'},
   hbeam:   {name:'H빔 방패',      emo:'🛡️', text:'전투 첫 턴에 방어도 8'},
   wheel:   {name:'바퀴 부츠',     emo:'🛼', text:'전투 첫 턴에 카드 2장 더 뽑기'},
-  crystal: {name:'데이터 수정',   emo:'💎', text:'전투 첫 턴에 에너지 +1'},
+  crystal: {name:'반도체 칩',   emo:'💎', text:'전투 첫 턴에 에너지 +1'},
   dna:     {name:'DNA 지팡이',    emo:'🧬', text:'전투에서 이기면 체력 6 회복'},
   helmet:  {name:'안전모',        emo:'⛑️', text:'최대 체력 +10'},
   goggles: {name:'센서 고글',     emo:'🥽', text:'전투 시작 시 모든 적에게 취약 1'},
@@ -1085,26 +1094,48 @@ const REGIONS = {
            tip:'약화가 계속 걸리면 방화벽 카드로 풀 수 있어요.'},
   net2:   {name:'심층 데이터 해구', sub:'2지역 · 정보통신 기술', c:'#b48cff', bg:'net', a2:true, fights:[['virus','virus'],['angler','virus']], elite:['angler_e','virus'],
            lore:'데이터 바다의 가장 깊은 곳. 해킹된 신호가 코어 타워로 흘러 들어가요.',
-           tip:'바이러스 떼는 힘을 키워요. 수가 많으면 휩쓸기처럼 모두를 때리는 카드가 좋아요.'},
+           tip:'바이러스 떼는 힘을 키워요. 수가 많으면 선반 절삭처럼 모두를 때리는 카드가 좋아요.'},
   farm2:  {name:'변이 온실',      sub:'2지역 · 생명 기술', c:'#5fd06a', bg:'farm', a2:true, fights:[['pest','mold'],['mold','mold']], elite:['pest_e','mold'],
            lore:'자동 온실의 제어 장치가 오염돼 병해충과 곰팡이가 거대하게 자랐어요.',
            tip:'곰팡이는 약화를 걸어요. 약화된 턴에는 방어에 힘을 쏟아요.'},
   tower:  {name:'코어 타워',      sub:'2지역 · 오염 신호의 마지막 근원', c:'#7fd1ff', bg:'tower', a2:true, fights:[], elite:null,
            lore:'테크랜드 한가운데의 코어 타워. 도시 전체에 신호를 보내던 심장이 오염됐어요.', tip:''},
+  // ---- 3지역: 발전소가 멈춰 정전된 테크랜드. 몬스터가 가장 강하고 셋씩 몰려다녀요 ----
+  factory3:{name:'꺼진 용광로', sub:'3지역 · 제조 기술', c:'#ff9a3c', bg:'factory', a3:true, fights:[['gear','mimic','mimic'],['gear','gear'],['mimic','mimic','mimic']], elite:['gear_e','gear'],
+           lore:'전기가 끊겨 용광로가 식었어요. 반쯤 만들다 만 제품들이 불량품 몬스터가 되었어요.',
+           tip:'3지역 몬스터는 가장 강해요. 여럿이 나오면 모두를 때리는 카드와 방어 카드를 함께 챙겨요.'},
+  site3:  {name:'불 꺼진 신도시', sub:'3지역 · 건설 기술', c:'#ffc23c', bg:'site', a3:true, fights:[['pipe','pipe','mimic'],['pipe','gear']], elite:['concrete','pipe'],
+           lore:'새로 지은 건물들이 정전으로 멈췄어요. 펌프가 꺼지자 배관마다 물이 새요.',
+           tip:'거인이 방어도를 쌓는 턴에는 옆의 작은 몬스터를 먼저 쓰러뜨려요.'},
+  road3:  {name:'멈춘 물류 항구', sub:'3지역 · 수송 기술', c:'#ff6a4a', bg:'road', a3:true, fights:[['smoke','smoke','smoke'],['smoke','virus']], elite:['jam','smoke'],
+           lore:'배와 트럭이 오가던 물류 항구예요. 크레인이 멈추자 매연과 정체가 뒤엉켰어요.',
+           tip:'매연 정령 셋이 약화를 겹쳐 걸어요. 방화벽 카드로 약화를 풀 수 있어요.'},
+  net3:   {name:'끊어진 통신망', sub:'3지역 · 정보통신 기술', c:'#d08cff', bg:'net', a3:true, fights:[['virus','virus','virus'],['angler','angler']], elite:['angler_e','virus'],
+           lore:'기지국 전원이 꺼져 통신이 끊겼어요. 그 틈에 악성 코드가 백업 회선으로 숨어들어요.',
+           tip:'바이러스 셋은 함께 힘을 키워요. 빨리 줄이지 않으면 공격이 아주 세져요.'},
+  farm3:  {name:'메마른 수직 농장', sub:'3지역 · 생명 기술', c:'#8fd04f', bg:'farm', a3:true, fights:[['pest','pest'],['mold','mold','pest']], elite:['pest_e','mold'],
+           lore:'조명과 양액 펌프가 꺼진 수직 농장이에요. 시든 작물에 병해충과 곰팡이가 번졌어요.',
+           tip:'병해충은 갈수록 세져요. 3지역에서는 특히 먼저 쓰러뜨려요.'},
+  plant:  {name:'검은 발전소', sub:'3지역 · 오염의 마지막 동력원', c:'#ff7a1f', bg:HAVE.has('assets/bg/plant.webp')?'plant':'tower', a3:true, fights:[], elite:null,
+           lore:'도시 전체에 전기를 보내던 화력 발전소. 굴뚝마다 검은 연기를 뿜으며 혼자 돌아가고 있어요.', tip:''},
 };
-const bgCls = k=>{ const R = REGIONS[k]; return R ? `bg-${R.bg||k}${R.a2?' a2':''}` : `bg-${k}` };
-const baseRegion = k=>REGIONS[k] && REGIONS[k].bg && k!=='tower' ? REGIONS[k].bg : k;
+const bgCls = k=>{ const R = REGIONS[k]; return R ? `bg-${R.bg||k}${R.a2?' a2':''}${R.a3?' a3':''}` : `bg-${k}` };
+const baseRegion = k=>REGIONS[k] && REGIONS[k].bg && k!=='tower' && k!=='plant' ? REGIONS[k].bg : k;
 // 지도 위 위치(왼쪽 → 오른쪽)에 맞춘 지역 순서: 지도 그림의 지역 배치와 같아요
 const ROUTE = {
   1:[['factory'],['factory','site'],['site','road'],['road','site'],['road','farm'],['farm','net'],['net','farm']],
   2:[['factory2'],['factory2','site2'],['site2','road2'],['road2','site2'],['road2','farm2'],['farm2','net2'],['net2','farm2']],
+  3:[['factory3'],['factory3','site3'],['site3','road3'],['road3','site3'],['road3','farm3'],['farm3','net3'],['net3','farm3']],
 };
-const ACT = {1:{boss:'boss', bossRegion:'dump', goal:'폐기물 산'}, 2:{boss:'core', bossRegion:'tower', goal:'코어 타워'}};
-const ACT2_HP = 1.4, ACT2_ATK = 1.25;     // 2지역 몬스터 강화 배율
+const ACT = {1:{boss:'boss', bossRegion:'dump', goal:'폐기물 산', story:'boss'},
+             2:{boss:'core', bossRegion:'tower', goal:'코어 타워', story:'core', next:'act2', sub:'코어 타워로 가는 길', c:'#c08cff', gold:60},
+             3:{boss:'titan', bossRegion:'plant', goal:'검은 발전소', story:'titan', next:'act3', sub:'검은 발전소로 가는 길', c:'#ff9a3c', gold:80}};
+const LAST_ACT = 3;
+const ACT_HP = {1:1, 2:1.4, 3:1.7}, ACT_ATK = {1:1, 2:1.25, 3:1.45}, ACT_GOLD = {1:1, 2:1.3, 3:1.6};     // 지역별 몬스터 강화·보상 배율
 // 몬스터 그림 크기(키 기준). 납작하거나 작은 몬스터는 줄여요
 const MON_SCALE = {mimic:.85, smoke:.9, virus:.7, angler:.8, pest:.75, jam:.95, mold:.85};
 // 가만히 있을 때 움직임: heavy 무겁게 숨쉬기, float 둥둥, sway 흔들, pulse 꿀렁, jitter 바글바글, hop 깡총
-const MON_MOVE = {gear:'heavy', concrete:'heavy', boss:'heavy', mimic:'hop', pipe:'sway', jam:'sway', smoke:'float', angler:'float', virus:'jitter', pest:'jitter', mold:'pulse'};
+const MON_MOVE = {gear:'heavy', concrete:'heavy', boss:'heavy', titan:'heavy', mimic:'hop', pipe:'sway', jam:'sway', smoke:'float', angler:'float', virus:'jitter', pest:'jitter', mold:'pulse'};
 // img: assets/monsters/{img}.webp — 행동: atk(피해,times), block, str, weak/vuln(주인공에게)
 const ENEMIES = {
   gear:    {name:'녹슨 톱니 골렘',     img:'gear',     emo:'⚙️', hp:[26,30], pat:[{atk:7},{block:6,atk:4},{atk:9}]},
@@ -1121,10 +1152,11 @@ const ENEMIES = {
   pest_e:  {name:'거대 병해충',        img:'pest',     emo:'🪲', hp:[50,54], elite:true, pat:[{atk:5,times:2},{weak:2,block:8},{atk:13}]},
   mold:    {name:'곰팡이 포자 덩어리', img:'mold',     emo:'🍄', hp:[14,18], pat:[{weak:2},{atk:7}]},
   boss:    {name:'폐기물 거대괴수',    img:'boss',     emo:'👾', hp:[120,120], boss:true, pat:[{atk:10},{atk:4,times:3},{block:15,str:2},{atk:20},{vuln:2,weak:1,atk:6}]},
+  titan:   {name:'블랙아웃 타이탄',    img:'titan',    emo:'🏭', hp:[300,300], boss:true, pat:[{atk:16},{atk:6,times:3},{block:25,str:3},{vuln:2,weak:2,atk:10},{atk:32}]},
   core:    {name:'오염 코어',          img:'core',     emo:'💠', hp:[220,220], boss:true, cx:'core', pat:[{atk:13},{atk:5,times:3},{block:20,str:2},{vuln:2,weak:2,atk:8},{atk:26}]},
 };
 // 그림이 아직 없으면 폐기물 거대괴수 그림을 색만 바꿔서 써요
-const monImg = img=>HAVE.has(A.mon(img)) ? img : img==='core' ? 'boss' : img;
+const monImg = img=>HAVE.has(A.mon(img)) ? img : (img==='core'||img==='titan') ? 'boss' : img;
 // 몬스터 도감: 그림(img) 하나당 한 칸. 기술 문제와 그것을 해결하는 기술
 const CODEX = {
   gear:    {name:'녹슨 톱니 골렘',      field:'제조',     prob:'금속이 산소·물과 만나 녹슬면 기계가 멈추고 부서져요.', fix:'표면을 칠하거나 도금하고, 기름칠과 정기 점검을 해요.'},
@@ -1139,6 +1171,7 @@ const CODEX = {
   mold:    {name:'곰팡이 포자 덩어리',  field:'생명',     prob:'습한 곳에 곰팡이가 피면 먹을거리가 상하고 건강을 해쳐요.', fix:'환기와 습도 조절, 알맞은 저장 기술로 막아요.'},
   boss:    {name:'폐기물 거대괴수',     field:'환경',     prob:'함부로 쓰고 버린 물건이 쌓이면 땅과 물과 공기가 오염돼요.', fix:'줄이고, 다시 쓰고, 재활용해요. 지속 가능한 기술이 답이에요.'},
   core:    {name:'오염 코어',           field:'정보통신·에너지', prob:'도시 전체를 한곳에서 제어하는 시스템이 해킹되거나 고장 나면 모든 기술이 한꺼번에 멈춰요.', fix:'보안 업데이트와 백업, 여러 곳에 나누어 맡기는 분산 시스템으로 위험을 줄여요.'},
+  titan:   {name:'블랙아웃 타이탄',     field:'에너지·환경', prob:'화석 연료를 태우는 발전소는 온실가스와 매연을 내뿜고, 전기를 너무 많이 한꺼번에 쓰면 대정전(블랙아웃)이 일어날 수 있어요.', fix:'태양광·풍력 같은 신재생 에너지, 전기를 똑똑하게 나눠 보내는 스마트 그리드, 에너지 절약으로 막아요.'},
 };
 const NODE = {
   battle :{icon:'sword',   label:'전투'},
@@ -1190,12 +1223,27 @@ const STORY = {
     {w:'comm', t:'대장! 코어는 체력이 절반 아래로 떨어지면 폭주할 거예요. 마지막 싸움이에요!'},
   ],
   coreRage:[{w:'core', t:'경고. 출력 한계 초과. 모든 신호를… 공격으로 전환한다!'}],
-  epilogue:[
+  act3:[
     {w:'narr', t:'오염 코어에 금이 가더니, 탁한 빛이 빠져나가고 맑은 푸른빛이 돌아왔어요.'},
-    {w:'core', t:'…시스템… 복구 중… 고마워. 이제 다시… 도시를 돌볼게.'},
+    {w:'core', t:'…시스템… 복구 중… 고마워. 하지만… 경고. 나에게 에너지를 보내던 검은 발전소가… 아직 오염돼 있다.'},
+    {w:'comm', t:'대장! 코어 타워는 살아났는데 전기가 자꾸 끊겨요. 도시의 전기를 만드는 검은 발전소가 문제예요!'},
+    {w:'hero', t:'에너지가 멈추면 모든 기술이 멈춰. 발전소까지 간다!'},
+    {w:'comm', t:'3지역은 정전으로 깜깜해요. 몬스터가 셋씩 몰려다니고 가장 강해요. 구조 드론으로 보급을 보냈어요!'},
+  ],
+  titan:[
+    {w:'narr', t:'검은 연기를 뿜는 굴뚝 사이로, 발전 설비가 뭉쳐 만든 강철 거인이 일어섰어요.'},
+    {w:'titan', t:'더… 많은 연료를… 더… 많은 전기를…'},
+    {w:'titan', t:'사람들은 끝없이 에너지를 원했다. 나는 그 욕심이 만든 거인이다!'},
+    {w:'hero', k:'boss'},
+    {w:'comm', t:'대장! 타이탄은 체력이 절반 아래로 떨어지면 과부하로 폭주할 거예요. 진짜 마지막 싸움이에요!'},
+  ],
+  titanRage:[{w:'titan', t:'과부하… 과부하! 도시의 모든 전기를… 끌어모은다!'}],
+  epilogue:[
+    {w:'narr', t:'타이탄의 굴뚝에서 검은 연기가 멈추고, 발전소의 터빈이 조용히 돌기 시작했어요.'},
+    {w:'comm', t:'발전소가 태양광·풍력 발전과 스마트 그리드로 다시 연결됐어요! 코어 타워 출력도 정상이에요!'},
     {w:'hero', k:'epi'},
-    {w:'narr', t:'오염 신호가 끊기자, 코어 타워에 다시 푸른 빛이 차올랐어요.'},
-    {w:'comm', t:'타워 출력 정상! 몬스터들이 원래의 기계와 자연으로 돌아가고 있어요!'},
+    {w:'narr', t:'도시 곳곳에 다시 불이 켜지고, 코어 타워에 푸른 빛이 가득 찼어요.'},
+    {w:'comm', t:'몬스터들이 원래의 기계와 자연으로 돌아가고 있어요!'},
     {w:'narr', t:'기술은 문제를 만들기도 하지만,\n그 문제를 해결하는 것도 결국 기술이에요.'},
     {w:'narr', t:'테크랜드에 새로운 아침이 밝았어요.\n— 끝 —'},
   ],
@@ -1244,7 +1292,7 @@ const EVENTS = [
    choices:[
     {t:'패널을 고친다', d:'체력 -6, 장비 「태양광 충전기」', if:()=>!hasRelic('solar'),
      run:()=>{ loseHp(6); gainRelic('solar', '탐험 사건에서 낡은 태양광 패널로 직접 만들었어요'); return '손을 좀 다쳤지만, 태양광 충전기를 만들었어요!' }},
-    {t:'튼튼한 유리판만 챙긴다', d:'카드 「튼튼한 벽」', run:()=>{ G.deck.push(mkCard('wall')); return '카드 「튼튼한 벽」을 얻었어요.' }}]},
+    {t:'튼튼한 유리판만 챙긴다', d:'카드 「철근 콘크리트 벽」', run:()=>{ G.deck.push(mkCard('wall')); return '카드 「철근 콘크리트 벽」을 얻었어요.' }}]},
   {id:'lab', title:'버려진 연구실', emo:'🔬', text:'칠판에 몬스터에 대한 연구 기록이 빼곡하게 남아 있어요.',
    choices:[
     {t:'연구 기록을 읽는다', d:'무작위 카드 2장 강화',
@@ -1282,6 +1330,9 @@ async function go(id, build){
 }
 
 const RARITY_NAME = {common:'일반', uncommon:'고급', rare:'희귀'};
+// 글자 폭(한글 1, 숫자·영문 0.6, 띄어쓰기 0.45)으로 줄 길이를 재서, 이름 띠와 설명판을 넘치면 글자를 줄여요
+const textW = t=>[...t].reduce((w,ch)=>w + (ch===' '?.45 : /[\x21-\x7e·]/.test(ch)?.62 : 1), 0);
+const fitScale = (lines, maxW, maxL)=>Math.max(.55, Math.min(1, maxW/Math.max(...lines.map(textW)), maxL/lines.length));
 // c: 카드 실물({id,up}) 또는 카드 이름(id)
 function cardHTML(c){
   if(typeof c==='string') c = {id:c, up:false};
@@ -1289,10 +1340,10 @@ function cardHTML(c){
   const tag = TYPE_NAME[d.type] + (d.rarity==='rare'?' · 희귀':d.rarity==='uncommon'?' · 고급':'');
   return `<div class="card ${d.type} ${d.rarity}${c.up?' up':''}">
     <div class="cost${cost(c)!==d.cost?' down':''}">${cost(c)}</div>
-    <div class="cname">${d.name}${c.up?'+':''}</div>
+    <div class="cname"${(()=>{const k=fitScale([d.name+(c.up?'+':'')],6.1,1);return k<1?` style="font-size:${(1.02*k).toFixed(3)}em"`:''})()}>${d.name}${c.up?'+':''}</div>
     <div class="art">${pic(A.card(c.id), `<span class="emo">${d.emo}</span>`)}</div>
     <div class="ctype">${tag}</div>
-    <div class="ctext">${ctext(c).replace(/\n/g,'<br>')}</div>
+    <div class="ctext"${(()=>{const k=fitScale(ctext(c).replace(/<[^>]*>/g,'').split('\n'),7.2,3.3);return k<1?` style="font-size:${k.toFixed(3)}em"`:''})()}><span>${ctext(c).replace(/\n/g,'<br>')}</span></div>
     <i class="gem" title="${RARITY_NAME[d.rarity]}"></i><i class="glare"></i>
   </div>`;
 }
@@ -1387,6 +1438,7 @@ function speaker(w){
   if(w==='narr') return null;
   if(w==='boss') return {name:'폐기물 거대괴수', c:'#8fd14f', img:A.mon('boss'), mon:true};
   if(w==='core') return {name:'오염 코어', c:'#7fd1ff', img:A.mon(monImg('core')), mon:true, core:monImg('core')!=='core'};
+  if(w==='titan') return {name:'블랙아웃 타이탄', c:'#ff9a3c', img:A.mon(monImg('titan')), mon:true, titan:monImg('titan')!=='titan'};
   const radio = w==='comm';
   const h = heroOf(w==='hero' ? G.hero.key : radio ? commKey() : w);
   return {name:h.name, c:h.c, img:A.hero(h.key,'portrait'), radio};
@@ -1410,7 +1462,7 @@ function sayLine(L){
     box.classList.toggle('narr', !sp);
     box.style.setProperty('--c', sp ? sp.c : '#c9a457');
     const face = $('#tface');
-    face.className = 'face' + (sp&&sp.radio?' radio':'') + (sp&&sp.mon?' mon':'') + (sp&&sp.core?' core':'');
+    face.className = 'face' + (sp&&sp.radio?' radio':'') + (sp&&sp.mon?' mon':'') + (sp&&sp.core?' core':'') + (sp&&sp.titan?' titan':'');
     face.innerHTML = sp ? `<img src="${sp.img}" alt="">` : '';
     $('#twho').innerHTML = sp ? `${sp.name}${sp.radio?' <small>· 기지 통신</small>':''}` : '';
     if(sp) box.animate([{transform:'translate(-50%,8px)',opacity:.6},{transform:'translate(-50%,0)',opacity:1}],{duration:180,easing:'steps(3)'});
@@ -1813,13 +1865,13 @@ async function walkTo(x, y){
 }
 function showMap(){
   saveRun();
-  $('#mapInfo').innerHTML = `${G.act>1?'<span class="actTag">2지역</span>':''}${statusLine()}　${icon('compass')} ${G.step+1}/${G.map.length}`;
+  $('#mapInfo').innerHTML = `${G.act>1?`<span class="actTag a${G.act}">${G.act}지역</span>`:''}${statusLine()}　${icon('compass')} ${G.step+1}/${G.map.length}`;
   $('#mapRelics').innerHTML = relicsHTML(); bindRelics($('#mapRelics'));
-  $('#map .scene').classList.toggle('a2', G.act>1);
+  $('#map .scene').classList.toggle('a2', G.act===2); $('#map .scene').classList.toggle('a3', G.act===3);
   updateTop();
   go('map', drawMap).then(warmNext);
   const goal = ACT[G.act].goal;
-  $('#caption').textContent = G.step===G.map.length-1 ? `${goal}에 도착했어요. ${G.act>1?'마지막':'이 지역의 마지막'} 싸움이에요!` : `다음 갈 곳을 골라요 — 목표: 오른쪽 끝 ${goal}`;
+  $('#caption').textContent = G.step===G.map.length-1 ? `${goal}에 도착했어요. ${G.act===LAST_ACT?'마지막':'이 지역의 마지막'} 싸움이에요!` : `다음 갈 곳을 골라요 — 목표: 오른쪽 끝 ${goal}`;
   $('#caption').classList.add('on');
 }
 // 다음에 갈 수 있는 칸의 몬스터·배경 그림을 미리 풀어 두면 전투에 들어갈 때 덜 끊겨요
@@ -1868,7 +1920,7 @@ async function enterNode(i, k){
     G.seen.add(n.region);
     decodeAll([A.bg(REGIONS[n.region].bg||n.region)], 2000);
     await chapter(R.name, R.sub, R.c);
-    if(n.type==='boss') await talk(G.act>1 ? STORY.core : STORY.boss, n.region);
+    if(n.type==='boss') await talk(STORY[ACT[G.act].story], n.region);
     else await talk([{w:'narr', t:R.lore}, {w:'comm', t:R.tip}], n.region);
   }
   entering = false;
@@ -1903,16 +1955,17 @@ function nodePopup(n){
 }
 function advance(){
   G.step++;
-  if(G.step >= G.map.length) return G.act<2 ? nextAct() : endGame(true);
+  if(G.step >= G.map.length) return G.act<LAST_ACT ? nextAct() : endGame(true);
   showMap();
 }
-// 1지역 보스를 물리치면 2지역(코어 타워로 가는 길)이 열려요
+// 지역 보스를 물리치면 다음 지역이 열려요: 1지역 → 2지역(코어 타워) → 3지역(검은 발전소)
 async function nextAct(){
-  await talk(STORY.act2, 'title');
-  G.act = 2; G.step = 0; G.path = []; G.map = genMap(2);
-  const before = G.hp; G.hp = Math.min(G.maxHp, G.hp + Math.ceil(G.maxHp*.5)); gainGold(60);
-  await chapter('2지역', '코어 타워로 가는 길', '#c08cff');
-  toast(`구조 드론 보급: ${G.hp>before?`체력 +${G.hp-before}, `:''}부품 +60`, 2600);
+  const n = G.act + 1, A2 = ACT[n];
+  await talk(STORY[A2.next], 'title');
+  G.act = n; G.step = 0; G.path = []; G.map = genMap(n);
+  const before = G.hp; G.hp = Math.min(G.maxHp, G.hp + Math.ceil(G.maxHp*.5)); gainGold(A2.gold);
+  await chapter(`${n}지역`, A2.sub, A2.c);
+  toast(`구조 드론 보급: ${G.hp>before?`체력 +${G.hp-before}, `:''}부품 +${A2.gold}`, 2600);
   showMap();
 }
 
@@ -2050,17 +2103,17 @@ function showShop(){
 
 /* ========================= 전투 ========================= */
 function startBattle(keys, kind, region){
-  const a2 = G.act>1;
+  const a2 = G.act>1, hpM = ACT_HP[G.act]||1, atkM = ACT_ATK[G.act]||1;
   B = {kind, region, turn:0, busy:true,
     p:{isPlayer:true, block:0, energy:3, maxEnergy:3, st:{}},
-    enemies: keys.map((k,i)=>{const d=ENEMIES[k];const m=a2&&!d.boss;const hp=Math.round(rand(d.hp[0],d.hp[1])*(m?ACT2_HP:1));return {key:k,i,hp,max:hp,block:0,st:{},pat:i%d.pat.length,intent:null,mul:m?ACT2_ATK:1,a2:m}}),
+    enemies: keys.map((k,i)=>{const d=ENEMIES[k];const m=a2&&!d.boss;const hp=Math.round(rand(d.hp[0],d.hp[1])*(m?hpM:1));return {key:k,i,hp,max:hp,block:0,st:{},pat:i%d.pat.length,intent:null,mul:m?atkM:1,a2:m?'a'+G.act:''}}),
     draw: shuffle(G.deck.map(c=>({...c}))), hand:[], discard:[], exhaust:[], oilUsed:false, battery:false, rage:false};
   G.stats.battles++;
   B.enemies.forEach(setIntent);
   const srcs = [A.bg(REGIONS[region].bg||region), ...B.enemies.map(e=>A.mon(monImg(ENEMIES[e.key].img))), A.hero(G.hero.key,'portrait')];
   go('battle', async ()=>{
     $('#battleBg').className = 'scene '+bgCls(region);
-    $('#battleInfo').innerHTML = `${a2?'<span class="actTag">2지역</span>':''}${REGIONS[region].name}　${icon('compass')} ${G.step+1}/${G.map.length}`;
+    $('#battleInfo').innerHTML = `${G.act>1?`<span class="actTag a${G.act}">${G.act}지역</span>`:''}${REGIONS[region].name}　${icon('compass')} ${G.step+1}/${G.map.length}`;
     updateTop();
     buildHero(); buildEnemies(); buildPiles();
     $('#hand').innerHTML = '';
@@ -2142,7 +2195,7 @@ const ST = {
   auto: ['자동화', '매 턴 시작 시 이 수만큼 방어도를 얻어요.'],
   regen:['재생', '매 턴 시작 시 이 수만큼 체력을 회복해요.'],
   draw: ['작업 계획', '매 턴 시작 시 카드를 이 수만큼 더 뽑아요.'],
-  next: ['사전 준비', '다음 턴 시작 시 카드를 이 수만큼 더 뽑아요.'],
+  next: ['다음 턴 준비', '다음 턴 시작 시 카드를 이 수만큼 더 뽑아요.'],
 };
 const stTip = (k,v)=>`<b>${ST[k][0]} ${v}</b><br>${ST[k][1]}`.replace(/"/g,'&quot;');
 function stsHTML(st){
@@ -2165,7 +2218,7 @@ function buildEnemies(){
   const box = $('#enemies');
   box.classList.toggle('many', B.enemies.length>1);
   box.innerHTML = B.enemies.map(e=>{const d=ENEMIES[e.key];return `
-    <div class="enemy ${d.elite?'elite':''} ${d.boss?'boss':''} ${e.a2?'a2':''} ${monImg(d.img)!==d.img?d.img:''} m-${MON_MOVE[monImg(d.img)]||'breathe'}" data-i="${e.i}" style="--ms:${MON_SCALE[d.img]||1};--d:${(-Math.random()*2).toFixed(2)}s">
+    <div class="enemy ${d.elite?'elite':''} ${d.boss?'boss':''} ${e.a2||''} ${monImg(d.img)!==d.img?d.img:''} m-${MON_MOVE[monImg(d.img)]||'breathe'}" data-i="${e.i}" style="--ms:${MON_SCALE[d.img]||1};--d:${(-Math.random()*2).toFixed(2)}s">
       <div class="intent" title="눌러서 설명 보기"></div>
       <div class="body">${pic(A.mon(monImg(d.img)), `<span class="emo">${d.emo}</span>`)}</div>
       <div class="shadow"></div>
@@ -2664,9 +2717,9 @@ async function victory(){
   rays.remove();
   if(hasRelic('dna') && G.hp<G.maxHp){ relicPing('dna'); heal(6); await sleep(500) }
   const kind = B.kind, region = B.region; B = null;
-  if(kind==='boss') return G.act<2 ? advance() : endGame(true);
+  if(kind==='boss') return G.act<LAST_ACT ? advance() : endGame(true);
   let gold = kind==='elite' ? rand(28,36) : rand(12,18);
-  if(G.act>1) gold = Math.round(gold*1.3);
+  gold = Math.round(gold*(ACT_GOLD[G.act]||1));
   if(hasRelic('magnet')) gold += 15;
   gainGold(gold);
   const relic = kind==='elite' ? pick(RELIC_POOL.filter(k=>!hasRelic(k))) : null;
@@ -2679,14 +2732,14 @@ async function bossRage(){
   if(!boss || B.rage || boss.hp<=0 || boss.hp>boss.max/2) return false;
   B.rage = true;
   await sleep(300);
-  await talk(boss.key==='core' ? STORY.coreRage : STORY.rage);
+  await talk(boss.key==='core' ? STORY.coreRage : boss.key==='titan' ? STORY.titanRage : STORY.rage);
   const body = enemyEl(boss).querySelector('.body');
   shake($('#battle'), 14, 500); vignette();
   body.animate([{filter:'none'},{filter:'brightness(2) sepia(1) hue-rotate(-20deg) saturate(4)'},{filter:'none'}],{duration:700,easing:'steps(6)'});
   enemyEl(boss).classList.add('rage');
   await banner('분노!', 'enemy');
   addStatus(boss,'str',3); boss.block += 12; floatAt(body,'+12','blk'); updateEnemy(boss);
-  boss.intent = boss.key==='core' ? {atk:7, times:3} : {atk:8, times:2}; updateEnemy(boss, true);
+  boss.intent = boss.key==='titan' ? {atk:9, times:3} : boss.key==='core' ? {atk:7, times:3} : {atk:8, times:2}; updateEnemy(boss, true);
   return false;
 }
 async function defeat(){
@@ -2709,8 +2762,10 @@ const QUIZ = {
      e:'3D 프린팅은 디지털 설계도대로 재료를 층층이 쌓아요. 복잡한 모양도 틀 없이 만들 수 있어요.'},
     {q:'녹인 금속을 거푸집(틀)에 부어 굳혀 모양을 만드는 가공법은?', a:['주조','단조','용접','압연'],
      e:'주조는 금속을 녹여 틀에 붓는 방법이에요. 단조는 두드려서, 압연은 롤러로 눌러서 모양을 만들어요.'},
-    {q:'금속이 녹스는 것(부식)을 막는 방법으로 알맞지 않은 것은?', a:['물에 담가 보관한다','페인트를 칠한다','기름을 바른다','도금을 한다'],
-     e:'녹은 금속이 산소·물과 만나 생겨요. 칠하기·기름 바르기·도금은 공기와 물을 막아 줘요.'},
+    {q:'얇게 켠 나무판을 나뭇결이 서로 엇갈리게 겹쳐 붙여, 잘 휘거나 갈라지지 않게 만든 목재는?', a:['합판','원목','파티클 보드','섬유판'],
+     e:'합판은 얇은 단판을 나뭇결이 직각으로 엇갈리게 붙여서 뒤틀림과 갈라짐이 적어요.'},
+    {q:'목재를 쓰기 전에 충분히 말리는(건조) 까닭으로 알맞은 것은?', a:['뒤틀림·갈라짐과 썩는 것을 줄이려고','색을 진하게 하려고','무게를 무겁게 하려고','나뭇결을 없애려고'],
+     e:'목재 속 수분이 많으면 마르면서 줄어들어 휘거나 갈라지고, 곰팡이나 균 때문에 썩기 쉬워요.'},
     {q:'일반적인 제품 제조 과정에서 재료를 「가공」한 다음 단계는?', a:['조립','설계','재료 확보','기획'],
      e:'제조는 보통 재료 확보 → 가공 → 조립 → 검사 → 포장 순서로 이루어져요.'},
     {q:'사람 대신 기계와 컴퓨터가 생산 설비를 스스로 움직이게 하는 것은?', a:['자동화','표준화','분업화','수공업'],
@@ -2745,16 +2800,20 @@ const QUIZ = {
      e:'수소 연료 전지 자동차는 달릴 때 배기가스 대신 물이 나와 친환경적이에요.'},
     {q:'엔진과 전기 모터를 함께 사용하는 자동차는?', a:['하이브리드 자동차','수소 자동차','증기 자동차','전기 자동차'],
      e:'하이브리드 자동차는 상황에 따라 엔진과 모터를 나눠 써서 연료를 아껴요.'},
-    {q:'정보 통신 기술로 교통 정보를 모아 교통 흐름을 효율적으로 관리하는 체계는?', a:['지능형 교통 체계(ITS)','일방통행','수동 신호 체계','대중교통 전용 차로'],
-     e:'버스 도착 안내, 하이패스, 실시간 신호 조절이 모두 지능형 교통 체계의 예예요.'},
+    {q:'4행정 기관이 일하는 순서로 알맞은 것은?', a:['흡입 → 압축 → 폭발 → 배기','압축 → 흡입 → 배기 → 폭발','흡입 → 폭발 → 압축 → 배기','배기 → 압축 → 흡입 → 폭발'],
+     e:'피스톤이 두 번 오르내리는 동안 흡입 → 압축 → 폭발(동력) → 배기의 네 행정이 한 사이클을 이뤄요.'},
+    {q:'4행정 기관에서 연료가 타며 피스톤을 밀어 실제로 힘을 만드는 행정은?', a:['폭발(동력) 행정','흡입 행정','압축 행정','배기 행정'],
+     e:'흡입·압축·배기는 준비 과정이고, 힘은 폭발 행정에서만 나와요. 그래서 엔진은 이 힘을 플라이휠로 이어 가요.'},
     {q:'자기력으로 선로 위에 떠서 마찰 없이 달리는 열차는?', a:['자기 부상 열차','증기 기관차','디젤 기관차','모노레일 버스'],
      e:'선로와 닿지 않아 소음과 진동이 적고 빠르게 달릴 수 있어요.'},
   ]},
   net:{field:'정보 통신', list:[
     {q:'통신이 이루어지는 과정의 순서로 알맞은 것은?', a:['송신 → 전송 → 수신','수신 → 전송 → 송신','전송 → 송신 → 수신','송신 → 수신 → 전송'],
      e:'보내는 쪽(송신)이 신호를 만들고, 통신망으로 전달(전송)하면, 받는 쪽(수신)이 정보로 바꿔요.'},
-    {q:'은행·택배를 사칭한 문자 속 링크로 개인 정보를 빼가는 사기는?', a:['스미싱','스팸 메일','디도스 공격','저작권 침해'],
-     e:'스미싱은 문자(SMS)+피싱이에요. 모르는 링크는 누르지 말고 공식 앱·번호로 확인해요.'},
+    {q:'양이 아주 많고 종류가 다양한 데이터를 빠르게 모아 분석해, 쓸모 있는 정보를 찾아내는 기술은?', a:['빅데이터','가상 현실(VR)','블록체인','3D 프린팅'],
+     e:'빅데이터 분석으로 교통량 예측, 날씨 예보, 맞춤 추천 같은 서비스를 만들어요.'},
+    {q:'문제를 해결하기 위한 방법과 절차를 순서대로 정리한 것은?', a:['알고리즘','하드웨어','데이터베이스','네트워크'],
+     e:'알고리즘은 문제 해결 순서예요. 이것을 컴퓨터가 알아듣는 언어로 옮기면 프로그램이 돼요.'},
     {q:'개인 정보를 지키는 방법으로 알맞지 않은 것은?', a:['모든 사이트에 같은 비밀번호를 쓴다','비밀번호를 주기적으로 바꾼다','공용 PC에서는 꼭 로그아웃한다','2단계 인증을 사용한다'],
      e:'한 곳에서 비밀번호가 새면 같은 비밀번호를 쓴 다른 계정까지 모두 위험해져요.'},
     {q:'사물에 센서와 통신 기능을 달아 인터넷으로 정보를 주고받게 하는 기술은?', a:['사물 인터넷(IoT)','가상 현실(VR)','3D 프린팅','블록체인'],
@@ -2782,11 +2841,56 @@ const QUIZ = {
     {q:'한 생물의 유용한 유전자를 다른 생물에 넣어 새 성질을 갖게 하는 기술은?', a:['유전자 재조합 기술','조직 배양','수경 재배','생물학적 방제'],
      e:'해충에 강한 작물, 인슐린을 만드는 미생물 등이 유전자 재조합 기술로 만들어졌어요.'},
   ]},
+  // ---- 모든 지역에서 함께 나오는 「기술적 문제 해결」 문제 ----
+  solve:{field:'기술적 문제 해결', title:'기술적 문제 해결 퀴즈', c:'#ffd34d', list:[
+    {q:'기술적 문제 해결 과정의 순서로 알맞은 것은?', a:['문제 확인 → 정보 수집 → 해결 방안 탐색 → 해결 방안 선정 → 해결 방안 구체화 → 실행 → 평가','정보 수집 → 문제 확인 → 해결 방안 선정 → 해결 방안 탐색 → 실행 → 해결 방안 구체화 → 평가','문제 확인 → 해결 방안 선정 → 정보 수집 → 해결 방안 탐색 → 실행 → 평가 → 해결 방안 구체화','해결 방안 탐색 → 문제 확인 → 정보 수집 → 해결 방안 구체화 → 해결 방안 선정 → 평가 → 실행'],
+     e:'문제 확인 → 정보 수집 → 해결 방안 탐색 → 해결 방안 선정 → 해결 방안 구체화 → 실행 → 평가, 일곱 단계예요.'},
+    {q:'기술적 문제 해결 과정의 첫 단계로, 무엇이 문제이고 무엇을 이루어야 하는지 분명히 하는 단계는?', a:['문제 확인','정보 수집','실행','평가'],
+     e:'문제를 정확히 알아야 알맞은 정보를 모으고 좋은 해결 방안을 찾을 수 있어요.'},
+    {q:'문제와 관련된 자료, 비슷한 제품, 특허, 사용자 의견 등을 조사하는 단계는?', a:['정보 수집','해결 방안 선정','실행','평가'],
+     e:'정보 수집은 문제 확인 다음 단계예요. 모은 정보가 아이디어의 바탕이 돼요.'},
+    {q:'기술적 문제 해결 과정에서 「해결 방안 탐색」 바로 다음 단계는?', a:['해결 방안 선정','정보 수집','실행','평가'],
+     e:'여러 아이디어를 낸(탐색) 다음, 기준을 세워 가장 알맞은 방안을 골라요(선정).'},
+    {q:'고른 해결 방안을 스케치와 도면으로 그리고 재료·크기·만드는 방법을 정하는 단계는?', a:['해결 방안 구체화','문제 확인','정보 수집','평가'],
+     e:'구체화 단계에서 투상도 같은 도면으로 아이디어를 누구나 알아볼 수 있게 나타내요.'},
+    {q:'만든 결과물이 문제를 잘 해결했는지 확인하고 고칠 점을 찾는 마지막 단계는?', a:['평가','실행','해결 방안 선정','정보 수집'],
+     e:'평가에서 찾은 고칠 점은 다시 문제 확인으로 이어져 더 나은 해결로 발전해요.'},
+    {q:'중심 주제에서 가지를 뻗어 나가며 생각을 그림처럼 넓혀 가는 아이디어 발상법은?', a:['마인드맵','브레인스토밍','PMI','평가 행렬법'],
+     e:'마인드맵은 생각의 연결을 한눈에 볼 수 있어서 혼자서도 아이디어를 넓히기 좋아요.'},
+    {q:'여러 사람이 비판 없이 자유롭게 아이디어를 최대한 많이 말하는 발상법은?', a:['브레인스토밍','브레인라이팅','마인드맵','ALU'],
+     e:'브레인스토밍은 질보다 양, 비판 금지, 자유로운 발언, 아이디어 결합·개선이 규칙이에요.'},
+    {q:'브레인스토밍의 규칙으로 알맞지 않은 것은?', a:['다른 사람의 아이디어를 바로 비판한다','아이디어를 되도록 많이 낸다','엉뚱한 생각도 자유롭게 말한다','남의 아이디어에 덧붙여 발전시킨다'],
+     e:'비판하면 말하기가 조심스러워져 아이디어가 줄어요. 평가는 선정 단계에서 해요.'},
+    {q:'말 대신 종이에 아이디어를 적고, 돌려 가며 다른 사람의 아이디어에 덧붙이는 발상법은?', a:['브레인라이팅','브레인스토밍','마인드맵','스캠퍼'],
+     e:'브레인라이팅은 말하기를 어려워하는 사람도 고르게 참여할 수 있어요.'},
+    {q:'대체·결합·적용·변형·다른 용도·제거·재배열, 7가지 질문으로 아이디어를 내는 기법은?', a:['스캠퍼(SCAMPER)','PMI','평가 행렬법','마인드맵'],
+     e:'스캠퍼는 질문의 첫 글자(Substitute, Combine, Adapt, Modify, Put to other uses, Eliminate, Rearrange)를 딴 이름이에요.'},
+    {q:'아이디어의 좋은 점(Plus), 나쁜 점(Minus), 흥미로운 점(Interesting)을 따져 고르는 기법은?', a:['PMI','ALU','스캠퍼','브레인라이팅'],
+     e:'PMI는 장단점과 흥미로운 점을 표로 정리해 아이디어를 고르는 선정 기법이에요.'},
+    {q:'장점(Advantages)·한계(Limitations)·독특한 점(Unique qualities)을 따지고, 한계를 극복할 방법까지 생각하는 기법은?', a:['ALU','PMI','마인드맵','브레인스토밍'],
+     e:'ALU는 한계를 그냥 버리지 않고 고칠 방법을 찾는다는 점이 특징이에요.'},
+    {q:'여러 해결 방안을 비용·안전성·효율 같은 기준별로 점수를 매겨 표로 비교하고 고르는 기법은?', a:['평가 행렬법','PMI','스캠퍼','마인드맵'],
+     e:'평가 행렬법은 기준마다 점수를 매겨 합계가 가장 높은 방안을 골라요. 기준에 가중치를 줄 수도 있어요.'},
+    {q:'물체를 정면·위·옆에서 본 모양을 따로 그려 크기와 모양을 정확하게 나타내는 투상법은?', a:['정투상도','등각 투상도','사투상도','투시 투상도'],
+     e:'정투상도는 입체감은 없지만 치수를 정확하게 나타낼 수 있어 제작 도면에 써요.'},
+    {q:'물체의 세 모서리가 서로 120°를 이루도록 그려 입체감을 나타내는 투상도는?', a:['등각 투상도','사투상도','정투상도','투시 투상도'],
+     e:'등각 투상도는 가로·세로·높이를 같은 비율로 그려 모양을 한눈에 알아보기 쉬워요.'},
+    {q:'물체의 정면은 실제 모양대로 그리고, 옆면과 윗면은 비스듬히(보통 45°) 그리는 투상도는?', a:['사투상도','등각 투상도','정투상도','투시 투상도'],
+     e:'사투상도는 정면 모양을 그대로 살릴 수 있어 정면이 복잡한 물체를 그리기 좋아요.'},
+    {q:'가까운 것은 크게, 먼 것은 작게 그려 눈으로 보는 것처럼 원근감을 나타내는 투상도는?', a:['투시 투상도','정투상도','등각 투상도','사투상도'],
+     e:'투시 투상도는 실제로 보는 모습과 비슷해서 건축물 조감도나 제품 홍보 그림에 많이 써요.'},
+    {q:'정투상도(제3각법)에서 정면도의 바로 위에 그리는 그림은?', a:['평면도','우측면도','배면도','저면도'],
+     e:'제3각법에서는 정면도를 가운데 두고 위에 평면도, 오른쪽에 우측면도를 그려요.'},
+  ]},
 };
-const quizRegion = r=>{ const k = baseRegion(r); return QUIZ[k] ? k : pick(Object.keys(QUIZ)) };
+const quizRegion = r=>{ const k = baseRegion(r); return QUIZ[k]&&k!=='solve' ? k : pick(Object.keys(QUIZ).filter(k=>k!=='solve')) };
+const quizTitle = k=>QUIZ[k].title || `${QUIZ[k].field} 기술 퀴즈`;
+const quizColor = k=>QUIZ[k].c || (REGIONS[k]||{}).c || '#ffd34d';
+const SOLVE_RATE = .4;     // 퀴즈 열 번 중 네 번쯤은 「기술적 문제 해결」 문제가 나와요
 function nextQuiz(region){
-  const k = quizRegion(region), list = QUIZ[k].list;
-  let left = list.map((_,i)=>`${k}-${i}`).filter(id=>!G.quiz.asked.includes(id));
+  const leftOf = k=>QUIZ[k].list.map((_,i)=>`${k}-${i}`).filter(id=>!G.quiz.asked.includes(id));
+  const k = Math.random()<SOLVE_RATE ? 'solve' : quizRegion(region), list = QUIZ[k].list;
+  let left = leftOf(k);
   if(!left.length){ G.quiz.asked = G.quiz.asked.filter(id=>!id.startsWith(k+'-')); left = list.map((_,i)=>`${k}-${i}`) }
   const id = pick(left); G.quiz.asked.push(id);
   return {id, k, ...list[+id.split('-')[1]]};
@@ -2795,12 +2899,12 @@ const quizOf = id=>{ const [k,i] = id.split('-'); return QUIZ[k] && QUIZ[k].list
 // 카드를 고른 뒤 문제를 풀어요. 맞히면 true
 function askQuiz(region, cardEl){
   return new Promise(done=>{
-    const qz = nextQuiz(region), R = REGIONS[qz.k], opts = shuffle(qz.a.map((t,i)=>({t, ok:i===0})));
+    const qz = nextQuiz(region), opts = shuffle(qz.a.map((t,i)=>({t, ok:i===0})));
     const ov = $('#reward');
     ov.innerHTML = `<div class="quiz panel" role="dialog" aria-label="기술 퀴즈">
       <div class="qCard" id="qCard"></div>
       <div class="qMain">
-        <div class="qField" style="--c:${R.c}">${QUIZ[qz.k].field} 기술 퀴즈 <small>맞히면 카드를 얻어요</small></div>
+        <div class="qField" style="--c:${quizColor(qz.k)}">${quizTitle(qz.k)} <small>맞히면 카드를 얻어요</small></div>
         <p class="qQ">${qz.q}</p>
         <div class="qOpts">${opts.map((o,i)=>`<button class="qOpt" data-i="${i}"><b>${i+1}</b>${o.t}</button>`).join('')}</div>
         <div class="qExp" id="qExp" hidden></div>
@@ -2829,7 +2933,7 @@ function openWrongNote(){
   const ws = G.quiz.wrong.map(quizOf).filter(Boolean);
   $('#deckTitle').textContent = `오답 노트 · ${ws.length}문제`;
   $('#deckNote').innerHTML = `퀴즈 ${G.quiz.ok}/${G.quiz.n} 정답. 틀린 문제를 다시 읽어 보세요.`;
-  $('#deckGrid').innerHTML = ws.length ? ws.map(w=>`<div class="wn panel"><small style="color:${REGIONS[w.k].c}">${QUIZ[w.k].field} 기술</small>
+  $('#deckGrid').innerHTML = ws.length ? ws.map(w=>`<div class="wn panel"><small style="color:${quizColor(w.k)}">${QUIZ[w.k].title||QUIZ[w.k].field+' 기술'}</small>
       <p>${w.q}</p><p class="wa">정답 · <b>${w.a[0]}</b></p><p class="we">${w.e}</p></div>`).join('')
     : '<p class="tagline">틀린 문제가 없어요. 멋져요!</p>';
   $('#deckView').classList.add('on');
@@ -2897,7 +3001,7 @@ function openReward(kind, {gold=0, relic=null, quiz=null}={}){
 }
 function showPicks(ids, rare, quiz=null, from=null){
   const ov = $('#reward');
-  ov.innerHTML = `${rare?'<div class="rays" style="z-index:100"></div>':''}<h3>카드 1장을 골라 덱에 넣으세요</h3>${quiz?`<p class="tagline">고른 뒤 <b>${QUIZ[baseRegion(quiz)]?QUIZ[baseRegion(quiz)].field+' 기술':'기술'} 퀴즈</b>를 맞히면 카드를 얻어요</p>`:''}
+  ov.innerHTML = `${rare?'<div class="rays" style="z-index:100"></div>':''}<h3>카드 1장을 골라 덱에 넣으세요</h3>${quiz?`<p class="tagline">고른 뒤 <b>${QUIZ[baseRegion(quiz)]?QUIZ[baseRegion(quiz)].field+' 기술':'기술'} · 문제 해결 퀴즈</b>를 맞히면 카드를 얻어요</p>`:''}
     <div class="rewardRow">${ids.map((id,i)=>`<div class="rc hide r-${CARDS[id].rarity}" data-i="${i}"><div class="inner">${cardHTML(id)}<div class="cardback">?</div></div></div>`).join('')}</div>
     <div class="rowBtns"><button class="btn ghost" id="skipBtn">건너뛰기</button><button class="btn" id="takeBtn" disabled>덱에 넣기</button></div>`;
   const rcs = $$('.rc');
@@ -2952,7 +3056,7 @@ async function endGame(win){
   $('#endBg').className = 'scene ' + (win ? 'bg-title' : 'bg-base') + ' dim';
   $('#endSpr').innerHTML = pic(A.hero(G.hero.key,'full'), '');
   $('#endTitle').textContent = win ? '탐험 성공! 테크랜드를 구했어요' : '탐험 실패';
-  $('#endText').textContent = win ? `${G.hero.name}의 원정대가 오염 코어를 정화하고 코어 타워의 빛을 되찾았어요` : `${G.act}지역 ${G.step+1}번째 지점에서 쓰러졌어요. 기지에서 다시 준비해요!`;
+  $('#endText').textContent = win ? `${G.hero.name}의 원정대가 검은 발전소를 되살리고 테크랜드에 다시 불을 밝혔어요` : `${G.act}지역 ${G.step+1}번째 지점에서 쓰러졌어요. 기지에서 다시 준비해요!`;
   const m = Math.max(1, Math.round((Date.now()-G.t0)/60000)), st = G.stats;
   $('#endStats').innerHTML = [
     ['전투', st.battles+'번'], ['물리친 몬스터', st.kills+'마리'], ['준 피해', st.dmg], ['낸 카드', st.cards+'장'],
@@ -2973,7 +3077,7 @@ function openDeck(){ showCards(`내 덱 · ${G.deck.length}장`, sortCards(G.dec
 const PILE = {
   draw:   ['뽑을 더미', '다음에 뽑을 카드들이에요. 실제 순서는 섞여 있어서 보기 좋게 정리해 보여 줘요.'],
   discard:['버린 더미', '이번 전투에서 쓰거나 버린 카드예요. 뽑을 더미가 비면 이 카드들을 섞어서 다시 뽑아요.'],
-  exhaust:['소멸한 카드', '<b>소멸 기준</b> — 카드에 「소멸」이라고 적힌 카드(응급 수리·과부하 등)와 모든 <b>능력</b> 카드는 한 번 쓰면 이번 전투에서 빠져 여기로 와요. 「폐부품 충전」으로 소멸시킨 카드도 여기로 와요. 전투가 끝나면 모두 덱으로 돌아와요. (능력 카드의 효과는 전투 내내 남아요)'],
+  exhaust:['소멸한 카드', '<b>소멸 기준</b> — 카드에 「소멸」이라고 적힌 카드(바이오 의약품·고속 충전 등)와 모든 <b>능력</b> 카드는 한 번 쓰면 이번 전투에서 빠져 여기로 와요. 「폐부품 충전」으로 소멸시킨 카드도 여기로 와요. 전투가 끝나면 모두 덱으로 돌아와요. (능력 카드의 효과는 전투 내내 남아요)'],
 };
 function openPile(k){
   if(!B) return;
