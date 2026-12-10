@@ -221,6 +221,15 @@ svg.arrow path{fill:none;stroke:#ff6b3d;stroke-width:7;stroke-linecap:round;stro
   background:linear-gradient(135deg,#3d7ec8,#2a4e8e 50%,#8a5cc8);box-shadow:0 0 0 4px var(--gold),0 0 0 7px #2a1d10,0 16px 30px #000a}
 .packCss.rare{background:linear-gradient(135deg,#f0c95f,#d36a2a 50%,#b2302a)}
 .packbox.idle{animation:wobble 1.4s ease-in-out infinite}
+/* 카드 팩 찢기: 뒤판 → 카드 → 앞판(찢는 선 아래) → 찢겨 나가는 윗부분 */
+.tear{position:relative}
+.tear>div{position:absolute;inset:0}
+.tear img{width:100%;height:100%;display:block}
+.tear .pBody{clip-path:polygon(0 16%,8% 13%,17% 16.5%,26% 13%,35% 16.5%,44% 13%,53% 16.5%,62% 13%,71% 16.5%,80% 13%,89% 16.5%,100% 13.5%,100% 100%,0 100%);filter:brightness(.55)}
+.tear .pFront{clip-path:polygon(0 36%,100% 36%,100% 100%,0 100%)}
+.tear .pTop{clip-path:polygon(0 0,100% 0,100% 13.5%,89% 16.5%,80% 13%,71% 16.5%,62% 13%,53% 16.5%,44% 13%,35% 16.5%,26% 13%,17% 16.5%,8% 13%,0 16%);transform-origin:20% 15%}
+.tear .pCards{overflow:visible}
+.tear .pCards .cardback{position:absolute;left:50%;top:20%;width:var(--cw);transform:translate(-50%,0)}
 @keyframes wobble{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.03)}}
 .rewardRow{position:relative;z-index:102;display:flex;gap:clamp(12px,3vw,40px);justify-content:center;--cw:clamp(120px,17vw,190px);min-height:calc(var(--cw)*1.45);align-items:center}
 .rc{perspective:900px;cursor:pointer;position:relative}
@@ -827,7 +836,7 @@ const A = {
 };
 // 실제로 있는 그림 목록(design/make-manifest.py가 채워요). 없는 그림은 아예 요청하지 않아서
 // 화면을 다시 그릴 때마다 실패한 요청이 쌓이며 느려지던 문제를 막아요.
-const HAVE = new Set(/*ASSETS*/["assets/bg/base.webp", "assets/bg/camp.webp", "assets/bg/dump.webp", "assets/bg/explore.webp", "assets/bg/factory.webp", "assets/bg/farm.webp", "assets/bg/map.webp", "assets/bg/net.webp", "assets/bg/road.webp", "assets/bg/site.webp", "assets/bg/title.webp", "assets/bg/tower.webp", "assets/heroes/bio-full.webp", "assets/heroes/bio-portrait.webp", "assets/heroes/cons-full.webp", "assets/heroes/cons-portrait.webp", "assets/heroes/ict-full.webp", "assets/heroes/ict-portrait.webp", "assets/heroes/manu-full.webp", "assets/heroes/manu-portrait.webp", "assets/heroes/tran-full.webp", "assets/heroes/tran-portrait.webp", "assets/monsters/angler.webp", "assets/monsters/boss.webp", "assets/monsters/concrete.webp", "assets/monsters/core.webp", "assets/monsters/gear.webp", "assets/monsters/jam.webp", "assets/monsters/mimic.webp", "assets/monsters/mold.webp", "assets/monsters/pest.webp", "assets/monsters/pipe.webp", "assets/monsters/smoke.webp", "assets/monsters/virus.webp", "assets/ui/btn-dark.webp", "assets/ui/btn-endturn.webp", "assets/ui/btn-gold.webp", "assets/ui/campfire.webp", "assets/ui/card-back.webp", "assets/ui/card-frame-attack.webp", "assets/ui/card-frame-power.webp", "assets/ui/card-frame-skill.webp", "assets/ui/chibi-bio.webp", "assets/ui/chibi-cons.webp", "assets/ui/chibi-ict.webp", "assets/ui/chibi-manu.webp", "assets/ui/chibi-tran.webp", "assets/ui/energy-orb.webp", "assets/ui/event-bridge.webp", "assets/ui/event-conveyor.webp", "assets/ui/event-garage.webp", "assets/ui/event-lab.webp", "assets/ui/event-phish.webp", "assets/ui/event-printer.webp", "assets/ui/event-solar.webp", "assets/ui/event-supply.webp", "assets/ui/event-well.webp", "assets/ui/hpbar-frame.webp", "assets/ui/icon-auto.webp", "assets/ui/icon-heart.webp", "assets/ui/icon-shield.webp", "assets/ui/icon-skull.webp", "assets/ui/icon-str.webp", "assets/ui/icon-sword.webp", "assets/ui/icon-vuln.webp", "assets/ui/icon-weak.webp", "assets/ui/merchant.webp", "assets/ui/node-battle.webp", "assets/ui/node-boss.webp", "assets/ui/node-camp.webp", "assets/ui/node-elite.webp", "assets/ui/node-explore.webp", "assets/ui/node-shop.webp", "assets/ui/pack-rare.webp", "assets/ui/pack.webp", "assets/ui/panel.webp", "assets/ui/relic-backpack.webp", "assets/ui/relic-battery.webp", "assets/ui/relic-crystal.webp", "assets/ui/relic-dna.webp", "assets/ui/relic-goggles.webp", "assets/ui/relic-hbeam.webp", "assets/ui/relic-helmet.webp", "assets/ui/relic-magnet.webp", "assets/ui/relic-oil.webp", "assets/ui/relic-solar.webp", "assets/ui/relic-wheel.webp", "assets/ui/relic-wrench.webp", "assets/ui/supply-box.webp"]/*/ASSETS*/);
+const HAVE = new Set(/*ASSETS*/["assets/bg/base.webp", "assets/bg/camp.webp", "assets/bg/dump.webp", "assets/bg/explore.webp", "assets/bg/factory.webp", "assets/bg/farm.webp", "assets/bg/map.webp", "assets/bg/net.webp", "assets/bg/road.webp", "assets/bg/site.webp", "assets/bg/title.webp", "assets/bg/tower.webp", "assets/heroes/bio-full.webp", "assets/heroes/bio-portrait.webp", "assets/heroes/cons-full.webp", "assets/heroes/cons-portrait.webp", "assets/heroes/ict-full.webp", "assets/heroes/ict-portrait.webp", "assets/heroes/manu-full.webp", "assets/heroes/manu-portrait.webp", "assets/heroes/tran-full.webp", "assets/heroes/tran-portrait.webp", "assets/monsters/angler.webp", "assets/monsters/boss.webp", "assets/monsters/concrete.webp", "assets/monsters/core.webp", "assets/monsters/gear.webp", "assets/monsters/jam.webp", "assets/monsters/mimic.webp", "assets/monsters/mold.webp", "assets/monsters/pest.webp", "assets/monsters/pipe.webp", "assets/monsters/smoke.webp", "assets/monsters/virus.webp", "assets/ui/btn-dark.webp", "assets/ui/btn-endturn.webp", "assets/ui/btn-gold.webp", "assets/ui/campfire.webp", "assets/ui/card-back.webp", "assets/ui/card-frame-attack.webp", "assets/ui/card-frame-power.webp", "assets/ui/card-frame-skill.webp", "assets/ui/chibi-bio.webp", "assets/ui/chibi-cons.webp", "assets/ui/chibi-ict.webp", "assets/ui/chibi-manu.webp", "assets/ui/chibi-tran.webp", "assets/ui/energy-orb.webp", "assets/ui/event-bridge.webp", "assets/ui/event-conveyor.webp", "assets/ui/event-garage.webp", "assets/ui/event-lab.webp", "assets/ui/event-phish.webp", "assets/ui/event-printer.webp", "assets/ui/event-solar.webp", "assets/ui/event-supply.webp", "assets/ui/event-well.webp", "assets/ui/hpbar-frame.webp", "assets/ui/icon-auto.webp", "assets/ui/icon-bolt.webp", "assets/ui/icon-compass.webp", "assets/ui/icon-crown.webp", "assets/ui/icon-deck.webp", "assets/ui/icon-discard.webp", "assets/ui/icon-exhaust.webp", "assets/ui/icon-heart.webp", "assets/ui/icon-horn.webp", "assets/ui/icon-shield.webp", "assets/ui/icon-skull.webp", "assets/ui/icon-str.webp", "assets/ui/icon-sword.webp", "assets/ui/icon-vuln.webp", "assets/ui/icon-weak.webp", "assets/ui/merchant.webp", "assets/ui/node-battle.webp", "assets/ui/node-boss.webp", "assets/ui/node-camp.webp", "assets/ui/node-elite.webp", "assets/ui/node-explore.webp", "assets/ui/node-shop.webp", "assets/ui/pack-rare.webp", "assets/ui/pack.webp", "assets/ui/panel.webp", "assets/ui/relic-backpack.webp", "assets/ui/relic-battery.webp", "assets/ui/relic-crystal.webp", "assets/ui/relic-dna.webp", "assets/ui/relic-goggles.webp", "assets/ui/relic-hbeam.webp", "assets/ui/relic-helmet.webp", "assets/ui/relic-magnet.webp", "assets/ui/relic-oil.webp", "assets/ui/relic-solar.webp", "assets/ui/relic-wheel.webp", "assets/ui/relic-wrench.webp", "assets/ui/supply-box.webp"]/*/ASSETS*/);
 // 그림이 불러와지면 임시 그래픽(fb)을 지운다
 const pic = (src, fb, cls='') => HAVE.has(src)
   ? `<span class="pic ${cls}"><span class="fb">${fb}</span><img src="${src}" alt="" draggable="false" decoding="async" onload="this.previousElementSibling&&this.previousElementSibling.remove()" onerror="this.remove()"></span>`
@@ -2848,25 +2857,55 @@ function openReward(kind, {gold=0, relic=null, quiz=null}={}){
     <div class="tagline">눌러서 열기</div>`;
   ov.classList.add('on');
   const pack = $('#pack');
+  const cols = rare?['#ffd34d','#fff','#ff9a3c']:['#9ccaff','#fff','#c08cff'];
   const open = async ()=>{
     pack.onclick = pack.onkeydown = null; pack.classList.remove('idle');
+    const tg = pack.parentNode.querySelector('.tagline'); if(tg) tg.style.visibility='hidden';
+    const img = pack.querySelector('img');
+    // 카드 팩: 윗부분을 찢어 내고 그 안에서 카드 3장이 올라와요
+    if(kind!=='box' && img && img.complete && img.naturalWidth){
+      await pack.animate([{transform:'none'},{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'},{transform:'rotate(-3deg)'},{transform:'none'}],{duration:420,easing:'ease-in-out'}).finished;
+      const w = img.offsetWidth, h = img.offsetHeight, src = img.src;
+      pack.innerHTML = `<div class="tear" style="width:${w}px;height:${h}px;--cw:${Math.round(w*.62)}px">
+        <div class="pBody"><img src="${src}" alt=""></div>
+        <div class="pCards">${[0,1,2].map(i=>`<div class="cardback" style="--i:${i}"></div>`).join('')}</div>
+        <div class="pFront"><img src="${src}" alt=""></div>
+        <div class="pTop"><img src="${src}" alt=""></div></div>`;
+      const t = pack.firstChild, top = t.querySelector('.pTop');
+      const r = t.getBoundingClientRect();
+      // 찢는 선을 따라 반짝
+      for(let k=0;k<6;k++) setTimeout(()=>burst(r.left + r.width*(k+.5)/6, r.top + r.height*.15, cols, 6, {speed:4}), k*40);
+      top.animate([{transform:'none'},{transform:'translate(6%,-6%) rotate(4deg)',offset:.25},{transform:'translate(70%,-160%) rotate(32deg)',opacity:0}],{duration:520,easing:'cubic-bezier(.3,.6,.4,1)',fill:'forwards'});
+      await sleep(260);
+      const backs = [...t.querySelectorAll('.pCards .cardback')];
+      await Promise.all(backs.map((b,i)=>b.animate([{transform:'translate(-50%,0)'},{transform:`translate(calc(-50% + ${(i-1)*14}%),-58%) rotate(${(i-1)*8}deg)`}],{duration:460,delay:i*90,easing:'cubic-bezier(.2,.9,.3,1.15)',fill:'forwards'}).finished));
+      await sleep(120);
+      const [x,y] = center(t);
+      burst(x, y - h*.3, cols, 70, {speed:10});
+      t.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(14%) scale(.96)'}],{duration:260,fill:'forwards'});
+      showPicks(rollPack(kind), rare, quiz, [x, y - h*.25]);
+      return;
+    }
     await pack.animate([{transform:'rotate(0)'},{transform:'rotate(-8deg) scale(1.05)'},{transform:'rotate(8deg) scale(1.1)'},{transform:'rotate(-10deg) scale(1.15)'},{transform:'rotate(10deg) scale(1.2)'},{transform:'scale(1.3)'}],{duration:600}).finished;
     const [x,y] = center(pack);
-    burst(x, y, rare?['#ffd34d','#fff','#ff9a3c']:['#9ccaff','#fff','#c08cff'], 90, {speed:12});
+    burst(x, y, cols, 90, {speed:12});
     const fl = document.createElement('div'); fl.style.cssText='position:fixed;inset:0;background:#fff;z-index:130;pointer-events:none'; document.body.append(fl);
     fl.animate([{opacity:.9},{opacity:0}],{duration:450}).onfinish=()=>fl.remove();
     showPicks(rollPack(kind), rare, quiz);
   };
   pack.onclick = open; pack.onkeydown = e=>{ if(e.key==='Enter'||e.key===' ') open() };
 }
-function showPicks(ids, rare, quiz=null){
+function showPicks(ids, rare, quiz=null, from=null){
   const ov = $('#reward');
   ov.innerHTML = `${rare?'<div class="rays" style="z-index:100"></div>':''}<h3>카드 1장을 골라 덱에 넣으세요</h3>${quiz?`<p class="tagline">고른 뒤 <b>${QUIZ[baseRegion(quiz)]?QUIZ[baseRegion(quiz)].field+' 기술':'기술'} 퀴즈</b>를 맞히면 카드를 얻어요</p>`:''}
     <div class="rewardRow">${ids.map((id,i)=>`<div class="rc hide r-${CARDS[id].rarity}" data-i="${i}"><div class="inner">${cardHTML(id)}<div class="cardback">?</div></div></div>`).join('')}</div>
     <div class="rowBtns"><button class="btn ghost" id="skipBtn">건너뛰기</button><button class="btn" id="takeBtn" disabled>덱에 넣기</button></div>`;
   const rcs = $$('.rc');
   rcs.forEach((rc,i)=>{
-    rc.animate([{transform:`translate(${(1-i)*180}px,60px) scale(.2)`,opacity:0},{transform:'none',opacity:1}],{duration:420,delay:i*110,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'backwards'});
+    if(from){ // 찢은 팩에서 날아 나와 자리 잡기
+      const [cx,cy] = center(rc);
+      rc.animate([{transform:`translate(${from[0]-cx}px,${from[1]-cy}px) scale(.55) rotate(${(i-1)*8}deg)`,opacity:.9},{transform:'none',opacity:1}],{duration:480,delay:i*90,easing:'cubic-bezier(.2,.9,.3,1.1)',fill:'backwards'});
+    } else rc.animate([{transform:`translate(${(1-i)*180}px,60px) scale(.2)`,opacity:0},{transform:'none',opacity:1}],{duration:420,delay:i*110,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'backwards'});
     setTimeout(()=>{
       rc.classList.remove('hide');
       const id = ids[i]; const [x,y] = center(rc);
