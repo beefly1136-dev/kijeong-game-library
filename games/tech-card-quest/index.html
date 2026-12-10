@@ -166,7 +166,7 @@ button.pile:hover{background:#ffffff1f}
 .slot:hover,.slot.sel{z-index:40!important}
 .slot:hover .card,.slot.sel .card{transform:translateY(-16%) rotate(calc(var(--r)*-1)) scale(1.18)}
 .slot.sel .card{box-shadow:0 0 0 3px #fff,0 0 26px var(--glow),0 10px 20px #000a}
-.slot.off .card{filter:brightness(.62) saturate(.7)}
+.slot.off .card{--dim:brightness(.62) saturate(.7)}
 .slot.no .card{animation:nope .3s}
 @keyframes nope{25%{margin-left:-8px}75%{margin-left:8px}}
 svg.arrow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;display:none}
@@ -654,6 +654,47 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 .card .glare{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .2s;
   background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),#ffffff66,transparent 45%)}
 .rc:not(.hide):hover .glare,.dp:hover .glare,.ware:not(:disabled):hover .glare{opacity:1}
+
+/* ============ 고급·희귀 카드: 틀 모양 테두리와 빛 번짐 ============ */
+@property --gw{syntax:'<length>';inherits:false;initial-value:0px}
+.card,.card.uncommon,.card.rare,.slot.sel .card,.rc.pick .card,.dp.pick .card,.slot:hover .card.rare,.slot.sel .card.rare{box-shadow:none}
+.card{filter:var(--dim,brightness(1)) drop-shadow(0 calc(var(--P)*2) 0 #0009)}
+.card.uncommon,.card.rare,.slot.sel .card,.rc.pick .card,.dp.pick .card{
+  filter:var(--dim,brightness(1)) drop-shadow(var(--P) 0 0 var(--rk)) drop-shadow(var(--nP) 0 0 var(--rk)) drop-shadow(0 var(--P) 0 var(--rk)) drop-shadow(0 var(--nP) 0 var(--rk))
+    drop-shadow(0 0 var(--gw) var(--rg)) drop-shadow(0 calc(var(--P)*2) 0 #0009)}
+.card.uncommon{--rk:#7fd1ff;--rg:#5cc8ffaa;--gw:calc(var(--P)*2)}
+.card.rare{--rk:#ffd34d;--rg:#ffc21f;animation:rareBloom 2.2s ease-in-out infinite}
+@keyframes rareBloom{0%,100%{--gw:calc(var(--P)*1.5)}50%{--gw:calc(var(--P)*5)}}
+.slot.sel .card,.rc.pick .card,.slot.sel .card.rare{--rk:#fff;--rg:var(--glow,#fff);--gw:calc(var(--P)*4);animation:none}
+.dp.pick .card{--rk:#7dff9a;--rg:#7dff9a;--gw:calc(var(--P)*4);animation:none}
+/* 예전 사선 줄은 끄기 */
+.card.uncommon::after,.card.rare::after{content:none}
+.card.rare:not(.up)::before{content:none}
+/* 빛 레이어는 틀 그림 모양으로만 보이게 */
+.card .holo,.card .sweep{position:absolute;inset:0;pointer-events:none;z-index:5;-webkit-mask:var(--fm) center/100% 100% no-repeat;mask:var(--fm) center/100% 100% no-repeat}
+/* 희귀: 무지갯빛 홀로그램 */
+.card .holo{background:linear-gradient(125deg,#ff5ec4 0%,#ffd34d 17%,#5effb0 34%,#5ecbff 51%,#b45eff 68%,#ff5ec4 85%,#ffd34d 100%) 0 0/300% 300%;
+  mix-blend-mode:overlay;opacity:.3;animation:holo 6s linear infinite}
+@keyframes holo{to{background-position:100% 100%}}
+/* 빛 줄기: 부드러운 번짐 + 밝은 심 */
+.card .sweep{mix-blend-mode:screen;background:
+    linear-gradient(105deg,transparent 0 36%,#ffffff10 40%,#fff3c955 46%,#ffffffcc 49.5%,#ffffffee 50%,#fff3c955 54%,#ffffff10 60%,transparent 64% 100%) 150% 0/320% 100% no-repeat,
+    radial-gradient(ellipse 60% 40% at var(--bx,50%) 35%,#fff7d040,transparent 70%);
+  animation:sweep 3.6s cubic-bezier(.45,.05,.4,1) infinite}
+.card.uncommon .sweep{--bx:50%;animation-duration:5s;filter:hue-rotate(170deg) saturate(.6)}
+@keyframes sweep{0%{background-position:150% 0,0 0;opacity:.5}10%{opacity:1}55%{background-position:-50% 0,0 0;opacity:1}62%,100%{background-position:-50% 0,0 0;opacity:.5}}
+/* 희귀: 도트 별 반짝임 */
+.card.rare .sweep::before,.card.rare .sweep::after{content:"";position:absolute;left:0;top:0;width:var(--P);height:var(--P);background:transparent;animation:spark 1.8s steps(1) infinite}
+.card.rare .sweep::before{box-shadow:calc(var(--cw)*0.13 + var(--P)*0) calc(var(--cw)*0.267 + var(--P)*0) 0 0 #fff,calc(var(--cw)*0.13 + var(--P)*1) calc(var(--cw)*0.267 + var(--P)*0) 0 0 #fff6c0,calc(var(--cw)*0.13 + var(--P)*-1) calc(var(--cw)*0.267 + var(--P)*0) 0 0 #fff6c0,calc(var(--cw)*0.13 + var(--P)*0) calc(var(--cw)*0.267 + var(--P)*1) 0 0 #fff6c0,calc(var(--cw)*0.13 + var(--P)*0) calc(var(--cw)*0.267 + var(--P)*-1) 0 0 #fff6c0,calc(var(--cw)*0.13 + var(--P)*2) calc(var(--cw)*0.267 + var(--P)*0) 0 0 #ffd34d,calc(var(--cw)*0.13 + var(--P)*-2) calc(var(--cw)*0.267 + var(--P)*0) 0 0 #ffd34d,calc(var(--cw)*0.13 + var(--P)*0) calc(var(--cw)*0.267 + var(--P)*2) 0 0 #ffd34d,calc(var(--cw)*0.13 + var(--P)*0) calc(var(--cw)*0.267 + var(--P)*-2) 0 0 #ffd34d,calc(var(--cw)*0.84 + var(--P)*0) calc(var(--cw)*0.973 + var(--P)*0) 0 0 #fff,calc(var(--cw)*0.84 + var(--P)*1) calc(var(--cw)*0.973 + var(--P)*0) 0 0 #fff6c0,calc(var(--cw)*0.84 + var(--P)*-1) calc(var(--cw)*0.973 + var(--P)*0) 0 0 #fff6c0,calc(var(--cw)*0.84 + var(--P)*0) calc(var(--cw)*0.973 + var(--P)*1) 0 0 #fff6c0,calc(var(--cw)*0.84 + var(--P)*0) calc(var(--cw)*0.973 + var(--P)*-1) 0 0 #fff6c0,calc(var(--cw)*0.3 + var(--P)*0) calc(var(--cw)*1.467 + var(--P)*0) 0 0 #fff,calc(var(--cw)*0.3 + var(--P)*1) calc(var(--cw)*1.467 + var(--P)*0) 0 0 #fff6c0,calc(var(--cw)*0.3 + var(--P)*-1) calc(var(--cw)*1.467 + var(--P)*0) 0 0 #fff6c0,calc(var(--cw)*0.3 + var(--P)*0) calc(var(--cw)*1.467 + var(--P)*1) 0 0 #fff6c0,calc(var(--cw)*0.3 + var(--P)*0) calc(var(--cw)*1.467 + var(--P)*-1) 0 0 #fff6c0}
+.card.rare .sweep::after{box-shadow:calc(var(--cw)*0.87 + var(--P)*0) calc(var(--cw)*0.298 + var(--P)*0) 0 0 #fff,calc(var(--cw)*0.87 + var(--P)*1) calc(var(--cw)*0.298 + var(--P)*0) 0 0 #fff6c0,calc(var(--cw)*0.87 + var(--P)*-1) calc(var(--cw)*0.298 + var(--P)*0) 0 0 #fff6c0,calc(var(--cw)*0.87 + var(--P)*0) calc(var(--cw)*0.298 + var(--P)*1) 0 0 #fff6c0,calc(var(--cw)*0.87 + var(--P)*0) calc(var(--cw)*0.298 + var(--P)*-1) 0 0 #fff6c0,calc(var(--cw)*0.11 + var(--P)*0) calc(var(--cw)*0.910 + var(--P)*0) 0 0 #fff,calc(var(--cw)*0.11 + var(--P)*1) calc(var(--cw)*0.910 + var(--P)*0) 0 0 #fff6c0,calc(var(--cw)*0.11 + var(--P)*-1) calc(var(--cw)*0.910 + var(--P)*0) 0 0 #fff6c0,calc(var(--cw)*0.11 + var(--P)*0) calc(var(--cw)*0.910 + var(--P)*1) 0 0 #fff6c0,calc(var(--cw)*0.11 + var(--P)*0) calc(var(--cw)*0.910 + var(--P)*-1) 0 0 #fff6c0,calc(var(--cw)*0.11 + var(--P)*2) calc(var(--cw)*0.910 + var(--P)*0) 0 0 #ffd34d,calc(var(--cw)*0.11 + var(--P)*-2) calc(var(--cw)*0.910 + var(--P)*0) 0 0 #ffd34d,calc(var(--cw)*0.11 + var(--P)*0) calc(var(--cw)*0.910 + var(--P)*2) 0 0 #ffd34d,calc(var(--cw)*0.11 + var(--P)*0) calc(var(--cw)*0.910 + var(--P)*-2) 0 0 #ffd34d,calc(var(--cw)*0.72 + var(--P)*0) calc(var(--cw)*1.491 + var(--P)*0) 0 0 #fff,calc(var(--cw)*0.72 + var(--P)*1) calc(var(--cw)*1.491 + var(--P)*0) 0 0 #fff6c0,calc(var(--cw)*0.72 + var(--P)*-1) calc(var(--cw)*1.491 + var(--P)*0) 0 0 #fff6c0,calc(var(--cw)*0.72 + var(--P)*0) calc(var(--cw)*1.491 + var(--P)*1) 0 0 #fff6c0,calc(var(--cw)*0.72 + var(--P)*0) calc(var(--cw)*1.491 + var(--P)*-1) 0 0 #fff6c0,calc(var(--cw)*0.72 + var(--P)*2) calc(var(--cw)*1.491 + var(--P)*0) 0 0 #ffd34d,calc(var(--cw)*0.72 + var(--P)*-2) calc(var(--cw)*1.491 + var(--P)*0) 0 0 #ffd34d,calc(var(--cw)*0.72 + var(--P)*0) calc(var(--cw)*1.491 + var(--P)*2) 0 0 #ffd34d,calc(var(--cw)*0.72 + var(--P)*0) calc(var(--cw)*1.491 + var(--P)*-2) 0 0 #ffd34d;animation-delay:-.9s}
+@keyframes spark{0%{opacity:1;transform:none}25%{opacity:.55}50%{opacity:0}75%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.card.rare,.card .holo,.card .sweep,.card .sweep::before,.card .sweep::after{animation:none}}
+/* ============ 처음 화면: 기록·이어하기 글자 잘 보이게 ============ */
+.record,.contInfo{background:#0d0a12d9;border:var(--P) solid #6b5232;box-shadow:0 0 0 var(--P) #120d10,0 var(--P2) 0 var(--P) #0008;
+  padding:7px 16px;font-size:clamp(15px,1.5vw,18px);color:#fff3d6;font-weight:700;letter-spacing:.02em;
+  text-shadow:var(--P) var(--P) 0 #000,0 0 6px #000;justify-content:center;flex-wrap:wrap;row-gap:2px}
+.record:empty{display:none}
+.contInfo{margin-top:-6px;border-color:#9b7a3c;color:#ffe9a8}
 /* ============ 손에서 카드 고르기(교체·복사 등) ============ */
 #handPick{z-index:125}
 #handPick .deckGrid{position:relative;z-index:101}
@@ -698,8 +739,6 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 .enemy.a3 .body .pic img{filter:drop-shadow(0 0 var(--P) #ffb057) drop-shadow(0 0 var(--P) #ff5a1f)}
 .enemy.a3 .plate .nm{color:#ffd2a8}
 .actTag.a3{background:#c2410c}
-.enemy.titan .body .pic img{filter:grayscale(.5) sepia(.6) hue-rotate(-25deg) saturate(2.2) brightness(.85) drop-shadow(0 0 var(--P2) #ff7a1f)}
-.pic.titan img,.tbox .face.titan img{filter:grayscale(.5) sepia(.6) hue-rotate(-25deg) saturate(2.2) brightness(.85)}
 .enemy.core .body .pic img{filter:hue-rotate(170deg) saturate(1.6) brightness(1.1) drop-shadow(0 0 var(--P2) #7fd1ff)}
 .pic.core img{filter:hue-rotate(170deg) saturate(1.6)}
 .tbox .face.core img{filter:hue-rotate(170deg) saturate(1.6)}
@@ -845,7 +884,7 @@ const A = {
 };
 // 실제로 있는 그림 목록(design/make-manifest.py가 채워요). 없는 그림은 아예 요청하지 않아서
 // 화면을 다시 그릴 때마다 실패한 요청이 쌓이며 느려지던 문제를 막아요.
-const HAVE = new Set(/*ASSETS*/["assets/bg/base.webp", "assets/bg/camp.webp", "assets/bg/dump.webp", "assets/bg/explore.webp", "assets/bg/factory.webp", "assets/bg/farm.webp", "assets/bg/map.webp", "assets/bg/net.webp", "assets/bg/road.webp", "assets/bg/site.webp", "assets/bg/title.webp", "assets/bg/tower.webp", "assets/heroes/bio-full.webp", "assets/heroes/bio-portrait.webp", "assets/heroes/cons-full.webp", "assets/heroes/cons-portrait.webp", "assets/heroes/ict-full.webp", "assets/heroes/ict-portrait.webp", "assets/heroes/manu-full.webp", "assets/heroes/manu-portrait.webp", "assets/heroes/tran-full.webp", "assets/heroes/tran-portrait.webp", "assets/monsters/angler.webp", "assets/monsters/boss.webp", "assets/monsters/concrete.webp", "assets/monsters/core.webp", "assets/monsters/gear.webp", "assets/monsters/jam.webp", "assets/monsters/mimic.webp", "assets/monsters/mold.webp", "assets/monsters/pest.webp", "assets/monsters/pipe.webp", "assets/monsters/smoke.webp", "assets/monsters/virus.webp", "assets/ui/btn-dark.webp", "assets/ui/btn-endturn.webp", "assets/ui/btn-gold.webp", "assets/ui/campfire.webp", "assets/ui/card-back.webp", "assets/ui/card-frame-attack.webp", "assets/ui/card-frame-power.webp", "assets/ui/card-frame-skill.webp", "assets/ui/chibi-bio.webp", "assets/ui/chibi-cons.webp", "assets/ui/chibi-ict.webp", "assets/ui/chibi-manu.webp", "assets/ui/chibi-tran.webp", "assets/ui/energy-orb.webp", "assets/ui/event-bridge.webp", "assets/ui/event-conveyor.webp", "assets/ui/event-garage.webp", "assets/ui/event-lab.webp", "assets/ui/event-phish.webp", "assets/ui/event-printer.webp", "assets/ui/event-solar.webp", "assets/ui/event-supply.webp", "assets/ui/event-well.webp", "assets/ui/hpbar-frame.webp", "assets/ui/icon-auto.webp", "assets/ui/icon-bolt.webp", "assets/ui/icon-compass.webp", "assets/ui/icon-crown.webp", "assets/ui/icon-deck.webp", "assets/ui/icon-discard.webp", "assets/ui/icon-exhaust.webp", "assets/ui/icon-heart.webp", "assets/ui/icon-horn.webp", "assets/ui/icon-shield.webp", "assets/ui/icon-skull.webp", "assets/ui/icon-str.webp", "assets/ui/icon-sword.webp", "assets/ui/icon-vuln.webp", "assets/ui/icon-weak.webp", "assets/ui/merchant.webp", "assets/ui/node-battle.webp", "assets/ui/node-boss.webp", "assets/ui/node-camp.webp", "assets/ui/node-elite.webp", "assets/ui/node-explore.webp", "assets/ui/node-shop.webp", "assets/ui/pack-rare.webp", "assets/ui/pack.webp", "assets/ui/panel.webp", "assets/ui/relic-backpack.webp", "assets/ui/relic-battery.webp", "assets/ui/relic-crystal.webp", "assets/ui/relic-dna.webp", "assets/ui/relic-goggles.webp", "assets/ui/relic-hbeam.webp", "assets/ui/relic-helmet.webp", "assets/ui/relic-magnet.webp", "assets/ui/relic-oil.webp", "assets/ui/relic-solar.webp", "assets/ui/relic-wheel.webp", "assets/ui/relic-wrench.webp", "assets/ui/supply-box.webp"]/*/ASSETS*/);
+const HAVE = new Set(/*ASSETS*/["assets/bg/base.webp", "assets/bg/camp.webp", "assets/bg/dump.webp", "assets/bg/explore.webp", "assets/bg/factory.webp", "assets/bg/farm.webp", "assets/bg/map.webp", "assets/bg/net.webp", "assets/bg/plant.webp", "assets/bg/road.webp", "assets/bg/site.webp", "assets/bg/title.webp", "assets/bg/tower.webp", "assets/cards/analyze.webp", "assets/cards/bash.webp", "assets/cards/blueprint.webp", "assets/cards/boost.webp", "assets/cards/conveyor.webp", "assets/cards/crane.webp", "assets/cards/defend.webp", "assets/cards/drone.webp", "assets/cards/firewall.webp", "assets/cards/heavy.webp", "assets/cards/repair.webp", "assets/cards/shieldbash.webp", "assets/cards/strike.webp", "assets/cards/sweep.webp", "assets/cards/twin.webp", "assets/cards/wall.webp", "assets/heroes/bio-full.webp", "assets/heroes/bio-portrait.webp", "assets/heroes/cons-full.webp", "assets/heroes/cons-portrait.webp", "assets/heroes/ict-full.webp", "assets/heroes/ict-portrait.webp", "assets/heroes/manu-full.webp", "assets/heroes/manu-portrait.webp", "assets/heroes/tran-full.webp", "assets/heroes/tran-portrait.webp", "assets/monsters/angler.webp", "assets/monsters/boss.webp", "assets/monsters/concrete.webp", "assets/monsters/core.webp", "assets/monsters/gear.webp", "assets/monsters/jam.webp", "assets/monsters/mimic.webp", "assets/monsters/mold.webp", "assets/monsters/pest.webp", "assets/monsters/pipe.webp", "assets/monsters/smoke.webp", "assets/monsters/titan.webp", "assets/monsters/virus.webp", "assets/ui/btn-dark.webp", "assets/ui/btn-endturn.webp", "assets/ui/btn-gold.webp", "assets/ui/campfire.webp", "assets/ui/card-back.webp", "assets/ui/card-frame-attack.webp", "assets/ui/card-frame-power.webp", "assets/ui/card-frame-skill.webp", "assets/ui/chibi-bio.webp", "assets/ui/chibi-cons.webp", "assets/ui/chibi-ict.webp", "assets/ui/chibi-manu.webp", "assets/ui/chibi-tran.webp", "assets/ui/energy-orb.webp", "assets/ui/event-bridge.webp", "assets/ui/event-conveyor.webp", "assets/ui/event-garage.webp", "assets/ui/event-lab.webp", "assets/ui/event-phish.webp", "assets/ui/event-printer.webp", "assets/ui/event-solar.webp", "assets/ui/event-supply.webp", "assets/ui/event-well.webp", "assets/ui/hpbar-frame.webp", "assets/ui/icon-auto.webp", "assets/ui/icon-bolt.webp", "assets/ui/icon-compass.webp", "assets/ui/icon-crown.webp", "assets/ui/icon-deck.webp", "assets/ui/icon-discard.webp", "assets/ui/icon-exhaust.webp", "assets/ui/icon-heart.webp", "assets/ui/icon-horn.webp", "assets/ui/icon-shield.webp", "assets/ui/icon-skull.webp", "assets/ui/icon-str.webp", "assets/ui/icon-sword.webp", "assets/ui/icon-vuln.webp", "assets/ui/icon-weak.webp", "assets/ui/merchant.webp", "assets/ui/node-battle.webp", "assets/ui/node-boss.webp", "assets/ui/node-camp.webp", "assets/ui/node-elite.webp", "assets/ui/node-explore.webp", "assets/ui/node-shop.webp", "assets/ui/pack-rare.webp", "assets/ui/pack.webp", "assets/ui/panel.webp", "assets/ui/relic-backpack.webp", "assets/ui/relic-battery.webp", "assets/ui/relic-crystal.webp", "assets/ui/relic-dna.webp", "assets/ui/relic-goggles.webp", "assets/ui/relic-hbeam.webp", "assets/ui/relic-helmet.webp", "assets/ui/relic-magnet.webp", "assets/ui/relic-oil.webp", "assets/ui/relic-solar.webp", "assets/ui/relic-wheel.webp", "assets/ui/relic-wrench.webp", "assets/ui/supply-box.webp"]/*/ASSETS*/);
 // 그림이 불러와지면 임시 그래픽(fb)을 지운다
 const pic = (src, fb, cls='') => HAVE.has(src)
   ? `<span class="pic ${cls}"><span class="fb">${fb}</span><img src="${src}" alt="" draggable="false" decoding="async" onload="this.previousElementSibling&&this.previousElementSibling.remove()" onerror="this.remove()"></span>`
@@ -856,7 +895,7 @@ const SKIN = [
   ['btn-gold',          u=>`.btn:not(.endTurn){background:transparent;border-image:url(${u}) 44 66 fill / 13px 24px / 0 stretch!important;box-shadow:none;filter:drop-shadow(0 4px 0 #000a)}
     .btn:not(.endTurn):active{box-shadow:none;filter:drop-shadow(0 1px 0 #000a)} .btn:not(.endTurn):not(.ghost){color:#3a2504;text-shadow:0 1px 0 #fff6}`],
   ['btn-dark',          u=>`.btn.ghost{border-image:url(${u}) 44 66 fill / 13px 24px / 0 stretch!important;color:#f3e6c6}`],
-  ['btn-endturn',       u=>`.endTurn{background:transparent;border-image:url(${u}) 44 66 44 92 fill / 14px 24px 14px 32px / 0 stretch!important;box-shadow:none;filter:drop-shadow(0 4px 0 #000a);color:#3a2504;text-shadow:0 1px 0 #fff6;padding-left:40px;padding-right:24px}
+  ['btn-endturn',       u=>`.endTurn{background:transparent;border-image:url(${u}) 44 66 44 92 fill / 14px 24px 14px 32px / 0 stretch!important;box-shadow:none;filter:drop-shadow(0 4px 0 #000a);color:#3a2504;text-shadow:0 1px 0 #fff6;padding-left:44px;padding-right:36px;text-align:center}
     .endTurn:active{box-shadow:none;filter:drop-shadow(0 1px 0 #000a)} .endTurn:disabled{filter:grayscale(1) brightness(.6)}
     .endTurn.ready{animation:glowSkin 1s steps(2) infinite} @keyframes glowSkin{50%{filter:drop-shadow(0 4px 0 #000a) drop-shadow(0 0 8px #ffd25e) brightness(1.15)}}`],
   ['energy-orb',        u=>`.energy{background:url(${u}) center/100% 100% no-repeat transparent!important;clip-path:none;box-shadow:none!important;border-radius:0;color:#3a2504;font-size:clamp(15px,1.75vw,22px);letter-spacing:-1px}
@@ -865,9 +904,9 @@ const SKIN = [
   ['hpbar-frame',       u=>`.bar{border-image:url(${u}) 37 78 / 6px 14px / 5px 12px stretch;box-shadow:none;border-radius:0;margin:6px 12px}`],
   // 정보 패널 틀: 9칸 자르기
   ['panel',             u=>`.panel{border-image:url(${u}) 46 fill / 11px / 0 stretch!important;outline:none;box-shadow:none;background:transparent}`],
-  ['card-frame-skill',  u=>`.card{background:url(${u}) center/100% 100% no-repeat transparent}`],
-  ['card-frame-attack', u=>`.card.attack{background:url(${u}) center/100% 100% no-repeat transparent}`],
-  ['card-frame-power',  u=>`.card.power{background:url(${u}) center/100% 100% no-repeat transparent}`],
+  ['card-frame-skill',  u=>`.card{background:url(${u}) center/100% 100% no-repeat transparent;--fm:url(${u})}`],
+  ['card-frame-attack', u=>`.card.attack{background:url(${u}) center/100% 100% no-repeat transparent;--fm:url(${u})}`],
+  ['card-frame-power',  u=>`.card.power{background:url(${u}) center/100% 100% no-repeat transparent;--fm:url(${u})}`],
   ['card-back',         u=>`.cardback{background:url(${u}) center/100% 100% no-repeat transparent}`],
 ];
 document.head.insertAdjacentHTML('beforeend', `<style>${SKIN.filter(([k])=>HAVE.has(A.ui(k))).map(([k,f])=>f(A.ui(k))).join('\n')}</style>`);
@@ -1164,7 +1203,7 @@ const CODEX = {
   pipe:    {name:'누수 파이프 뱀',      field:'건설',     prob:'낡은 배관 이음부로 물이 새면 건물이 약해지고 곰팡이가 생겨요.', fix:'방수 처리와 배관 점검, 낡은 관 교체로 막아요.'},
   concrete:{name:'균열 콘크리트 거인',  field:'건설',     prob:'콘크리트에 금이 가면 건물이 무게와 흔들림을 견디지 못해요.', fix:'철근으로 보강하고, 내진 설계와 안전 진단을 해요.'},
   smoke:   {name:'매연 연기 정령',      field:'수송',     prob:'자동차 배기가스의 매연은 공기를 더럽히고 건강을 해쳐요.', fix:'전기·수소 자동차 같은 친환경 수송 수단과 대중교통을 이용해요.'},
-  jam:     {name:'정체 지네',           field:'수송',     prob:'차가 한꺼번에 몰리면 길이 막혀 시간과 연료가 낭비돼요.', fix:'지능형 교통 체계(ITS)로 신호를 조절하고 차량 흐름을 나눠요.'},
+  jam:     {name:'정체 지네',           field:'수송',     prob:'차가 한꺼번에 몰리면 길이 막혀 시간과 연료가 낭비돼요.', fix:'신호 시간을 조절하고, 대중교통·카풀을 이용하거나 출발 시간을 나눠 차량 흐름을 분산해요.'},
   angler:  {name:'피싱 낚시 아귀',      field:'정보통신', prob:'가짜 문자나 누리집으로 개인 정보와 돈을 낚아 가는 사기예요.', fix:'보낸 곳과 주소를 꼭 확인하고, 2단계 인증을 사용해요.'},
   virus:   {name:'악성코드 바이러스 떼',field:'정보통신', prob:'악성코드는 기기를 망가뜨리거나 정보를 몰래 빼 가요.', fix:'백신 프로그램과 업데이트, 모르는 파일 열지 않기로 막아요.'},
   pest:    {name:'병해충 무리',         field:'생명',     prob:'병해충은 작물을 갉아 먹어 수확량을 크게 줄여요.', fix:'천적을 이용한 생물학적 방제와 스마트 팜 감시로 줄여요.'},
@@ -1344,7 +1383,7 @@ function cardHTML(c){
     <div class="art">${pic(A.card(c.id), `<span class="emo">${d.emo}</span>`)}</div>
     <div class="ctype">${tag}</div>
     <div class="ctext"${(()=>{const k=fitScale(ctext(c).replace(/<[^>]*>/g,'').split('\n'),7.2,3.3);return k<1?` style="font-size:${k.toFixed(3)}em"`:''})()}><span>${ctext(c).replace(/\n/g,'<br>')}</span></div>
-    <i class="gem" title="${RARITY_NAME[d.rarity]}"></i><i class="glare"></i>
+    <i class="gem" title="${RARITY_NAME[d.rarity]}"></i>${d.rarity==="rare"?'<i class="holo"></i>':''}${d.rarity!=="common"&&d.rarity!=="basic"?'<i class="sweep"></i>':''}<i class="glare"></i>
   </div>`;
 }
 
@@ -3124,7 +3163,7 @@ addEventListener('keydown', e=>{
 showRecord(); showContinue(); updateFsBtns();
 (window.requestIdleCallback || setTimeout)(prefetch, {timeout:2500});
 // 테스트·디버그용
-window.__game = {QUIZ, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
+window.__game = {QUIZ, cardHTML, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
 }
 </script>
 </body>
