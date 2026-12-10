@@ -41,6 +41,29 @@ img{-webkit-user-drag:none;image-rendering:auto}
 .bg-camp   {background-image:url(assets/bg/camp.webp),   radial-gradient(ellipse at 50% 70%,#7a3f17,#231812 60%,#0c0a08)}
 .bg-tower  {background-image:url(assets/bg/tower.webp),  linear-gradient(180deg,#141a2a,#2a2540 60%,#0d0f18)}
 .bg-plant  {background-image:url(assets/bg/plant.webp),  linear-gradient(180deg,#1a1210,#3a2418 60%,#0d0806)}
+/* 2지역: 오염 신호가 디지털로 번진 네온 밤 — 차가운 보라·청록, 위에서 데이터 비가 내림 */
+.scene.a2{filter:brightness(.78) saturate(1.5) hue-rotate(-45deg) contrast(1.1)}
+.scene.a2::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#1a0a3a99,#3a0a5a33 45%,#00e5ff1a 80%,#0a042088)}
+.scene.a2::after{background:radial-gradient(ellipse at 50% 45%,transparent 55%,#000b) 0 0/100% 100% no-repeat,
+  radial-gradient(ellipse 1.5px 9px,#7fe8ffcc 40%,transparent 100%) 0 0/97px 131px,
+  radial-gradient(ellipse 1.5px 7px,#d08cffaa 40%,transparent 100%) 41px 63px/149px 173px,
+  repeating-linear-gradient(0deg,#00000038 0 1px,transparent 1px 3px) 0 0/100% 100%;
+  animation:dataRain 7s steps(42) infinite}
+@keyframes dataRain{to{background-position:0 0,0 524px,41px 755px,0 0}}
+/* 3지역: 대정전 — 색이 빠진 잿빛 어둠 속 붉은 비상등, 아래에서 불티가 날아오름 */
+.scene.a3{filter:brightness(.85) saturate(.5) sepia(.25) contrast(1.12)}
+.scene.a3::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#000a,#0005 40%,#ff3b1f38 75%,#ff5a1f66);animation:blackout 5s steps(1) infinite}
+@keyframes blackout{0%,86%,100%{opacity:1}88%{opacity:.55}90%{opacity:1}93%{opacity:.7}}
+.scene.a3::after{background:radial-gradient(ellipse at 50% 45%,transparent 50%,#000d) 0 0/100% 100% no-repeat,
+  radial-gradient(circle,#ffb057 0 1.5px,transparent 2.5px) 0 0/113px 157px,
+  radial-gradient(circle,#ff6a2a 0 1px,transparent 2px) 57px 80px/71px 199px;
+  animation:embers 9s steps(54) infinite}
+@keyframes embers{to{background-position:0 0,-113px -628px,57px -717px}}
+/* 지역 전용 배경 그림이 있으면 색 바꾸기 필터는 끄고 날씨 효과만 둔다 */
+.scene.a2.own,.scene.a3.own{filter:none}
+.scene.a2.own::before{background:linear-gradient(180deg,#1a0a3a55,transparent 45%,#0a042066)}
+.scene.a3.own::before{background:linear-gradient(180deg,#0006,transparent 45%,#ff3b1f22)}
+@media (prefers-reduced-motion:reduce){.scene.a2::after,.scene.a3::after,.scene.a3::before{animation:none}}
 .bg-explore{background-image:url(assets/bg/explore.webp),linear-gradient(180deg,#2d4a52,#4d6b55 60%,#2f3a28)}
 
 .panel{background:var(--panel);border:2px solid var(--line);border-radius:10px;box-shadow:0 0 0 2px #0008,inset 0 0 0 1px #fff2,0 8px 18px #0008}
@@ -684,6 +707,8 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 /* 예전 사선 줄은 끄기 */
 .card.uncommon::after,.card.rare::after{content:none}
 .card.rare:not(.up)::before{content:none}
+/* 글자(이름·비용·종류·설명)는 빛 레이어 위에 두어 빛줄기가 지나가도 지워지지 않게 */
+.card .cname,.card .cost,.card .ctype,.card .ctext{z-index:7}
 /* 빛 레이어는 틀 그림 모양으로만 보이게 */
 .card .holo,.card .sweep{position:absolute;inset:0;pointer-events:none;z-index:5;-webkit-mask:var(--fm) center/100% 100% no-repeat;mask:var(--fm) center/100% 100% no-repeat}
 /* 희귀: 무지갯빛 홀로그램 */
@@ -743,13 +768,9 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
   .npBox .btn{min-height:40px;padding:8px 20px;font-size:16px}
 }
 /* ============ 2지역: 오염이 짙어진 곳 ============ */
-.scene.a2{filter:brightness(.72) saturate(1.35) hue-rotate(-28deg)}
-.scene.a2::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#7b2cbf22,#3a0a5a77);z-index:0}
 .enemy.a2 .body .pic img{filter:drop-shadow(0 0 var(--P) #c08cff) drop-shadow(0 0 var(--P) #7b2cbf)}
 .enemy.a2 .plate .nm{color:#e2c6ff}
 /* ============ 3지역: 정전으로 깜깜해진 곳 ============ */
-.scene.a3{filter:brightness(.6) saturate(1.25) hue-rotate(18deg) contrast(1.08)}
-.scene.a3::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#ff7a1f22,#2a0c0088);z-index:0}
 .enemy.a3 .body .pic img{filter:drop-shadow(0 0 var(--P) #ffb057) drop-shadow(0 0 var(--P) #ff5a1f)}
 .enemy.a3 .plate .nm{color:#ffd2a8}
 .actTag.a3{background:#c2410c}
@@ -1172,7 +1193,12 @@ const REGIONS = {
   plant:  {name:'검은 발전소', sub:'3지역 · 오염의 마지막 동력원', c:'#ff7a1f', bg:HAVE.has('assets/bg/plant.webp')?'plant':'tower', a3:true, fights:[], elite:null,
            lore:'도시 전체에 전기를 보내던 화력 발전소. 굴뚝마다 검은 연기를 뿜으며 혼자 돌아가고 있어요.', tip:''},
 };
-const bgCls = k=>{ const R = REGIONS[k]; return R ? `bg-${R.bg||k}${R.a2?' a2':''}${R.a3?' a3':''}` : `bg-${k}` };
+// 2·3지역 전용 배경(assets/bg/factory2.webp 등)이 있으면 그 그림을 쓰고, 없으면 1지역 그림에 색과 날씨를 입힌다
+const OWN_BG = Object.keys(REGIONS).filter(k=>(REGIONS[k].a2||REGIONS[k].a3) && HAVE.has(A.bg(k)));
+OWN_BG.forEach(k=>{ REGIONS[k].bg = k; REGIONS[k].own = true });
+for(const k of ['tower','plant']) if(REGIONS[k]) REGIONS[k].own = true;   // 보스 배경은 원래 전용 그림
+if(OWN_BG.length) document.head.insertAdjacentHTML('beforeend', `<style>${OWN_BG.map(k=>`.bg-${k}{background-image:url(${A.bg(k)}),linear-gradient(180deg,#141a2a,#2a2540 60%,#0d0f18)}`).join('')}</style>`);
+const bgCls = k=>{ const R = REGIONS[k]; return R ? `bg-${R.bg||k}${R.a2?' a2':''}${R.a3?' a3':''}${R.own?' own':''}` : `bg-${k}` };
 const baseRegion = k=>REGIONS[k] && REGIONS[k].bg && k!=='tower' && k!=='plant' ? REGIONS[k].bg : k;
 // 지도 위 위치(왼쪽 → 오른쪽)에 맞춘 지역 순서: 지도 그림의 지역 배치와 같아요
 const ROUTE = {
