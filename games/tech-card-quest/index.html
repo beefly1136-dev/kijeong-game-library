@@ -139,8 +139,9 @@ img{-webkit-user-drag:none;image-rendering:auto}
 .side.right{right:10px;width:auto}
 .hero{padding:6px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .portrait{position:relative;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 70%,var(--c,#556),#1a2524 75%);box-shadow:inset 0 0 0 2px #0008}
-.portrait img{width:100%;height:100%;object-fit:cover;display:block}
-.portrait .blk{position:absolute;right:4px;bottom:4px}
+.hbw{position:relative;align-self:stretch;width:100%}#heroPanel .hbw>.bar{width:auto}.hbw>.bar.shielded span{text-align:right;padding-right:6px}
+.bar i{z-index:1}.bar span{z-index:2}.hbw .blk{position:absolute;left:-4px;top:50%;transform:translateY(-50%);z-index:2;white-space:nowrap}
+.portrait>img{width:100%;height:100%;object-fit:cover;display:block}
 .hero .nm{font-size:14px;font-weight:700;color:var(--gold)}
 .hero .bar{width:100%}
 .piles{padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13px}
@@ -336,7 +337,8 @@ img,.scene,.pic{image-rendering:auto}
 .member.on .spr img{filter:drop-shadow(0 0 var(--P) var(--c)) brightness(1.08)}
 .enemy.aim .body{filter:drop-shadow(0 0 var(--P) #ff5a3c) brightness(1.12)}
 .enemy .shadow{filter:none;background:#0006;height:calc(var(--P)*4);clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%)}
-.logoBig{text-shadow:0 var(--P2) 0 #6b4410,0 calc(var(--P)*4) 0 #000a;animation:float 2s steps(4) infinite}
+.logoBig{text-shadow:0 var(--P2) 0 #6b4410,0 calc(var(--P)*4) 0 #000a;animation:logoFloat 3.2s ease-in-out infinite;will-change:transform}
+@keyframes logoFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-8px,0)}}
 .tagline,.mid p,.plate .nm,.hero .nm{text-shadow:var(--P) var(--P) 0 #000}
 #select h2,.overlay h3,.mid h2{text-shadow:var(--P) var(--P) 0 #000,0 var(--P2) 0 #000}
 .float{text-shadow:var(--P) var(--P) 0 #000,var(--nP) var(--P) 0 #000,var(--P) var(--nP) 0 #000,var(--nP) var(--nP) 0 #000}
@@ -396,7 +398,9 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 #chapter.on{display:flex}
 #chapter small{font-size:clamp(14px,2vw,18px);color:#d9cba8;letter-spacing:.3em}
 #chapter b{font-size:clamp(36px,7vw,72px);text-shadow:var(--P) var(--P) 0 #000,0 var(--P2) 0 #000}
-#chapter i{width:min(420px,70vw);height:var(--P2);box-shadow:0 var(--P2) 0 #000}
+#chapter i{width:min(420px,70vw);height:var(--P2);box-shadow:0 var(--P2) 0 #000;display:block;margin:10px auto 0}
+#chapter .chIn{display:flex;flex-direction:column;align-items:center;gap:10px;will-change:transform}
+#chapter{will-change:opacity}
 /* 말풍선 */
 .bubble{position:fixed;z-index:60;width:max-content;max-width:min(260px,55vw);padding:8px 12px;font-size:14px;line-height:1.45;color:#2a1d10;--face:#fff6dc;--hi:#fff;--lo:#d9c79c;--edge:#2a1d10;pointer-events:none;transform-origin:left top}
 .bubble::before{content:"";position:absolute;left:calc(var(--P)*-5);top:calc(var(--P)*3);width:calc(var(--P)*4);height:calc(var(--P)*4);background:#2a1d10;clip-path:polygon(100% 0,0 50%,100% 100%)}
@@ -605,6 +609,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
   .pile{min-height:36px}.pile b{font-size:16px}.piles{font-size:14px}
   .intent{font-size:15px;min-height:28px;padding:2px 7px;gap:5px}
   .st,.blk{font-size:12px}
+  .hbw .blk{font-size:11px;padding:1px 5px;left:50%;top:calc(100% + 8px);transform:translateX(-50%)}.hbw>.bar.shielded span{text-align:center;padding-right:0}
   #mapRelics .relic{width:40px;height:40px}#mapRelics .relic img{width:33px;height:33px}
   .relics.small .relic{width:32px;height:32px}.relics.small .relic img{width:27px;height:27px}
 }
@@ -1402,9 +1407,14 @@ $('#talkSkip').addEventListener('click', ev=>{ ev.stopPropagation(); talkSkip = 
 // 지역 제목 카드
 async function chapter(title, sub, color){
   const c = $('#chapter');
-  c.innerHTML = `<small>${sub}</small><b style="color:${color}">${title}</b><i style="background:${color}"></i>`;
+  c.innerHTML = `<div class="chIn"><small>${sub}</small><b style="color:${color}">${title}</b><i style="background:${color}"></i></div>`;
   c.classList.add('on');
-  await c.animate([{opacity:0,transform:'scale(1.15)'},{opacity:1,transform:'scale(1)',offset:.18},{opacity:1,transform:'scale(1)',offset:.82},{opacity:0,transform:'scale(.96)'}],{duration:2300,easing:'steps(12)'}).finished;
+  const inner = c.firstChild, D = 2300;
+  // 배경은 투명도만, 글자는 위치·크기만 움직여요(합성 단계에서만 처리돼 끊기지 않아요)
+  c.animate([{opacity:0},{opacity:1,offset:.14},{opacity:1,offset:.84},{opacity:0}],{duration:D,easing:'ease-in-out'});
+  inner.animate([{transform:'translate3d(0,18px,0) scale(1.08)'},{transform:'translate3d(0,0,0) scale(1)',offset:.2,easing:'linear'},{transform:'translate3d(0,0,0) scale(1.02)',offset:.84},{transform:'translate3d(0,-10px,0) scale(1.02)'}],{duration:D,easing:'cubic-bezier(.2,.8,.3,1)'});
+  inner.querySelector('i').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)',offset:.3}],{duration:D,easing:'cubic-bezier(.2,.8,.3,1)',fill:'both'});
+  await sleep(D);
   c.classList.remove('on');
 }
 // 전투 중 대원 말풍선
@@ -1800,6 +1810,7 @@ async function enterNode(i, k){
   // 처음 들어가는 지역: 제목 카드와 기지 통신
   if(n.type!=='camp' && n.type!=='shop' && !G.seen.has(n.region)){
     G.seen.add(n.region);
+    decodeAll([A.bg(REGIONS[n.region].bg||n.region)], 2000);
     await chapter(R.name, R.sub, R.c);
     if(n.type==='boss') await talk(G.act>1 ? STORY.core : STORY.boss, n.region);
     else await talk([{w:'narr', t:R.lore}, {w:'comm', t:R.tip}], n.region);
@@ -2060,9 +2071,9 @@ function setIntent(e){ const p = ENEMIES[e.key].pat; e.intent = p[e.pat % p.leng
 function buildHero(){
   const h = G.hero;
   $('#heroPanel').innerHTML = `
-    <div class="portrait" style="--c:${h.c}"><img src="${A.hero(h.key,'portrait')}" alt="${h.name}"><span class="blk" id="heroBlk"></span></div>
+    <div class="portrait" style="--c:${h.c}"><img src="${A.hero(h.key,'portrait')}" alt="${h.name}"></div>
     <div class="nm">${h.name}</div>
-    <div class="bar" id="heroBar"><i></i><b></b><span></span></div>
+    <div class="hbw"><div class="bar" id="heroBar"><i></i><b></b><span></span></div><span class="blk" id="heroBlk"></span></div>
     <div class="sts" id="heroSts"></div>
     <div class="relics small" id="battleRelics">${relicsHTML()}</div>`;
   bindRelics($('#heroPanel'));
@@ -2923,7 +2934,7 @@ addEventListener('keydown', e=>{
 showRecord(); showContinue(); updateFsBtns();
 (window.requestIdleCallback || setTimeout)(prefetch, {timeout:2500});
 // 테스트·디버그용
-window.__game = {QUIZ, quizOf, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
+window.__game = {QUIZ, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
 }
 </script>
 </body>
