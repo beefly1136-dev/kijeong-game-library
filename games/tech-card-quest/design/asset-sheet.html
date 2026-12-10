@@ -135,12 +135,12 @@ const G = [
   ['쉼터(캠프)','bg/camp','ok',SAME+BG('a small safe campsite at night in a ruined tech world, tents, crates and a toolbox, warm orange light in the middle where a campfire will be placed')],
   ['탐험 장소','bg/explore','ok',SAME+BG('a quiet overgrown ruin of an old technology lab with vines, broken machines and sunbeams through the roof, a mysterious discovery spot')],
  ]},
- {t:'1-1. 장비·고물상·사건 (새로 추가)', n:'정사각 · 흰 배경 · assets/ui/', d:'이번에 생긴 장비 12종, 고물상 로봇, 탐사 사건 그림이에요. 그림이 없으면 지금처럼 이모지로 보여요.', items:[
-  ['고물상 로봇 고물이','ui/merchant','need',UI('a small friendly scrap-merchant robot with a round head, one big glowing eye, a backpack piled with junk and gears, waving one hand')],
+ {t:'1-1. 장비·고물상·사건 (새로 추가)', n:'정사각 · 흰 배경 · assets/ui/', d:'고물상 로봇, 장비 12종, 사건 6장은 배경을 지우고 게임에 넣었어요. 남은 사건 그림 3장(태양광 패널·연구실·보급 상자)만 더 뽑으면 돼요.', items:[
+  ['고물상 로봇 고물이','ui/merchant','ok',UI('a small friendly scrap-merchant robot with a round head, one big glowing eye, a backpack piled with junk and gears, waving one hand')],
   ...[['만능 렌치','wrench','a big adjustable wrench'],['H빔 방패','hbeam','a tower shield built from a riveted steel H-beam'],['바퀴 부츠','wheel','a leather boot with small glowing wheels on the heel'],['데이터 수정','crystal','a floating cyan crystal with wifi rings'],['DNA 지팡이','dna','a wooden staff head twisting into a green DNA helix'],['안전모','helmet','a yellow construction hard hat'],['센서 고글','goggles','brass goggles with glowing red sensor lenses'],['윤활유 캔','oil','a small oil can with a long spout'],['비상 배터리','battery','a chunky green emergency battery'],['태양광 충전기','solar','a small foldable solar panel charger'],['자석 장갑','magnet','a work glove with a red horseshoe magnet'],['경량 소재 배낭','backpack','a light high-tech backpack with straps']]
-     .map(([n,k,w])=>['장비 · '+n,'ui/relic-'+k,'need',ICON(w)]),
+     .map(([n,k,w])=>['장비 · '+n,'ui/relic-'+k,'ok',ICON(w)]),
   ...[['멈춘 컨베이어 벨트','conveyor','a stopped factory conveyor belt with half-built parts'],['끊어진 다리','bridge','a broken bridge over a canyon'],['버려진 정비소','garage','an old electric car in a dusty garage'],['수상한 메시지','phish','a smartphone showing a suspicious prize message with a fishing hook'],['오염된 우물','well','an old well with murky green water'],['버려진 3D 프린터','printer','a dusty 3D printer printing a small gear'],['낡은 태양광 패널','solar','a dusty cracked solar panel'],['버려진 연구실','lab','a microscope and a chalkboard full of monster notes'],['보급 상자','supply','a supply crate with a small parachute']]
-     .map(([n,k,w])=>['사건 · '+n,'ui/event-'+k,'need',ICON(w)]),
+     .map(([n,k,w])=>['사건 · '+n,'ui/event-'+k,['solar','lab','supply'].includes(k)?'need':'ok',ICON(w)]),
  ]},
  {t:'2. 몬스터', n:'세로형 · 흰 배경 · assets/monsters/', d:'11종 모두 배경을 지우고 게임에 넣었어요.', items:[
   ['녹슨 톱니 골렘 외 8종','monsters/gear 등 9개','ok',null],
