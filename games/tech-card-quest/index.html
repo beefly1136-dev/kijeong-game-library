@@ -39,6 +39,7 @@ img{-webkit-user-drag:none;image-rendering:auto}
 .bg-farm   {background-image:url(assets/bg/farm.webp),   linear-gradient(180deg,#56603c,#7c7a45 58%,#4a3d25 58.2%,#2e2617)}
 .bg-dump   {background-image:url(assets/bg/dump.webp),   linear-gradient(180deg,#1c2318,#34402a 58%,#2a2a1c 58.2%,#141710)}
 .bg-camp   {background-image:url(assets/bg/camp.webp),   radial-gradient(ellipse at 50% 70%,#7a3f17,#231812 60%,#0c0a08)}
+.bg-tower  {background-image:url(assets/bg/tower.webp),  linear-gradient(180deg,#141a2a,#2a2540 60%,#0d0f18)}
 .bg-explore{background-image:url(assets/bg/explore.webp),linear-gradient(180deg,#2d4a52,#4d6b55 60%,#2f3a28)}
 
 .panel{background:var(--panel);border:2px solid var(--line);border-radius:10px;box-shadow:0 0 0 2px #0008,inset 0 0 0 1px #fff2,0 8px 18px #0008}
@@ -670,6 +671,31 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 .pic.core img{filter:hue-rotate(170deg) saturate(1.6)}
 .tbox .face.core img{filter:hue-rotate(170deg) saturate(1.6)}
 .actTag{display:inline-block;padding:0 8px;margin-right:6px;background:#7b2cbf;color:#fff;font-weight:700}
+/* 기술 퀴즈 */
+.quiz{position:relative;z-index:102;display:flex;gap:clamp(14px,3vw,36px);align-items:center;max-width:min(980px,94vw);padding:clamp(14px,2.4vw,28px)}
+.qCard{--cw:clamp(120px,16vw,190px);flex:none;transition:filter .4s,opacity .4s}
+.qCard.lost{filter:grayscale(1) brightness(.6);opacity:.7}
+.qMain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.qField{color:var(--c);font-weight:700;font-size:15px}.qField small{color:#d9cba8;font-weight:400;margin-left:8px}
+.qQ{margin:0;font-size:clamp(17px,1.9vw,22px);line-height:1.45;color:#fff;font-weight:700}
+.qOpts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qOpt{text-align:left;font:inherit;font-size:clamp(14px,1.5vw,17px);line-height:1.35;color:#f3e6c6;background:#2a2834;border:2px solid #6b5a33;border-radius:8px;padding:10px 12px;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+.qOpt b{color:#1d1b26;background:var(--gold);border-radius:4px;min-width:1.4em;text-align:center;flex:none}
+.qOpt:hover:not(:disabled){background:#3a3748;border-color:var(--gold)}
+.qOpt:disabled{cursor:default;opacity:.65}
+.qOpt.right{background:#1f4a2c;border-color:#7dff9a;opacity:1;color:#fff}
+.qOpt.wrong{background:#5a1f22;border-color:#ff6b6b;opacity:1;color:#fff}
+.qExp{font-size:clamp(14px,1.45vw,16px);line-height:1.6;color:#f3e6c6;background:#0006;border-radius:8px;padding:10px 12px}
+.qExp .ok{color:#7dff9a}.qExp .no{color:#ff8d8d}.qExp small{color:#d9cba8}
+.quiz .rowBtns{justify-content:flex-end}
+.wn{width:min(420px,88vw);padding:12px 16px;text-align:left;position:relative;z-index:101}
+.wn p{margin:6px 0;line-height:1.5;color:#f3e6c6}.wn .wa b{color:#7dff9a}.wn .we{font-size:14px;color:#d9cba8}
+.endBtns{justify-content:center;margin-top:4px}
+@media (max-width:760px),(max-height:560px){
+  .quiz{gap:12px;padding:12px}.qCard{--cw:96px}.qOpts{gap:6px}.qOpt{padding:6px 8px}.qMain{gap:7px}
+  .qQ{font-size:15px}.qExp{padding:6px 10px;font-size:13px;line-height:1.45}
+}
+@media (max-width:560px){ .quiz{flex-direction:column}.qOpts{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -701,7 +727,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <!-- 지도 -->
 <section id="map" class="screen">
   <div class="scene bg-map"></div>
-  <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="mapInfo"></span><button class="tbtn" id="homeBtn" aria-label="저장하고 처음 화면으로" title="저장하고 처음 화면으로"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-codex aria-label="몬스터 도감"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zm18 0h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg></button><button class="tbtn" data-deck></button></div>
+  <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="mapInfo"></span><button class="tbtn" id="homeBtn" aria-label="저장하고 처음 화면으로" title="저장하고 처음 화면으로"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-note aria-label="기술 퀴즈 오답 노트" title="기술 퀴즈 · 오답 노트"></button><button class="tbtn" data-codex aria-label="몬스터 도감"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zm18 0h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg></button><button class="tbtn" data-deck></button></div>
   <div class="relics" id="mapRelics"></div>
   <div class="mapArea" id="mapArea"></div>
   <div class="caption panel" id="caption"></div>
@@ -747,7 +773,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <!-- 결과 -->
 <section id="end" class="screen">
   <div class="scene" id="endBg"></div>
-  <div class="mid"><div class="endSpr" id="endSpr"></div><h2 id="endTitle"></h2><p id="endText"></p><div class="endStats panel" id="endStats"></div><button class="btn" id="againBtn">다시 탐험하기</button></div>
+  <div class="mid"><div class="endSpr" id="endSpr"></div><h2 id="endTitle"></h2><p id="endText"></p><div class="endStats panel" id="endStats"></div><div class="rowBtns endBtns"><button class="btn ghost" id="noteBtn">오답 노트</button><button class="btn" id="againBtn">다시 탐험하기</button></div></div>
 </section>
 
 <div class="overlay" id="reward"></div>
@@ -785,15 +811,17 @@ const A = {
 };
 // 실제로 있는 그림 목록(design/make-manifest.py가 채워요). 없는 그림은 아예 요청하지 않아서
 // 화면을 다시 그릴 때마다 실패한 요청이 쌓이며 느려지던 문제를 막아요.
-const HAVE = new Set(/*ASSETS*/["assets/bg/base.webp", "assets/bg/camp.webp", "assets/bg/dump.webp", "assets/bg/explore.webp", "assets/bg/factory.webp", "assets/bg/farm.webp", "assets/bg/map.webp", "assets/bg/net.webp", "assets/bg/road.webp", "assets/bg/site.webp", "assets/bg/title.webp", "assets/heroes/bio-full.webp", "assets/heroes/bio-portrait.webp", "assets/heroes/cons-full.webp", "assets/heroes/cons-portrait.webp", "assets/heroes/ict-full.webp", "assets/heroes/ict-portrait.webp", "assets/heroes/manu-full.webp", "assets/heroes/manu-portrait.webp", "assets/heroes/tran-full.webp", "assets/heroes/tran-portrait.webp", "assets/monsters/angler.webp", "assets/monsters/boss.webp", "assets/monsters/concrete.webp", "assets/monsters/gear.webp", "assets/monsters/jam.webp", "assets/monsters/mimic.webp", "assets/monsters/mold.webp", "assets/monsters/pest.webp", "assets/monsters/pipe.webp", "assets/monsters/smoke.webp", "assets/monsters/virus.webp", "assets/ui/card-back.webp", "assets/ui/card-frame-attack.webp", "assets/ui/card-frame-power.webp", "assets/ui/card-frame-skill.webp", "assets/ui/event-bridge.webp", "assets/ui/event-conveyor.webp", "assets/ui/event-garage.webp", "assets/ui/event-lab.webp", "assets/ui/event-phish.webp", "assets/ui/event-printer.webp", "assets/ui/event-solar.webp", "assets/ui/event-supply.webp", "assets/ui/event-well.webp", "assets/ui/merchant.webp", "assets/ui/node-battle.webp", "assets/ui/node-elite.webp", "assets/ui/relic-backpack.webp", "assets/ui/relic-battery.webp", "assets/ui/relic-crystal.webp", "assets/ui/relic-dna.webp", "assets/ui/relic-goggles.webp", "assets/ui/relic-hbeam.webp", "assets/ui/relic-helmet.webp", "assets/ui/relic-magnet.webp", "assets/ui/relic-oil.webp", "assets/ui/relic-solar.webp", "assets/ui/relic-wheel.webp", "assets/ui/relic-wrench.webp"]/*/ASSETS*/);
+const HAVE = new Set(/*ASSETS*/["assets/bg/base.webp", "assets/bg/camp.webp", "assets/bg/dump.webp", "assets/bg/explore.webp", "assets/bg/factory.webp", "assets/bg/farm.webp", "assets/bg/map.webp", "assets/bg/net.webp", "assets/bg/road.webp", "assets/bg/site.webp", "assets/bg/title.webp", "assets/bg/tower.webp", "assets/heroes/bio-full.webp", "assets/heroes/bio-portrait.webp", "assets/heroes/cons-full.webp", "assets/heroes/cons-portrait.webp", "assets/heroes/ict-full.webp", "assets/heroes/ict-portrait.webp", "assets/heroes/manu-full.webp", "assets/heroes/manu-portrait.webp", "assets/heroes/tran-full.webp", "assets/heroes/tran-portrait.webp", "assets/monsters/angler.webp", "assets/monsters/boss.webp", "assets/monsters/concrete.webp", "assets/monsters/core.webp", "assets/monsters/gear.webp", "assets/monsters/jam.webp", "assets/monsters/mimic.webp", "assets/monsters/mold.webp", "assets/monsters/pest.webp", "assets/monsters/pipe.webp", "assets/monsters/smoke.webp", "assets/monsters/virus.webp", "assets/ui/btn-dark.webp", "assets/ui/btn-gold.webp", "assets/ui/campfire.webp", "assets/ui/card-back.webp", "assets/ui/card-frame-attack.webp", "assets/ui/card-frame-power.webp", "assets/ui/card-frame-skill.webp", "assets/ui/chibi-bio.webp", "assets/ui/chibi-cons.webp", "assets/ui/chibi-ict.webp", "assets/ui/chibi-manu.webp", "assets/ui/chibi-tran.webp", "assets/ui/event-bridge.webp", "assets/ui/event-conveyor.webp", "assets/ui/event-garage.webp", "assets/ui/event-lab.webp", "assets/ui/event-phish.webp", "assets/ui/event-printer.webp", "assets/ui/event-solar.webp", "assets/ui/event-supply.webp", "assets/ui/event-well.webp", "assets/ui/merchant.webp", "assets/ui/node-battle.webp", "assets/ui/node-boss.webp", "assets/ui/node-camp.webp", "assets/ui/node-elite.webp", "assets/ui/node-explore.webp", "assets/ui/node-shop.webp", "assets/ui/pack-rare.webp", "assets/ui/pack.webp", "assets/ui/relic-backpack.webp", "assets/ui/relic-battery.webp", "assets/ui/relic-crystal.webp", "assets/ui/relic-dna.webp", "assets/ui/relic-goggles.webp", "assets/ui/relic-hbeam.webp", "assets/ui/relic-helmet.webp", "assets/ui/relic-magnet.webp", "assets/ui/relic-oil.webp", "assets/ui/relic-solar.webp", "assets/ui/relic-wheel.webp", "assets/ui/relic-wrench.webp", "assets/ui/supply-box.webp"]/*/ASSETS*/);
 // 그림이 불러와지면 임시 그래픽(fb)을 지운다
 const pic = (src, fb, cls='') => HAVE.has(src)
   ? `<span class="pic ${cls}"><span class="fb">${fb}</span><img src="${src}" alt="" draggable="false" decoding="async" onload="this.previousElementSibling&&this.previousElementSibling.remove()" onerror="this.remove()"></span>`
   : `<span class="pic ${cls}"><span class="fb">${fb}</span></span>`;
 // 버튼·카드 틀 같은 이미지 스킨: 파일이 있을 때만 규칙을 넣어요
 const SKIN = [
-  ['btn-gold',          u=>`.btn{background:url(${u}) center/100% 100% no-repeat,var(--face)}`],
-  ['btn-dark',          u=>`.btn.ghost{background:url(${u}) center/100% 100% no-repeat,var(--face)}`],
+  // 버튼 판: 9칸 자르기(양 끝 장식은 늘어나지 않고 가운데만 늘어남)
+  ['btn-gold',          u=>`.btn:not(.endTurn){background:transparent;border-image:url(${u}) 44 66 fill / 13px 24px / 0 stretch!important;box-shadow:none;filter:drop-shadow(0 4px 0 #000a)}
+    .btn:not(.endTurn):active{box-shadow:none;filter:drop-shadow(0 1px 0 #000a)} .btn:not(.endTurn):not(.ghost){color:#3a2504;text-shadow:0 1px 0 #fff6}`],
+  ['btn-dark',          u=>`.btn.ghost{border-image:url(${u}) 44 66 fill / 13px 24px / 0 stretch!important;color:#f3e6c6}`],
   ['btn-endturn',       u=>`.endTurn{background:url(${u}) center/100% 100% no-repeat,var(--face)}`],
   ['energy-orb',        u=>`.energy{background:url(${u}) center/100% 100% no-repeat,#f7c445}`],
   ['hpbar-frame',       u=>`.bar::after{content:"";position:absolute;inset:0;background:url(${u}) center/100% 100% no-repeat;pointer-events:none}`],
@@ -1030,7 +1058,7 @@ const REGIONS = {
   farm2:  {name:'변이 온실',      sub:'2지역 · 생명 기술', c:'#5fd06a', bg:'farm', a2:true, fights:[['pest','mold'],['mold','mold']], elite:['pest_e','mold'],
            lore:'자동 온실의 제어 장치가 오염돼 병해충과 곰팡이가 거대하게 자랐어요.',
            tip:'곰팡이는 약화를 걸어요. 약화된 턴에는 방어에 힘을 쏟아요.'},
-  tower:  {name:'코어 타워',      sub:'2지역 · 오염 신호의 마지막 근원', c:'#7fd1ff', bg:'title', a2:true, fights:[], elite:null,
+  tower:  {name:'코어 타워',      sub:'2지역 · 오염 신호의 마지막 근원', c:'#7fd1ff', bg:'tower', a2:true, fights:[], elite:null,
            lore:'테크랜드 한가운데의 코어 타워. 도시 전체에 신호를 보내던 심장이 오염됐어요.', tip:''},
 };
 const bgCls = k=>{ const R = REGIONS[k]; return R ? `bg-${R.bg||k}${R.a2?' a2':''}` : `bg-${k}` };
@@ -1416,7 +1444,7 @@ function saveRun(){
   if(!G) return;
   store.set('save', {v:SAVE_V, hero:G.hero.key, hp:G.hp, maxHp:G.maxHp, gold:G.gold, relics:G.relics,
     deck:G.deck.map(c=>[c.id, c.up?1:0]), act:G.act, step:G.step, map:G.map, path:G.path,
-    seen:[...G.seen], events:[...G.events], camps:G.camps, stats:G.stats, played:Date.now()-G.t0, at:Date.now()});
+    seen:[...G.seen], events:[...G.events], camps:G.camps, stats:G.stats, quiz:G.quiz, played:Date.now()-G.t0, at:Date.now()});
 }
 function readSave(){
   const d = store.get('save', null);
@@ -1427,7 +1455,7 @@ function loadRun(d){
   G = {hero:heroOf(d.hero), hp:d.hp, maxHp:d.maxHp, gold:d.gold, relics:d.relics.filter(k=>RELICS[k]),
        deck:d.deck.filter(([id])=>CARDS[id]).map(([id,up])=>({...mkCard(id), up:!!up})),
        act:d.act||1, step:d.step, map:d.map, path:d.path, seen:new Set(d.seen), events:new Set(d.events), camps:d.camps||0,
-       stats:d.stats, t0:Date.now()-(d.played||0)};
+       stats:d.stats, quiz:{ok:0, n:0, wrong:[], asked:[], ...d.quiz}, t0:Date.now()-(d.played||0)};
 }
 function showContinue(){
   const d = readSave(), b = $('#contBtn'), info = $('#contInfo'), st = $('#startBtn');
@@ -1542,14 +1570,14 @@ function genMap(act=1){
 async function newRun(hero){
   G = {hero, hp:hero.hp, maxHp:hero.hp, gold:30, relics:[hero.relic], deck:[...BASE_DECK, hero.sig].map(mkCard),
        act:1, step:0, map:genMap(1), path:[], seen:new Set(), events:new Set(), camps:0,
-       stats:{kills:0, dmg:0, cards:0, turns:0, gold:0, battles:0}, t0:Date.now()};
+       stats:{kills:0, dmg:0, cards:0, turns:0, gold:0, battles:0}, quiz:{ok:0, n:0, wrong:[], asked:[]}, t0:Date.now()};
   record.runs++; store.set('record', record);
   await talk(STORY.brief, 'base');
   showMap();
 }
 
 const deckBtnHTML = ()=>`${icon('deck')} <span>${G.deck.length}</span>`;
-function updateTop(){ $$('[data-deck]').forEach(b=>b.innerHTML=deckBtnHTML()) }
+function updateTop(){ $$('[data-deck]').forEach(b=>b.innerHTML=deckBtnHTML()); $$('[data-note]').forEach(b=>b.innerHTML=`<svg class="ic" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="2"/></svg> <span>퀴즈 ${G?G.quiz.ok:0}/${G?G.quiz.n:0}</span>`) }
 
 /* ---------- 지도 ---------- */
 const nodePos = (i,k,n)=>[6 + i*(88/(G.map.length-1)), n===1 ? 50 : 22 + k*(56/(n-1))];
@@ -2562,7 +2590,7 @@ async function victory(){
   await banner('승리!', 'win');
   rays.remove();
   if(hasRelic('dna') && G.hp<G.maxHp){ relicPing('dna'); heal(6); await sleep(500) }
-  const kind = B.kind; B = null;
+  const kind = B.kind, region = B.region; B = null;
   if(kind==='boss') return G.act<2 ? advance() : endGame(true);
   let gold = kind==='elite' ? rand(28,36) : rand(12,18);
   if(G.act>1) gold = Math.round(gold*1.3);
@@ -2570,7 +2598,7 @@ async function victory(){
   gainGold(gold);
   const relic = kind==='elite' ? pick(RELIC_POOL.filter(k=>!hasRelic(k))) : null;
   if(relic) gainRelic(relic);
-  openReward(kind==='elite' ? 'rare' : 'normal', {gold, relic});
+  openReward(kind==='elite' ? 'rare' : 'normal', {gold, relic, quiz:region});
 }
 // 보스 체력이 절반 아래로 떨어지면 한 번 분노해요
 async function bossRage(){
@@ -2597,6 +2625,143 @@ async function defeat(){
   endGame(false);
 }
 
+/* ========================= 기술 퀴즈(카드 보상 관문) =========================
+   전투에서 이긴 지역의 기술 문제를 맞혀야 고른 카드를 덱에 넣을 수 있어요.
+   q: 문제, a: 보기(첫 번째가 정답, 화면에서는 섞어요), e: 풀이 */
+const QUIZ = {
+  factory:{field:'제조', list:[
+    {q:'제품의 크기·모양·재료 등을 일정한 기준에 맞추어 통일하는 것은?', a:['표준화','자동화','다양화','수작업화'],
+     e:'표준화하면 부품을 서로 바꿔 끼울 수 있고, 같은 제품을 대량으로 만들기 쉬워져요.'},
+    {q:'재료를 한 층씩 쌓아 올려 입체 모양을 만드는 기술은?', a:['3D 프린팅(적층 제조)','주조','단조','절삭 가공'],
+     e:'3D 프린팅은 디지털 설계도대로 재료를 층층이 쌓아요. 복잡한 모양도 틀 없이 만들 수 있어요.'},
+    {q:'녹인 금속을 거푸집(틀)에 부어 굳혀 모양을 만드는 가공법은?', a:['주조','단조','용접','압연'],
+     e:'주조는 금속을 녹여 틀에 붓는 방법이에요. 단조는 두드려서, 압연은 롤러로 눌러서 모양을 만들어요.'},
+    {q:'금속이 녹스는 것(부식)을 막는 방법으로 알맞지 않은 것은?', a:['물에 담가 보관한다','페인트를 칠한다','기름을 바른다','도금을 한다'],
+     e:'녹은 금속이 산소·물과 만나 생겨요. 칠하기·기름 바르기·도금은 공기와 물을 막아 줘요.'},
+    {q:'일반적인 제품 제조 과정에서 재료를 「가공」한 다음 단계는?', a:['조립','설계','재료 확보','기획'],
+     e:'제조는 보통 재료 확보 → 가공 → 조립 → 검사 → 포장 순서로 이루어져요.'},
+    {q:'사람 대신 기계와 컴퓨터가 생산 설비를 스스로 움직이게 하는 것은?', a:['자동화','표준화','분업화','수공업'],
+     e:'자동화로 생산 속도와 품질이 일정해지고, 위험한 일을 사람 대신 기계가 맡을 수 있어요.'},
+    {q:'사물 인터넷·인공지능으로 공정 데이터를 모아 스스로 최적화하는 공장은?', a:['스마트 공장','가내 수공업','공방','매뉴팩처'],
+     e:'스마트 공장은 센서로 설비 상태를 실시간으로 살펴 불량과 고장을 미리 줄여요.'},
+  ]},
+  site:{field:'건설', list:[
+    {q:'철근 콘크리트에서 철근이 주로 맡는 역할은?', a:['당기는 힘(인장력)을 견딘다','무게를 가볍게 한다','물이 새지 않게 한다','색을 곱게 한다'],
+     e:'콘크리트는 누르는 힘에는 강하지만 당기는 힘에 약해요. 철근이 그 약점을 채워 줘요.'},
+    {q:'콘크리트를 만드는 재료로 알맞은 것은?', a:['시멘트·물·모래·자갈','시멘트·물만','점토·짚','철·탄소'],
+     e:'시멘트와 물이 반응해 굳으면서 모래와 자갈(골재)을 단단히 붙여 줘요.'},
+    {q:'건물과 땅 사이에 고무 받침 등을 두어 지진의 흔들림이 덜 전달되게 하는 구조는?', a:['면진 구조','조적 구조','라멘 구조','트러스 구조'],
+     e:'내진은 튼튼하게 버티는 것, 제진은 장치로 흔들림을 줄이는 것, 면진은 흔들림을 건물에 덜 전하는 거예요.'},
+    {q:'건설 과정에서 「설계」 다음에 오는 단계는?', a:['시공','계획','유지 관리','철거'],
+     e:'건설은 계획 → 설계 → 시공 → 유지 관리 순서로 진행돼요.'},
+    {q:'삼각형 모양으로 부재를 이어 다리·지붕에 쓰는, 적은 재료로 큰 힘을 견디는 구조는?', a:['트러스 구조','조적 구조','아치 구조','현수 구조'],
+     e:'삼각형은 힘을 받아도 모양이 잘 변하지 않아서 트러스 구조가 튼튼해요.'},
+    {q:'벽돌이나 돌을 하나하나 쌓아 올려 만드는 구조는?', a:['조적 구조','가구식 구조','일체식 구조','현수 구조'],
+     e:'조적 구조는 만들기 쉽지만 옆에서 미는 힘(지진)에 약한 편이에요.'},
+    {q:'건물을 짓기 전에 땅을 다지고 기초를 튼튼히 만드는 까닭은?', a:['건물 무게를 땅에 고르게 전해 기울지 않게 하려고','건물을 빨리 짓기 위해','건물을 예쁘게 꾸미려고','재료를 아끼려고'],
+     e:'기초가 약하면 건물이 한쪽으로 가라앉거나 금이 갈 수 있어요.'},
+  ]},
+  road:{field:'수송', list:[
+    {q:'자동차의 나아가는 방향을 바꾸는 장치는?', a:['조향 장치','제동 장치','현가 장치','동력 전달 장치'],
+     e:'핸들(운전대)을 돌리면 조향 장치가 바퀴의 방향을 바꿔요.'},
+    {q:'도로에서 오는 충격을 줄여 승차감을 좋게 하는 장치는?', a:['현가 장치','조향 장치','제동 장치','동력 장치'],
+     e:'현가 장치(서스펜션)는 스프링과 완충기로 차체의 흔들림을 줄여요.'},
+    {q:'달리는 자동차의 속도를 줄이거나 멈추게 하는 장치는?', a:['제동 장치','현가 장치','조향 장치','동력 전달 장치'],
+     e:'제동 장치(브레이크)는 마찰로 운동 에너지를 열에너지로 바꿔 속도를 줄여요.'},
+    {q:'수소와 산소의 반응으로 전기를 만들어 달리고 물만 내보내는 자동차는?', a:['수소 연료 전지 자동차','하이브리드 자동차','디젤 자동차','LPG 자동차'],
+     e:'수소 연료 전지 자동차는 달릴 때 배기가스 대신 물이 나와 친환경적이에요.'},
+    {q:'엔진과 전기 모터를 함께 사용하는 자동차는?', a:['하이브리드 자동차','수소 자동차','증기 자동차','전기 자동차'],
+     e:'하이브리드 자동차는 상황에 따라 엔진과 모터를 나눠 써서 연료를 아껴요.'},
+    {q:'정보 통신 기술로 교통 정보를 모아 교통 흐름을 효율적으로 관리하는 체계는?', a:['지능형 교통 체계(ITS)','일방통행','수동 신호 체계','대중교통 전용 차로'],
+     e:'버스 도착 안내, 하이패스, 실시간 신호 조절이 모두 지능형 교통 체계의 예예요.'},
+    {q:'자기력으로 선로 위에 떠서 마찰 없이 달리는 열차는?', a:['자기 부상 열차','증기 기관차','디젤 기관차','모노레일 버스'],
+     e:'선로와 닿지 않아 소음과 진동이 적고 빠르게 달릴 수 있어요.'},
+  ]},
+  net:{field:'정보 통신', list:[
+    {q:'통신이 이루어지는 과정의 순서로 알맞은 것은?', a:['송신 → 전송 → 수신','수신 → 전송 → 송신','전송 → 송신 → 수신','송신 → 수신 → 전송'],
+     e:'보내는 쪽(송신)이 신호를 만들고, 통신망으로 전달(전송)하면, 받는 쪽(수신)이 정보로 바꿔요.'},
+    {q:'은행·택배를 사칭한 문자 속 링크로 개인 정보를 빼가는 사기는?', a:['스미싱','스팸 메일','디도스 공격','저작권 침해'],
+     e:'스미싱은 문자(SMS)+피싱이에요. 모르는 링크는 누르지 말고 공식 앱·번호로 확인해요.'},
+    {q:'개인 정보를 지키는 방법으로 알맞지 않은 것은?', a:['모든 사이트에 같은 비밀번호를 쓴다','비밀번호를 주기적으로 바꾼다','공용 PC에서는 꼭 로그아웃한다','2단계 인증을 사용한다'],
+     e:'한 곳에서 비밀번호가 새면 같은 비밀번호를 쓴 다른 계정까지 모두 위험해져요.'},
+    {q:'사물에 센서와 통신 기능을 달아 인터넷으로 정보를 주고받게 하는 기술은?', a:['사물 인터넷(IoT)','가상 현실(VR)','3D 프린팅','블록체인'],
+     e:'스마트 전등, 스마트 플러그, 스마트 팜 센서가 모두 사물 인터넷의 예예요.'},
+    {q:'빛 신호로 정보를 보내 빠르고 많은 양을 전송할 수 있는 통신선은?', a:['광섬유(광케이블)','전화선','전력선','고무 호스'],
+     e:'광섬유는 빛의 전반사를 이용해 먼 거리까지 신호 손실이 적게 정보를 보내요.'},
+    {q:'파일을 잠가 놓고 풀어 주는 대가로 돈을 요구하는 악성 코드는?', a:['랜섬웨어','방화벽','백신','쿠키'],
+     e:'중요한 파일은 따로 백업하고, 출처를 모르는 파일은 열지 않아야 해요.'},
+    {q:'휴대 전화와 직접 전파를 주고받아 이동 통신을 연결해 주는 시설은?', a:['기지국','발전소','변전소','정수장'],
+     e:'휴대 전화는 가까운 기지국과 전파로 연결되고, 기지국은 유선망으로 서로 이어져요.'},
+  ]},
+  farm:{field:'생명', list:[
+    {q:'센서와 정보 통신 기술로 온도·습도·물·양분을 자동으로 조절하는 농장은?', a:['스마트 팜','계단식 논','화전','텃밭'],
+     e:'스마트 팜은 스마트폰으로도 농장 환경을 살피고 조절할 수 있어요.'},
+    {q:'해충을 잡아먹는 천적 곤충을 이용해 해충을 줄이는 방법은?', a:['생물학적 방제','화학적 방제','물리적 방제','연작'],
+     e:'생물학적 방제는 농약을 적게 써서 환경과 사람에게 더 안전해요.'},
+    {q:'미생물을 이용해 김치·된장·요구르트를 만드는 기술은?', a:['발효','부패','증류','냉동'],
+     e:'발효는 미생물이 유익한 물질을 만드는 것, 부패는 해로운 물질을 만드는 거예요.'},
+    {q:'옥수수·사탕수수·가축 분뇨 같은 생물체에서 얻는 에너지는?', a:['바이오에너지','원자력 에너지','지열 에너지','조력 에너지'],
+     e:'바이오에탄올, 바이오가스처럼 생물 자원으로 만든 연료를 바이오에너지라고 해요.'},
+    {q:'흙 없이 양분을 녹인 물(양액)에서 식물을 기르는 방법은?', a:['수경 재배','노지 재배','윤작','접목'],
+     e:'수경 재배는 실내 식물 공장처럼 좁은 곳에서도 깨끗하게 채소를 기를 수 있어요.'},
+    {q:'식물의 작은 조직을 떼어 배양해 같은 식물을 많이 얻는 기술은?', a:['조직 배양','유전자 재조합','발효','교배'],
+     e:'조직 배양으로 병이 없는 똑같은 묘목을 짧은 시간에 많이 만들 수 있어요.'},
+    {q:'한 생물의 유용한 유전자를 다른 생물에 넣어 새 성질을 갖게 하는 기술은?', a:['유전자 재조합 기술','조직 배양','수경 재배','생물학적 방제'],
+     e:'해충에 강한 작물, 인슐린을 만드는 미생물 등이 유전자 재조합 기술로 만들어졌어요.'},
+  ]},
+};
+const quizRegion = r=>{ const k = baseRegion(r); return QUIZ[k] ? k : pick(Object.keys(QUIZ)) };
+function nextQuiz(region){
+  const k = quizRegion(region), list = QUIZ[k].list;
+  let left = list.map((_,i)=>`${k}-${i}`).filter(id=>!G.quiz.asked.includes(id));
+  if(!left.length){ G.quiz.asked = G.quiz.asked.filter(id=>!id.startsWith(k+'-')); left = list.map((_,i)=>`${k}-${i}`) }
+  const id = pick(left); G.quiz.asked.push(id);
+  return {id, k, ...list[+id.split('-')[1]]};
+}
+const quizOf = id=>{ const [k,i] = id.split('-'); return QUIZ[k] && QUIZ[k].list[+i] ? {id, k, ...QUIZ[k].list[+i]} : null };
+// 카드를 고른 뒤 문제를 풀어요. 맞히면 true
+function askQuiz(region, cardEl){
+  return new Promise(done=>{
+    const qz = nextQuiz(region), R = REGIONS[qz.k], opts = shuffle(qz.a.map((t,i)=>({t, ok:i===0})));
+    const ov = $('#reward');
+    ov.innerHTML = `<div class="quiz panel" role="dialog" aria-label="기술 퀴즈">
+      <div class="qCard" id="qCard"></div>
+      <div class="qMain">
+        <div class="qField" style="--c:${R.c}">${QUIZ[qz.k].field} 기술 퀴즈 <small>맞히면 카드를 얻어요</small></div>
+        <p class="qQ">${qz.q}</p>
+        <div class="qOpts">${opts.map((o,i)=>`<button class="qOpt" data-i="${i}"><b>${i+1}</b>${o.t}</button>`).join('')}</div>
+        <div class="qExp" id="qExp" hidden></div>
+        <div class="rowBtns"><button class="btn" id="qNext" hidden>계속</button></div>
+      </div></div>`;
+    $('#qCard').append(cardEl);
+    ov.classList.add('on');
+    $$('.qOpt').forEach(b=>b.onclick=()=>{
+      const o = opts[+b.dataset.i];
+      $$('.qOpt').forEach((x,i)=>{ x.disabled = true; if(opts[i].ok) x.classList.add('right') });
+      if(!o.ok) b.classList.add('wrong');
+      G.quiz.n++; if(o.ok) G.quiz.ok++; else if(!G.quiz.wrong.includes(qz.id)) G.quiz.wrong.push(qz.id);
+      const rightT = opts.find(x=>x.ok).t;
+      $('#qExp').innerHTML = o.ok ? `<b class="ok">정답!</b> ${qz.e}` : `<b class="no">아쉬워요</b> 정답은 「${rightT}」 — ${qz.e}<br><small>이 문제는 오답 노트에 담겼어요. 카드는 얻지 못했어요.</small>`;
+      $('#qExp').hidden = false;
+      const nb = $('#qNext'); nb.hidden = false; nb.textContent = o.ok ? '카드 받기' : '계속';
+      if(o.ok){ const [x,y] = center(b); burst(x, y, ['#7dff9a','#fff','#ffd34d'], 40, {speed:6}) }
+      else { shake(b, 8, 300); $('#qCard').classList.add('lost') }
+      nb.focus();
+      nb.onclick = ()=>done(o.ok);
+    });
+  });
+}
+// 오답 노트(전투가 끝난 뒤나 지도에서 볼 수 있어요)
+function openWrongNote(){
+  const ws = G.quiz.wrong.map(quizOf).filter(Boolean);
+  $('#deckTitle').textContent = `오답 노트 · ${ws.length}문제`;
+  $('#deckNote').innerHTML = `퀴즈 ${G.quiz.ok}/${G.quiz.n} 정답. 틀린 문제를 다시 읽어 보세요.`;
+  $('#deckGrid').innerHTML = ws.length ? ws.map(w=>`<div class="wn panel"><small style="color:${REGIONS[w.k].c}">${QUIZ[w.k].field} 기술</small>
+      <p>${w.q}</p><p class="wa">정답 · <b>${w.a[0]}</b></p><p class="we">${w.e}</p></div>`).join('')
+    : '<p class="tagline">틀린 문제가 없어요. 멋져요!</p>';
+  $('#deckView').classList.add('on');
+}
+
 /* ========================= 카드 팩 보상 ========================= */
 function rollPack(kind){
   const odds = kind==='rare' ? [0,.5,1] : kind==='box' ? [.75,.97,1] : kind==='shop' ? [.5,.88,1] : [.62,.92,1];
@@ -2609,13 +2774,13 @@ function rollPack(kind){
   if(kind==='rare' && !ids.some(k=>CARDS[k].rarity==='rare')) ids[2] = pick(Object.keys(CARDS).filter(k=>CARDS[k].rarity==='rare' && !ids.includes(k)));
   return ids;
 }
-function openReward(kind, {gold=0, relic=null}={}){
+function openReward(kind, {gold=0, relic=null, quiz=null}={}){
   const ov = $('#reward'), rare = kind==='rare';
   const title = kind==='box' ? '보급 상자를 열어요' : rare ? '희귀 카드 팩 획득!' : '카드 팩 획득!';
   const loot = (gold ? `<span class="loot">${icon('coin')} 부품 +${gold}</span>` : '')
     + (relic ? `<span class="loot relicLoot">${pic(A.ui('relic-'+relic), RELICS[relic].emo)} 장비 「${RELICS[relic].name}」 — ${RELICS[relic].text}</span>` : '');
   ov.innerHTML = `${loot ? `<div class="loots">${loot}</div>` : ''}<h3>${title}</h3>
-    <div class="packbox idle" id="pack" role="button" tabindex="0" aria-label="카드 팩 열기">${pic(A.ui(rare?'pack-rare':'pack'), `<div class="packCss ${rare?'rare':''}">${rare?'🌟':'🎁'}</div>`)}</div>
+    <div class="packbox idle" id="pack" role="button" tabindex="0" aria-label="카드 팩 열기">${pic(A.ui(kind==='box'?'supply-box':rare?'pack-rare':'pack'), `<div class="packCss ${rare?'rare':''}">${rare?'🌟':'🎁'}</div>`)}</div>
     <div class="tagline">눌러서 열기</div>`;
   ov.classList.add('on');
   const pack = $('#pack');
@@ -2626,13 +2791,13 @@ function openReward(kind, {gold=0, relic=null}={}){
     burst(x, y, rare?['#ffd34d','#fff','#ff9a3c']:['#9ccaff','#fff','#c08cff'], 90, {speed:12});
     const fl = document.createElement('div'); fl.style.cssText='position:fixed;inset:0;background:#fff;z-index:130;pointer-events:none'; document.body.append(fl);
     fl.animate([{opacity:.9},{opacity:0}],{duration:450}).onfinish=()=>fl.remove();
-    showPicks(rollPack(kind), rare);
+    showPicks(rollPack(kind), rare, quiz);
   };
   pack.onclick = open; pack.onkeydown = e=>{ if(e.key==='Enter'||e.key===' ') open() };
 }
-function showPicks(ids, rare){
+function showPicks(ids, rare, quiz=null){
   const ov = $('#reward');
-  ov.innerHTML = `${rare?'<div class="rays" style="z-index:100"></div>':''}<h3>카드 1장을 골라 덱에 넣으세요</h3>
+  ov.innerHTML = `${rare?'<div class="rays" style="z-index:100"></div>':''}<h3>카드 1장을 골라 덱에 넣으세요</h3>${quiz?`<p class="tagline">고른 뒤 <b>${QUIZ[baseRegion(quiz)]?QUIZ[baseRegion(quiz)].field+' 기술':'기술'} 퀴즈</b>를 맞히면 카드를 얻어요</p>`:''}
     <div class="rewardRow">${ids.map((id,i)=>`<div class="rc hide r-${CARDS[id].rarity}" data-i="${i}"><div class="inner">${cardHTML(id)}<div class="cardback">?</div></div></div>`).join('')}</div>
     <div class="rowBtns"><button class="btn ghost" id="skipBtn">건너뛰기</button><button class="btn" id="takeBtn" disabled>덱에 넣기</button></div>`;
   const rcs = $$('.rc');
@@ -2655,8 +2820,15 @@ function showPicks(ids, rare){
   $('#skipBtn').onclick = ()=>{ ov.classList.remove('on'); advance() };
   $('#takeBtn').onclick = async ()=>{
     if(chosenI==null) return;
-    const id = ids[chosenI]; G.deck.push(mkCard(id));
-    const {c, r} = cloneCard(rcs[chosenI].querySelector('.card')); c.style.zIndex = 140; document.body.append(c);
+    const id = ids[chosenI];
+    if(quiz){
+      $('#takeBtn').onclick = null;
+      const ok = await askQuiz(quiz, rcs[chosenI].querySelector('.card'));
+      saveRun(); updateTop();
+      if(!ok){ ov.classList.remove('on'); return advance() }
+    }
+    G.deck.push(mkCard(id));
+    const {c, r} = cloneCard(quiz ? $('#qCard .card') : rcs[chosenI].querySelector('.card')); c.style.zIndex = 140; document.body.append(c);
     ov.classList.remove('on');
     const [tx,ty] = [innerWidth-60, 24];
     await c.animate([{transform:'none'},{transform:`translate(${tx-r.left-r.width/2}px,${ty-r.top-r.height/2}px) scale(.12) rotate(30deg)`,opacity:.4}],{duration:520,easing:'cubic-bezier(.5,0,.3,1)'}).finished;
@@ -2681,8 +2853,9 @@ async function endGame(win){
   const m = Math.max(1, Math.round((Date.now()-G.t0)/60000)), st = G.stats;
   $('#endStats').innerHTML = [
     ['전투', st.battles+'번'], ['물리친 몬스터', st.kills+'마리'], ['준 피해', st.dmg], ['낸 카드', st.cards+'장'],
-    ['모은 부품', st.gold], ['덱', G.deck.length+'장'], ['장비', G.relics.length+'개'], ['걸린 시간', m+'분'],
+    ['기술 퀴즈', `${G.quiz.ok}/${G.quiz.n}`], ['덱', G.deck.length+'장'], ['장비', G.relics.length+'개'], ['걸린 시간', m+'분'],
   ].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
+  $('#noteBtn').hidden = !G.quiz.n;
   go('end');
   if(win) setTimeout(()=>{ for(let i=0;i<4;i++) setTimeout(()=>burst(innerWidth*(.2+.2*i), innerHeight*.3, ['#ffd34d','#fff','#7fd1ff','#ff7a4a'], 50, {speed:9}), i*250) }, 500);
 }
@@ -2724,6 +2897,8 @@ $('#contBtn').onclick = continueRun;
 $$('[data-fs]').forEach(b=>b.onclick=toggleFS);
 $('#homeBtn').onclick = ()=>{ saveRun(); toast('여기까지 저장했어요. 다음에 이어하기로 계속해요'); showTitle() };
 $('#codexBtn').onclick = openCodex;
+$('#noteBtn').onclick = openWrongNote;
+$$('[data-note]').forEach(b=>b.onclick=openWrongNote);
 $('#storyBtn').onclick = async ()=>{ await talk(STORY.prologue, 'title'); store.set('sawPrologue', true) };
 $('#backTitle').onclick = showTitle;
 $('#departBtn').onclick = ()=>{ if(chosen) newRun(chosen) };
@@ -2742,7 +2917,7 @@ addEventListener('keydown', e=>{
 showRecord(); showContinue(); updateFsBtns();
 (window.requestIdleCallback || setTimeout)(prefetch, {timeout:2500});
 // 테스트·디버그용
-window.__game = {startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
+window.__game = {QUIZ, quizOf, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
 }
 </script>
 </body>
