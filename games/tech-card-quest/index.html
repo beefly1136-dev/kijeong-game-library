@@ -406,6 +406,16 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 .bubble::before{content:"";position:absolute;left:calc(var(--P)*-5);top:calc(var(--P)*3);width:calc(var(--P)*4);height:calc(var(--P)*4);background:#2a1d10;clip-path:polygon(100% 0,0 50%,100% 100%)}
 /* 몬스터 첫 만남 */
 #disc{z-index:155}
+#relicGet{z-index:175}
+.rgBox{width:min(440px,92vw);padding:18px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative;z-index:101}
+.rgBox .dTag{color:#111;background:var(--gold);padding:2px 14px;font-weight:700}
+.rgImg{width:clamp(80px,14vh,120px);aspect-ratio:1;display:grid;place-items:center;font-size:56px;filter:drop-shadow(0 0 14px #ffd34d88)}
+.rgImg .pic,.rgImg img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block}
+.rgBox h3{margin:2px 0 0;color:var(--gold);font-size:clamp(20px,2.6vw,26px)}
+.rgWhy{margin:0;color:#7fd1ff;font-size:14px}
+.rgText{margin:4px 0;font-size:clamp(16px,1.9vw,19px);color:#fff;font-weight:700}
+.rgNote{margin:0 0 6px;font-size:13px;color:#d9cba8;line-height:1.5}
+@media (max-height:560px){ .rgBox{padding:10px 16px 12px;gap:3px}.rgImg{width:64px}.rgNote{font-size:12px} }
 .discBox{width:min(520px,92vw);padding:18px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .discBox .dTag{color:#111;background:var(--gold);padding:2px 12px;font-weight:700;animation:blinkBtn .8s steps(2) infinite}
 .discBox .dImg{height:min(26vh,200px)}.discBox .dImg .pic,.discBox .dImg img{height:100%}
@@ -790,6 +800,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <div class="overlay" id="deckPick"></div>
 <div class="overlay" id="codexView"><h3 id="codexTitle"></h3><div class="codexGrid" id="codexGrid"></div><button class="btn" id="codexClose">닫기</button></div>
 <div class="overlay" id="disc"></div>
+<div class="overlay" id="relicGet"></div>
 <div id="talk"><div class="scene"></div><div class="shade"></div><button class="tbtn" id="talkSkip">넘기기 ▶▶</button>
   <div class="tbox panel" id="tbox"><div class="face" id="tface"></div><div class="tmain"><div class="who" id="twho"></div><div class="txt" id="ttxt"></div></div><span class="more" id="tmore">▼</span></div></div>
 <div id="chapter"></div>
@@ -1200,7 +1211,7 @@ const EVENTS = [
     {t:'안전하게 돌아간다', d:'아무 일도 없어요', run:()=>'무리하지 않고 돌아갔어요. 안전이 먼저예요.'}]},
   {id:'garage', title:'버려진 정비소', emo:'🚗', text:'먼지 쌓인 정비소에 낡은 전기차가 서 있어요. 배터리는 아직 살아 있는 것 같아요.',
    choices:[
-    {t:'배터리를 떼어 간다', d:'장비 「비상 배터리」', if:()=>!hasRelic('battery'), run:()=>{ gainRelic('battery'); return '비상 배터리를 얻었어요!' }},
+    {t:'배터리를 떼어 간다', d:'장비 「비상 배터리」', if:()=>!hasRelic('battery'), run:()=>{ gainRelic('battery', '탐험 사건에서 고장 난 차의 배터리를 떼어 왔어요'); return '비상 배터리를 얻었어요!' }},
     {t:'차를 정비해서 타고 간다', d:'체력 12 회복', hero:{tran:'체력 22 회복'},
      run:()=>{ const n = G.hero.key==='tran'?22:12; healRun(n); return `편하게 이동하며 쉬었어요. 체력 ${n} 회복!` }}]},
   {id:'phish', title:'수상한 메시지', emo:'📱', text:'통신기에 메시지가 도착했어요.\n「축하합니다! 무료 부품 1000개 당첨! 지금 바로 링크를 누르세요 ▶ free-buhum.xyz」',
@@ -1223,7 +1234,7 @@ const EVENTS = [
   {id:'solar', title:'낡은 태양광 패널', emo:'☀️', text:'먼지에 덮인 태양광 패널을 발견했어요. 닦고 고치면 다시 전기를 만들 수 있을 것 같아요.',
    choices:[
     {t:'패널을 고친다', d:'체력 -6, 장비 「태양광 충전기」', if:()=>!hasRelic('solar'),
-     run:()=>{ loseHp(6); gainRelic('solar'); return '손을 좀 다쳤지만, 태양광 충전기를 만들었어요!' }},
+     run:()=>{ loseHp(6); gainRelic('solar', '탐험 사건에서 낡은 태양광 패널로 직접 만들었어요'); return '손을 좀 다쳤지만, 태양광 충전기를 만들었어요!' }},
     {t:'튼튼한 유리판만 챙긴다', d:'카드 「튼튼한 벽」', run:()=>{ G.deck.push(mkCard('wall')); return '카드 「튼튼한 벽」을 얻었어요.' }}]},
   {id:'lab', title:'버려진 연구실', emo:'🔬', text:'칠판에 몬스터에 대한 연구 기록이 빼곡하게 남아 있어요.',
    choices:[
@@ -1435,12 +1446,45 @@ function relicsHTML(){
   return G.relics.map(k=>`<button class="relic" data-r="${k}" title="${RELICS[k].name}: ${RELICS[k].text}">${pic(A.ui('relic-'+k), `<span>${RELICS[k].emo}</span>`)}</button>`).join('');
 }
 function bindRelics(root){
-  root.querySelectorAll('.relic').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const r = RELICS[b.dataset.r]; toast(`${r.emo} ${r.name} — ${r.text}`, 2600) });
+  root.querySelectorAll('.relic').forEach(b=>{
+    b.title = '';
+    b.onclick = ev=>{ ev.stopPropagation(); showTip(b, relicTip(b.dataset.r)) };
+  });
 }
-function gainRelic(k){
+const relicTip = k=>{ const r = RELICS[k]; return `<b>${r.name}</b><br>${r.text}${G && G.relicFrom && G.relicFrom[k] ? `<br><small style="color:#d9cba8">얻은 곳 · ${G.relicFrom[k]}</small>` : ''}` };
+// 장비를 얻으면 어디서 왜 얻었는지 큰 안내창으로 알려 줘요(여러 개면 차례로)
+function gainRelic(k, why='장비를 얻었어요'){
   if(hasRelic(k)) return;
   G.relics.push(k);
+  (G.relicFrom ||= {})[k] = why;
   if(k==='helmet'){ G.maxHp += 10; G.hp += 10 }
+  relicGet(k, why);
+}
+let relicQ = Promise.resolve();
+function relicGet(k, why){
+  return relicQ = relicQ.then(()=>new Promise(res=>{
+    const r = RELICS[k], ov = $('#relicGet'); hideTip();
+    ov.innerHTML = `<div class="rgBox panel" role="dialog" aria-label="장비 획득">
+      <span class="dTag">장비 획득!</span>
+      <div class="rgImg">${pic(A.ui('relic-'+k), `<span>${r.emo}</span>`)}</div>
+      <h3>${r.name}</h3>
+      <p class="rgWhy">${why}</p>
+      <p class="rgText">${r.text}</p>
+      <p class="rgNote">장비는 따로 쓰지 않아도 계속 효과가 있어요. 장비 칸의 그림을 누르면 다시 볼 수 있어요.</p>
+      <button class="btn" id="rgOk">좋아요!</button></div>`;
+    ov.classList.add('on');
+    ov.firstChild.animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1.05)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:300,easing:'ease-out'});
+    const [x,y] = center(ov.querySelector('.rgImg')); burst(x, y, ['#ffd34d','#fff','#7fd1ff'], 50, {speed:7});
+    const close = ()=>{
+      ov.classList.toggle('on', false); document.removeEventListener('keydown', key, true);
+      $$('.relics').forEach(el=>{ el.innerHTML = relicsHTML(); bindRelics(el) });
+      res();
+    };
+    const key = e=>{ if(e.key==='Enter'||e.key==='Escape'||e.key===' '){ e.preventDefault(); e.stopPropagation(); close() } };
+    document.addEventListener('keydown', key, true);
+    $('#rgOk').onclick = close;
+    $('#rgOk').focus();
+  }));
 }
 function relicPing(k){
   const el = $(`.relic[data-r="${k}"]`); if(el){ el.animate([{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:400,easing:'steps(4)'}) }
@@ -1460,7 +1504,7 @@ function saveRun(){
   if(!G) return;
   store.set('save', {v:SAVE_V, hero:G.hero.key, hp:G.hp, maxHp:G.maxHp, gold:G.gold, relics:G.relics,
     deck:G.deck.map(c=>[c.id, c.up?1:0]), act:G.act, step:G.step, map:G.map, path:G.path,
-    seen:[...G.seen], events:[...G.events], camps:G.camps, stats:G.stats, quiz:G.quiz, played:Date.now()-G.t0, at:Date.now()});
+    seen:[...G.seen], events:[...G.events], camps:G.camps, stats:G.stats, quiz:G.quiz, relicFrom:G.relicFrom||{}, played:Date.now()-G.t0, at:Date.now()});
 }
 function readSave(){
   const d = store.get('save', null);
@@ -1471,7 +1515,7 @@ function loadRun(d){
   G = {hero:heroOf(d.hero), hp:d.hp, maxHp:d.maxHp, gold:d.gold, relics:d.relics.filter(k=>RELICS[k]),
        deck:d.deck.filter(([id])=>CARDS[id]).map(([id,up])=>({...mkCard(id), up:!!up})),
        act:d.act||1, step:d.step, map:d.map, path:d.path, seen:new Set(d.seen), events:new Set(d.events), camps:d.camps||0,
-       stats:d.stats, quiz:{ok:0, n:0, wrong:[], asked:[], ...d.quiz}, t0:Date.now()-(d.played||0)};
+       stats:d.stats, quiz:{ok:0, n:0, wrong:[], asked:[], ...d.quiz}, relicFrom:d.relicFrom||{}, t0:Date.now()-(d.played||0)};
 }
 function showContinue(){
   const d = readSave(), b = $('#contBtn'), info = $('#contInfo'), st = $('#startBtn');
@@ -1589,6 +1633,8 @@ async function newRun(hero){
        stats:{kills:0, dmg:0, cards:0, turns:0, gold:0, battles:0}, quiz:{ok:0, n:0, wrong:[], asked:[]}, t0:Date.now()};
   record.runs++; store.set('record', record);
   await talk(STORY.brief, 'base');
+  G.relicFrom = {[hero.relic]: `${hero.name}의 시작 장비`};
+  await relicGet(hero.relic, `${hero.name}이(가) 처음부터 가지고 출발하는 시작 장비예요`);
   showMap();
 }
 
@@ -1786,6 +1832,7 @@ function decodeAll(srcs, cap=900){
   });
   return Promise.race([Promise.all(ps), sleep(cap)]);
 }
+const NODE_GO = {battle:'싸우러 가기', elite:'정예에 도전하기', explore:'살펴보러 가기', camp:'쉬어 가기', shop:'구경하러 가기', boss:'보스에게 도전하기'};
 const NODE_DESC = {
   battle :'이 지역 몬스터와 싸워요. 이기면 카드 팩과 부품을 얻어요.',
   elite  :'강한 정예 몬스터가 기다려요. 이기면 희귀 카드 팩과 장비를 얻어요.',
@@ -1835,7 +1882,7 @@ function nodePopup(n){
       <p>${NODE_DESC[n.type]}</p>
       ${mons.length ? `<p class="npMon">${n.type==='battle'?'나올 수 있는 몬스터':'몬스터'}: ${mons.map(k=>ENEMIES[k].name).join(', ')}${G.act>1&&n.type!=='boss'?' <b style="color:#e2c6ff">(오염 강화)</b>':''}</p>` : ''}
       <p class="npMon">${statusLine()}</p>
-      <div class="rowBtns"><button class="btn ghost" id="npBack">되돌아가기</button><button class="btn" id="npGo">들어가기</button></div></div>`;
+      <div class="rowBtns"><button class="btn ghost" id="npBack">다른 곳 고르기</button><button class="btn" id="npGo">${NODE_GO[n.type]}</button></div></div>`;
     ov.classList.add('on');
     ov.querySelector('.npBox').animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:260,easing:'steps(5)'});
     const close = v=>{ ov.classList.remove('on'); document.removeEventListener('keydown', key, true); res(v) };
@@ -1971,7 +2018,7 @@ function showShop(){
     $$('#shopRow .ware[data-i]').forEach(b=>b.onclick=()=>{
       const s = stock[+b.dataset.i]; if(s.sold || G.gold<s.price) return;
       G.gold -= s.price; s.sold = true;
-      if(s.kind==='card') G.deck.push(mkCard(s.id)); else gainRelic(s.id);
+      if(s.kind==='card') G.deck.push(mkCard(s.id)); else gainRelic(s.id, '고물상에서 부품을 주고 샀어요');
       const [x,y] = center(b); burst(x, y, ['#ffd34d','#fff'], 30, {speed:6});
       $('#shopSay').textContent = '삐빅! 좋은 선택이에요!';
       render(); updateTop();
@@ -2614,7 +2661,7 @@ async function victory(){
   if(hasRelic('magnet')) gold += 15;
   gainGold(gold);
   const relic = kind==='elite' ? pick(RELIC_POOL.filter(k=>!hasRelic(k))) : null;
-  if(relic) gainRelic(relic);
+  if(relic) gainRelic(relic, '정예 몬스터를 물리친 보상이에요');
   openReward(kind==='elite' ? 'rare' : 'normal', {gold, relic, quiz:region});
 }
 // 보스 체력이 절반 아래로 떨어지면 한 번 분노해요
