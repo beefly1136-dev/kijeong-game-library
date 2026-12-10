@@ -135,23 +135,23 @@ const G = [
   ['쉼터(캠프)','bg/camp','ok',SAME+BG('a small safe campsite at night in a ruined tech world, tents, crates and a toolbox, warm orange light in the middle where a campfire will be placed')],
   ['탐험 장소','bg/explore','ok',SAME+BG('a quiet overgrown ruin of an old technology lab with vines, broken machines and sunbeams through the roof, a mysterious discovery spot')],
  ]},
- {t:'1-1. 장비·고물상·사건 (새로 추가)', n:'정사각 · 흰 배경 · assets/ui/', d:'고물상 로봇, 장비 12종, 사건 6장은 배경을 지우고 게임에 넣었어요. 남은 사건 그림 3장(태양광 패널·연구실·보급 상자)만 더 뽑으면 돼요.', items:[
+ {t:'1-1. 장비·고물상·사건 (새로 추가)', n:'정사각 · 흰 배경 · assets/ui/', d:'고물상 로봇, 장비 12종, 사건 9장 모두 배경을 지우고 게임에 넣었어요.', items:[
   ['고물상 로봇 고물이','ui/merchant','ok',UI('a small friendly scrap-merchant robot with a round head, one big glowing eye, a backpack piled with junk and gears, waving one hand')],
   ...[['만능 렌치','wrench','a big adjustable wrench'],['H빔 방패','hbeam','a tower shield built from a riveted steel H-beam'],['바퀴 부츠','wheel','a leather boot with small glowing wheels on the heel'],['데이터 수정','crystal','a floating cyan crystal with wifi rings'],['DNA 지팡이','dna','a wooden staff head twisting into a green DNA helix'],['안전모','helmet','a yellow construction hard hat'],['센서 고글','goggles','brass goggles with glowing red sensor lenses'],['윤활유 캔','oil','a small oil can with a long spout'],['비상 배터리','battery','a chunky green emergency battery'],['태양광 충전기','solar','a small foldable solar panel charger'],['자석 장갑','magnet','a work glove with a red horseshoe magnet'],['경량 소재 배낭','backpack','a light high-tech backpack with straps']]
      .map(([n,k,w])=>['장비 · '+n,'ui/relic-'+k,'ok',ICON(w)]),
   ...[['멈춘 컨베이어 벨트','conveyor','a stopped factory conveyor belt with half-built parts'],['끊어진 다리','bridge','a broken bridge over a canyon'],['버려진 정비소','garage','an old electric car in a dusty garage'],['수상한 메시지','phish','a smartphone showing a suspicious prize message with a fishing hook'],['오염된 우물','well','an old well with murky green water'],['버려진 3D 프린터','printer','a dusty 3D printer printing a small gear'],['낡은 태양광 패널','solar','a dusty cracked solar panel'],['버려진 연구실','lab','a microscope and a chalkboard full of monster notes'],['보급 상자','supply','a supply crate with a small parachute']]
-     .map(([n,k,w])=>['사건 · '+n,'ui/event-'+k,['solar','lab','supply'].includes(k)?'need':'ok',ICON(w)]),
+     .map(([n,k,w])=>['사건 · '+n,'ui/event-'+k,'ok',ICON(w)]),
  ]},
  {t:'2. 몬스터', n:'세로형 · 흰 배경 · assets/monsters/', d:'11종 모두 배경을 지우고 게임에 넣었어요.', items:[
   ['녹슨 톱니 골렘 외 8종','monsters/gear 등 9개','ok',null],
   ['누수 파이프 뱀','monsters/pipe','ok',MON('a serpent monster made of leaking cracked water pipes and valves, water spraying from its joints, a broken faucet as its head, rusty bolts, puddles under it')],
   ['곰팡이 포자 덩어리','monsters/mold','ok',MON('a blob monster made of fuzzy green and grey mold on rotten crops, puffing clouds of spores, mushroom caps on its back, small sleepy angry eyes')],
  ]},
- {t:'3. 카드', n:'세로형 2:3 · 600×900 · assets/ui/', d:'카드 틀 3장과 뒷면 1장이에요. 그림 창과 이름 띠는 비워 두고, 글자는 게임이 써요.', items:[
-  ['공격 카드 틀','ui/card-frame-attack','need',UI('an empty vertical trading card frame, 2:3 portrait, red and brass metal border with small gear rivets, a blank title banner at the top, a large empty rectangular picture window in the upper half, a blank parchment text box in the lower half, a round empty gem socket at the top-left corner for the cost')],
-  ['기술 카드 틀','ui/card-frame-skill','need',SAME+UI('the same empty card frame design but with a blue and steel border with circuit line details')],
-  ['능력 카드 틀','ui/card-frame-power','need',SAME+UI('the same empty card frame design but with a gold and purple border with glowing crystal details')],
-  ['카드 뒷면','ui/card-back','need',SAME+UI('the back side of a vertical trading card, 2:3 portrait, dark navy with a large brass compass and gear emblem in the center, ornate border')],
+ {t:'3. 카드', n:'세로형 2:3 · 600×900 · assets/ui/', d:'카드 틀 3장과 뒷면 모두 게임에 넣었어요. 비용·이름·그림·설명 자리를 틀에 맞춰 배치했어요.', items:[
+  ['공격 카드 틀','ui/card-frame-attack','ok',UI('an empty vertical trading card frame, 2:3 portrait, red and brass metal border with small gear rivets, a blank title banner at the top, a large empty rectangular picture window in the upper half, a blank parchment text box in the lower half, a round empty gem socket at the top-left corner for the cost')],
+  ['기술 카드 틀','ui/card-frame-skill','ok',SAME+UI('the same empty card frame design but with a blue and steel border with circuit line details')],
+  ['능력 카드 틀','ui/card-frame-power','ok',SAME+UI('the same empty card frame design but with a gold and purple border with glowing crystal details')],
+  ['카드 뒷면','ui/card-back','ok',SAME+UI('the back side of a vertical trading card, 2:3 portrait, dark navy with a large brass compass and gear emblem in the center, ornate border')],
  ]},
  {t:'4. 카드 팩·보상', n:'세로형 · 흰 배경 · assets/ui/', d:'전투에서 이기면 여는 카드 팩과, 탐험 칸의 보급 상자예요.', items:[
   ['카드 팩','ui/pack','need',UI('a sealed foil booster card pack, vertical, blue and brass wrapper with a gear and compass emblem, crimped top and bottom edges, shiny highlights')],
@@ -159,11 +159,12 @@ const G = [
   ['보급 상자','ui/supply-box','need',SAME+UI('a closed wooden and iron supply crate with brass corners and a glowing lock, an exploration treasure box')],
   ['모닥불','ui/campfire','need',SAME+UI('a cozy campfire made with scrap metal pieces and logs, bright orange flames, small sparks')],
  ]},
- {t:'5. 원정 지도 칸', n:'1:1 · 256×256 · 흰 배경 · assets/ui/', d:'지도 위의 둥근 칸 5종이에요. 같은 동그란 메달 모양으로 맞춰요.', items:[
-  ['전투 칸','ui/node-battle','need',UI('a round medallion map marker, brass rim, a crossed sword and wrench symbol in the center, 1:1')],
-  ['정예 전투 칸','ui/node-elite','need',SAME+UI('the same round medallion map marker with a red rim and a horned skull with gear symbol in the center')],
+ {t:'5. 원정 지도 칸', n:'1:1 · 256×256 · 흰 배경 · assets/ui/', d:'지도 위의 둥근 칸이에요. 전투·정예 메달은 넣었고, 쉼터·탐험·고물상·보스 메달 4개가 남았어요. 같은 동그란 메달 모양으로 맞춰요.', items:[
+  ['전투 칸','ui/node-battle','ok',UI('a round medallion map marker, brass rim, a crossed sword and wrench symbol in the center, 1:1')],
+  ['정예 전투 칸','ui/node-elite','ok',SAME+UI('the same round medallion map marker with a red rim and a horned skull with gear symbol in the center')],
   ['쉼터 칸','ui/node-camp','need',SAME+UI('the same round medallion map marker with a green rim and a small campfire symbol in the center')],
   ['탐험 칸','ui/node-explore','need',SAME+UI('the same round medallion map marker with a teal rim and a compass with question mark symbol in the center')],
+  ['고물상 칸','ui/node-shop','need',SAME+UI('the same round medallion map marker with a bronze rim and a small hex nut with a coin symbol in the center, 1:1')],
   ['보스 칸','ui/node-boss','need',SAME+UI('a larger version of the same medallion map marker with a dark purple and gold rim and a crowned monster face symbol in the center')],
  ]},
  {t:'6. 버튼·체력바·패널', n:'흰 배경 · assets/ui/', d:'버튼은 가로로 긴 판만 뽑아요. 글자는 게임이 써요.', items:[
