@@ -921,6 +921,7 @@ function toast(msg, ms=1300){const t=$('#toast');t.textContent=msg;t.classList.a
 async function go(id){
   const c = $('#curtain');
   await c.animate([{opacity:0},{opacity:1}],{duration:180,fill:'forwards'}).finished;
+  $('#bubble')?.remove();
   $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
   await c.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}).finished;
 }
@@ -1309,7 +1310,9 @@ function showEvent(region){
   const pool = EVENTS.filter(e=>!G.events.has(e.id));
   const ev = pick(pool.length ? pool : EVENTS);
   G.events.add(ev.id);
-  $('#evBg').className = 'scene bg-' + region + ' dim';
+  // 연구실·기계 사건은 탐험 장소 배경, 나머지는 그 지역 배경
+  const place = ['lab','printer','solar','garage','supply'].includes(ev.id) ? 'explore' : region;
+  $('#evBg').className = 'scene bg-' + place + ' dim';
   $('#evArt').innerHTML = pic(A.ui('event-'+ev.id), `<span class="evEmo">${ev.emo}</span>`);
   $('#evTitle').textContent = ev.title;
   $('#evText').textContent = ev.text;

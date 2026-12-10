@@ -122,18 +122,18 @@ const H = [
 
 const G = [
  {t:'0. 주인공 (재디자인)', n:'세로형 3:4 · 흰 배경 · design/source/', d:'던전 탐험 RPG 모험가(전사·수호 기사·도적·마법사·드루이드)에 담당 기술을 한 스푼 넣었어요. 10장 모두 배경을 지우고 게임에 넣었어요. 상반신은 대화 장면과 전투 초상화에 쓰여요.', items:H.flatMap(([n,k,w],i)=>[[n+' · 전신','heroes/'+k+'-full','ok',HERO_FULL(w,i===0)],[n+' · 상반신','heroes/'+k+'-bust','ok',HERO_BUST(w)]])},
- {t:'1. 배경', n:'16:9 · 1920×1080 · assets/bg/', d:'타이틀·기지·지도·녹슨 공장은 넣었어요(오른쪽 아래 제미나이 표시는 잘라 냈어요). 남은 지역 배경은 이야기 장면과 탐사 사건 배경으로도 쓰여요. 같은 대화창에서 이어서 뽑아요.', items:[
+ {t:'1. 배경', n:'16:9 · 1920×1080 · assets/bg/', d:'11장 모두 넣었어요(오른쪽 아래 제미나이 표시는 잘라 냈어요). 지역 배경은 전투·지역 소개 대화·탐사 사건에, 탐험 장소 배경은 연구실·기계 사건에 쓰여요.', items:[
   ['타이틀','bg/title','ok',BG('an epic view of a broken technology world at dusk: rusty factories, cracked bridges, tangled power lines and a glowing data tower on the horizon, a winding path leading into it')],
   ['탐험대 기지(선택 화면)','bg/base','ok',SAME+BG('a cozy exploration base camp workshop at night, workbenches with tools, maps pinned on wooden boards, lanterns and a large window to the broken tech world')],
   ['원정 지도','bg/map','ok',SAME+PXR('320x180', 6)+'top-down old parchment exploration map of a broken technology world, five regions from left to right: rusty factory, collapsed construction site, jammed highway, glowing data sea, withered farm, and a dark waste mountain at the far right, faint dotted paths, empty space for map markers'+NOTXT],
   ['녹슨 공장','bg/factory','ok',SAME+BG('inside a dark abandoned rusty factory, broken conveyor belts, giant gears, dripping oil, orange sparks, dim hanging lamps')],
-  ['무너진 공사장','bg/site','need',SAME+BG('a collapsed construction site at sunset, cracked concrete slabs, bent rebar, a toppled crane, leaking pipes and dust in the air')],
-  ['막힌 고속도로','bg/road','need',SAME+BG('a jammed highway under smoggy red sky, abandoned cars bumper to bumper, broken traffic lights, thick exhaust haze')],
-  ['데이터 바다','bg/net','need',SAME+BG('an underwater digital sea made of glowing data, floating circuit patterns, broken fiber cables like seaweed, deep blue and violet light')],
-  ['시든 농장','bg/farm','need',SAME+BG('a withered smart farm greenhouse, wilted crops, cracked soil, broken sprinklers, sickly yellow-green light')],
-  ['폐기물 산(보스)','bg/dump','need',SAME+BG('the foot of a towering mountain of industrial waste and e-waste, toxic green glow, dark stormy sky, ominous boss arena')],
-  ['쉼터(캠프)','bg/camp','need',SAME+BG('a small safe campsite at night in a ruined tech world, tents, crates and a toolbox, warm orange light in the middle where a campfire will be placed')],
-  ['탐험 장소','bg/explore','need',SAME+BG('a quiet overgrown ruin of an old technology lab with vines, broken machines and sunbeams through the roof, a mysterious discovery spot')],
+  ['무너진 공사장','bg/site','ok',SAME+BG('a collapsed construction site at sunset, cracked concrete slabs, bent rebar, a toppled crane, leaking pipes and dust in the air')],
+  ['막힌 고속도로','bg/road','ok',SAME+BG('a jammed highway under smoggy red sky, abandoned cars bumper to bumper, broken traffic lights, thick exhaust haze')],
+  ['데이터 바다','bg/net','ok',SAME+BG('an underwater digital sea made of glowing data, floating circuit patterns, broken fiber cables like seaweed, deep blue and violet light')],
+  ['시든 농장','bg/farm','ok',SAME+BG('a withered smart farm greenhouse, wilted crops, cracked soil, broken sprinklers, sickly yellow-green light')],
+  ['폐기물 산(보스)','bg/dump','ok',SAME+BG('the foot of a towering mountain of industrial waste and e-waste, toxic green glow, dark stormy sky, ominous boss arena')],
+  ['쉼터(캠프)','bg/camp','ok',SAME+BG('a small safe campsite at night in a ruined tech world, tents, crates and a toolbox, warm orange light in the middle where a campfire will be placed')],
+  ['탐험 장소','bg/explore','ok',SAME+BG('a quiet overgrown ruin of an old technology lab with vines, broken machines and sunbeams through the roof, a mysterious discovery spot')],
  ]},
  {t:'1-1. 장비·고물상·사건 (새로 추가)', n:'정사각 · 흰 배경 · assets/ui/', d:'이번에 생긴 장비 12종, 고물상 로봇, 탐사 사건 그림이에요. 그림이 없으면 지금처럼 이모지로 보여요.', items:[
   ['고물상 로봇 고물이','ui/merchant','need',UI('a small friendly scrap-merchant robot with a round head, one big glowing eye, a backpack piled with junk and gears, waving one hand')],
