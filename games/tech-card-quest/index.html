@@ -128,7 +128,7 @@ img{-webkit-user-drag:none;image-rendering:auto}
 .blk.on{display:inline-flex}
 .sts{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:20px}
 .st{display:inline-flex;align-items:center;gap:2px;font-size:12px;padding:1px 6px;border-radius:6px;background:#000b;box-shadow:0 0 0 1px #fff3}
-.st.str{color:#ffb35a}.st.weak{color:#c9a6ff}.st.vuln{color:#ff8f8f}.st.auto{color:#9fd6ff}
+.st.str{color:#ffb35a}.st.weak{color:#c9a6ff}.st.vuln{color:#ff8f8f}.st.auto{color:#9fd6ff}.st.regen{color:#7dff9a}.st.draw,.st.next{color:#ffe27a}
 .enemy.aim .body{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 16px #ff5a3c)}
 .enemy.aimable .body{cursor:crosshair}
 .enemy.dead{pointer-events:none}
@@ -585,6 +585,91 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 .node:has(img) .pic{position:absolute;inset:-10%;display:block}
 .node:has(img) .pic img{width:100%;height:100%;object-fit:contain;display:block}
 .node.open:has(img):hover,.node.open:has(img):focus-visible{box-shadow:none;filter:brightness(1.18) drop-shadow(0 0 var(--P2) #fff)}
+/* ============ 아이콘·글자 크기 키우기 ============ */
+.topbar{font-size:15px}.tbtn{font-size:15px}.tbtn .ic{width:1.25em;height:1.25em}
+.piles{font-size:15px;gap:8px}
+.pile{min-height:42px;cursor:pointer;color:#e8dcc0}
+.pile b{font-size:20px}
+.pile .ic,.pile .ico img{width:1.45em;height:1.45em}
+.intent{font-size:18px;min-height:34px;padding:4px 10px;gap:8px;cursor:help}
+.intent .ic,.intent .ico img{width:1.15em;height:1.15em}
+.intent>span{display:inline-flex;align-items:center;gap:2px}
+.st,.blk{font-size:14px;padding:2px 7px;cursor:help}
+.st .ic,.blk .ic{width:1.15em;height:1.15em}
+.relic{width:50px;height:50px;font-size:26px}
+.relic img{width:42px;height:42px}
+.relics.small .relic{width:40px;height:40px;font-size:20px}
+.relics.small .relic img{width:34px;height:34px}
+@media (max-width:760px),(max-height:560px){
+  .pile{min-height:36px}.pile b{font-size:16px}.piles{font-size:14px}
+  .intent{font-size:15px;min-height:28px;padding:2px 7px;gap:5px}
+  .st,.blk{font-size:12px}
+  #mapRelics .relic{width:40px;height:40px}#mapRelics .relic img{width:33px;height:33px}
+  .relics.small .relic{width:32px;height:32px}.relics.small .relic img{width:27px;height:27px}
+}
+/* ============ 설명 말풍선(몬스터 예고·상태 이상) ============ */
+.tip{position:fixed;z-index:180;width:max-content;max-width:min(320px,80vw);padding:10px 14px;font-size:15px;line-height:1.55;color:#f6ecd4;pointer-events:none;
+  --face:#1d1b26;--hi:#4a4458;--lo:#0b0a10;--edge:var(--gold);background:var(--face);
+  box-shadow:0 var(--nP) 0 0 var(--edge),0 var(--P) 0 0 var(--edge),var(--nP) 0 0 0 var(--edge),var(--P) 0 0 0 var(--edge),0 var(--P2) 0 0 #000a}
+.tip b{color:var(--gold)}
+.tip .row{display:flex;gap:6px;align-items:flex-start;margin-top:4px}
+.tip .row .ic{flex:none;margin-top:.2em}
+.tip .atk{color:#ff8f7a}.tip .def{color:#9ccaff}.tip .buf{color:#ffb35a}.tip .deb{color:#c9a6ff}
+/* ============ 고를 카드 확대·기울이기 ============ */
+.rc,.dp,.ware{--rx:0deg;--ry:0deg}
+.rc .card,.dp .card,.ware .card{transition:transform .16s ease-out,box-shadow .2s}
+.rc:not(.hide):hover,.dp:hover,.ware:not(:disabled):hover{z-index:6}
+.rc:not(.hide):hover .card,.dp:hover .card,.ware:not(:disabled):hover>.card{
+  transform:perspective(700px) translateY(-6%) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.14);animation:cardFloat 1.4s ease-in-out .16s infinite}
+.rc.pick .card{transform:perspective(700px) translateY(-8%) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.1)}
+@keyframes cardFloat{50%{translate:0 calc(var(--P)*-2)}}
+.dp:hover{transform:none}
+.ware:hover:not(:disabled){transform:none}
+.card .glare{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .2s;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),#ffffff66,transparent 45%)}
+.rc:not(.hide):hover .glare,.dp:hover .glare,.ware:not(:disabled):hover .glare{opacity:1}
+/* ============ 손에서 카드 고르기(교체·복사 등) ============ */
+#handPick{z-index:125}
+#handPick .deckGrid{position:relative;z-index:101}
+#handPick .note{color:#d9cba8;font-size:15px;margin:-10px 0 0;text-align:center;position:relative;z-index:101}
+/* ============ 더미 보기 ============ */
+.deckNote{max-width:min(720px,92vw);margin:-8px 0 0;font-size:15px;line-height:1.6;color:#f3e6c6;text-align:center;padding:8px 16px;position:relative;z-index:101}
+.deckNote:empty{display:none}
+/* ============ 지도: 미니 캐릭터와 칸 안내 ============ */
+.token.chibi{background:none;box-shadow:none;overflow:visible;border-radius:0;width:clamp(40px,4.4vw,56px);aspect-ratio:16/20;transform:translate(-50%,-112%);
+  transition:left .7s linear,top .7s linear}
+.token.chibi img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block;animation:idleBob 1s steps(2) infinite;transform-origin:50% 100%}
+.token.chibi.walk img{animation:walkBob .22s steps(2) infinite}
+.token.chibi.back img{scale:-1 1}
+.token.chibi::after{content:"";position:absolute;left:18%;right:18%;bottom:-4%;height:12%;background:#0006;z-index:-1;clip-path:polygon(15% 0,85% 0,100% 50%,85% 100%,15% 100%,0 50%)}
+@keyframes idleBob{50%{transform:translateY(calc(var(--P)*-1))}}
+@keyframes walkBob{0%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(calc(var(--P)*-3)) rotate(4deg)}}
+#nodePop{z-index:150}
+.npBox{width:min(540px,92vw);padding:22px 24px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;--edge:var(--rc,var(--line))!important}
+.npArt{width:clamp(120px,22vh,180px);aspect-ratio:1;display:grid;place-items:center;font-size:clamp(70px,13vh,110px);color:#3b2a14;position:relative}
+.npArt .pic,.npArt img{width:100%;height:100%;object-fit:contain}
+.npArt .fb .ic{width:1em;height:1em}
+.npArt.noimg{background:#e8d3a3;box-shadow:inset 0 0 0 var(--P) #3b2a14,0 0 0 var(--P2) var(--rc,#3b2a14)}
+.npType{display:inline-block;padding:3px 14px;font-weight:700;font-size:clamp(16px,2.2vw,20px);background:var(--rc,#c9a457);color:#111}
+.npBox h3{font-size:clamp(26px,4vw,38px)}
+.npBox p{margin:0;font-size:clamp(14px,1.9vw,17px);line-height:1.65;color:#f3e6c6}
+.npBox .npMon{font-size:14px;color:#d9cba8}
+.npBox .rowBtns{margin-top:6px}
+@media (max-height:560px){
+  .npBox{padding:12px 18px 14px;gap:6px;max-height:96vh}
+  .npArt{width:clamp(56px,20vh,110px);font-size:clamp(40px,12vh,70px)}
+  .npBox h3{font-size:22px}.npBox p{font-size:13px;line-height:1.45}.npBox .npMon{font-size:12px}
+  .npBox .btn{min-height:40px;padding:8px 20px;font-size:16px}
+}
+/* ============ 2지역: 오염이 짙어진 곳 ============ */
+.scene.a2{filter:brightness(.72) saturate(1.35) hue-rotate(-28deg)}
+.scene.a2::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#7b2cbf22,#3a0a5a77);z-index:0}
+.enemy.a2 .body .pic img{filter:drop-shadow(0 0 var(--P) #c08cff) drop-shadow(0 0 var(--P) #7b2cbf)}
+.enemy.a2 .plate .nm{color:#e2c6ff}
+.enemy.core .body .pic img{filter:hue-rotate(170deg) saturate(1.6) brightness(1.1) drop-shadow(0 0 var(--P2) #7fd1ff)}
+.pic.core img{filter:hue-rotate(170deg) saturate(1.6)}
+.tbox .face.core img{filter:hue-rotate(170deg) saturate(1.6)}
+.actTag{display:inline-block;padding:0 8px;margin-right:6px;background:#7b2cbf;color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -666,7 +751,10 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 </section>
 
 <div class="overlay" id="reward"></div>
-<div class="overlay" id="deckView"><h3 id="deckTitle"></h3><div class="deckGrid" id="deckGrid"></div><button class="btn" id="deckClose">닫기</button></div>
+<div class="overlay" id="deckView"><h3 id="deckTitle"></h3><p class="deckNote panel" id="deckNote"></p><div class="deckGrid" id="deckGrid"></div><button class="btn" id="deckClose">닫기</button></div>
+<div class="overlay" id="handPick"></div>
+<div class="overlay" id="nodePop"></div>
+<div class="tip" id="tip" hidden></div>
 <svg class="arrow" id="arrow"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b3d" stroke="none" style="animation:none;filter:none"/></marker></defs><path id="arrowPath" marker-end="url(#ah)"/></svg>
 <div class="overlay" id="deckPick"></div>
 <div class="overlay" id="codexView"><h3 id="codexTitle"></h3><div class="codexGrid" id="codexGrid"></div><button class="btn" id="codexClose">닫기</button></div>
@@ -741,6 +829,8 @@ const ICON = {
   gem:'M6 3h12l4 6-10 12L2 9zm1.2 2L5 9h4l1.5-4zm5.3 0L14 9h4l-2.2-4zM5.5 11l5 6-2-6zm8 0l-2 6 5-6z',
   book:'M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zm18 0h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z',
   regen:'M12 21c-5-3-8-6-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4-3 7-8 10zm-1-12v3H8v2h3v3h2v-3h3v-2h-3V9z',
+  draw:'M8 2h11v15H8zM5 5h2v14h10v2H5zm7 4h3v2h-3v3h-2v-3H8V9h2V6h2z',
+  next:'M4 4h9v16H4zm11 4l6 4-6 4v-3h-1v-2h1z',
   horn:'M12 4c-4.4 0-8 3.6-8 8 0 3 1.6 5.5 4 6.9V22h8v-3.1c2.4-1.4 4-3.9 4-6.9 0-4.4-3.6-8-8-8zM2 2l5 4-1.5 1.5zM22 2l-5 4 1.5 1.5zM9 11a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z',
 };
 const ic = n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
@@ -784,7 +874,7 @@ const CARDS = {
              play:async(b,t,v)=>{await attack(t,b.p.block,true)}},
   vaccine:  {name:'백신',       cost:1, type:'attack', rarity:'uncommon',emo:'💉', target:true, v:{d:6,x:2}, u:{d:9,x:3}, text:'피해 {d}\n적의 힘 -{x}',
              play:async(b,t,v)=>{await attack(t,v.d);addStatus(t,'str',-v.x)}},
-  recycle:  {name:'재활용',     cost:1, ucost:0, type:'skill', rarity:'uncommon',emo:'♻️', v:{}, u:{}, text:'버린 더미의\n무작위 카드 1장을\n손으로',
+  recycle:  {name:'재활용',     cost:1, ucost:0, type:'skill', rarity:'uncommon',emo:'♻️', v:{}, u:{}, text:'버린 더미의\n무작위 1장을\n손으로',
              play:async(b)=>{
                if(!b.discard.length){ toast('버린 더미가 비어 있어요'); return }
                const c = b.discard.splice(Math.floor(Math.random()*b.discard.length),1)[0];
@@ -800,11 +890,57 @@ const CARDS = {
              play:async(b,t,v)=>{addStatus(b.p,'auto',v.b)}},
   finisher: {name:'필살 일격',  cost:3, type:'attack', rarity:'rare',    emo:'☄️', target:true, v:{d:30}, u:{d:40}, text:'피해 {d}',
              play:async(b,t,v)=>{await attack(t,v.d,true)}},
+  // ---- 손패를 바꾸는 카드 ----
+  swap:     {name:'부품 교체',  cost:1, ucost:0, type:'skill', rarity:'common', emo:'🔄', v:{}, u:{}, text:'골라서 버리고\n그만큼 뽑기',
+             play:async(b)=>{
+               const cs = await pickHand(b.hand, {title:'바꿀 카드를 고르세요', note:'고른 카드를 버리고 같은 수만큼 새로 뽑아요', max:b.hand.length, min:0, ok:'바꾸기'});
+               if(!cs.length) return; await discardCards(cs); await drawFx(cs.length);
+             }},
+  brainstorm:{name:'아이디어 회의',cost:1, type:'skill', rarity:'common', emo:'💡', v:{n:3}, u:{n:4}, text:'카드 {n}장 뽑고\n1장 버리기',
+             play:async(b,t,v)=>{
+               await drawFx(v.n); if(!b.hand.length) return;
+               const cs = await pickHand(b.hand, {title:'버릴 카드 1장을 고르세요', max:1, min:1, ok:'버리기'});
+               await discardCards(cs);
+             }},
+  recharge: {name:'폐부품 충전',cost:0, type:'skill', rarity:'common', emo:'🔋', v:{e:1}, u:{e:2}, text:'손패 1장 소멸\n에너지 +{e}',
+             play:async(b,t,v)=>{
+               if(!b.hand.length){ toast('손에 카드가 없어요'); return }
+               const cs = await pickHand(b.hand, {title:'소멸시킬 카드 1장을 고르세요', note:'소멸한 카드는 이번 전투에서만 빠져요', max:1, min:1, ok:'소멸시키기'});
+               await exhaustCards(cs); b.p.energy += v.e; updateEnergy(true); floatAt($('#energy'),'+'+v.e,'info');
+             }},
+  seek:     {name:'부품 검색',  cost:1, ucost:0, type:'skill', rarity:'common', emo:'🔎', v:{}, u:{}, text:'뽑을 더미의\n공격 카드를\n골라 손으로',
+             play:async(b)=>{
+               const list = b.draw.filter(c=>CARDS[c.id].type==='attack');
+               if(!list.length){ toast('뽑을 더미에 공격 카드가 없어요'); return }
+               const cs = await pickHand(list, {title:'가져올 공격 카드를 고르세요', max:1, min:1, ok:'가져오기'});
+               b.draw = b.draw.filter(c=>!cs.includes(c)); b.hand.push(...cs); layoutHand(new Set(cs.map(c=>c.uid))); updatePiles();
+             }},
+  prepare:  {name:'사전 준비',  cost:0, type:'skill', rarity:'common', emo:'📋', v:{b:3,n:1}, u:{b:5,n:2}, text:'방어도 {b}\n다음 턴\n{n}장 더 뽑기',
+             play:async(b,t,v)=>{gainBlock(v.b);addStatus(b.p,'next',v.n)}},
+  reboot:   {name:'재부팅',     cost:1, ucost:0, type:'skill', rarity:'uncommon', emo:'🔁', v:{n:1}, u:{n:1}, text:'손패를 모두 버림\n버린 수+{n}장\n뽑기',
+             play:async(b,t,v)=>{ const k = b.hand.length; await discardCards([...b.hand]); await drawFx(k+v.n) }},
+  copy:     {name:'3D 복사',    cost:1, ucost:0, type:'skill', rarity:'uncommon', emo:'🖨️', v:{}, u:{}, text:'손패 1장을\n복사하기',
+             play:async(b)=>{
+               if(!b.hand.length){ toast('손에 카드가 없어요'); return }
+               const [c] = await pickHand(b.hand, {title:'복사할 카드를 고르세요', note:'복사본은 이번 전투에서만 써요', max:1, min:1, ok:'복사하기'});
+               const n = {...mkCard(c.id), up:c.up, temp:true}; b.hand.push(n); layoutHand(new Set([n.uid])); updatePiles();
+             }},
+  scatter:  {name:'데이터 폭풍',cost:1, type:'attack', rarity:'uncommon', emo:'🌪️', target:true, v:{d:3}, u:{d:4}, text:'손패 1장당\n피해 {d}',
+             play:async(b,t,v)=>{ const k = b.hand.length; if(!k){ toast('손에 카드가 없어서 피해가 없어요'); return } await attack(t, v.d*k, k>=4) }},
+  plan:     {name:'작업 계획표',cost:2, ucost:1, type:'power', rarity:'uncommon', emo:'🗓️', v:{n:1}, u:{n:1}, text:'매 턴 시작 시\n{n}장 더 뽑기',
+             play:async(b,t,v)=>{addStatus(b.p,'draw',v.n)}},
+  tuneup:   {name:'최적화',     cost:1, type:'skill', rarity:'rare', emo:'🛠️', v:{n:1}, u:{n:2}, text:'손패 {n}장 골라\n이번 턴\n비용 0',
+             play:async(b,t,v)=>{
+               const list = b.hand.filter(c=>cost(c)>0);
+               if(!list.length){ toast('비용을 줄일 카드가 없어요'); return }
+               const cs = await pickHand(list, {title:`비용을 0으로 만들 카드를 ${Math.min(v.n,list.length)}장 고르세요`, max:v.n, min:1, ok:'최적화'});
+               cs.forEach(c=>{ c.free = true; const s = slotOf(c.uid); if(s){ s.innerHTML = cardHTML(c); burst(...center(s), ['#7dff9a','#fff'], 16, {speed:4}) } });
+             }},
 };
 const TYPE_NAME = {attack:'공격', skill:'기술', power:'능력'};
 const BASE_DECK = ['strike','strike','strike','strike','strike','defend','defend','defend','defend'];
 // 카드 한 장(덱 속 실물): {id, uid, up}
-const cost = c=>c.up && CARDS[c.id].ucost!=null ? CARDS[c.id].ucost : CARDS[c.id].cost;
+const cost = c=>c.free ? 0 : c.up && CARDS[c.id].ucost!=null ? CARDS[c.id].ucost : CARDS[c.id].cost;
 const vals = c=>c.up ? {...CARDS[c.id].v, ...CARDS[c.id].u} : CARDS[c.id].v;
 const ctext = c=>CARDS[c.id].text.replace(/\{(\w)\}/g, (m,k)=>c.up && CARDS[c.id].u[k]!==CARDS[c.id].v[k] ? `<em>${vals(c)[k]}</em>` : vals(c)[k]);
 
@@ -876,11 +1012,36 @@ const REGIONS = {
   farm:   {name:'시든 농장',     sub:'생명 기술 구역',     c:'#3fae69', fights:[['pest'],['mold','mold'],['pest','mold']],  elite:'pest_e',
            lore:'먹을거리를 기르던 농장이에요. 병해충과 곰팡이가 작물을 시들게 했어요.',
            tip:'병해충은 시간이 갈수록 힘이 세져요. 오래 끌지 말고 빨리 처리해요.'},
-  dump:   {name:'폐기물 산',     sub:'오염 신호의 근원지', c:'#8fd14f', fights:[], elite:null,
+  dump:   {name:'폐기물 산',     sub:'1지역 · 오염 신호의 근원지', c:'#8fd14f', fights:[], elite:null,
            lore:'도시가 쓰고 버린 물건들이 쌓여 산이 된 곳. 모든 일이 여기서 시작됐어요.', tip:''},
+  // ---- 2지역: 오염이 짙어진 테크랜드. 몬스터가 더 강하고(체력·공격력 증가) 둘씩 몰려다녀요 ----
+  factory2:{name:'폭주 생산 라인', sub:'2지역 · 제조 기술', c:'#ff8a3c', bg:'factory', a2:true, fights:[['gear','mimic'],['mimic','mimic'],['gear','gear']], elite:['gear_e','mimic'],
+           lore:'코어 타워의 신호를 받은 공장이 멈추지 않고 불량품을 쏟아 내고 있어요.',
+           tip:'2지역 몬스터는 체력과 공격력이 더 높아요. 덱에서 약한 카드를 빼고 강화한 카드를 믿어요.'},
+  site2:  {name:'흔들리는 고층 현장', sub:'2지역 · 건설 기술', c:'#ffd23c', bg:'site', a2:true, fights:[['pipe','pipe'],['pipe','mimic']], elite:['concrete','pipe'],
+           lore:'오염된 신호 때문에 크레인과 배관이 제멋대로 움직여요. 건물 뼈대가 흔들려요.',
+           tip:'정예 거인 옆에 파이프 뱀이 붙어 있어요. 약한 쪽을 먼저 쓰러뜨리면 받는 피해가 줄어요.'},
+  road2:  {name:'혼돈의 교차로',  sub:'2지역 · 수송 기술', c:'#ff5a5a', bg:'road', a2:true, fights:[['smoke','smoke'],['smoke','pipe']], elite:['jam','smoke'],
+           lore:'신호등이 모두 꺼져서 차들이 뒤엉켰어요. 매연이 하늘을 덮었어요.',
+           tip:'약화가 계속 걸리면 방화벽 카드로 풀 수 있어요.'},
+  net2:   {name:'심층 데이터 해구', sub:'2지역 · 정보통신 기술', c:'#b48cff', bg:'net', a2:true, fights:[['virus','virus'],['angler','virus']], elite:['angler_e','virus'],
+           lore:'데이터 바다의 가장 깊은 곳. 해킹된 신호가 코어 타워로 흘러 들어가요.',
+           tip:'바이러스 떼는 힘을 키워요. 수가 많으면 휩쓸기처럼 모두를 때리는 카드가 좋아요.'},
+  farm2:  {name:'변이 온실',      sub:'2지역 · 생명 기술', c:'#5fd06a', bg:'farm', a2:true, fights:[['pest','mold'],['mold','mold']], elite:['pest_e','mold'],
+           lore:'자동 온실의 제어 장치가 오염돼 병해충과 곰팡이가 거대하게 자랐어요.',
+           tip:'곰팡이는 약화를 걸어요. 약화된 턴에는 방어에 힘을 쏟아요.'},
+  tower:  {name:'코어 타워',      sub:'2지역 · 오염 신호의 마지막 근원', c:'#7fd1ff', bg:'title', a2:true, fights:[], elite:null,
+           lore:'테크랜드 한가운데의 코어 타워. 도시 전체에 신호를 보내던 심장이 오염됐어요.', tip:''},
 };
+const bgCls = k=>{ const R = REGIONS[k]; return R ? `bg-${R.bg||k}${R.a2?' a2':''}` : `bg-${k}` };
+const baseRegion = k=>REGIONS[k] && REGIONS[k].bg && k!=='tower' ? REGIONS[k].bg : k;
 // 지도 위 위치(왼쪽 → 오른쪽)에 맞춘 지역 순서: 지도 그림의 지역 배치와 같아요
-const ROUTE = [['factory'],['factory','site'],['site','road'],['road','farm'],['farm','net'],['net','farm']];
+const ROUTE = {
+  1:[['factory'],['factory','site'],['site','road'],['road','site'],['road','farm'],['farm','net'],['net','farm']],
+  2:[['factory2'],['factory2','site2'],['site2','road2'],['road2','site2'],['road2','farm2'],['farm2','net2'],['net2','farm2']],
+};
+const ACT = {1:{boss:'boss', bossRegion:'dump', goal:'폐기물 산'}, 2:{boss:'core', bossRegion:'tower', goal:'코어 타워'}};
+const ACT2_HP = 1.4, ACT2_ATK = 1.25;     // 2지역 몬스터 강화 배율
 // 몬스터 그림 크기(키 기준). 납작하거나 작은 몬스터는 줄여요
 const MON_SCALE = {mimic:.85, smoke:.9, virus:.7, angler:.8, pest:.75, jam:.95, mold:.85};
 // 가만히 있을 때 움직임: heavy 무겁게 숨쉬기, float 둥둥, sway 흔들, pulse 꿀렁, jitter 바글바글, hop 깡총
@@ -901,7 +1062,10 @@ const ENEMIES = {
   pest_e:  {name:'거대 병해충',        img:'pest',     emo:'🪲', hp:[50,54], elite:true, pat:[{atk:5,times:2},{weak:2,block:8},{atk:13}]},
   mold:    {name:'곰팡이 포자 덩어리', img:'mold',     emo:'🍄', hp:[14,18], pat:[{weak:2},{atk:7}]},
   boss:    {name:'폐기물 거대괴수',    img:'boss',     emo:'👾', hp:[120,120], boss:true, pat:[{atk:10},{atk:4,times:3},{block:15,str:2},{atk:20},{vuln:2,weak:1,atk:6}]},
+  core:    {name:'오염 코어',          img:'core',     emo:'💠', hp:[220,220], boss:true, cx:'core', pat:[{atk:13},{atk:5,times:3},{block:20,str:2},{vuln:2,weak:2,atk:8},{atk:26}]},
 };
+// 그림이 아직 없으면 폐기물 거대괴수 그림을 색만 바꿔서 써요
+const monImg = img=>HAVE.has(A.mon(img)) ? img : img==='core' ? 'boss' : img;
 // 몬스터 도감: 그림(img) 하나당 한 칸. 기술 문제와 그것을 해결하는 기술
 const CODEX = {
   gear:    {name:'녹슨 톱니 골렘',      field:'제조',     prob:'금속이 산소·물과 만나 녹슬면 기계가 멈추고 부서져요.', fix:'표면을 칠하거나 도금하고, 기름칠과 정기 점검을 해요.'},
@@ -915,6 +1079,7 @@ const CODEX = {
   pest:    {name:'병해충 무리',         field:'생명',     prob:'병해충은 작물을 갉아 먹어 수확량을 크게 줄여요.', fix:'천적을 이용한 생물학적 방제와 스마트 팜 감시로 줄여요.'},
   mold:    {name:'곰팡이 포자 덩어리',  field:'생명',     prob:'습한 곳에 곰팡이가 피면 먹을거리가 상하고 건강을 해쳐요.', fix:'환기와 습도 조절, 알맞은 저장 기술로 막아요.'},
   boss:    {name:'폐기물 거대괴수',     field:'환경',     prob:'함부로 쓰고 버린 물건이 쌓이면 땅과 물과 공기가 오염돼요.', fix:'줄이고, 다시 쓰고, 재활용해요. 지속 가능한 기술이 답이에요.'},
+  core:    {name:'오염 코어',           field:'정보통신·에너지', prob:'도시 전체를 한곳에서 제어하는 시스템이 해킹되거나 고장 나면 모든 기술이 한꺼번에 멈춰요.', fix:'보안 업데이트와 백업, 여러 곳에 나누어 맡기는 분산 시스템으로 위험을 줄여요.'},
 };
 const NODE = {
   battle :{icon:'sword',   label:'전투'},
@@ -922,7 +1087,7 @@ const NODE = {
   camp   :{icon:'exhaust', label:'모닥불 캠프'},
   explore:{icon:'compass', label:'탐사 지점'},
   shop   :{icon:'coin',    label:'고물상 로봇'},
-  boss   :{icon:'crown',   label:'폐기물 산'},
+  boss   :{icon:'crown',   label:'보스'},
 };
 
 /* ========================= 데이터: 이야기 ========================= */
@@ -951,9 +1116,24 @@ const STORY = {
     {w:'comm', t:'대장! 거대괴수는 체력이 절반 아래로 떨어지면 더 강해질 거예요. 조심해요!'},
   ],
   rage:[{w:'boss', t:'크으… 버려진 것들의 분노를 보여 주마!'}],
-  epilogue:[
+  act2:[
     {w:'narr', t:'거대괴수가 쓰러지자, 뭉쳐 있던 폐기물이 하나둘 흩어졌어요.'},
-    {w:'boss', t:'…나는… 다시 쓰일 수 있을까…'},
+    {w:'boss', t:'…끝난 줄 아느냐… 나를 깨운 건… 코어 타워의… 신호다…'},
+    {w:'comm', t:'대장! 큰일이에요. 오염 신호가 멈추지 않아요. 신호의 근원이 코어 타워 안쪽으로 옮겨 갔어요!'},
+    {w:'hero', t:'여기서 멈출 수는 없어. 코어 타워까지 간다!'},
+    {w:'comm', t:'2지역은 오염이 훨씬 짙어요. 몬스터들이 더 세고, 둘씩 몰려다녀요. 구조 드론으로 구급약과 부품을 보냈어요!'},
+  ],
+  core:[
+    {w:'narr', t:'코어 타워 꼭대기. 거대한 결정이 심장처럼 깜빡이며 오염 신호를 내뿜고 있어요.'},
+    {w:'core', t:'접속 감지. 침입자를 제거한다.'},
+    {w:'core', t:'나는 도시의 모든 기계를 다스리던 코어. 쌓여 가는 오염과 쓰레기 데이터가… 나를 바꾸었다.'},
+    {w:'hero', k:'boss'},
+    {w:'comm', t:'대장! 코어는 체력이 절반 아래로 떨어지면 폭주할 거예요. 마지막 싸움이에요!'},
+  ],
+  coreRage:[{w:'core', t:'경고. 출력 한계 초과. 모든 신호를… 공격으로 전환한다!'}],
+  epilogue:[
+    {w:'narr', t:'오염 코어에 금이 가더니, 탁한 빛이 빠져나가고 맑은 푸른빛이 돌아왔어요.'},
+    {w:'core', t:'…시스템… 복구 중… 고마워. 이제 다시… 도시를 돌볼게.'},
     {w:'hero', k:'epi'},
     {w:'narr', t:'오염 신호가 끊기자, 코어 타워에 다시 푸른 빛이 차올랐어요.'},
     {w:'comm', t:'타워 출력 정상! 몬스터들이 원래의 기계와 자연으로 돌아가고 있어요!'},
@@ -1029,11 +1209,16 @@ let uidSeq = 0;
 const mkCard = id=>({id, uid:++uidSeq, up:false});
 function toast(msg, ms=1300){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),ms)}
 
-async function go(id){
+// build: 검은 막이 화면을 덮은 동안 새 화면을 만들고 그림을 풀어 둬요. 무거운 일이 막 뒤에서 일어나 끊김이 보이지 않아요
+async function go(id, build){
   const c = $('#curtain');
+  c.style.pointerEvents = 'auto';
   await c.animate([{opacity:0},{opacity:1}],{duration:180,fill:'forwards'}).finished;
-  $('#bubble')?.remove();
+  $('#bubble')?.remove(); hideTip();
   $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
+  if(build) await build();
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));     // 새 화면을 한 번 그린 다음에 걷어요
+  c.style.pointerEvents = '';
   await c.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}).finished;
 }
 
@@ -1049,7 +1234,7 @@ function cardHTML(c){
     <div class="art">${pic(A.card(c.id), `<span class="emo">${d.emo}</span>`)}</div>
     <div class="ctype">${tag}</div>
     <div class="ctext">${ctext(c).replace(/\n/g,'<br>')}</div>
-    <i class="gem" title="${RARITY_NAME[d.rarity]}"></i>
+    <i class="gem" title="${RARITY_NAME[d.rarity]}"></i><i class="glare"></i>
   </div>`;
 }
 
@@ -1142,6 +1327,7 @@ const commKey = ()=>G && G.hero.key==='ict' ? 'cons' : 'ict';   // 기지에서 
 function speaker(w){
   if(w==='narr') return null;
   if(w==='boss') return {name:'폐기물 거대괴수', c:'#8fd14f', img:A.mon('boss'), mon:true};
+  if(w==='core') return {name:'오염 코어', c:'#7fd1ff', img:A.mon(monImg('core')), mon:true, core:monImg('core')!=='core'};
   const radio = w==='comm';
   const h = heroOf(w==='hero' ? G.hero.key : radio ? commKey() : w);
   return {name:h.name, c:h.c, img:A.hero(h.key,'portrait'), radio};
@@ -1151,7 +1337,7 @@ let talkNext = null, talkSkip = false;
 // 대사를 차례로 보여 줘요. 화면을 누르면 다음, '넘기기'는 끝까지 건너뛰어요
 async function talk(lines, bg){
   const ov = $('#talk');
-  ov.querySelector('.scene').className = 'scene' + (bg ? ' bg-'+bg : '');
+  ov.querySelector('.scene').className = 'scene' + (bg ? ' '+bgCls(bg) : '');
   ov.classList.toggle('nobg', !bg);
   ov.classList.add('on'); talkSkip = false;
   await ov.animate([{opacity:0},{opacity:1}],{duration:250}).finished;
@@ -1165,7 +1351,7 @@ function sayLine(L){
     box.classList.toggle('narr', !sp);
     box.style.setProperty('--c', sp ? sp.c : '#c9a457');
     const face = $('#tface');
-    face.className = 'face' + (sp&&sp.radio?' radio':'') + (sp&&sp.mon?' mon':'');
+    face.className = 'face' + (sp&&sp.radio?' radio':'') + (sp&&sp.mon?' mon':'') + (sp&&sp.core?' core':'');
     face.innerHTML = sp ? `<img src="${sp.img}" alt="">` : '';
     $('#twho').innerHTML = sp ? `${sp.name}${sp.radio?' <small>· 기지 통신</small>':''}` : '';
     if(sp) box.animate([{transform:'translate(-50%,8px)',opacity:.6},{transform:'translate(-50%,0)',opacity:1}],{duration:180,easing:'steps(3)'});
@@ -1229,7 +1415,7 @@ const SAVE_V = 1;
 function saveRun(){
   if(!G) return;
   store.set('save', {v:SAVE_V, hero:G.hero.key, hp:G.hp, maxHp:G.maxHp, gold:G.gold, relics:G.relics,
-    deck:G.deck.map(c=>[c.id, c.up?1:0]), step:G.step, map:G.map, path:G.path,
+    deck:G.deck.map(c=>[c.id, c.up?1:0]), act:G.act, step:G.step, map:G.map, path:G.path,
     seen:[...G.seen], events:[...G.events], camps:G.camps, stats:G.stats, played:Date.now()-G.t0, at:Date.now()});
 }
 function readSave(){
@@ -1240,7 +1426,7 @@ function readSave(){
 function loadRun(d){
   G = {hero:heroOf(d.hero), hp:d.hp, maxHp:d.maxHp, gold:d.gold, relics:d.relics.filter(k=>RELICS[k]),
        deck:d.deck.filter(([id])=>CARDS[id]).map(([id,up])=>({...mkCard(id), up:!!up})),
-       step:d.step, map:d.map, path:d.path, seen:new Set(d.seen), events:new Set(d.events), camps:d.camps||0,
+       act:d.act||1, step:d.step, map:d.map, path:d.path, seen:new Set(d.seen), events:new Set(d.events), camps:d.camps||0,
        stats:d.stats, t0:Date.now()-(d.played||0)};
 }
 function showContinue(){
@@ -1251,7 +1437,7 @@ function showContinue(){
   st.classList.toggle('ghost', !!d);
   if(d){
     const h = heroOf(d.hero);
-    info.innerHTML = `<b style="color:${h.c}">${h.name}</b> · ${d.step+1}/${d.map.length} 지점　${icon('heart')} ${d.hp}/${d.maxHp}　${icon('coin')} ${d.gold}　${icon('deck')} ${d.deck.length}장`;
+    info.innerHTML = `<b style="color:${h.c}">${h.name}</b> · ${d.act||1}지역 ${d.step+1}/${d.map.length} 지점　${icon('heart')} ${d.hp}/${d.maxHp}　${icon('coin')} ${d.gold}　${icon('deck')} ${d.deck.length}장`;
   }
 }
 async function continueRun(){
@@ -1326,31 +1512,36 @@ function showSelect(){
   go('select');
 }
 
-function genMap(){
-  const steps = [[{type:'battle', region:'factory'}]];
-  for(let i=1;i<=5;i++){
+// 칸 구성(왼쪽→오른쪽): 0 전투 · 1 전투만 · 2 자유 · 3 전투/정예만 · 4 자유+고물상 · 5 전투/정예만 · 6 쉼터(모닥불 보장) · 7 보스
+// → 어느 길로 가도 보스 전에 최소 4번은 싸워야 해요(탐사만 골라서 깰 수 없어요)
+function genMap(act=1){
+  const route = ROUTE[act], steps = [[{type:'battle', region:route[0][0]}]];
+  const roll = (w)=>{ let r = Math.random()*Object.values(w).reduce((a,b)=>a+b,0); for(const [k,v] of Object.entries(w)){ if((r-=v)<0) return k } return 'battle' };
+  const W = {
+    1:{battle:1},
+    2:{battle:.34, elite:.12, explore:.34, camp:.1, shop:.1},
+    3:{battle:.65, elite:.35},
+    4:{battle:.3, elite:.12, explore:.38, shop:.2},
+    5:{battle:.6, elite:.4},
+    6:{camp:.45, explore:.35, shop:.2},
+  };
+  for(let i=1;i<=6;i++){
     const n = rand(2,3), col = [];
-    for(let k=0;k<n;k++){
-      const r = Math.random();
-      let type = r<.46 ? 'battle' : r<.62 ? 'elite' : r<.8 ? 'explore' : r<.9 ? 'camp' : 'shop';
-      if(i===1 && type==='elite') type='battle';
-      col.push({type, region:pick(ROUTE[i])});
-    }
-    if(!col.some(n=>n.type==='battle')) col[0].type='battle';
-    if(i===3 && !col.some(n=>n.type==='shop')) col[col.length-1].type='shop';      // 중간에 고물상 한 번
-    if(i===5 && !col.some(n=>n.type==='camp')) col[col.length-1].type='camp';      // 보스 앞에 모닥불
-    // 지도 그림처럼 위쪽(공사장·데이터 바다) → 아래쪽(농장) 순서로
-    const ord = ['site','net','factory','road','farm'];
-    col.sort((a,b)=>ord.indexOf(a.region)-ord.indexOf(b.region));
+    for(let k=0;k<n;k++) col.push({type:roll(W[i]), region:pick(route[i])});
+    if((i===3||i===5) && !col.some(n=>n.type==='battle')) col[0].type = 'battle';
+    if(i===4 && !col.some(n=>n.type==='shop')) col[col.length-1].type = 'shop';      // 중간에 고물상 한 번
+    if(i===6 && !col.some(n=>n.type==='camp')) col[0].type = 'camp';                // 보스 앞에 모닥불
+    const ord = ['site','net','factory','road','farm'];                               // 지도 그림처럼 위 → 아래
+    col.sort((a,b)=>ord.indexOf(baseRegion(a.region))-ord.indexOf(baseRegion(b.region)));
     steps.push(col);
   }
-  steps.push([{type:'boss', region:'dump'}]);
+  steps.push([{type:'boss', region:ACT[act].bossRegion}]);
   return steps;
 }
 
 async function newRun(hero){
   G = {hero, hp:hero.hp, maxHp:hero.hp, gold:30, relics:[hero.relic], deck:[...BASE_DECK, hero.sig].map(mkCard),
-       step:0, map:genMap(), path:[], seen:new Set(), events:new Set(), camps:0,
+       act:1, step:0, map:genMap(1), path:[], seen:new Set(), events:new Set(), camps:0,
        stats:{kills:0, dmg:0, cards:0, turns:0, gold:0, battles:0}, t0:Date.now()};
   record.runs++; store.set('record', record);
   await talk(STORY.brief, 'base');
@@ -1362,7 +1553,125 @@ function updateTop(){ $$('[data-deck]').forEach(b=>b.innerHTML=deckBtnHTML()) }
 
 /* ---------- 지도 ---------- */
 const nodePos = (i,k,n)=>[6 + i*(88/(G.map.length-1)), n===1 ? 50 : 22 + k*(56/(n-1))];
-const nodeLabel = n=>(n.type==='battle'||n.type==='elite'||n.type==='explore') ? `${REGIONS[n.region].name} · ${NODE[n.type].label}` : NODE[n.type].label;
+const nodeLabel = n=>(n.type==='battle'||n.type==='elite'||n.type==='explore') ? `${REGIONS[n.region].name} · ${NODE[n.type].label}` : n.type==='boss' ? `${REGIONS[n.region].name} · 보스` : NODE[n.type].label;
+// 지도 위 미니 캐릭터: 16×20 도트를 코드로 그려요. assets/ui/chibi-{key}.webp가 있으면 그 그림을 써요
+const CHIBI_PAL = {"K": "#1a1420", "S": "#f4c8a0", "s": "#d39a74", "E": "#1a1420", "W": "#ffffff", "B": "#7a4a28", "b": "#4a2c18", "M": "#c3ccd6", "m": "#7d8794", "p": "#f08c8c"};
+const CHIBI = {
+  manu:{pal:{"H": "#24242e", "h": "#3e3e52", "C": "#2f4c80", "c": "#1f3358", "D": "#2a2a36", "A": "#8a5a2c", "O": "#e0742a"}, rows:[
+    "................",
+    "....K.KKKK.K....",
+    "...KHKHHHHKHK...",
+    "..KHHHHHHHHHHK..",
+    "..KHHhHHHHhHHK..",
+    "..KHHHHHHHHHHK..",
+    "..KHSHHSHHSSHK..",
+    "..KSSSSSSSSSSK..",
+    "..KSSWSSSSWSSK..",
+    "..KSSESSSSESSK..",
+    "..KpSSSSSSSSpK..",
+    "...KsSSssSSsK...",
+    "..KMKKKKKKKKMK..",
+    ".KMmKCCOOCCKmMK.",
+    ".KSKCCCAACCCKSK.",
+    ".KKKcCAAAACcKKK.",
+    "...KDDDDDDDDK...",
+    "...KDDKKKKDDK...",
+    "...KBBK..KBBK...",
+    "...KKKK..KKKK..."]},
+  cons:{pal:{"H": "#22222c", "h": "#3a3a48", "Y": "#f2c53a", "y": "#b8901c", "C": "#e0b21c", "c": "#a8820f", "D": "#5a5f6a", "A": "#8a5a2c"}, rows:[
+    "................",
+    ".....KKKKKK.....",
+    "....KYYYYYYK....",
+    "...KYYWYYYYYK...",
+    "..KYYYYYYYYYYK..",
+    ".KyyyyyyyyyyyyK.",
+    "..KHSSHHSSSSHKHK",
+    "..KSSSSSSSSSSKHK",
+    "..KSSWSSSSWSSKHK",
+    "..KSSESSSSESSKhK",
+    "..KpSSSSSSSSpK.K",
+    "...KsSSssSSsK...",
+    "..KMKKKKKKKKMK..",
+    ".KMmKMCCCCMKmMK.",
+    ".KSKMCCCCCCMKSK.",
+    ".KKKKcCCCCcKKKK.",
+    "...KDDDDDDDDK...",
+    "...KDDKKKKDDK...",
+    "...KBBK..KBBK...",
+    "...KKKK..KKKK..."]},
+  tran:{pal:{"H": "#e0402a", "h": "#a82a1c", "R": "#b8262a", "r": "#7a1418", "C": "#7a4a28", "c": "#4a2c18", "D": "#2a2a3a", "A": "#c08a40"}, rows:[
+    "...K..K..K......",
+    "..KHK.KHKKHK.K..",
+    "..KHHKHHHHHKKHK.",
+    "..KHHHHHHHHHHHK.",
+    "..KHHhHHHHhHHK..",
+    "..KHHHHHHHHHHK..",
+    "..KHSHHSHSSHHK..",
+    "..KSSSSSSSSSSK..",
+    "..KSSWSSSSWSSK..",
+    "..KSSESSSSESSK..",
+    "..KpSSSSSSSSpK..",
+    "...KsSSSSSSsK...",
+    "..KRKKKKKKKKRK..",
+    ".KRrKCCAACCKrRK.",
+    ".KRKSCCCCCCSKRK.",
+    ".KrKKcCAACcKKrK.",
+    "..KrKDDDDDDKrK..",
+    "...KDDKKKKDDK...",
+    "...KBBK..KBBK...",
+    "...KKKK..KKKK..."]},
+  ict:{pal:{"H": "#d4d8e6", "h": "#9aa0b8", "C": "#5b3fa0", "c": "#3d2a72", "A": "#6fe3ff", "G": "#9fe9ff", "D": "#2a2440"}, rows:[
+    "................",
+    ".....KKKKKK.....",
+    "....KCCCCCCK....",
+    "...KCCCCCCCCK...",
+    "..KCCCCCCCCCCK..",
+    "..KCAHHHHHHACK..",
+    ".KCcHHSHHSHHcCK.",
+    ".KCcSSSSSSSScCK.",
+    ".KCcKKKSSKKKcCK.",
+    ".KCcKWESSWEKcCK.",
+    ".KCcpKKSSKKpcCK.",
+    ".KCCKsSSSSsKCCK.",
+    "..KCAKKKKKKACK..",
+    ".KCcCCCAACCCcCK.",
+    ".KSKcCCDDCCcKSK.",
+    ".KKKcCCDDCCcKKK.",
+    "..KCCCCCCCCCCK..",
+    "...KDDKKKKDDK...",
+    "...KBBK..KBBK...",
+    "...KKKK..KKKK..."]},
+  bio:{pal:{"H": "#8a5a34", "h": "#5e3a1e", "L": "#5fd06a", "C": "#3f8a4a", "c": "#2a6234", "D": "#2a6234", "A": "#8a5a2c", "w": "#efe6cf", "x": "#c9bc9c"}, rows:[
+    "................",
+    ".....KKKKKK.....",
+    "....KHHHHHHK....",
+    "...KHHHHHHHHKLK.",
+    "..KHHHhHHHHHKLLK",
+    "..KHHHHHHHHHHKK.",
+    "..KHSHHSSHHSHK..",
+    ".KHSSSSSSSSSSHK.",
+    ".KHSSWSSSSWSSHK.",
+    ".KHSSESSSSESSHK.",
+    ".KHpSSSSSSSSpHK.",
+    ".KHhKsSssSsKhHK.",
+    ".KwKhKKKKKKhKwK.",
+    ".KwxKCCAACCKxwK.",
+    ".KwKSCCCCCCSKwK.",
+    ".KxKKcCCCCcKKxK.",
+    "..KxKCCCCCCKxK..",
+    "...KDDKKKKDDK...",
+    "...KBBK..KBBK...",
+    "...KKKK..KKKK..."]}
+};
+const chibiCache = {};
+function chibiSrc(k){
+  if(HAVE.has(A.ui('chibi-'+k))) return A.ui('chibi-'+k);
+  if(chibiCache[k]) return chibiCache[k];
+  const t = CHIBI[k], pal = {...CHIBI_PAL, ...t.pal}, c = document.createElement('canvas');
+  c.width = 16; c.height = 20; const x = c.getContext('2d');
+  t.rows.forEach((row,y)=>[...row].forEach((ch,i)=>{ if(ch!=='.'){ x.fillStyle = pal[ch]; x.fillRect(i,y,1,1) } }));
+  return chibiCache[k] = c.toDataURL();
+}
 function drawMap(){
   const area = $('#mapArea');
   let lines = '';
@@ -1384,8 +1693,8 @@ function drawMap(){
     html += `<button class="node ${n.type} ${st}" style="left:${x}%;top:${y}%;--rc:${rc}" data-i="${i}" data-k="${k}" ${st==='open'?'':'tabindex="-1"'}
       aria-label="${nodeLabel(n)}">${pic(A.ui('node-'+n.type), ic(NODE[n.type].icon))}</button>`;
   }));
-  const [tx,ty] = G.step===0 ? [1.5,50] : nodePos(G.step-1, G.path[G.step-1], G.map[G.step-1].length);
-  html += `<div class="token" id="token" style="left:${tx}%;top:${ty}%"><img src="${A.hero(G.hero.key,'portrait')}" alt=""></div>`;
+  const [tx,ty] = tokenHome();
+  html += `<div class="token chibi" id="token" style="left:${tx}%;top:${ty}%"><img src="${chibiSrc(G.hero.key)}" alt="${G.hero.name}"></div>`;
   area.innerHTML = html;
   $$('.node').forEach(b=>{
     const n = G.map[+b.dataset.i][+b.dataset.k];
@@ -1394,44 +1703,115 @@ function drawMap(){
     if(b.classList.contains('open')) b.onclick = ()=>enterNode(+b.dataset.i, +b.dataset.k);
   });
 }
+const tokenHome = ()=>G.step===0 ? [1.5,50] : nodePos(G.step-1, G.path[G.step-1], G.map[G.step-1].length);
+// 미니 캐릭터를 걸어서 옮겨요
+async function walkTo(x, y){
+  const t = $('#token'); if(!t) return;
+  t.classList.toggle('back', x < parseFloat(t.style.left)); t.classList.add('walk');
+  t.style.left = x+'%'; t.style.top = y+'%';
+  await sleep(720);
+  t.classList.remove('walk','back');
+}
 function showMap(){
   saveRun();
-  $('#mapInfo').innerHTML = `${statusLine()}　${icon('compass')} ${G.step+1}/${G.map.length}`;
+  $('#mapInfo').innerHTML = `${G.act>1?'<span class="actTag">2지역</span>':''}${statusLine()}　${icon('compass')} ${G.step+1}/${G.map.length}`;
   $('#mapRelics').innerHTML = relicsHTML(); bindRelics($('#mapRelics'));
+  $('#map .scene').classList.toggle('a2', G.act>1);
   updateTop();
-  go('map');
-  drawMap();
-  const goal = G.step===G.map.length-1 ? '폐기물 산에 도착했어요. 마지막 싸움이에요!' : `다음 갈 곳을 골라요 — 목표: 오른쪽 끝 폐기물 산`;
-  $('#caption').textContent = goal; $('#caption').classList.add('on');
+  go('map', drawMap).then(warmNext);
+  const goal = ACT[G.act].goal;
+  $('#caption').textContent = G.step===G.map.length-1 ? `${goal}에 도착했어요. ${G.act>1?'마지막':'이 지역의 마지막'} 싸움이에요!` : `다음 갈 곳을 골라요 — 목표: 오른쪽 끝 ${goal}`;
+  $('#caption').classList.add('on');
 }
+// 다음에 갈 수 있는 칸의 몬스터·배경 그림을 미리 풀어 두면 전투에 들어갈 때 덜 끊겨요
+function warmNext(){
+  const srcs = new Set();
+  (G.map[G.step]||[]).forEach(n=>{
+    const R = REGIONS[n.region];
+    srcs.add(A.bg(R.bg||n.region));
+    const keys = n.type==='boss' ? [ACT[G.act].boss] : n.type==='elite' ? [].concat(R.elite||[]) : n.type==='battle' ? R.fights.flat() : [];
+    keys.forEach(k=>srcs.add(A.mon(monImg(ENEMIES[k].img))));
+  });
+  decodeAll([...srcs]);
+}
+const decoded = new Map();
+function decodeAll(srcs, cap=900){
+  const ps = srcs.filter(s=>HAVE.has(s)).map(s=>{
+    if(!decoded.has(s)){ const im = new Image(); im.src = s; decoded.set(s, im.decode().catch(()=>{}).then(()=>im)) }
+    return decoded.get(s);
+  });
+  return Promise.race([Promise.all(ps), sleep(cap)]);
+}
+const NODE_DESC = {
+  battle :'이 지역 몬스터와 싸워요. 이기면 카드 팩과 부품을 얻어요.',
+  elite  :'강한 정예 몬스터가 기다려요. 이기면 희귀 카드 팩과 장비를 얻어요.',
+  explore:'무슨 일이 일어날지 몰라요. 고르는 선택지에 따라 보상을 얻거나 위험해질 수 있어요.',
+  camp   :'모닥불 곁에서 쉬어 체력을 회복하거나, 카드 1장을 강화해요.',
+  shop   :'고물상 로봇에게 부품을 주고 카드와 장비를 사요. 덱에서 카드를 뺄 수도 있어요.',
+  boss   :'이 지역 오염 신호의 근원이에요. 충분히 준비됐는지 확인하고 들어가요!',
+};
+// 칸을 누르면: 캐릭터가 이동 → 큰 안내창 → 들어가기/되돌아가기
 let entering = false;
 async function enterNode(i, k){
   if(entering) return; entering = true;
-  G.path[i] = k;
-  const n = G.map[i][k];
-  const [x,y] = nodePos(i,k,G.map[i].length);
-  const t = $('#token'); t.style.left = x+'%'; t.style.top = y+'%';
+  const n = G.map[i][k], R = REGIONS[n.region];
   $('#caption').classList.remove('on');
-  await sleep(650);
+  await walkTo(...nodePos(i,k,G.map[i].length));
+  if(!await nodePopup(n)){
+    await walkTo(...tokenHome()); entering = false;
+    $('#caption').textContent = '다른 칸을 골라도 돼요'; $('#caption').classList.add('on');
+    return;
+  }
+  G.path[i] = k;
   // 처음 들어가는 지역: 제목 카드와 기지 통신
   if(n.type!=='camp' && n.type!=='shop' && !G.seen.has(n.region)){
     G.seen.add(n.region);
-    const R = REGIONS[n.region];
     await chapter(R.name, R.sub, R.c);
-    if(n.type==='boss') await talk(STORY.boss, 'dump');
+    if(n.type==='boss') await talk(G.act>1 ? STORY.core : STORY.boss, n.region);
     else await talk([{w:'narr', t:R.lore}, {w:'comm', t:R.tip}], n.region);
   }
   entering = false;
   if(n.type==='camp') return showCamp();
   if(n.type==='shop') return showShop();
   if(n.type==='explore') return showEvent(n.region);
-  if(n.type==='boss') return startBattle(['boss'], 'boss', 'dump');
-  if(n.type==='elite') return startBattle([REGIONS[n.region].elite], 'elite', n.region);
-  return startBattle(pick(REGIONS[n.region].fights), 'battle', n.region);
+  if(n.type==='boss') return startBattle([ACT[G.act].boss], 'boss', n.region);
+  if(n.type==='elite') return startBattle([].concat(R.elite), 'elite', n.region);
+  return startBattle(pick(R.fights), 'battle', n.region);
+}
+function nodePopup(n){
+  return new Promise(res=>{
+    const R = REGIONS[n.region], ov = $('#nodePop'), img = A.ui('node-'+n.type);
+    const mons = n.type==='battle' ? [...new Set(R.fights.flat())] : n.type==='elite' ? [].concat(R.elite) : n.type==='boss' ? [ACT[G.act].boss] : [];
+    const place = n.type==='camp'||n.type==='shop' ? '쉬어 가는 곳' : R.name;
+    ov.innerHTML = `<div class="npBox panel" style="--rc:${R.c}">
+      <div class="npArt ${HAVE.has(img)?'':'noimg'}">${pic(img, ic(NODE[n.type].icon))}</div>
+      <span class="npType">${n.type==='boss' ? '보스' : NODE[n.type].label}</span>
+      <h3>${place}</h3>
+      <p>${NODE_DESC[n.type]}</p>
+      ${mons.length ? `<p class="npMon">${n.type==='battle'?'나올 수 있는 몬스터':'몬스터'}: ${mons.map(k=>ENEMIES[k].name).join(', ')}${G.act>1&&n.type!=='boss'?' <b style="color:#e2c6ff">(오염 강화)</b>':''}</p>` : ''}
+      <p class="npMon">${statusLine()}</p>
+      <div class="rowBtns"><button class="btn ghost" id="npBack">되돌아가기</button><button class="btn" id="npGo">들어가기</button></div></div>`;
+    ov.classList.add('on');
+    ov.querySelector('.npBox').animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:260,easing:'steps(5)'});
+    const close = v=>{ ov.classList.remove('on'); document.removeEventListener('keydown', key, true); res(v) };
+    const key = e=>{ e.stopPropagation(); if(e.key==='Escape') close(false); if(e.key==='Enter'){ e.preventDefault(); close(true) } };
+    document.addEventListener('keydown', key, true);
+    $('#npGo').onclick = ()=>close(true);
+    $('#npBack').onclick = ()=>close(false);
+  });
 }
 function advance(){
   G.step++;
-  if(G.step >= G.map.length) return endGame(true);
+  if(G.step >= G.map.length) return G.act<2 ? nextAct() : endGame(true);
+  showMap();
+}
+// 1지역 보스를 물리치면 2지역(코어 타워로 가는 길)이 열려요
+async function nextAct(){
+  await talk(STORY.act2, 'title');
+  G.act = 2; G.step = 0; G.path = []; G.map = genMap(2);
+  const before = G.hp; G.hp = Math.min(G.maxHp, G.hp + Math.ceil(G.maxHp*.5)); gainGold(60);
+  await chapter('2지역', '코어 타워로 가는 길', '#c08cff');
+  toast(`구조 드론 보급: ${G.hp>before?`체력 +${G.hp-before}, `:''}부품 +60`, 2600);
   showMap();
 }
 
@@ -1500,7 +1880,7 @@ function showEvent(region){
   G.events.add(ev.id);
   // 연구실·기계 사건은 탐험 장소 배경, 나머지는 그 지역 배경
   const place = ['lab','printer','solar','garage','supply'].includes(ev.id) ? 'explore' : region;
-  $('#evBg').className = 'scene bg-' + place + ' dim';
+  $('#evBg').className = 'scene ' + bgCls(place) + ' dim';
   $('#evArt').innerHTML = pic(A.ui('event-'+ev.id), `<span class="evEmo">${ev.emo}</span>`);
   $('#evTitle').textContent = ev.title;
   $('#evText').textContent = ev.text;
@@ -1535,7 +1915,7 @@ function showShop(){
   const render = ()=>{
     $('#shopGold').innerHTML = statusLine();
     $('#shopRow').innerHTML = stock.map((s,i)=>`
-      <button class="ware ${s.sold?'sold':''} ${s.kind==='relic'?'wrelic':s.kind}" data-i="${i}" ${s.sold||G.gold<s.price?'disabled':''}>
+      <button class="ware ${s.sold?'sold':''} ${s.kind==='relic'?'wrelic':'wcard'}" data-i="${i}" ${s.sold||G.gold<s.price?'disabled':''}>
         ${s.kind==='card' ? cardHTML(s.id) : `<span class="relicBig">${pic(A.ui('relic-'+s.id), `<span>${RELICS[s.id].emo}</span>`)}</span><span class="rn">${RELICS[s.id].name}</span><span class="rt">${RELICS[s.id].text}</span>`}
         <span class="price">${s.sold ? '판매 완료' : `${icon('coin')} ${s.price}`}</span>
       </button>`).join('') + `
@@ -1569,25 +1949,29 @@ function showShop(){
 
 /* ========================= 전투 ========================= */
 function startBattle(keys, kind, region){
+  const a2 = G.act>1;
   B = {kind, region, turn:0, busy:true,
     p:{isPlayer:true, block:0, energy:3, maxEnergy:3, st:{}},
-    enemies: keys.map((k,i)=>{const d=ENEMIES[k];const hp=rand(d.hp[0],d.hp[1]);return {key:k,i,hp,max:hp,block:0,st:{},pat:i%d.pat.length,intent:null}}),
+    enemies: keys.map((k,i)=>{const d=ENEMIES[k];const m=a2&&!d.boss;const hp=Math.round(rand(d.hp[0],d.hp[1])*(m?ACT2_HP:1));return {key:k,i,hp,max:hp,block:0,st:{},pat:i%d.pat.length,intent:null,mul:m?ACT2_ATK:1,a2:m}}),
     draw: shuffle(G.deck.map(c=>({...c}))), hand:[], discard:[], exhaust:[], oilUsed:false, battery:false, rage:false};
   G.stats.battles++;
   B.enemies.forEach(setIntent);
-  $('#battleBg').className = 'scene bg-'+region;
-  $('#battleInfo').innerHTML = `${REGIONS[region].name}　${icon('compass')} ${G.step+1}/${G.map.length}`;
-  updateTop();
-  buildHero(); buildEnemies(); buildPiles();
-  $('#hand').innerHTML = '';
-  updateEnergy(); $('#endTurn').disabled = true;
-  go('battle').then(async ()=>{
+  const srcs = [A.bg(REGIONS[region].bg||region), ...B.enemies.map(e=>A.mon(monImg(ENEMIES[e.key].img))), A.hero(G.hero.key,'portrait')];
+  go('battle', async ()=>{
+    $('#battleBg').className = 'scene '+bgCls(region);
+    $('#battleInfo').innerHTML = `${a2?'<span class="actTag">2지역</span>':''}${REGIONS[region].name}　${icon('compass')} ${G.step+1}/${G.map.length}`;
+    updateTop();
+    buildHero(); buildEnemies(); buildPiles();
+    $('#hand').innerHTML = '';
+    updateEnergy(); $('#endTurn').disabled = true;
+    await decodeAll(srcs);
+  }).then(async ()=>{
     if(kind==='battle'){
       B.enemies.forEach((e,i)=>enemyEl(e).animate([{transform:'translateX(120px)',opacity:0},{transform:'none',opacity:1}],{duration:450,delay:i*120,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'backwards'}));
       await sleep(300);
     } else await dropIn(B.enemies[0]);
     await banner(kind==='boss'?'보스 등장!':kind==='elite'?'정예 몬스터!':'전투 시작', kind==='battle'?'':'enemy');
-    for(const img of new Set(B.enemies.map(e=>ENEMIES[e.key].img))) if(!(img in codex)) await discover(img);
+    for(const cx of new Set(B.enemies.map(e=>cxKey(e.key)))) if(!(cx in codex)) await discover(cx);
     const h = G.hero;
     if(kind!=='battle') bubble(kind==='boss' ? h.start[0] : h.elite); else if(Math.random()<.5) bubble(pick(h.start));
     if(hasRelic('wrench')){ addStatus(B.p,'str',1); relicPing('wrench') }
@@ -1622,7 +2006,7 @@ function discover(img){
     const d = CODEX[img], ov = $('#disc');
     ov.innerHTML = `<div class="discBox panel">
       <div class="dTag">새로운 몬스터 발견!</div>
-      <div class="dImg">${pic(A.mon(img), '')}</div>
+      <div class="dImg">${pic(A.mon(monImg(img)), '', monImg(img)!==img?img:'')}</div>
       <h3>${d.name}</h3><div class="dField">${d.field} 기술 문제</div>
       <p><b>문제</b>${d.prob}</p><p><b>해결 기술</b>${d.fix}</p>
       <button class="btn" id="discOk">도감에 기록하기</button></div>`;
@@ -1631,6 +2015,7 @@ function discover(img){
     $('#discOk').onclick = ()=>{ ov.classList.remove('on'); toast('📖 도감에 기록했어요'); res() };
   });
 }
+const cxKey = k=>ENEMIES[k].cx || ENEMIES[k].img;      // 도감 칸
 const alive = ()=>B.enemies.filter(e=>e.hp>0);
 const enemyEl = e=>document.querySelector(`.enemy[data-i="${e.i}"]`);
 const heroEl = ()=>$('#heroPanel .portrait');
@@ -1649,10 +2034,20 @@ function buildHero(){
   bindRelics($('#heroPanel'));
   updateHero();
 }
+const ST = {
+  str:  ['힘', '공격할 때마다 피해가 이 수만큼 늘어요(음수면 줄어요). 전투가 끝날 때까지 남아요.'],
+  weak: ['약화', '주는 피해가 25% 줄어요. 자기 차례가 끝날 때마다 1씩 줄어요.'],
+  vuln: ['취약', '받는 피해가 50% 늘어요. 자기 차례가 끝날 때마다 1씩 줄어요.'],
+  auto: ['자동화', '매 턴 시작 시 이 수만큼 방어도를 얻어요.'],
+  regen:['재생', '매 턴 시작 시 이 수만큼 체력을 회복해요.'],
+  draw: ['작업 계획', '매 턴 시작 시 카드를 이 수만큼 더 뽑아요.'],
+  next: ['사전 준비', '다음 턴 시작 시 카드를 이 수만큼 더 뽑아요.'],
+};
+const stTip = (k,v)=>`<b>${ST[k][0]} ${v}</b><br>${ST[k][1]}`.replace(/"/g,'&quot;');
 function stsHTML(st){
-  const L = {str:'힘: 공격 피해 증가', weak:'약화: 주는 피해 25% 감소', vuln:'취약: 받는 피해 50% 증가', auto:'자동화: 턴 시작 시 방어도', regen:'재생: 턴 시작 시 체력 회복'};
-  return Object.entries(st).filter(([,v])=>v).map(([k,v])=>`<span class="st ${k}${v<0?' neg':''}" title="${L[k]}" data-tip="${L[k]}">${icon(k)}${v}</span>`).join('');
+  return Object.entries(st).filter(([,v])=>v).map(([k,v])=>`<span class="st ${k}${v<0?' neg':''}" data-tip="${stTip(k,v)}">${icon(k)}${v}</span>`).join('');
 }
+const BLK_TIP = '<b>방어도</b><br>받는 피해를 먼저 막아 줘요. 다음 자기 차례가 시작되면 사라져요.';
 function setBar(bar, hp, max, block){
   const r = Math.max(0,hp/max);
   bar.querySelector('i').style.transform = `scaleX(${r})`;
@@ -1662,16 +2057,16 @@ function setBar(bar, hp, max, block){
 }
 function updateHero(){
   setBar($('#heroBar'), G.hp, G.maxHp, B.p.block);
-  const b = $('#heroBlk'); b.classList.toggle('on', B.p.block>0); b.innerHTML = `${icon('shield')}${B.p.block}`;
+  const b = $('#heroBlk'); b.classList.toggle('on', B.p.block>0); b.innerHTML = `${icon('shield')}${B.p.block}`; b.dataset.tip = BLK_TIP;
   $('#heroSts').innerHTML = stsHTML(B.p.st);
 }
 function buildEnemies(){
   const box = $('#enemies');
   box.classList.toggle('many', B.enemies.length>1);
   box.innerHTML = B.enemies.map(e=>{const d=ENEMIES[e.key];return `
-    <div class="enemy ${d.elite?'elite':''} ${d.boss?'boss':''} m-${MON_MOVE[d.img]||'breathe'}" data-i="${e.i}" style="--ms:${MON_SCALE[d.img]||1};--d:${(-Math.random()*2).toFixed(2)}s">
-      <div class="intent"></div>
-      <div class="body">${pic(A.mon(d.img), `<span class="emo">${d.emo}</span>`)}</div>
+    <div class="enemy ${d.elite?'elite':''} ${d.boss?'boss':''} ${e.a2?'a2':''} ${monImg(d.img)!==d.img?d.img:''} m-${MON_MOVE[monImg(d.img)]||'breathe'}" data-i="${e.i}" style="--ms:${MON_SCALE[d.img]||1};--d:${(-Math.random()*2).toFixed(2)}s">
+      <div class="intent" title="눌러서 설명 보기"></div>
+      <div class="body">${pic(A.mon(monImg(d.img)), `<span class="emo">${d.emo}</span>`)}</div>
       <div class="shadow"></div>
       <div class="plate"><span class="nm">${d.name}</span><div class="bar"><i></i><b></b><span></span></div>
         <div class="sts"><span class="blk"></span><span class="ss"></span></div></div>
@@ -1685,15 +2080,43 @@ function buildEnemies(){
 function intentHTML(e){
   const it = e.intent, out = [];
   if(it.atk){ out.push(`<span class="atk">${icon('sword')}${calcDamage(e,B.p,it.atk)}${it.times>1?'×'+it.times:''}</span>`) }
-  if(it.block) out.push(`<span class="def">${icon('shield')}</span>`);
-  if(it.str) out.push(`<span class="buf">${icon('str')}</span>`);
+  if(it.block) out.push(`<span class="def">${icon('shield')}${it.block}</span>`);
+  if(it.str) out.push(`<span class="buf">${icon('str')}+${it.str}</span>`);
   if(it.weak||it.vuln) out.push(`<span class="deb">${icon('skull')}</span>`);
   return out.join('');
 }
+// 예고를 누르면 무슨 뜻인지 풀어서 보여 줘요
+function intentTip(e){
+  const it = e.intent, rows = [];
+  if(it.atk){ const d = calcDamage(e,B.p,it.atk), n = it.times||1;
+    rows.push(['sword','atk', `<b>공격</b> 피해 ${d}${n>1?` × ${n}번 (모두 ${d*n})`:''}을(를) 줄 거예요. 방어도가 먼저 막아 줘요.`]) }
+  if(it.block) rows.push(['shield','def', `<b>방어</b> 방어도 ${it.block}을(를) 쌓아요. 그만큼 내 공격을 막아요.`]);
+  if(it.str) rows.push(['str','buf', `<b>강화</b> 힘 +${it.str}. 앞으로 공격이 더 아파져요.`]);
+  if(it.weak) rows.push(['skull','deb', `<b>약화 ${it.weak}</b>를 걸어요. 내가 주는 피해가 25% 줄어요.`]);
+  if(it.vuln) rows.push(['skull','deb', `<b>취약 ${it.vuln}</b>를 걸어요. 내가 받는 피해가 50% 늘어요.`]);
+  return `<b>${ENEMIES[e.key].name}</b>의 다음 행동` + rows.map(([i,c,t])=>`<div class="row ${c}">${ic(i)}<span>${t}</span></div>`).join('');
+}
+function showTip(el, html, ms=4200){
+  const t = $('#tip'); t.innerHTML = html; t.hidden = false;
+  const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+  let x = Math.min(innerWidth-w-8, Math.max(8, r.left + r.width/2 - w/2));
+  let y = r.bottom + 10; if(y + h > innerHeight - 8) y = Math.max(8, r.top - h - 10);
+  t.style.left = x+'px'; t.style.top = y+'px';
+  t.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:140,easing:'steps(3)'});
+  clearTimeout(showTip.t); showTip.t = setTimeout(hideTip, ms);
+}
+function hideTip(){ $('#tip').hidden = true }
+document.addEventListener('pointerdown', ev=>{ if(!ev.target.closest('.intent,[data-tip]')) hideTip() }, true);
+document.addEventListener('click', ev=>{
+  if(!B || (sel && selCard() && CARDS[selCard().id].target)) return;     // 공격 대상 고르는 중이면 몬스터 선택으로
+  const it = ev.target.closest('.intent'), tg = ev.target.closest('[data-tip]');
+  if(it){ const e = B.enemies[+it.closest('.enemy').dataset.i]; if(e && e.hp>0){ ev.stopPropagation(); showTip(it, intentTip(e)) } }
+  else if(tg){ ev.stopPropagation(); showTip(tg, tg.dataset.tip) }
+}, true);
 function updateEnemy(e, pop=false){
   const el = enemyEl(e); if(!el) return;
   setBar(el.querySelector('.bar'), e.hp, e.max, e.block);
-  const b = el.querySelector('.blk'); b.classList.toggle('on', e.block>0); b.innerHTML = `${icon('shield')}${e.block}`;
+  const b = el.querySelector('.blk'); b.classList.toggle('on', e.block>0); b.innerHTML = `${icon('shield')}${e.block}`; b.dataset.tip = BLK_TIP;
   el.querySelector('.ss').innerHTML = stsHTML(e.st);
   const it = el.querySelector('.intent');
   it.innerHTML = e.hp>0 ? intentHTML(e) : '';
@@ -1703,9 +2126,10 @@ function updateEnemy(e, pop=false){
 const updateIntents = ()=>alive().forEach(e=>updateEnemy(e));
 function buildPiles(){
   $('#piles').innerHTML = `
-    <div class="pile" id="pDraw" title="뽑을 카드 더미"><span class="lb">${icon('deck')}<span class="tx">뽑을 더미</span></span><b></b></div>
-    <div class="pile" id="pDisc" title="버린 카드 더미"><span class="lb">${icon('discard')}<span class="tx">버린 더미</span></span><b></b></div>
-    <div class="pile" id="pExh" title="소멸한 카드"><span class="lb">${icon('exhaust')}<span class="tx">소멸</span></span><b></b></div>`;
+    <button class="pile" id="pDraw" data-pile="draw" title="뽑을 카드 더미 (눌러서 보기)"><span class="lb">${icon('deck')}<span class="tx">뽑을 더미</span></span><b></b></button>
+    <button class="pile" id="pDisc" data-pile="discard" title="버린 카드 더미 (눌러서 보기)"><span class="lb">${icon('discard')}<span class="tx">버린 더미</span></span><b></b></button>
+    <button class="pile" id="pExh" data-pile="exhaust" title="소멸한 카드 (눌러서 보기)"><span class="lb">${icon('exhaust')}<span class="tx">소멸</span></span><b></b></button>`;
+  $$('#piles .pile').forEach(b=>b.onclick=()=>openPile(b.dataset.pile));
   updatePiles();
 }
 function updatePiles(){
@@ -1778,9 +2202,57 @@ async function discardHandFx(){
     c.animate([{transform:'none',opacity:1},{transform:`translate(${dx-r.left-r.width/2}px,${dy-r.top-r.height/2}px) rotate(200deg) scale(.15)`,opacity:.3}],
               {duration:380,delay:i*45,easing:'ease-in',fill:'backwards'}).onfinish=()=>c.remove();
   });
+  B.hand.forEach(c=>delete c.free);
   B.discard.push(...B.hand); B.hand = []; $('#hand').innerHTML = '';
   await sleep(380 + els.length*45);
   updatePiles();
+}
+// 손의 카드 몇 장을 더미로 날려 보내요(버리기·소멸)
+async function sendCards(cs, pileSel, to){
+  if(!cs.length) return;
+  const [dx,dy] = center($(pileSel));
+  cs.forEach((c,i)=>{
+    const s = slotOf(c.uid); if(!s) return;
+    const {c:el, r} = cloneCard(s.querySelector('.card')); fx.append(el); s.remove();
+    el.animate([{transform:'none',opacity:1},{transform:`translate(${dx-r.left-r.width/2}px,${dy-r.top-r.height/2}px) rotate(200deg) scale(.15)`,opacity:.3}],
+               {duration:360,delay:i*50,easing:'ease-in',fill:'backwards'}).onfinish=()=>el.remove();
+  });
+  B.hand = B.hand.filter(c=>!cs.includes(c));
+  cs.forEach(c=>delete c.free); to.push(...cs);
+  layoutHand();
+  await sleep(360 + cs.length*50);
+  updatePiles();
+}
+const discardCards = cs=>sendCards(cs, '#pDisc', B.discard);
+async function exhaustCards(cs){
+  await sendCards(cs, '#pExh', B.exhaust);
+  if(cs.length){ const [x,y]=center($('#pExh')); burst(x,y,['#ff9a3c','#ffd36a'],14,{up:true,speed:3,grav:-.02}); floatAt($('#pExh'),'소멸','info') }
+}
+// 카드 목록에서 몇 장을 골라요(전투 중). 고르지 않고 닫을 수 없는 경우(min>0)엔 그만두기 버튼이 없어요
+function pickHand(list, {title, note='', max=1, min=1, ok='고르기'}){
+  return new Promise(res=>{
+    const ov = $('#handPick'), picked = new Set();
+    min = Math.min(min, list.length); max = Math.min(max, list.length);
+    ov.innerHTML = `<h3>${title}</h3>${note?`<p class="note">${note}</p>`:''}
+      <div class="deckGrid">${list.map(c=>`<div class="dp" data-uid="${c.uid}">${cardHTML(c)}</div>`).join('')}</div>
+      <div class="rowBtns">${min===0?'<button class="btn ghost" id="hpNone">고르지 않기</button>':''}<button class="btn" id="hpOk" ${min>0?'disabled':''}>${ok}</button></div>`;
+    ov.classList.add('on');
+    const okBtn = $('#hpOk');
+    const refresh = ()=>{ okBtn.disabled = picked.size<min; okBtn.textContent = picked.size ? `${ok} (${picked.size})` : ok };
+    ov.querySelectorAll('.dp').forEach(el=>el.onclick=()=>{
+      const c = list.find(c=>c.uid===+el.dataset.uid);
+      if(picked.has(c)){ picked.delete(c); el.classList.remove('pick') }
+      else{
+        if(max===1){ picked.clear(); ov.querySelectorAll('.dp').forEach(x=>x.classList.remove('pick')) }
+        else if(picked.size>=max) return toast(`최대 ${max}장까지 골라요`);
+        picked.add(c); el.classList.add('pick');
+      }
+      refresh();
+    });
+    const close = v=>{ ov.classList.remove('on'); res(v) };
+    okBtn.onclick = ()=>{ if(picked.size>=min) close([...picked]) };
+    if($('#hpNone')) $('#hpNone').onclick = ()=>close([]);
+  });
 }
 
 /* ---------- 카드 고르기·끌기·대상 지정 ---------- */
@@ -1852,6 +2324,22 @@ addEventListener('pointerup', ev=>{
   if(ev.clientY < $('#hand').getBoundingClientRect().top + 10) return playCard(sel.uid, null);
   clearSel();
 });
+// 고를 수 있는 카드(보상·상점·덱 고르기) 위에서 커서를 따라 카드가 기울어요
+let tiltEl = null;
+function untilt(){ if(tiltEl){ tiltEl.style.removeProperty('--rx'); tiltEl.style.removeProperty('--ry'); tiltEl = null } }
+addEventListener('pointermove', ev=>{
+  if(ev.pointerType==='touch') return;
+  const host = ev.target.closest && ev.target.closest('.rc:not(.hide),.dp,.ware:not(:disabled)');
+  if(host!==tiltEl) untilt();
+  if(!host) return;
+  const card = host.querySelector('.card'); if(!card) return;
+  tiltEl = host;
+  const r = card.getBoundingClientRect();
+  const px = Math.min(1, Math.max(0, (ev.clientX-r.left)/r.width)), py = Math.min(1, Math.max(0, (ev.clientY-r.top)/r.height));
+  host.style.setProperty('--ry', ((px-.5)*22).toFixed(1)+'deg');
+  host.style.setProperty('--rx', ((.5-py)*18).toFixed(1)+'deg');
+  card.style.setProperty('--gx', (px*100).toFixed(0)+'%'); card.style.setProperty('--gy', (py*100).toFixed(0)+'%');
+}, {passive:true});
 function onEnemyTap(e){
   if(!sel || !B || B.busy || e.hp<=0) return;
   const c = selCard(); if(c && CARDS[c.id].target && !sel.down) playCard(sel.uid, e);
@@ -1926,8 +2414,12 @@ async function playCard(uid, target){
   await def.play(B, target, vals(c));
   B.bonus = 0;
   if(await bossRage()) return;
+  delete c.free;
   (def.exhaust || def.type==='power' ? B.exhaust : B.discard).push(c);
-  if(def.exhaust){ const [x,y]=center($('#pExh')); burst(x,y,['#ff9a3c','#ffd36a'],14,{up:true,speed:3,grav:-.02}); floatAt($('#pExh'),'소멸','info') }
+  if(def.exhaust || def.type==='power'){
+    const [x,y]=center($('#pExh')); burst(x,y,['#ff9a3c','#ffd36a'],14,{up:true,speed:3,grav:-.02}); floatAt($('#pExh'),'소멸','info');
+    if(!store.get('sawExhaust', false)){ store.set('sawExhaust', true); toast(def.type==='power' ? '능력 카드는 한 번 쓰면 효과가 이번 전투 내내 남고, 카드는 소멸 더미로 가요' : '「소멸」 카드는 쓰면 이번 전투에서 빠져요. 전투가 끝나면 덱으로 돌아와요', 4200) }
+  }
   updatePiles(); updateHero(); updateIntents();
   if(await checkEnd()) return;
   B.busy = false; layoutHand(); updateEnergy();
@@ -1935,7 +2427,7 @@ async function playCard(uid, target){
 
 /* ---------- 효과 ---------- */
 function calcDamage(src, dst, base){
-  let d = base + (src.st.str||0) + (src.isPlayer ? (B.bonus||0) : 0);
+  let d = Math.round(base*(src.mul||1)) + (src.st.str||0) + (src.isPlayer ? (B.bonus||0) : 0);
   if(src.st.weak) d = Math.floor(d*.75);
   if(dst.st.vuln) d = Math.floor(d*1.5);
   return Math.max(0, d);
@@ -1980,10 +2472,10 @@ function addStatus(t, k, n){
   if(!t || (!t.isPlayer && t.hp<=0)) return;
   t.st[k] = (t.st[k]||0)+n;
   if(!t.st[k]) delete t.st[k];
-  const el = elOf(t), L = {str:'힘', weak:'약화', vuln:'취약', auto:'자동화', regen:'재생'};
-  const col = {str:'#ffb35a', weak:'#c9a6ff', vuln:'#ff8f8f', auto:'#9fd6ff', regen:'#7dff9a'}[k];
+  const el = elOf(t);
+  const col = {str:'#ffb35a', weak:'#c9a6ff', vuln:'#ff8f8f', auto:'#9fd6ff', regen:'#7dff9a', draw:'#ffe27a', next:'#ffe27a'}[k];
   const [x,y] = center(el); burst(x,y,[col,'#fff'],20,{up:true,speed:5,grav:.05}); ring(el,col);
-  floatAt(el, `${L[k]} ${n>0?'+':''}${n}`, 'info');
+  floatAt(el, `${ST[k][0]} ${n>0?'+':''}${n}`, 'info');
   t.isPlayer ? updateHero() : updateEnemy(t);
 }
 function heal(n){
@@ -1994,7 +2486,7 @@ function heal(n){
 }
 function killFx(e){
   G.stats.kills++;
-  const img = ENEMIES[e.key].img; codex[img] = (codex[img]||0)+1; store.set('codex', codex);
+  const img = cxKey(e.key); codex[img] = (codex[img]||0)+1; store.set('codex', codex);
   const el = enemyEl(e); el.classList.add('dead'); el.classList.remove('aim','aimable');
   const body = el.querySelector('.body'), [x,y] = center(body);
   burst(x, y, ['#fff','#ffd27a','#ff7a4a','#9a9a9a'], 50, {speed:9});
@@ -2019,7 +2511,8 @@ async function startPlayerTurn(){
   if(B.turn===1 && hasRelic('crystal')){ B.p.energy++; relicPing('crystal') }
   if(B.turn%3===0 && hasRelic('solar')){ B.p.energy++; relicPing('solar'); floatAt($('#energy'),'+1','info') }
   updateEnergy(true); updateHero();
-  let n = 5 + (hasRelic('backpack')?1:0);
+  let n = 5 + (hasRelic('backpack')?1:0) + (B.p.st.draw||0) + (B.p.st.next||0);
+  if(B.p.st.next){ delete B.p.st.next; updateHero() }
   if(B.turn===1 && hasRelic('wheel')){ n += 2; relicPing('wheel') }
   await drawFx(n);
   B.busy = false; $('#endTurn').disabled = false; layoutHand(); updateEnergy();
@@ -2070,8 +2563,9 @@ async function victory(){
   rays.remove();
   if(hasRelic('dna') && G.hp<G.maxHp){ relicPing('dna'); heal(6); await sleep(500) }
   const kind = B.kind; B = null;
-  if(kind==='boss') return endGame(true);
+  if(kind==='boss') return G.act<2 ? advance() : endGame(true);
   let gold = kind==='elite' ? rand(28,36) : rand(12,18);
+  if(G.act>1) gold = Math.round(gold*1.3);
   if(hasRelic('magnet')) gold += 15;
   gainGold(gold);
   const relic = kind==='elite' ? pick(RELIC_POOL.filter(k=>!hasRelic(k))) : null;
@@ -2084,14 +2578,14 @@ async function bossRage(){
   if(!boss || B.rage || boss.hp<=0 || boss.hp>boss.max/2) return false;
   B.rage = true;
   await sleep(300);
-  await talk(STORY.rage);
+  await talk(boss.key==='core' ? STORY.coreRage : STORY.rage);
   const body = enemyEl(boss).querySelector('.body');
   shake($('#battle'), 14, 500); vignette();
   body.animate([{filter:'none'},{filter:'brightness(2) sepia(1) hue-rotate(-20deg) saturate(4)'},{filter:'none'}],{duration:700,easing:'steps(6)'});
   enemyEl(boss).classList.add('rage');
   await banner('분노!', 'enemy');
   addStatus(boss,'str',3); boss.block += 12; floatAt(body,'+12','blk'); updateEnemy(boss);
-  boss.intent = {atk:8, times:2}; updateEnemy(boss, true);
+  boss.intent = boss.key==='core' ? {atk:7, times:3} : {atk:8, times:2}; updateEnemy(boss, true);
   return false;
 }
 async function defeat(){
@@ -2178,12 +2672,12 @@ async function endGame(win){
     await talk(STORY.epilogue, 'title');
     record.wins++;
   }
-  record.best = Math.max(record.best||0, win ? G.map.length : G.step);
+  record.best = Math.max(record.best||0, win ? 99 : (G.act-1)*G.map.length + G.step);
   store.set('record', record);
   $('#endBg').className = 'scene ' + (win ? 'bg-title' : 'bg-base') + ' dim';
   $('#endSpr').innerHTML = pic(A.hero(G.hero.key,'full'), '');
   $('#endTitle').textContent = win ? '탐험 성공! 테크랜드를 구했어요' : '탐험 실패';
-  $('#endText').textContent = win ? `${G.hero.name}의 원정대가 폐기물 거대괴수를 막아 냈어요` : `${G.step+1}번째 지점에서 쓰러졌어요. 기지에서 다시 준비해요!`;
+  $('#endText').textContent = win ? `${G.hero.name}의 원정대가 오염 코어를 정화하고 코어 타워의 빛을 되찾았어요` : `${G.act}지역 ${G.step+1}번째 지점에서 쓰러졌어요. 기지에서 다시 준비해요!`;
   const m = Math.max(1, Math.round((Date.now()-G.t0)/60000)), st = G.stats;
   $('#endStats').innerHTML = [
     ['전투', st.battles+'번'], ['물리친 몬스터', st.kills+'마리'], ['준 피해', st.dmg], ['낸 카드', st.cards+'장'],
@@ -2192,12 +2686,23 @@ async function endGame(win){
   go('end');
   if(win) setTimeout(()=>{ for(let i=0;i<4;i++) setTimeout(()=>burst(innerWidth*(.2+.2*i), innerHeight*.3, ['#ffd34d','#fff','#7fd1ff','#ff7a4a'], 50, {speed:9}), i*250) }, 500);
 }
-function openDeck(){
-  const order = Object.keys(CARDS);
-  const cards = [...G.deck].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id) || a.up-b.up);
-  $('#deckTitle').textContent = `내 덱 · ${cards.length}장`;
-  $('#deckGrid').innerHTML = cards.map(cardHTML).join('');
+const sortCards = cs=>{ const order = Object.keys(CARDS); return [...cs].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id) || a.up-b.up) };
+function showCards(title, cards, note=''){
+  $('#deckTitle').textContent = title;
+  $('#deckNote').innerHTML = note;
+  $('#deckGrid').innerHTML = cards.length ? cards.map(cardHTML).join('') : '<p class="tagline">아직 카드가 없어요</p>';
   $('#deckView').classList.add('on');
+}
+function openDeck(){ showCards(`내 덱 · ${G.deck.length}장`, sortCards(G.deck)) }
+const PILE = {
+  draw:   ['뽑을 더미', '다음에 뽑을 카드들이에요. 실제 순서는 섞여 있어서 보기 좋게 정리해 보여 줘요.'],
+  discard:['버린 더미', '이번 전투에서 쓰거나 버린 카드예요. 뽑을 더미가 비면 이 카드들을 섞어서 다시 뽑아요.'],
+  exhaust:['소멸한 카드', '<b>소멸 기준</b> — 카드에 「소멸」이라고 적힌 카드(응급 수리·과부하 등)와 모든 <b>능력</b> 카드는 한 번 쓰면 이번 전투에서 빠져 여기로 와요. 「폐부품 충전」으로 소멸시킨 카드도 여기로 와요. 전투가 끝나면 모두 덱으로 돌아와요. (능력 카드의 효과는 전투 내내 남아요)'],
+};
+function openPile(k){
+  if(!B) return;
+  const list = k==='draw' ? sortCards(B.draw) : [...B[k]].reverse();
+  showCards(`${PILE[k][0]} · ${list.length}장`, list, PILE[k][1]);
 }
 // 몬스터 도감
 function openCodex(){
@@ -2206,7 +2711,7 @@ function openCodex(){
   $('#codexGrid').innerHTML = keys.map(k=>{
     const d = CODEX[k], seen = k in codex;
     return `<div class="cx ${seen?'':'unseen'}">
-      <div class="cxImg">${pic(A.mon(k), '')}</div>
+      <div class="cxImg">${pic(A.mon(monImg(k)), '', monImg(k)!==k?k:'')}</div>
       <div class="cxBody"><b>${seen ? d.name : '???'}</b><small>${d.field} 기술${seen ? ` · 물리친 수 ${codex[k]}` : ''}</small>
       ${seen ? `<p><em>문제</em>${d.prob}</p><p><em>해결</em>${d.fix}</p>` : '<p>아직 만나지 못한 몬스터예요.</p>'}</div></div>`;
   }).join('');
