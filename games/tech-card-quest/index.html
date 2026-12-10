@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>기술 카드 원정대</title>
-<meta name="claude:search" content="고장 난 기술 세계를 탐험하며 기술 문제가 괴물이 된 몬스터를 카드로 물리치는 도트 그래픽 덱빌딩 로그라이크입니다. 탐험대원 5명 중 한 명을 골라 지도에서 길을 고르고, 에너지를 써서 카드를 내며 싸우고, 이기면 카드 팩을 열어 덱을 키웁니다. 전투 배경이 화면 대부분을 채우고 주인공은 왼쪽 초상화로 나오는 카드 배틀 게임입니다.">
+<meta name="claude:search" content="오염 신호에 물든 테크랜드를 구하는 이야기가 있는 도트 그래픽 덱빌딩 로그라이크입니다. 탐험대원 5명 중 한 명을 골라 공장·공사장·도로·농장·데이터 바다를 지나 폐기물 산의 거대괴수를 물리칩니다. 기술 문제가 괴물이 된 몬스터를 카드로 물리치고, 처음 만난 몬스터는 도감에 문제와 해결 기술이 기록됩니다. 탐사 사건, 고물상, 모닥불 카드 강화, 장비가 있습니다.">
 <style>
 @font-face{font-family:Galmuri11;src:url(assets/fonts/Galmuri11.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Galmuri11;src:url(assets/fonts/Galmuri11-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
@@ -65,7 +65,7 @@ img{-webkit-user-drag:none;image-rendering:auto}
 
 /* ---------- 탐험대원 선택 ---------- */
 #select h2{position:absolute;top:6%;left:0;right:0;text-align:center;margin:0;font-size:clamp(22px,3.4vw,34px);color:var(--gold);text-shadow:0 3px 0 #000}
-.lineup{position:absolute;left:4vw;right:4vw;bottom:17%;top:16%;display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,2vw,32px)}
+.lineup{position:absolute;left:4vw;right:4vw;bottom:17%;top:25%;display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,2vw,32px)}
 .member{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;justify-content:flex-end;transition:filter .2s,opacity .2s;flex:1 1 0;max-width:220px}
 .member .spr{height:78%;display:flex;align-items:flex-end;justify-content:center;transition:transform .25s}
 .member .spr .pic{height:100%}
@@ -257,7 +257,7 @@ svg.arrow path{fill:none;stroke:#ff6b3d;stroke-width:7;stroke-linecap:round;stro
   .hand{width:94vw;bottom:calc(var(--cw)*-.22)}
   .energy{bottom:calc(var(--cw)*1.18);width:58px;font-size:18px}
   .endTurn{bottom:calc(var(--cw)*1.18);padding:10px 14px;min-height:44px}
-  .lineup{flex-wrap:wrap;align-content:flex-end;top:12%;bottom:18%}
+  .lineup{flex-wrap:wrap;align-content:flex-end;top:22%;bottom:18%}
   .member{flex:1 1 30%;height:46%;min-width:0}
   .member .spr{width:100%;overflow:visible}
   .member .spr .pic{width:100%;display:flex;justify-content:center}
@@ -354,6 +354,154 @@ img,canvas,.scene,.pic{image-rendering:pixelated}
 svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-width:calc(var(--P)*3);stroke-dasharray:calc(var(--P)*4) calc(var(--P)*3);shape-rendering:crispEdges}
 .vig{background:radial-gradient(ellipse at center,transparent 55%,#c0101088 56%,#ff1a1a 100%)}
 .fire{animation:flick .3s steps(2) infinite}
+/* ============ 이야기·장비·사건·상점 ============ */
+.relic,.opt,.evc,.ware,.loot,.bubble,.cx,.chip{
+  --face:#22202c;--hi:#ffffff22;--lo:#00000066;--edge:var(--bd);
+  border:0;background:var(--face);
+  box-shadow:0 var(--nP) 0 0 var(--edge),0 var(--P) 0 0 var(--edge),var(--nP) 0 0 0 var(--edge),var(--P) 0 0 0 var(--edge),
+             inset 0 var(--P) 0 0 var(--hi),inset 0 var(--nP) 0 0 var(--lo),0 var(--P2) 0 0 #0008}
+.scene.dim::before{content:"";position:absolute;inset:0;background:#000a}
+/* 타이틀 */
+.tagline{background:#000a;padding:4px 14px}
+.subBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.record{font-size:14px;color:#f3e6c6;text-shadow:var(--P) var(--P) 0 #000;display:flex;gap:6px;align-items:center;min-height:20px}
+/* 대원 선택 정보 */
+.pickInfo{position:absolute;top:calc(6% + 46px);left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;padding:8px 18px;font-size:clamp(13px,1.6vw,16px);text-align:center;color:#f3e6c6;z-index:2;line-height:1.7}
+.pickInfo .row{display:block;font-size:.9em;color:#d9cba8}
+.chip{display:inline-block;padding:0 6px;margin:0 2px;--face:#3a3446;color:#fff}
+/* 장비 아이콘 */
+.relics{display:flex;gap:calc(var(--P)*3);flex-wrap:wrap}
+#mapRelics{position:absolute;top:58px;left:14px;z-index:4}
+.relic{width:38px;height:38px;display:grid;place-items:center;font-size:20px;padding:0;--face:#2c2838;--edge:#c9a457;cursor:pointer}
+.relic img{width:30px;height:30px;object-fit:contain}
+.relics.small{justify-content:center;margin-top:4px}
+.relics.small .relic{width:28px;height:28px;font-size:15px}
+.relics.small .relic img{width:22px;height:22px}
+/* 대화 */
+#talk{position:fixed;inset:0;z-index:160;display:none;cursor:pointer}
+#talk.on{display:block}
+#talk .shade{position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#000d 100%)}
+#talk.nobg .scene{display:none}
+#talk.nobg .shade{background:#0008}
+#talkSkip{position:absolute;top:12px;right:12px;z-index:3;color:#f3e6c6}
+.tbox{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);width:min(920px,94vw);min-height:clamp(120px,22vh,170px);display:flex;gap:18px;padding:16px 20px 22px;align-items:flex-start;--edge:var(--c)!important}
+.tbox .face{flex:0 0 auto;width:clamp(76px,13vw,136px);aspect-ratio:1;background:#0b0a10;overflow:hidden;position:relative;box-shadow:0 0 0 var(--P) var(--c),0 0 0 var(--P2) var(--bd)}
+.tbox .face img{width:100%;height:100%;object-fit:cover;display:block}
+.tbox .face.mon{background:#1c2318}.tbox .face.mon img{object-fit:contain;object-position:top;transform:scale(1.5);transform-origin:50% 25%}
+.tbox .face.radio::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 var(--P),#7fffd41f var(--P) var(--P2));animation:scan 1.2s steps(6) infinite;pointer-events:none}
+@keyframes scan{to{background-position:0 calc(var(--P)*6)}}
+.tbox .tmain{flex:1}
+.tbox .who{display:inline-block;font-weight:700;padding:3px 12px;margin-bottom:10px;background:var(--c);color:#111;font-size:clamp(14px,1.8vw,17px)}
+.tbox .who small{font-weight:400;opacity:.75}
+.tbox .txt{font-size:clamp(15px,2.1vw,20px);line-height:1.7;color:#f6ecd4;white-space:pre-line;min-height:3.4em;text-shadow:var(--P) var(--P) 0 #000}
+.tbox .more{position:absolute;right:16px;bottom:8px;color:var(--gold);animation:float .8s steps(2) infinite}
+.tbox.narr{justify-content:center;text-align:center;background:#000c}
+.tbox.narr .face,.tbox.narr .who{display:none}
+.tbox.narr .txt{font-size:clamp(16px,2.4vw,22px)}
+#chapter{position:fixed;inset:0;z-index:170;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000d;pointer-events:none;text-align:center}
+#chapter.on{display:flex}
+#chapter small{font-size:clamp(14px,2vw,18px);color:#d9cba8;letter-spacing:.3em}
+#chapter b{font-size:clamp(36px,7vw,72px);text-shadow:var(--P) var(--P) 0 #000,0 var(--P2) 0 #000}
+#chapter i{width:min(420px,70vw);height:var(--P2);box-shadow:0 var(--P2) 0 #000}
+/* 말풍선 */
+.bubble{position:fixed;z-index:60;width:max-content;max-width:min(260px,55vw);padding:8px 12px;font-size:14px;line-height:1.45;color:#2a1d10;--face:#fff6dc;--hi:#fff;--lo:#d9c79c;--edge:#2a1d10;pointer-events:none;transform-origin:left top}
+.bubble::before{content:"";position:absolute;left:calc(var(--P)*-5);top:calc(var(--P)*3);width:calc(var(--P)*4);height:calc(var(--P)*4);background:#2a1d10;clip-path:polygon(100% 0,0 50%,100% 100%)}
+/* 몬스터 첫 만남 */
+#disc{z-index:155}
+.discBox{width:min(520px,92vw);padding:18px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.discBox .dTag{color:#111;background:var(--gold);padding:2px 12px;font-weight:700;animation:blinkBtn .8s steps(2) infinite}
+.discBox .dImg{height:min(26vh,200px)}.discBox .dImg .pic,.discBox .dImg img{height:100%}
+.discBox h3{margin:0}
+.discBox .dField{font-size:13px;color:#d9cba8}
+.discBox p{margin:0;font-size:15px;line-height:1.6;color:#f3e6c6;text-align:left;width:100%}
+.discBox p b{display:inline-block;margin-right:8px;padding:0 6px;background:#c4513a;color:#fff;font-size:13px}
+.discBox p+p b{background:#3fae69}
+/* 도감 */
+.codexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,88vw),1fr));gap:16px;width:min(1100px,94vw);max-height:72vh;overflow:auto;padding:10px;position:relative;z-index:101}
+.cx{display:flex;gap:12px;padding:10px;--face:#1d1b26;--edge:#5a4a2a;align-items:center}
+.cxImg{flex:0 0 96px;height:96px;display:grid;place-items:center;background:#0006}
+.cxImg .pic,.cxImg img{max-height:90px;max-width:90px;object-fit:contain}
+.cx.unseen .cxImg img{filter:brightness(0) drop-shadow(0 0 0 #fff4);opacity:.7}
+.cxBody{display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.5;color:#f3e6c6}
+.cxBody b{font-size:15px;color:var(--gold)}.cxBody small{color:#a99c80}
+.cxBody p{margin:0}.cxBody em{font-style:normal;margin-right:6px;padding:0 4px;background:#c4513a;color:#fff;font-size:11px}
+.cxBody p+p em{background:#3fae69}
+/* 카드 강화 표시 */
+.card.up .cname{color:#7dff9a}
+.card .ctext em{font-style:normal;color:#1d8a3c;font-weight:700}
+.card .cost.down{color:#1d8a3c}
+#deckPick{z-index:120}
+.dp{cursor:pointer;transition:transform .12s}
+.dp:hover{transform:translateY(calc(var(--P)*-3))}
+.dp.pick .card{box-shadow:0 var(--nP) 0 0 #7dff9a,0 var(--P) 0 0 #7dff9a,var(--nP) 0 0 0 #7dff9a,var(--P) 0 0 0 #7dff9a,inset 0 0 0 var(--P) var(--tc),inset 0 0 0 var(--P2) #fff6dc,0 0 0 var(--P2) #7dff9a,0 calc(var(--P)*4) 0 0 #000a}
+#deckPick .deckGrid,#deckView .deckGrid{position:relative;z-index:101}
+/* 보상 */
+.loots{display:flex;flex-direction:column;gap:10px;align-items:center;position:relative;z-index:102}
+.loot{display:flex;gap:8px;align-items:center;padding:6px 16px;font-size:16px;color:#ffe9a3;--face:#2c2838;--edge:var(--gold)}
+.loot .pic img{width:26px;height:26px}
+.relicLoot{color:#bfe9ff;--edge:#7fd1ff}
+/* 모닥불 */
+.quote{display:flex;gap:14px;align-items:center;max-width:min(620px,92vw);padding:10px 16px;text-align:left}
+.quote img{width:64px;height:64px;object-fit:cover;flex:none}
+.quote p{margin:0;font-size:15px;line-height:1.6}
+.quote p b{display:block;font-size:13px}
+.opt{display:flex;flex-direction:column;gap:4px;align-items:center;padding:12px 26px;min-width:180px;--face:#2c2838;--hi:#4f4a5e;--edge:var(--gold);cursor:pointer}
+.opt b{font-size:18px;color:var(--gold)}.opt span{font-size:14px;color:#d9cba8}
+.opt:hover:not(:disabled){--face:#3a3446}
+.opt:disabled{filter:grayscale(1) brightness(.6);cursor:default}
+/* 탐사 사건 */
+.evWrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,94vw);max-height:92vh;overflow:auto;padding:20px 24px;display:flex;flex-direction:column;gap:14px;z-index:2}
+.evHead{display:flex;gap:16px;align-items:center}
+.evHead small{color:#d9cba8;font-size:13px}
+.evHead h2{margin:0;color:var(--gold);font-size:clamp(22px,3.4vw,32px);text-shadow:var(--P) var(--P) 0 #000}
+#evArt{width:clamp(70px,10vw,100px);aspect-ratio:1;background:#0006;flex:none}
+#evArt img{width:100%;height:100%;object-fit:contain}
+.evEmo{font-size:clamp(40px,6vw,64px)}
+#evText{margin:0;font-size:clamp(15px,2vw,18px);line-height:1.7;color:#f3e6c6;white-space:pre-line}
+.evStatus{font-size:14px;color:#d9cba8;display:flex;gap:6px;align-items:center}
+.evChoices{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.evChoices .btn{align-self:center}
+.evc{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px;text-align:left;cursor:pointer;--face:#2c2838;--hi:#4f4a5e;--edge:#c9a457;color:#fff}
+.evc b{font-size:16px}.evc span{font-size:14px;color:#d9cba8;white-space:nowrap}
+.evc em{font-style:normal;color:var(--c);font-weight:700}
+.evc:hover:not(:disabled){--face:#3a3446;--edge:#fff}
+.evc:disabled{opacity:.5;cursor:default}
+/* 고물상 */
+#shop{display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+#shop.on{display:flex}
+#shop>*:not(.scene){position:relative;z-index:2}
+.shopHead{display:flex;gap:16px;align-items:center}
+#shopBot{width:clamp(70px,10vw,110px);aspect-ratio:1}#shopBot img{width:100%;height:100%;object-fit:contain}
+.say{padding:10px 16px;max-width:min(520px,70vw)}.say small{color:#d9cba8;font-size:12px}.say p{margin:4px 0 0;font-size:15px;color:#f3e6c6}
+.shopGold{font-size:16px;color:#ffe9a3;display:flex;gap:6px;align-items:center}
+.shopRow{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;max-width:96vw;--cw:clamp(92px,11vw,132px)}
+.ware{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px;cursor:pointer;--face:#1d1b26cc;--edge:#5a4a2a;color:#fff}
+.ware:hover:not(:disabled){--edge:var(--gold);transform:translateY(calc(var(--P)*-2))}
+.ware:disabled{cursor:default}.ware:disabled:not(.sold) .price{color:#ff8f8f}
+.ware.sold{opacity:.35}
+.ware .card{cursor:inherit}
+.ware.wrelic,.ware.service{width:calc(var(--cw)*1.1);justify-content:space-between;height:auto;font-size:inherit}
+.relicBig{width:64px;height:64px;display:grid;place-items:center;font-size:40px;background:#0006}
+.relicBig img{width:56px;height:56px;object-fit:contain}
+.ware .rn{font-weight:700;color:var(--gold);font-size:14px}.ware .rt{font-size:12px;line-height:1.4;color:#d9cba8;text-align:center}
+.price{font-weight:700;color:#ffe9a3;display:flex;gap:4px;align-items:center;font-size:15px}
+/* 결과 */
+.endStats{display:grid;grid-template-columns:repeat(4,auto);gap:8px 22px;padding:12px 20px}
+.endStats div{display:flex;flex-direction:column;align-items:center}
+.endStats small{font-size:12px;color:#d9cba8}.endStats b{font-size:18px;color:var(--gold)}
+#end .mid{gap:14px}
+.st.neg{color:#ff8f8f}
+@media (max-width:760px),(max-height:560px){
+  .pickInfo{top:calc(6% + 34px);font-size:12px;padding:6px 10px}
+  .pickInfo .row{font-size:11px}
+  .tbox{gap:10px;padding:12px 12px 18px;bottom:2vh}
+  #mapRelics{top:48px;left:8px}.relic{width:32px;height:32px}
+  .endStats{grid-template-columns:repeat(2,auto)}
+  .endSpr{height:min(26vh,220px)}
+  .evc{flex-direction:column;align-items:flex-start;gap:4px}.evc span{white-space:normal}
+  .quote img{width:48px;height:48px}
+  .shopRow{gap:10px}
+}
 </style>
 </head>
 <body>
@@ -363,15 +511,18 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
   <div class="scene bg-title"></div>
   <div class="wrap">
     <div class="logoBig">기술 카드 원정대</div>
-    <div class="tagline">고장 난 기술 세계를 탐험하며 기술 문제 몬스터를 물리쳐요</div>
+    <div class="tagline">오염 신호에 물든 테크랜드, 코어 타워의 빛을 되찾아라</div>
     <button class="btn" id="startBtn">탐험 시작</button>
+    <div class="subBtns"><button class="tbtn" id="storyBtn">이야기 다시 보기</button><button class="tbtn" id="codexBtn">몬스터 도감</button></div>
+    <div class="record" id="record"></div>
   </div>
 </section>
 
 <!-- 탐험대원 선택 -->
 <section id="select" class="screen">
   <div class="scene bg-base"></div>
-  <h2>함께 떠날 탐험대원</h2>
+  <h2>원정대를 이끌 대원</h2>
+  <div class="pickInfo panel" id="pickInfo"></div>
   <div class="lineup" id="lineup"></div>
   <div class="go"><button class="btn ghost" id="backTitle">처음으로</button><button class="btn" id="departBtn" disabled>탐험 출발</button></div>
 </section>
@@ -379,7 +530,8 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <!-- 지도 -->
 <section id="map" class="screen">
   <div class="scene bg-map"></div>
-  <div class="topbar"><span class="logo">기술 카드 원정대</span><span class="tmid" id="mapInfo"></span><button class="tbtn" data-deck></button></div>
+  <div class="topbar"><span class="logo">기술 카드 원정대</span><span class="tmid" id="mapInfo"></span><button class="tbtn" data-codex aria-label="몬스터 도감"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zm18 0h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg></button><button class="tbtn" data-deck></button></div>
+  <div class="relics" id="mapRelics"></div>
   <div class="mapArea" id="mapArea"></div>
   <div class="caption panel" id="caption"></div>
 </section>
@@ -400,25 +552,42 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <!-- 휴식 -->
 <section id="camp" class="screen">
   <div class="scene bg-camp"></div>
-  <div class="mid"><div class="pic" id="campFire"></div><h2>모닥불 캠프</h2><p id="campText"></p><button class="btn" id="restBtn">쉬어 가기</button></div>
+  <div class="mid"><div class="pic" id="campFire"></div><h2>모닥불 캠프</h2><p id="campText"></p>
+    <div class="quote panel" id="campQuote"></div>
+    <div class="choices"><button class="opt" id="restBtn"><b>쉬어 가기</b><span id="restDesc"></span></button><button class="opt" id="upBtn"><b>장비 손질</b><span>카드 1장 강화</span></button></div></div>
 </section>
 
 <!-- 탐사 -->
 <section id="explore" class="screen">
-  <div class="scene bg-explore"></div>
-  <div class="mid"><div class="pic" id="exploreArt"></div><h2>탐사 지점</h2><p>보급 상자를 발견했어요</p>
-    <div class="choices"><button class="btn" id="exBox">상자 열기</button><button class="btn ghost" id="exHerb">약초 찾기</button></div></div>
+  <div class="scene bg-explore" id="evBg"></div>
+  <div class="evWrap panel"><div class="evHead"><div class="pic" id="evArt"></div><div><small>탐사 지점</small><h2 id="evTitle"></h2></div></div>
+    <p id="evText"></p><div class="evStatus" id="evStatus"></div><div class="evChoices" id="evChoices"></div></div>
+</section>
+
+<!-- 고물상 -->
+<section id="shop" class="screen">
+  <div class="scene bg-base dim"></div>
+  <div class="shopHead"><div class="pic" id="shopBot"></div><div class="say panel"><small>고물상 로봇 고물이</small><p id="shopSay"></p></div></div>
+  <div class="shopGold" id="shopGold"></div>
+  <div class="shopRow" id="shopRow"></div>
+  <button class="btn ghost" id="shopLeave">떠나기</button>
 </section>
 
 <!-- 결과 -->
 <section id="end" class="screen">
   <div class="scene" id="endBg"></div>
-  <div class="mid"><div class="endSpr" id="endSpr"></div><h2 id="endTitle"></h2><p id="endText"></p><button class="btn" id="againBtn">다시 탐험하기</button></div>
+  <div class="mid"><div class="endSpr" id="endSpr"></div><h2 id="endTitle"></h2><p id="endText"></p><div class="endStats panel" id="endStats"></div><button class="btn" id="againBtn">다시 탐험하기</button></div>
 </section>
 
 <div class="overlay" id="reward"></div>
 <div class="overlay" id="deckView"><h3 id="deckTitle"></h3><div class="deckGrid" id="deckGrid"></div><button class="btn" id="deckClose">닫기</button></div>
 <svg class="arrow" id="arrow"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b3d" stroke="none" style="animation:none;filter:none"/></marker></defs><path id="arrowPath" marker-end="url(#ah)"/></svg>
+<div class="overlay" id="deckPick"></div>
+<div class="overlay" id="codexView"><h3 id="codexTitle"></h3><div class="codexGrid" id="codexGrid"></div><button class="btn" id="codexClose">닫기</button></div>
+<div class="overlay" id="disc"></div>
+<div id="talk"><div class="scene"></div><div class="shade"></div><button class="tbtn" id="talkSkip">넘기기 ▶▶</button>
+  <div class="tbox panel" id="tbox"><div class="face" id="tface"></div><div class="tmain"><div class="who" id="twho"></div><div class="txt" id="ttxt"></div></div><span class="more" id="tmore">▼</span></div></div>
+<div id="chapter"></div>
 <div class="vig" id="vig"></div>
 <div id="fx"></div>
 <canvas id="particles"></canvas>
@@ -459,68 +628,153 @@ const ICON = {
   exhaust:'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-3 1-6 1-10z',
   compass:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4 6l-2.5 5.5L8 16l2.5-5.5z',
   crown:'M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4zM3 20h18v2H3z',
+  coin:'M12 2l8.66 5v10L12 22l-8.66-5V7zm0 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  gem:'M6 3h12l4 6-10 12L2 9zm1.2 2L5 9h4l1.5-4zm5.3 0L14 9h4l-2.2-4zM5.5 11l5 6-2-6zm8 0l-2 6 5-6z',
+  book:'M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zm18 0h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z',
+  regen:'M12 21c-5-3-8-6-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4-3 7-8 10zm-1-12v3H8v2h3v3h2v-3h3v-2h-3V9z',
   horn:'M12 4c-4.4 0-8 3.6-8 8 0 3 1.6 5.5 4 6.9V22h8v-3.1c2.4-1.4 4-3.9 4-6.9 0-4.4-3.6-8-8-8zM2 2l5 4-1.5 1.5zM22 2l-5 4 1.5 1.5zM9 11a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z',
 };
 const ic = n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 const icon = n=>pic(A.ui('icon-'+n), ic(n), 'ico');
 
-/* ========================= 데이터: 카드 (임시 내용) ========================= */
+/* ========================= 데이터: 카드 =========================
+   v: 기본 수치, u: 강화(+) 수치. text의 {d}·{b}… 자리에 수치가 들어가요.
+   d 피해, b 방어도, x 상태 이상, n 뽑기, h 회복, s 힘, e 에너지 */
 const CARDS = {
-  strike:   {name:'타격',        cost:1, type:'attack', rarity:'basic',   emo:'🔨', target:true, text:'피해 6',
-             play:async(b,t)=>{await attack(t,6)}},
-  defend:   {name:'방어',        cost:1, type:'skill',  rarity:'basic',   emo:'🛡️', text:'방어도 5',
-             play:async()=>{gainBlock(5)}},
-  bash:     {name:'강타',        cost:2, type:'attack', rarity:'basic',   emo:'💥', target:true, text:'피해 8\n취약 2',
-             play:async(b,t)=>{await attack(t,8,true);addStatus(t,'vuln',2)}},
-  twin:     {name:'연속 타격',   cost:1, type:'attack', rarity:'common',  emo:'⚒️', target:true, text:'피해 4를 2번',
-             play:async(b,t)=>{await attack(t,4);await attack(t,4)}},
-  sweep:    {name:'휩쓸기',      cost:1, type:'attack', rarity:'common',  emo:'🌀', text:'모든 적에게\n피해 5',
-             play:async(b)=>{for(const e of alive()) await attack(e,5)}},
-  shieldbash:{name:'방패 밀치기',cost:1, type:'attack', rarity:'common',  emo:'🪵', target:true, text:'방어도 5\n피해 5',
-             play:async(b,t)=>{gainBlock(5);await attack(t,5)}},
-  blueprint:{name:'설계도',      cost:0, type:'skill',  rarity:'common',  emo:'📐', text:'카드 2장 뽑기',
-             play:async()=>{await drawFx(2)}},
-  wall:     {name:'튼튼한 벽',   cost:2, type:'skill',  rarity:'common',  emo:'🧱', text:'방어도 13',
-             play:async()=>{gainBlock(13)}},
-  analyze:  {name:'약점 분석',   cost:1, type:'skill',  rarity:'uncommon',emo:'🔍', target:true, text:'약화 2\n카드 1장 뽑기',
-             play:async(b,t)=>{addStatus(t,'weak',2);await drawFx(1)}},
-  heavy:    {name:'무거운 일격', cost:2, type:'attack', rarity:'uncommon',emo:'🪓', target:true, text:'피해 15',
-             play:async(b,t)=>{await attack(t,15,true)}},
-  repair:   {name:'응급 수리',   cost:1, type:'skill',  rarity:'uncommon',emo:'🩹', exhaust:true, text:'체력 6 회복\n소멸',
-             play:async()=>{heal(6)}},
-  focus:    {name:'집중',        cost:1, type:'power',  rarity:'uncommon',emo:'🎯', text:'이번 전투 동안\n힘 +2',
-             play:async(b)=>{addStatus(b.p,'str',2)}},
-  overload: {name:'과부하',      cost:0, type:'skill',  rarity:'rare',    emo:'⚡', exhaust:true, text:'에너지 +2\n소멸',
-             play:async(b)=>{b.p.energy+=2;updateEnergy(true);floatAt($('#energy'),'+2','info')}},
-  machine:  {name:'자동화 기계', cost:2, type:'power',  rarity:'rare',    emo:'⚙️', text:'매 턴 시작 시\n방어도 6',
-             play:async(b)=>{addStatus(b.p,'auto',6)}},
-  finisher: {name:'필살 일격',   cost:3, type:'attack', rarity:'rare',    emo:'☄️', target:true, text:'피해 30',
-             play:async(b,t)=>{await attack(t,30,true)}},
+  strike:   {name:'타격',       cost:1, type:'attack', rarity:'basic',   emo:'🔨', target:true, v:{d:6}, u:{d:9}, text:'피해 {d}',
+             play:async(b,t,v)=>{await attack(t,v.d)}},
+  defend:   {name:'방어',       cost:1, type:'skill',  rarity:'basic',   emo:'🛡️', v:{b:5}, u:{b:8}, text:'방어도 {b}',
+             play:async(b,t,v)=>{gainBlock(v.b)}},
+  bash:     {name:'강타',       cost:2, type:'attack', rarity:'basic',   emo:'💥', target:true, v:{d:8,x:2}, u:{d:10,x:3}, text:'피해 {d}\n취약 {x}',
+             play:async(b,t,v)=>{await attack(t,v.d,true);addStatus(t,'vuln',v.x)}},
+  twin:     {name:'연속 타격',  cost:1, type:'attack', rarity:'common',  emo:'⚒️', target:true, v:{d:4}, u:{d:6}, text:'피해 {d}를 2번',
+             play:async(b,t,v)=>{await attack(t,v.d);await attack(t,v.d)}},
+  sweep:    {name:'휩쓸기',     cost:1, type:'attack', rarity:'common',  emo:'🌀', v:{d:5}, u:{d:8}, text:'모든 적에게\n피해 {d}',
+             play:async(b,t,v)=>{for(const e of alive()) await attack(e,v.d)}},
+  shieldbash:{name:'방패 밀치기',cost:1,type:'attack', rarity:'common',  emo:'🪵', target:true, v:{b:5,d:5}, u:{b:7,d:7}, text:'방어도 {b}\n피해 {d}',
+             play:async(b,t,v)=>{gainBlock(v.b);await attack(t,v.d)}},
+  blueprint:{name:'설계도',     cost:0, type:'skill',  rarity:'common',  emo:'📐', v:{n:2}, u:{n:3}, text:'카드 {n}장 뽑기',
+             play:async(b,t,v)=>{await drawFx(v.n)}},
+  wall:     {name:'튼튼한 벽',  cost:2, type:'skill',  rarity:'common',  emo:'🧱', v:{b:13}, u:{b:18}, text:'방어도 {b}',
+             play:async(b,t,v)=>{gainBlock(v.b)}},
+  conveyor: {name:'컨베이어',   cost:1, type:'skill',  rarity:'common',  emo:'🛤️', v:{b:4}, u:{b:7}, text:'방어도 {b}\n카드 1장 뽑기',
+             play:async(b,t,v)=>{gainBlock(v.b);await drawFx(1)}},
+  boost:    {name:'가속 페달',  cost:0, type:'attack', rarity:'common',  emo:'🏎️', target:true, v:{d:3}, u:{d:6}, text:'피해 {d}\n카드 1장 뽑기',
+             play:async(b,t,v)=>{await attack(t,v.d);await drawFx(1)}},
+  drone:    {name:'정찰 드론',  cost:0, type:'skill',  rarity:'common',  emo:'🛸', v:{x:1}, u:{x:2}, text:'모든 적에게\n약화 {x}',
+             play:async(b,t,v)=>{alive().forEach(e=>addStatus(e,'weak',v.x))}},
+  analyze:  {name:'약점 분석',  cost:1, type:'skill',  rarity:'uncommon',emo:'🔍', target:true, v:{x:2,n:1}, u:{x:3,n:2}, text:'약화 {x}\n카드 {n}장 뽑기',
+             play:async(b,t,v)=>{addStatus(t,'weak',v.x);await drawFx(v.n)}},
+  heavy:    {name:'무거운 일격',cost:2, type:'attack', rarity:'uncommon',emo:'🪓', target:true, v:{d:15}, u:{d:20}, text:'피해 {d}',
+             play:async(b,t,v)=>{await attack(t,v.d,true)}},
+  repair:   {name:'응급 수리',  cost:1, type:'skill',  rarity:'uncommon',emo:'🩹', exhaust:true, v:{h:6}, u:{h:10}, text:'체력 {h} 회복\n소멸',
+             play:async(b,t,v)=>{heal(v.h)}},
+  firewall: {name:'방화벽',     cost:1, type:'skill',  rarity:'uncommon',emo:'🧯', v:{b:8}, u:{b:11}, text:'방어도 {b}\n내 약화·취약 해제',
+             play:async(b,t,v)=>{gainBlock(v.b);delete b.p.st.weak;delete b.p.st.vuln;updateHero()}},
+  crane:    {name:'타워 크레인',cost:2, ucost:1, type:'attack', rarity:'uncommon',emo:'🏗️', target:true, v:{}, u:{}, text:'내 방어도만큼\n피해',
+             play:async(b,t,v)=>{await attack(t,b.p.block,true)}},
+  vaccine:  {name:'백신',       cost:1, type:'attack', rarity:'uncommon',emo:'💉', target:true, v:{d:6,x:2}, u:{d:9,x:3}, text:'피해 {d}\n적의 힘 -{x}',
+             play:async(b,t,v)=>{await attack(t,v.d);addStatus(t,'str',-v.x)}},
+  recycle:  {name:'재활용',     cost:1, ucost:0, type:'skill', rarity:'uncommon',emo:'♻️', v:{}, u:{}, text:'버린 더미의\n무작위 카드 1장을\n손으로',
+             play:async(b)=>{
+               if(!b.discard.length){ toast('버린 더미가 비어 있어요'); return }
+               const c = b.discard.splice(Math.floor(Math.random()*b.discard.length),1)[0];
+               b.hand.push(c); layoutHand(new Set([c.uid])); updatePiles();
+             }},
+  focus:    {name:'집중',       cost:1, type:'power',  rarity:'uncommon',emo:'🎯', v:{s:2}, u:{s:3}, text:'이번 전투 동안\n힘 +{s}',
+             play:async(b,t,v)=>{addStatus(b.p,'str',v.s)}},
+  smartfarm:{name:'스마트 팜',  cost:1, type:'power',  rarity:'rare',    emo:'🌱', v:{h:2}, u:{h:3}, text:'매 턴 시작 시\n체력 {h} 회복',
+             play:async(b,t,v)=>{addStatus(b.p,'regen',v.h)}},
+  overload: {name:'과부하',     cost:0, type:'skill',  rarity:'rare',    emo:'⚡', exhaust:true, v:{e:2}, u:{e:3}, text:'에너지 +{e}\n소멸',
+             play:async(b,t,v)=>{b.p.energy+=v.e;updateEnergy(true);floatAt($('#energy'),'+'+v.e,'info')}},
+  machine:  {name:'자동화 기계',cost:2, type:'power',  rarity:'rare',    emo:'⚙️', v:{b:6}, u:{b:9}, text:'매 턴 시작 시\n방어도 {b}',
+             play:async(b,t,v)=>{addStatus(b.p,'auto',v.b)}},
+  finisher: {name:'필살 일격',  cost:3, type:'attack', rarity:'rare',    emo:'☄️', target:true, v:{d:30}, u:{d:40}, text:'피해 {d}',
+             play:async(b,t,v)=>{await attack(t,v.d,true)}},
 };
 const TYPE_NAME = {attack:'공격', skill:'기술', power:'능력'};
 const BASE_DECK = ['strike','strike','strike','strike','strike','defend','defend','defend','defend'];
+// 카드 한 장(덱 속 실물): {id, uid, up}
+const cost = c=>c.up && CARDS[c.id].ucost!=null ? CARDS[c.id].ucost : CARDS[c.id].cost;
+const vals = c=>c.up ? {...CARDS[c.id].v, ...CARDS[c.id].u} : CARDS[c.id].v;
+const ctext = c=>CARDS[c.id].text.replace(/\{(\w)\}/g, (m,k)=>c.up && CARDS[c.id].u[k]!==CARDS[c.id].v[k] ? `<em>${vals(c)[k]}</em>` : vals(c)[k]);
+
+/* ========================= 데이터: 장비(유물) ========================= */
+const RELICS = {
+  wrench:  {name:'만능 렌치',     emo:'🔧', text:'전투 시작 시 힘 +1'},
+  hbeam:   {name:'H빔 방패',      emo:'🛡️', text:'전투 첫 턴에 방어도 8'},
+  wheel:   {name:'바퀴 부츠',     emo:'🛼', text:'전투 첫 턴에 카드 2장 더 뽑기'},
+  crystal: {name:'데이터 수정',   emo:'💎', text:'전투 첫 턴에 에너지 +1'},
+  dna:     {name:'DNA 지팡이',    emo:'🧬', text:'전투에서 이기면 체력 6 회복'},
+  helmet:  {name:'안전모',        emo:'⛑️', text:'최대 체력 +10'},
+  goggles: {name:'센서 고글',     emo:'🥽', text:'전투 시작 시 모든 적에게 취약 1'},
+  oil:     {name:'윤활유 캔',     emo:'🛢️', text:'매 턴 처음 내는 공격 카드 피해 +3'},
+  battery: {name:'비상 배터리',   emo:'🔋', text:'전투 중 체력이 처음 절반 아래로 떨어지면 체력 12 회복'},
+  solar:   {name:'태양광 충전기', emo:'☀️', text:'3번째 턴마다 에너지 +1'},
+  magnet:  {name:'자석 장갑',     emo:'🧲', text:'전투에서 이기면 부품 +15'},
+  backpack:{name:'경량 소재 배낭',emo:'🎒', text:'매 턴 카드 1장 더 뽑기'},
+};
+const RELIC_POOL = ['helmet','goggles','oil','battery','solar','magnet','backpack'];
 
 /* ========================= 데이터: 탐험대원 ========================= */
 const HEROES = [
-  {key:'manu', name:'강태오', field:'제조',     c:'#e0742a', hp:70, sig:'bash'},
-  {key:'cons', name:'한라온', field:'건설',     c:'#e0b21c', hp:80, sig:'wall'},
-  {key:'tran', name:'차우진', field:'수송',     c:'#e04545', hp:65, sig:'twin'},
-  {key:'ict',  name:'서이음', field:'정보통신', c:'#9b72ee', hp:65, sig:'analyze'},
-  {key:'bio',  name:'윤새봄', field:'생명',     c:'#3fae69', hp:72, sig:'repair'},
+  {key:'manu', name:'강태오', field:'제조',     role:'공구 전사',     c:'#e0742a', hp:70, sig:'bash',    relic:'wrench',
+   brief:'녹슨 건 닦고, 부러진 건 고치면 돼. 공구 가방은 벌써 챙겼어!', depart:'좋아, 강태오 출발한다!',
+   start:['이 녀석도 고쳐 주지!','렌치 준비 완료!','설계도대로만 하면 돼.'], elite:'덩치가 크네… 그래도 나사 하나만 풀면 무너질 거야.',
+   boss:'버려진 기계들아… 너희도 원래는 누군가를 돕던 물건이었잖아.', low:'윽… 아직 멈출 수 없어!', win:['수리 완료!','깔끔하게 정비했어.'],
+   lose:'공구가… 너무 무거워…', epi:'버려진 부품들은 내가 다시 쓸모 있게 만들어 줄게.',
+   camp:['공장에서 처음 선반을 돌렸던 날이 생각나. 손이 덜덜 떨렸었지.','물건은 만드는 것보다 오래 쓰게 하는 게 더 어려워. 그래서 정비가 중요해.','다 끝나면 버려진 부품으로 뭔가 새로 만들어 보고 싶어.']},
+  {key:'cons', name:'한라온', field:'건설',     role:'철골 수호자',   c:'#e0b21c', hp:80, sig:'wall',    relic:'hbeam',
+   brief:'무너진 곳은 다시 세우면 돼. 기초부터 튼튼하게, 그게 내 방식이야.', depart:'한라온, 원정대 앞장설게!',
+   start:['내 뒤로 와!','기초가 단단하면 안 무너져.','방패 올린다!'], elite:'균열이 보여. 거기를 노리면 돼!',
+   boss:'이 산을 무너뜨리러 온 게 아니야. 제대로 정리하러 왔어.', low:'버텨야 해… 기둥 하나만 무너져도 전부 무너지니까.', win:['안전 확인 완료!','튼튼하게 막아 냈어.'],
+   lose:'다시… 세울 수 있어…', epi:'이 자리에 모두를 위한 재활용 센터를 세우자.',
+   camp:['다리를 지을 땐 무게가 어디로 흐르는지부터 계산해. 싸움도 똑같아.','어릴 때 블록으로 탑 쌓다가 맨날 무너뜨렸어. 그래서 기초를 좋아하게 됐지.','이 일이 끝나면 모두가 안전하게 건널 수 있는 다리를 놓고 싶어.']},
+  {key:'tran', name:'차우진', field:'수송',     role:'질주 모험가',   c:'#e04545', hp:65, sig:'twin',    relic:'wheel',
+   brief:'길이 막혔으면 뚫으면 되지! 제일 빠른 길은 내가 찾을게.', depart:'차우진, 전속력으로 출발!',
+   start:['빨리 끝내자고!','속도로 밀어붙인다!','브레이크는 없어!'], elite:'저렇게 크면 느리겠지? 내가 먼저 움직인다!',
+   boss:'이 도시의 길, 다시 열어 줄 차례야.', low:'잠깐 정비 좀… 아니, 아직 달릴 수 있어!', win:['통과!','길 열렸다!'],
+   lose:'시동이… 꺼졌어…', epi:'이제 길이 열렸어. 매연 없는 깨끗한 길로 다시 달려 보자.',
+   camp:['빠른 것도 좋지만, 사람과 물건을 안전하게 옮기는 게 수송 기술의 핵심이래.','매연 없는 차를 타고 이 도시를 한 바퀴 돌고 싶다.','지도 봐. 우리가 지나온 길이 꽤 길다!']},
+  {key:'ict',  name:'서이음', field:'정보통신', role:'데이터 마법사', c:'#9b72ee', hp:65, sig:'analyze', relic:'crystal',
+   brief:'오염 신호의 패턴을 분석했어요. 제가 가면 신호를 직접 끊을 수 있어요.', depart:'서이음, 접속 완료. 출발할게요.',
+   start:['패턴 분석 시작.','약점, 찾았어요.','데이터는 거짓말을 안 해요.'], elite:'신호가 강해요… 정예 개체예요.',
+   boss:'당신이 보낸 오염 신호, 이제 끊을게요.', low:'오류… 아니, 아직 복구할 수 있어요.', win:['위협 제거 완료.','로그에 기록했어요.'],
+   lose:'연결이… 끊겨요…', epi:'쓰레기 데이터도 잘 분류하면 자원이 돼요. 당신도 마찬가지예요.',
+   camp:['링크는 누르기 전에 주소부터 확인하기. 이건 꼭 기억해요.','정보가 많아도, 믿을 수 있는 정보를 고르는 게 진짜 기술이에요.','모닥불 소리… 이건 데이터로 저장이 안 되네요.']},
+  {key:'bio',  name:'윤새봄', field:'생명',     role:'생명 치유사',   c:'#3fae69', hp:72, sig:'repair',  relic:'dna',
+   brief:'시든 땅에도 아직 생명이 남아 있어요. 제가 다시 깨울게요.', depart:'윤새봄, 함께 갈게요!',
+   start:['다치지 않게 조심해요.','자연의 힘을 빌릴게요.','생명은 생각보다 강해요.'], elite:'이렇게 커지다니… 균형이 깨졌어요.',
+   boss:'버려진 것들도 다시 쓰일 수 있어요. 순환시키면 돼요.', low:'조금만… 숨 고르고요.', win:['다시 숨 쉬기 시작했어요.','균형이 돌아왔어요.'],
+   lose:'씨앗은… 남겨 둘게요…', epi:'흙으로 돌아갈 건 돌려보내고, 다시 쓸 건 다시 쓸게요. 그게 순환이에요.',
+   camp:['천적 곤충을 이용하면 농약 없이도 해충을 줄일 수 있대요.','이 모닥불처럼, 생명도 작은 불씨에서 시작해요.','다 끝나면 폐기물 산에 나무를 심고 싶어요.']},
 ];
 
 /* ========================= 데이터: 지역·몬스터 ========================= */
 const REGIONS = {
-  factory:{name:'녹슨 공장',     c:'#e0742a', fights:[['gear'],['mimic','mimic'],['gear','mimic']], elite:'gear_e'},
-  site:   {name:'무너진 공사장', c:'#e0b21c', fights:[['pipe'],['pipe','pipe']],                   elite:'concrete'},
-  road:   {name:'막힌 고속도로', c:'#e04545', fights:[['smoke'],['smoke','smoke']],                elite:'jam'},
-  net:    {name:'데이터 바다',   c:'#9b72ee', fights:[['angler'],['virus','virus'],['angler','virus']], elite:'angler_e'},
-  farm:   {name:'시든 농장',     c:'#3fae69', fights:[['pest'],['mold','mold'],['pest','mold']],  elite:'pest_e'},
-  dump:   {name:'폐기물 산',     c:'#8fd14f', fights:[], elite:null},
+  factory:{name:'녹슨 공장',     sub:'제조 기술 구역',     c:'#e0742a', fights:[['gear'],['mimic','mimic'],['gear','mimic']], elite:'gear_e',
+           lore:'원료를 가공해 물건을 만들던 공장이에요. 기계가 멈추자 녹과 불량품이 쌓이기 시작했어요.',
+           tip:'톱니 골렘은 방어도를 쌓아요. 방어도가 없을 때 크게 때리는 게 좋아요.'},
+  site:   {name:'무너진 공사장', sub:'건설 기술 구역',     c:'#e0b21c', fights:[['pipe'],['pipe','pipe']],                   elite:'concrete',
+           lore:'건물과 다리를 세우던 공사장이에요. 배관이 새고 콘크리트에 금이 갔어요.',
+           tip:'누수 파이프 뱀은 취약을 걸어요. 취약하면 받는 피해가 50% 늘어나니 방어를 챙겨요.'},
+  road:   {name:'막힌 고속도로', sub:'수송 기술 구역',     c:'#e04545', fights:[['smoke'],['smoke','smoke']],                elite:'jam',
+           lore:'사람과 물건을 실어 나르던 고속도로예요. 매연과 정체로 길이 꽉 막혔어요.',
+           tip:'매연 연기 정령은 약화를 걸어요. 약화되면 주는 피해가 25% 줄어요.'},
+  net:    {name:'데이터 바다',   sub:'정보통신 기술 구역', c:'#9b72ee', fights:[['angler'],['virus','virus'],['angler','virus']], elite:'angler_e',
+           lore:'정보가 오가던 데이터 바다예요. 피싱과 악성코드가 바다를 어지럽히고 있어요.',
+           tip:'피싱 아귀는 먼저 미끼로 취약을 걸고, 그다음에 크게 물어요. 예고를 보고 막아요.'},
+  farm:   {name:'시든 농장',     sub:'생명 기술 구역',     c:'#3fae69', fights:[['pest'],['mold','mold'],['pest','mold']],  elite:'pest_e',
+           lore:'먹을거리를 기르던 농장이에요. 병해충과 곰팡이가 작물을 시들게 했어요.',
+           tip:'병해충은 시간이 갈수록 힘이 세져요. 오래 끌지 말고 빨리 처리해요.'},
+  dump:   {name:'폐기물 산',     sub:'오염 신호의 근원지', c:'#8fd14f', fights:[], elite:null,
+           lore:'도시가 쓰고 버린 물건들이 쌓여 산이 된 곳. 모든 일이 여기서 시작됐어요.', tip:''},
 };
-// img: assets/monsters/{img}.webp — 행동: atk(피해,times), block, str, weak/vuln(주인공에게)
+// 지도 위 위치(왼쪽 → 오른쪽)에 맞춘 지역 순서: 지도 그림의 지역 배치와 같아요
+const ROUTE = [['factory'],['factory','site'],['site','road'],['road','farm'],['farm','net'],['net','farm']];
 // 몬스터 그림 크기(키 기준). 납작하거나 작은 몬스터는 줄여요
 const MON_SCALE = {mimic:.85, smoke:.9, virus:.7, angler:.8, pest:.75, jam:.95, mold:.85};
+// img: assets/monsters/{img}.webp — 행동: atk(피해,times), block, str, weak/vuln(주인공에게)
 const ENEMIES = {
   gear:    {name:'녹슨 톱니 골렘',     img:'gear',     emo:'⚙️', hp:[26,30], pat:[{atk:7},{block:6,atk:4},{atk:9}]},
   gear_e:  {name:'거대 톱니 골렘',     img:'gear',     emo:'⚙️', hp:[50,54], elite:true, pat:[{atk:12},{block:12,str:2},{atk:6,times:2}]},
@@ -535,15 +789,123 @@ const ENEMIES = {
   pest:    {name:'병해충 무리',        img:'pest',     emo:'🪲', hp:[22,26], pat:[{atk:6},{atk:3,times:2},{block:5,str:1}]},
   pest_e:  {name:'거대 병해충',        img:'pest',     emo:'🪲', hp:[50,54], elite:true, pat:[{atk:5,times:2},{weak:2,block:8},{atk:13}]},
   mold:    {name:'곰팡이 포자 덩어리', img:'mold',     emo:'🍄', hp:[14,18], pat:[{weak:2},{atk:7}]},
-  boss:    {name:'폐기물 거대괴수',    img:'boss',     emo:'👾', hp:[110,110], boss:true, pat:[{atk:10},{atk:4,times:3},{block:15,str:3},{atk:22},{vuln:2,weak:1,atk:6}]},
+  boss:    {name:'폐기물 거대괴수',    img:'boss',     emo:'👾', hp:[120,120], boss:true, pat:[{atk:10},{atk:4,times:3},{block:15,str:2},{atk:20},{vuln:2,weak:1,atk:6}]},
+};
+// 몬스터 도감: 그림(img) 하나당 한 칸. 기술 문제와 그것을 해결하는 기술
+const CODEX = {
+  gear:    {name:'녹슨 톱니 골렘',      field:'제조',     prob:'금속이 산소·물과 만나 녹슬면 기계가 멈추고 부서져요.', fix:'표면을 칠하거나 도금하고, 기름칠과 정기 점검을 해요.'},
+  mimic:   {name:'불량품 미믹',         field:'제조',     prob:'규격에 맞지 않는 불량품이 섞이면 제품 전체를 믿을 수 없어요.', fix:'품질 검사와 표준화로 불량품을 미리 걸러 내요.'},
+  pipe:    {name:'누수 파이프 뱀',      field:'건설',     prob:'낡은 배관 이음부로 물이 새면 건물이 약해지고 곰팡이가 생겨요.', fix:'방수 처리와 배관 점검, 낡은 관 교체로 막아요.'},
+  concrete:{name:'균열 콘크리트 거인',  field:'건설',     prob:'콘크리트에 금이 가면 건물이 무게와 흔들림을 견디지 못해요.', fix:'철근으로 보강하고, 내진 설계와 안전 진단을 해요.'},
+  smoke:   {name:'매연 연기 정령',      field:'수송',     prob:'자동차 배기가스의 매연은 공기를 더럽히고 건강을 해쳐요.', fix:'전기·수소 자동차 같은 친환경 수송 수단과 대중교통을 이용해요.'},
+  jam:     {name:'정체 지네',           field:'수송',     prob:'차가 한꺼번에 몰리면 길이 막혀 시간과 연료가 낭비돼요.', fix:'지능형 교통 체계(ITS)로 신호를 조절하고 차량 흐름을 나눠요.'},
+  angler:  {name:'피싱 낚시 아귀',      field:'정보통신', prob:'가짜 문자나 누리집으로 개인 정보와 돈을 낚아 가는 사기예요.', fix:'보낸 곳과 주소를 꼭 확인하고, 2단계 인증을 사용해요.'},
+  virus:   {name:'악성코드 바이러스 떼',field:'정보통신', prob:'악성코드는 기기를 망가뜨리거나 정보를 몰래 빼 가요.', fix:'백신 프로그램과 업데이트, 모르는 파일 열지 않기로 막아요.'},
+  pest:    {name:'병해충 무리',         field:'생명',     prob:'병해충은 작물을 갉아 먹어 수확량을 크게 줄여요.', fix:'천적을 이용한 생물학적 방제와 스마트 팜 감시로 줄여요.'},
+  mold:    {name:'곰팡이 포자 덩어리',  field:'생명',     prob:'습한 곳에 곰팡이가 피면 먹을거리가 상하고 건강을 해쳐요.', fix:'환기와 습도 조절, 알맞은 저장 기술로 막아요.'},
+  boss:    {name:'폐기물 거대괴수',     field:'환경',     prob:'함부로 쓰고 버린 물건이 쌓이면 땅과 물과 공기가 오염돼요.', fix:'줄이고, 다시 쓰고, 재활용해요. 지속 가능한 기술이 답이에요.'},
 };
 const NODE = {
   battle :{icon:'sword',   label:'전투'},
   elite  :{icon:'horn',    label:'정예 전투'},
   camp   :{icon:'exhaust', label:'모닥불 캠프'},
   explore:{icon:'compass', label:'탐사 지점'},
+  shop   :{icon:'coin',    label:'고물상 로봇'},
   boss   :{icon:'crown',   label:'폐기물 산'},
 };
+
+/* ========================= 데이터: 이야기 ========================= */
+// w: narr(해설) · hero(고른 대원) · comm(기지 통신 담당) · boss · 대원 key
+const STORY = {
+  prologue:[
+    {w:'narr', t:'기술로 움직이던 도시, 테크랜드.'},
+    {w:'narr', t:'도시 한가운데의 코어 타워는\n공장과 공사장, 도로, 농장, 데이터 바다에\n에너지와 설계도를 보내 주었어요.'},
+    {w:'narr', t:'그런데 어느 날, 도시 끝 폐기물 산에서\n거대한 그림자가 깨어났어요.\n사람들이 쓰고 버린 물건들이 뭉쳐 생긴 괴물이었죠.'},
+    {w:'narr', t:'괴물이 내뿜은 오염 신호가 퍼지자\n기술 문제들이 몬스터가 되어 도시를 덮쳤어요.\n녹, 누수, 매연, 피싱, 병해충…'},
+    {w:'narr', t:'코어 타워의 빛이 점점 약해지고 있어요.\n마지막 희망은 기술 카드를 다루는 탐험대뿐!'},
+  ],
+  brief:[
+    {w:'comm', t:'{name} 대장, 들려요? 기지 통신 연결됐어요.'},
+    {w:'comm', t:'오염 신호의 근원지를 찾았어요. 지도 오른쪽 끝, 폐기물 산이에요. 거기에 폐기물 거대괴수가 있어요.'},
+    {w:'hero', k:'brief'},
+    {w:'comm', t:'가는 길에 공장, 공사장, 도로, 농장, 데이터 바다를 지나야 해요. 몬스터를 물리치면 카드 팩과 부품을 얻을 수 있어요.'},
+    {w:'comm', t:'기술 카드는 문제를 해결하는 설계도예요. 에너지를 잘 나눠 쓰고, 몬스터 머리 위의 행동 예고를 꼭 보세요.'},
+    {w:'hero', k:'depart'},
+  ],
+  boss:[
+    {w:'narr', t:'땅이 흔들려요. 쓰레기 더미가 꿈틀거리며 일어서더니 거대한 형체가 되었어요.'},
+    {w:'boss', t:'…또 왔군. 쓰고, 버리고, 잊어버리는 자들.'},
+    {w:'boss', t:'나는 너희가 버린 모든 것이다. 이 도시도 똑같이 버려지게 해 주마!'},
+    {w:'hero', k:'boss'},
+    {w:'comm', t:'대장! 거대괴수는 체력이 절반 아래로 떨어지면 더 강해질 거예요. 조심해요!'},
+  ],
+  rage:[{w:'boss', t:'크으… 버려진 것들의 분노를 보여 주마!'}],
+  epilogue:[
+    {w:'narr', t:'거대괴수가 쓰러지자, 뭉쳐 있던 폐기물이 하나둘 흩어졌어요.'},
+    {w:'boss', t:'…나는… 다시 쓰일 수 있을까…'},
+    {w:'hero', k:'epi'},
+    {w:'narr', t:'오염 신호가 끊기자, 코어 타워에 다시 푸른 빛이 차올랐어요.'},
+    {w:'comm', t:'타워 출력 정상! 몬스터들이 원래의 기계와 자연으로 돌아가고 있어요!'},
+    {w:'narr', t:'기술은 문제를 만들기도 하지만,\n그 문제를 해결하는 것도 결국 기술이에요.'},
+    {w:'narr', t:'테크랜드에 새로운 아침이 밝았어요.\n— 끝 —'},
+  ],
+  defeat:[
+    {w:'hero', k:'lose'},
+    {w:'comm', t:'대장! 응답해요! …구조 드론을 보낼게요. 기지에서 다시 준비해서 출발해요.'},
+  ],
+};
+
+/* ========================= 데이터: 탐사 사건 =========================
+   choice.run()이 돌려주는 값: 'pack'(카드 팩 열기) 또는 결과 문장 */
+const EVENTS = [
+  {id:'conveyor', title:'멈춘 컨베이어 벨트', emo:'🏭', text:'멈춰 선 컨베이어 벨트 위에 반쯤 조립된 부품이 놓여 있어요. 고치면 다시 돌아갈 것 같아요.',
+   choices:[
+    {t:'벨트를 고쳐 본다', d:'카드 1장 강화', hero:{manu:'카드 2장 강화'},
+     run:async()=>{ const n = G.hero.key==='manu'?2:1; let k=0; for(let i=0;i<n;i++) if(await upgradeFlow()) k++; return k?`벨트가 다시 돌아가요! 카드 ${k}장을 강화했어요.`:'고칠 카드를 고르지 않았어요.' }},
+    {t:'쓸 만한 부품만 챙긴다', d:'부품 +25', run:()=>{ gainGold(25); return '부품 25개를 챙겼어요.' }}]},
+  {id:'bridge', title:'끊어진 다리', emo:'🌉', text:'협곡 위의 다리가 반쯤 무너져 있어요. 건너편에 기지의 보급 상자가 보여요.',
+   choices:[
+    {t:'임시 다리를 세워 건넌다', d:'체력 -7, 카드 팩', hero:{cons:'피해 없이 카드 팩'},
+     run:()=>{ if(G.hero.key!=='cons') loseHp(7); return 'pack' }},
+    {t:'안전하게 돌아간다', d:'아무 일도 없어요', run:()=>'무리하지 않고 돌아갔어요. 안전이 먼저예요.'}]},
+  {id:'garage', title:'버려진 정비소', emo:'🚗', text:'먼지 쌓인 정비소에 낡은 전기차가 서 있어요. 배터리는 아직 살아 있는 것 같아요.',
+   choices:[
+    {t:'배터리를 떼어 간다', d:'장비 「비상 배터리」', if:()=>!hasRelic('battery'), run:()=>{ gainRelic('battery'); return '비상 배터리를 얻었어요!' }},
+    {t:'차를 정비해서 타고 간다', d:'체력 12 회복', hero:{tran:'체력 22 회복'},
+     run:()=>{ const n = G.hero.key==='tran'?22:12; healRun(n); return `편하게 이동하며 쉬었어요. 체력 ${n} 회복!` }}]},
+  {id:'phish', title:'수상한 메시지', emo:'📱', text:'통신기에 메시지가 도착했어요.\n「축하합니다! 무료 부품 1000개 당첨! 지금 바로 링크를 누르세요 ▶ free-buhum.xyz」',
+   choices:[
+    {t:'링크를 누른다', d:'???',
+     run:()=>{ const lost = Math.floor(G.gold/2); G.gold -= lost; loseHp(5); return `피싱이었어요! 부품 ${lost}개를 빼앗기고 체력 5를 잃었어요.\n보낸 곳이 확실하지 않은 링크는 누르지 않아요.` }},
+    {t:'주소를 확인하고 신고한다', d:'카드 「방화벽」', hero:{ict:'강화된 「방화벽+」'},
+     run:()=>{ const c = mkCard('firewall'); c.up = G.hero.key==='ict'; G.deck.push(c); return '가짜 주소였어요. 신고한 덕분에 다른 사람들도 피해를 막았어요!\n카드 「방화벽」을 얻었어요.' }}]},
+  {id:'well', title:'오염된 우물', emo:'🪣', text:'목이 마른데, 우물물이 탁하고 이상한 냄새가 나요.',
+   choices:[
+    {t:'정수 장치를 만든다', d:'최대 체력 +5', hero:{bio:'최대 체력 +8'},
+     run:()=>{ const n = G.hero.key==='bio'?8:5; G.maxHp += n; G.hp += n; return `모래·자갈·숯으로 걸러 깨끗한 물을 얻었어요. 최대 체력 +${n}!` }},
+    {t:'그냥 마신다', d:'???',
+     run:()=>{ if(Math.random()<.5){ healRun(8); return '다행히 괜찮았어요. 체력 8 회복.' } loseHp(6); return '배탈이 났어요… 체력 6을 잃었어요.\n물은 꼭 깨끗하게 거른 다음에 마셔요.' }}]},
+  {id:'printer', title:'버려진 3D 프린터', emo:'🖨️', text:'아직 전원이 들어오는 3D 프린터를 찾았어요. 설계도만 넣으면 똑같이 만들 수 있을 것 같아요.',
+   choices:[
+    {t:'카드 1장을 복제한다', d:'덱의 카드 1장 복사',
+     run:async()=>{ const c = await pickFromDeck('복제할 카드를 고르세요', '복제하기'); if(!c) return '아무것도 출력하지 않았어요.'; const n = mkCard(c.id); n.up = c.up; G.deck.push(n); return `「${CARDS[c.id].name}${c.up?'+':''}」을(를) 한 장 더 출력했어요!` }},
+    {t:'부품으로 분해한다', d:'부품 +30', run:()=>{ gainGold(30); return '프린터를 분해해 부품 30개를 얻었어요.' }}]},
+  {id:'solar', title:'낡은 태양광 패널', emo:'☀️', text:'먼지에 덮인 태양광 패널을 발견했어요. 닦고 고치면 다시 전기를 만들 수 있을 것 같아요.',
+   choices:[
+    {t:'패널을 고친다', d:'체력 -6, 장비 「태양광 충전기」', if:()=>!hasRelic('solar'),
+     run:()=>{ loseHp(6); gainRelic('solar'); return '손을 좀 다쳤지만, 태양광 충전기를 만들었어요!' }},
+    {t:'튼튼한 유리판만 챙긴다', d:'카드 「튼튼한 벽」', run:()=>{ G.deck.push(mkCard('wall')); return '카드 「튼튼한 벽」을 얻었어요.' }}]},
+  {id:'lab', title:'버려진 연구실', emo:'🔬', text:'칠판에 몬스터에 대한 연구 기록이 빼곡하게 남아 있어요.',
+   choices:[
+    {t:'연구 기록을 읽는다', d:'무작위 카드 2장 강화',
+     run:()=>{ const pool = shuffle(G.deck.filter(c=>!c.up)).slice(0,2); pool.forEach(c=>c.up=true);
+       return pool.length ? `기록 덕분에 ${pool.map(c=>'「'+CARDS[c.id].name+'」').join(', ')} 카드를 강화했어요!` : '이미 모든 카드가 강화되어 있어요.' }},
+    {t:'실험 재료를 챙긴다', d:'체력 -3, 부품 +35', run:()=>{ loseHp(3); gainGold(35); return '부품 35개를 챙겼어요. 약품에 손이 조금 따가워요.' }}]},
+  {id:'supply', title:'보급 상자', emo:'🎁', text:'기지에서 드론으로 떨어뜨린 보급 상자를 찾았어요.',
+   choices:[
+    {t:'상자를 연다', d:'카드 팩', run:()=>'pack'},
+    {t:'구급약을 꺼낸다', d:'체력 12 회복', run:()=>{ healRun(12); return '구급약으로 상처를 치료했어요. 체력 12 회복!' }}]},
+];
 
 /* ========================= 유틸 ========================= */
 const $ = s=>document.querySelector(s), $$ = s=>[...document.querySelectorAll(s)];
@@ -553,8 +915,8 @@ const shuffle = a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const center = el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2, r.top+r.height/2]};
 let uidSeq = 0;
-const mkCard = id=>({id, uid:++uidSeq});
-function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1300)}
+const mkCard = id=>({id, uid:++uidSeq, up:false});
+function toast(msg, ms=1300){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),ms)}
 
 async function go(id){
   const c = $('#curtain');
@@ -563,15 +925,17 @@ async function go(id){
   await c.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}).finished;
 }
 
-function cardHTML(id){
-  const c = CARDS[id];
-  const tag = TYPE_NAME[c.type] + (c.rarity==='rare'?' · 희귀':c.rarity==='uncommon'?' · 고급':'');
-  return `<div class="card ${c.type} ${c.rarity}">
-    <div class="cost">${c.cost}</div>
-    <div class="cname">${c.name}</div>
-    <div class="art">${pic(A.card(id), `<span class="emo">${c.emo}</span>`)}</div>
+// c: 카드 실물({id,up}) 또는 카드 이름(id)
+function cardHTML(c){
+  if(typeof c==='string') c = {id:c, up:false};
+  const d = CARDS[c.id];
+  const tag = TYPE_NAME[d.type] + (d.rarity==='rare'?' · 희귀':d.rarity==='uncommon'?' · 고급':'');
+  return `<div class="card ${d.type} ${d.rarity}${c.up?' up':''}">
+    <div class="cost${cost(c)!==d.cost?' down':''}">${cost(c)}</div>
+    <div class="cname">${d.name}${c.up?'+':''}</div>
+    <div class="art">${pic(A.card(c.id), `<span class="emo">${d.emo}</span>`)}</div>
     <div class="ctype">${tag}</div>
-    <div class="ctext">${c.text.replace(/\n/g,'<br>')}</div>
+    <div class="ctext">${ctext(c).replace(/\n/g,'<br>')}</div>
   </div>`;
 }
 
@@ -642,12 +1006,120 @@ async function banner(text, cls=''){
   b.style.display='none';
 }
 
-/* ========================= 원정(런) ========================= */
+/* ========================= 기록(이 기기에 저장) ========================= */
+const store = {
+  get(k, d){ try{ return JSON.parse(localStorage.getItem('tcq.'+k)) ?? d }catch(e){ return d } },
+  set(k, v){ try{ localStorage.setItem('tcq.'+k, JSON.stringify(v)) }catch(e){} },
+};
+let codex = store.get('codex', {});      // {img: 물리친 수} — 키가 있으면 만난 몬스터
+let record = store.get('record', {runs:0, wins:0, best:0});
+function showRecord(){
+  const n = Object.keys(codex).length, all = Object.keys(CODEX).length;
+  $('#record').innerHTML = record.runs
+    ? `${icon('compass')} 탐험 ${record.runs}회　${icon('crown')} 성공 ${record.wins}회　${icon('book')} 도감 ${n}/${all}`
+    : `${icon('book')} 도감 ${n}/${all}`;
+}
+
+/* ========================= 대화(이야기) ========================= */
 let G = null, B = null, chosen = null;
+const heroOf = k=>HEROES.find(h=>h.key===k);
+const commKey = ()=>G && G.hero.key==='ict' ? 'cons' : 'ict';   // 기지에서 통신을 맡는 대원
+function speaker(w){
+  if(w==='narr') return null;
+  if(w==='boss') return {name:'폐기물 거대괴수', c:'#8fd14f', img:A.mon('boss'), mon:true};
+  const radio = w==='comm';
+  const h = heroOf(w==='hero' ? G.hero.key : radio ? commKey() : w);
+  return {name:h.name, c:h.c, img:A.hero(h.key,'portrait'), radio};
+}
+const lineText = L=>(L.k ? G.hero[L.k] : L.t).replace(/\{name\}/g, G ? G.hero.name : '');
+let talkNext = null, talkSkip = false;
+// 대사를 차례로 보여 줘요. 화면을 누르면 다음, '넘기기'는 끝까지 건너뛰어요
+async function talk(lines, bg){
+  const ov = $('#talk');
+  ov.querySelector('.scene').className = 'scene' + (bg ? ' bg-'+bg : '');
+  ov.classList.toggle('nobg', !bg);
+  ov.classList.add('on'); talkSkip = false;
+  await ov.animate([{opacity:0},{opacity:1}],{duration:250}).finished;
+  for(const L of lines){ if(talkSkip) break; await sayLine(L) }
+  await ov.animate([{opacity:1},{opacity:0}],{duration:250}).finished;
+  ov.classList.remove('on'); talkNext = null;
+}
+function sayLine(L){
+  return new Promise(res=>{
+    const sp = speaker(L.w), box = $('#tbox'), text = lineText(L);
+    box.classList.toggle('narr', !sp);
+    box.style.setProperty('--c', sp ? sp.c : '#c9a457');
+    const face = $('#tface');
+    face.className = 'face' + (sp&&sp.radio?' radio':'') + (sp&&sp.mon?' mon':'');
+    face.innerHTML = sp ? `<img src="${sp.img}" alt="">` : '';
+    $('#twho').innerHTML = sp ? `${sp.name}${sp.radio?' <small>· 기지 통신</small>':''}` : '';
+    if(sp) box.animate([{transform:'translate(-50%,8px)',opacity:.6},{transform:'translate(-50%,0)',opacity:1}],{duration:180,easing:'steps(3)'});
+    const el = $('#ttxt'); el.textContent = ''; $('#tmore').style.visibility = 'hidden';
+    let i = 0, done = false;
+    const finish = ()=>{ clearInterval(tm); el.textContent = text; done = true; $('#tmore').style.visibility = 'visible' };
+    const tm = setInterval(()=>{ i += 1; el.textContent = text.slice(0,i); if(i>=text.length) finish() }, 30);
+    talkNext = ()=>{ if(!done) return finish(); talkNext = null; res() };
+  });
+}
+$('#talk').addEventListener('click', ()=>talkNext && talkNext());
+$('#talkSkip').addEventListener('click', ev=>{ ev.stopPropagation(); talkSkip = true; if(talkNext){ talkNext(); talkNext && talkNext() } });
+
+// 지역 제목 카드
+async function chapter(title, sub, color){
+  const c = $('#chapter');
+  c.innerHTML = `<small>${sub}</small><b style="color:${color}">${title}</b><i style="background:${color}"></i>`;
+  c.classList.add('on');
+  await c.animate([{opacity:0,transform:'scale(1.15)'},{opacity:1,transform:'scale(1)',offset:.18},{opacity:1,transform:'scale(1)',offset:.82},{opacity:0,transform:'scale(.96)'}],{duration:2300,easing:'steps(12)'}).finished;
+  c.classList.remove('on');
+}
+// 전투 중 대원 말풍선
+function bubble(text){
+  const old = $('#bubble'); if(old) old.remove();
+  const el = heroEl(); if(!el) return;
+  const r = el.getBoundingClientRect();
+  const b = document.createElement('div'); b.id = 'bubble'; b.className = 'bubble'; b.textContent = text;
+  b.style.left = (r.right + 14)+'px'; b.style.top = (r.top + 8)+'px';
+  document.body.append(b);
+  b.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],{duration:160,easing:'steps(3)'});
+  setTimeout(()=>b.animate([{opacity:1},{opacity:0}],{duration:250}).onfinish=()=>b.remove(), 2300);
+}
+
+/* ========================= 장비·부품·체력 ========================= */
+const hasRelic = k=>G && G.relics.includes(k);
+function relicsHTML(){
+  return G.relics.map(k=>`<button class="relic" data-r="${k}" title="${RELICS[k].name}: ${RELICS[k].text}">${pic(A.ui('relic-'+k), `<span>${RELICS[k].emo}</span>`)}</button>`).join('');
+}
+function bindRelics(root){
+  root.querySelectorAll('.relic').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const r = RELICS[b.dataset.r]; toast(`${r.emo} ${r.name} — ${r.text}`, 2600) });
+}
+function gainRelic(k){
+  if(hasRelic(k)) return;
+  G.relics.push(k);
+  if(k==='helmet'){ G.maxHp += 10; G.hp += 10 }
+}
+function relicPing(k){
+  const el = $(`.relic[data-r="${k}"]`); if(el){ el.animate([{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:400,easing:'steps(4)'}) }
+}
+function gainGold(n){ G.gold += n; G.stats.gold += n }
+function loseHp(n){ G.hp = Math.max(1, G.hp - n) }        // 사건으로는 쓰러지지 않아요
+function healRun(n){ G.hp = Math.min(G.maxHp, G.hp + n) }
+const statusLine = ()=>`${icon('heart')} ${G.hp}/${G.maxHp}　${icon('coin')} ${G.gold}`;
+
+/* ========================= 원정(런) ========================= */
+function showTitle(){ showRecord(); go('title') }
+
+async function startStory(){
+  if(!store.get('sawPrologue', false)){
+    await talk(STORY.prologue, 'title');
+    store.set('sawPrologue', true);
+  }
+  showSelect();
+}
 
 function showSelect(){
   chosen = null;
   $('#departBtn').disabled = true;
+  $('#pickInfo').innerHTML = '원정대를 이끌 대원을 골라요';
   const box = $('#lineup'); box.classList.remove('picked');
   box.innerHTML = HEROES.map((h,i)=>`
     <button class="member" style="--c:${h.c}" data-i="${i}" aria-label="${h.name}">
@@ -658,31 +1130,42 @@ function showSelect(){
     $$('.member').forEach(x=>x.classList.remove('on'));
     m.classList.add('on'); box.classList.add('picked');
     chosen = HEROES[+m.dataset.i]; $('#departBtn').disabled = false;
+    const r = RELICS[chosen.relic];
+    $('#pickInfo').innerHTML = `<b style="color:${chosen.c}">${chosen.name}</b> · ${chosen.field} 기술 · ${chosen.role}
+      <span class="row">${icon('heart')} 체력 ${chosen.hp}　<span class="chip">${r.emo} ${r.name}</span> ${r.text}　<span class="chip">고유 카드</span> ${CARDS[chosen.sig].name}</span>`;
     const [x,y] = center(m.querySelector('.spr')); burst(x, y, [chosen.c,'#fff','#ffe27a'], 26, {up:true, speed:6});
   });
   go('select');
 }
 
 function genMap(){
-  const regs = Object.keys(REGIONS).filter(k=>k!=='dump');
-  const steps = [[{type:'battle', region:pick(regs)}]];
+  const steps = [[{type:'battle', region:'factory'}]];
   for(let i=1;i<=5;i++){
     const n = rand(2,3), col = [];
     for(let k=0;k<n;k++){
       const r = Math.random();
-      let type = r<.5 ? 'battle' : r<.66 ? 'elite' : r<.82 ? 'explore' : 'camp';
+      let type = r<.46 ? 'battle' : r<.62 ? 'elite' : r<.8 ? 'explore' : r<.9 ? 'camp' : 'shop';
       if(i===1 && type==='elite') type='battle';
-      col.push({type, region:pick(regs)});
+      col.push({type, region:pick(ROUTE[i])});
     }
     if(!col.some(n=>n.type==='battle')) col[0].type='battle';
+    if(i===3 && !col.some(n=>n.type==='shop')) col[col.length-1].type='shop';      // 중간에 고물상 한 번
+    if(i===5 && !col.some(n=>n.type==='camp')) col[col.length-1].type='camp';      // 보스 앞에 모닥불
+    // 지도 그림처럼 위쪽(공사장·데이터 바다) → 아래쪽(농장) 순서로
+    const ord = ['site','net','factory','road','farm'];
+    col.sort((a,b)=>ord.indexOf(a.region)-ord.indexOf(b.region));
     steps.push(col);
   }
   steps.push([{type:'boss', region:'dump'}]);
   return steps;
 }
 
-function newRun(hero){
-  G = {hero, hp:hero.hp, maxHp:hero.hp, deck:[...BASE_DECK, hero.sig].map(mkCard), step:0, map:genMap(), path:[]};
+async function newRun(hero){
+  G = {hero, hp:hero.hp, maxHp:hero.hp, gold:30, relics:[hero.relic], deck:[...BASE_DECK, hero.sig].map(mkCard),
+       step:0, map:genMap(), path:[], seen:new Set(), events:new Set(), camps:0,
+       stats:{kills:0, dmg:0, cards:0, turns:0, gold:0, battles:0}, t0:Date.now()};
+  record.runs++; store.set('record', record);
+  await talk(STORY.brief, 'base');
   showMap();
 }
 
@@ -691,6 +1174,7 @@ function updateTop(){ $$('[data-deck]').forEach(b=>b.innerHTML=deckBtnHTML()) }
 
 /* ---------- 지도 ---------- */
 const nodePos = (i,k,n)=>[6 + i*(88/(G.map.length-1)), n===1 ? 50 : 22 + k*(56/(n-1))];
+const nodeLabel = n=>(n.type==='battle'||n.type==='elite'||n.type==='explore') ? `${REGIONS[n.region].name} · ${NODE[n.type].label}` : NODE[n.type].label;
 function drawMap(){
   const area = $('#mapArea');
   let lines = '';
@@ -708,26 +1192,28 @@ function drawMap(){
   G.map.forEach((col,i)=>col.forEach((n,k)=>{
     const [x,y] = nodePos(i,k,col.length);
     const st = i<G.step ? (G.path[i]===k?'done':'skip') : i===G.step ? 'open' : 'lock';
-    const rc = (n.type==='battle'||n.type==='elite') ? REGIONS[n.region].c : '';
-    html += `<button class="node ${n.type} ${st}" style="left:${x}%;top:${y}%;${rc?`--rc:${rc}`:''}" data-i="${i}" data-k="${k}" ${st==='open'?'':'tabindex="-1"'}
-      aria-label="${NODE[n.type].label}">${pic(A.ui('node-'+n.type), ic(NODE[n.type].icon))}</button>`;
+    const rc = REGIONS[n.region].c;
+    html += `<button class="node ${n.type} ${st}" style="left:${x}%;top:${y}%;--rc:${rc}" data-i="${i}" data-k="${k}" ${st==='open'?'':'tabindex="-1"'}
+      aria-label="${nodeLabel(n)}">${pic(A.ui('node-'+n.type), ic(NODE[n.type].icon))}</button>`;
   }));
   const [tx,ty] = G.step===0 ? [1.5,50] : nodePos(G.step-1, G.path[G.step-1], G.map[G.step-1].length);
   html += `<div class="token" id="token" style="left:${tx}%;top:${ty}%"><img src="${A.hero(G.hero.key,'portrait')}" alt=""></div>`;
   area.innerHTML = html;
   $$('.node').forEach(b=>{
     const n = G.map[+b.dataset.i][+b.dataset.k];
-    const label = (n.type==='battle'||n.type==='elite') ? `${REGIONS[n.region].name} · ${NODE[n.type].label}` : NODE[n.type].label;
-    b.onmouseenter = b.onfocus = ()=>{ $('#caption').textContent = label; $('#caption').classList.add('on') };
+    b.onmouseenter = b.onfocus = ()=>{ $('#caption').textContent = nodeLabel(n); $('#caption').classList.add('on') };
     b.onmouseleave = b.onblur = ()=>$('#caption').classList.remove('on');
     if(b.classList.contains('open')) b.onclick = ()=>enterNode(+b.dataset.i, +b.dataset.k);
   });
 }
 function showMap(){
-  $('#mapInfo').innerHTML = `${icon('heart')} ${G.hp}/${G.maxHp}　${icon('compass')} ${G.step+1}/${G.map.length}`;
+  $('#mapInfo').innerHTML = `${statusLine()}　${icon('compass')} ${G.step+1}/${G.map.length}`;
+  $('#mapRelics').innerHTML = relicsHTML(); bindRelics($('#mapRelics'));
   updateTop();
-  go('map').then(()=>{});
+  go('map');
   drawMap();
+  const goal = G.step===G.map.length-1 ? '폐기물 산에 도착했어요. 마지막 싸움이에요!' : `다음 갈 곳을 골라요 — 목표: 오른쪽 끝 폐기물 산`;
+  $('#caption').textContent = goal; $('#caption').classList.add('on');
 }
 let entering = false;
 async function enterNode(i, k){
@@ -738,9 +1224,18 @@ async function enterNode(i, k){
   const t = $('#token'); t.style.left = x+'%'; t.style.top = y+'%';
   $('#caption').classList.remove('on');
   await sleep(650);
+  // 처음 들어가는 지역: 제목 카드와 기지 통신
+  if(n.type!=='camp' && n.type!=='shop' && !G.seen.has(n.region)){
+    G.seen.add(n.region);
+    const R = REGIONS[n.region];
+    await chapter(R.name, R.sub, R.c);
+    if(n.type==='boss') await talk(STORY.boss, 'dump');
+    else await talk([{w:'narr', t:R.lore}, {w:'comm', t:R.tip}], n.region);
+  }
   entering = false;
   if(n.type==='camp') return showCamp();
-  if(n.type==='explore') return showExplore();
+  if(n.type==='shop') return showShop();
+  if(n.type==='explore') return showEvent(n.region);
   if(n.type==='boss') return startBattle(['boss'], 'boss', 'dump');
   if(n.type==='elite') return startBattle([REGIONS[n.region].elite], 'elite', n.region);
   return startBattle(pick(REGIONS[n.region].fights), 'battle', n.region);
@@ -751,32 +1246,134 @@ function advance(){
   showMap();
 }
 
-/* ---------- 휴식·탐사 ---------- */
+/* ---------- 덱에서 카드 고르기 (강화·복제·제거) ---------- */
+function pickFromDeck(title, okLabel, {filter=()=>true, preview=null}={}){
+  return new Promise(res=>{
+    const ov = $('#deckPick');
+    const cards = G.deck.filter(filter);
+    const order = Object.keys(CARDS);
+    cards.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+    ov.innerHTML = `<h3>${title}</h3>
+      <div class="deckGrid">${cards.length ? cards.map(c=>`<div class="dp" data-uid="${c.uid}">${cardHTML(c)}</div>`).join('') : '<p class="tagline">고를 수 있는 카드가 없어요</p>'}</div>
+      <div class="rowBtns"><button class="btn ghost" id="dpCancel">그만두기</button><button class="btn" id="dpOk" disabled>${okLabel}</button></div>`;
+    ov.classList.add('on');
+    let pickC = null;
+    ov.querySelectorAll('.dp').forEach(el=>el.onclick=()=>{
+      ov.querySelectorAll('.dp').forEach(x=>{ x.classList.remove('pick'); const c = cards.find(c=>c.uid===+x.dataset.uid); x.innerHTML = cardHTML(c) });
+      pickC = cards.find(c=>c.uid===+el.dataset.uid);
+      el.classList.add('pick');
+      if(preview) el.innerHTML = cardHTML(preview(pickC));
+      $('#dpOk').disabled = false;
+    });
+    const close = v=>{ ov.classList.remove('on'); res(v) };
+    $('#dpCancel').onclick = ()=>close(null);
+    $('#dpOk').onclick = ()=>close(pickC);
+  });
+}
+async function upgradeFlow(){
+  const c = await pickFromDeck('강화할 카드를 고르세요', '강화하기', {filter:c=>!c.up, preview:c=>({...c, up:true})});
+  if(!c) return false;
+  c.up = true;
+  burst(innerWidth/2, innerHeight/2, ['#7dff9a','#fff','#ffe27a'], 40, {speed:7});
+  toast(`「${CARDS[c.id].name}+」 강화 완료!`);
+  return true;
+}
+
+/* ---------- 모닥불 캠프 ---------- */
 function showCamp(){
   const amt = Math.ceil(G.maxHp*.3);
   $('#campFire').innerHTML = pic(A.ui('campfire'), '<span class="fire">🔥</span>');
-  $('#campText').textContent = `체력 ${G.hp}/${G.maxHp}`;
-  const btn = $('#restBtn'); btn.disabled = false;
-  btn.onclick = async ()=>{
-    btn.disabled = true;
-    G.hp = Math.min(G.maxHp, G.hp+amt);
+  $('#campQuote').innerHTML = `<img src="${A.hero(G.hero.key,'portrait')}" alt=""><p><b style="color:${G.hero.c}">${G.hero.name}</b>${G.hero.camp[G.camps % G.hero.camp.length]}</p>`;
+  G.camps++;
+  $('#campText').innerHTML = statusLine();
+  const rest = $('#restBtn'), up = $('#upBtn');
+  rest.disabled = up.disabled = false;
+  $('#restDesc').textContent = `체력 ${amt} 회복`;
+  rest.onclick = async ()=>{
+    rest.disabled = up.disabled = true;
+    const before = G.hp; healRun(amt);
     const [x,y] = center($('#campFire'));
     burst(x, y, ['#7dff9a','#c8ffd4','#fff'], 40, {up:true, speed:7, grav:.05});
-    floatAt($('#campFire'), `+${amt}`, 'heal big');
-    $('#campText').textContent = `체력 ${G.hp}/${G.maxHp}`;
+    floatAt($('#campFire'), `+${G.hp-before}`, 'heal big');
+    $('#campText').innerHTML = statusLine();
     await sleep(900); advance();
+  };
+  up.onclick = async ()=>{
+    if(await upgradeFlow()){ rest.disabled = up.disabled = true; await sleep(700); advance() }
   };
   go('camp');
 }
-function showExplore(){
-  $('#exploreArt').innerHTML = pic(A.ui('supply-box'), '<span style="font-size:90px">🎁</span>');
-  $('#exBox').onclick = ()=>openReward('box');
-  $('#exHerb').onclick = async ()=>{
-    G.hp = Math.min(G.maxHp, G.hp+10);
-    const [x,y] = center($('#exploreArt')); burst(x,y,['#7dff9a','#fff'],30,{up:true,speed:6,grav:.05});
-    floatAt($('#exploreArt'),'+10','heal big'); await sleep(800); advance();
-  };
+
+/* ---------- 탐사 사건 ---------- */
+function showEvent(region){
+  const pool = EVENTS.filter(e=>!G.events.has(e.id));
+  const ev = pick(pool.length ? pool : EVENTS);
+  G.events.add(ev.id);
+  $('#evBg').className = 'scene bg-' + region + ' dim';
+  $('#evArt').innerHTML = pic(A.ui('event-'+ev.id), `<span class="evEmo">${ev.emo}</span>`);
+  $('#evTitle').textContent = ev.title;
+  $('#evText').textContent = ev.text;
+  $('#evStatus').innerHTML = statusLine();
+  const box = $('#evChoices');
+  const avail = ev.choices.filter(c=>!c.if || c.if());
+  box.innerHTML = avail.map((c,i)=>{
+    const hb = c.hero && c.hero[G.hero.key];
+    return `<button class="evc" data-i="${i}" style="--c:${G.hero.c}"><b>${c.t}</b><span>${hb ? `<em>★ ${G.hero.name}: ${hb}</em>` : c.d}</span></button>`;
+  }).join('');
+  box.querySelectorAll('.evc').forEach(b=>b.onclick=async ()=>{
+    box.querySelectorAll('.evc').forEach(x=>x.disabled = true);
+    const out = await avail[+b.dataset.i].run();
+    if(out==='pack') return openReward('box');
+    $('#evText').textContent = out;
+    $('#evStatus').innerHTML = statusLine();
+    box.innerHTML = `<button class="btn" id="evGo">계속 탐험하기</button>`;
+    $('#evGo').onclick = advance;
+  });
   go('explore');
+}
+
+/* ---------- 고물상 로봇 ---------- */
+const PRICE = {common:45, uncommon:70, rare:120, relic:110, remove:60};
+function showShop(){
+  const ids = rollPack('shop');
+  const relic = pick(RELIC_POOL.filter(k=>!hasRelic(k)));
+  const stock = ids.map(id=>({kind:'card', id, price:PRICE[CARDS[id].rarity], sold:false}));
+  if(relic) stock.push({kind:'relic', id:relic, price:PRICE.relic, sold:false});
+  let removed = false;
+  const lines = ['삐빅! 쓸 만한 설계도 팝니다. 부품만 있으면 돼요!','삐-빅. 버려진 것도 고치면 보물. 제 신조예요.','손님, 덱이 무거우면 카드를 빼 드릴 수도 있어요. 삐빅!'];
+  const render = ()=>{
+    $('#shopGold').innerHTML = statusLine();
+    $('#shopRow').innerHTML = stock.map((s,i)=>`
+      <button class="ware ${s.sold?'sold':''} ${s.kind==='relic'?'wrelic':s.kind}" data-i="${i}" ${s.sold||G.gold<s.price?'disabled':''}>
+        ${s.kind==='card' ? cardHTML(s.id) : `<span class="relicBig">${pic(A.ui('relic-'+s.id), `<span>${RELICS[s.id].emo}</span>`)}</span><span class="rn">${RELICS[s.id].name}</span><span class="rt">${RELICS[s.id].text}</span>`}
+        <span class="price">${s.sold ? '판매 완료' : `${icon('coin')} ${s.price}`}</span>
+      </button>`).join('') + `
+      <button class="ware service" id="removeBtn" ${removed||G.gold<PRICE.remove?'disabled':''}>
+        <span class="relicBig"><span>🗑️</span></span><span class="rn">카드 제거</span><span class="rt">덱에서 카드 1장을 빼요</span>
+        <span class="price">${removed ? '이용 완료' : `${icon('coin')} ${PRICE.remove}`}</span>
+      </button>`;
+    $$('#shopRow .ware[data-i]').forEach(b=>b.onclick=()=>{
+      const s = stock[+b.dataset.i]; if(s.sold || G.gold<s.price) return;
+      G.gold -= s.price; s.sold = true;
+      if(s.kind==='card') G.deck.push(mkCard(s.id)); else gainRelic(s.id);
+      const [x,y] = center(b); burst(x, y, ['#ffd34d','#fff'], 30, {speed:6});
+      $('#shopSay').textContent = '삐빅! 좋은 선택이에요!';
+      render(); updateTop();
+    });
+    $('#removeBtn').onclick = async ()=>{
+      const c = await pickFromDeck('덱에서 뺄 카드를 고르세요', '빼기');
+      if(!c) return;
+      G.gold -= PRICE.remove; removed = true;
+      G.deck = G.deck.filter(x=>x.uid!==c.uid);
+      $('#shopSay').textContent = `「${CARDS[c.id].name}」 카드는 제가 잘 재활용할게요. 삐빅!`;
+      render(); updateTop();
+    };
+  };
+  $('#shopBot').innerHTML = pic(A.ui('merchant'), '<span class="evEmo">🤖</span>');
+  $('#shopSay').textContent = pick(lines);
+  $('#shopLeave').onclick = advance;
+  render();
+  go('shop');
 }
 
 /* ========================= 전투 ========================= */
@@ -784,7 +1381,8 @@ function startBattle(keys, kind, region){
   B = {kind, region, turn:0, busy:true,
     p:{isPlayer:true, block:0, energy:3, maxEnergy:3, st:{}},
     enemies: keys.map((k,i)=>{const d=ENEMIES[k];const hp=rand(d.hp[0],d.hp[1]);return {key:k,i,hp,max:hp,block:0,st:{},pat:i%d.pat.length,intent:null}}),
-    draw: shuffle(G.deck.map(c=>({...c}))), hand:[], discard:[], exhaust:[]};
+    draw: shuffle(G.deck.map(c=>({...c}))), hand:[], discard:[], exhaust:[], oilUsed:false, battery:false, rage:false};
+  G.stats.battles++;
   B.enemies.forEach(setIntent);
   $('#battleBg').className = 'scene bg-'+region;
   $('#battleInfo').innerHTML = `${REGIONS[region].name}　${icon('compass')} ${G.step+1}/${G.map.length}`;
@@ -796,7 +1394,28 @@ function startBattle(keys, kind, region){
     B.enemies.forEach((e,i)=>enemyEl(e).animate([{transform:'translateX(120px)',opacity:0},{transform:'none',opacity:1}],{duration:450,delay:i*120,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'backwards'}));
     await sleep(300);
     await banner(kind==='boss'?'보스 등장!':kind==='elite'?'정예 몬스터!':'전투 시작', kind==='battle'?'':'enemy');
+    for(const img of new Set(B.enemies.map(e=>ENEMIES[e.key].img))) if(!(img in codex)) await discover(img);
+    const h = G.hero;
+    if(kind!=='battle') bubble(kind==='boss' ? h.start[0] : h.elite); else if(Math.random()<.5) bubble(pick(h.start));
+    if(hasRelic('wrench')){ addStatus(B.p,'str',1); relicPing('wrench') }
+    if(hasRelic('goggles')){ alive().forEach(e=>addStatus(e,'vuln',1)); relicPing('goggles') }
     await startPlayerTurn();
+  });
+}
+// 처음 만난 몬스터: 도감에 기록하고 기술 문제·해결 기술을 보여 줘요
+function discover(img){
+  return new Promise(res=>{
+    codex[img] = codex[img] || 0; store.set('codex', codex);
+    const d = CODEX[img], ov = $('#disc');
+    ov.innerHTML = `<div class="discBox panel">
+      <div class="dTag">새로운 몬스터 발견!</div>
+      <div class="dImg">${pic(A.mon(img), '')}</div>
+      <h3>${d.name}</h3><div class="dField">${d.field} 기술 문제</div>
+      <p><b>문제</b>${d.prob}</p><p><b>해결 기술</b>${d.fix}</p>
+      <button class="btn" id="discOk">도감에 기록하기</button></div>`;
+    ov.classList.add('on');
+    ov.querySelector('.discBox').animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:220,easing:'steps(4)'});
+    $('#discOk').onclick = ()=>{ ov.classList.remove('on'); toast('📖 도감에 기록했어요'); res() };
   });
 }
 const alive = ()=>B.enemies.filter(e=>e.hp>0);
@@ -812,12 +1431,14 @@ function buildHero(){
     <div class="portrait" style="--c:${h.c}"><img src="${A.hero(h.key,'portrait')}" alt="${h.name}"><span class="blk" id="heroBlk"></span></div>
     <div class="nm">${h.name}</div>
     <div class="bar" id="heroBar"><i></i><b></b><span></span></div>
-    <div class="sts" id="heroSts"></div>`;
+    <div class="sts" id="heroSts"></div>
+    <div class="relics small" id="battleRelics">${relicsHTML()}</div>`;
+  bindRelics($('#heroPanel'));
   updateHero();
 }
 function stsHTML(st){
-  const L = {str:'힘: 공격 피해 증가', weak:'약화: 주는 피해 25% 감소', vuln:'취약: 받는 피해 50% 증가', auto:'자동화: 턴 시작 시 방어도'};
-  return Object.entries(st).filter(([,v])=>v).map(([k,v])=>`<span class="st ${k}" title="${L[k]}">${icon(k)}${v}</span>`).join('');
+  const L = {str:'힘: 공격 피해 증가', weak:'약화: 주는 피해 25% 감소', vuln:'취약: 받는 피해 50% 증가', auto:'자동화: 턴 시작 시 방어도', regen:'재생: 턴 시작 시 체력 회복'};
+  return Object.entries(st).filter(([,v])=>v).map(([k,v])=>`<span class="st ${k}${v<0?' neg':''}" title="${L[k]}" data-tip="${L[k]}">${icon(k)}${v}</span>`).join('');
 }
 function setBar(bar, hp, max, block){
   const r = Math.max(0,hp/max);
@@ -885,14 +1506,14 @@ function updateEnergy(pulse=false){
 }
 
 /* ---------- 손패 ---------- */
-const canPlay = c=>CARDS[c.id].cost <= B.p.energy;
+const canPlay = c=>cost(c) <= B.p.energy;
 function layoutHand(newUids){
   const h = $('#hand');
   const slots = new Map([...h.children].map(s=>[+s.dataset.uid, s]));
   for(const [uid,s] of slots) if(!B.hand.some(c=>c.uid===uid)){ s.remove(); slots.delete(uid) }
   const fresh = new Set();
   B.hand.forEach(c=>{ if(!slots.has(c.uid)){
-    const s = document.createElement('div'); s.className='slot'; s.dataset.uid=c.uid; s.innerHTML = cardHTML(c.id);
+    const s = document.createElement('div'); s.className='slot'; s.dataset.uid=c.uid; s.innerHTML = cardHTML(c);
     s.addEventListener('pointerdown', ev=>onCardDown(ev, c.uid));
     h.append(s); slots.set(c.uid, s); fresh.add(c.uid);
   }});
@@ -1047,13 +1668,17 @@ async function playCard(uid, target){
   if(!canPlay(c)) return deny(uid);
   B.busy = true; clearSel();
   const slot = slotOf(uid), cardEl = slot.querySelector('.card');
-  B.p.energy -= def.cost; updateEnergy(true);
+  B.p.energy -= cost(c); updateEnergy(true); G.stats.cards++;
   B.hand = B.hand.filter(x=>x.uid!==uid);
   const flyTo = def.target ? enemyEl(target).querySelector('.body') : null;
   const fly = flyCard(cardEl, flyTo);
   slot.remove(); layoutHand();
   await fly;
-  await def.play(B, target);
+  B.bonus = 0;
+  if(def.type==='attack' && hasRelic('oil') && !B.oilUsed){ B.oilUsed = true; B.bonus = 3; relicPing('oil') }
+  await def.play(B, target, vals(c));
+  B.bonus = 0;
+  if(await bossRage()) return;
   (def.exhaust || def.type==='power' ? B.exhaust : B.discard).push(c);
   if(def.exhaust){ const [x,y]=center($('#pExh')); burst(x,y,['#ff9a3c','#ffd36a'],14,{up:true,speed:3,grav:-.02}) }
   updatePiles(); updateHero(); updateIntents();
@@ -1063,7 +1688,7 @@ async function playCard(uid, target){
 
 /* ---------- 효과 ---------- */
 function calcDamage(src, dst, base){
-  let d = base + (src.st.str||0);
+  let d = base + (src.st.str||0) + (src.isPlayer ? (B.bonus||0) : 0);
   if(src.st.weak) d = Math.floor(d*.75);
   if(dst.st.vuln) d = Math.floor(d*1.5);
   return Math.max(0, d);
@@ -1075,7 +1700,13 @@ function hit(target, amount, big=false){
     const used = Math.min(target.block, left); target.block -= used; left -= used;
     if(used){ floatAt(el, `${used}`, 'blk'); ring(el,'#9ccaff') }
   }
-  if(target.isPlayer){ G.hp = Math.max(0, G.hp-left) } else { target.hp = Math.max(0, target.hp-left) }
+  if(target.isPlayer){
+    const before = G.hp; G.hp = Math.max(0, G.hp-left);
+    if(G.hp>0 && before>G.maxHp/2 && G.hp<=G.maxHp/2){
+      if(hasRelic('battery') && !B.battery){ B.battery = true; relicPing('battery'); setTimeout(()=>{ if(B) heal(12) }, 350) }
+      else if(!B.saidLow){ B.saidLow = true; bubble(G.hero.low) }
+    }
+  } else { const d = Math.min(target.hp, left); target.hp -= d; G.stats.dmg += d }
   const [x,y] = center(el);
   if(left>0){
     floatAt(el, `${left}`, 'dmg'+(big||left>=12?' big':''));
@@ -1100,10 +1731,11 @@ function gainBlock(n){
 function addStatus(t, k, n){
   if(!t || (!t.isPlayer && t.hp<=0)) return;
   t.st[k] = (t.st[k]||0)+n;
-  const el = elOf(t), L = {str:'힘', weak:'약화', vuln:'취약', auto:'자동화'};
-  const col = {str:'#ffb35a', weak:'#c9a6ff', vuln:'#ff8f8f', auto:'#9fd6ff'}[k];
+  if(!t.st[k]) delete t.st[k];
+  const el = elOf(t), L = {str:'힘', weak:'약화', vuln:'취약', auto:'자동화', regen:'재생'};
+  const col = {str:'#ffb35a', weak:'#c9a6ff', vuln:'#ff8f8f', auto:'#9fd6ff', regen:'#7dff9a'}[k];
   const [x,y] = center(el); burst(x,y,[col,'#fff'],20,{up:true,speed:5,grav:.05}); ring(el,col);
-  floatAt(el, `${L[k]} +${n}`, 'info');
+  floatAt(el, `${L[k]} ${n>0?'+':''}${n}`, 'info');
   t.isPlayer ? updateHero() : updateEnemy(t);
 }
 function heal(n){
@@ -1113,6 +1745,8 @@ function heal(n){
   floatAt(el, `+${G.hp-before}`, 'heal'); updateHero();
 }
 function killFx(e){
+  G.stats.kills++;
+  const img = ENEMIES[e.key].img; codex[img] = (codex[img]||0)+1; store.set('codex', codex);
   const el = enemyEl(e); el.classList.add('dead'); el.classList.remove('aim','aimable');
   const body = el.querySelector('.body'), [x,y] = center(body);
   burst(x, y, ['#fff','#ffd27a','#ff7a4a','#9a9a9a'], 50, {speed:9});
@@ -1125,11 +1759,18 @@ function tickStatuses(t){ ['weak','vuln'].forEach(k=>{ if(t.st[k]){ t.st[k]--; i
 
 /* ---------- 턴 진행 ---------- */
 async function startPlayerTurn(){
-  B.turn++;
-  B.p.block = 0;
+  B.turn++; G.stats.turns++;
+  B.p.block = 0; B.oilUsed = false;
   if(B.p.st.auto) gainBlock(B.p.st.auto);
-  B.p.energy = B.p.maxEnergy; updateEnergy(true); updateHero();
-  await drawFx(5);
+  if(B.p.st.regen) heal(B.p.st.regen);
+  B.p.energy = B.p.maxEnergy;
+  if(B.turn===1 && hasRelic('hbeam')){ gainBlock(8); relicPing('hbeam') }
+  if(B.turn===1 && hasRelic('crystal')){ B.p.energy++; relicPing('crystal') }
+  if(B.turn%3===0 && hasRelic('solar')){ B.p.energy++; relicPing('solar'); floatAt($('#energy'),'+1','info') }
+  updateEnergy(true); updateHero();
+  let n = 5 + (hasRelic('backpack')?1:0);
+  if(B.turn===1 && hasRelic('wheel')){ n += 2; relicPing('wheel') }
+  await drawFx(n);
   B.busy = false; $('#endTurn').disabled = false; layoutHand(); updateEnergy();
 }
 async function endTurn(){
@@ -1170,22 +1811,46 @@ async function checkEnd(){
 async function victory(){
   const rays = document.createElement('div'); rays.className='rays'; document.body.append(rays);
   burst(innerWidth/2, innerHeight*.4, ['#fff3b0','#ffd34d','#fff'], 70, {speed:10});
+  bubble(pick(G.hero.win));
   await banner('승리!', 'win');
   rays.remove();
+  if(hasRelic('dna') && G.hp<G.maxHp){ relicPing('dna'); heal(6); await sleep(500) }
   const kind = B.kind; B = null;
   if(kind==='boss') return endGame(true);
-  openReward(kind==='elite' ? 'rare' : 'normal');
+  let gold = kind==='elite' ? rand(28,36) : rand(12,18);
+  if(hasRelic('magnet')) gold += 15;
+  gainGold(gold);
+  const relic = kind==='elite' ? pick(RELIC_POOL.filter(k=>!hasRelic(k))) : null;
+  if(relic) gainRelic(relic);
+  openReward(kind==='elite' ? 'rare' : 'normal', {gold, relic});
+}
+// 보스 체력이 절반 아래로 떨어지면 한 번 분노해요
+async function bossRage(){
+  const boss = B.kind==='boss' && B.enemies[0];
+  if(!boss || B.rage || boss.hp<=0 || boss.hp>boss.max/2) return false;
+  B.rage = true;
+  await sleep(300);
+  await talk(STORY.rage);
+  const body = enemyEl(boss).querySelector('.body');
+  shake($('#battle'), 14, 500); vignette();
+  body.animate([{filter:'none'},{filter:'brightness(2) sepia(1) hue-rotate(60deg) saturate(4)'},{filter:'none'}],{duration:700,easing:'steps(6)'});
+  await banner('분노!', 'enemy');
+  addStatus(boss,'str',3); boss.block += 12; floatAt(body,'+12','blk'); updateEnemy(boss);
+  boss.intent = {atk:8, times:2}; updateEnemy(boss, true);
+  return false;
 }
 async function defeat(){
   $('#battle').animate([{filter:'none'},{filter:'grayscale(1) brightness(.6)'}],{duration:800,fill:'forwards'});
   await banner('탐험 실패…', 'enemy');
+  B = null;
+  await talk(STORY.defeat);
   $('#battle').getAnimations().forEach(a=>a.cancel());
-  B = null; endGame(false);
+  endGame(false);
 }
 
 /* ========================= 카드 팩 보상 ========================= */
 function rollPack(kind){
-  const odds = kind==='rare' ? [0,.5,1] : kind==='box' ? [.75,.97,1] : [.62,.92,1];
+  const odds = kind==='rare' ? [0,.5,1] : kind==='box' ? [.75,.97,1] : kind==='shop' ? [.5,.88,1] : [.62,.92,1];
   const ids = [];
   while(ids.length<3){
     const r = Math.random(), rar = r<odds[0]?'common':r<odds[1]?'uncommon':'rare';
@@ -1195,10 +1860,12 @@ function rollPack(kind){
   if(kind==='rare' && !ids.some(k=>CARDS[k].rarity==='rare')) ids[2] = pick(Object.keys(CARDS).filter(k=>CARDS[k].rarity==='rare' && !ids.includes(k)));
   return ids;
 }
-function openReward(kind){
+function openReward(kind, {gold=0, relic=null}={}){
   const ov = $('#reward'), rare = kind==='rare';
   const title = kind==='box' ? '보급 상자를 열어요' : rare ? '희귀 카드 팩 획득!' : '카드 팩 획득!';
-  ov.innerHTML = `<h3>${title}</h3>
+  const loot = (gold ? `<span class="loot">${icon('coin')} 부품 +${gold}</span>` : '')
+    + (relic ? `<span class="loot relicLoot">${pic(A.ui('relic-'+relic), RELICS[relic].emo)} 장비 「${RELICS[relic].name}」 — ${RELICS[relic].text}</span>` : '');
+  ov.innerHTML = `${loot ? `<div class="loots">${loot}</div>` : ''}<h3>${title}</h3>
     <div class="packbox idle" id="pack" role="button" tabindex="0" aria-label="카드 팩 열기">${pic(A.ui(rare?'pack-rare':'pack'), `<div class="packCss ${rare?'rare':''}">${rare?'🌟':'🎁'}</div>`)}</div>
     <div class="tagline">눌러서 열기</div>`;
   ov.classList.add('on');
@@ -1250,36 +1917,66 @@ function showPicks(ids, rare){
 }
 
 /* ========================= 종료·덱 보기 ========================= */
-function endGame(win){
-  $('#endBg').className = 'scene ' + (win ? 'bg-dump' : 'bg-camp');
+async function endGame(win){
+  if(win){
+    await talk(STORY.epilogue, 'title');
+    record.wins++;
+  }
+  record.best = Math.max(record.best||0, win ? G.map.length : G.step);
+  store.set('record', record);
+  $('#endBg').className = 'scene ' + (win ? 'bg-title' : 'bg-base') + ' dim';
   $('#endSpr').innerHTML = pic(A.hero(G.hero.key,'full'), '');
-  $('#endTitle').textContent = win ? '탐험 성공!' : '탐험 실패';
-  $('#endText').textContent = win ? `${G.hero.name}의 탐험대가 폐기물 거대괴수를 막아 냈어요` : `${G.step+1}번째 지점에서 쓰러졌어요`;
+  $('#endTitle').textContent = win ? '탐험 성공! 테크랜드를 구했어요' : '탐험 실패';
+  $('#endText').textContent = win ? `${G.hero.name}의 원정대가 폐기물 거대괴수를 막아 냈어요` : `${G.step+1}번째 지점에서 쓰러졌어요. 기지에서 다시 준비해요!`;
+  const m = Math.max(1, Math.round((Date.now()-G.t0)/60000)), st = G.stats;
+  $('#endStats').innerHTML = [
+    ['전투', st.battles+'번'], ['물리친 몬스터', st.kills+'마리'], ['준 피해', st.dmg], ['낸 카드', st.cards+'장'],
+    ['모은 부품', st.gold], ['덱', G.deck.length+'장'], ['장비', G.relics.length+'개'], ['걸린 시간', m+'분'],
+  ].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
   go('end');
   if(win) setTimeout(()=>{ for(let i=0;i<4;i++) setTimeout(()=>burst(innerWidth*(.2+.2*i), innerHeight*.3, ['#ffd34d','#fff','#7fd1ff','#ff7a4a'], 50, {speed:9}), i*250) }, 500);
 }
 function openDeck(){
   const order = Object.keys(CARDS);
-  const ids = G.deck.map(c=>c.id).sort((a,b)=>order.indexOf(a)-order.indexOf(b));
-  $('#deckTitle').textContent = `내 덱 · ${ids.length}장`;
-  $('#deckGrid').innerHTML = ids.map(cardHTML).join('');
+  const cards = [...G.deck].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id) || a.up-b.up);
+  $('#deckTitle').textContent = `내 덱 · ${cards.length}장`;
+  $('#deckGrid').innerHTML = cards.map(cardHTML).join('');
   $('#deckView').classList.add('on');
+}
+// 몬스터 도감
+function openCodex(){
+  const keys = Object.keys(CODEX), n = keys.filter(k=>k in codex).length;
+  $('#codexTitle').textContent = `몬스터 도감 · ${n}/${keys.length}`;
+  $('#codexGrid').innerHTML = keys.map(k=>{
+    const d = CODEX[k], seen = k in codex;
+    return `<div class="cx ${seen?'':'unseen'}">
+      <div class="cxImg">${pic(A.mon(k), '')}</div>
+      <div class="cxBody"><b>${seen ? d.name : '???'}</b><small>${d.field} 기술${seen ? ` · 물리친 수 ${codex[k]}` : ''}</small>
+      ${seen ? `<p><em>문제</em>${d.prob}</p><p><em>해결</em>${d.fix}</p>` : '<p>아직 만나지 못한 몬스터예요.</p>'}</div></div>`;
+  }).join('');
+  $('#codexView').classList.add('on');
 }
 
 /* ========================= 연결 ========================= */
-$('#startBtn').onclick = showSelect;
-$('#backTitle').onclick = ()=>go('title');
+$('#startBtn').onclick = startStory;
+$('#codexBtn').onclick = openCodex;
+$('#storyBtn').onclick = async ()=>{ await talk(STORY.prologue, 'title'); store.set('sawPrologue', true) };
+$('#backTitle').onclick = showTitle;
 $('#departBtn').onclick = ()=>{ if(chosen) newRun(chosen) };
-$('#againBtn').onclick = ()=>go('title');
+$('#againBtn').onclick = showTitle;
 $('#endTurn').onclick = endTurn;
 $$('[data-deck]').forEach(b=>b.onclick=openDeck);
+$$('[data-codex]').forEach(b=>b.onclick=openCodex);
 $('#deckClose').onclick = ()=>$('#deckView').classList.remove('on');
+$('#codexClose').onclick = ()=>$('#codexView').classList.remove('on');
 addEventListener('keydown', e=>{
-  if(e.key==='Escape'){ $('#deckView').classList.remove('on'); if(sel) clearSel() }
+  if($('#talk').classList.contains('on')){ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); talkNext && talkNext() } return }
+  if(e.key==='Escape'){ $('#deckView').classList.remove('on'); $('#codexView').classList.remove('on'); if(sel) clearSel() }
   if((e.key==='e'||e.key==='E') && B && !B.busy && $('#battle').classList.contains('on')) endTurn();
 });
+showRecord();
 // 테스트·디버그용
-window.__game = {startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS};
+window.__game = {startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
 }
 </script>
 </body>

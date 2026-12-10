@@ -121,12 +121,12 @@ const H = [
 ];
 
 const G = [
- {t:'0. 주인공 (재디자인)', n:'세로형 3:4 · 흰 배경 · design/source/', d:'던전 탐험 RPG 모험가(전사·수호 기사·도적·마법사·드루이드)에 담당 기술을 한 스푼 넣었어요. 한 대화창에서 강태오 전신 → 상반신 → 한라온 전신 → 상반신 순서로 이어서 뽑아요. 올려 주시면 배경 제거·키 맞추기·초상화 자르기는 제가 해요.', items:H.flatMap(([n,k,w],i)=>[[n+' · 전신','heroes/'+k+'-full','need',HERO_FULL(w,i===0)],[n+' · 상반신','heroes/'+k+'-bust','need',HERO_BUST(w)]])},
- {t:'1. 배경', n:'16:9 · 1920×1080 · assets/bg/', d:'전투 배경 6장은 지역마다 하나씩이에요. 한 대화창에서 타이틀부터 차례로 뽑아요.', items:[
-  ['타이틀','bg/title','need',BG('an epic view of a broken technology world at dusk: rusty factories, cracked bridges, tangled power lines and a glowing data tower on the horizon, a winding path leading into it')],
-  ['탐험대 기지(선택 화면)','bg/base','need',SAME+BG('a cozy exploration base camp workshop at night, workbenches with tools, maps pinned on wooden boards, lanterns and a large window to the broken tech world')],
-  ['원정 지도','bg/map','need',SAME+PXR('320x180', 6)+'top-down old parchment exploration map of a broken technology world, five regions from left to right: rusty factory, collapsed construction site, jammed highway, glowing data sea, withered farm, and a dark waste mountain at the far right, faint dotted paths, empty space for map markers'+NOTXT],
-  ['녹슨 공장','bg/factory','need',SAME+BG('inside a dark abandoned rusty factory, broken conveyor belts, giant gears, dripping oil, orange sparks, dim hanging lamps')],
+ {t:'0. 주인공 (재디자인)', n:'세로형 3:4 · 흰 배경 · design/source/', d:'던전 탐험 RPG 모험가(전사·수호 기사·도적·마법사·드루이드)에 담당 기술을 한 스푼 넣었어요. 10장 모두 배경을 지우고 게임에 넣었어요. 상반신은 대화 장면과 전투 초상화에 쓰여요.', items:H.flatMap(([n,k,w],i)=>[[n+' · 전신','heroes/'+k+'-full','ok',HERO_FULL(w,i===0)],[n+' · 상반신','heroes/'+k+'-bust','ok',HERO_BUST(w)]])},
+ {t:'1. 배경', n:'16:9 · 1920×1080 · assets/bg/', d:'타이틀·기지·지도·녹슨 공장은 넣었어요(오른쪽 아래 제미나이 표시는 잘라 냈어요). 남은 지역 배경은 이야기 장면과 탐사 사건 배경으로도 쓰여요. 같은 대화창에서 이어서 뽑아요.', items:[
+  ['타이틀','bg/title','ok',BG('an epic view of a broken technology world at dusk: rusty factories, cracked bridges, tangled power lines and a glowing data tower on the horizon, a winding path leading into it')],
+  ['탐험대 기지(선택 화면)','bg/base','ok',SAME+BG('a cozy exploration base camp workshop at night, workbenches with tools, maps pinned on wooden boards, lanterns and a large window to the broken tech world')],
+  ['원정 지도','bg/map','ok',SAME+PXR('320x180', 6)+'top-down old parchment exploration map of a broken technology world, five regions from left to right: rusty factory, collapsed construction site, jammed highway, glowing data sea, withered farm, and a dark waste mountain at the far right, faint dotted paths, empty space for map markers'+NOTXT],
+  ['녹슨 공장','bg/factory','ok',SAME+BG('inside a dark abandoned rusty factory, broken conveyor belts, giant gears, dripping oil, orange sparks, dim hanging lamps')],
   ['무너진 공사장','bg/site','need',SAME+BG('a collapsed construction site at sunset, cracked concrete slabs, bent rebar, a toppled crane, leaking pipes and dust in the air')],
   ['막힌 고속도로','bg/road','need',SAME+BG('a jammed highway under smoggy red sky, abandoned cars bumper to bumper, broken traffic lights, thick exhaust haze')],
   ['데이터 바다','bg/net','need',SAME+BG('an underwater digital sea made of glowing data, floating circuit patterns, broken fiber cables like seaweed, deep blue and violet light')],
@@ -134,6 +134,13 @@ const G = [
   ['폐기물 산(보스)','bg/dump','need',SAME+BG('the foot of a towering mountain of industrial waste and e-waste, toxic green glow, dark stormy sky, ominous boss arena')],
   ['쉼터(캠프)','bg/camp','need',SAME+BG('a small safe campsite at night in a ruined tech world, tents, crates and a toolbox, warm orange light in the middle where a campfire will be placed')],
   ['탐험 장소','bg/explore','need',SAME+BG('a quiet overgrown ruin of an old technology lab with vines, broken machines and sunbeams through the roof, a mysterious discovery spot')],
+ ]},
+ {t:'1-1. 장비·고물상·사건 (새로 추가)', n:'정사각 · 흰 배경 · assets/ui/', d:'이번에 생긴 장비 12종, 고물상 로봇, 탐사 사건 그림이에요. 그림이 없으면 지금처럼 이모지로 보여요.', items:[
+  ['고물상 로봇 고물이','ui/merchant','need',UI('a small friendly scrap-merchant robot with a round head, one big glowing eye, a backpack piled with junk and gears, waving one hand')],
+  ...[['만능 렌치','wrench','a big adjustable wrench'],['H빔 방패','hbeam','a tower shield built from a riveted steel H-beam'],['바퀴 부츠','wheel','a leather boot with small glowing wheels on the heel'],['데이터 수정','crystal','a floating cyan crystal with wifi rings'],['DNA 지팡이','dna','a wooden staff head twisting into a green DNA helix'],['안전모','helmet','a yellow construction hard hat'],['센서 고글','goggles','brass goggles with glowing red sensor lenses'],['윤활유 캔','oil','a small oil can with a long spout'],['비상 배터리','battery','a chunky green emergency battery'],['태양광 충전기','solar','a small foldable solar panel charger'],['자석 장갑','magnet','a work glove with a red horseshoe magnet'],['경량 소재 배낭','backpack','a light high-tech backpack with straps']]
+     .map(([n,k,w])=>['장비 · '+n,'ui/relic-'+k,'need',ICON(w)]),
+  ...[['멈춘 컨베이어 벨트','conveyor','a stopped factory conveyor belt with half-built parts'],['끊어진 다리','bridge','a broken bridge over a canyon'],['버려진 정비소','garage','an old electric car in a dusty garage'],['수상한 메시지','phish','a smartphone showing a suspicious prize message with a fishing hook'],['오염된 우물','well','an old well with murky green water'],['버려진 3D 프린터','printer','a dusty 3D printer printing a small gear'],['낡은 태양광 패널','solar','a dusty cracked solar panel'],['버려진 연구실','lab','a microscope and a chalkboard full of monster notes'],['보급 상자','supply','a supply crate with a small parachute']]
+     .map(([n,k,w])=>['사건 · '+n,'ui/event-'+k,'need',ICON(w)]),
  ]},
  {t:'2. 몬스터', n:'세로형 · 흰 배경 · assets/monsters/', d:'11종 모두 배경을 지우고 게임에 넣었어요.', items:[
   ['녹슨 톱니 골렘 외 8종','monsters/gear 등 9개','ok',null],
