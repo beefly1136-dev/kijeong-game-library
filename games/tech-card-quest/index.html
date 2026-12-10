@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>기술 카드 원정대</title>
+<title>테크 아르카나</title>
 <meta name="claude:search" content="오염 신호에 물든 테크랜드를 구하는 이야기가 있는 도트 그래픽 덱빌딩 로그라이크입니다. 탐험대원 5명 중 한 명을 골라 공장·공사장·도로·농장·데이터 바다를 지나 폐기물 산의 거대괴수를 물리칩니다. 기술 문제가 괴물이 된 몬스터를 카드로 물리치고, 처음 만난 몬스터는 도감에 문제와 해결 기술이 기록됩니다. 탐사 사건, 고물상, 모닥불 카드 강화, 장비가 있습니다.">
 <style>
 @font-face{font-family:Galmuri11;src:url(assets/fonts/Galmuri11.woff2) format('woff2');font-display:swap}
@@ -495,6 +495,8 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
   .quote img{width:48px;height:48px}
   .shopRow{gap:10px}
 }
+/* 타이틀 영문 줄 */
+.logoSub{font-size:clamp(13px,1.8vw,18px);letter-spacing:.6em;padding-left:.6em;color:#bfe9ff;text-shadow:var(--P) var(--P) 0 #000;margin-bottom:-14px;opacity:.9}
 /* ============ 이어하기·전체화면 ============ */
 [hidden]{display:none!important}
 .contInfo{font-size:14px;color:#d9cba8;text-shadow:var(--P) var(--P) 0 #000;margin-top:-12px;display:flex;gap:6px;align-items:center}
@@ -591,7 +593,8 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <section id="title" class="screen on">
   <div class="scene bg-title"></div>
   <div class="wrap">
-    <div class="logoBig">기술 카드 원정대</div>
+    <div class="logoSub">TECH · ARCANA</div>
+    <div class="logoBig">테크 아르카나</div>
     <div class="tagline">오염 신호에 물든 테크랜드, 코어 타워의 빛을 되찾아라</div>
     <button class="btn" id="contBtn" hidden>이어하기</button>
     <div class="contInfo" id="contInfo" hidden></div>
@@ -613,7 +616,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <!-- 지도 -->
 <section id="map" class="screen">
   <div class="scene bg-map"></div>
-  <div class="topbar"><span class="logo">기술 카드 원정대</span><span class="tmid" id="mapInfo"></span><button class="tbtn" id="homeBtn" aria-label="저장하고 처음 화면으로" title="저장하고 처음 화면으로"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-codex aria-label="몬스터 도감"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zm18 0h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg></button><button class="tbtn" data-deck></button></div>
+  <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="mapInfo"></span><button class="tbtn" id="homeBtn" aria-label="저장하고 처음 화면으로" title="저장하고 처음 화면으로"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-codex aria-label="몬스터 도감"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zm18 0h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg></button><button class="tbtn" data-deck></button></div>
   <div class="relics" id="mapRelics"></div>
   <div class="mapArea" id="mapArea"></div>
   <div class="caption panel" id="caption"></div>
@@ -622,7 +625,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <!-- 전투 -->
 <section id="battle" class="screen">
   <div class="scene" id="battleBg"></div>
-  <div class="topbar"><span class="logo">기술 카드 원정대</span><span class="tmid" id="battleInfo"></span><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-deck></button></div>
+  <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="battleInfo"></span><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-deck></button></div>
   <div class="side left"><div class="hero panel" id="heroPanel"></div></div>
   <div class="side right"><div class="piles panel" id="piles"></div></div>
   <div class="hint panel" id="hint"></div>
