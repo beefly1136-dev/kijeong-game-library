@@ -271,6 +271,89 @@ svg.arrow path{fill:none;stroke:#ff6b3d;stroke-width:7;stroke-linecap:round;stro
 .energy{background:url(assets/ui/energy-orb.webp) center/100% 100% no-repeat,radial-gradient(circle at 38% 30%,#fffbe0,#ffd44f 35%,#d98b12 75%,#8a4b05)}
 .bar::after{content:"";position:absolute;inset:0;background:url(assets/ui/hpbar-frame.webp) center/100% 100% no-repeat;pointer-events:none}
 .panel{border-image:url(assets/ui/panel.webp) 40 fill / 14px / 4px stretch}
+
+/* ============ 도트 테마: 둥근 모서리·그라데이션·번진 그림자 대신 각진 픽셀 테두리와 단색 면 ============ */
+:root{--P:3px;--bd:#120d10;--P2:calc(var(--P)*2);--nP:calc(var(--P)*-1)}
+@media (max-width:760px),(max-height:560px){:root{--P:2px}}
+html,body{-webkit-font-smoothing:none;font-smooth:never}
+img,canvas,.scene,.pic{image-rendering:pixelated}
+.ic{shape-rendering:crispEdges}
+*{border-radius:0!important}
+/* 픽셀 테두리: 모서리 한 칸을 비운 1px(=P) 외곽선 + 위 밝은/아래 어두운 단차 + 딱 떨어지는 그림자 */
+.panel,.btn,.tbtn,.intent,.blk,.st,.pile,.member .nm,.portrait,.token,.packCss,.hint,.toast,.caption,.card .cname,.card .ctype{
+  --face:#22202c;--hi:#ffffff22;--lo:#00000066;--edge:var(--bd);
+  border:0!important;background:var(--face);
+  box-shadow:0 var(--nP) 0 0 var(--edge),0 var(--P) 0 0 var(--edge),var(--nP) 0 0 0 var(--edge),var(--P) 0 0 0 var(--edge),
+             inset 0 var(--P) 0 0 var(--hi),inset 0 var(--nP) 0 0 var(--lo),0 var(--P2) 0 0 #0008}
+.panel{--face:#1d1b26;--hi:#4a4458;--lo:#0b0a10;--edge:var(--line);border-image:none;outline:var(--P) solid var(--bd);outline-offset:var(--P)}
+.hint,.toast,.caption{--face:#1d1b26;--hi:#4a4458;--lo:#0b0a10;--edge:var(--line)}
+.btn{--face:#e8b24a;--hi:#ffe9a3;--lo:#a8691f;--edge:#3a2205;color:#3a2504;
+  background:url(assets/ui/btn-gold.webp) center/100% 100% no-repeat,var(--face);
+  box-shadow:0 var(--nP) 0 0 var(--edge),0 var(--P) 0 0 var(--edge),var(--nP) 0 0 0 var(--edge),var(--P) 0 0 0 var(--edge),
+             inset 0 var(--P) 0 0 var(--hi),inset 0 calc(var(--P)*-2) 0 0 var(--lo),0 calc(var(--P)*3) 0 0 #000a}
+.btn:active{transform:translateY(var(--P2));box-shadow:0 var(--nP) 0 0 var(--edge),0 var(--P) 0 0 var(--edge),var(--nP) 0 0 0 var(--edge),var(--P) 0 0 0 var(--edge),inset 0 var(--P) 0 0 var(--lo),0 var(--P) 0 0 #000a}
+.btn.ghost{--face:#33404a;--hi:#5d6f7a;--lo:#1a2228;--edge:#0d1114;color:#f3e6c6;background:url(assets/ui/btn-dark.webp) center/100% 100% no-repeat,var(--face)}
+.endTurn{background:url(assets/ui/btn-endturn.webp) center/100% 100% no-repeat,var(--face)}
+.endTurn.ready{animation:blinkBtn .8s steps(2) infinite}
+@keyframes blinkBtn{50%{--face:#ffd25e;filter:brightness(1.15)}}
+.tbtn{--face:#2a2834;--hi:#4f4a5e;--lo:#100f15;--edge:#6b5a33}
+.topbar{background:#15131b;border-bottom:var(--P) solid var(--line);box-shadow:0 var(--P) 0 0 var(--bd)}
+.intent{--face:#f3e3b8;--hi:#fff7de;--lo:#c9ac6c;--edge:#3a2408}
+.blk{--face:#4f8fe0;--hi:#a9d2ff;--lo:#2b5aa0;--edge:#0b2a52}
+.st{--face:#15131b;--hi:#ffffff1a;--lo:#000;--edge:#000}
+.pile{--face:#2a2834;--hi:#ffffff14;--lo:#00000055;--edge:#0d0c12}
+.member .nm{--face:#15131b;--hi:#ffffff1a;--lo:#000;--edge:var(--c)}
+.member.on .nm{--face:var(--c);color:#111}
+.card .cname{--face:#3a2a1a;--hi:#6a4e30;--lo:#1e140c;--edge:#c9a457}
+.card .ctype{--face:var(--tc);--hi:#ffffff44;--lo:#00000044;--edge:#1e140c}
+.portrait{--face:#2a2834;--edge:var(--bd);background:var(--c,#556)}
+.token{--edge:var(--gold);--face:#2c3b3a}
+/* 체력바 */
+.bar{background:#2a0d10;box-shadow:0 var(--nP) 0 0 var(--bd),0 var(--P) 0 0 var(--bd),var(--nP) 0 0 0 var(--bd),var(--P) 0 0 0 var(--bd),0 var(--P2) 0 0 #0008}
+.bar i{background:var(--hp);box-shadow:inset 0 var(--P) 0 0 #ff8a7a,inset 0 var(--nP) 0 0 #8e1f22}
+.bar b{background:#fff8}
+.bar.shielded{box-shadow:0 var(--nP) 0 0 var(--blk),0 var(--P) 0 0 var(--blk),var(--nP) 0 0 0 var(--blk),var(--P) 0 0 0 var(--blk),0 var(--P2) 0 0 #0008}
+.bar span{text-shadow:1px 1px 0 #000}
+/* 카드: 종이 단색 + 종류색 테두리 2겹 */
+.card{background:url(assets/ui/card-frame-skill.webp) center/100% 100%,#efdfb6;
+  box-shadow:0 var(--nP) 0 0 var(--bd),0 var(--P) 0 0 var(--bd),var(--nP) 0 0 0 var(--bd),var(--P) 0 0 0 var(--bd),
+             inset 0 0 0 var(--P) var(--tc),inset 0 0 0 var(--P2) #fff6dc,0 calc(var(--P)*3) 0 0 #000a}
+.card.attack{background-image:url(assets/ui/card-frame-attack.webp),none}
+.card.power{background-image:url(assets/ui/card-frame-power.webp),none}
+.card .art{background:color-mix(in srgb,var(--tc) 55%,#2a1d10);box-shadow:inset 0 0 0 var(--P) #2a1d10,inset 0 var(--P2) 0 0 #ffffff22}
+.card .cost{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:#3a2205;box-shadow:none}
+.card .cost::before{content:"";position:absolute;inset:var(--P);clip-path:inherit;background:#f7c445;box-shadow:inset 0 var(--P2) 0 0 #fff1a8,inset 0 calc(var(--P)*-2) 0 0 #c47a0e;z-index:-1}
+.card.uncommon{box-shadow:0 var(--nP) 0 0 #7fd1ff,0 var(--P) 0 0 #7fd1ff,var(--nP) 0 0 0 #7fd1ff,var(--P) 0 0 0 #7fd1ff,inset 0 0 0 var(--P) var(--tc),inset 0 0 0 var(--P2) #fff6dc,0 calc(var(--P)*3) 0 0 #000a}
+.card.rare{box-shadow:0 var(--nP) 0 0 #ffd34d,0 var(--P) 0 0 #ffd34d,var(--nP) 0 0 0 #ffd34d,var(--P) 0 0 0 #ffd34d,inset 0 0 0 var(--P) var(--tc),inset 0 0 0 var(--P2) #fff6dc,0 calc(var(--P)*3) 0 0 #000a}
+.card.rare::after{background:linear-gradient(115deg,transparent 42%,#fff8 42% 50%,transparent 50%);mix-blend-mode:normal;opacity:.55;animation:shine 2.4s steps(12) infinite}
+.slot.sel .card,.rc.pick .card{box-shadow:0 var(--nP) 0 0 #fff,0 var(--P) 0 0 #fff,var(--nP) 0 0 0 #fff,var(--P) 0 0 0 #fff,inset 0 0 0 var(--P) var(--tc),inset 0 0 0 var(--P2) #fff6dc,0 0 0 var(--P2) var(--glow),0 calc(var(--P)*4) 0 0 #000a}
+.cardback{background:url(assets/ui/card-back.webp) center/cover,repeating-linear-gradient(45deg,#2c4b6e 0 var(--P2),#24405f var(--P2) calc(var(--P)*4));
+  box-shadow:0 var(--nP) 0 0 var(--bd),0 var(--P) 0 0 var(--bd),var(--nP) 0 0 0 var(--bd),var(--P) 0 0 0 var(--bd),inset 0 0 0 var(--P) var(--gold)}
+/* 에너지 구슬·지도 칸: 원 대신 계단 모양 팔각형 */
+.energy{clip-path:polygon(30% 0,70% 0,70% 6%,85% 6%,85% 15%,94% 15%,94% 30%,100% 30%,100% 70%,94% 70%,94% 85%,85% 85%,85% 94%,70% 94%,70% 100%,30% 100%,30% 94%,15% 94%,15% 85%,6% 85%,6% 70%,0 70%,0 30%,6% 30%,6% 15%,15% 15%,15% 6%,30% 6%)}
+.energy{background:url(assets/ui/energy-orb.webp) center/100% 100% no-repeat,#f7c445;box-shadow:inset 0 0 0 var(--P) #3a2205,inset 0 0 0 var(--P2) #fff1a8,inset 0 calc(var(--P)*-4) 0 0 #c47a0e;text-shadow:var(--P) var(--P) 0 #fff1a8}
+.energy.empty{box-shadow:inset 0 0 0 var(--P) #222,inset 0 0 0 var(--P2) #888}
+.node{background:#e8d3a3;--e:var(--rc,#3b2a14);box-shadow:0 var(--nP) 0 0 var(--e),0 var(--P) 0 0 var(--e),var(--nP) 0 0 0 var(--e),var(--P) 0 0 0 var(--e),inset 0 0 0 var(--P) #3b2a14,inset 0 calc(var(--P)*-3) 0 0 #00000033,0 calc(var(--P)*3) 0 0 #0006}
+.node.open:hover,.node.open:focus-visible{--e:#fff}
+.node.open{animation:beat 1s steps(2) infinite}
+.mapArea .lines line{stroke-linecap:square;shape-rendering:crispEdges}
+/* 그림자·빛: 번짐 없이 딱 떨어지게 */
+.member .spr img,.enemy .body img{filter:drop-shadow(0 var(--P2) 0 #0007)}
+.member.on .spr img{filter:drop-shadow(var(--P) 0 0 var(--c)) drop-shadow(var(--nP) 0 0 var(--c)) drop-shadow(0 var(--P) 0 var(--c)) drop-shadow(0 var(--nP) 0 var(--c)) drop-shadow(0 var(--P2) 0 #0007)}
+.enemy.aim .body{filter:drop-shadow(var(--P) 0 0 #fff) drop-shadow(var(--nP) 0 0 #fff) drop-shadow(0 var(--P) 0 #fff) drop-shadow(0 var(--nP) 0 #fff) drop-shadow(var(--P2) 0 0 #ff5a3c) drop-shadow(calc(var(--P)*-2) 0 0 #ff5a3c)}
+.enemy .shadow{filter:none;background:#0006;height:calc(var(--P)*4);clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%)}
+.logoBig{text-shadow:0 var(--P2) 0 #6b4410,0 calc(var(--P)*4) 0 #000a;animation:float 2s steps(4) infinite}
+.tagline,.mid p,.plate .nm,.hero .nm{text-shadow:var(--P) var(--P) 0 #000}
+#select h2,.overlay h3,.mid h2{text-shadow:var(--P) var(--P) 0 #000,0 var(--P2) 0 #000}
+.float{text-shadow:var(--P) var(--P) 0 #000,var(--nP) var(--P) 0 #000,var(--P) var(--nP) 0 #000,var(--nP) var(--nP) 0 #000}
+.banner{background:#000c;border-top:var(--P) solid var(--gold);border-bottom:var(--P) solid var(--gold);text-shadow:var(--P) var(--P) 0 #5b3a0a,0 var(--P2) 0 #000}
+.banner.enemy{border-color:#ff8a7a}
+.banner.win{text-shadow:var(--P) var(--P) 0 #8a5a00,0 var(--P2) 0 #000}
+.slash{height:calc(var(--P)*3);background:#fff;box-shadow:0 var(--P) 0 0 #ffd9a0,0 var(--nP) 0 0 #ffd9a0}
+.ring{border-width:var(--P2);box-shadow:none;border-style:dashed}
+svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-width:calc(var(--P)*3);stroke-dasharray:calc(var(--P)*4) calc(var(--P)*3);shape-rendering:crispEdges}
+.vig{background:radial-gradient(ellipse at center,transparent 55%,#c0101088 56%,#ff1a1a 100%)}
+.fire{animation:flick .3s steps(2) infinite}
 </style>
 </head>
 <body>
