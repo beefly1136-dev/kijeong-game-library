@@ -104,7 +104,7 @@ img{-webkit-user-drag:none;image-rendering:auto}
 
 /* ---------- 전투 ---------- */
 #battle{touch-action:none}
-#battle .stage{position:absolute;top:46px;left:clamp(120px,13vw,190px);right:clamp(96px,10vw,150px);bottom:calc(var(--cw)*.9);display:flex;align-items:flex-end;justify-content:center}
+#battle .stage{position:absolute;top:46px;left:clamp(120px,13vw,190px);right:clamp(96px,10vw,150px);bottom:calc(var(--cw)*1.32);display:flex;align-items:flex-end;justify-content:center}
 .enemies{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,3vw,48px);width:100%;padding-bottom:4%}
 .enemy{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;--mh:clamp(150px,44vh,420px);cursor:default}
 .enemy.elite{--mh:clamp(170px,50vh,480px)}
@@ -157,11 +157,11 @@ button.pile:hover{background:#ffffff1f}
 .endTurn{position:absolute;right:clamp(10px,2vw,30px);bottom:calc(var(--cw)*.45);z-index:6;font-size:clamp(15px,1.6vw,19px);padding:12px 20px}
 .endTurn.ready{animation:glow 1.2s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 2px #5b3a0a,inset 0 -4px 0 #b4761f,0 0 22px #ffd34d,0 6px 0 #0007}}
-.hand{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--cw)*-.32);width:min(860px,62vw);height:calc(var(--cw)*1.4);z-index:7}
+.hand{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--cw)*.12 + 10px);width:min(860px,62vw);height:calc(var(--cw)*1.4);z-index:7}
 .slot{position:absolute;bottom:0;width:var(--cw);transform-origin:50% 120%;transition:left .25s ease,transform .25s ease}
 .slot .card{transition:transform .15s ease,box-shadow .15s}
 .slot:hover,.slot.sel{z-index:40!important}
-.slot:hover .card,.slot.sel .card{transform:translateY(-34%) rotate(calc(var(--r)*-1)) scale(1.18)}
+.slot:hover .card,.slot.sel .card{transform:translateY(-16%) rotate(calc(var(--r)*-1)) scale(1.18)}
 .slot.sel .card{box-shadow:0 0 0 3px #fff,0 0 26px var(--glow),0 10px 20px #000a}
 .slot.off .card{filter:brightness(.62) saturate(.7)}
 .slot.no .card{animation:nope .3s}
@@ -246,17 +246,17 @@ svg.arrow path{fill:none;stroke:#ff6b3d;stroke-width:7;stroke-linecap:round;stro
 
 /* ---------- 좁은 화면 ---------- */
 @media (max-width:760px),(max-height:560px){
-  :root{--cw:clamp(80px,19vw,108px)}
+  :root{--cw:clamp(66px,min(19vw,21vh),108px)}
   .topbar{height:40px;font-size:12px;padding:0 8px}.topbar .logo{display:none}
-  #battle .stage{top:40px;left:0;right:0;bottom:calc(var(--cw)*1.25)}
+  #battle .stage{top:40px;left:0;right:0;bottom:calc(var(--cw)*1.45)}
   .side{top:48px}.side.left{width:84px}.side.right{width:auto}
   .hero .nm{font-size:12px}
   .piles{flex-direction:row;padding:4px;gap:4px}.pile{padding:4px 6px;min-height:32px}.pile .tx{display:none}
-  .enemy{--mh:clamp(110px,30vh,240px)}.enemy.elite{--mh:clamp(130px,34vh,270px)}.enemy.boss{--mh:clamp(150px,38vh,320px)}.enemies.many .enemy{--mh:clamp(100px,24vh,200px)}
+  .enemy{--mh:clamp(80px,26vh,240px)}.enemy.elite{--mh:clamp(90px,30vh,270px)}.enemy.boss{--mh:clamp(100px,33vh,320px)}.enemies.many .enemy{--mh:clamp(76px,23vh,200px)}
   .plate{min-width:0}.bar{width:clamp(84px,24vw,130px)}
-  .hand{width:94vw;bottom:calc(var(--cw)*-.22)}
-  .energy{bottom:calc(var(--cw)*1.18);width:58px;font-size:18px}
-  .endTurn{bottom:calc(var(--cw)*1.18);padding:10px 14px;min-height:44px}
+  .hand{width:76vw;bottom:calc(var(--cw)*.1 + 6px)}
+  .energy{bottom:10px;left:8px;width:56px;font-size:18px}
+  .endTurn{bottom:10px;right:8px;padding:10px 12px;min-height:44px;font-size:14px}
   .lineup{flex-wrap:wrap;align-content:flex-end;top:22%;bottom:18%}
   .member{flex:1 1 30%;height:46%;min-width:0}
   .member .spr{width:100%;overflow:visible}
@@ -300,7 +300,8 @@ img,.scene,.pic{image-rendering:auto}
 .member.on .nm{--face:var(--c);color:#111}
 .card .cname{--face:#3a2a1a;--hi:#6a4e30;--lo:#1e140c;--edge:#c9a457}
 .card .ctype{--face:var(--tc);--hi:#ffffff44;--lo:#00000044;--edge:#1e140c}
-.portrait{--face:#2a2834;--edge:var(--bd);background:var(--c,#556)}
+.portrait{--face:#2a2834;--edge:var(--bd);background:radial-gradient(ellipse 70% 60% at 50% 42%,color-mix(in srgb,var(--c,#888) 18%,#4a4656),#24222c 70%,#16141b)}
+.portrait::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 70%,#0006);box-shadow:inset 0 0 0 var(--P) #ffffff14}
 .token{--edge:var(--gold);--face:#2c3b3a}
 /* 체력바 */
 .bar{background:#2a0d10;box-shadow:0 var(--nP) 0 0 var(--bd),0 var(--P) 0 0 var(--bd),var(--nP) 0 0 0 var(--bd),var(--P) 0 0 0 var(--bd),0 var(--P2) 0 0 #0008}
@@ -525,7 +526,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 @keyframes bob{50%{transform:translateY(calc(var(--P)*-1))}}
 .enemy .body{will-change:transform}
 /* ============ 카드 등급·효과 ============ */
-.card .gem{position:absolute;left:50%;bottom:calc(var(--P)*-2);width:calc(var(--cw)*.13);aspect-ratio:1;transform:translateX(-50%);z-index:3;
+.card .gem{position:absolute;left:50%;bottom:calc(var(--cw)*-.065);width:calc(var(--cw)*.13);aspect-ratio:1;transform:translateX(-50%);z-index:3;
   clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#3a2a1a}
 .card .gem::before{content:"";position:absolute;inset:18%;clip-path:inherit;background:var(--gc,#c9bc9c)}
 .card.uncommon .gem{--gc:#5cc8ff}
@@ -1702,7 +1703,7 @@ function layoutHand(newUids){
   const hr = h.getBoundingClientRect();
   B.hand.forEach((c,i)=>{
     const s = slots.get(c.uid);
-    const r = (i-mid)*Math.min(5, 26/Math.max(n,1)), y = Math.abs(i-mid)**2*2.4;
+    const r = (i-mid)*Math.min(4, 22/Math.max(n,1)), y = Math.min(Math.abs(i-mid)**2*1.4, cardW*.06);
     const left = x0 + i*step, tr = `translateY(${y}px) rotate(${r}deg)`;
     s.style.setProperty('--r', r+'deg'); s.style.left = left+'px'; s.style.transform = tr; s.style.zIndex = i+1;
     s.classList.toggle('off', !canPlay(c)); s.classList.toggle('sel', !!sel && sel.uid===c.uid);
