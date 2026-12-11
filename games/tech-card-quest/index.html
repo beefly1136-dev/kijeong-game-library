@@ -1688,7 +1688,7 @@ let record = store.get('record', {runs:0, wins:0, best:0});
    음량과 끄기 설정은 이 기기에 저장해요. 화면이 가려지면 멈춰요. */
 const AU = (()=>{
   const S = Object.assign({music:.5, sfx:.7, mute:false}, store.get('audio', {}));
-  let C = null, master, mBus, sBus, rev, dly, noiseBuf, cur = null, want = null, timer = 0;
+  let C = null, master, mBus, sBus, rev, revS, dly, noiseBuf, cur = null, want = null, timer = 0;
   const pw = {};
   const mtof = m=>440*Math.pow(2, (m-69)/12);
   const NN = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -1703,7 +1703,9 @@ const AU = (()=>{
     master.connect(comp); comp.connect(C.destination);
     mBus = C.createGain(); sBus = C.createGain(); mBus.connect(master); sBus.connect(master);
     // 잔향: 지수로 줄어드는 잡음으로 만든 방 울림
-    rev = C.createConvolver(); rev.buffer = impulse(2.4, 3); const rg = C.createGain(); rg.gain.value = .55; rev.connect(rg); rg.connect(master);
+    rev = C.createConvolver(); rev.buffer = impulse(2.4, 3); const rg = C.createGain(); rg.gain.value = .55; rev.connect(rg); rg.connect(mBus);
+    // 효과음 잔향은 따로: 음소거 때 효과음 꼬리도 함께 꺼지게
+    revS = C.createConvolver(); revS.buffer = rev.buffer; const rs = C.createGain(); rs.gain.value = .55; revS.connect(rs); rs.connect(sBus);
     // 메아리: 주 선율에만 살짝
     dly = C.createDelay(1.5); const fb = C.createGain(), df = C.createBiquadFilter(), dg = C.createGain();
     df.type = 'lowpass'; df.frequency.value = 2400; fb.gain.value = .3; dg.gain.value = .45;
@@ -1959,7 +1961,7 @@ const AU = (()=>{
     node.connect(g);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t+(o.a||.004));
     g.gain.setTargetAtTime(0, t+(o.a||.004)+(o.hold||0), dur/4);
-    g.connect(o.bus||sBus); if(o.rev) sendTo(g, rev, o.rev);
+    g.connect(o.bus||sBus); if(o.rev) sendTo(g, o.bus===mBus?rev:revS, o.rev);
     a.start(t); a.stop(t+dur+(o.hold||0)+.2);
     return a;
   }
@@ -1969,7 +1971,7 @@ const AU = (()=>{
     n.connect(f); f.connect(g);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t+(o.a||.004));
     g.gain.setTargetAtTime(0, t+(o.a||.004)+(o.hold||0), dur/4);
-    g.connect(sBus); if(o.rev) sendTo(g, rev, o.rev);
+    g.connect(sBus); if(o.rev) sendTo(g, revS, o.rev);
   }
   const notes = (type, list, gap, dur, v, o={})=>list.forEach((n,i)=>tone(type, mtof(typeof n==='string'?nm(n):n), 0, dur, v, {...o, at:(o.at||0)+i*gap}));
   const SFX = {
@@ -2043,6 +2045,8 @@ const AU = (()=>{
   function vol(now){
     if(!C) return;
     const t = C.currentTime, mv = S.mute ? 0 : S.music*S.music*.9, sv = S.mute ? 0 : S.sfx*S.sfx;
+    // 모두 끄기: 소리 엔진 자체를 멈춰 잔향·남은 꼬리까지 완전히 무음
+    if(S.mute){ clearTimeout(vol.t); vol.t = setTimeout(()=>{ if(S.mute && C.state==='running') C.suspend() }, now?0:250) }
     if(now){ mBus.gain.value = mv; sBus.gain.value = sv; return }
     mBus.gain.setTargetAtTime(mv, t, .05); sBus.gain.setTargetAtTime(sv, t, .03);
   }
@@ -2052,11 +2056,11 @@ const AU = (()=>{
       try{ build(new AC({latencyHint:'interactive'})) }catch(e){ return }
       timer = setInterval(schedule, 25);
     }
-    if(C.state==='suspended' && !document.hidden) C.resume();
+    if(C.state==='suspended' && !document.hidden && !S.mute) C.resume();
     if(want && !cur) play(want);
   }
   ['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev, unlock, {capture:true, passive:true}));
-  document.addEventListener('visibilitychange', ()=>{ if(!C) return; document.hidden ? C.suspend() : C.resume() });
+  document.addEventListener('visibilitychange', ()=>{ if(!C) return; document.hidden || S.mute ? C.suspend() : C.resume() });
   return {
     play, sfx, S, TRACKS, INST, compile, playStep, build, startTrack,
     set(k, v){ S[k] = v; store.set('audio', S); vol(); if(k==='mute' && !v) unlock(); },

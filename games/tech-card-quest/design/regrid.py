@@ -7,10 +7,10 @@ import numpy as np
 from PIL import Image
 
 
-def find_grid(g):
+def find_grid(g, lo=5, hi=40):
     g = g - g.mean()
     n = np.arange(len(g))
-    best = max((abs((g * np.exp(2j * np.pi * n / p)).sum()), p) for p in np.arange(5, 40, 0.01))
+    best = max((abs((g * np.exp(2j * np.pi * n / p)).sum()), p) for p in np.arange(lo, hi, 0.01))
     p = best[1]
     ph = np.angle((g * np.exp(-2j * np.pi * n / p)).sum())
     off = (ph / (2 * np.pi) * p) % p          # 칸 경계가 놓이는 위치

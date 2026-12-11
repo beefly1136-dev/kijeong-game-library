@@ -15,11 +15,11 @@ CANVAS_H = 1427       # cut-background.py가 만든 다른 대원 전신 높이
 PORTRAIT = 768
 
 
-def cells(path):
+def cells(path, hi=40):
     a = np.asarray(Image.open(path).convert('RGB')).astype(float)
     L = a.mean(axis=2)
-    px, ox = find_grid(np.abs(np.diff(L, axis=1)).sum(axis=0))
-    py, oy = find_grid(np.abs(np.diff(L, axis=0)).sum(axis=1))
+    px, ox = find_grid(np.abs(np.diff(L, axis=1)).sum(axis=0), hi=hi)
+    py, oy = find_grid(np.abs(np.diff(L, axis=0)).sum(axis=1), hi=hi)
     xs = np.arange(ox + .5, a.shape[1] - px / 2, px)[:-1] + px / 2   # 칸 가운데
     ys = np.arange(oy + .5, a.shape[0] - py / 2, py)[:-1] + py / 2
     r = int(min(px, py) / 4)
@@ -52,14 +52,16 @@ def main():
     canvas = Image.new('RGBA', (full.width, CANVAS_H))
     canvas.paste(full, (0, CANVAS_H - full.height))
     canvas.save(f'{OUT}{K}-full.webp', lossless=True)
-    # 초상화: 원본 좌표의 머리(꼭대기 187, 턱 505, 얼굴 가운데 x 700)를 칸 좌표로 바꿔 정사각으로 잘라요
-    top, chin, cx = 187 / py, 505 / py, 700 / px
-    head = chin - top
-    side = round(head * 1.75)
-    x0, y0 = round(cx - side / 2), round(top - head * .22)
-    por = im.crop((x0, y0, x0 + side, y0 + side)).resize((PORTRAIT, PORTRAIT), Image.NEAREST)
+    # 초상화: 따로 그린 상반신(manu-bust.webp)을 칸 단위로 읽어 64칸 정사각 → ×12로 768
+    # 머리 꼭대기 166, 턱 980, 얼굴 가운데 x 980(원본 2000px 좌표) — 다른 대원처럼 머리가 위쪽 절반을 채우게
+    gb, (bx, by) = cells(f'{SRC}{K}-bust.webp')   # 상반신은 칸이 약 20.8px(전신의 2배)
+    bust = cut(gb)
+    side = PORTRAIT // 12
+    top, cx = 166 / by, 980 / bx
+    x0, y0 = round(cx - side / 2), round(top - 5)
+    por = bust.crop((x0, y0, x0 + side, y0 + side)).resize((PORTRAIT, PORTRAIT), Image.NEAREST)
     por.save(f'{OUT}{K}-portrait.webp', lossless=True)
-    print('grid', round(px, 2), round(py, 2), 'cells', g.shape[:2], 'full', canvas.size, 'portrait side', side)
+    print('grid', round(px, 2), round(py, 2), 'cells', g.shape[:2], 'full', canvas.size, 'bust grid', round(bx, 2), 'portrait cells', side)
 
 
 if __name__ == '__main__':
