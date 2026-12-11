@@ -110,7 +110,7 @@
   function fit() {
     const W = window.innerWidth, H = window.innerHeight;
     let R = 0;
-    if (DA.touchOn) { const side = (W - (1280 * H) / 720) / 2; R = Math.round(Math.max(92, Math.min(170, side))); }
+    if (DA.touchOn) { const side = (W - (1280 * H) / 720) / 2; R = Math.round(Math.max(112, Math.min(170, side))); }
     const s = Math.min((W - 2 * R) / 1280, H / 720);
     DA.$('#stage').style.transform = `scale(${s})`;
     DA.railW = R;

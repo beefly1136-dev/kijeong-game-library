@@ -1813,3 +1813,13 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   body.touch #trotate small { display: block; font-family: var(--fb); font-size: 16px; margin-top: 10px; opacity: .8; }
   body.touch .trail { display: none; }
 }
+/* 터치 버튼 2차: 좌우 버튼을 동그랗게, 화면 직접 누르기 반응 */
+.trow { justify-content: center; }
+.trow .tb { flex: none; width: calc(50% - 4px); height: auto; aspect-ratio: 1; max-width: 72px; border-radius: 50%; font-size: 24px; }
+.tb.mid { border-radius: 18px; height: 62px; }
+.tpad.small .trow .tb { height: auto; max-width: 52px; }
+.tcol .tb { height: auto; aspect-ratio: 1; max-width: 96px; border-radius: 50%; align-self: center; }
+.tb.big { height: auto; aspect-ratio: 1; max-width: 120px; border-radius: 50%; }
+body.touch #screen .opt, body.touch #screen .hole, body.touch #screen .rkpan { cursor: pointer; }
+.thit { animation: thit .18s; }
+@keyframes thit { 0% { filter: brightness(1.3); transform: scale(.96); } }

@@ -63,6 +63,36 @@
     if (DA.inGame) left.insertAdjacentHTML('beforeend', '<button class="tb tpause" data-code="Escape">⏸</button>');
   }
 
+  // 화면 직접 누르기: 누른 곳(보기 카드, 구멍, 프라이팬 등) 안에 키 표시가 하나 있으면 그 키를 누른 것으로 친다
+  const BADGE = '.hk, .kc, .k';
+  function codeOfLabel(label) {
+    const n = DA.nPlayers || 1, maps = DA.KEYMAPS[n] || [];
+    for (const m of maps) for (const c of m) if (DA.keyLabel(c) === label) return c;
+    return null;
+  }
+  function badgeAt(t) {
+    let el = t;
+    for (let up = 0; el && up < 6 && el.id !== 'screen'; up++, el = el.parentElement) {
+      if (el.matches && el.matches(BADGE)) return el;
+      const bs = el.querySelectorAll ? el.querySelectorAll(BADGE) : [];
+      if (bs.length === 1) return bs[0];
+      if (bs.length > 1) return null;
+    }
+    return null;
+  }
+  function stageTap(e) {
+    if (!(DA.handler || DA.inGame) || DA.paused || DA.asking) return;
+    if (e.target.closest('button, .btn, [data-home], #overlay')) return;
+    const b = badgeAt(e.target);
+    const code = b && codeOfLabel(b.textContent.trim());
+    if (!code) return;
+    e.preventDefault();
+    const box = b.closest('.opt, .hole, .rkpan') || b;
+    box.classList.remove('thit'); void box.offsetWidth; box.classList.add('thit');
+    DA.key({ code, repeat: false });
+  }
+  window.addEventListener('DOMContentLoaded', () => DA.$('#stage').addEventListener('pointerdown', (e) => { if (DA.touchOn || e.pointerType === 'touch') stageTap(e); }));
+
   if (coarse || forced) window.addEventListener('DOMContentLoaded', turnOn);
   window.addEventListener('touchstart', turnOn, { once: true, passive: true });
   setInterval(tick, 150);
