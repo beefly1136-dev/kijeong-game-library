@@ -22,6 +22,15 @@ img{-webkit-user-drag:none;image-rendering:auto}
 .pic{display:inline-grid;place-items:center;grid-template-rows:100%;grid-template-columns:100%}
 .pic>*{grid-area:1/1}
 .ic{width:1em;height:1em;fill:currentColor;flex:none;vertical-align:-.12em}
+.sndPanel{position:fixed;z-index:200;display:flex;flex-direction:column;gap:10px;padding:12px 16px;width:min(280px,86vw);font-size:15px}
+.sndPanel[hidden]{display:none}
+.sndPanel b{color:var(--gold)}
+.sndPanel label{display:grid;grid-template-columns:5.2em 1fr 2.2em;align-items:center;gap:8px}
+.sndPanel label.chk{display:flex;gap:8px;cursor:pointer}
+.sndPanel input[type=range]{width:100%;accent-color:var(--gold)}
+.sndPanel output{text-align:right;font-variant-numeric:tabular-nums;opacity:.8}
+.sndPanel small{opacity:.7}
+.tbtn.off{opacity:.6}
 .ico img{width:1.2em;height:1.2em;object-fit:contain}
 
 /* ---------- 공통: 화면, 배경, 패널, 버튼 ---------- */
@@ -947,7 +956,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
     <button class="btn" id="contBtn" hidden>이어하기</button>
     <div class="contInfo" id="contInfo" hidden></div>
     <button class="btn" id="startBtn">탐험 시작</button>
-    <div class="subBtns"><button class="tbtn" id="storyBtn">이야기 다시 보기</button><button class="tbtn" id="codexBtn">몬스터 도감</button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button></div>
+    <div class="subBtns"><button class="tbtn" id="storyBtn">이야기 다시 보기</button><button class="tbtn" id="codexBtn">몬스터 도감</button><button class="tbtn" data-snd aria-label="소리 설정" title="소리 설정 (M: 끄기·켜기)"></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button></div>
     <div class="record" id="record"></div>
   </div>
 </section>
@@ -964,7 +973,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <!-- 지도 -->
 <section id="map" class="screen">
   <div class="scene bg-map"></div>
-  <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="mapInfo"></span><button class="tbtn" id="homeBtn" aria-label="저장하고 처음 화면으로" title="저장하고 처음 화면으로"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-note aria-label="기술 퀴즈 오답 노트" title="기술 퀴즈 · 오답 노트"></button><button class="tbtn" data-codex aria-label="몬스터 도감"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zm18 0h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg></button><button class="tbtn" data-deck></button></div>
+  <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="mapInfo"></span><button class="tbtn" id="homeBtn" aria-label="저장하고 처음 화면으로" title="저장하고 처음 화면으로"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></button><button class="tbtn" data-snd aria-label="소리 설정" title="소리 설정 (M: 끄기·켜기)"></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-note aria-label="기술 퀴즈 오답 노트" title="기술 퀴즈 · 오답 노트"></button><button class="tbtn" data-codex aria-label="몬스터 도감"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zm18 0h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg></button><button class="tbtn" data-deck></button></div>
   <div class="relics" id="mapRelics"></div>
   <div class="mapArea" id="mapArea"></div>
   <div class="caption panel" id="caption"></div>
@@ -973,7 +982,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <!-- 전투 -->
 <section id="battle" class="screen">
   <div class="scene" id="battleBg"></div>
-  <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="battleInfo"></span><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-deck></button></div>
+  <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="battleInfo"></span><button class="tbtn" data-snd aria-label="소리 설정" title="소리 설정 (M: 끄기·켜기)"></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-deck></button></div>
   <div class="side left"><div class="hero panel" id="heroPanel"></div></div>
   <div class="side right"><div class="piles panel" id="piles"></div></div>
   <div class="hint panel" id="hint"></div>
@@ -1034,6 +1043,12 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <canvas id="particles"></canvas>
 <div class="banner" id="banner"></div>
 <div class="toast panel" id="toast"></div>
+<div class="sndPanel panel" id="sndPanel" hidden role="dialog" aria-label="소리 설정">
+  <b>소리 설정</b>
+  <label>배경 음악<input type="range" id="sndMusic" min="0" max="100" step="5"><output id="sndMusicV"></output></label>
+  <label>효과음<input type="range" id="sndSfx" min="0" max="100" step="5"><output id="sndSfxV"></output></label>
+  <label class="chk"><input type="checkbox" id="sndMute"> 소리 모두 끄기 <small>(M 키)</small></label>
+</div>
 <div class="curtain" id="curtain"></div>
 
 <script>
@@ -1052,7 +1067,7 @@ const A = {
 };
 // 실제로 있는 그림 목록(design/make-manifest.py가 채워요). 없는 그림은 아예 요청하지 않아서
 // 화면을 다시 그릴 때마다 실패한 요청이 쌓이며 느려지던 문제를 막아요.
-const HAVE = new Set(/*ASSETS*/["assets/bg/base.webp", "assets/bg/camp.webp", "assets/bg/dump.webp", "assets/bg/explore.webp", "assets/bg/factory.webp", "assets/bg/factory2.webp", "assets/bg/factory3.webp", "assets/bg/farm.webp", "assets/bg/farm2.webp", "assets/bg/farm3.webp", "assets/bg/map.webp", "assets/bg/net.webp", "assets/bg/net2.webp", "assets/bg/net3.webp", "assets/bg/plant.webp", "assets/bg/road.webp", "assets/bg/road2.webp", "assets/bg/road3.webp", "assets/bg/site.webp", "assets/bg/site2.webp", "assets/bg/site3.webp", "assets/bg/title.webp", "assets/bg/tower.webp", "assets/cards/analyze.webp", "assets/cards/bash.webp", "assets/cards/blueprint.webp", "assets/cards/boost.webp", "assets/cards/brainstorm.webp", "assets/cards/conveyor.webp", "assets/cards/copy.webp", "assets/cards/crane.webp", "assets/cards/defend.webp", "assets/cards/drone.webp", "assets/cards/finisher.webp", "assets/cards/firewall.webp", "assets/cards/focus.webp", "assets/cards/heavy.webp", "assets/cards/machine.webp", "assets/cards/overload.webp", "assets/cards/plan.webp", "assets/cards/prepare.webp", "assets/cards/reboot.webp", "assets/cards/recharge.webp", "assets/cards/recycle.webp", "assets/cards/repair.webp", "assets/cards/scatter.webp", "assets/cards/seek.webp", "assets/cards/shieldbash.webp", "assets/cards/smartfarm.webp", "assets/cards/strike.webp", "assets/cards/swap.webp", "assets/cards/sweep.webp", "assets/cards/tuneup.webp", "assets/cards/twin.webp", "assets/cards/vaccine.webp", "assets/cards/wall.webp", "assets/heroes/bio-full.webp", "assets/heroes/bio-portrait.webp", "assets/heroes/cons-full.webp", "assets/heroes/cons-portrait.webp", "assets/heroes/ict-full.webp", "assets/heroes/ict-portrait.webp", "assets/heroes/manu-full.webp", "assets/heroes/manu-portrait.webp", "assets/heroes/tran-full.webp", "assets/heroes/tran-portrait.webp", "assets/monsters/angler.webp", "assets/monsters/boss.webp", "assets/monsters/concrete.webp", "assets/monsters/core.webp", "assets/monsters/gear.webp", "assets/monsters/jam.webp", "assets/monsters/mimic.webp", "assets/monsters/mold.webp", "assets/monsters/pest.webp", "assets/monsters/pipe.webp", "assets/monsters/smoke.webp", "assets/monsters/titan.webp", "assets/monsters/virus.webp", "assets/ui/btn-dark.webp", "assets/ui/btn-endturn.webp", "assets/ui/btn-gold.webp", "assets/ui/campfire.webp", "assets/ui/card-back.webp", "assets/ui/card-frame-attack.webp", "assets/ui/card-frame-power.webp", "assets/ui/card-frame-skill.webp", "assets/ui/chibi-bio.webp", "assets/ui/chibi-cons.webp", "assets/ui/chibi-ict.webp", "assets/ui/chibi-manu.webp", "assets/ui/chibi-tran.webp", "assets/ui/energy-orb.webp", "assets/ui/event-bridge.webp", "assets/ui/event-conveyor.webp", "assets/ui/event-garage.webp", "assets/ui/event-lab.webp", "assets/ui/event-phish.webp", "assets/ui/event-printer.webp", "assets/ui/event-solar.webp", "assets/ui/event-supply.webp", "assets/ui/event-well.webp", "assets/ui/hpbar-frame.webp", "assets/ui/icon-auto.webp", "assets/ui/icon-bolt.webp", "assets/ui/icon-compass.webp", "assets/ui/icon-crown.webp", "assets/ui/icon-deck.webp", "assets/ui/icon-discard.webp", "assets/ui/icon-exhaust.webp", "assets/ui/icon-heart.webp", "assets/ui/icon-horn.webp", "assets/ui/icon-shield.webp", "assets/ui/icon-skull.webp", "assets/ui/icon-str.webp", "assets/ui/icon-sword.webp", "assets/ui/icon-vuln.webp", "assets/ui/icon-weak.webp", "assets/ui/merchant.webp", "assets/ui/node-battle.webp", "assets/ui/node-boss.webp", "assets/ui/node-camp.webp", "assets/ui/node-design.webp", "assets/ui/node-elite.webp", "assets/ui/node-explore.webp", "assets/ui/node-shop.webp", "assets/ui/pack-rare.webp", "assets/ui/pack.webp", "assets/ui/panel.webp", "assets/ui/relic-backpack.webp", "assets/ui/relic-battery.webp", "assets/ui/relic-crystal.webp", "assets/ui/relic-dna.webp", "assets/ui/relic-goggles.webp", "assets/ui/relic-hbeam.webp", "assets/ui/relic-helmet.webp", "assets/ui/relic-magnet.webp", "assets/ui/relic-oil.webp", "assets/ui/relic-solar.webp", "assets/ui/relic-wheel.webp", "assets/ui/relic-wrench.webp", "assets/ui/supply-box.webp"]/*/ASSETS*/);
+const HAVE = new Set(/*ASSETS*/["assets/bg/base.webp", "assets/bg/camp.webp", "assets/bg/dump.webp", "assets/bg/end1.webp", "assets/bg/end2.webp", "assets/bg/end3.webp", "assets/bg/explore.webp", "assets/bg/factory.webp", "assets/bg/factory2.webp", "assets/bg/factory3.webp", "assets/bg/farm.webp", "assets/bg/farm2.webp", "assets/bg/farm3.webp", "assets/bg/map.webp", "assets/bg/net.webp", "assets/bg/net2.webp", "assets/bg/net3.webp", "assets/bg/plant.webp", "assets/bg/road.webp", "assets/bg/road2.webp", "assets/bg/road3.webp", "assets/bg/site.webp", "assets/bg/site2.webp", "assets/bg/site3.webp", "assets/bg/title.webp", "assets/bg/tower.webp", "assets/cards/analyze.webp", "assets/cards/bash.webp", "assets/cards/blueprint.webp", "assets/cards/boost.webp", "assets/cards/brainstorm.webp", "assets/cards/conveyor.webp", "assets/cards/copy.webp", "assets/cards/crane.webp", "assets/cards/defend.webp", "assets/cards/drone.webp", "assets/cards/finisher.webp", "assets/cards/firewall.webp", "assets/cards/focus.webp", "assets/cards/heavy.webp", "assets/cards/machine.webp", "assets/cards/overload.webp", "assets/cards/plan.webp", "assets/cards/prepare.webp", "assets/cards/reboot.webp", "assets/cards/recharge.webp", "assets/cards/recycle.webp", "assets/cards/repair.webp", "assets/cards/scatter.webp", "assets/cards/seek.webp", "assets/cards/shieldbash.webp", "assets/cards/smartfarm.webp", "assets/cards/strike.webp", "assets/cards/swap.webp", "assets/cards/sweep.webp", "assets/cards/tuneup.webp", "assets/cards/twin.webp", "assets/cards/vaccine.webp", "assets/cards/wall.webp", "assets/heroes/bio-full.webp", "assets/heroes/bio-portrait.webp", "assets/heroes/cons-full.webp", "assets/heroes/cons-portrait.webp", "assets/heroes/ict-full.webp", "assets/heroes/ict-portrait.webp", "assets/heroes/manu-full.webp", "assets/heroes/manu-portrait.webp", "assets/heroes/tran-full.webp", "assets/heroes/tran-portrait.webp", "assets/monsters/algae.webp", "assets/monsters/angler.webp", "assets/monsters/boss.webp", "assets/monsters/bot.webp", "assets/monsters/concrete.webp", "assets/monsters/core.webp", "assets/monsters/drought.webp", "assets/monsters/fake.webp", "assets/monsters/gear.webp", "assets/monsters/ice.webp", "assets/monsters/jam.webp", "assets/monsters/mimic.webp", "assets/monsters/mold.webp", "assets/monsters/noise.webp", "assets/monsters/overheat.webp", "assets/monsters/pest.webp", "assets/monsters/pipe.webp", "assets/monsters/plastic.webp", "assets/monsters/sinkhole.webp", "assets/monsters/smoke.webp", "assets/monsters/tire.webp", "assets/monsters/titan.webp", "assets/monsters/virus.webp", "assets/ui/btn-dark.webp", "assets/ui/btn-endturn.webp", "assets/ui/btn-gold.webp", "assets/ui/campfire.webp", "assets/ui/card-back.webp", "assets/ui/card-frame-attack.webp", "assets/ui/card-frame-power.webp", "assets/ui/card-frame-skill.webp", "assets/ui/chibi-bio.webp", "assets/ui/chibi-cons.webp", "assets/ui/chibi-ict.webp", "assets/ui/chibi-manu.webp", "assets/ui/chibi-tran.webp", "assets/ui/energy-orb.webp", "assets/ui/event-bridge.webp", "assets/ui/event-conveyor.webp", "assets/ui/event-garage.webp", "assets/ui/event-lab.webp", "assets/ui/event-phish.webp", "assets/ui/event-printer.webp", "assets/ui/event-solar.webp", "assets/ui/event-supply.webp", "assets/ui/event-well.webp", "assets/ui/hpbar-frame.webp", "assets/ui/icon-auto.webp", "assets/ui/icon-bolt.webp", "assets/ui/icon-compass.webp", "assets/ui/icon-crown.webp", "assets/ui/icon-deck.webp", "assets/ui/icon-discard.webp", "assets/ui/icon-exhaust.webp", "assets/ui/icon-heart.webp", "assets/ui/icon-horn.webp", "assets/ui/icon-shield.webp", "assets/ui/icon-skull.webp", "assets/ui/icon-str.webp", "assets/ui/icon-sword.webp", "assets/ui/icon-vuln.webp", "assets/ui/icon-weak.webp", "assets/ui/merchant.webp", "assets/ui/node-battle.webp", "assets/ui/node-boss.webp", "assets/ui/node-camp.webp", "assets/ui/node-design.webp", "assets/ui/node-elite.webp", "assets/ui/node-explore.webp", "assets/ui/node-shop.webp", "assets/ui/pack-rare.webp", "assets/ui/pack.webp", "assets/ui/panel.webp", "assets/ui/relic-backpack.webp", "assets/ui/relic-battery.webp", "assets/ui/relic-crystal.webp", "assets/ui/relic-dna.webp", "assets/ui/relic-goggles.webp", "assets/ui/relic-hbeam.webp", "assets/ui/relic-helmet.webp", "assets/ui/relic-magnet.webp", "assets/ui/relic-oil.webp", "assets/ui/relic-solar.webp", "assets/ui/relic-wheel.webp", "assets/ui/relic-wrench.webp", "assets/ui/supply-box.webp"]/*/ASSETS*/);
 // 그림이 불러와지면 임시 그래픽(fb)을 지운다
 const pic = (src, fb, cls='') => HAVE.has(src)
   ? `<span class="pic ${cls}"><span class="fb">${fb}</span><img src="${src}" alt="" draggable="false" decoding="async" onload="this.previousElementSibling&&this.previousElementSibling.remove()" onerror="this.remove()"></span>`
@@ -1556,6 +1571,8 @@ const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const center = el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2, r.top+r.height/2]};
 let uidSeq = 0;
 const mkCard = id=>({id, uid:++uidSeq, up:false});
+const sceneMusic = id=>({title:'title', select:'title', map:'map', camp:'rest', explore:'rest', shop:'rest'})[id]
+  || (id==='battle' ? (B && B.kind==='boss' ? 'boss' : 'battle') : id==='end' ? (G && G._win ? 'ending' : 'rest') : null);
 function toast(msg, ms=1300){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),ms)}
 
 // build: 검은 막이 화면을 덮은 동안 새 화면을 만들고 그림을 풀어 둬요. 무거운 일이 막 뒤에서 일어나 끊김이 보이지 않아요
@@ -1565,6 +1582,7 @@ async function go(id, build){
   await c.animate([{opacity:0},{opacity:1}],{duration:180,fill:'forwards'}).finished;
   $('#bubble')?.remove(); hideTip();
   $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
+  AU.play(sceneMusic(id));
   if(build) await build();
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));     // 새 화면을 한 번 그린 다음에 걷어요
   c.style.pointerEvents = '';
@@ -1665,6 +1683,388 @@ const store = {
 };
 let codex = store.get('codex', {});      // {img: 물리친 수} — 키가 있으면 만난 몬스터
 let record = store.get('record', {runs:0, wins:0, best:0});
+/* ========================= 소리(배경 음악·효과음) =========================
+   소리 파일 없이 Web Audio로 그 자리에서 연주해요. 처음 누르거나 키를 칠 때 켜지고(브라우저 규칙),
+   음량과 끄기 설정은 이 기기에 저장해요. 화면이 가려지면 멈춰요. */
+const AU = (()=>{
+  const S = Object.assign({music:.5, sfx:.7, mute:false}, store.get('audio', {}));
+  let C = null, master, mBus, sBus, rev, dly, noiseBuf, cur = null, want = null, timer = 0;
+  const pw = {};
+  const mtof = m=>440*Math.pow(2, (m-69)/12);
+  const NN = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  const nm = s=>{ const r = /^([A-G])([#b]?)(-?\d)$/.exec(s); return 12*(+r[3]+1) + NN[r[1]] + (r[2]==='#'?1:r[2]==='b'?-1:0) };
+
+  /* ---------- 소리 길 만들기 ---------- */
+  function build(ctx){
+    C = ctx;
+    master = C.createGain(); master.gain.value = .9;
+    const comp = C.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3.5; comp.attack.value = .004; comp.release.value = .22;
+    master.connect(comp); comp.connect(C.destination);
+    mBus = C.createGain(); sBus = C.createGain(); mBus.connect(master); sBus.connect(master);
+    // 잔향: 지수로 줄어드는 잡음으로 만든 방 울림
+    rev = C.createConvolver(); rev.buffer = impulse(2.4, 3); const rg = C.createGain(); rg.gain.value = .55; rev.connect(rg); rg.connect(master);
+    // 메아리: 주 선율에만 살짝
+    dly = C.createDelay(1.5); const fb = C.createGain(), df = C.createBiquadFilter(), dg = C.createGain();
+    df.type = 'lowpass'; df.frequency.value = 2400; fb.gain.value = .3; dg.gain.value = .45;
+    dly.connect(df); df.connect(fb); fb.connect(dly); df.connect(dg); dg.connect(mBus);
+    noiseBuf = C.createBuffer(1, C.sampleRate, C.sampleRate);
+    const nd = noiseBuf.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i] = Math.random()*2-1;
+    [.125, .25, .5].forEach(d=>pw[d] = pulseWave(d));
+    vol(true);
+  }
+  function impulse(sec, decay){
+    const n = Math.floor(C.sampleRate*sec), b = C.createBuffer(2, n, C.sampleRate);
+    for(let ch=0; ch<2; ch++){ const d = b.getChannelData(ch); for(let i=0;i<n;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/n, decay) }
+    return b;
+  }
+  // 펄스파(8비트 게임기 소리): 폭 d의 사각파를 배음으로 만들어요
+  function pulseWave(d){
+    const N = 48, re = new Float32Array(N), im = new Float32Array(N);
+    for(let n=1;n<N;n++){ re[n] = Math.sin(Math.PI*n*d)/(Math.PI*n) * 2 }
+    return C.createPeriodicWave(re, im);
+  }
+  const osc = (type, f)=>{ const o = C.createOscillator(); if(pw[type]) o.setPeriodicWave(pw[type]); else o.type = type; o.frequency.value = f; return o };
+  const gainN = v=>{ const g = C.createGain(); g.gain.value = v; return g };
+  const filt = (type, f, q=.7)=>{ const b = C.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b };
+  function noiseSrc(t, dur){ const s = C.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.start(t, Math.random()*.9); s.stop(t+dur+.05); return s }
+  // 소리 크기 모양: a(올라가기) → d(줄기) → 끝에서 rel 동안 사라짐
+  function adsr(g, t, a, peak, d, sus, end, rel){
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t+a);
+    if(d) g.gain.setTargetAtTime(peak*sus, t+a, d/3);
+    g.gain.setTargetAtTime(0, Math.max(end, t+a), rel/4);
+  }
+  const sendTo = (node, bus, amt)=>{ if(amt>0){ const g = gainN(amt); node.connect(g); g.connect(bus) } };
+
+  /* ---------- 악기 ---------- */
+  const INST = {
+    // 주 선율: 펄스파 두 개를 살짝 어긋나게 겹치고, 길게 끌면 떨림(비브라토)
+    lead(dst, m, t, dur, v, o={}){
+      const f = mtof(m), end = t+dur, g = gainN(0), lp = filt('lowpass', 1800, 1.2);
+      const a = osc(o.duty||.25, f), b = osc(.5, f); b.detune.value = 7; a.detune.value = -5;
+      const bg = gainN(.45); a.connect(lp); b.connect(bg); bg.connect(lp); lp.connect(g);
+      lp.frequency.setValueAtTime(900, t); lp.frequency.linearRampToValueAtTime(o.bright||3800, t+.02); lp.frequency.setTargetAtTime(o.bright?o.bright*.6:2000, t+.03, .12);
+      if(dur>.28){ const lfo = osc('sine', 5.6), lg = gainN(0); lfo.connect(lg); lg.connect(a.frequency); lg.connect(b.frequency);
+        lg.gain.setValueAtTime(0, t+.16); lg.gain.linearRampToValueAtTime(f*.012, t+.4); lfo.start(t); lfo.stop(end+.3) }
+      adsr(g, t, .008, v*.25, .18, .7, end-.02, .09);
+      g.connect(dst.out); sendTo(g, dst.rev, .22); sendTo(g, dst.dly, o.echo ?? .28);
+      a.start(t); b.start(t); a.stop(end+.3); b.stop(end+.3);
+    },
+    // 종소리·오르골: 주파수 변조(FM)로 쇳소리 배음을 만들어요
+    bell(dst, m, t, dur, v, o={}){
+      const f = mtof(m), car = osc('sine', f), mod = osc('sine', f*(o.ratio||3.5)), mg = gainN(f*2.2), g = gainN(0);
+      mod.connect(mg); mg.connect(car.frequency);
+      mg.gain.setValueAtTime(f*(o.index||2.6), t); mg.gain.setTargetAtTime(f*.15, t, .25);
+      const len = Math.max(dur, o.ring||1.4);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v*.22, t+.004); g.gain.setTargetAtTime(0, t+.01, len/3.2);
+      const oc = osc('sine', f*2), og = gainN(0); og.gain.setValueAtTime(v*.05, t); og.gain.setTargetAtTime(0, t, .2); oc.connect(og); og.connect(dst.out);
+      car.connect(g); g.connect(dst.out); sendTo(g, dst.rev, .5); sendTo(g, dst.dly, o.echo ?? .18);
+      [car, mod, oc].forEach(x=>{ x.start(t); x.stop(t+len+.5) });
+    },
+    // 반주 분산화음: 아주 얇은 펄스파를 짧게 튕겨요
+    arp(dst, m, t, dur, v){
+      const g = gainN(0), lp = filt('lowpass', 3200), a = osc(.125, mtof(m));
+      a.connect(lp); lp.connect(g);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v*.07, t+.004); g.gain.setTargetAtTime(0, t+.01, .07);
+      g.connect(dst.out); sendTo(g, dst.rev, .3);
+      a.start(t); a.stop(t+.5);
+    },
+    // 베이스: tri(부드러운 삼각파 + 아래 사인파) / saw(필터가 열렸다 닫히는 톱니파, 전투용)
+    bass(dst, m, t, dur, v, o={}){
+      const f = mtof(m), end = t+dur, g = gainN(0);
+      if(o.kind==='saw'){
+        const a = osc('sawtooth', f), b = osc('sawtooth', f); b.detune.value = 9;
+        const lp = filt('lowpass', 300, 5); a.connect(lp); b.connect(lp); lp.connect(g);
+        lp.frequency.setValueAtTime(220, t); lp.frequency.linearRampToValueAtTime(o.open||1500, t+.008); lp.frequency.setTargetAtTime(260, t+.01, .07);
+        const sub = osc('sine', f/2), sg = gainN(v*.22); sub.connect(sg); sg.connect(g);
+        adsr(g, t, .004, v*.16, .1, .75, end-.01, .04);
+        [a, b, sub].forEach(x=>{ x.start(t); x.stop(end+.2) });
+      } else {
+        const a = osc('triangle', f), sub = osc('sine', f/2), sg = gainN(.3);
+        a.connect(g); sub.connect(sg); sg.connect(g);
+        adsr(g, t, .006, v*.3, .25, .6, end-.02, .06);
+        [a, sub].forEach(x=>{ x.start(t); x.stop(end+.2) });
+      }
+      g.connect(dst.out);
+    },
+    // 배경 화음: 톱니파 둘을 어긋나게 겹쳐 따뜻하게, 천천히 커졌다 사라져요
+    pad(dst, ms, t, dur, v, o={}){
+      const g = gainN(0), lp = filt('lowpass', o.cut||900, .5); lp.connect(g);
+      ms.forEach(m=>[-9, 9].forEach(dt=>{ const a = osc(o.wave||'sawtooth', mtof(m)); a.detune.value = dt; a.connect(lp); a.start(t); a.stop(t+dur+1.2) }));
+      adsr(g, t, Math.min(.5, dur*.3), v*.028, 0, 1, t+dur-.05, .9);
+      g.connect(dst.out); sendTo(g, dst.rev, .55);
+    },
+    kick(dst, t, v){
+      const o = osc('sine', 150), g = gainN(0);
+      o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(42, t+.13);
+      g.gain.setValueAtTime(v*.65, t); g.gain.setTargetAtTime(0, t+.02, .08);
+      o.connect(g); g.connect(dst.out); o.start(t); o.stop(t+.5);
+      const n = noiseSrc(t, .02), hp = filt('highpass', 2500), ng = gainN(v*.12); n.connect(hp); hp.connect(ng); ng.connect(dst.out);
+      ng.gain.setTargetAtTime(0, t+.003, .006);
+    },
+    snare(dst, t, v){
+      const n = noiseSrc(t, .3), bp = filt('bandpass', 1900, .7), g = gainN(0);
+      n.connect(bp); bp.connect(g); g.gain.setValueAtTime(v*.42, t); g.gain.setTargetAtTime(0, t+.005, .055);
+      const o = osc('triangle', 200), og = gainN(0); o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(150, t+.08);
+      og.gain.setValueAtTime(v*.35, t); og.gain.setTargetAtTime(0, t, .035); o.connect(og);
+      og.connect(dst.out); g.connect(dst.out); sendTo(g, dst.rev, .18);
+      o.start(t); o.stop(t+.3);
+    },
+    hat(dst, t, v, open){
+      const n = noiseSrc(t, open?.4:.08), hp = filt('highpass', 7600), g = gainN(0);
+      n.connect(hp); hp.connect(g); g.gain.setValueAtTime(v*.16, t); g.gain.setTargetAtTime(0, t+.002, open?.09:.016);
+      g.connect(dst.out);
+    },
+    shaker(dst, t, v){
+      const n = noiseSrc(t, .1), bp = filt('bandpass', 6500, 1.2), g = gainN(0);
+      n.connect(bp); bp.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v*.12, t+.012); g.gain.setTargetAtTime(0, t+.014, .02);
+      g.connect(dst.out);
+    },
+    crash(dst, t, v){
+      const n = noiseSrc(t, 2), hp = filt('highpass', 4200), g = gainN(0);
+      n.connect(hp); hp.connect(g); g.gain.setValueAtTime(v*.14, t); g.gain.setTargetAtTime(0, t+.01, .45);
+      g.connect(dst.out); sendTo(g, dst.rev, .3);
+    },
+  };
+
+  /* ---------- 곡 악보 ----------
+     ch: 마디마다 화음, mel: 「음:길이(16분음표 칸)」, '.'은 쉼표
+     bass/arp/drum 무늬는 한 마디 16칸: r 근음 · o 옥타브 위 · f 5도 · l 옥타브 아래 · - 끊기 / 숫자 화음 구성음 / x 보통 X 세게 g 여리게 */
+  const TRACKS = {
+    title:{bpm:108, ch:'C G/B Am F C G F G Am Em F C Dm G C G', lead:'lead', vol:1,
+      mel:`E5:4 G5:4 C6:6 B5:2 | A5:4 G5:4 D5:8 | C5:4 E5:4 A5:6 G5:2 | F5:4 E5:4 C5:8 |
+           E5:4 G5:4 C6:4 D6:4 | B5:4 G5:2 A5:2 B5:8 | A5:4 C6:4 F5:4 A5:4 | G5:12 .:4 |
+           A5:6 G5:2 E5:8 | G5:6 E5:2 B4:8 | C5:4 F5:4 A5:4 C6:4 | G5:6 E5:2 C5:8 |
+           D5:4 F5:4 A5:6 G5:2 | F5:4 D5:4 B4:8 | C5:4 E5:4 G5:4 C6:4 | D6:8 B5:4 G5:4`,
+      bass:'r.....r.o.....r.', arp:'0120312001203120', pad:1,
+      drum:{k:'x.......x.x.....', s:'....x.......x...', h:'x.g.x.g.x.g.x.gx'}, fill:{k:'x.......x.x.x.x.', s:'....x.......xgXX'}},
+    map:{bpm:96, ch:'F C/E Dm Bb F C Bb C Dm Am Bb F Gm C F C', lead:'lead', duty:.125, swing:.14,
+      mel:`C5:2 F5:2 A5:2 C6:2 A5:4 F5:4 | G5:2 E5:2 C5:2 E5:2 G5:8 | F5:2 A5:2 D6:4 C6:2 A5:2 F5:4 | D5:4 F5:4 Bb5:6 A5:2 |
+           A5:4 C6:2 A5:2 F5:4 C5:4 | E5:2 G5:2 C6:4 Bb5:2 G5:2 E5:4 | D5:2 F5:2 Bb5:4 A5:2 F5:2 D5:4 | E5:4 G5:4 C5:8 |
+           D5:4 F5:2 A5:2 D6:8 | C6:4 A5:2 E5:2 C5:8 | Bb4:2 D5:2 F5:2 Bb5:2 A5:4 F5:4 | A5:6 G5:2 F5:8 |
+           G5:2 Bb5:2 D6:4 C6:2 Bb5:2 G5:4 | E5:4 G5:4 Bb5:4 C6:4 | A5:4 F5:2 G5:2 A5:4 C6:4 | G5:8 E5:4 C5:4`,
+      bass:'r...f...r...f.o.', arp:'0.2.1.2.0.2.1.2.',
+      drum:{k:'x.........x.....', s:'........g.......', sh:'xgxgxgxgxgxgxgxg'}},
+    battle:{bpm:146, ch:'Am F G Am Am F G E F G Em Am Dm Am E E', lead:'lead', bright:4600, vol:1,
+      mel:`A4:2 C5:2 E5:2 A5:4 G5:2 E5:4 | F5:4 E5:2 C5:2 A4:8 | B4:2 D5:2 G5:2 B5:4 A5:2 G5:4 | E5:12 .:4 |
+           A5:2 A5:2 G5:2 A5:2 C6:4 B5:2 A5:2 | A5:4 F5:2 A5:2 C6:8 | B5:4 D6:4 B5:2 G5:2 D5:4 | E5:4 G#5:4 B5:6 .:2 |
+           C6:6 A5:2 F5:8 | D6:6 B5:2 G5:8 | B5:4 G5:2 E5:2 B4:4 E5:4 | A5:4 E5:2 C5:2 A4:8 |
+           D5:2 F5:2 A5:2 D6:4 C6:2 A5:4 | C6:2 B5:2 A5:2 E5:4 C5:2 A4:4 | B4:2 E5:2 G#5:2 B5:4 D6:2 B5:4 | G#5:8 E5:8`,
+      bass:'rroorrorrroorrof', bassKind:'saw', arp:'0101210101012101', pad:1, padCut:700,
+      drum:{k:'X.....x.X.....x.', s:'....X.......X..g', h:'x.x.x.x.x.x.x.xo'}, fill:{k:'X.....x.X.x.x.x.', s:'....X.......XgXX'}},
+    boss:{bpm:162, ch:'Dm Dm Bb C Dm Dm Gm A Bb C Dm Dm Gm A Dm A', lead:'lead', duty:.5, bright:5200, vol:1,
+      mel:`D5:2 .:2 D5:2 F5:2 A5:4 G#5:2 A5:2 | D6:4 C6:2 A5:2 F5:4 E5:4 | F5:2 Bb5:2 D6:4 C6:2 Bb5:2 A5:4 | G5:2 C6:2 E6:4 D6:2 C6:2 Bb5:4 |
+           A5:6 F5:2 D5:8 | D5:2 E5:2 F5:2 G5:2 A5:4 C6:4 | Bb5:4 A5:2 G5:2 D5:8 | C#6:4 E6:4 A5:8 |
+           D6:6 C6:2 Bb5:4 F5:4 | E6:6 D6:2 C6:4 G5:4 | F6:4 E6:2 D6:2 A5:8 | D6:2 C6:2 A5:2 F5:2 D5:8 |
+           G5:2 Bb5:2 D6:4 Bb5:2 G5:2 D5:4 | E5:2 A5:2 C#6:4 E6:4 C#6:4 | D6:4 A5:4 F5:4 D5:4 | C#5:4 E5:4 A5:4 C#6:4`,
+      bass:'rrrorrlrrrorrlro', bassKind:'saw', bassOpen:2200, arp:'0120012001200120', pad:1, padCut:600,
+      drum:{k:'X..x..x.X..x..x.', s:'....X.......X...', h:'xxxxxxxxxxxxxxxx'}, fill:{k:'X..x..x.X.xxXxXx', s:'....X.......XXXX'}, crash:4},
+    rest:{bpm:78, ch:'Fmaj7 Em7 Dm7 Cmaj7 Fmaj7 Em7 Dm7 G', lead:'bell',
+      mel:`A5:4 C6:4 E6:8 | D6:4 B5:4 G5:8 | F5:4 A5:4 C6:6 A5:2 | E5:4 G5:4 B5:8 |
+           A5:4 G5:2 A5:2 C6:8 | B5:4 A5:2 G5:2 E5:8 | F5:4 E5:2 D5:2 A5:8 | G5:8 .:8`,
+      bass:'r.......f.......', arp:'0.1.2.3.2.1.0.1.', arpBell:1, pad:1, padCut:700, padWave:'triangle',
+      drum:{sh:'....x.......x...'}},
+    ending:{bpm:82, ch:'C G/B Am F C G F G Am Em F C Dm G C C', lead:'bell', vol:1.1,
+      mel:`E5:4 G5:4 C6:6 B5:2 | A5:4 G5:4 D5:8 | C5:4 E5:4 A5:6 G5:2 | F5:4 E5:4 C5:8 |
+           E5:4 G5:4 C6:4 D6:4 | B5:4 G5:2 A5:2 B5:8 | A5:4 C6:4 F5:4 A5:4 | G5:12 .:4 |
+           A5:6 G5:2 E5:8 | G5:6 E5:2 B4:8 | C5:4 F5:4 A5:4 C6:4 | G5:6 E5:2 C5:8 |
+           D5:4 F5:4 A5:6 G5:2 | F5:4 D5:4 B4:8 | C5:4 E5:4 G5:4 C6:4 | C6:16`,
+      bass:'r.......f.......', arp:'0.1.2.1.0.1.2.1.', pad:1, padCut:1100,
+      drum:{k:'x...............', sh:'....x.......x...'}},
+  };
+  const QUAL = {'':[0,4,7], m:[0,3,7], '7':[0,4,7,10], m7:[0,3,7,10], maj7:[0,4,7,11], sus:[0,5,7]};
+  function chord(s){
+    const [main, sl] = s.split('/'), r = /^([A-G][#b]?)(.*)$/.exec(main);
+    const root = nm(r[1]+'3'), tones = (QUAL[r[2]]||QUAL['']).map(x=>root+x);
+    return {root, tones, bass: sl ? (()=>{ let b = nm(sl+'2'); while(b < root-12) b += 12; return b })() : root-12};
+  }
+  function compile(T){
+    if(T.c) return T.c;
+    const chords = T.ch.split(/\s+/).map(chord), bars = chords.length, mel = new Map();
+    let step = 0;
+    T.mel.replace(/\|/g,' ').trim().split(/\s+/).forEach(tok=>{ const [n, l] = tok.split(':'); if(n!=='.') mel.set(step, [nm(n), +l]); step += +l });
+    if(step !== bars*16) console.warn('악보 길이가 맞지 않아요', step, bars*16);
+    return T.c = {chords, bars, mel};
+  }
+  // 한 칸(16분음표)씩 연주를 미리 예약해요
+  function playStep(P, t){
+    const T = P.T, {chords, bars, mel} = compile(T), sd = 60/T.bpm/4;
+    const bar = Math.floor(P.step/16) % bars, s = P.step % 16, ch = chords[bar], dst = P.dst;
+    const m = mel.get(P.step % (bars*16));
+    if(m) INST[T.lead](dst, m[0], t, m[1]*sd*.94, 1, {duty:T.duty, bright:T.bright});
+    const bc = T.bass[s];
+    if(bc && bc!=='.' && bc!=='-'){
+      let len = 1; while(s+len<16 && T.bass[s+len]==='.') len++;
+      const n = ch.bass + ({o:12, f:7, l:-5}[bc]||0);
+      INST.bass(dst, n, t, len*sd*.92, bc==='R'?1.2:1, {kind:T.bassKind, open:T.bassOpen});
+    }
+    const ac = T.arp && T.arp[s];
+    if(ac && ac!=='.'){ const k = +ac, tn = ch.tones; const n = tn[k % tn.length] + 12 + (k>=tn.length?12:0);
+      T.arpBell ? INST.bell(dst, n+12, t, sd*2, .35, {ring:.7, index:1.6, echo:0}) : INST.arp(dst, n+12, t, sd, 1) }
+    if(T.pad && s===0) INST.pad(dst, ch.tones.map(x=>x+12), t, sd*16, 1, {cut:T.padCut, wave:T.padWave});
+    const fillBar = T.fill && bar%4===3, D = T.drum||{};
+    const dk = (fillBar&&T.fill.k)||D.k, ds = (fillBar&&T.fill.s)||D.s;
+    const hv = c=>c==='X'?1.25:c==='g'?.45:1;
+    if(dk && dk[s]!=='.') INST.kick(dst, t, hv(dk[s]));
+    if(ds && ds[s]!=='.') INST.snare(dst, t, hv(ds[s]));
+    if(D.h && D.h[s]!=='.') INST.hat(dst, t, hv(D.h[s]), D.h[s]==='o');
+    if(D.sh && D.sh[s]!=='.') INST.shaker(dst, t, hv(D.sh[s]));
+    if(T.crash && s===0 && bar%T.crash===0) INST.crash(dst, t, 1);
+    if(T.fill && s===0 && bar===0 && P.step>0) INST.crash(dst, t, .8);
+  }
+  function makeDst(vol){
+    const out = gainN(0); out.connect(mBus);
+    const rv = gainN(1), dl = gainN(1); rv.connect(rev); dl.connect(dly);
+    const all = gainN(vol); all.connect(out);
+    return {out:all, rev:rv, dly:dl, fade:out};
+  }
+  function startTrack(name, at){
+    const T = TRACKS[name], dst = makeDst(T.vol||1);
+    dst.fade.gain.setValueAtTime(0, at); dst.fade.gain.linearRampToValueAtTime(1, at+.6);
+    dly.delayTime.setValueAtTime(60/T.bpm*.75, at);
+    return {name, T, dst, step:0, next:at};
+  }
+  function schedule(){
+    if(!cur || C.state!=='running') return;
+    const sd = 60/cur.T.bpm/4;
+    while(cur.next < C.currentTime + .18){
+      const sw = cur.step%2 ? sd*(cur.T.swing||0) : 0;
+      playStep(cur, cur.next + sw);
+      cur.next += sd; cur.step++;
+    }
+  }
+  function stopCur(fade=.7){
+    if(!cur) return;
+    const d = cur.dst, t = C.currentTime;
+    d.fade.gain.cancelScheduledValues(t); d.fade.gain.setValueAtTime(d.fade.gain.value, t); d.fade.gain.linearRampToValueAtTime(0, t+fade);
+    setTimeout(()=>{ try{ d.fade.disconnect(); d.rev.disconnect(); d.dly.disconnect() }catch(e){} }, fade*1000+2500);
+    cur = null;
+  }
+  function play(name){
+    want = name;
+    if(!C) return;
+    if(cur && cur.name===name) return;
+    const had = !!cur; stopCur(name ? .8 : 1.2);
+    if(!name) return;
+    cur = startTrack(name, C.currentTime + (had ? .35 : .08));
+  }
+
+  /* ---------- 효과음 ---------- */
+  // 한 음: 파형, 시작·끝 주파수, 길이, 크기, 선택(a 올라가기, lp 거르기, rev 울림, at 늦게)
+  function tone(type, f0, f1, dur, v, o={}){
+    const t = C.currentTime + (o.at||0) + .005, a = osc(type, f0), g = gainN(0);
+    if(f1 && f1!==f0) a.frequency.exponentialRampToValueAtTime(f1, t+dur*(o.slide||1));
+    let node = a; if(o.lp){ const f = filt('lowpass', o.lp, o.q||.8); a.connect(f); node = f }
+    node.connect(g);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t+(o.a||.004));
+    g.gain.setTargetAtTime(0, t+(o.a||.004)+(o.hold||0), dur/4);
+    g.connect(o.bus||sBus); if(o.rev) sendTo(g, rev, o.rev);
+    a.start(t); a.stop(t+dur+(o.hold||0)+.2);
+    return a;
+  }
+  function hiss(dur, v, o={}){
+    const t = C.currentTime + (o.at||0) + .005, n = noiseSrc(t, dur+.2), f = filt(o.type||'bandpass', o.f0||2000, o.q||1), g = gainN(0);
+    if(o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t+dur);
+    n.connect(f); f.connect(g);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t+(o.a||.004));
+    g.gain.setTargetAtTime(0, t+(o.a||.004)+(o.hold||0), dur/4);
+    g.connect(sBus); if(o.rev) sendTo(g, rev, o.rev);
+  }
+  const notes = (type, list, gap, dur, v, o={})=>list.forEach((n,i)=>tone(type, mtof(typeof n==='string'?nm(n):n), 0, dur, v, {...o, at:(o.at||0)+i*gap}));
+  const SFX = {
+    click(){ tone('triangle', 900, 1500, .05, .16, {slide:.4}); tone(.25, 1800, 0, .025, .03) },
+    hover(){ tone('sine', 1400, 0, .03, .04) },
+    draw(){ hiss(.07, .09, {f0:2500, f1:6000, q:1.5}) },
+    deal(){ hiss(.05, .07, {f0:3500, f1:7000, q:2}) },
+    shuffle(){ for(let i=0;i<7;i++) hiss(.03, .1, {f0:3000+i*300, q:2, at:i*.05}) },
+    playAttack(){ hiss(.16, .28, {f0:700, f1:4200, q:1.2, a:.04}); tone('sawtooth', 380, 140, .12, .05, {lp:1600, at:.02}) },
+    playSkill(){ tone('triangle', 660, 1320, .12, .16, {slide:.6}); tone('sine', 1320, 0, .25, .07, {at:.06, rev:.3}); hiss(.12, .06, {f0:5000, q:1.5}) },
+    playPower(){ tone('sawtooth', 220, 880, .4, .09, {lp:1800, a:.05}); notes('sine', [nm('A5'), nm('C#6'), nm('E6'), nm('A6')], .05, .5, .06, {at:.12, rev:.6}) },
+    hit(big){
+      tone('sine', big?170:200, 55, big?.22:.13, big?.75:.5);
+      hiss(big?.2:.09, big?.45:.32, {f0:big?1100:1600, q:.8});
+      tone(.5, big?140:180, 60, big?.14:.08, big?.12:.08, {lp:1400});
+      if(big) hiss(.35, .18, {type:'lowpass', f0:1200, f1:200, at:.03, rev:.25});
+    },
+    slash(){ hiss(.1, .2, {f0:2500, f1:7000, q:1.4, type:'bandpass'}) },
+    hurt(big){ tone('sine', 130, 40, .28, big?.8:.6); hiss(.2, .3, {type:'lowpass', f0:900, f1:200}); tone(.5, 240, 110, .2, .07, {lp:1100, at:.02}) },
+    block(){ tone('triangle', 523, 1046, .16, .15, {slide:.5}); tone('sine', 2093, 0, .2, .045, {at:.04, rev:.35}); tone(.25, 1568, 0, .06, .03, {at:.02}) },
+    blocked(){ tone('sine', 2600, 0, .12, .12, {rev:.3}); tone('sine', 3900, 0, .07, .06) },
+    heal(){ notes('sine', ['C6','E6','G6','C7'], .065, .35, .1, {rev:.5}); hiss(.5, .03, {f0:8000, q:2, a:.1}) },
+    buff(){ tone(.5, 330, 990, .28, .07, {lp:3000}); tone(.25, 495, 1485, .28, .05, {at:.05, lp:3000, rev:.3}) },
+    debuff(){ tone('triangle', 720, 330, .22, .14); tone('triangle', 600, 260, .26, .12, {at:.12}) },
+    deny(){ tone(.5, 150, 0, .08, .09, {lp:900}); tone(.5, 150, 0, .1, .09, {lp:900, at:.11}) },
+    energy(){ tone('sine', 880, 1760, .12, .06, {slide:.5}) },
+    kill(){ hiss(.7, .32, {type:'lowpass', f0:3500, f1:160, q:1.2}); tone(.25, 520, 50, .55, .09, {lp:2200}); tone('sine', 95, 30, .45, .5, {at:.05}) },
+    turnMe(){ notes('sine', ['A5','E6'], .08, .35, .09, {rev:.4}); tone('triangle', mtof(nm('A4')), 0, .3, .07) },
+    turnFoe(){ tone('sawtooth', 110, 0, .5, .07, {lp:500, a:.03}); tone('sawtooth', 116.5, 0, .5, .07, {lp:500, a:.03}); tone('sine', 55, 0, .5, .25, {a:.02}) },
+    start(){ notes('sawtooth', ['C4','G4','C5'], 0, .45, .06, {lp:1600}); hiss(.5, .1, {type:'highpass', f0:5000, rev:.3}) },
+    drop(){ tone('sine', 90, 28, .9, .9); hiss(.7, .45, {type:'lowpass', f0:500, f1:80}); hiss(.4, .1, {type:'highpass', f0:3000, at:.02, rev:.3}) },
+    foeAct(){ hiss(.18, .12, {f0:500, f1:1800, q:1.2, a:.05}) },
+    rage(){ const o = tone('sawtooth', 70, 140, 1.1, .16, {lp:900, a:.08, hold:.3}); const l = osc('sine', 18), lg = gainN(25); l.connect(lg); lg.connect(o.frequency); l.start(); l.stop(C.currentTime+1.6);
+            tone('sawtooth', 220, 660, .9, .05, {lp:1600, a:.2, at:.1}); hiss(1.1, .22, {type:'lowpass', f0:600, f1:300, a:.2}) },
+    weak(){ notes('square', ['E5','C5','A4'], .07, .1, .05, {lp:2000}) },
+    quizOk(){ notes(.25, ['E6','B6'], .09, .32, .09, {rev:.4}); notes('sine', ['E7'], 0, .4, .04, {at:.2, rev:.6}) },
+    quizNo(){ tone(.5, 185, 0, .16, .08, {lp:1100}); tone(.5, 175, 0, .28, .08, {lp:1100, at:.17}) },
+    packCharge(){ hiss(.62, .12, {f0:300, f1:2600, q:2, a:.5}); tone('sine', 180, 720, .62, .05, {a:.5}) },
+    packTear(){ hiss(.3, .32, {type:'highpass', f0:1500, f1:7000, a:.01}); for(let i=0;i<6;i++) hiss(.02, .12, {f0:3000+Math.random()*3000, q:3, at:i*.045}) },
+    packBurst(rare){ const sc = rare ? ['E6','G#6','B6','C#7','E7','G#7','B7','E8'] : ['C6','D6','E6','G6','A6','C7','E7'];
+      sc.forEach((n,i)=>tone('sine', mtof(nm(n)), 0, .5, rare?.07:.06, {at:i*.05+Math.random()*.02, rev:.6}));
+      if(rare) notes('sawtooth', ['E4','B4','E5','G#5'], 0, 1, .03, {lp:2400, a:.08, rev:.5}) },
+    flip(){ hiss(.05, .09, {f0:3000, q:1.5}) },
+    pick(){ tone('triangle', 988, 0, .07, .1) },
+    take(){ notes(.25, ['G5','C6','E6','G6'], .055, .22, .06, {lp:4000, rev:.35}) },
+    gold(){ tone(.5, mtof(nm('B5')), 0, .06, .06, {lp:5000}); tone(.5, mtof(nm('E6')), 0, .3, .06, {lp:5000, at:.06}) },
+    relic(){ notes('sine', ['A5','C#6','E6','A6','C#7'], .06, .6, .08, {rev:.7}); hiss(.8, .03, {f0:9000, q:3, a:.2}) },
+    upgrade(){ notes(.25, ['C5','E5','G5','C6','E6','G6','C7'], .04, .14, .06, {lp:4500, rev:.3}) },
+    step(){ hiss(.05, .12, {type:'lowpass', f0:420, at:0}); hiss(.05, .1, {type:'lowpass', f0:380, at:.28}) },
+    node(){ hiss(.35, .14, {f0:400, f1:2400, q:1, a:.15}); tone('sine', 330, 660, .3, .05, {a:.1}) },
+    discover(){ notes('triangle', ['D5','F5','A5','C#6'], .11, .45, .09, {rev:.5}) },
+    talk(){ tone('sine', 640, 0, .03, .03) },
+    slide(){ hiss(.9, .08, {type:'lowpass', f0:300, f1:1600, a:.4}) },
+    win(){ // 승리 팡파르
+      const q = .11, line = [['C5',1],['E5',1],['G5',1],['C6',3],['G5',1],['C6',4]]; let at = 0;
+      line.forEach(([n,l])=>{ tone(.25, mtof(nm(n)), 0, l*q*.9, .1, {at, lp:5000, rev:.25}); tone(.5, mtof(nm(n))/2, 0, l*q*.9, .04, {at, lp:2000}); at += l*q });
+      notes('triangle', ['C3','G3','C4'], 0, 1.2, .1, {at:.33});
+      [0, .33].forEach(a=>{ tone('sine', 150, 45, .15, .5, {at:a}) }); hiss(1.2, .1, {type:'highpass', f0:4500, at:.33, rev:.4}) },
+    lose(){ ['E5','D#5','D5','C#5'].forEach((n,i)=>tone(.5, mtof(nm(n)), 0, i===3?1.2:.32, .07, {at:i*.36, lp:1800, rev:.4}));
+      tone('triangle', mtof(nm('A2')), 0, 2.2, .14, {a:.2, at:.1}) },
+    report(){ notes('sine', ['C6','G6','C7'], .08, .5, .07, {rev:.5}) },
+  };
+  const last = {};
+  function sfx(name, arg){
+    if(!C || S.mute || !S.sfx || C.state!=='running' || !SFX[name]) return;
+    const now = performance.now(); if(now-(last[name]||0) < 35) return; last[name] = now;
+    try{ SFX[name](arg) }catch(e){}
+  }
+
+  /* ---------- 켜기·음량 ---------- */
+  function vol(now){
+    if(!C) return;
+    const t = C.currentTime, mv = S.mute ? 0 : S.music*S.music*.9, sv = S.mute ? 0 : S.sfx*S.sfx;
+    if(now){ mBus.gain.value = mv; sBus.gain.value = sv; return }
+    mBus.gain.setTargetAtTime(mv, t, .05); sBus.gain.setTargetAtTime(sv, t, .03);
+  }
+  function unlock(){
+    if(!C){
+      const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+      try{ build(new AC({latencyHint:'interactive'})) }catch(e){ return }
+      timer = setInterval(schedule, 25);
+    }
+    if(C.state==='suspended' && !document.hidden) C.resume();
+    if(want && !cur) play(want);
+  }
+  ['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev, unlock, {capture:true, passive:true}));
+  document.addEventListener('visibilitychange', ()=>{ if(!C) return; document.hidden ? C.suspend() : C.resume() });
+  return {
+    play, sfx, S, TRACKS, INST, compile, playStep, build, startTrack,
+    set(k, v){ S[k] = v; store.set('audio', S); vol(); if(k==='mute' && !v) unlock(); },
+    get ctx(){ return C }, get cur(){ return cur && cur.name },
+  };
+})();
+const SFX = (n, a)=>AU.sfx(n, a);
+AU.play('title');
 function showRecord(){
   const n = Object.keys(codex).length, all = Object.keys(CODEX).length;
   $('#record').innerHTML = record.runs
@@ -1708,7 +2108,7 @@ function sayLine(L){
     face.innerHTML = sp ? `<img src="${sp.img}" alt="">` : '';
     $('#twho').innerHTML = sp ? `${sp.name}${sp.radio?' <small>· 기지 통신</small>':''}` : '';
     if(sp) box.animate([{transform:'translate(-50%,8px)',opacity:.6},{transform:'translate(-50%,0)',opacity:1}],{duration:180,easing:'steps(3)'});
-    const el = $('#ttxt'); el.textContent = ''; $('#tmore').style.visibility = 'hidden';
+    const el = $('#ttxt'); el.textContent = ''; $('#tmore').style.visibility = 'hidden'; SFX('talk');
     let i = 0, done = false;
     const finish = ()=>{ clearInterval(tm); el.textContent = text; done = true; $('#tmore').style.visibility = 'visible' };
     const tm = setInterval(()=>{ i += 1; el.textContent = text.slice(0,i); if(i>=text.length) finish() }, 30);
@@ -1766,7 +2166,7 @@ function gainRelic(k, why='장비를 얻었어요'){
 let relicQ = Promise.resolve();
 function relicGet(k, why){
   return relicQ = relicQ.then(()=>new Promise(res=>{
-    const r = RELICS[k], ov = $('#relicGet'); hideTip();
+    const r = RELICS[k], ov = $('#relicGet'); hideTip(); SFX('relic');
     ov.innerHTML = `<div class="rgBox panel" role="dialog" aria-label="장비 획득">
       <span class="dTag">장비 획득!</span>
       <div class="rgImg">${pic(A.ui('relic-'+k), `<span>${r.emo}</span>`)}</div>
@@ -1792,7 +2192,7 @@ function relicGet(k, why){
 function relicPing(k){
   const el = $(`.relic[data-r="${k}"]`); if(el){ el.animate([{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:400,easing:'steps(4)'}) }
 }
-function gainGold(n){ G.gold += n; G.stats.gold += n }
+function gainGold(n){ G.gold += n; G.stats.gold += n; if(n>0) SFX('gold') }
 function loseHp(n){ G.hp = Math.max(1, G.hp - n) }        // 사건으로는 쓰러지지 않아요
 function healRun(n){ G.hp = Math.min(G.maxHp, G.hp + n) }
 const packHeal = ()=>Math.ceil(G.maxHp*.2);    // 카드 팩에서 카드 대신 고르는 체력 회복량
@@ -2102,7 +2502,7 @@ const tokenHome = ()=>G.step===0 ? [1.5,50] : nodePos(G.step-1, G.path[G.step-1]
 // 미니 캐릭터를 걸어서 옮겨요
 async function walkTo(x, y){
   const t = $('#token'); if(!t) return;
-  t.classList.toggle('back', x < parseFloat(t.style.left)); t.classList.add('walk');
+  t.classList.toggle('back', x < parseFloat(t.style.left)); t.classList.add('walk'); SFX('step');
   t.style.left = x+'%'; t.style.top = y+'%';
   await sleep(720);
   t.classList.remove('walk','back');
@@ -2242,7 +2642,7 @@ function pickFromDeck(title, okLabel, {filter=()=>true, preview=null}={}){
 async function upgradeFlow(){
   const c = await pickFromDeck('강화할 카드를 고르세요', '강화하기', {filter:c=>!c.up, preview:c=>({...c, up:true})});
   if(!c) return false;
-  c.up = true;
+  c.up = true; SFX('upgrade');
   burst(innerWidth/2, innerHeight/2, ['#7dff9a','#fff','#ffe27a'], 40, {speed:7});
   toast(`「${CARDS[c.id].name}+」 강화 완료!`);
   return true;
@@ -2396,7 +2796,7 @@ function startBattle(keys, kind, region){
       B.enemies.forEach((e,i)=>enemyEl(e).animate([{transform:'translateX(120px)',opacity:0},{transform:'none',opacity:1}],{duration:450,delay:i*120,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'backwards'}));
       await sleep(300);
     } else await dropIn(B.enemies[0]);
-    await banner(kind==='boss'?'보스 등장!':kind==='elite'?'정예 몬스터!':'전투 시작', kind==='battle'?'':'enemy');
+    SFX('start'); await banner(kind==='boss'?'보스 등장!':kind==='elite'?'정예 몬스터!':'전투 시작', kind==='battle'?'':'enemy');
     for(const cx of new Set(B.enemies.map(e=>cxKey(e.key)))) if(!(cx in codex)) await discover(cx);
     const h = G.hero;
     if(kind!=='battle') bubble(kind==='boss' ? h.start[0] : h.elite); else if(Math.random()<.5) bubble(pick(h.start));
@@ -2410,7 +2810,7 @@ async function dropIn(e){
   const el = enemyEl(e), body = el.querySelector('.body');
   await body.animate([{transform:'translateY(-70vh)',opacity:1},{transform:'translateY(0) scale(1.15,.8)',offset:.7},{transform:'translateY(-4%) scale(.95,1.06)',offset:.85},{transform:'none'}],
     {duration:620,easing:'cubic-bezier(.55,0,1,.45)',fill:'backwards'}).finished;
-  shake($('#battle'), B.kind==='boss'?18:12, 420);
+  shake($('#battle'), B.kind==='boss'?18:12, 420); SFX('drop');
   const r = body.getBoundingClientRect();
   burst(r.left+r.width*.25, r.bottom-6, ['#8a7a6a','#c9b89a','#5a4a3a'], 18, {up:true, speed:5, grav:.25, size:7});
   burst(r.right-r.width*.25, r.bottom-6, ['#8a7a6a','#c9b89a','#5a4a3a'], 18, {up:true, speed:5, grav:.25, size:7});
@@ -2428,7 +2828,7 @@ function monsterAct(e, it){
 // 처음 만난 몬스터: 도감에 기록하고 기술 문제·해결 기술을 보여 줘요
 function discover(img){
   return new Promise(res=>{
-    codex[img] = codex[img] || 0; store.set('codex', codex);
+    codex[img] = codex[img] || 0; store.set('codex', codex); SFX('discover');
     const d = CODEX[img], ov = $('#disc');
     ov.innerHTML = `<div class="discBox panel">
       <div class="dTag">새로운 몬스터 발견!</div>
@@ -2600,7 +3000,7 @@ function layoutHand(newUids){
   if(B) $('#endTurn').classList.toggle('ready', !B.busy && !B.hand.some(canPlay));
 }
 async function shuffleFx(){
-  toast('버린 더미를 섞어요');
+  toast('버린 더미를 섞어요'); SFX('shuffle');
   const [fx1,fy1] = center($('#pDisc')), [fx2,fy2] = center($('#pDraw'));
   for(let i=0;i<Math.min(6,B.discard.length);i++){
     const c = document.createElement('div'); c.className='cardback flying'; c.style.setProperty('--cw','40px');
@@ -2615,14 +3015,14 @@ async function drawFx(n){
   for(let i=0;i<n;i++){
     if(B.hand.length>=10) break;
     if(!B.draw.length){ if(!B.discard.length) break; await shuffleFx(); }
-    const c = B.draw.pop(); B.hand.push(c);
+    const c = B.draw.pop(); B.hand.push(c); SFX('draw');
     layoutHand(new Set([c.uid])); updatePiles();
     await sleep(95);
   }
 }
 async function discardHandFx(){
   const [dx,dy] = center($('#pDisc'));
-  const els = [...$('#hand').children];
+  const els = [...$('#hand').children]; if(els.length) SFX('deal');
   els.forEach((s,i)=>{
     const {c, r} = cloneCard(s.querySelector('.card')); fx.append(c);
     c.animate([{transform:'none',opacity:1},{transform:`translate(${dx-r.left-r.width/2}px,${dy-r.top-r.height/2}px) rotate(200deg) scale(.15)`,opacity:.3}],
@@ -2693,7 +3093,7 @@ function clearSel(){
 }
 function deny(uid){
   const s = slotOf(uid); if(s){ s.classList.remove('no'); void s.offsetWidth; s.classList.add('no') }
-  shake($('#energy'), 6); toast('에너지가 부족해요');
+  shake($('#energy'), 6); toast('에너지가 부족해요'); SFX('deny');
 }
 function onCardDown(ev, uid){
   if(!B || B.busy) return;
@@ -2828,6 +3228,7 @@ async function playCard(uid, target){
   const def = CARDS[c.id];
   if(!canPlay(c)) return deny(uid);
   B.busy = true; clearSel();
+  SFX(def.type==='attack' ? 'playAttack' : def.type==='power' ? 'playPower' : 'playSkill');
   const slot = slotOf(uid), cardEl = slot.querySelector('.card');
   B.p.energy -= cost(c); updateEnergy(true); G.stats.cards++;
   B.hand = B.hand.filter(x=>x.uid!==uid);
@@ -2863,7 +3264,7 @@ function hit(target, amount, big=false){
   let left = amount;
   if(target.block>0){
     const used = Math.min(target.block, left); target.block -= used; left -= used;
-    if(used){ floatAt(el, `${used}`, 'blk'); ring(el,'#9ccaff') }
+    if(used){ floatAt(el, `${used}`, 'blk'); ring(el,'#9ccaff'); if(!left) SFX('blocked') }
   }
   if(target.isPlayer){
     const before = G.hp; G.hp = Math.max(0, G.hp-left);
@@ -2874,7 +3275,7 @@ function hit(target, amount, big=false){
   } else { const d = Math.min(target.hp, left); target.hp -= d; G.stats.dmg += d }
   const [x,y] = center(el);
   if(left>0){
-    floatAt(el, `${left}`, 'dmg'+(big||left>=12?' big':''));
+    floatAt(el, `${left}`, 'dmg'+(big||left>=12?' big':'')); SFX(target.isPlayer ? 'hurt' : 'hit', big||left>=12);
     burst(x, y, target.isPlayer?['#ff4a3a','#ffb199','#fff']:['#fff','#ffd27a','#ff7a4a'], big?36:22, {speed:big?8:6});
     flash(el); shake(el, big?16:10);
     if(!target.isPlayer) el.animate([{transform:'none'},{transform:`translateX(${big?26:14}px) rotate(${big?5:3}deg) scale(.95,1.05)`,offset:.3},{transform:'none'}],{duration:big?380:300,easing:'ease-out'});
@@ -2884,13 +3285,13 @@ function hit(target, amount, big=false){
 async function attack(t, base, big=false){
   if(!t || t.hp<=0) return;
   const el = elOf(t);
-  slash(el, '#fff', big);
+  slash(el, '#fff', big); SFX('slash');
   if(big) shake($('#battle'), 8, 260);
   hit(t, calcDamage(B.p, t, base), big);
   await sleep(170);
 }
 function gainBlock(n){
-  B.p.block += n; const el = heroEl();
+  B.p.block += n; const el = heroEl(); SFX('block');
   ring(el,'#9ccaff'); const [x,y]=center(el); burst(x,y,['#9ccaff','#dff0ff','#5c9ce2'],18,{speed:4,grav:-.05});
   floatAt(el, `+${n}`, 'blk'); updateHero();
 }
@@ -2899,19 +3300,20 @@ function addStatus(t, k, n){
   t.st[k] = (t.st[k]||0)+n;
   if(!t.st[k]) delete t.st[k];
   const el = elOf(t);
+  SFX(n<0 || k==='weak' || k==='vuln' ? 'debuff' : 'buff');
   const col = {str:'#ffb35a', weak:'#c9a6ff', vuln:'#ff8f8f', auto:'#9fd6ff', regen:'#7dff9a', draw:'#ffe27a', next:'#ffe27a'}[k];
   const [x,y] = center(el); burst(x,y,[col,'#fff'],20,{up:true,speed:5,grav:.05}); ring(el,col);
   floatAt(el, `${ST[k][0]} ${n>0?'+':''}${n}`, 'info');
   t.isPlayer ? updateHero() : updateEnemy(t);
 }
 function heal(n){
-  const before = G.hp; G.hp = Math.min(G.maxHp, G.hp+n);
+  const before = G.hp; G.hp = Math.min(G.maxHp, G.hp+n); SFX('heal');
   const el = heroEl(), [x,y] = center(el);
   burst(x,y,['#7dff9a','#c8ffd4','#fff'],26,{up:true,speed:5,grav:-.04}); ring(el,'#7dff9a');
   floatAt(el, `+${G.hp-before}`, 'heal'); updateHero();
 }
 function killFx(e){
-  G.stats.kills++;
+  G.stats.kills++; SFX('kill');
   const img = cxKey(e.key); codex[img] = (codex[img]||0)+1; store.set('codex', codex);
   G.stats.solved = G.stats.solved || []; if(!G.stats.solved.includes(img)) G.stats.solved.push(img);
   const el = enemyEl(e); el.classList.add('dead'); el.classList.remove('aim','aimable');
@@ -2949,13 +3351,14 @@ async function endTurn(){
   B.busy = true; clearSel(); $('#endTurn').disabled = true; $('#endTurn').classList.remove('ready');
   await discardHandFx();
   tickStatuses(B.p); updateHero();
-  await banner('몬스터 차례', 'enemy');
+  SFX('turnFoe'); await banner('몬스터 차례', 'enemy');
   for(const e of alive()){
     e.block = 0; updateEnemy(e);
     const it = e.intent, body = enemyEl(e).querySelector('.body');
     const act = monsterAct(e, it);
     await sleep(it.atk ? 330 : 250);
-    if(it.block){ e.block += it.block; ring(body,'#9ccaff'); floatAt(body,`+${it.block}`,'blk') }
+    if(it.block){ e.block += it.block; ring(body,'#9ccaff'); floatAt(body,`+${it.block}`,'blk'); SFX('block') }
+    if(!it.atk) SFX('foeAct');
     if(it.str){ addStatus(e,'str',it.str) }
     if(it.weak){ addStatus(B.p,'weak',it.weak) }
     if(it.vuln){ addStatus(B.p,'vuln',it.vuln) }
@@ -2974,7 +3377,7 @@ async function endTurn(){
     await sleep(260);
   }
   updateIntents();
-  await banner('내 차례');
+  SFX('turnMe'); await banner('내 차례');
   await startPlayerTurn();
 }
 async function checkEnd(){
@@ -2986,7 +3389,9 @@ async function victory(){
   const rays = document.createElement('div'); rays.className='rays'; document.body.append(rays);
   burst(innerWidth/2, innerHeight*.4, ['#fff3b0','#ffd34d','#fff'], 70, {speed:10});
   bubble(pick(G.hero.win));
+  AU.play(null); SFX('win');
   await banner('승리!', 'win');
+  setTimeout(()=>{ if(!AU.cur) AU.play('rest') }, 1600);
   rays.remove();
   if(hasRelic('dna') && G.hp<G.maxHp){ relicPing('dna'); heal(6); await sleep(500) }
   const kind = B.kind, region = B.region; B = null;
@@ -3013,7 +3418,7 @@ async function bossRage(){
     addStatus(boss,'vuln',2); await sleep(250); addStatus(boss,'weak',2); updateEnemy(boss, true);
     return false;
   }
-  shake($('#battle'), 14, 500); vignette();
+  shake($('#battle'), 14, 500); vignette(); SFX('rage');
   body.animate([{filter:'none'},{filter:'brightness(2) sepia(1) hue-rotate(-20deg) saturate(4)'},{filter:'none'}],{duration:700,easing:'steps(6)'});
   enemyEl(boss).classList.add('rage');
   await banner('분노!', 'enemy');
@@ -3024,6 +3429,7 @@ async function bossRage(){
 }
 async function defeat(){
   $('#battle').animate([{filter:'none'},{filter:'grayscale(1) brightness(.6)'}],{duration:800,fill:'forwards'});
+  AU.play(null); SFX('lose');
   await banner('탐험 실패…', 'enemy');
   B = null;
   await talk(STORY.defeat);
@@ -3372,7 +3778,7 @@ function askQuiz(region, cardEl, o={}){
       const ch = opts[+b.dataset.i];
       $$('.qOpt').forEach((x,i)=>{ x.disabled = true; if(opts[i].ok) x.classList.add('right') });
       if(!ch.ok) b.classList.add('wrong');
-      markQuiz(qz, ch.ok, !!o.review);
+      markQuiz(qz, ch.ok, !!o.review); SFX(ch.ok ? 'quizOk' : 'quizNo');
       const rightT = opts.find(x=>x.ok).t;
       $('#qExp').innerHTML = ch.ok ? `<b class="ok">정답!</b> ${qz.e}${o.review?'<br><small>오답 노트에서 지웠어요.</small>':''}` : `<b class="no">아쉬워요</b> 정답은 「${rightT}」 — ${qz.e}<br><small>이 문제는 오답 노트에 담겼어요. ${o.lose || '카드는 얻지 못했어요.'}</small>`;
       $('#qExp').hidden = false;
@@ -3411,6 +3817,7 @@ function inlineQuiz(box, id){
     bs.forEach(b=>b.onclick=()=>{
       const ch = opts[+b.dataset.i];
       bs.forEach((x,i)=>{ x.disabled = true; if(opts[i].ok) x.classList.add('right') });
+      SFX(ch.ok ? 'quizOk' : 'quizNo');
       if(!ch.ok){ b.classList.add('wrong'); shake(b, 8, 300) } else { const [x,y] = center(b); burst(x, y, ['#7dff9a','#fff','#ffd34d'], 30, {speed:6}); gainGold(bonus) }
       markQuiz(qz, ch.ok);
       const ex = box.querySelector('.evqExp'); ex.hidden = false;
@@ -3475,9 +3882,9 @@ function showDesign(){
       <div class="puzChips">${chips.map((c,j)=>`<button class="puzChip" data-j="${j}">${c.t}</button>`).join('')}</div><p class="puzInfo" id="puzInfo">실수 0번</p></div>`;
     box.querySelectorAll('.puzChip').forEach(b=>b.onclick=()=>{
       const c = chips[+b.dataset.j];
-      if(c.i!==at){ miss++; shake(b, 8, 300); $('#puzInfo').textContent = `실수 ${miss}번 · 이 단계는 ${at+1}번째가 아니에요`; return }
+      if(c.i!==at){ miss++; SFX('quizNo'); shake(b, 8, 300); $('#puzInfo').textContent = `실수 ${miss}번 · 이 단계는 ${at+1}번째가 아니에요`; return }
       const slot = box.querySelector(`.puzSlot[data-i="${at}"]`); slot.textContent = `${at+1}. ${c.t}`; slot.classList.add('ok');
-      b.classList.add('used'); b.disabled = true; at++;
+      b.classList.add('used'); b.disabled = true; at++; SFX(at===P.s.length ? 'quizOk' : 'pick');
       $('#puzInfo').textContent = `실수 ${miss}번`;
       if(at===P.s.length) finish();
     });
@@ -3495,9 +3902,9 @@ function showDesign(){
       if(!cur){ shake(b, 5, 200); $('#puzInfo').textContent = '먼저 왼쪽 용어를 고르세요'; return }
       if(cur.dataset.l===b.dataset.r){
         [cur,b].forEach(x=>{ x.classList.remove('on'); x.classList.add('done'); x.disabled = true });
-        cur = null; left--; $('#puzInfo').textContent = `실수 ${miss}번`;
+        cur = null; left--; $('#puzInfo').textContent = `실수 ${miss}번`; SFX(left ? 'pick' : 'quizOk');
         if(!left) finish();
-      } else { miss++; shake(b, 8, 300); shake(cur, 8, 300); $('#puzInfo').textContent = `실수 ${miss}번 · 다시 생각해 보세요` }
+      } else { miss++; SFX('quizNo'); shake(b, 8, 300); shake(cur, 8, 300); $('#puzInfo').textContent = `실수 ${miss}번 · 다시 생각해 보세요` }
     });
   }
   go('explore');
@@ -3529,10 +3936,10 @@ function actSummary(){
       it.querySelectorAll('.sumOpts button').forEach(b=>b.onclick=()=>{
         if(b.dataset.x===k){
           it.querySelectorAll('.sumOpts button').forEach(x=>{ x.disabled = true; if(x!==b) x.classList.add('dim') });
-          b.classList.add('right'); it.classList.add('done'); n++;
+          b.classList.add('right'); it.classList.add('done'); n++; SFX('quizOk');
           const [x,y] = center(b); burst(x, y, ['#7dff9a','#fff'], 18, {speed:4});
         } else {
-          miss++; b.classList.add('wrong'); b.disabled = true; shake(b, 8, 300);
+          miss++; b.classList.add('wrong'); b.disabled = true; shake(b, 8, 300); SFX('quizNo');
           b.insertAdjacentHTML('beforeend', `<em>← 「${CODEX[b.dataset.x].name}」의 해결 방법이에요</em>`);
         }
         $('#sumInfo').textContent = `${items.length}개 중 ${n}개 정리 · 실수 ${miss}번`;
@@ -3562,7 +3969,7 @@ function cutscene(){
     const ov = $('#cutscene');
     ov.innerHTML = `<div class="csImg" id="csA"></div><div class="csImg" id="csB"></div><div class="csShade"></div><div class="csText" id="csText"></div>
       <button class="btn ghost csSkip" id="csSkip">건너뛰기</button><span class="csNext">눌러서 계속 ▶</span>`;
-    ov.classList.add('on');
+    ov.classList.add('on'); AU.play('ending');
     let i = -1, flip = false, lock = false;
     const src = sl=>A.bg(HAVE.has(A.bg(sl.img)) ? sl.img : sl.fb);
     const finish = ()=>{ ov.classList.remove('on'); ov.onclick = null; document.removeEventListener('keydown', key, true); done() };
@@ -3574,7 +3981,7 @@ function cutscene(){
         el.style.backgroundImage = `url(${url})`; el.dataset.u = url;
         el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); old.classList.remove('on');
       } else flip = !flip;
-      const tx = $('#csText'); tx.classList.toggle('fin', !!sl.fin);
+      const tx = $('#csText'); tx.classList.toggle('fin', !!sl.fin); SFX(sl.fin ? 'report' : 'slide');
       tx.textContent = typeof sl.t==='function' ? sl.t(G.hero) : sl.t;
       tx.animate([{opacity:0, transform:'translate(-50%,10px)'},{opacity:1, transform:'translate(-50%,0)'}],{duration:500, fill:'both'});
       if(sl.fin) for(let k=0;k<4;k++) setTimeout(()=>burst(innerWidth*(.2+.2*k), innerHeight*.35, ['#ffd34d','#fff','#7fd1ff'], 40, {speed:8}), k*220);
@@ -3648,11 +4055,11 @@ function writeReport(required=false){
       const a = {pick:$('#rpPick').value}; ov.querySelectorAll('textarea').forEach(t=>a[t.dataset.q]=t.value.trim());
       const short = RP_Q.filter(q=>(a[q.id]||'').length<RP_MIN);
       let err = !name ? '이름을 써 주세요.' : short.length ? `${short.map(q=>q.label.slice(2)).join(', ')}을(를) ${RP_MIN}자 이상 써 주세요.` : RP_SELF.some(([k])=>!self[k]) ? '자기 평가 별점을 모두 골라 주세요.' : '';
-      if(err){ $('#rpErr').textContent = err; shake($('#rpSubmit'), 8, 300); const t = short[0] && $('#rp_'+short[0].id); if(t) t.focus(); return }
+      if(err){ $('#rpErr').textContent = err; shake($('#rpSubmit'), 8, 300); SFX('deny'); const t = short[0] && $('#rp_'+short[0].id); if(t) t.focus(); return }
       store.set('rpId', id); store.set('rpName', name); store.del('reportDraft');
       G.report = {id, name, a, self, auto:au, at:new Date().toLocaleString('ko-KR')};
       const list = store.get('reports', []); list.unshift(G.report); store.set('reports', list.slice(0,20));
-      showReport(G.report, done);
+      SFX('report'); showReport(G.report, done);
     };
   });
 }
@@ -3834,6 +4241,7 @@ function openReward(kind, {gold=0, relic=null, quiz=null}={}){
       const lc = rare ? '#ffd34d' : '#7fd1ff';
       const h3 = pack.parentNode.querySelector('h3');
       if(h3) h3.animate([{opacity:1},{opacity:0,transform:'translateY(-30%)'}],{duration:300,fill:'forwards'});
+      SFX('packCharge');
       // 1) 힘 모으기: 점점 세게 떨리며 빛이 차오름
       await pack.animate([
         {transform:'none',filter:`drop-shadow(0 0 0 ${lc})`},
@@ -3852,7 +4260,7 @@ function openReward(kind, {gold=0, relic=null, quiz=null}={}){
       const glow = t.querySelector('.pGlow'), rays = t.querySelector('.pRays');
       const r = t.getBoundingClientRect();
       // 2) 찢는 선: 왼쪽에서 오른쪽으로 빛이 새며 불꽃이 따라감
-      seam.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:300,easing:'linear',fill:'forwards'});
+      seam.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:300,easing:'linear',fill:'forwards'}); SFX('packTear');
       for(let k=0;k<7;k++) setTimeout(()=>burst(r.left + r.width*(k+.5)/7, r.top + r.height*.15, cols, 5, {speed:3.5}), k*42);
       t.animate([{transform:'none'},{transform:'translateX(-1.5%)'},{transform:'translateX(1.5%)'},{transform:'none'}],{duration:300,iterations:1});
       await sleep(300);
@@ -3863,7 +4271,7 @@ function openReward(kind, {gold=0, relic=null, quiz=null}={}){
       t.querySelector('.pCover').animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-in',fill:'forwards'});
       glow.animate([{opacity:0},{opacity:1}],{duration:260,fill:'forwards'});
       rays.animate([{opacity:0},{opacity:.75}],{duration:380,fill:'forwards'});
-      burst(r.left + r.width/2, r.top + r.height*.15, cols, 26, {speed:6});
+      burst(r.left + r.width/2, r.top + r.height*.15, cols, 26, {speed:6}); SFX('packBurst', rare);
       await sleep(200);
       // 4) 카드 3장이 빛 속에서 부채꼴로 솟아오름
       const backs = [...t.querySelectorAll('.pCards .cardback')];
@@ -3880,7 +4288,7 @@ function openReward(kind, {gold=0, relic=null, quiz=null}={}){
     }
     await pack.animate([{transform:'rotate(0)'},{transform:'rotate(-8deg) scale(1.05)'},{transform:'rotate(8deg) scale(1.1)'},{transform:'rotate(-10deg) scale(1.15)'},{transform:'rotate(10deg) scale(1.2)'},{transform:'scale(1.3)'}],{duration:600}).finished;
     const [x,y] = center(pack);
-    burst(x, y, cols, 90, {speed:12});
+    burst(x, y, cols, 90, {speed:12}); SFX('packBurst', rare);
     const fl = document.createElement('div'); fl.style.cssText='position:fixed;inset:0;background:#fff;z-index:130;pointer-events:none'; document.body.append(fl);
     fl.animate([{opacity:.9},{opacity:0}],{duration:450}).onfinish=()=>fl.remove();
     showPicks(rollPack(kind), rare, quiz);
@@ -3906,7 +4314,7 @@ function showPicks(ids, rare, quiz=null, from=null){
   function reveal(i){
     const rc = rcs[i];
     if(!rc.classList.contains('hide')) return;
-    rc.classList.remove('hide','charge');
+    rc.classList.remove('hide','charge'); SFX('flip'); if(CARDS[ids[i]].rarity==='rare') SFX('relic');
     {
       const id = ids[i]; const [x,y] = center(rc);
       const col = CARDS[id].rarity==='rare' ? ['#ffd34d','#fff'] : CARDS[id].rarity==='uncommon' ? ['#7fd1ff','#fff'] : ['#f3e6c6','#fff'];
@@ -3919,7 +4327,7 @@ function showPicks(ids, rare, quiz=null, from=null){
   let chosenI = null;
   rcs.forEach((rc,i)=>rc.onclick=()=>{
     if(rc.classList.contains('hide')) return reveal(i);
-    rcs.forEach(x=>x.classList.remove('pick')); rc.classList.add('pick'); chosenI = i; $('#takeBtn').disabled = false;
+    rcs.forEach(x=>x.classList.remove('pick')); rc.classList.add('pick'); chosenI = i; SFX('pick'); $('#takeBtn').disabled = false;
   });
   $('#skipBtn').onclick = ()=>{ ov.classList.remove('on'); advance() };
   $('#healBtn').onclick = async ()=>{ // 카드 대신 이번 한 번만 체력 회복 — 이것도 퀴즈를 맞혀야 해요
@@ -3928,7 +4336,7 @@ function showPicks(ids, rare, quiz=null, from=null){
     const amt = packHeal();
     const ok = await askQuiz(quiz, healEl(amt), {win:'맞히면 체력을 회복해요', lose:'체력은 회복하지 못했어요.', okLabel:'회복하기'});
     ov.classList.remove('on');
-    if(ok){ const before = G.hp; healRun(amt); burst(innerWidth/2, innerHeight/2, ['#7dff9a','#c8ffd4','#fff'], 40, {up:true,speed:6,grav:-.04}); toast(`체력 +${G.hp-before} 회복!`) }
+    if(ok){ const before = G.hp; healRun(amt); SFX('heal'); burst(innerWidth/2, innerHeight/2, ['#7dff9a','#c8ffd4','#fff'], 40, {up:true,speed:6,grav:-.04}); toast(`체력 +${G.hp-before} 회복!`) }
     saveRun(); updateTop();
     advance();
   };
@@ -3941,7 +4349,7 @@ function showPicks(ids, rare, quiz=null, from=null){
       saveRun(); updateTop();
       if(!ok){ ov.classList.remove('on'); return advance() }
     }
-    G.deck.push(mkCard(id));
+    G.deck.push(mkCard(id)); SFX('take');
     const {c, r} = cloneCard(quiz ? $('#qCard .card') : rcs[chosenI].querySelector('.card')); c.style.zIndex = 140; document.body.append(c);
     ov.classList.remove('on');
     const [tx,ty] = [innerWidth-60, 24];
@@ -4014,6 +4422,35 @@ function openCodex(){
 $('#startBtn').onclick = onStart;
 $('#contBtn').onclick = continueRun;
 $$('[data-fs]').forEach(b=>b.onclick=toggleFS);
+/* ---------- 소리 설정 창 ---------- */
+const SND_ON = 'M3 9h4l5-4v14l-5-4H3zm12.5-1.2 1.4-1.4A8 8 0 0 1 17 17.6l-1.4-1.4a6 6 0 0 0-.1-8.4zM14 10.6l1.4-1.4a4 4 0 0 1 0 5.6L14 13.4a2 2 0 0 0 0-2.8z';
+const SND_OFF = 'M3 9h4l5-4v14l-5-4H3zm11.6.2 1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z';
+function updateSndBtns(){
+  const off = AU.S.mute;
+  $$('[data-snd]').forEach(b=>{ b.innerHTML = `<svg class="ic" viewBox="0 0 24 24"><path d="${off?SND_OFF:SND_ON}"/></svg>${b.closest('.subBtns') ? (off?' 소리 꺼짐':' 소리') : ''}`; b.classList.toggle('off', off) });
+  $('#sndMusic').value = Math.round(AU.S.music*100); $('#sndMusicV').textContent = Math.round(AU.S.music*100);
+  $('#sndSfx').value = Math.round(AU.S.sfx*100); $('#sndSfxV').textContent = Math.round(AU.S.sfx*100);
+  $('#sndMute').checked = off;
+}
+$$('[data-snd]').forEach(b=>b.onclick=e=>{
+  e.stopPropagation();
+  const pn = $('#sndPanel');
+  if(!pn.hidden){ pn.hidden = true; return }
+  updateSndBtns(); pn.hidden = false;
+  const r = b.getBoundingClientRect(), w = pn.offsetWidth;
+  pn.style.left = Math.max(8, Math.min(innerWidth-w-8, r.right-w))+'px';
+  pn.style.top = (r.bottom+8 + pn.offsetHeight > innerHeight ? Math.max(8, r.top-pn.offsetHeight-8) : r.bottom+8)+'px';
+});
+$('#sndMusic').oninput = e=>{ AU.set('music', e.target.value/100); if(AU.S.mute && +e.target.value) AU.set('mute', false); updateSndBtns() };
+$('#sndSfx').oninput = e=>{ AU.set('sfx', e.target.value/100); if(AU.S.mute && +e.target.value) AU.set('mute', false); updateSndBtns() };
+$('#sndSfx').onchange = ()=>SFX('take');
+$('#sndMute').onchange = e=>{ AU.set('mute', e.target.checked); updateSndBtns() };
+document.addEventListener('pointerdown', e=>{ const pn = $('#sndPanel'); if(!pn.hidden && !e.target.closest('#sndPanel,[data-snd]')) pn.hidden = true }, true);
+// 버튼 누르는 소리(정답·오답을 따로 내는 버튼은 빼요)
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('button,[role=button]');
+  if(b && !b.disabled && !b.closest('.qOpt,.puzChip,.sumOpts,.evqOpts,#sndPanel')) SFX('click');
+}, true);
 $('#homeBtn').onclick = ()=>{ saveRun(); toast('여기까지 저장했어요. 다음에 이어하기로 계속해요'); showTitle() };
 $('#codexBtn').onclick = openCodex;
 $('#noteBtn').onclick = openWrongNote;
@@ -4035,11 +4472,12 @@ addEventListener('keydown', e=>{
   if(e.key==='Escape'){ $('#deckView').classList.remove('on'); $('#codexView').classList.remove('on'); if(sel) clearSel() }
   if((e.key==='e'||e.key==='E') && B && !B.busy && $('#battle').classList.contains('on')) endTurn();
   if((e.key==='f'||e.key==='F') && !e.repeat) toggleFS();
+  if((e.key==='m'||e.key==='M') && !e.repeat){ AU.set('mute', !AU.S.mute); updateSndBtns(); toast(AU.S.mute ? '소리를 껐어요 (M으로 다시 켜기)' : '소리를 켰어요') }
 });
-showRecord(); showContinue(); updateFsBtns();
+showRecord(); showContinue(); updateFsBtns(); updateSndBtns();
 (window.requestIdleCallback || setTimeout)(prefetch, {timeout:2500});
 // 테스트·디버그용
-window.__game = {cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
+window.__game = {AU, cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
 }
 </script>
 </body>
