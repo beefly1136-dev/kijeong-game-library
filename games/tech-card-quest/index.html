@@ -736,6 +736,77 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
   text-shadow:var(--P) var(--P) 0 #000,0 0 6px #000;justify-content:center;flex-wrap:wrap;row-gap:2px}
 .record:empty{display:none}
 .contInfo{margin-top:-6px;border-color:#9b7a3c;color:#ffe9a8}
+
+/* ============ 학습 요소: 확대 보기 · 회복 퀴즈 · 설계실 · 정리 노트 · 학습 결과 ============ */
+.card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#cardZoom{z-index:185;flex-direction:row;gap:clamp(14px,3vw,40px);cursor:pointer;padding:16px}
+#cardZoom .zc{--cw:clamp(150px,min(26vw,50vh),280px);flex:none;animation:zIn .22s steps(4)}
+#cardZoom .zc .card{cursor:pointer}
+@keyframes zIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.zNote{width:min(430px,52vw);max-height:86vh;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:101;font-size:15px;line-height:1.55;color:#f6ecd4}
+.zNote h4{margin:0;font-size:clamp(20px,2.6vw,26px);color:var(--gold)}
+.zNote small{color:#d9cba8}
+.zEff{margin:0;font-size:16px;color:#fff}
+.zKw{margin:0;font-size:13.5px;color:#e6dcc2}.zKw b{color:#ffd34d}
+.zTech{background:#0006;border-left:4px solid #7dff9a;padding:8px 12px}
+.zTech b{color:#7dff9a}.zTech p{margin:4px 0 0}
+.zClose{text-align:right;opacity:.75}
+@media (max-height:500px){ #cardZoom .zc{--cw:clamp(120px,44vh,200px)} .zNote{font-size:13.5px;gap:5px;padding:10px 14px}.zEff{font-size:14px} }
+@media (max-width:560px){ #cardZoom{flex-direction:column}.zNote{width:min(430px,92vw)} }
+@media (max-height:560px){
+  #camp .mid{gap:8px;padding:10px}#camp h2{font-size:24px}#camp .mid p{font-size:15px}
+  #campFire,#campFire .pic,#campFire img{height:min(30vh,130px);width:auto}
+  #camp .quote{padding:6px 12px}#camp .quote p{font-size:13px;line-height:1.45}
+  #camp .choices{flex-wrap:nowrap;gap:8px}#camp .opt{min-width:0;padding:8px 14px}#camp .opt span{font-size:12px}
+}
+.healCard{--cw:clamp(120px,16vw,190px);width:var(--cw);aspect-ratio:5/7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
+  background:linear-gradient(#2a4a32,#173222);border:4px solid #7dff9a;border-radius:10px;color:#eaffef;box-shadow:0 0 0 3px #10241a,0 0 24px #7dff9a66;padding:10px}
+.healCard .hh{font-size:calc(var(--cw)*.36);line-height:1;color:#ff6b7d;filter:drop-shadow(0 3px 0 #0008)}
+.healCard b{font-size:calc(var(--cw)*.14);color:#fff}
+.healCard small{font-size:calc(var(--cw)*.085);opacity:.85}
+@media (max-height:500px){ .healCard{--cw:96px} }
+.qBoss{width:clamp(120px,16vw,190px);aspect-ratio:1;display:grid;place-items:center;font-size:80px;filter:drop-shadow(0 0 14px #ff5a5a)}
+.qBoss .pic,.qBoss img{width:100%;height:100%;object-fit:contain}
+@media (max-height:500px){ .qBoss{width:96px} }
+.packHint{font-size:13px;color:#d9cba8;margin:-10px 0 0;position:relative;z-index:102}
+@media (max-height:500px){ .packHint{display:none} }
+.evq{display:flex;flex-direction:column;gap:8px;width:100%}
+.evq small{color:#7dff9a;font-weight:bold}
+.evq p{margin:0}
+.evqOpts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.evqOpts button,.puzChip{font:inherit;font-size:15px;padding:8px 12px;background:#2c2838;color:#f6ecd4;border:2px solid #8a7a5a;border-radius:6px;cursor:pointer;text-align:left}
+.evqOpts button:hover:not(:disabled),.puzChip:hover:not(:disabled){border-color:var(--gold)}
+.evqOpts .right,.puzChip.done{border-color:#7dff9a;background:#1d3a26;color:#fff}
+.evqOpts .wrong{border-color:#ff6b6b;background:#4a1d1d}
+.evqExp{font-size:14.5px;line-height:1.55;background:#0005;padding:8px 12px}
+.evqExp .ok{color:#7dff9a}.evqExp .no{color:#ff8a8a}
+@media (max-width:560px){ .evqOpts{grid-template-columns:1fr} }
+.puz{display:flex;flex-direction:column;gap:10px;width:100%}
+.puzSlots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.puzSlot{min-width:74px;padding:6px 8px;border:2px dashed #8a7a5a;border-radius:6px;color:#a99b7c;font-size:14px;text-align:center}
+.puzSlot.ok{border-style:solid;border-color:#7dff9a;color:#fff;background:#1d3a26}
+.puzChips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.puzChip{text-align:center}
+.puzChip.used{visibility:hidden}
+.puzChip.on{border-color:#fff;background:#4f4a5e}
+.puzPairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:7px 12px}
+.puzPairs .col{display:flex;flex-direction:column;gap:7px}
+.puzInfo{font-size:14px;color:#d9cba8;text-align:center;margin:0}
+@media (max-height:500px){ .puzChip,.evqOpts button{font-size:13.5px;padding:5px 9px}.puzSlot{font-size:12.5px;min-width:60px;padding:4px 6px} }
+.sumList{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;position:relative;z-index:102;max-width:min(1080px,96vw);max-height:62vh;overflow:auto}
+.sumItem{width:min(320px,90vw);padding:12px 16px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.5;color:#f6ecd4}
+.sumItem b{color:var(--gold);font-size:17px}.sumItem small{color:#d9cba8}
+.sumItem p{margin:0}.sumItem .fx{color:#b9ffc9}
+.sumItem.done{box-shadow:0 0 0 3px #7dff9a}
+.sumItem .btn{align-self:flex-end;font-size:14px;padding:6px 14px}
+@media (max-height:500px){ .sumItem{font-size:12.5px;padding:8px 12px;width:min(260px,30vw);gap:3px}.sumItem b{font-size:14px} }
+.lrn{width:min(560px,92vw);padding:14px 18px;position:relative;z-index:101;display:flex;flex-direction:column;gap:8px;color:#f6ecd4;max-height:70vh;overflow:auto}
+.lRow{display:grid;grid-template-columns:8.5em 1fr 4.5em;gap:10px;align-items:center;font-size:14.5px}
+.lRow i{height:12px;background:#0007;position:relative;box-shadow:inset 0 0 0 2px #5a4a30}
+.lRow i::after{content:'';position:absolute;inset:2px auto 2px 2px;width:calc((100% - 4px)*var(--p));background:var(--c,#7dff9a)}
+.lRow b{text-align:right;color:var(--gold)}
+.lrn h4{margin:6px 0 0;color:var(--gold)}
+.lrn .tags{display:flex;flex-wrap:wrap;gap:6px}.lrn .tags span{background:#0006;padding:3px 9px;font-size:13.5px;border:1px solid #7a6a4a}
 /* ============ 손에서 카드 고르기(교체·복사 등) ============ */
 #handPick{z-index:125}
 #handPick .deckGrid{position:relative;z-index:101}
@@ -860,7 +931,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
   <div class="scene bg-camp"></div>
   <div class="mid"><div class="pic" id="campFire"></div><h2>모닥불 캠프</h2><p id="campText"></p>
     <div class="quote panel" id="campQuote"></div>
-    <div class="choices"><button class="opt" id="restBtn"><b>쉬어 가기</b><span id="restDesc"></span></button><button class="opt" id="upBtn"><b>장비 손질</b><span>카드 1장 강화</span></button></div></div>
+    <div class="choices"><button class="opt" id="restBtn"><b>쉬어 가기</b><span id="restDesc"></span></button><button class="opt" id="upBtn"><b>장비 손질</b><span>카드 1장 강화</span></button><button class="opt" id="reviewBtn"><b>복습 퀴즈</b><span id="reviewDesc"></span></button></div></div>
 </section>
 
 <!-- 탐사 -->
@@ -882,10 +953,11 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <!-- 결과 -->
 <section id="end" class="screen">
   <div class="scene" id="endBg"></div>
-  <div class="mid"><div class="endSpr" id="endSpr"></div><h2 id="endTitle"></h2><p id="endText"></p><div class="endStats panel" id="endStats"></div><div class="rowBtns endBtns"><button class="btn ghost" id="noteBtn">오답 노트</button><button class="btn" id="againBtn">다시 탐험하기</button></div></div>
+  <div class="mid"><div class="endSpr" id="endSpr"></div><h2 id="endTitle"></h2><p id="endText"></p><div class="endStats panel" id="endStats"></div><div class="rowBtns endBtns"><button class="btn ghost" id="learnBtn">학습 결과</button><button class="btn ghost" id="noteBtn">오답 노트</button><button class="btn" id="againBtn">다시 탐험하기</button></div></div>
 </section>
 
 <div class="overlay" id="reward"></div>
+<div class="overlay" id="cardZoom" aria-label="카드 크게 보기"></div>
 <div class="overlay" id="deckView"><h3 id="deckTitle"></h3><p class="deckNote panel" id="deckNote"></p><div class="deckGrid" id="deckGrid"></div><button class="btn" id="deckClose">닫기</button></div>
 <div class="overlay" id="handPick"></div>
 <div class="overlay" id="nodePop"></div>
@@ -1201,7 +1273,7 @@ OWN_BG.forEach(k=>{ REGIONS[k].bg = k; REGIONS[k].own = true });
 for(const k of ['tower','plant']) if(REGIONS[k]) REGIONS[k].own = true;   // 보스 배경은 원래 전용 그림
 if(OWN_BG.length) document.head.insertAdjacentHTML('beforeend', `<style>${OWN_BG.map(k=>`.bg-${k}{background-image:url(${A.bg(k)}),linear-gradient(180deg,#141a2a,#2a2540 60%,#0d0f18)}`).join('')}</style>`);
 const bgCls = k=>{ const R = REGIONS[k]; return R ? `bg-${R.bg||k}${R.a2?' a2':''}${R.a3?' a3':''}${R.own?' own':''}` : `bg-${k}` };
-const baseRegion = k=>REGIONS[k] && REGIONS[k].bg && k!=='tower' && k!=='plant' ? REGIONS[k].bg : k;
+const baseRegion = k=>REGIONS[k] && /[23]$/.test(k) ? k.slice(0,-1) : k;     // factory2·factory3 → factory
 // 지도 위 위치(왼쪽 → 오른쪽)에 맞춘 지역 순서: 지도 그림의 지역 배치와 같아요
 const ROUTE = {
   1:[['factory'],['factory','site'],['site','road'],['road','site'],['road','farm'],['farm','net'],['net','farm']],
@@ -1260,6 +1332,7 @@ const NODE = {
   camp   :{icon:'exhaust', label:'모닥불 캠프'},
   explore:{icon:'compass', label:'탐사 지점'},
   shop   :{icon:'coin',    label:'고물상 로봇'},
+  design :{icon:'book',    label:'설계실'},
   boss   :{icon:'crown',   label:'보스'},
 };
 
@@ -1419,7 +1492,7 @@ function cardHTML(c){
   if(typeof c==='string') c = {id:c, up:false};
   const d = CARDS[c.id];
   const tag = TYPE_NAME[d.type] + (d.rarity==='rare'?' · 희귀':d.rarity==='uncommon'?' · 고급':'');
-  return `<div class="card ${d.type} ${d.rarity}${c.up?' up':''}">
+  return `<div class="card ${d.type} ${d.rarity}${c.up?' up':''}" data-id="${c.id}" data-up="${c.up?1:0}">
     <div class="cost${cost(c)!==d.cost?' down':''}">${cost(c)}</div>
     <div class="cname"${(()=>{const k=fitScale([d.name+(c.up?'+':'')],6.1,1);return k<1?` style="font-size:${(1.02*k).toFixed(3)}em"`:''})()}>${d.name}${c.up?'+':''}</div>
     <div class="art">${pic(A.card(c.id), `<span class="emo">${d.emo}</span>`)}</div>
@@ -1750,11 +1823,11 @@ function genMap(act=1){
   const roll = (w)=>{ let r = Math.random()*Object.values(w).reduce((a,b)=>a+b,0); for(const [k,v] of Object.entries(w)){ if((r-=v)<0) return k } return 'battle' };
   const W = {
     1:{battle:1},
-    2:{battle:.34, elite:.12, explore:.34, camp:.1, shop:.1},
+    2:{battle:.32, elite:.12, explore:.26, camp:.1, shop:.1, design:.1},
     3:{battle:.65, elite:.35},
-    4:{battle:.3, elite:.12, explore:.38, shop:.2},
+    4:{battle:.28, elite:.12, explore:.28, shop:.18, design:.14},
     5:{battle:.6, elite:.4},
-    6:{camp:.45, explore:.35, shop:.2},
+    6:{camp:.45, explore:.25, shop:.15, design:.15},
   };
   for(let i=1;i<=6;i++){
     const n = rand(2,3), col = [];
@@ -1766,6 +1839,7 @@ function genMap(act=1){
     col.sort((a,b)=>ord.indexOf(baseRegion(a.region))-ord.indexOf(baseRegion(b.region)));
     steps.push(col);
   }
+  if(!steps.flat().some(n=>n.type==='design')){ const col = steps[2]; col[col.length-1].type = 'design' }   // 지역마다 설계실 한 번은
   steps.push([{type:'boss', region:ACT[act].bossRegion}]);
   return steps;
 }
@@ -1975,13 +2049,14 @@ function decodeAll(srcs, cap=900){
   });
   return Promise.race([Promise.all(ps), sleep(cap)]);
 }
-const NODE_GO = {battle:'싸우러 가기', elite:'정예에 도전하기', explore:'살펴보러 가기', camp:'쉬어 가기', shop:'구경하러 가기', boss:'보스에게 도전하기'};
+const NODE_GO = {battle:'싸우러 가기', elite:'정예에 도전하기', explore:'살펴보러 가기', camp:'쉬어 가기', shop:'구경하러 가기', design:'설계하러 가기', boss:'보스에게 도전하기'};
 const NODE_DESC = {
   battle :'이 지역 몬스터와 싸워요. 이기면 카드 팩과 부품을 얻어요.',
   elite  :'강한 정예 몬스터가 기다려요. 이기면 희귀 카드 팩과 장비를 얻어요.',
   explore:'무슨 일이 일어날지 몰라요. 고르는 선택지에 따라 보상을 얻거나 위험해질 수 있어요.',
   camp   :'모닥불 곁에서 쉬어 체력을 회복하거나, 카드 1장을 강화해요.',
   shop   :'고물상 로봇에게 부품을 주고 카드와 장비를 사요. 덱에서 카드를 뺄 수도 있어요.',
+  design :'기술 퍼즐(순서 맞추기·짝 맞추기)을 풀어요. 실수 없이 풀면 카드 강화와 부품을 얻어요.',
   boss   :'이 지역 오염 신호의 근원이에요. 충분히 준비됐는지 확인하고 들어가요!',
 };
 // 칸을 누르면: 캐릭터가 이동 → 큰 안내창 → 들어가기/되돌아가기
@@ -1998,7 +2073,7 @@ async function enterNode(i, k){
   }
   G.path[i] = k;
   // 처음 들어가는 지역: 제목 카드와 기지 통신
-  if(n.type!=='camp' && n.type!=='shop' && !G.seen.has(n.region)){
+  if(n.type!=='camp' && n.type!=='shop' && n.type!=='design' && !G.seen.has(n.region)){
     G.seen.add(n.region);
     decodeAll([A.bg(REGIONS[n.region].bg||n.region)], 2000);
     await chapter(R.name, R.sub, R.c);
@@ -2008,6 +2083,7 @@ async function enterNode(i, k){
   entering = false;
   if(n.type==='camp') return showCamp();
   if(n.type==='shop') return showShop();
+  if(n.type==='design') return showDesign();
   if(n.type==='explore') return showEvent(n.region);
   if(n.type==='boss') return startBattle([ACT[G.act].boss], 'boss', n.region);
   if(n.type==='elite') return startBattle([].concat(R.elite), 'elite', n.region);
@@ -2017,7 +2093,7 @@ function nodePopup(n){
   return new Promise(res=>{
     const R = REGIONS[n.region], ov = $('#nodePop'), img = A.ui('node-'+n.type);
     const mons = n.type==='battle' ? [...new Set(R.fights.flat())] : n.type==='elite' ? [].concat(R.elite) : n.type==='boss' ? [ACT[G.act].boss] : [];
-    const place = n.type==='camp'||n.type==='shop' ? '쉬어 가는 곳' : R.name;
+    const place = n.type==='camp'||n.type==='shop' ? '쉬어 가는 곳' : n.type==='design' ? '기술 퍼즐' : R.name;
     ov.innerHTML = `<div class="npBox panel" style="--rc:${R.c}">
       <div class="npArt ${HAVE.has(img)?'':'noimg'}">${pic(img, ic(NODE[n.type].icon))}</div>
       <span class="npType">${n.type==='boss' ? '보스' : NODE[n.type].label}</span>
@@ -2094,8 +2170,19 @@ function showCamp(){
   const rest = $('#restBtn'), up = $('#upBtn');
   rest.disabled = up.disabled = false;
   $('#restDesc').textContent = `체력 ${amt} 회복`;
+  const rv = $('#reviewBtn'), rvAmt = Math.ceil(G.maxHp*.15), wr = G.quiz.wrong.filter(id=>quizOf(id));
+  rv.disabled = false;
+  $('#reviewDesc').textContent = wr.length ? `오답 노트 ${wr.length}문제 중 1문제 · 맞히면 체력 +${rvAmt}` : `기술 문제 1개 · 맞히면 체력 +${rvAmt}`;
+  rv.onclick = async ()=>{   // 쉬기·강화와 따로 한 번 더 할 수 있어요
+    rv.disabled = true;
+    const ok = await askQuiz(null, healEl(rvAmt, '복습 보너스'), {...(wr.length ? {id:pick(wr), review:true, title:'오답 노트 복습 퀴즈'} : {}),
+      win:'맞히면 체력을 더 회복해요', lose:'이번에는 회복하지 못했어요. 풀이를 다시 읽어 보세요.', okLabel:'회복하기'});
+    $('#reward').classList.remove('on');
+    if(ok){ const before = G.hp; healRun(rvAmt); floatAt($('#campFire'), `+${G.hp-before}`, 'heal big'); const [x,y] = center($('#campFire')); burst(x, y, ['#7dff9a','#c8ffd4','#fff'], 30, {up:true, speed:6}) }
+    $('#campText').innerHTML = statusLine(); saveRun(); updateTop();
+  };
   rest.onclick = async ()=>{
-    rest.disabled = up.disabled = true;
+    rest.disabled = up.disabled = rv.disabled = true;
     const before = G.hp; healRun(amt);
     const [x,y] = center($('#campFire'));
     burst(x, y, ['#7dff9a','#c8ffd4','#fff'], 40, {up:true, speed:7, grav:.05});
@@ -2104,7 +2191,7 @@ function showCamp(){
     await sleep(900); advance();
   };
   up.onclick = async ()=>{
-    if(await upgradeFlow()){ rest.disabled = up.disabled = true; await sleep(700); advance() }
+    if(await upgradeFlow()){ rest.disabled = up.disabled = rv.disabled = true; await sleep(700); advance() }
   };
   go('camp');
 }
@@ -2130,9 +2217,10 @@ function showEvent(region){
   box.querySelectorAll('.evc').forEach(b=>b.onclick=async ()=>{
     box.querySelectorAll('.evc').forEach(x=>x.disabled = true);
     const out = await avail[+b.dataset.i].run();
+    if(out!=='pack'){ $('#evText').textContent = out; $('#evStatus').innerHTML = statusLine() }
+    const li = QUIZ.ev.list.findIndex(q=>q.ev===ev.id);
+    if(li>=0) await inlineQuiz(box, `ev-${li}`);
     if(out==='pack') return openReward('box');
-    $('#evText').textContent = out;
-    $('#evStatus').innerHTML = statusLine();
     box.innerHTML = `<button class="btn" id="evGo">계속 탐험하기</button>`;
     $('#evGo').onclick = advance;
   });
@@ -2146,22 +2234,27 @@ function showShop(){
   const relic = pick(RELIC_POOL.filter(k=>!hasRelic(k)));
   const stock = ids.map(id=>({kind:'card', id, price:PRICE[CARDS[id].rarity], sold:false}));
   if(relic) stock.push({kind:'relic', id:relic, price:PRICE.relic, sold:false});
-  let removed = false;
+  let removed = false, asked = false, disc = 1;
+  const pr = n=>Math.round(n*disc);
   const lines = ['삐빅! 쓸 만한 설계도 팝니다. 부품만 있으면 돼요!','삐-빅. 버려진 것도 고치면 보물. 제 신조예요.','손님, 덱이 무거우면 카드를 빼 드릴 수도 있어요. 삐빅!'];
   const render = ()=>{
     $('#shopGold').innerHTML = statusLine();
     $('#shopRow').innerHTML = stock.map((s,i)=>`
-      <button class="ware ${s.sold?'sold':''} ${s.kind==='relic'?'wrelic':'wcard'}" data-i="${i}" ${s.sold||G.gold<s.price?'disabled':''}>
+      <button class="ware ${s.sold?'sold':''} ${s.kind==='relic'?'wrelic':'wcard'}" data-i="${i}" ${s.sold||G.gold<pr(s.price)?'disabled':''}>
         ${s.kind==='card' ? cardHTML(s.id) : `<span class="relicBig">${pic(A.ui('relic-'+s.id), `<span>${RELICS[s.id].emo}</span>`)}</span><span class="rn">${RELICS[s.id].name}</span><span class="rt">${RELICS[s.id].text}</span>`}
-        <span class="price">${s.sold ? '판매 완료' : `${icon('coin')} ${s.price}`}</span>
+        <span class="price">${s.sold ? '판매 완료' : `${icon('coin')} ${pr(s.price)}`}</span>
       </button>`).join('') + `
-      <button class="ware service" id="removeBtn" ${removed||G.gold<PRICE.remove?'disabled':''}>
+      <button class="ware service" id="removeBtn" ${removed||G.gold<pr(PRICE.remove)?'disabled':''}>
         <span class="relicBig"><span>🗑️</span></span><span class="rn">카드 제거</span><span class="rt">덱에서 카드 1장을 빼요</span>
-        <span class="price">${removed ? '이용 완료' : `${icon('coin')} ${PRICE.remove}`}</span>
+        <span class="price">${removed ? '이용 완료' : `${icon('coin')} ${pr(PRICE.remove)}`}</span>
+      </button>
+      <button class="ware service" id="askBtn" ${asked?'disabled':''}>
+        <span class="relicBig"><span>❓</span></span><span class="rn">상인의 기술 질문</span><span class="rt">맞히면 모든 물건 25% 할인</span>
+        <span class="price">${asked ? (disc<1 ? '할인 중' : '이용 완료') : '무료'}</span>
       </button>`;
     $$('#shopRow .ware[data-i]').forEach(b=>b.onclick=()=>{
-      const s = stock[+b.dataset.i]; if(s.sold || G.gold<s.price) return;
-      G.gold -= s.price; s.sold = true;
+      const s = stock[+b.dataset.i]; if(s.sold || G.gold<pr(s.price)) return;
+      G.gold -= pr(s.price); s.sold = true;
       if(s.kind==='card') G.deck.push(mkCard(s.id)); else gainRelic(s.id, '고물상에서 부품을 주고 샀어요');
       const [x,y] = center(b); burst(x, y, ['#ffd34d','#fff'], 30, {speed:6});
       $('#shopSay').textContent = '삐빅! 좋은 선택이에요!';
@@ -2170,10 +2263,19 @@ function showShop(){
     $('#removeBtn').onclick = async ()=>{
       const c = await pickFromDeck('덱에서 뺄 카드를 고르세요', '빼기');
       if(!c) return;
-      G.gold -= PRICE.remove; removed = true;
+      G.gold -= pr(PRICE.remove); removed = true;
       G.deck = G.deck.filter(x=>x.uid!==c.uid);
       $('#shopSay').textContent = `「${CARDS[c.id].name}」 카드는 제가 잘 재활용할게요. 삐빅!`;
       render(); updateTop();
+    };
+    $('#askBtn').onclick = async ()=>{
+      if(asked) return; asked = true;
+      const el = document.createElement('div'); el.className = 'qBoss'; el.style.filter = 'none'; el.innerHTML = pic(A.ui('merchant'), '🤖');
+      const ok = await askQuiz(null, el, {title:'고물상 로봇의 기술 질문', win:'맞히면 모든 물건을 25% 할인해 줘요', lose:'할인은 받지 못했어요.', okLabel:'할인 받기'});
+      $('#reward').classList.remove('on');
+      if(ok) disc = .75;
+      $('#shopSay').textContent = ok ? '삐빅! 기술을 잘 아는 손님에게는 모두 25% 할인!' : '삐-빅. 아쉽네요. 풀이를 잘 읽어 두세요!';
+      render(); updateTop(); saveRun();
     };
   };
   $('#shopBot').innerHTML = pic(A.ui('merchant'), '<span class="evEmo">🤖</span>');
@@ -2723,6 +2825,7 @@ function heal(n){
 function killFx(e){
   G.stats.kills++;
   const img = cxKey(e.key); codex[img] = (codex[img]||0)+1; store.set('codex', codex);
+  G.stats.solved = G.stats.solved || []; if(!G.stats.solved.includes(img)) G.stats.solved.push(img);
   const el = enemyEl(e); el.classList.add('dead'); el.classList.remove('aim','aimable');
   const body = el.querySelector('.body'), [x,y] = center(body);
   burst(x, y, ['#fff','#ffd27a','#ff7a4a','#9a9a9a'], 50, {speed:9});
@@ -2799,7 +2902,7 @@ async function victory(){
   rays.remove();
   if(hasRelic('dna') && G.hp<G.maxHp){ relicPing('dna'); heal(6); await sleep(500) }
   const kind = B.kind, region = B.region; B = null;
-  if(kind==='boss') return G.act<LAST_ACT ? advance() : endGame(true);
+  if(kind==='boss'){ await actSummary(); return G.act<LAST_ACT ? advance() : endGame(true) }
   let gold = kind==='elite' ? rand(28,36) : rand(12,18);
   gold = Math.round(gold*(ACT_GOLD[G.act]||1));
   if(hasRelic('magnet')) gold += 15;
@@ -2816,6 +2919,12 @@ async function bossRage(){
   await sleep(300);
   await talk(boss.key==='core' ? STORY.coreRage : boss.key==='titan' ? STORY.titanRage : STORY.rage);
   const body = enemyEl(boss).querySelector('.body');
+  if(QUIZ[boss.key] && await bossQuiz(boss)){   // 약점을 맞히면 분노를 막고 취약·약화를 걸어요
+    await banner('약점 공략!');
+    body.animate([{filter:'none'},{filter:'brightness(2.4) saturate(0)'},{filter:'none'}],{duration:600,easing:'steps(5)'});
+    addStatus(boss,'vuln',2); await sleep(250); addStatus(boss,'weak',2); updateEnemy(boss, true);
+    return false;
+  }
   shake($('#battle'), 14, 500); vignette();
   body.animate([{filter:'none'},{filter:'brightness(2) sepia(1) hue-rotate(-20deg) saturate(4)'},{filter:'none'}],{duration:700,easing:'steps(6)'});
   enemyEl(boss).classList.add('rage');
@@ -2966,51 +3075,468 @@ const QUIZ = {
      e:'제3각법에서는 정면도를 가운데 두고 위에 평면도, 오른쪽에 우측면도를 그려요.'},
   ]},
 };
-const quizRegion = r=>{ const k = baseRegion(r); return QUIZ[k]&&k!=='solve' ? k : pick(Object.keys(QUIZ).filter(k=>k!=='solve')) };
+// ---- 더 많은 문제: 기존 문제 번호(오답 노트)가 바뀌지 않게 뒤에 붙여요 ----
+const MORE_Q = {
+  factory:[
+    {q:'가열한 금속을 해머나 프레스로 두드려 모양을 만들고, 조직을 치밀하게 해 강하게 만드는 가공법은?', a:['단조','주조','압연','인발'],
+     e:'단조는 두드려서 만들어요. 금속 속 조직이 촘촘해져 튼튼하므로 공구나 자동차 크랭크축 같은 부품에 써요.'},
+    {q:'회전하는 두 롤러 사이로 금속을 통과시켜 얇은 판이나 긴 봉으로 만드는 가공법은?', a:['압연','단조','인발','주조'],
+     e:'압연은 롤러로 눌러 늘리는 방법이에요. 철판, 알루미늄 포일, 레일 등을 만들어요.'},
+    {q:'금속 재료를 작은 구멍(다이)으로 잡아당겨 가늘고 긴 철사나 전선을 만드는 가공법은?', a:['인발','압출','압연','주조'],
+     e:'인발은 「당겨서」 뽑고, 압출은 「밀어서」 뽑아내요. 구리 전선은 인발로 만들어요.'},
+    {q:'재료를 구멍(다이)으로 밀어내어 알루미늄 창틀처럼 같은 단면이 길게 이어진 제품을 만드는 가공법은?', a:['압출','인발','단조','프레스 가공'],
+     e:'압출은 치약을 짜듯 재료를 밀어내요. 복잡한 단면도 한 번에 길게 만들 수 있어요.'},
+    {q:'단조·압연·인발·압출처럼 금속에 힘을 주어 모양을 바꾸고, 힘을 빼도 그 모양이 남는 성질을 이용한 가공을 통틀어 무엇이라 할까?', a:['소성 가공','절삭 가공','접합 가공','표면 처리'],
+     e:'힘을 받아 변한 모양이 그대로 남는 성질을 소성이라고 해요. 재료를 깎아 내지 않아 버리는 양이 적어요.'},
+    {q:'선반·밀링·드릴처럼 공구로 재료를 깎아 내어 원하는 모양과 치수를 만드는 가공은?', a:['절삭 가공','소성 가공','주조','용접'],
+     e:'절삭 가공은 정밀하게 만들 수 있지만 깎여 나가는 부스러기(칩)가 생겨요.'},
+    {q:'두 금속을 열로 녹여 하나로 이어 붙이는 접합 방법은?', a:['용접','리벳 접합','볼트 접합','접착제 접합'],
+     e:'용접은 이음부를 녹여 붙이므로 튼튼하고 물이 새지 않아 배, 다리, 자동차를 만들 때 많이 써요.'},
+    {q:'금속을 두드리면 얇게 넓게 펴지는 성질은?', a:['전성','연성','취성','탄성'],
+     e:'얇게 펴지는 성질은 전성(알루미늄 포일), 가늘고 길게 늘어나는 성질은 연성(구리 전선)이에요.'},
+    {q:'두 가지 이상의 금속을 섞어 녹슬지 않게 하거나 더 단단하게 만든 재료(스테인리스강·황동 등)는?', a:['합금','순금속','세라믹','목재'],
+     e:'스테인리스강은 철에 크로뮴·니켈을 섞어 잘 녹슬지 않아요. 황동은 구리와 아연의 합금이에요.'},
+    {q:'열을 가하면 다시 부드러워져 모양을 바꿀 수 있어 재활용하기 쉬운 플라스틱은?', a:['열가소성 플라스틱','열경화성 플라스틱','세라믹','합판'],
+     e:'페트병·비닐은 열가소성이에요. 열경화성 플라스틱(멜라민 그릇 등)은 한 번 굳으면 다시 녹지 않아요.'},
+    {q:'녹인 플라스틱을 금형 안에 높은 압력으로 밀어 넣어 굳혀, 같은 모양을 빠르게 많이 만드는 방법은?', a:['사출 성형','압연','단조','인발'],
+     e:'장난감 블록, 병뚜껑, 휴대 전화 케이스 같은 플라스틱 제품을 사출 성형으로 대량 생산해요.'},
+    {q:'일반적인 제품 제조 과정에서 「조립」 다음 단계는?', a:['검사','가공','재료 확보','설계'],
+     e:'재료 확보 → 가공 → 조립 → 검사 → 포장 순서예요. 검사에서 불량품을 골라내요.'},
+  ],
+  site:[
+    {q:'위에서 누르는 힘을 둥근 곡선을 따라 양옆으로 나누어 전달하는 구조는?', a:['아치 구조','트러스 구조','현수 구조','조적 구조'],
+     e:'아치는 누르는 힘을 곡선을 따라 양쪽 땅으로 보내요. 돌다리와 터널 입구에서 볼 수 있어요.'},
+    {q:'높은 주탑 사이에 건 케이블에 다리 상판을 매달아, 아주 긴 거리를 잇는 다리 구조는?', a:['현수 구조','아치 구조','조적 구조','트러스 구조'],
+     e:'현수교는 케이블이 당기는 힘으로 상판을 붙잡아요. 광안대교, 이순신대교가 현수교예요.'},
+    {q:'나무나 철골처럼 가늘고 긴 기둥과 보를 짜 맞추어 만드는 구조(한옥 등)는?', a:['가구식 구조','조적 구조','일체식 구조','현수 구조'],
+     e:'가구식 구조는 기둥과 보를 짜 맞춰 뼈대를 만들어요. 한옥과 철골 건물이 여기에 속해요.'},
+    {q:'철근 콘크리트로 기둥·보·바닥을 하나로 이어 굳혀 만든 구조는?', a:['일체식 구조','가구식 구조','조적 구조','현수 구조'],
+     e:'일체식 구조는 전체가 한 덩어리로 굳어 튼튼해요. 아파트와 학교 건물에 많이 써요.'},
+    {q:'건물에 댐퍼 같은 장치를 달아 지진의 흔들림을 흡수해 줄이는 구조는?', a:['제진 구조','면진 구조','내진 구조','조적 구조'],
+     e:'내진은 튼튼하게 버티고, 제진은 장치로 흔들림을 흡수하고, 면진은 땅의 흔들림을 덜 전해요.'},
+    {q:'기둥과 벽을 튼튼하게 만들어 지진의 힘을 건물 자체가 버티게 하는 구조는?', a:['내진 구조','면진 구조','제진 구조','현수 구조'],
+     e:'내진 구조는 철근을 촘촘히 넣거나 벽을 보강해 건물이 무너지지 않게 버텨요.'},
+    {q:'건설 과정 중, 완성된 건물을 점검하고 고쳐서 오래 안전하게 쓰도록 하는 단계는?', a:['유지 관리','시공','설계','계획'],
+     e:'유지 관리를 잘하면 건물과 다리를 더 오래, 더 안전하게 쓸 수 있어요.'},
+    {q:'도로·철도·항만·댐처럼 생활과 산업의 바탕이 되는 시설물을 무엇이라 할까?', a:['토목 구조물','건축 구조물','플랜트 구조물','실내 구조물'],
+     e:'건설 구조물은 건축 구조물(건물), 토목 구조물(도로·다리·댐), 플랜트 구조물(발전소·공장 설비)로 나눌 수 있어요.'},
+    {q:'시멘트·모래·물을 섞어 만들며 벽돌을 붙이거나 벽에 바르는 데 쓰는 재료는?', a:['모르타르','콘크리트','아스팔트','석고 보드'],
+     e:'모르타르에 자갈까지 섞으면 콘크리트가 돼요.'},
+    {q:'공장에서 미리 만든 방(모듈)을 현장으로 옮겨 조립하듯 짓는 건축 방법은?', a:['모듈러 건축','조적 건축','현장 타설','흙집 짓기'],
+     e:'모듈러 건축은 공사 기간이 짧고 날씨의 영향을 덜 받으며, 건설 폐기물도 줄일 수 있어요.'},
+  ],
+  road:[
+    {q:'엔진이나 모터에서 만든 힘을 바퀴까지 전달하는 장치는?', a:['동력 전달 장치','조향 장치','현가 장치','제동 장치'],
+     e:'변속기, 축, 차동 장치 같은 동력 전달 장치가 엔진의 힘을 바퀴로 보내요.'},
+    {q:'한 번에 많은 화물을 싸게 먼 거리까지 나를 수 있지만 속도가 느린 수송 방법은?', a:['해상 수송','항공 수송','도로 수송','파이프라인'],
+     e:'큰 배는 컨테이너 수천 개를 한 번에 실어 나를 수 있어 나라 사이의 무역에 많이 써요.'},
+    {q:'가장 빠르지만 운송 비용이 비싸, 급한 화물이나 사람을 멀리 나를 때 쓰는 수송 방법은?', a:['항공 수송','해상 수송','철도 수송','도로 수송'],
+     e:'항공 수송은 빠르지만 연료를 많이 쓰고 실을 수 있는 양이 적어요.'},
+    {q:'무거운 배가 물에 뜰 수 있게 해 주는 힘은?', a:['부력','양력','추력','마찰력'],
+     e:'배는 밀어낸 물의 무게만큼 위로 미는 힘(부력)을 받아 떠요.'},
+    {q:'비행기 날개 위아래를 흐르는 공기의 차이로 생겨 비행기를 위로 들어 올리는 힘은?', a:['양력','부력','중력','항력'],
+     e:'날개 모양 덕분에 위쪽 공기는 빠르고 압력이 낮아져, 날개를 위로 들어 올리는 양력이 생겨요.'},
+    {q:'연료를 기관 안(실린더)에서 직접 태워 힘을 얻는 기관은?', a:['내연 기관','외연 기관','전동기','풍차'],
+     e:'자동차 엔진은 내연 기관이에요. 증기 기관은 밖(보일러)에서 연료를 태우는 외연 기관이에요.'},
+    {q:'카메라·레이더 같은 센서와 인공지능으로 주변을 인식해 스스로 달리는 자동차는?', a:['자율 주행 자동차','하이브리드 자동차','디젤 자동차','증기 자동차'],
+     e:'자율 주행 자동차는 센서로 차선·신호·사람을 알아보고 스스로 판단해 운전해요.'},
+    {q:'전기 자동차는 무엇에 저장한 에너지로 모터를 돌려 달릴까?', a:['배터리(축전지)에 저장한 전기','휘발유','경유','석탄'],
+     e:'전기 자동차는 달릴 때 배기가스가 나오지 않아요. 전기를 만드는 방법까지 친환경이면 더 좋아요.'},
+    {q:'4행정 기관에서 피스톤이 내려가며 공기와 연료를 실린더 안으로 빨아들이는 행정은?', a:['흡입 행정','압축 행정','폭발 행정','배기 행정'],
+     e:'흡입(빨아들이기) → 압축(누르기) → 폭발(힘 만들기) → 배기(내보내기) 순서예요.'},
+  ],
+  net:[
+    {q:'학교나 건물처럼 좁은 지역 안의 컴퓨터를 연결한 통신망은?', a:['근거리 통신망(LAN)','광역 통신망(WAN)','위성 통신망','해저 케이블망'],
+     e:'근거리 통신망(LAN)끼리 다시 이어 넓은 지역을 연결하면 광역 통신망(WAN)이 돼요.'},
+    {q:'전선 없이 전파를 이용해 정보를 주고받는 통신은?', a:['무선 통신','유선 통신','광통신','전력선 통신'],
+     e:'휴대 전화, 와이파이, 블루투스가 모두 무선 통신이에요.'},
+    {q:'인공위성을 거쳐 바다·산·섬처럼 먼 곳까지 넓게 정보를 보내는 통신은?', a:['위성 통신','근거리 통신','유선 전화','광섬유 통신'],
+     e:'위성 통신은 넓은 지역에 한꺼번에 방송하거나, 배·비행기와 통신할 때 써요.'},
+    {q:'정보를 0과 1로 나타내 잡음에 강하고 복사·저장이 쉬운 신호는?', a:['디지털 신호','아날로그 신호','빛 신호','소리 신호'],
+     e:'디지털 신호는 여러 번 복사해도 품질이 떨어지지 않아요.'},
+    {q:'다른 사람이 만든 글·그림·음악·사진 같은 창작물에 대해 만든 사람이 갖는 권리는?', a:['저작권','초상권','상표권','소유권'],
+     e:'남의 창작물을 쓸 때는 허락을 받거나, 출처를 밝히고 허용된 범위 안에서 써야 해요.'},
+    {q:'실제 장면 위에 가상의 정보나 그림을 겹쳐 보여 주는 기술은?', a:['증강 현실(AR)','가상 현실(VR)','빅데이터','블록체인'],
+     e:'가상 현실(VR)은 완전히 가상인 세계를, 증강 현실(AR)은 현실에 정보를 덧붙여 보여 줘요.'},
+    {q:'자료를 인터넷 서버에 저장해 두고 언제 어디서나 여러 기기로 꺼내 쓰는 서비스는?', a:['클라우드 컴퓨팅','근거리 통신망','방화벽','USB 메모리'],
+     e:'클라우드에 저장하면 기기가 고장 나도 자료를 지킬 수 있지만, 비밀번호 관리가 중요해요.'},
+    {q:'중요한 파일을 미리 다른 저장 장치에 복사해 두어 고장이나 랜섬웨어에 대비하는 것은?', a:['백업','포맷','업로드 금지','캐시'],
+     e:'백업을 해 두면 파일이 잠기거나 지워져도 다시 되살릴 수 있어요.'},
+    {q:'인터넷에서 지켜야 할 바른 태도로 알맞지 않은 것은?', a:['다른 사람의 사진을 허락 없이 퍼뜨린다','남을 존중하는 말을 쓴다','출처를 밝히고 자료를 쓴다','개인 정보를 함부로 올리지 않는다'],
+     e:'허락 없이 남의 사진을 올리면 초상권과 개인 정보를 침해할 수 있어요.'},
+  ],
+  farm:[
+    {q:'같은 땅에 같은 작물을 해마다 심으면 생기는 피해를 줄이려고, 작물을 바꿔 가며 심는 방법은?', a:['윤작(돌려짓기)','연작(이어짓기)','수경 재배','접목'],
+     e:'윤작을 하면 땅의 양분이 고르게 쓰이고, 특정 병해충이 늘어나는 것을 막을 수 있어요.'},
+    {q:'뿌리가 튼튼한 식물(대목)에 원하는 품종의 줄기나 눈(접수)을 붙여 기르는 방법은?', a:['접목','삽목','교배','수경 재배'],
+     e:'접목을 하면 병에 강한 뿌리와 맛있는 열매의 장점을 함께 얻을 수 있어요(수박·사과 등).'},
+    {q:'서로 다른 좋은 성질을 가진 품종을 교배해 더 나은 새 품종을 만드는 것은?', a:['품종 개량(육종)','조직 배양','발효','윤작'],
+     e:'병에 강하고 수확량이 많은 벼 품종도 오랜 품종 개량으로 만들어졌어요.'},
+    {q:'비닐하우스·유리 온실처럼 시설 안에서 온도와 습도를 조절해 계절과 관계없이 작물을 기르는 농업은?', a:['시설 농업','노지 재배','화전 농업','유목'],
+     e:'시설 농업으로 겨울에도 딸기·토마토 같은 채소와 과일을 얻을 수 있어요.'},
+    {q:'바다나 강에서 물고기·조개·김 등을 직접 길러 얻는 것은?', a:['양식','어로(고기잡이)','축산','임업'],
+     e:'양식은 수산 자원을 안정적으로 얻는 방법이에요. 물이 오염되지 않게 관리해야 해요.'},
+    {q:'미생물로 오염된 땅이나 물속의 해로운 물질을 분해해 깨끗하게 만드는 기술은?', a:['생물 정화','화학 소독','매립','소각'],
+     e:'기름에 오염된 바다나 땅을 미생물이 분해하도록 돕는 것이 생물 정화(바이오 정화)예요.'},
+    {q:'미생물이나 세포 같은 생물을 이용해 만든 인슐린·백신 같은 약은?', a:['바이오 의약품','합성 의약품','한약재','건강 기능 식품'],
+     e:'유전자 재조합 기술로 미생물이 사람에게 필요한 단백질(인슐린 등)을 만들게 해요.'},
+    {q:'식품을 낮은 온도로 얼려 미생물이 자라지 못하게 해서 오래 보관하는 방법은?', a:['냉동','건조','염장','훈연'],
+     e:'건조는 수분을 없애고, 염장은 소금으로, 냉동은 낮은 온도로 미생물이 자라는 것을 막아요.'},
+  ],
+  solve:[
+    {q:'본격적으로 만들기 전에 아이디어가 잘 작동하는지 확인하려고 간단히 만들어 보는 모형은?', a:['시제품(프로토타입)','완제품','설명서','견적서'],
+     e:'시제품으로 시험해 보고 문제를 찾아 고치면 실패를 줄일 수 있어요.'},
+    {q:'새로운 발명을 정해진 기간 동안 발명한 사람만 쓸 수 있게 나라가 인정해 주는 권리는?', a:['특허권','저작권','초상권','상표권'],
+     e:'특허권은 발명을 보호해 더 많은 사람이 새 기술을 만들도록 북돋워요.'},
+    {q:'기술 시스템에서 결과(출력)를 확인해 다시 입력이나 과정에 반영하는 것은?', a:['되먹임(피드백)','입력','과정','출력'],
+     e:'입력 → 과정 → 출력에 되먹임이 더해지면 시스템이 스스로 결과를 조절할 수 있어요(예: 자동 온도 조절기).'},
+  ],
+};
+for(const k in MORE_Q) QUIZ[k].list.push(...MORE_Q[k]);
+// ---- 특별 문제: 보스 약점 · 탐사 판단 (지역 퀴즈에는 섞이지 않아요) ----
+Object.assign(QUIZ, {
+  boss:{field:'환경', title:'보스 약점 퀴즈', c:'#ff7a4a', special:true, list:[
+    {q:'쓰레기를 줄이는 3R 활동이 아닌 것은?', a:['한 번 쓰고 버리는 물건을 많이 산다','쓰레기를 줄인다(Reduce)','다시 쓴다(Reuse)','재활용한다(Recycle)'],
+     e:'줄이기·다시 쓰기·재활용하기(3R)로 버려지는 자원을 줄여요.'},
+    {q:'다 쓴 물건을 녹이거나 분해해 새 제품의 원료로 다시 쓰는 것은?', a:['재활용','매립','소각','방류'],
+     e:'재활용하려면 종류별로 깨끗하게 분리배출하는 것이 가장 중요해요.'},
+    {q:'플라스틱 쓰레기가 잘게 부서져 바다와 생물 몸속까지 퍼지는 아주 작은 조각은?', a:['미세 플라스틱','미세 먼지','중금속','온실가스'],
+     e:'플라스틱은 자연에서 잘 분해되지 않아요. 사용을 줄이고 제대로 분리배출해야 해요.'},
+  ]},
+  core:{field:'정보통신·에너지', title:'보스 약점 퀴즈', c:'#7fd1ff', special:true, list:[
+    {q:'운영 체제와 프로그램의 보안 업데이트를 꼭 해야 하는 까닭은?', a:['알려진 보안 허점을 고쳐 해킹을 막으려고','화면을 예쁘게 하려고','인터넷을 느리게 하려고','파일 크기를 늘리려고'],
+     e:'해커는 업데이트하지 않은 프로그램의 허점을 노려요. 업데이트로 그 허점을 막아요.'},
+    {q:'한 곳이 고장 나도 전체가 멈추지 않도록 일을 여러 컴퓨터(장소)에 나누어 맡기는 방식은?', a:['분산 시스템','중앙 집중 시스템','단일 서버','수작업 처리'],
+     e:'한곳에 모든 것을 맡기면 그곳이 멈출 때 전체가 멈춰요. 나누어 두면 위험이 줄어요.'},
+    {q:'비밀번호를 입력한 뒤, 휴대 전화로 받은 인증 번호처럼 한 번 더 확인하는 보안 방법은?', a:['2단계 인증','자동 로그인','비밀번호 공유','쿠키 저장'],
+     e:'비밀번호가 새어 나가도 두 번째 확인이 있어 계정을 지킬 수 있어요.'},
+  ]},
+  titan:{field:'에너지·환경', title:'보스 약점 퀴즈', c:'#ff9a3d', special:true, list:[
+    {q:'석탄·석유처럼 화석 연료를 태울 때 많이 나와 지구 온난화의 주된 원인이 되는 기체는?', a:['이산화 탄소','산소','질소','수소'],
+     e:'이산화 탄소 같은 온실가스가 늘면 지구의 평균 기온이 올라가요.'},
+    {q:'햇빛·바람·물처럼 계속 다시 얻을 수 있어 고갈되지 않는 에너지는?', a:['재생 에너지','화석 에너지','석탄 에너지','석유 에너지'],
+     e:'재생 에너지는 온실가스를 거의 내지 않지만, 날씨에 따라 발전량이 달라지는 단점이 있어요.'},
+    {q:'정보 통신 기술로 전기를 만드는 곳과 쓰는 곳이 정보를 주고받아 전기를 효율적으로 나눠 쓰는 전력망은?', a:['스마트 그리드','송전탑','변압기','전봇대'],
+     e:'스마트 그리드는 전기가 남거나 모자라는 것을 미리 알고 조절해 대정전을 막아요.'},
+    {q:'남는 전기를 저장했다가 필요할 때 꺼내 쓰게 해 주는 장치는?', a:['에너지 저장 장치(ESS)','발전기','전동기','변속기'],
+     e:'에너지 저장 장치는 태양광·풍력처럼 들쭉날쭉한 전기를 고르게 쓰도록 도와줘요.'},
+  ]},
+  ev:{field:'탐사 판단', title:'탐사 기술 판단', c:'#7dff9a', special:true, list:[
+    {ev:'conveyor', q:'공장 기계가 갑자기 멈추지 않도록, 고장 나기 전에 정해진 때마다 점검하고 부품을 바꾸는 활동은?', a:['예방 정비(정기 점검)','고장 난 뒤에만 고치기','쉬지 않고 계속 돌리기','설비를 모두 새로 사기'],
+     e:'미리 점검하면 큰 고장과 사고를 막고 기계를 더 오래 쓸 수 있어요.'},
+    {ev:'bridge', q:'적은 재료로 임시 다리를 튼튼하게 세우려면 부재를 어떤 모양으로 짜는 것이 좋을까?', a:['삼각형(트러스)','사각형','둥근 고리 하나','긴 막대 하나'],
+     e:'삼각형은 힘을 받아도 모양이 잘 변하지 않아서 트러스 구조로 다리와 지붕을 튼튼하게 만들어요.'},
+    {ev:'garage', q:'전기 자동차에서 떼어 낸 다 쓴 배터리를 다루는 방법으로 가장 알맞은 것은?', a:['에너지 저장 장치로 다시 쓰거나 금속을 회수해 재활용한다','땅에 묻는다','불에 태운다','강물에 버린다'],
+     e:'성능이 조금 떨어진 배터리도 전기를 저장하는 장치로 다시 쓰고, 마지막에는 리튬·니켈 같은 금속을 회수해요.'},
+    {ev:'phish', q:'모르는 곳에서 「당첨! 지금 링크를 누르세요」 문자를 받았을 때 알맞은 행동은?', a:['링크를 누르지 않고 삭제하거나 신고한다','링크를 눌러 확인해 본다','개인 정보를 입력한다','친구들에게 전달한다'],
+     e:'피싱은 가짜 링크로 개인 정보와 돈을 빼 가요. 의심되면 누르지 말고 신고해요.'},
+    {ev:'well', q:'모래·자갈·숯으로 간이 정수 장치를 만들 때, 물이 먼저 지나는 위쪽부터 알맞게 쌓은 순서는?', a:['굵은 자갈 → 고운 모래 → 숯','숯 → 고운 모래 → 굵은 자갈','고운 모래 → 숯 → 굵은 자갈','숯 → 굵은 자갈 → 고운 모래'],
+     e:'굵은 자갈이 큰 찌꺼기를, 모래가 작은 알갱이를 거르고, 숯이 냄새와 색을 빨아들여요. 거른 물도 끓여 마셔야 안전해요.'},
+    {ev:'printer', q:'3D 프린터로 물건을 출력하려면 가장 먼저 필요한 것은?', a:['3D 모델링으로 만든 디지털 설계 파일','쇳물을 부을 거푸집','완성된 금형','손으로 그린 그림 한 장'],
+     e:'3D 모델링으로 만든 입체 파일을 얇은 층으로 나눈 뒤, 프린터가 한 층씩 쌓아 출력해요.'},
+    {ev:'solar', q:'태양광 발전은 어떤 에너지를 전기 에너지로 바꿀까?', a:['빛 에너지','바람의 운동 에너지','물의 위치 에너지','땅속의 열에너지'],
+     e:'태양 전지는 햇빛을 받으면 바로 전기를 만들어요. 연료가 필요 없고 온실가스를 내지 않아요.'},
+    {ev:'lab', q:'연구 기록을 모아 몬스터가 생긴 원인을 조사하는 것은 기술적 문제 해결 과정의 어느 단계일까?', a:['정보 수집','실행','평가','해결 방안 선정'],
+     e:'문제와 관련된 자료와 사례를 모아야 좋은 해결 방안을 떠올릴 수 있어요.'},
+    {ev:'supply', q:'보급품을 드론으로 배송할 때의 좋은 점으로 알맞은 것은?', a:['길이 막히거나 험한 곳에도 빠르게 보낼 수 있다','아주 무거운 화물도 한 번에 나른다','날씨와 상관없이 언제나 날 수 있다','전기나 연료가 필요 없다'],
+     e:'드론은 도로 사정과 관계없이 빠르게 날아가지만, 실을 수 있는 무게와 비행 시간이 짧고 날씨의 영향을 받아요.'},
+  ]},
+});
+const quizRegion = r=>{ const k = r ? baseRegion(r) : null; return k && QUIZ[k] && k!=='solve' && !QUIZ[k].special ? k : pick(Object.keys(QUIZ).filter(k=>k!=='solve' && !QUIZ[k].special)) };
 const quizTitle = k=>QUIZ[k].title || `${QUIZ[k].field} 기술 퀴즈`;
 const quizColor = k=>QUIZ[k].c || (REGIONS[k]||{}).c || '#ffd34d';
 const SOLVE_RATE = .4;     // 퀴즈 열 번 중 네 번쯤은 「기술적 문제 해결」 문제가 나와요
-function nextQuiz(region){
+function nextQuiz(region, force){
   const leftOf = k=>QUIZ[k].list.map((_,i)=>`${k}-${i}`).filter(id=>!G.quiz.asked.includes(id));
-  const k = Math.random()<SOLVE_RATE ? 'solve' : quizRegion(region), list = QUIZ[k].list;
+  const k = force || (Math.random()<SOLVE_RATE ? 'solve' : quizRegion(region)), list = QUIZ[k].list;
   let left = leftOf(k);
   if(!left.length){ G.quiz.asked = G.quiz.asked.filter(id=>!id.startsWith(k+'-')); left = list.map((_,i)=>`${k}-${i}`) }
   const id = pick(left); G.quiz.asked.push(id);
   return {id, k, ...list[+id.split('-')[1]]};
 }
 const quizOf = id=>{ const [k,i] = id.split('-'); return QUIZ[k] && QUIZ[k].list[+i] ? {id, k, ...QUIZ[k].list[+i]} : null };
-// 카드를 고른 뒤 문제를 풀어요. 맞히면 true
-function askQuiz(region, cardEl){
+// 푼 결과를 기록해요: 분야별 정답 수, 오답 노트
+function markQuiz(qz, ok, review=false){
+  G.quiz.n++; if(ok) G.quiz.ok++;
+  const by = G.quiz.by = G.quiz.by || {}, f = by[qz.k] = by[qz.k] || [0,0];
+  f[1]++; if(ok) f[0]++;
+  if(!ok && !G.quiz.wrong.includes(qz.id)) G.quiz.wrong.push(qz.id);
+  if(ok && review) G.quiz.wrong = G.quiz.wrong.filter(id=>id!==qz.id);
+}
+// 문제를 풀어요(카드·회복·할인·보스 약점). 맞히면 true
+// o: {k 분야 고정, id 문제 고정, review 오답 복습, title, win 맞히면, lose 틀리면, okLabel}
+function askQuiz(region, cardEl, o={}){
   return new Promise(done=>{
-    const qz = nextQuiz(region), opts = shuffle(qz.a.map((t,i)=>({t, ok:i===0})));
+    const qz = (o.id && quizOf(o.id)) || nextQuiz(region, o.k), opts = shuffle(qz.a.map((t,i)=>({t, ok:i===0})));
     const ov = $('#reward');
     ov.innerHTML = `<div class="quiz panel" role="dialog" aria-label="기술 퀴즈">
       <div class="qCard" id="qCard"></div>
       <div class="qMain">
-        <div class="qField" style="--c:${quizColor(qz.k)}">${quizTitle(qz.k)} <small>맞히면 카드를 얻어요</small></div>
+        <div class="qField" style="--c:${quizColor(qz.k)}">${o.title || quizTitle(qz.k)} <small>${o.win || '맞히면 카드를 얻어요'}</small></div>
         <p class="qQ">${qz.q}</p>
         <div class="qOpts">${opts.map((o,i)=>`<button class="qOpt" data-i="${i}"><b>${i+1}</b>${o.t}</button>`).join('')}</div>
         <div class="qExp" id="qExp" hidden></div>
         <div class="rowBtns"><button class="btn" id="qNext" hidden>계속</button></div>
       </div></div>`;
-    $('#qCard').append(cardEl);
+    if(cardEl) $('#qCard').append(cardEl); else $('#qCard').remove();
     ov.classList.add('on');
     $$('.qOpt').forEach(b=>b.onclick=()=>{
-      const o = opts[+b.dataset.i];
+      const ch = opts[+b.dataset.i];
       $$('.qOpt').forEach((x,i)=>{ x.disabled = true; if(opts[i].ok) x.classList.add('right') });
-      if(!o.ok) b.classList.add('wrong');
-      G.quiz.n++; if(o.ok) G.quiz.ok++; else if(!G.quiz.wrong.includes(qz.id)) G.quiz.wrong.push(qz.id);
+      if(!ch.ok) b.classList.add('wrong');
+      markQuiz(qz, ch.ok, !!o.review);
       const rightT = opts.find(x=>x.ok).t;
-      $('#qExp').innerHTML = o.ok ? `<b class="ok">정답!</b> ${qz.e}` : `<b class="no">아쉬워요</b> 정답은 「${rightT}」 — ${qz.e}<br><small>이 문제는 오답 노트에 담겼어요. 카드는 얻지 못했어요.</small>`;
+      $('#qExp').innerHTML = ch.ok ? `<b class="ok">정답!</b> ${qz.e}${o.review?'<br><small>오답 노트에서 지웠어요.</small>':''}` : `<b class="no">아쉬워요</b> 정답은 「${rightT}」 — ${qz.e}<br><small>이 문제는 오답 노트에 담겼어요. ${o.lose || '카드는 얻지 못했어요.'}</small>`;
       $('#qExp').hidden = false;
-      const nb = $('#qNext'); nb.hidden = false; nb.textContent = o.ok ? '카드 받기' : '계속';
-      if(o.ok){ const [x,y] = center(b); burst(x, y, ['#7dff9a','#fff','#ffd34d'], 40, {speed:6}) }
-      else { shake(b, 8, 300); $('#qCard').classList.add('lost') }
+      const nb = $('#qNext'); nb.hidden = false; nb.textContent = ch.ok ? (o.okLabel || '카드 받기') : '계속';
+      if(ch.ok){ const [x,y] = center(b); burst(x, y, ['#7dff9a','#fff','#ffd34d'], 40, {speed:6}) }
+      else { shake(b, 8, 300); const qc = $('#qCard'); if(qc) qc.classList.add('lost') }
       nb.focus();
-      nb.onclick = ()=>done(o.ok);
+      nb.onclick = ()=>done(ch.ok);
     });
   });
 }
+
+// 회복 카드(퀴즈 화면 왼쪽에 놓아요)
+function healEl(n, sub='카드 대신 한 번'){
+  const el = document.createElement('div'); el.className = 'healCard';
+  el.innerHTML = `<span class="hh">❤</span><b>체력 +${n}</b><small>${sub}</small>`;
+  return el;
+}
+// 보스 약점 퀴즈: 분노하려는 순간 한 번
+async function bossQuiz(boss){
+  const d = ENEMIES[boss.key], el = document.createElement('div');
+  el.className = 'qBoss'; el.innerHTML = pic(A.mon(monImg(d.img)), d.emo);
+  const ok = await askQuiz(null, el, {k:boss.key, title:`보스 약점 퀴즈 · ${d.name}`, win:'맞히면 분노를 막고 약점(취약·약화)을 드러내요', lose:'분노를 막지 못했어요!', okLabel:'약점 공략!'});
+  $('#reward').classList.remove('on'); updateTop();
+  return ok;
+}
+// 탐사 사건 안에서 바로 푸는 기술 판단 문제
+function inlineQuiz(box, id){
+  return new Promise(done=>{
+    const qz = quizOf(id); if(!qz) return done(false);
+    const bonus = Math.round(15*(ACT_GOLD[G.act]||1));
+    const opts = shuffle(qz.a.map((t,i)=>({t, ok:i===0})));
+    box.innerHTML = `<div class="evq"><small>🔧 기술 판단 · 맞히면 부품 +${bonus}</small><p>${qz.q}</p>
+      <div class="evqOpts">${opts.map((x,i)=>`<button data-i="${i}">${x.t}</button>`).join('')}</div><p class="evqExp" hidden></p></div>`;
+    const bs = [...box.querySelectorAll('.evqOpts button')];
+    bs.forEach(b=>b.onclick=()=>{
+      const ch = opts[+b.dataset.i];
+      bs.forEach((x,i)=>{ x.disabled = true; if(opts[i].ok) x.classList.add('right') });
+      if(!ch.ok){ b.classList.add('wrong'); shake(b, 8, 300) } else { const [x,y] = center(b); burst(x, y, ['#7dff9a','#fff','#ffd34d'], 30, {speed:6}); gainGold(bonus) }
+      markQuiz(qz, ch.ok);
+      const ex = box.querySelector('.evqExp'); ex.hidden = false;
+      ex.innerHTML = ch.ok ? `<b class="ok">정답! 부품 +${bonus}</b> ${qz.e}` : `<b class="no">아쉬워요</b> 정답은 「${qz.a[0]}」 — ${qz.e}`;
+      $('#evStatus').innerHTML = statusLine(); updateTop();
+      const go = document.createElement('button'); go.className = 'btn'; go.textContent = '계속'; go.style.alignSelf = 'flex-end';
+      box.querySelector('.evq').append(go); go.focus();
+      go.onclick = ()=>done(ch.ok);
+    });
+  });
+}
+
+/* ---------- 설계실: 순서 맞추기 · 짝 맞추기 ---------- */
+const PUZ_ORDER = [
+  {t:'기술적 문제 해결 과정', s:['문제 확인','정보 수집','해결 방안 탐색','해결 방안 선정','해결 방안 구체화','실행','평가']},
+  {t:'제품의 제조 과정', s:['재료 확보','가공','조립','검사','포장']},
+  {t:'건설 과정', s:['계획','설계','시공','유지 관리']},
+  {t:'4행정 기관의 순서', s:['흡입','압축','폭발(동력)','배기']},
+  {t:'통신이 이루어지는 과정', s:['정보 입력','송신','전송','수신','정보 출력']},
+  {t:'김치(발효 식품) 만들기', s:['배추 손질','소금에 절이기','양념 버무리기','숙성(발효)']},
+];
+const PUZ_PAIR = [
+  {t:'금속 가공법', p:[['주조','녹여서 틀에 부어 굳힌다'],['단조','두드려서 모양을 만든다'],['압연','롤러 사이로 눌러 판을 만든다'],['인발','구멍으로 잡아당겨 선을 뽑는다']]},
+  {t:'구조물의 종류', p:[['트러스 구조','삼각형으로 부재를 잇는다'],['아치 구조','곡선으로 힘을 양옆에 나눈다'],['현수 구조','케이블로 상판을 매단다'],['조적 구조','벽돌·돌을 쌓아 올린다']]},
+  {t:'자동차의 장치', p:[['조향 장치','나아가는 방향을 바꾼다'],['제동 장치','속도를 줄이거나 멈춘다'],['현가 장치','도로의 충격을 줄인다'],['동력 전달 장치','엔진의 힘을 바퀴로 보낸다']]},
+  {t:'투상도', p:[['정투상도','정면·평면·측면을 따로 그린다'],['등각 투상도','세 모서리가 120°를 이룬다'],['사투상도','정면은 그대로, 옆면은 비스듬히'],['투시 투상도','먼 것은 작게, 원근감 있게']]},
+  {t:'정보 보안', p:[['방화벽','허락되지 않은 접근을 막는다'],['백신','악성 코드를 찾아 치료한다'],['백업','데이터를 복사해 따로 둔다'],['2단계 인증','비밀번호 말고 한 번 더 확인한다']]},
+  {t:'생명 기술', p:[['수경 재배','흙 없이 양액으로 기른다'],['조직 배양','작은 조직으로 같은 식물을 늘린다'],['생물학적 방제','천적으로 해충을 줄인다'],['발효','미생물로 식품을 만든다']]},
+  {t:'아이디어 발상·선정 기법', p:[['브레인스토밍','비판 없이 아이디어를 많이 말한다'],['마인드맵','가지를 뻗어 생각을 넓힌다'],['PMI','좋은 점·나쁜 점·흥미로운 점'],['평가 행렬법','기준별 점수로 비교한다']]},
+  {t:'에너지 자원', p:[['태양광','빛으로 바로 전기를 만든다'],['풍력','바람으로 날개를 돌린다'],['수력','높은 곳의 물이 떨어지는 힘'],['바이오에너지','생물에서 얻은 연료']]},
+];
+function showDesign(){
+  const order = Math.random()<.5, P = order ? pick(PUZ_ORDER) : pick(PUZ_PAIR);
+  let miss = 0;
+  $('#evBg').className = 'scene ' + bgCls('explore') + ' dim';
+  $('#evArt').innerHTML = pic(A.ui('node-design'), '<span class="evEmo">📐</span>');
+  $('#evTitle').textContent = `설계실 · ${P.t}`;
+  $('#evText').textContent = order ? `「${P.t}」의 단계를 처음부터 순서대로 누르세요.` : '왼쪽 용어를 누른 다음, 알맞은 설명을 눌러 짝을 지으세요.';
+  $('#evStatus').innerHTML = statusLine();
+  const box = $('#evChoices');
+  const finish = async ()=>{
+    const perfect = miss===0, gold = Math.round((perfect ? 25 : miss<=2 ? 18 : 10)*(ACT_GOLD[G.act]||1));
+    G.stats.design = G.stats.design || [0,0]; G.stats.design[1]++; if(perfect) G.stats.design[0]++;
+    gainGold(gold); updateTop();
+    const [x,y] = center(box); burst(x, y, ['#7dff9a','#fff','#ffd34d'], perfect?60:30, {speed:8});
+    let msg = perfect ? `완벽한 설계예요! 실수 없이 풀었어요. 부품 +${gold}` : `설계 완성! 실수 ${miss}번. 부품 +${gold}`;
+    $('#evText').textContent = msg; $('#evStatus').innerHTML = statusLine();
+    if(perfect && G.deck.some(c=>!c.up)){
+      box.innerHTML = '<p class="puzInfo">보너스: 강화할 카드를 1장 골라요</p>';
+      await sleep(500);
+      if(await upgradeFlow()) msg += '\n보너스로 카드 1장을 강화했어요!';
+      $('#evText').textContent = msg;
+    }
+    saveRun();
+    box.innerHTML = `<button class="btn" id="evGo">계속 탐험하기</button>`;
+    $('#evGo').onclick = advance;
+  };
+  if(order){
+    const chips = shuffle(P.s.map((t,i)=>({t,i})));
+    let at = 0;
+    box.innerHTML = `<div class="puz"><div class="puzSlots">${P.s.map((_,i)=>`<span class="puzSlot" data-i="${i}">${i+1}. ?</span>`).join('')}</div>
+      <div class="puzChips">${chips.map((c,j)=>`<button class="puzChip" data-j="${j}">${c.t}</button>`).join('')}</div><p class="puzInfo" id="puzInfo">실수 0번</p></div>`;
+    box.querySelectorAll('.puzChip').forEach(b=>b.onclick=()=>{
+      const c = chips[+b.dataset.j];
+      if(c.i!==at){ miss++; shake(b, 8, 300); $('#puzInfo').textContent = `실수 ${miss}번 · 이 단계는 ${at+1}번째가 아니에요`; return }
+      const slot = box.querySelector(`.puzSlot[data-i="${at}"]`); slot.textContent = `${at+1}. ${c.t}`; slot.classList.add('ok');
+      b.classList.add('used'); b.disabled = true; at++;
+      $('#puzInfo').textContent = `실수 ${miss}번`;
+      if(at===P.s.length) finish();
+    });
+  } else {
+    const L = shuffle(P.p.map((x,i)=>({t:x[0],i}))), Rr = shuffle(P.p.map((x,i)=>({t:x[1],i})));
+    let cur = null, left = P.p.length;
+    box.innerHTML = `<div class="puz"><div class="puzPairs"><div class="col">${L.map(x=>`<button class="puzChip" data-l="${x.i}">${x.t}</button>`).join('')}</div>
+      <div class="col">${Rr.map(x=>`<button class="puzChip" data-r="${x.i}">${x.t}</button>`).join('')}</div></div><p class="puzInfo" id="puzInfo">실수 0번</p></div>`;
+    box.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{
+      if(b.disabled) return;
+      box.querySelectorAll('[data-l]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); cur = b;
+    });
+    box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
+      if(b.disabled) return;
+      if(!cur){ shake(b, 5, 200); $('#puzInfo').textContent = '먼저 왼쪽 용어를 고르세요'; return }
+      if(cur.dataset.l===b.dataset.r){
+        [cur,b].forEach(x=>{ x.classList.remove('on'); x.classList.add('done'); x.disabled = true });
+        cur = null; left--; $('#puzInfo').textContent = `실수 ${miss}번`;
+        if(!left) finish();
+      } else { miss++; shake(b, 8, 300); shake(cur, 8, 300); $('#puzInfo').textContent = `실수 ${miss}번 · 다시 생각해 보세요` }
+    });
+  }
+  go('explore');
+}
+
+/* ---------- 지역 정리 노트: 보스를 물리친 뒤 ---------- */
+function actSummary(){
+  return new Promise(done=>{
+    const ov = $('#reward'), bossK = cxKey(ACT[G.act].boss);
+    let regs = [...new Set(G.map.map((col,i)=>col[G.path[i]]).filter(Boolean).map(n=>n.region))];
+    if(regs.length<2) regs = [...new Set(G.map.flat().map(n=>n.region))];   // 지나온 길 기록이 없으면 이 지역 전체에서
+    const mons = [...new Set(regs.flatMap(r=>[...((REGIONS[r]||{}).fights||[]).flat(), ...[].concat((REGIONS[r]||{}).elite||[])]).filter(k=>ENEMIES[k]).map(cxKey))].filter(k=>CODEX[k] && k!==bossK);
+    const items = [bossK, ...shuffle(mons).slice(0,2)].filter(k=>CODEX[k]);
+    const bonus = Math.round(20*(ACT_GOLD[G.act]||1));
+    ov.innerHTML = `<h3>${G.act}지역 정리 노트</h3><p class="tagline">이번 지역에서 해결한 기술 문제예요. 읽고 「이해했어요」를 눌러 정리해요</p>
+      <div class="sumList">${items.map((k,i)=>`<div class="sumItem panel"><b>${CODEX[k].name}</b><small>${CODEX[k].field}</small><p>문제 · ${CODEX[k].prob}</p><p class="fx">해결 · ${CODEX[k].fix}</p><button class="btn ghost" data-i="${i}">이해했어요</button></div>`).join('')}</div>
+      <div class="rowBtns"><button class="btn" id="sumDone" disabled>정리 완료 · 부품 +${bonus}</button></div>`;
+    ov.classList.add('on');
+    let n = 0;
+    ov.querySelectorAll('.sumItem .btn').forEach(b=>b.onclick=()=>{
+      b.disabled = true; b.textContent = '✓ 정리했어요'; b.closest('.sumItem').classList.add('done'); n++;
+      const [x,y] = center(b); burst(x, y, ['#7dff9a','#fff'], 16, {speed:4});
+      if(n===items.length) $('#sumDone').disabled = false;
+    });
+    $('#sumDone').onclick = ()=>{ gainGold(bonus); ov.classList.remove('on'); toast(`정리 노트 완성! 부품 +${bonus}`); updateTop(); done() };
+  });
+}
+
+/* ---------- 학습 결과(끝 화면) ---------- */
+function learnHTML(){
+  const by = G.quiz.by || {};
+  const rows = Object.keys(QUIZ).filter(k=>by[k] && by[k][1]).map(k=>({k, f:QUIZ[k].field, ok:by[k][0], n:by[k][1]}));
+  const pct = (a,b)=>b ? Math.round(a/b*100) : 0;
+  const weak = rows.filter(x=>x.n>=1).sort((a,b)=>a.ok/a.n-b.ok/b.n)[0];
+  const solved = (G.stats.solved||[]).filter(k=>CODEX[k]);
+  const ds = G.stats.design || [0,0];
+  return `<div class="lrn panel">
+    <div class="lRow"><span><b style="color:#fff">전체 정답률</b></span><i style="--p:${pct(G.quiz.ok,G.quiz.n)/100};--c:#ffd34d"></i><b>${pct(G.quiz.ok,G.quiz.n)}%</b></div>
+    <h4>분야별 퀴즈</h4>
+    ${rows.length ? rows.map(x=>`<div class="lRow"><span>${x.f}</span><i style="--p:${x.ok/x.n};--c:${quizColor(x.k)}"></i><b>${x.ok}/${x.n}</b></div>`).join('') : '<p>아직 푼 문제가 없어요.</p>'}
+    ${weak && weak.ok<weak.n ? `<p>📌 더 공부할 분야: <b style="color:#ffd34d">${weak.f}</b> (${pct(weak.ok,weak.n)}%) — 오답 노트를 다시 읽어 보세요.</p>` : rows.length ? '<p>🎉 모든 분야에서 틀린 문제가 없어요!</p>' : ''}
+    <h4>해결한 기술 문제 ${solved.length}가지</h4>
+    <div class="tags">${solved.map(k=>`<span>${CODEX[k].name} · ${CODEX[k].field}</span>`).join('') || '<span>없음</span>'}</div>
+    <h4>설계실 퍼즐</h4><p>완벽하게 푼 퍼즐 ${ds[0]} / ${ds[1]}</p>
+  </div>`;
+}
+function openLearn(){
+  $('#deckTitle').textContent = `${G.hero.name}의 학습 결과`;
+  $('#deckNote').innerHTML = `퀴즈 ${G.quiz.ok}/${G.quiz.n} 정답 · 이 화면을 캡처해 제출할 수 있어요`;
+  $('#deckGrid').innerHTML = learnHTML();
+  $('#deckView').classList.add('on');
+}
+
+/* ---------- 카드 길게 눌러 크게 보기 + 기술 노트 ---------- */
+const NOTE = {
+  strike:'망치는 손잡이 끝을 잡을수록 지렛대처럼 큰 힘을 내요. 가열한 금속을 두드려 모양을 만드는 단조 가공의 기본 도구예요.',
+  defend:'안전모·보안경·장갑 같은 개인 보호구는 작업 중 다칠 위험을 줄여요. 모든 기술 활동의 첫 번째 규칙은 안전이에요.',
+  bash:'금형 사이에 금속판을 넣고 강하게 눌러 자르거나 구부리는 가공이에요. 자동차 차체나 숟가락을 빠르게 대량 생산해요.',
+  twin:'엔진 피스톤은 실린더 안을 오르내리며(왕복 운동) 흡입 → 압축 → 폭발 → 배기를 되풀이해요. 크랭크축이 이 움직임을 회전 운동으로 바꿔요.',
+  sweep:'선반은 재료를 회전시키고 절삭 공구(바이트)로 깎아 둥근 모양을 만드는 공작 기계예요. 절삭 가공은 정밀하지만 깎인 부스러기(칩)가 생겨요.',
+  shieldbash:'단면이 H 모양인 강철 보(H빔)는 적은 재료로도 휘는 힘에 강해서 고층 건물과 다리의 뼈대로 써요.',
+  blueprint:'설계도는 만들 물건의 모양·치수·재료를 약속된 선과 기호로 나타낸 그림이에요. 누가 보아도 똑같이 만들 수 있게 해 줘요.',
+  wall:'콘크리트는 누르는 힘(압축력)에, 철근은 당기는 힘(인장력)에 강해요. 둘을 합쳐 서로의 약점을 채운 재료예요.',
+  conveyor:'컨베이어 벨트는 부품을 일정한 속도로 옮겨 작업자나 로봇이 한 공정씩 맡게 해 줘요. 대량 생산을 가능하게 한 설비예요.',
+  boost:'가속 페달을 밟으면 엔진(모터)으로 가는 연료나 전기가 늘어 바퀴를 돌리는 힘이 커져요. 이 힘은 동력 전달 장치를 거쳐 바퀴로 가요.',
+  drone:'드론은 여러 개의 프로펠러를 돌려 양력을 만들어 떠올라요. 카메라와 센서로 사람이 가기 어려운 곳을 살펴요.',
+  analyze:'아주 많은 데이터를 모아 분석하면 숨은 규칙을 찾아 교통량·날씨·수요를 예측할 수 있어요. 이것이 빅데이터 기술이에요.',
+  heavy:'땅이 약하면 긴 말뚝을 단단한 지층까지 박아 건물의 무게를 받쳐요(말뚝 기초). 튼튼한 기초가 건물이 기울지 않게 해 줘요.',
+  repair:'미생물이나 세포 같은 생물을 이용해 만든 의약품이에요. 유전자 재조합 기술로 만든 인슐린, 백신이 대표적이에요.',
+  firewall:'네트워크로 드나드는 정보를 검사해 허락되지 않은 접근을 막는 보안 시스템이에요. 불이 번지지 않게 막는 벽에서 이름을 따왔어요.',
+  crane:'높은 기둥과 긴 팔로 무거운 자재를 들어 올려요. 팔 반대쪽의 균형추가 크레인이 넘어지지 않게 균형을 잡아 줘요.',
+  vaccine:'컴퓨터 백신은 악성 코드를 찾아내 치료해요. 새로운 악성 코드가 계속 나오기 때문에 항상 최신 상태로 업데이트해야 해요.',
+  recycle:'다 쓴 물건을 분리배출하면 녹이거나 분해해 새 제품의 원료로 다시 써요. 자원과 에너지를 아끼고 쓰레기를 줄여요.',
+  focus:'기술적 문제 해결의 첫 단계예요. 무엇이 문제인지, 무엇을 이루어야 하는지 분명히 해야 좋은 해결 방안을 찾을 수 있어요.',
+  smartfarm:'센서가 온도·습도·빛·양분을 재고, 정보 통신 기술로 자동 조절해요. 스마트폰으로 멀리서도 농장을 관리할 수 있어요.',
+  overload:'높은 전력으로 배터리를 빠르게 채우는 기술이에요. 배터리가 너무 뜨거워지지 않도록 충전기가 전류와 온도를 조절해요.',
+  machine:'센서와 컴퓨터 제어로 사람 대신 같은 작업을 정확하게 되풀이해요. 위험하고 힘든 일을 맡아 안전과 생산성을 높여요.',
+  finisher:'빛을 한 점에 모은 레이저로 금속을 녹이거나 태워 자르고 새겨요. 공구가 직접 닿지 않아 아주 정밀하게 가공할 수 있어요.',
+  swap:'표준화된 부품은 크기와 모양이 같아서 고장 난 부품만 쉽게 바꿔 끼울 수 있어요.',
+  brainstorm:'여럿이 비판 없이 자유롭게 아이디어를 최대한 많이 내는 발상법이에요. 질보다 양, 남의 아이디어에 덧붙이기가 규칙이에요.',
+  recharge:'버려지는 물건에 디자인과 아이디어를 더해 더 가치 있는 새 제품으로 만드는 것이 업사이클링이에요. 예: 폐현수막으로 만든 가방.',
+  seek:'부품마다 붙인 바코드나 RFID 태그를 읽으면 어디에 몇 개 있는지 바로 찾을 수 있어요. 창고 관리와 물류에 써요.',
+  prepare:'건설하기 전에 땅의 위치·거리·높낮이를 정확히 재는 일이에요. 측량한 결과를 바탕으로 설계하고 건물 자리를 정해요.',
+  reboot:'컴퓨터를 다시 시작하면 메모리를 비우고 프로그램을 처음 상태로 불러와요. 일시적인 오류는 재부팅으로 해결되기도 해요.',
+  copy:'3D 스캐너로 물체의 모양을 디지털 데이터로 읽고, 3D 프린터로 똑같이 출력할 수 있어요. 다른 사람의 디자인은 저작권을 지켜 써야 해요.',
+  scatter:'광섬유는 빛의 전반사를 이용해 아주 많은 정보를 빠르고 멀리 보내요. 전기 신호보다 잡음과 손실이 적어요.',
+  plan:'작업 순서와 시간, 필요한 재료와 공구를 미리 정리한 표예요. 실행 단계에서 계획대로 되고 있는지 확인할 수 있어요.',
+  tuneup:'공장 설비에 센서·사물 인터넷·인공지능을 연결해 생산 과정을 스스로 살피고 최적화하는 공장이에요. 불량과 고장을 미리 줄여요.',
+};
+const KW = [['취약', ST.vuln[1]], ['약화', ST.weak[1]], ['힘', ST.str[1]], ['방어도', '받는 피해를 먼저 막아 줘요. 내 차례가 다시 오면 사라져요.'], ['소멸', '사용하면 이번 전투가 끝날 때까지 덱에서 빠져요.']];
+function zoomCard(c){
+  const d = CARDS[c.id]; if(!d) return;
+  hideTip && hideTip();
+  const eff = ctext(c).replace(/<[^>]*>/g,'').replace(/\n/g,' ');
+  const kws = KW.filter(([w])=>eff.includes(w));
+  const ov = $('#cardZoom');
+  ov.innerHTML = `<div class="zc">${cardHTML(c)}</div><div class="zNote panel">
+    <small>${TYPE_NAME[d.type]} · ${RARITY_NAME[d.rarity]||'기본'} · 비용 ${cost(c)}</small>
+    <h4>${d.name}${c.up?'+':''}</h4><p class="zEff">${eff}</p>
+    ${kws.map(([w,t])=>`<p class="zKw"><b>${w}</b> — ${t}</p>`).join('')}
+    ${NOTE[c.id] ? `<div class="zTech"><b>🔧 기술 노트</b><p>${NOTE[c.id]}</p></div>` : ''}
+    <small class="zClose">아무 곳이나 누르면 닫혀요</small></div>`;
+  ov.classList.add('on');
+  let armed = false;
+  ov.onpointerdown = ()=>{ armed = true };
+  ov.onpointerup = ()=>{ if(armed) ov.classList.remove('on') };
+}
+// 0.45초 이상 누르고 있으면 확대해요. 마우스 오른쪽 클릭도 돼요
+let lp = null, lpFired = false, swallowUntil = 0;
+const zoomTarget = ev=>{
+  const el = ev.target.closest && ev.target.closest('.card[data-id]');
+  if(!el || el.closest('#cardZoom') || el.closest('.rc.hide')) return null;
+  const uid = el.closest('.slot') && +el.closest('.slot').dataset.uid;
+  const h = uid && B && B.hand.find(c=>c.uid===uid);
+  return h || {id:el.dataset.id, up:el.dataset.up==='1'};
+};
+addEventListener('pointerdown', ev=>{
+  if(lp){ clearTimeout(lp.t); lp = null }
+  const c = zoomTarget(ev); if(!c) return;
+  lp = {x:ev.clientX, y:ev.clientY, t:setTimeout(()=>{ lp = null; lpFired = true; if(typeof clearSel==='function' && sel) clearSel(); zoomCard(c) }, 450)};
+}, true);
+addEventListener('pointermove', ev=>{ if(lp && Math.hypot(ev.clientX-lp.x, ev.clientY-lp.y) > 12){ clearTimeout(lp.t); lp = null } }, true);
+const lpEnd = ()=>{ if(lp){ clearTimeout(lp.t); lp = null } if(lpFired){ lpFired = false; swallowUntil = Date.now() + 400 } };
+addEventListener('pointerup', lpEnd, true); addEventListener('pointercancel', lpEnd, true);
+addEventListener('click', ev=>{ if(Date.now() < swallowUntil && !ev.target.closest('#cardZoom')){ ev.stopPropagation(); ev.preventDefault() } }, true);
+addEventListener('contextmenu', ev=>{ const c = zoomTarget(ev); if(c){ ev.preventDefault(); if(lp){ clearTimeout(lp.t); lp = null } if(!$('#cardZoom').classList.contains('on')) zoomCard(c) } });
+
 // 오답 노트(전투가 끝난 뒤나 지도에서 볼 수 있어요)
 function openWrongNote(){
   const ws = G.quiz.wrong.map(quizOf).filter(Boolean);
@@ -3111,7 +3637,8 @@ function showPicks(ids, rare, quiz=null, from=null){
   const ov = $('#reward');
   ov.innerHTML = `${rare?'<div class="rays" style="z-index:100"></div>':''}<h3>카드 1장을 골라 덱에 넣으세요</h3>${quiz?`<p class="tagline">고른 뒤 <b>${QUIZ[baseRegion(quiz)]?QUIZ[baseRegion(quiz)].field+' 기술':'기술'} · 문제 해결 퀴즈</b>를 맞히면 카드를 얻어요</p>`:''}
     <div class="rewardRow">${ids.map((id,i)=>`<div class="rc hide r-${CARDS[id].rarity}" data-i="${i}"><div class="inner">${cardHTML(id)}<div class="cardback">?</div></div></div>`).join('')}</div>
-    <div class="rowBtns"><button class="btn ghost" id="skipBtn">건너뛰기</button><button class="btn ghost healBtn" id="healBtn" ${G.hp>=G.maxHp?'disabled':''} title="카드 대신 체력을 회복해요">${icon('heart')} 카드 대신 체력 +${packHeal()}</button><button class="btn" id="takeBtn" disabled>덱에 넣기</button></div>`;
+    <p class="packHint">카드를 길게 누르면 크게 보고 「기술 노트」를 읽을 수 있어요</p>
+    <div class="rowBtns"><button class="btn ghost" id="skipBtn">건너뛰기</button><button class="btn ghost healBtn" id="healBtn" ${G.hp>=G.maxHp?'disabled':''} title="카드 대신 퀴즈를 풀어 체력을 회복해요">${icon('heart')} 카드 대신 체력 +${packHeal()}</button><button class="btn" id="takeBtn" disabled>덱에 넣기</button></div>`;
   const rcs = $$('.rc');
   rcs.forEach((rc,i)=>{
     if(from){ // 찢은 팩에서 날아 나와 자리 잡기
@@ -3141,14 +3668,15 @@ function showPicks(ids, rare, quiz=null, from=null){
     rcs.forEach(x=>x.classList.remove('pick')); rc.classList.add('pick'); chosenI = i; $('#takeBtn').disabled = false;
   });
   $('#skipBtn').onclick = ()=>{ ov.classList.remove('on'); advance() };
-  $('#healBtn').onclick = async ()=>{ // 카드 대신 이번 한 번만 체력 회복
+  $('#healBtn').onclick = async ()=>{ // 카드 대신 이번 한 번만 체력 회복 — 이것도 퀴즈를 맞혀야 해요
     const b = $('#healBtn'); if(b.disabled) return;
     b.disabled = true; $('#takeBtn').disabled = true;
-    const before = G.hp; healRun(packHeal());
-    const [x,y] = center(b); burst(x, y, ['#7dff9a','#c8ffd4','#fff'], 30, {up:true,speed:5,grav:-.04});
-    rareTag(x, y - 40, `체력 +${G.hp-before}`);
+    const amt = packHeal();
+    const ok = await askQuiz(quiz, healEl(amt), {win:'맞히면 체력을 회복해요', lose:'체력은 회복하지 못했어요.', okLabel:'회복하기'});
+    ov.classList.remove('on');
+    if(ok){ const before = G.hp; healRun(amt); burst(innerWidth/2, innerHeight/2, ['#7dff9a','#c8ffd4','#fff'], 40, {up:true,speed:6,grav:-.04}); toast(`체력 +${G.hp-before} 회복!`) }
     saveRun(); updateTop();
-    await sleep(700); ov.classList.remove('on'); advance();
+    advance();
   };
   $('#takeBtn').onclick = async ()=>{
     if(chosenI==null) return;
@@ -3185,9 +3713,10 @@ async function endGame(win){
   const m = Math.max(1, Math.round((Date.now()-G.t0)/60000)), st = G.stats;
   $('#endStats').innerHTML = [
     ['전투', st.battles+'번'], ['물리친 몬스터', st.kills+'마리'], ['준 피해', st.dmg], ['낸 카드', st.cards+'장'],
-    ['기술 퀴즈', `${G.quiz.ok}/${G.quiz.n}`], ['덱', G.deck.length+'장'], ['장비', G.relics.length+'개'], ['걸린 시간', m+'분'],
+    ['기술 퀴즈', `${G.quiz.ok}/${G.quiz.n}${G.quiz.n?` (${Math.round(G.quiz.ok/G.quiz.n*100)}%)`:''}`], ['덱', G.deck.length+'장'], ['장비', G.relics.length+'개'], ['걸린 시간', m+'분'],
   ].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
   $('#noteBtn').hidden = !G.quiz.n;
+  $('#learnBtn').hidden = !G.quiz.n && !(G.stats.solved||[]).length;
   go('end');
   if(win) setTimeout(()=>{ for(let i=0;i<4;i++) setTimeout(()=>burst(innerWidth*(.2+.2*i), innerHeight*.3, ['#ffd34d','#fff','#7fd1ff','#ff7a4a'], 50, {speed:9}), i*250) }, 500);
 }
@@ -3230,6 +3759,7 @@ $$('[data-fs]').forEach(b=>b.onclick=toggleFS);
 $('#homeBtn').onclick = ()=>{ saveRun(); toast('여기까지 저장했어요. 다음에 이어하기로 계속해요'); showTitle() };
 $('#codexBtn').onclick = openCodex;
 $('#noteBtn').onclick = openWrongNote;
+$('#learnBtn').onclick = openLearn;
 $$('[data-note]').forEach(b=>b.onclick=openWrongNote);
 $('#storyBtn').onclick = async ()=>{ await talk(STORY.prologue, 'title'); store.set('sawPrologue', true) };
 $('#backTitle').onclick = showTitle;
@@ -3249,7 +3779,7 @@ addEventListener('keydown', e=>{
 showRecord(); showContinue(); updateFsBtns();
 (window.requestIdleCallback || setTimeout)(prefetch, {timeout:2500});
 // 테스트·디버그용
-window.__game = {QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
+window.__game = {showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
 }
 </script>
 </body>
