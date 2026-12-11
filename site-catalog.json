@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T17:08:44.000Z",
+  "updated_at": "2026-12-11T04:10:00.000Z",
   "site_name": "기정T의 기술가정 놀이터",
   "popularity_note": "이전 당시 누적 플레이 횟수 기준",
   "categories": [
@@ -58,6 +58,24 @@
     }
   ],
   "games": [
+    {
+      "number": 35,
+      "title": "테크 아르카나",
+      "description": "기술 문제가 몬스터가 되어 나타났어요! 제조·건설·수송·정보통신·생명 기술 대원 중 하나를 골라 기술 카드로 덱을 만들고, 지도를 따라 몬스터와 보스를 해결하는 도트 카드 배틀 로그라이크예요.",
+      "how_to": "대원을 고른 뒤 지도에서 다음 칸을 골라 나아가요. 전투에서는 에너지를 써서 카드를 내 공격·방어하고, 「턴 종료」로 몬스터 차례를 넘겨요. 이기면 카드 팩을 열어 덱을 키우고, 휴식처·상점·탐험 칸에서 회복·강화하며 퀴즈로 보너스를 얻어요. 진행은 이 기기에 자동 저장돼요.",
+      "tags": "카드 배틀,로그라이크,덱 빌딩,도트,기술 문제,제조 기술,건설 기술,수송 기술,정보통신 기술,생명 기술,보스전",
+      "category_id": 19,
+      "category_name": "기술 전반",
+      "game_type": "카드",
+      "duration": "long",
+      "people": "solo",
+      "play_url": "games/tech-card-quest/index.html",
+      "thumbnail_url": "covers/tech-card-quest-de4a45bbbeb71934bf9d34d7.webp",
+      "is_published": 1,
+      "is_featured": 0,
+      "play_count": 0,
+      "sort_order": -3
+    },
     {
       "number": 34,
       "title": "강호유랑",
