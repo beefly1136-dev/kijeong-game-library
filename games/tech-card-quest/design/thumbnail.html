@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- 게임 썸네일(1920×1080) 만들기: design/make-thumbnail.js가 이 화면을 찍어 저장해요 -->
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Galmuri11;src:url(../assets/fonts/Galmuri11-Bold.woff2) format('woff2');font-weight:700}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+.stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Galmuri11,sans-serif;image-rendering:pixelated}
+.bg{position:absolute;inset:0;background:url(../assets/bg/title.webp) center/cover;filter:saturate(1.1)}
+.shade{position:absolute;inset:0;background:
+  linear-gradient(90deg,#0b0710f0 0%,#0b0710b0 32%,#0b071030 60%,#0b071000 75%),
+  linear-gradient(0deg,#0b0710f5 0%,#0b071080 22%,#0b071000 45%)}
+.glow{position:absolute;right:120px;top:120px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,#ff5a2a55 0%,#ff5a2a22 40%,#0000 70%)}
+.boss{position:absolute;right:-30px;bottom:60px;height:780px;filter:brightness(.8) saturate(1.1) drop-shadow(0 0 40px #ff6a3aaa)}
+.heroes{position:absolute;left:50px;bottom:24px;display:flex;align-items:flex-end}
+.heroes img{height:560px;margin-right:-70px;filter:drop-shadow(0 12px 0 #0009) drop-shadow(0 0 2px #000)}
+.heroes img.lead{height:600px;position:relative;z-index:2}
+.logo{position:absolute;left:84px;top:70px}
+.sub{font-size:34px;letter-spacing:.55em;color:#bfe9ff;text-shadow:4px 4px 0 #000;margin-bottom:4px}
+.big{font-size:168px;font-weight:700;line-height:1;color:#f0c95f;
+  text-shadow:0 8px 0 #6b4410,0 16px 0 #000b,0 0 50px #f0c95f77,6px 0 0 #120d10,-6px 0 0 #120d10,0 -6px 0 #120d10}
+.tag{display:inline-block;margin-top:34px;font-size:40px;color:#f3e6c6;background:#000b;padding:10px 24px;border:4px solid #c9a457;text-shadow:3px 3px 0 #000}
+.chips{display:flex;gap:16px;margin-top:22px}
+.chips span{font-size:30px;padding:8px 18px;background:#1d1b26e6;border:4px solid #6b5a33;color:#f3e6c6}
+.chips b{color:#7fd1ff}
+</style></head><body>
+<div class="stage">
+  <div class="bg"></div><div class="glow"></div>
+  <img class="boss" src="../assets/monsters/titan.webp" alt="">
+  <div class="shade"></div>
+  <div class="heroes">
+    <img src="../assets/heroes/cons-full.webp" alt=""><img src="../assets/heroes/tran-full.webp" alt="">
+    <img class="lead" src="../assets/heroes/manu-full.webp" alt="">
+    <img src="../assets/heroes/ict-full.webp" alt=""><img src="../assets/heroes/bio-full.webp" alt="">
+  </div>
+  <div class="logo">
+    <div class="sub">TECH · ARCANA</div>
+    <div class="big">테크 아르카나</div>
+    <div class="tag">기술 문제 몬스터를 카드로 해결하라!</div>
+    <div class="chips"><span><b>카드 배틀</b> 로그라이크</span><span>제조 · 건설 · 수송 · 정보통신 · 생명</span></div>
+  </div>
+</div>
+</body></html>
