@@ -105,10 +105,18 @@
   ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => setTimeout(() => window.dispatchEvent(new Event('resize')), 50)));
 
   // ---------- 화면 크기 맞추기 (1280×720) ----------
+  // 터치 기기에서는 화면 양옆에 터치 버튼 자리(DA.railW)를 남긴다
+  DA.touchOn = false; DA.railW = 0;
   function fit() {
-    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    const W = window.innerWidth, H = window.innerHeight;
+    let R = 0;
+    if (DA.touchOn) { const side = (W - (1280 * H) / 720) / 2; R = Math.round(Math.max(92, Math.min(170, side))); }
+    const s = Math.min((W - 2 * R) / 1280, H / 720);
     DA.$('#stage').style.transform = `scale(${s})`;
+    DA.railW = R;
+    if (DA.onFit) DA.onFit(R, s);
   }
+  DA.fit = fit;
   window.addEventListener('resize', fit);
   window.addEventListener('load', fit);
 
@@ -116,7 +124,11 @@
   DA.nPlayers = 2;
   DA.handler = null; // (플레이어 번호, 보기 번호 0~2)
   const BLOCK = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'PageUp', 'PageDown'];
-  window.addEventListener('keydown', (e) => {
+  window.addEventListener('keydown', (e) => DA.key(e));
+  // 키보드와 터치 버튼이 같이 쓰는 입력 처리 (e: 키 이벤트 또는 { code } 모양의 가짜 이벤트)
+  DA.key = (e) => {
+    if (!e.preventDefault) e.preventDefault = () => {};
+    if (!e.target || !e.target.closest) e.target = document.body;
     if (DA.asking) { e.preventDefault(); if (e.code === 'Enter' || e.code === 'Space') DA.asking(true); else if (e.code === 'Escape') DA.asking(false); return; }
     if (e.code === 'KeyH' && !e.repeat && !e.target.closest('input,textarea')) { e.preventDefault(); DA.askHome(); return; }
     if (e.code === 'KeyF' && !e.repeat) { e.preventDefault(); DA.fullscreen(); return; }
@@ -134,7 +146,7 @@
     }
     if (BLOCK.includes(e.code)) e.preventDefault();
     if ((e.code === 'Enter' || e.code === 'Space') && DA.onEnter && !DA.paused) DA.onEnter();
-  });
+  };
 
   // ---------- 게임 시간 (일시정지 가능) ----------
   DA.gameTime = 0; DA.loopFn = null; DA.paused = false; DA.inGame = false;
