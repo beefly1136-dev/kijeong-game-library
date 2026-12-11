@@ -1234,7 +1234,7 @@ const ENEMIES = {
   mold:    {name:'곰팡이 포자 덩어리', img:'mold',     emo:'🍄', hp:[14,18], pat:[{weak:2},{atk:7}]},
   boss:    {name:'폐기물 거대괴수',    img:'boss',     emo:'👾', hp:[120,120], boss:true, pat:[{atk:10},{atk:4,times:3},{block:15,str:2},{atk:20},{vuln:2,weak:1,atk:6}]},
   titan:   {name:'블랙아웃 타이탄',    img:'titan',    emo:'🏭', hp:[300,300], boss:true, pat:[{atk:16},{atk:6,times:3},{block:25,str:3},{vuln:2,weak:2,atk:10},{atk:32}]},
-  core:    {name:'오염 코어',          img:'core',     emo:'💠', hp:[220,220], boss:true, cx:'core', pat:[{atk:13},{atk:5,times:3},{block:20,str:2},{vuln:2,weak:2,atk:8},{atk:26}]},
+  core:    {name:'오염 코어',          img:'core',     emo:'💠', hp:[180,180], boss:true, cx:'core', pat:[{atk:11},{atk:4,times:3},{block:14,str:1},{vuln:1,weak:1,atk:7},{atk:20}]},
 };
 // 그림이 아직 없으면 폐기물 거대괴수 그림을 색만 바꿔서 써요
 const monImg = img=>HAVE.has(A.mon(img)) ? img : (img==='core'||img==='titan') ? 'boss' : img;
@@ -1634,6 +1634,7 @@ function relicPing(k){
 function gainGold(n){ G.gold += n; G.stats.gold += n }
 function loseHp(n){ G.hp = Math.max(1, G.hp - n) }        // 사건으로는 쓰러지지 않아요
 function healRun(n){ G.hp = Math.min(G.maxHp, G.hp + n) }
+const packHeal = ()=>Math.ceil(G.maxHp*.2);    // 카드 팩에서 카드 대신 고르는 체력 회복량
 const statusLine = ()=>`${icon('heart')} ${G.hp}/${G.maxHp}　${icon('coin')} ${G.gold}`;
 
 /* ========================= 원정(런) ========================= */
@@ -2819,8 +2820,9 @@ async function bossRage(){
   body.animate([{filter:'none'},{filter:'brightness(2) sepia(1) hue-rotate(-20deg) saturate(4)'},{filter:'none'}],{duration:700,easing:'steps(6)'});
   enemyEl(boss).classList.add('rage');
   await banner('분노!', 'enemy');
-  addStatus(boss,'str',3); boss.block += 12; floatAt(body,'+12','blk'); updateEnemy(boss);
-  boss.intent = boss.key==='titan' ? {atk:9, times:3} : boss.key==='core' ? {atk:7, times:3} : {atk:8, times:2}; updateEnemy(boss, true);
+  const rs = boss.key==='core' ? 2 : 3, rb = boss.key==='core' ? 8 : 12;
+  addStatus(boss,'str',rs); boss.block += rb; floatAt(body,'+'+rb,'blk'); updateEnemy(boss);
+  boss.intent = boss.key==='titan' ? {atk:9, times:3} : boss.key==='core' ? {atk:6, times:3} : {atk:8, times:2}; updateEnemy(boss, true);
   return false;
 }
 async function defeat(){
@@ -3109,7 +3111,7 @@ function showPicks(ids, rare, quiz=null, from=null){
   const ov = $('#reward');
   ov.innerHTML = `${rare?'<div class="rays" style="z-index:100"></div>':''}<h3>카드 1장을 골라 덱에 넣으세요</h3>${quiz?`<p class="tagline">고른 뒤 <b>${QUIZ[baseRegion(quiz)]?QUIZ[baseRegion(quiz)].field+' 기술':'기술'} · 문제 해결 퀴즈</b>를 맞히면 카드를 얻어요</p>`:''}
     <div class="rewardRow">${ids.map((id,i)=>`<div class="rc hide r-${CARDS[id].rarity}" data-i="${i}"><div class="inner">${cardHTML(id)}<div class="cardback">?</div></div></div>`).join('')}</div>
-    <div class="rowBtns"><button class="btn ghost" id="skipBtn">건너뛰기</button><button class="btn" id="takeBtn" disabled>덱에 넣기</button></div>`;
+    <div class="rowBtns"><button class="btn ghost" id="skipBtn">건너뛰기</button><button class="btn ghost healBtn" id="healBtn" ${G.hp>=G.maxHp?'disabled':''} title="카드 대신 체력을 회복해요">${icon('heart')} 카드 대신 체력 +${packHeal()}</button><button class="btn" id="takeBtn" disabled>덱에 넣기</button></div>`;
   const rcs = $$('.rc');
   rcs.forEach((rc,i)=>{
     if(from){ // 찢은 팩에서 날아 나와 자리 잡기
@@ -3139,6 +3141,15 @@ function showPicks(ids, rare, quiz=null, from=null){
     rcs.forEach(x=>x.classList.remove('pick')); rc.classList.add('pick'); chosenI = i; $('#takeBtn').disabled = false;
   });
   $('#skipBtn').onclick = ()=>{ ov.classList.remove('on'); advance() };
+  $('#healBtn').onclick = async ()=>{ // 카드 대신 이번 한 번만 체력 회복
+    const b = $('#healBtn'); if(b.disabled) return;
+    b.disabled = true; $('#takeBtn').disabled = true;
+    const before = G.hp; healRun(packHeal());
+    const [x,y] = center(b); burst(x, y, ['#7dff9a','#c8ffd4','#fff'], 30, {up:true,speed:5,grav:-.04});
+    rareTag(x, y - 40, `체력 +${G.hp-before}`);
+    saveRun(); updateTop();
+    await sleep(700); ov.classList.remove('on'); advance();
+  };
   $('#takeBtn').onclick = async ()=>{
     if(chosenI==null) return;
     const id = ids[chosenI];
