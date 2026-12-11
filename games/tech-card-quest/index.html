@@ -807,7 +807,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 .sumItem b{color:var(--gold);font-size:17px}.sumItem small{color:#d9cba8}
 .sumItem p{margin:0}.sumItem .fx{color:#b9ffc9}
 .sumItem.done{box-shadow:0 0 0 3px #7dff9a}
-.sumItem .btn{align-self:flex-end;font-size:14px;padding:6px 14px}
+.sumItem .btn{align-self:flex-end;font-size:14px;padding:6px 26px}
 @media (max-height:500px){ .sumItem{font-size:12.5px;padding:8px 12px;width:min(260px,30vw);gap:3px}.sumItem b{font-size:14px} }
 .lrn{width:min(560px,92vw);padding:14px 18px;position:relative;z-index:101;display:flex;flex-direction:column;gap:8px;color:#f6ecd4;max-height:70vh;overflow:auto}
 .lRow{display:grid;grid-template-columns:8.5em 1fr 4.5em;gap:10px;align-items:center;font-size:14.5px}
@@ -904,7 +904,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
   .npBox{padding:12px 18px 14px;gap:6px;max-height:96vh}
   .npArt{width:clamp(56px,20vh,110px);font-size:clamp(40px,12vh,70px)}
   .npBox h3{font-size:22px}.npBox p{font-size:13px;line-height:1.45}.npBox .npMon{font-size:12px}
-  .npBox .btn{min-height:40px;padding:8px 20px;font-size:16px}
+  .npBox .btn{min-height:40px;padding:8px 26px;font-size:16px}
 }
 /* ============ 2지역: 오염이 짙어진 곳 ============ */
 .enemy.a2 .body .pic img{filter:drop-shadow(0 0 var(--P) #c08cff) drop-shadow(0 0 var(--P) #7b2cbf)}
@@ -942,6 +942,44 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
   .qQ{font-size:15px}.qExp{padding:6px 10px;font-size:13px;line-height:1.45}
 }
 @media (max-width:560px){ .quiz{flex-direction:column}.qOpts{grid-template-columns:1fr} }
+
+/* ============ 휴대폰 손보기 ============ */
+/* 휴대폰 글자 크게 보기 설정이 카드·버튼 글씨를 칸 밖으로 밀어내지 않게 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.rowBtns{flex-wrap:wrap;justify-content:center;max-width:96vw}
+.rowBtns .btn{white-space:nowrap}
+/* 턴 종료는 항상 손패 위에 있어 눌러져요 */
+.endTurn,.energy{z-index:9}
+.hand .slot{touch-action:none}
+@media (max-width:760px),(max-height:560px){
+  .rowBtns{gap:8px}
+  .rowBtns .btn{font-size:14px;padding:8px 30px;min-height:44px}
+  #reward{gap:10px;padding:10px}
+  #reward h3{font-size:20px;margin:0}
+  #reward .tagline{font-size:13px;margin:0}
+}
+/* 가로 휴대폰: 손패는 에너지와 턴 종료 버튼 사이에만, 카드 조금 크게 */
+@media (max-height:560px) and (orientation:landscape){
+  :root{--cw:clamp(60px,min(17vw,21.5vh),110px)}
+  .hand{width:calc(100vw - 2*clamp(128px,16vw,150px));bottom:6px}
+  #battle .stage{bottom:calc(var(--cw)*1.57 + 8px)}
+  .enemies{padding-bottom:0}
+  .rewardRow{--cw:clamp(84px,min(17vw,33vh),170px);min-height:calc(var(--cw)*1.58)}
+  .packHint{display:none}
+}
+/* 세로 휴대폰: 카드를 크게 화면 아래 가득, 그 위 한 줄에 에너지·턴 종료, 몬스터는 위로 */
+@media (max-width:760px) and (orientation:portrait){
+  :root{--cw:clamp(70px,min(25vw,15vh),130px)}
+  .hand{width:calc(100vw - 24px);bottom:4px;height:calc(var(--cw)*1.57)}
+  .energy{bottom:calc(var(--cw)*1.57 + 14px);left:8px;width:54px}
+  .endTurn{bottom:calc(var(--cw)*1.57 + 16px);right:8px;min-height:48px;padding:10px 14px;font-size:15px}
+  #battle .stage{top:40px;bottom:calc(var(--cw)*1.57 + 76px);align-items:center;padding-left:0}
+  .enemies{align-items:flex-end;padding-bottom:0;margin-top:clamp(60px,14vh,160px)}
+  .enemy{--mh:clamp(110px,24vh,260px)}.enemy.elite{--mh:clamp(120px,27vh,290px)}.enemy.boss{--mh:clamp(140px,30vh,330px)}.enemies.many .enemy{--mh:clamp(90px,19vh,210px)}
+  .enemy .body .pic{max-width:46vw}
+  .rewardRow{--cw:clamp(90px,28vw,150px);gap:10px;min-height:calc(var(--cw)*1.62)}
+  .hint{top:auto;bottom:calc(var(--cw)*1.57 + 72px);white-space:normal;max-width:90vw;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -3109,14 +3147,24 @@ function onCardDown(ev, uid){
     if(alive().length===1) return playCard(uid, alive()[0]);
     return clearSel();
   }
+  pickSel(uid, ev.clientX, ev.clientY);
+}
+function pickSel(uid, x, y, slid=false){
+  const def = CARDS[B.hand.find(c=>c.uid===uid).id];
   clearSel();
-  sel = {uid, sx:ev.clientX, sy:ev.clientY, down:true, moved:false};
+  sel = {uid, sx:x, sy:y, down:true, moved:slid};
   slotOf(uid).classList.add('sel');
   if(def.target){
     setHint('공격할 몬스터를 고르세요');
     $$('.enemy').forEach(e=>{ if(!e.classList.contains('dead')) e.classList.add('aimable') });
-    drawArrow(ev.clientX, ev.clientY - 60);
+    if(!slid) drawArrow(x, y - 60);
   } else setHint('한 번 더 누르거나 위로 끌어 올려 사용해요');
+}
+// 손패 칸 안에 손가락이 있는지(누른 채 옆으로 밀면 옆 카드로 바꿔 골라요)
+const inHand = y=>y > $('#hand').getBoundingClientRect().top + 6;
+function slotAt(x, y){
+  const e = document.elementsFromPoint(x, y).find(e=>e.closest && e.closest('#hand .slot'));
+  return e ? +e.closest('.slot').dataset.uid : null;
 }
 function drawArrow(x, y){
   if(!sel) return;
@@ -3131,6 +3179,14 @@ addEventListener('pointermove', ev=>{
   if(!sel || !B) return;
   if(sel.down && Math.hypot(ev.clientX-sel.sx, ev.clientY-sel.sy) > 14) sel.moved = true;
   const c = selCard(); if(!c) return;
+  if(sel.down && inHand(ev.clientY)){
+    // 손패 위에서 옆으로 미는 중: 손가락 아래 카드로 고르기를 넘겨요
+    const s = slotOf(sel.uid); if(s) s.querySelector('.card').style.translate = '';
+    $('#arrow').classList.remove('on'); $$('.enemy').forEach(e=>e.classList.remove('aim'));
+    const u = slotAt(ev.clientX, ev.clientY), nc = u!=null && u!==sel.uid && B.hand.find(x=>x.uid===u);
+    if(nc && canPlay(nc)) pickSel(u, ev.clientX, ev.clientY, true);
+    return;
+  }
   if(CARDS[c.id].target){
     drawArrow(ev.clientX, ev.clientY);
     const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.enemy:not(.dead)');
@@ -3145,6 +3201,7 @@ addEventListener('pointerup', ev=>{
   const c = selCard(); if(!c) return;
   const s = slotOf(sel.uid); if(s) s.querySelector('.card').style.translate = '';
   if(!sel.moved) return;                // 눌렀다 뗀 것: 고른 상태 유지
+  if(inHand(ev.clientY)) return;        // 손패 위에서 뗐어요: 마지막으로 고른 카드를 그대로 골라 둬요
   const def = CARDS[c.id];
   if(def.target){
     const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.enemy:not(.dead)');
@@ -4194,7 +4251,11 @@ const zoomTarget = ev=>{
 addEventListener('pointerdown', ev=>{
   if(lp){ clearTimeout(lp.t); lp = null }
   const c = zoomTarget(ev); if(!c) return;
-  lp = {x:ev.clientX, y:ev.clientY, t:setTimeout(()=>{ lp = null; lpFired = true; if(typeof clearSel==='function' && sel) clearSel(); zoomCard(c) }, 450)};
+  const el = ev.target.closest('.card[data-id]');
+  // 누른 카드가 그사이 사용돼 화면에서 사라지면(두 번 눌러 쓰기) 손을 뗀 신호가 오지 않으니 확대하지 않아요
+  lp = {x:ev.clientX, y:ev.clientY, t:setTimeout(()=>{ lp = null; if(!el.isConnected) return;
+    if(el.closest('.slot') && !(B && B.hand.some(h=>h.uid===+el.closest('.slot').dataset.uid))) return;
+    lpFired = true; if(typeof clearSel==='function' && sel) clearSel(); zoomCard(c) }, 450)};
 }, true);
 addEventListener('pointermove', ev=>{ if(lp && Math.hypot(ev.clientX-lp.x, ev.clientY-lp.y) > 12){ clearTimeout(lp.t); lp = null } }, true);
 const lpEnd = ()=>{ if(lp){ clearTimeout(lp.t); lp = null } if(lpFired){ lpFired = false; swallowUntil = Date.now() + 400 } };
