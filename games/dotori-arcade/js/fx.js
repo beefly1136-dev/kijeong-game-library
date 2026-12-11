@@ -106,7 +106,7 @@
     const r = DA.round;
     lastSec = -1;
     return `<div class="hud hud-${game.hall}">
-      <div class="hud-l"><span class="hud-hall">${game.hallName}</span><span class="hud-name">${game.icon} ${game.name}</span></div>
+      <div class="hud-l"><span class="hud-hall">${game.hallName}</span><span class="hud-name${game.name.length > 9 ? ' xlong' : game.name.length > 6 ? ' long' : ''}"><span class="hud-ico">${game.icon}</span> ${game.name}</span></div>
       <div class="hud-c">${right !== undefined ? `<span class="hud-q" id="hudq">${right}</span>` : `<div class="tbar"><i id="tfill"></i></div><b class="tnum" id="timer">--</b>`}</div>
       <div class="hud-r"><span class="hud-rt">${r.pick ? '<b>골라 하기</b>' : `ROUND <b>${r.round}</b>/${r.rounds}`}${r.double ? '<span class="x2">×2</span>' : ''}</span>${DA.homeBtn('hud')}${DA.muteBtn()}</div></div>`;
   };

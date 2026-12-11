@@ -33,7 +33,7 @@
     const q = sample('기술', ['객관식'], { text: '전기 에너지를 빛으로 바꾸는 것은?', opts: ['전구', '전동기', '스피커'], ans: '1' });
     const ci = parseInt(q.ans, 10) - 1, rows = [(ci + 1) % 3, ci, (ci + 2) % 3];
     box.innerHTML = `<div class="dm dmln" style="--pc:${PC()}"><div class="dmq">🎯 ${esc(q.text)}</div>
-      ${rows.map((o, r) => `<div class="dmt" style="top:${[118, 78, 38][r]}px;left:${[70, 30, 62][r]}%"><span>🎈</span><b>${esc(q.opts[o])}</b></div>`).join('')}
+      ${rows.map((o, r) => `<div class="dmt" style="top:${[118, 78, 38][r]}px;left:${[54, 30, 66][r]}%"><span>🎈</span><b>${esc(q.opts[o])}</b></div>`).join('')}
       <div class="dmaim"></div><div class="dmrk"></div><div class="dmpad"></div>
       <div class="dmpow"><i class="on"></i><i></i><i></i></div>
       <div class="dmkeys"><span class="k0">${key(k[0])}힘−</span><span class="k1">${key(k[1], 'go')}발사</span><span class="k2">${key(k[2])}힘+</span></div></div>`;
@@ -47,8 +47,8 @@
       [900, () => { aim.style.transform = 'rotate(-24deg)'; }],
       [500, () => { flash(m.querySelector('.k1')); shoot(-24, 92, 30); pop(box, `${k[1]} 키 = 발사!`); }],
       [1300, () => { t[1].classList.add('pop'); pop(box, '정답 과녁 명중! ★ +1', '#7bd389'); }],
-      [800, () => { setPow(0); aim.style.transform = 'rotate(20deg)'; }],
-      [500, () => { shoot(20, 132, 70); }],
+      [800, () => { setPow(0); aim.style.transform = 'rotate(14deg)'; }],
+      [500, () => { shoot(14, 132, 54); }],
       [1400, () => { t[0].classList.add('bad'); pop(box, '오답 과녁이면 잠깐 장전 멈춤', '#ff6b6b'); }],
     ]);
   }

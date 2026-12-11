@@ -54,7 +54,7 @@
   DA.probeAssets = () => {
     const exprs = ['idle', 'happy', 'oops', 'win'];
     const jobs = [];
-    [...DA.CHARS, ...DA.HIDDEN].forEach(ch => exprs.forEach(ex => {
+    [...DA.CHARS, ...DA.HIDDEN, DA.HOST].forEach(ch => exprs.forEach(ex => {
       const src = `assets/char-${ch.id}-${ex}.webp`;
       jobs.push(new Promise(res => { const im = new Image(); im.onload = () => { DA.assetOK.add(src); res(); }; im.onerror = res; im.src = src; }));
     }));
@@ -72,6 +72,12 @@
     sp: ['ln-launcher', 'ln-rocket', 'ln-target', 'rk-pan', 'rk-pancake', 'run-hurdle', 'run-gate-o', 'run-gate-x', 'run-ground', 'run-flag', 'bomb', 'bomb-boom', 'heart'] };
   // assets/art.json 에 적힌 그림만 쓴다 (없는 파일을 요청하지 않도록)
   DA.probeArt = () => fetch('assets/art.json').then((r) => (r.ok ? r.json() : [])).then((list) => (list || []).forEach((p) => DA.assetOK.add('assets/' + p + '.webp'))).catch(() => {});
+  // 전신 그림 (테두리 없는 캐릭터 그림). 없으면 동그란 프로필로 대신
+  DA.body = (ch, expr = 'idle', h = 140, cls = '') => {
+    let src = `assets/char-${ch.id}-${expr}.webp`;
+    if (!DA.assetOK.has(src)) src = `assets/char-${ch.id}-idle.webp`;
+    return DA.assetOK.has(src) ? `<img class="body ${cls}" src="${src}" alt="" style="height:${h}px;width:auto">` : DA.avatar(ch, expr, Math.round(h * 0.7));
+  };
   DA.hasArt = (name) => DA.assetOK.has(`assets/sp/${name}.webp`);
   // 그림 한 장 (없으면 이모지·글자로 대신)
   DA.art = (name, w, fallback, cls = '', h) => DA.hasArt(name)

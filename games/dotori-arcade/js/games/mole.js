@@ -5,7 +5,7 @@
   const game = {
     id: 'mole', name: '두더지 잡기', hall: '흥미', hallName: '흥미관', icon: '🔨',
     desc: '튀어나온 두더지를 재빨리 잡아요. 폭탄은 조심!',
-    howto: ['두더지가 구멍 3개 중 하나에서 튀어나와요. 그 구멍의 키를 재빨리 눌러요!', '갈수록 빨라지고 여러 마리가 한꺼번에 나와요. 황금 두더지는 3배!', '💣 폭탄 두더지를 치면 점수가 깎이고 1초 멈춰요. 40초 동안 최고 점수에 도전!'],
+    howto: ['내 줄의 구멍 3개(2인은 1P 윗줄 · 2P 아랫줄)에서 두더지가 튀어나와요. 그 구멍의 키를 재빨리 눌러요!', '갈수록 빨라지고 여러 마리가 한꺼번에 나와요. 황금 두더지는 3배!', '💣 폭탄 두더지를 치면 점수가 깎이고 1초 멈춰요. 40초 동안 최고 점수에 도전!'],
     eligible: () => true,
     play(ctx) {
       const P = ctx.players.length;
@@ -16,7 +16,8 @@
       DA.setBg('game-mole');
       const ROWY = [182, 366, 552], rows = P === 1 ? [1] : P === 2 ? [0, 2] : [0, 1, 2];
       DA.show(`<div class="game hall-${game.hall} molefield fun">${DA.hud(game)}
-        ${st.map((s) => `<div class="mrow" id="ml${s.i}" style="--pc:${DA.PCOLORS[s.i]};top:${ROWY[rows[s.i]] - 120}px"></div>`).join('')}</div>`);
+        ${st.map((s) => `<div class="mrow" id="ml${s.i}" style="--pc:${DA.PCOLORS[s.i]};top:${ROWY[rows[s.i]] - 120}px"></div>`).join('')}
+        ${P === 2 ? `<div class="mmid" style="top:${ROWY[1] - 74}px"><span style="--pc:${DA.PCOLORS[0]}">▲ 1P는 윗줄</span><span style="--pc:${DA.PCOLORS[1]}">2P는 아랫줄 ▼</span></div>` : ''}</div>`);
 
       // 뒤로 갈수록 빨라지고, 한 번에 여러 마리가 튀어나온다.
       function nextWave() {
