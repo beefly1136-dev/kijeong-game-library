@@ -4,7 +4,7 @@
 from PIL import Image
 import os
 ACT = [r + n for n in '23' for r in ['factory', 'site', 'road', 'net', 'farm']]   # 2·3지역 전용 배경(있을 때만)
-for k in ['title', 'base', 'map', 'factory', 'site', 'road', 'net', 'farm', 'dump', 'camp', 'explore', 'tower', 'plant'] + ACT:
+for k in ['title', 'base', 'map', 'factory', 'site', 'road', 'net', 'farm', 'dump', 'camp', 'explore', 'tower', 'plant'] + ACT + ['end1', 'end2', 'end3', 'end4', 'end5']:
     if not os.path.exists(f'design/source/bg-{k}.webp'):
         continue
     im = Image.open(f'design/source/bg-{k}.webp').convert('RGB')

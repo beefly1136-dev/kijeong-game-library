@@ -807,6 +807,63 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 .lRow b{text-align:right;color:var(--gold)}
 .lrn h4{margin:6px 0 0;color:var(--gold)}
 .lrn .tags{display:flex;flex-wrap:wrap;gap:6px}.lrn .tags span{background:#0006;padding:3px 9px;font-size:13.5px;border:1px solid #7a6a4a}
+
+.sumQ{color:#ffd34d;font-weight:bold}
+.sumOpts{display:flex;flex-direction:column;gap:5px}
+.sumOpts button{font:inherit;font-size:13.5px;line-height:1.4;text-align:left;padding:6px 10px;background:#2c2838;color:#f6ecd4;border:2px solid #8a7a5a;border-radius:6px;cursor:pointer}
+.sumOpts button:hover:not(:disabled){border-color:var(--gold)}
+.sumOpts .right{border-color:#7dff9a;background:#1d3a26;color:#fff}
+.sumOpts .wrong{border-color:#ff6b6b;background:#3a1d1d;opacity:.8}
+.sumOpts .dim{opacity:.35}
+.sumOpts em{display:block;font-size:12px;color:#ffb0b0;font-style:normal}
+@media (max-height:500px){ .sumOpts button{font-size:11px;line-height:1.3;padding:3px 6px}.sumItem p{font-size:11.5px;line-height:1.35}.sumItem small{display:none}
+  #reward:has(.sumList){gap:6px;padding:8px}#reward:has(.sumList) h3{font-size:20px}#reward:has(.sumList) .tagline{display:none}.sumList{max-height:76vh;gap:8px}.sumItem{width:min(270px,30vw);padding:6px 9px;gap:3px} }
+/* 엔딩 컷신 */
+#cutscene{position:fixed;inset:0;z-index:190;display:none;background:#000;cursor:pointer;overflow:hidden}
+#cutscene.on{display:block}
+.csImg{position:absolute;inset:-4%;background:#000 center/cover no-repeat;image-rendering:pixelated;opacity:0;transition:opacity 1s}
+.csImg.on{opacity:1;animation:csPan 9s ease-out forwards}
+@keyframes csPan{from{transform:scale(1.08) translate(1.5%,1%)}to{transform:scale(1) translate(0,0)}}
+.csShade{position:absolute;inset:0;background:linear-gradient(180deg,#0000 55%,#000c 100%);pointer-events:none}
+.csText{position:absolute;left:50%;bottom:6vh;transform:translateX(-50%);width:min(860px,90vw);padding:14px 22px;font-size:clamp(16px,2.1vw,22px);line-height:1.6;color:#fff;text-align:center;text-shadow:var(--P) var(--P) 0 #000;white-space:pre-line}
+.csText.fin{font-size:clamp(28px,5vw,54px);color:var(--gold);bottom:40vh;letter-spacing:.2em}
+.csSkip{position:absolute;right:16px;top:14px;z-index:2;font-size:14px;padding:6px 14px}
+.csNext{position:absolute;right:22px;bottom:2vh;color:#ffd34d;font-size:14px;animation:flick 1s steps(2) infinite;text-shadow:0 2px 0 #000}
+@media (prefers-reduced-motion:reduce){ .csImg.on{animation:none} }
+/* 탐험 보고서 */
+#report{position:fixed;inset:0;z-index:180;display:none;overflow:auto;background:#000d;padding:18px 10px 40px}
+#report.on{display:block}
+.rp{width:min(860px,96vw);margin:0 auto;padding:18px 22px;display:flex;flex-direction:column;gap:12px;color:#f6ecd4;font-size:15px;line-height:1.55}
+.rp h2{margin:0;color:var(--gold);text-align:center;font-size:clamp(22px,3vw,30px)}
+.rp h4{margin:6px 0 0;color:var(--gold);font-size:16px;border-bottom:2px solid #5a4a30;padding-bottom:3px}
+.rp .who{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.rp input,.rp textarea,.rp select{font:inherit;font-size:15px;background:#fff9ec;color:#2a1d10;border:2px solid #8a7a5a;border-radius:4px;padding:6px 8px}
+.rp textarea{width:100%;min-height:64px;resize:vertical;box-sizing:border-box}
+.rp .q{display:flex;flex-direction:column;gap:5px}
+.rp .q label{font-weight:bold;color:#fff}
+.rp .q small{color:#d9cba8}
+.rp .cnt{text-align:right;font-size:12.5px;color:#d9cba8}.rp .cnt.ok{color:#7dff9a}
+.rp .auto{background:#0006;padding:10px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 16px;font-size:14px}
+.rp .auto b{color:var(--gold)}
+.rp .stars{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.rp .stars button{font-size:22px;background:none;border:none;color:#6a5a40;cursor:pointer;padding:0 2px}
+.rp .stars button.on{color:#ffd34d}
+.rp .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (max-width:640px){ .rp .steps{grid-template-columns:1fr} }
+.rp .err{color:#ff9a9a;text-align:center;min-height:1.2em;margin:0}
+.rp .rowBtns{justify-content:center;flex-wrap:wrap}
+.rpView{background:#fffdf6;color:#222;font-family:inherit;padding:22px 26px;width:min(820px,96vw);margin:0 auto;line-height:1.6;font-size:14.5px}
+.rpView h2{margin:0 0 4px;text-align:center;color:#3b2a14}
+.rpView h4{margin:14px 0 4px;color:#3b2a14;border-bottom:2px solid #c9b48a}
+.rpView p{margin:2px 0;white-space:pre-wrap}
+.rpView .meta{text-align:center;color:#555}
+.rpView table{border-collapse:collapse;width:100%;font-size:13.5px}.rpView td,.rpView th{border:1px solid #c9b48a;padding:3px 8px;text-align:left}
+@media print{
+  body *{visibility:hidden!important}
+  #rpOut,#rpOut *{visibility:visible!important}
+  #rpOut{position:absolute;left:0;top:0;width:100%;box-shadow:none}
+  #report{background:#fff;position:static;overflow:visible}
+}
 /* ============ 손에서 카드 고르기(교체·복사 등) ============ */
 #handPick{z-index:125}
 #handPick .deckGrid{position:relative;z-index:101}
@@ -953,11 +1010,13 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 <!-- 결과 -->
 <section id="end" class="screen">
   <div class="scene" id="endBg"></div>
-  <div class="mid"><div class="endSpr" id="endSpr"></div><h2 id="endTitle"></h2><p id="endText"></p><div class="endStats panel" id="endStats"></div><div class="rowBtns endBtns"><button class="btn ghost" id="learnBtn">학습 결과</button><button class="btn ghost" id="noteBtn">오답 노트</button><button class="btn" id="againBtn">다시 탐험하기</button></div></div>
+  <div class="mid"><div class="endSpr" id="endSpr"></div><h2 id="endTitle"></h2><p id="endText"></p><div class="endStats panel" id="endStats"></div><div class="rowBtns endBtns"><button class="btn ghost" id="reportBtn">탐험 보고서</button><button class="btn ghost" id="learnBtn">학습 결과</button><button class="btn ghost" id="noteBtn">오답 노트</button><button class="btn" id="againBtn">다시 탐험하기</button></div></div>
 </section>
 
 <div class="overlay" id="reward"></div>
 <div class="overlay" id="cardZoom" aria-label="카드 크게 보기"></div>
+<div id="cutscene" aria-label="엔딩"></div>
+<div id="report" role="dialog" aria-label="탐험 보고서"></div>
 <div class="overlay" id="deckView"><h3 id="deckTitle"></h3><p class="deckNote panel" id="deckNote"></p><div class="deckGrid" id="deckGrid"></div><button class="btn" id="deckClose">닫기</button></div>
 <div class="overlay" id="handPick"></div>
 <div class="overlay" id="nodePop"></div>
@@ -1286,9 +1345,9 @@ const ACT = {1:{boss:'boss', bossRegion:'dump', goal:'폐기물 산', story:'bos
 const LAST_ACT = 3;
 const ACT_HP = {1:1, 2:1.4, 3:1.7}, ACT_ATK = {1:1, 2:1.25, 3:1.45}, ACT_GOLD = {1:1, 2:1.3, 3:1.6};     // 지역별 몬스터 강화·보상 배율
 // 몬스터 그림 크기(키 기준). 납작하거나 작은 몬스터는 줄여요
-const MON_SCALE = {mimic:.85, smoke:.9, virus:.7, angler:.8, pest:.75, jam:.95, mold:.85};
+const MON_SCALE = {bot:.7, fake:.8, overheat:.85, ice:.9, mimic:.85, smoke:.9, virus:.7, angler:.8, pest:.75, jam:.95, mold:.85};
 // 가만히 있을 때 움직임: heavy 무겁게 숨쉬기, float 둥둥, sway 흔들, pulse 꿀렁, jitter 바글바글, hop 깡총
-const MON_MOVE = {gear:'heavy', concrete:'heavy', boss:'heavy', titan:'heavy', mimic:'hop', pipe:'sway', jam:'sway', smoke:'float', angler:'float', virus:'jitter', pest:'jitter', mold:'pulse'};
+const MON_MOVE = {overheat:'jitter', plastic:'pulse', sinkhole:'hop', noise:'heavy', ice:'float', tire:'hop', fake:'hop', bot:'jitter', algae:'pulse', drought:'sway', gear:'heavy', concrete:'heavy', boss:'heavy', titan:'heavy', mimic:'hop', pipe:'sway', jam:'sway', smoke:'float', angler:'float', virus:'jitter', pest:'jitter', mold:'pulse'};
 // img: assets/monsters/{img}.webp — 행동: atk(피해,times), block, str, weak/vuln(주인공에게)
 const ENEMIES = {
   gear:    {name:'녹슨 톱니 골렘',     img:'gear',     emo:'⚙️', hp:[26,30], pat:[{atk:7},{block:6,atk:4},{atk:9}]},
@@ -1306,8 +1365,27 @@ const ENEMIES = {
   mold:    {name:'곰팡이 포자 덩어리', img:'mold',     emo:'🍄', hp:[14,18], pat:[{weak:2},{atk:7}]},
   boss:    {name:'폐기물 거대괴수',    img:'boss',     emo:'👾', hp:[120,120], boss:true, pat:[{atk:10},{atk:4,times:3},{block:15,str:2},{atk:20},{vuln:2,weak:1,atk:6}]},
   titan:   {name:'블랙아웃 타이탄',    img:'titan',    emo:'🏭', hp:[300,300], boss:true, pat:[{atk:16},{atk:6,times:3},{block:25,str:3},{vuln:2,weak:2,atk:10},{atk:32}]},
+  // ---- 새 몬스터: 그림(assets/monsters/)이 있어야 전투에 나와요 ----
+  overheat:{name:'과열 모터 도깨비',   img:'overheat', emo:'🔥', hp:[20,24], pat:[{atk:4,times:2},{str:2},{atk:9}]},
+  plastic: {name:'미세 플라스틱 슬라임',img:'plastic', emo:'🫧', hp:[26,30], pat:[{block:6,atk:3},{weak:1,atk:5},{atk:7}]},
+  sinkhole:{name:'싱크홀 두더지',      img:'sinkhole', emo:'🕳️', hp:[24,28], pat:[{atk:8},{vuln:2},{block:8,atk:4}]},
+  noise:   {name:'소음 굴착 골렘',     img:'noise',    emo:'📢', hp:[30,34], pat:[{weak:1,atk:4},{atk:4,times:2},{block:7}]},
+  ice:     {name:'블랙아이스 정령',    img:'ice',      emo:'🧊', hp:[18,22], pat:[{weak:2},{atk:10},{atk:4}]},
+  tire:    {name:'폐타이어 굴렁쇠',    img:'tire',     emo:'🛞', hp:[26,30], pat:[{atk:5,times:2},{block:8},{atk:9}]},
+  fake:    {name:'가짜 뉴스 앵무새',   img:'fake',     emo:'🦜', hp:[16,20], pat:[{weak:1,atk:3},{vuln:1,atk:3},{atk:8}]},
+  bot:     {name:'디도스 좀비 봇',     img:'bot',      emo:'🤖', hp:[12,15], pat:[{atk:2,times:3},{str:1,atk:3}]},
+  algae:   {name:'녹조 늪괴물',        img:'algae',    emo:'🦠', hp:[30,34], pat:[{block:6},{weak:2,atk:4},{atk:11}]},
+  drought: {name:'가뭄 선인장',        img:'drought',  emo:'🌵', hp:[22,26], pat:[{atk:7},{block:5,str:1},{atk:4,times:2}]},
   core:    {name:'오염 코어',          img:'core',     emo:'💠', hp:[180,180], boss:true, cx:'core', pat:[{atk:11},{atk:4,times:3},{block:14,str:1},{vuln:1,weak:1,atk:7},{atk:20}]},
 };
+// 새 몬스터 전투 조합 — 그림이 있는 몬스터만 지역 전투에 더해요
+const NEW_FIGHTS = {
+  factory:[['overheat'],['plastic','plastic']], site:[['sinkhole'],['noise']], road:[['ice','ice'],['tire']], net:[['fake'],['bot','bot','bot']], farm:[['algae'],['drought']],
+  factory2:[['overheat','plastic'],['overheat','gear']], site2:[['sinkhole','noise'],['noise','pipe']], road2:[['ice','tire'],['tire','smoke']], net2:[['fake','bot','bot'],['fake','angler']], farm2:[['algae','drought'],['drought','mold']],
+  factory3:[['overheat','overheat','plastic'],['plastic','gear','mimic']], site3:[['sinkhole','noise','pipe'],['noise','noise']], road3:[['ice','ice','tire'],['tire','tire','smoke']], net3:[['bot','bot','bot','fake'],['fake','fake','virus']], farm3:[['drought','drought','algae'],['algae','pest']],
+};
+const monReady = k=>HAVE.has(A.mon(ENEMIES[k].img));
+for(const [r, fs] of Object.entries(NEW_FIGHTS)) if(REGIONS[r]) REGIONS[r].fights.push(...fs.filter(f=>f.every(monReady)));
 // 그림이 아직 없으면 폐기물 거대괴수 그림을 색만 바꿔서 써요
 const monImg = img=>HAVE.has(A.mon(img)) ? img : (img==='core'||img==='titan') ? 'boss' : img;
 // 몬스터 도감: 그림(img) 하나당 한 칸. 기술 문제와 그것을 해결하는 기술
@@ -1324,6 +1402,16 @@ const CODEX = {
   mold:    {name:'곰팡이 포자 덩어리',  field:'생명',     prob:'습한 곳에 곰팡이가 피면 먹을거리가 상하고 건강을 해쳐요.', fix:'환기와 습도 조절, 알맞은 저장 기술로 막아요.'},
   boss:    {name:'폐기물 거대괴수',     field:'환경',     prob:'함부로 쓰고 버린 물건이 쌓이면 땅과 물과 공기가 오염돼요.', fix:'줄이고, 다시 쓰고, 재활용해요. 지속 가능한 기술이 답이에요.'},
   core:    {name:'오염 코어',           field:'정보통신·에너지', prob:'도시 전체를 한곳에서 제어하는 시스템이 해킹되거나 고장 나면 모든 기술이 한꺼번에 멈춰요.', fix:'보안 업데이트와 백업, 여러 곳에 나누어 맡기는 분산 시스템으로 위험을 줄여요.'},
+  overheat:{name:'과열 모터 도깨비',   field:'제조',     prob:'모터나 기계를 쉬지 않고 무리하게 돌리면 열이 쌓여 고장 나거나 불이 날 수 있어요.', fix:'냉각 장치와 과부하 차단기를 달고, 정해진 시간마다 점검하고 쉬게 해요.'},
+  plastic: {name:'미세 플라스틱 슬라임',field:'제조',    prob:'잘게 부서진 미세 플라스틱이 바다와 흙, 생물의 몸속까지 퍼져요.', fix:'플라스틱 사용을 줄이고 분리배출로 재활용하며, 생분해성 플라스틱 같은 새 재료를 써요.'},
+  sinkhole:{name:'싱크홀 두더지',      field:'건설',     prob:'낡은 상하수도관이 새거나 지하 공사로 흙이 쓸려 나가면 땅이 갑자기 꺼져요.', fix:'공사 전에 지반을 조사하고 낡은 관을 바꾸며, 센서로 땅속 빈 공간을 미리 찾아요.'},
+  noise:   {name:'소음 굴착 골렘',     field:'건설',     prob:'공사장의 큰 소음과 진동은 주변 사람들의 건강과 생활을 해쳐요.', fix:'방음벽을 세우고 소음이 적은 장비와 공법을 쓰며, 이른 아침과 밤에는 공사를 멈춰요.'},
+  ice:     {name:'블랙아이스 정령',    field:'수송',     prob:'눈에 잘 보이지 않는 얇은 얼음(블랙아이스)이 도로에 생기면 차가 미끄러져 사고가 나요.', fix:'도로 열선과 제설제를 쓰고, 겨울에는 속도를 줄이고 안전거리를 넉넉히 둬요.'},
+  tire:    {name:'폐타이어 굴렁쇠',    field:'수송',     prob:'닳은 타이어는 미끄러지기 쉽고, 버려진 폐타이어는 쌓여 환경을 오염시켜요.', fix:'공기압과 마모를 정기적으로 점검하고, 폐타이어는 재생 타이어나 고무 매트로 재활용해요.'},
+  fake:    {name:'가짜 뉴스 앵무새',   field:'정보통신', prob:'사실이 아닌 정보가 빠르게 퍼지면 사람들이 잘못 판단하고 피해를 입어요.', fix:'출처와 날짜를 확인하고, 여러 자료를 비교해 사실인지 따져 본 뒤에 공유해요.'},
+  bot:     {name:'디도스 좀비 봇',     field:'정보통신', prob:'해킹된 수많은 기기가 한꺼번에 접속하면(디도스 공격) 누리집과 서비스가 멈춰요.', fix:'기기의 기본 비밀번호를 바꾸고 보안 업데이트를 하며, 접속을 여러 서버로 나눠 받아요.'},
+  algae:   {name:'녹조 늪괴물',        field:'생명',     prob:'비료와 생활 하수가 강으로 흘러들면 영양분이 넘쳐 녹조가 생기고 물고기가 살기 어려워져요.', fix:'비료를 알맞게 쓰고 하수를 깨끗이 처리하며, 물의 흐름과 수질을 관리해요.'},
+  drought: {name:'가뭄 선인장',        field:'생명',     prob:'비가 오랫동안 오지 않으면 작물이 말라 식량 생산이 줄어요.', fix:'필요한 만큼만 물을 주는 점적 관개, 빗물 재활용, 센서로 물을 조절하는 스마트 팜으로 물을 아껴요.'},
   titan:   {name:'블랙아웃 타이탄',     field:'에너지·환경', prob:'화석 연료를 태우는 발전소는 온실가스와 매연을 내뿜고, 전기를 너무 많이 한꺼번에 쓰면 대정전(블랙아웃)이 일어날 수 있어요.', fix:'태양광·풍력 같은 신재생 에너지, 전기를 똑똑하게 나눠 보내는 스마트 그리드, 에너지 절약으로 막아요.'},
 };
 const NODE = {
@@ -3415,27 +3503,193 @@ function showDesign(){
   go('explore');
 }
 
-/* ---------- 지역 정리 노트: 보스를 물리친 뒤 ---------- */
+/* ---------- 지역 정리 노트: 보스를 물리친 뒤 ----------
+   이번 지역에서 만난 기술 문제마다 「알맞은 해결 방법」을 골라야 정리돼요. 틀리면 다시 생각해서 골라요. */
 function actSummary(){
   return new Promise(done=>{
     const ov = $('#reward'), bossK = cxKey(ACT[G.act].boss);
     let regs = [...new Set(G.map.map((col,i)=>col[G.path[i]]).filter(Boolean).map(n=>n.region))];
     if(regs.length<2) regs = [...new Set(G.map.flat().map(n=>n.region))];   // 지나온 길 기록이 없으면 이 지역 전체에서
+    const met = (G.stats.solved||[]).filter(k=>CODEX[k] && k!==bossK);
     const mons = [...new Set(regs.flatMap(r=>[...((REGIONS[r]||{}).fights||[]).flat(), ...[].concat((REGIONS[r]||{}).elite||[])]).filter(k=>ENEMIES[k]).map(cxKey))].filter(k=>CODEX[k] && k!==bossK);
-    const items = [bossK, ...shuffle(mons).slice(0,2)].filter(k=>CODEX[k]);
-    const bonus = Math.round(20*(ACT_GOLD[G.act]||1));
-    ov.innerHTML = `<h3>${G.act}지역 정리 노트</h3><p class="tagline">이번 지역에서 해결한 기술 문제예요. 읽고 「이해했어요」를 눌러 정리해요</p>
-      <div class="sumList">${items.map((k,i)=>`<div class="sumItem panel"><b>${CODEX[k].name}</b><small>${CODEX[k].field}</small><p>문제 · ${CODEX[k].prob}</p><p class="fx">해결 · ${CODEX[k].fix}</p><button class="btn ghost" data-i="${i}">이해했어요</button></div>`).join('')}</div>
-      <div class="rowBtns"><button class="btn" id="sumDone" disabled>정리 완료 · 부품 +${bonus}</button></div>`;
+    const pool = [...new Set([...shuffle(mons.filter(k=>met.includes(k))), ...shuffle(mons)])];
+    const items = [bossK, ...pool.slice(0,2)].filter(k=>CODEX[k]);
+    const allFix = Object.keys(CODEX);
+    let miss = 0, n = 0;
+    const optsOf = k=>shuffle([k, ...shuffle(allFix.filter(x=>x!==k && CODEX[x].fix!==CODEX[k].fix)).slice(0,2)]);
+    ov.innerHTML = `<h3>${G.act}지역 정리 노트</h3><p class="tagline">이번 지역에서 해결한 기술 문제예요. 문제를 읽고 알맞은 해결 방법을 골라 정리해요</p>
+      <div class="sumList">${items.map((k,i)=>`<div class="sumItem panel" data-k="${k}"><b>${CODEX[k].name}</b><small>${CODEX[k].field}</small><p>문제 · ${CODEX[k].prob}</p>
+        <p class="sumQ">이 문제를 해결하는 방법은?</p>
+        <div class="sumOpts">${optsOf(k).map(x=>`<button data-x="${x}">${CODEX[x].fix}</button>`).join('')}</div></div>`).join('')}</div>
+      <p class="puzInfo" id="sumInfo">${items.length}개 중 0개 정리</p>
+      <div class="rowBtns"><button class="btn" id="sumDone" disabled>정리 완료</button></div>`;
     ov.classList.add('on');
-    let n = 0;
-    ov.querySelectorAll('.sumItem .btn').forEach(b=>b.onclick=()=>{
-      b.disabled = true; b.textContent = '✓ 정리했어요'; b.closest('.sumItem').classList.add('done'); n++;
-      const [x,y] = center(b); burst(x, y, ['#7dff9a','#fff'], 16, {speed:4});
-      if(n===items.length) $('#sumDone').disabled = false;
+    ov.querySelectorAll('.sumItem').forEach(it=>{
+      const k = it.dataset.k;
+      it.querySelectorAll('.sumOpts button').forEach(b=>b.onclick=()=>{
+        if(b.dataset.x===k){
+          it.querySelectorAll('.sumOpts button').forEach(x=>{ x.disabled = true; if(x!==b) x.classList.add('dim') });
+          b.classList.add('right'); it.classList.add('done'); n++;
+          const [x,y] = center(b); burst(x, y, ['#7dff9a','#fff'], 18, {speed:4});
+        } else {
+          miss++; b.classList.add('wrong'); b.disabled = true; shake(b, 8, 300);
+          b.insertAdjacentHTML('beforeend', `<em>← 「${CODEX[b.dataset.x].name}」의 해결 방법이에요</em>`);
+        }
+        $('#sumInfo').textContent = `${items.length}개 중 ${n}개 정리 · 실수 ${miss}번`;
+        if(n===items.length){
+          const bonus = Math.round((miss ? 12 : 25)*(ACT_GOLD[G.act]||1));
+          const d = $('#sumDone'); d.disabled = false; d.textContent = `정리 완료 · 부품 +${bonus}`;
+          d.onclick = ()=>{ gainGold(bonus); ov.classList.remove('on'); toast(miss ? `정리 노트 완성! 부품 +${bonus}` : `실수 없이 정리했어요! 부품 +${bonus}`); updateTop(); done() };
+        }
+      });
     });
-    $('#sumDone').onclick = ()=>{ gainGold(bonus); ov.classList.remove('on'); toast(`정리 노트 완성! 부품 +${bonus}`); updateTop(); done() };
   });
+}
+
+
+/* ========================= 엔딩 컷신 ========================= */
+// 그림(assets/bg/end1~5.webp)이 없으면 지금 있는 배경으로 대신 보여 줘요
+const ENDING = [
+  {img:'end1', fb:'plant', t:'블랙아웃 타이탄이 쓰러지자,\n검은 발전소의 굴뚝에서 피어오르던 검은 연기가 멈췄어요.'},
+  {img:'end2', fb:'plant', t:'원정대는 낡은 석탄 보일러 대신 태양광·풍력 발전과 스마트 그리드를 연결했어요.\n발전소가 깨끗한 빛으로 다시 깨어났어요.'},
+  {img:'end3', fb:'title', t:'멈췄던 도시에 불빛이 하나둘 돌아왔어요.\n공장은 다시 돌고, 다리는 튼튼해지고, 신호등이 길을 열었어요.'},
+  {img:'end4', fb:'base',  t:h=>`기지로 돌아온 ${h.name}와(과) 원정대를 사람들이 환호하며 맞이했어요.\n「${h.epi}」`},
+  {img:'end5', fb:'title', t:'기술은 문제를 만들기도 하지만, 그 문제를 해결하는 것도 결국 기술과 사람이에요.\n테크랜드의 내일은 이제 여러분이 설계할 차례예요.'},
+  {img:'end5', fb:'title', t:'— 끝 —', fin:true},
+];
+function cutscene(){
+  return new Promise(done=>{
+    const ov = $('#cutscene');
+    ov.innerHTML = `<div class="csImg" id="csA"></div><div class="csImg" id="csB"></div><div class="csShade"></div><div class="csText" id="csText"></div>
+      <button class="btn ghost csSkip" id="csSkip">건너뛰기</button><span class="csNext">눌러서 계속 ▶</span>`;
+    ov.classList.add('on');
+    let i = -1, flip = false, lock = false;
+    const src = sl=>A.bg(HAVE.has(A.bg(sl.img)) ? sl.img : sl.fb);
+    const finish = ()=>{ ov.classList.remove('on'); ov.onclick = null; document.removeEventListener('keydown', key, true); done() };
+    const show = ()=>{
+      i++; if(i>=ENDING.length) return finish();
+      const sl = ENDING[i], el = flip ? $('#csB') : $('#csA'), old = flip ? $('#csA') : $('#csB'); flip = !flip;
+      const url = src(sl);
+      if(!old.classList.contains('on') || old.dataset.u!==url){
+        el.style.backgroundImage = `url(${url})`; el.dataset.u = url;
+        el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); old.classList.remove('on');
+      } else flip = !flip;
+      const tx = $('#csText'); tx.classList.toggle('fin', !!sl.fin);
+      tx.textContent = typeof sl.t==='function' ? sl.t(G.hero) : sl.t;
+      tx.animate([{opacity:0, transform:'translate(-50%,10px)'},{opacity:1, transform:'translate(-50%,0)'}],{duration:500, fill:'both'});
+      if(sl.fin) for(let k=0;k<4;k++) setTimeout(()=>burst(innerWidth*(.2+.2*k), innerHeight*.35, ['#ffd34d','#fff','#7fd1ff'], 40, {speed:8}), k*220);
+      lock = true; setTimeout(()=>lock=false, 600);
+    };
+    const key = e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); if(!lock) show() } if(e.key==='Escape') finish() };
+    document.addEventListener('keydown', key, true);
+    ov.onclick = e=>{ if(e.target.id==='csSkip') return finish(); if(!lock) show() };
+    show();
+  });
+}
+
+/* ========================= 탐험 보고서 ========================= */
+// 탐험을 마치면 반드시 써요. 자동 기록 + 직접 쓰는 질문 + 자기 평가. 이 기기에 저장되고 인쇄(PDF 저장)·복사할 수 있어요
+const RP_MIN = 15;     // 글자 수 최소
+const RP_Q = [
+  {id:'solve', label:'① 해결한 기술 문제 설명하기', help:'위에서 고른 문제가 무엇이었고, 어떤 기술로 어떻게 해결하는지 내 말로 써 보세요.'},
+  {id:'p1', label:'② 문제 확인', help:'탐험에서 가장 어려웠던 순간은? (예: 2지역 보스의 공격이 너무 셌다)', step:true},
+  {id:'p2', label:'③ 해결 방안', help:'그 문제를 어떻게 해결했나요? (카드·장비·퀴즈 전략 등)', step:true},
+  {id:'p3', label:'④ 평가', help:'결과는 어땠고, 다시 한다면 무엇을 고칠까요?', step:true},
+  {id:'life', label:'⑤ 생활 속 적용', help:'우리 학교나 동네에서 비슷한 기술 문제를 하나 찾고, 해결 아이디어를 제안해 보세요.'},
+  {id:'learn', label:'⑥ 새로 알게 된 점', help:'퀴즈나 오답 노트에서 새로 알게 된 기술 지식을 하나 써 보세요.'},
+];
+const RP_SELF = [['concept','기술 개념을 이해했어요'], ['process','문제 해결 과정을 적용했어요'], ['effort','탐험에 끝까지 열심히 참여했어요']];
+function reportAuto(){
+  const by = G.quiz.by || {}, solved = (G.stats.solved||[]).filter(k=>CODEX[k]);
+  const pct = G.quiz.n ? Math.round(G.quiz.ok/G.quiz.n*100) : 0;
+  const m = Math.max(1, Math.round((Date.now()-G.t0)/60000));
+  return {hero:G.hero.name, win:!!G._win, act:G.act, step:G.step+1, min:m, quiz:`${G.quiz.ok}/${G.quiz.n} (${pct}%)`,
+    fields:Object.keys(QUIZ).filter(k=>by[k]&&by[k][1]).map(k=>[QUIZ[k].field, by[k][0], by[k][1]]),
+    solved:solved.map(k=>CODEX[k].name), wrong:G.quiz.wrong.length, design:(G.stats.design||[0,0]).join('/'), kills:G.stats.kills, deck:G.deck.length};
+}
+function writeReport(required=false){
+  return new Promise(done=>{
+    const ov = $('#report'), au = reportAuto(), old = G.report || store.get('reportDraft', null) || {};
+    const solvedKeys = (G.stats.solved||[]).filter(k=>CODEX[k]);
+    const opt = solvedKeys.length ? solvedKeys : Object.keys(CODEX).filter(k=>k in codex);
+    const sv = old.a || {};
+    ov.innerHTML = `<div class="rp panel">
+      <h2>테크랜드 탐험 보고서</h2>
+      <div class="who"><input id="rpId" placeholder="학번 (예: 20315)" value="${(old.id||store.get('rpId','')).replace(/"/g,'')}" size="12"><input id="rpName" placeholder="이름" value="${(old.name||store.get('rpName','')).replace(/"/g,'')}" size="10"></div>
+      <h4>자동 기록</h4>
+      <div class="auto"><span>대원 <b>${au.hero}</b></span><span>결과 <b>${au.win?'탐험 성공':`${au.act}지역 ${au.step}지점에서 실패`}</b></span><span>걸린 시간 <b>${au.min}분</b></span>
+        <span>퀴즈 정답 <b>${au.quiz}</b></span><span>물리친 몬스터 <b>${au.kills}마리</b></span><span>설계실 완벽 <b>${au.design}</b></span>
+        <span style="grid-column:1/-1">분야별 · ${au.fields.map(([f,o,n])=>`${f} <b>${o}/${n}</b>`).join(' · ') || '없음'}</span>
+        <span style="grid-column:1/-1">해결한 기술 문제 · <b>${au.solved.join(', ') || '없음'}</b></span></div>
+      <h4>직접 쓰기 <small style="color:#d9cba8;font-weight:normal">(각 ${RP_MIN}자 이상)</small></h4>
+      <div class="q"><label>가장 기억에 남는 기술 문제 고르기</label>
+        <select id="rpPick">${opt.map(k=>`<option value="${k}" ${sv.pick===k?'selected':''}>${CODEX[k].name} (${CODEX[k].field})</option>`).join('')}</select></div>
+      ${RP_Q.filter(q=>!q.step).slice(0,1).map(qHTML).join('')}
+      <div class="q"><label>기술적 문제 해결 과정으로 내 탐험 돌아보기</label></div>
+      <div class="steps">${RP_Q.filter(q=>q.step).map(qHTML).join('')}</div>
+      ${RP_Q.filter(q=>!q.step).slice(1).map(qHTML).join('')}
+      <h4>자기 평가</h4>
+      ${RP_SELF.map(([k,t])=>`<div class="stars" data-k="${k}"><span style="min-width:15em">${t}</span>${[1,2,3,4,5].map(v=>`<button data-v="${v}" aria-label="${v}점" class="${(old.self||{})[k]>=v?'on':''}">★</button>`).join('')}</div>`).join('')}
+      <p class="err" id="rpErr"></p>
+      <div class="rowBtns">${required?'':'<button class="btn ghost" id="rpClose">닫기</button>'}<button class="btn" id="rpSubmit">보고서 제출</button></div>
+    </div><div id="rpOutWrap" hidden></div>`;
+    function qHTML(q){ return `<div class="q"><label for="rp_${q.id}">${q.label}</label><small>${q.help}</small><textarea id="rp_${q.id}" data-q="${q.id}">${(sv[q.id]||'').replace(/</g,'&lt;')}</textarea><span class="cnt" id="cnt_${q.id}"></span></div>` }
+    ov.classList.add('on'); ov.scrollTop = 0;
+    const self = {...(old.self||{})};
+    const cnt = ta=>{ const n = ta.value.trim().length, c = $('#cnt_'+ta.dataset.q); c.textContent = `${n}자${n<RP_MIN?` (${RP_MIN-n}자 더)`:' ✓'}`; c.classList.toggle('ok', n>=RP_MIN) };
+    const draft = ()=>{ const a = {pick:$('#rpPick').value}; ov.querySelectorAll('textarea').forEach(t=>a[t.dataset.q]=t.value); store.set('reportDraft', {id:$('#rpId').value, name:$('#rpName').value, a, self}) };
+    ov.querySelectorAll('textarea').forEach(t=>{ cnt(t); t.oninput = ()=>{ cnt(t); draft() } });
+    ov.querySelectorAll('.stars').forEach(st=>st.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      self[st.dataset.k] = +b.dataset.v; st.querySelectorAll('button').forEach(x=>x.classList.toggle('on', +x.dataset.v<=+b.dataset.v)); draft();
+    }));
+    if($('#rpClose')) $('#rpClose').onclick = ()=>{ ov.classList.remove('on'); done(false) };
+    $('#rpSubmit').onclick = ()=>{
+      const id = $('#rpId').value.trim(), name = $('#rpName').value.trim();
+      const a = {pick:$('#rpPick').value}; ov.querySelectorAll('textarea').forEach(t=>a[t.dataset.q]=t.value.trim());
+      const short = RP_Q.filter(q=>(a[q.id]||'').length<RP_MIN);
+      let err = !name ? '이름을 써 주세요.' : short.length ? `${short.map(q=>q.label.slice(2)).join(', ')}을(를) ${RP_MIN}자 이상 써 주세요.` : RP_SELF.some(([k])=>!self[k]) ? '자기 평가 별점을 모두 골라 주세요.' : '';
+      if(err){ $('#rpErr').textContent = err; shake($('#rpSubmit'), 8, 300); const t = short[0] && $('#rp_'+short[0].id); if(t) t.focus(); return }
+      store.set('rpId', id); store.set('rpName', name); store.del('reportDraft');
+      G.report = {id, name, a, self, auto:au, at:new Date().toLocaleString('ko-KR')};
+      const list = store.get('reports', []); list.unshift(G.report); store.set('reports', list.slice(0,20));
+      showReport(G.report, done);
+    };
+  });
+}
+function reportText(R){
+  const au = R.auto, q = id=>RP_Q.find(x=>x.id===id).label.slice(2);
+  return `테크랜드 탐험 보고서\n${R.id} ${R.name} · ${R.at}\n\n[자동 기록]\n대원: ${au.hero} / 결과: ${au.win?'탐험 성공':`${au.act}지역 ${au.step}지점에서 실패`} / 걸린 시간: ${au.min}분\n퀴즈 정답: ${au.quiz} / 물리친 몬스터: ${au.kills}마리 / 설계실 완벽: ${au.design}\n분야별: ${au.fields.map(([f,o,n])=>`${f} ${o}/${n}`).join(', ')||'없음'}\n해결한 기술 문제: ${au.solved.join(', ')||'없음'}\n\n` +
+    `[가장 기억에 남는 기술 문제] ${CODEX[R.a.pick]?CODEX[R.a.pick].name:''}\n${R.a.solve}\n\n[기술적 문제 해결 과정으로 돌아보기]\n- ${q('p1')}: ${R.a.p1}\n- ${q('p2')}: ${R.a.p2}\n- ${q('p3')}: ${R.a.p3}\n\n[${q('life')}]\n${R.a.life}\n\n[${q('learn')}]\n${R.a.learn}\n\n[자기 평가]\n` +
+    RP_SELF.map(([k,t])=>`- ${t}: ${'★'.repeat(R.self[k])}${'☆'.repeat(5-R.self[k])}`).join('\n');
+}
+function showReport(R, done){
+  const ov = $('#report'), esc = t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const au = R.auto, q = id=>RP_Q.find(x=>x.id===id).label.slice(2);
+  ov.innerHTML = `<div class="rpView" id="rpOut">
+      <h2>테크랜드 탐험 보고서</h2><p class="meta">${esc(R.id)} ${esc(R.name)} · ${esc(R.at)}</p>
+      <h4>자동 기록</h4>
+      <table><tr><th>대원</th><td>${au.hero}</td><th>결과</th><td>${au.win?'탐험 성공':`${au.act}지역 ${au.step}지점에서 실패`}</td></tr>
+        <tr><th>퀴즈 정답</th><td>${au.quiz}</td><th>걸린 시간</th><td>${au.min}분</td></tr>
+        <tr><th>분야별</th><td colspan="3">${au.fields.map(([f,o,n])=>`${f} ${o}/${n}`).join(' · ')||'없음'}</td></tr>
+        <tr><th>해결한 문제</th><td colspan="3">${au.solved.join(', ')||'없음'}</td></tr></table>
+      <h4>가장 기억에 남는 기술 문제 · ${CODEX[R.a.pick]?CODEX[R.a.pick].name:''}</h4><p>${esc(R.a.solve)}</p>
+      <h4>기술적 문제 해결 과정으로 돌아보기</h4><p><b>${q('p1')}</b> ${esc(R.a.p1)}</p><p><b>${q('p2')}</b> ${esc(R.a.p2)}</p><p><b>${q('p3')}</b> ${esc(R.a.p3)}</p>
+      <h4>${q('life')}</h4><p>${esc(R.a.life)}</p>
+      <h4>${q('learn')}</h4><p>${esc(R.a.learn)}</p>
+      <h4>자기 평가</h4>${RP_SELF.map(([k,t])=>`<p>${t} <b style="color:#c98a00">${'★'.repeat(R.self[k])}${'☆'.repeat(5-R.self[k])}</b></p>`).join('')}
+    </div>
+    <div class="rowBtns" style="margin-top:14px;justify-content:center;display:flex;flex-wrap:wrap">
+      <button class="btn ghost" id="rpEdit">고쳐 쓰기</button><button class="btn ghost" id="rpPrint">인쇄 · PDF 저장</button><button class="btn ghost" id="rpCopy">글 복사</button><button class="btn" id="rpOk">완료</button></div>
+    <p class="err" id="rpMsg" style="color:#7dff9a;text-align:center"></p>`;
+  ov.classList.add('on'); ov.scrollTop = 0;
+  $('#rpPrint').onclick = ()=>{ try{ window.print() }catch(e){ $('#rpMsg').textContent = '이 화면에서는 인쇄가 막혀 있어요. 「글 복사」를 써 주세요.' } };
+  $('#rpCopy').onclick = async ()=>{
+    const t = reportText(R);
+    try{ await navigator.clipboard.writeText(t); $('#rpMsg').textContent = '복사했어요! 과제 게시판이나 문서에 붙여 넣으세요.' }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.append(ta); ta.select(); try{ document.execCommand('copy'); $('#rpMsg').textContent = '복사했어요!' }catch(_){ $('#rpMsg').textContent = '복사가 막혀 있어요. 화면을 캡처해 주세요.' } ta.remove() }
+  };
+  $('#rpEdit').onclick = ()=>{ writeReport(!!R.auto.win && !G._reportDone).then(done) };
+  $('#rpOk').onclick = ()=>{ G._reportDone = true; ov.classList.remove('on'); $('#reportBtn').textContent = '보고서 보기'; done && done(true) };
 }
 
 /* ---------- 학습 결과(끝 화면) ---------- */
@@ -3700,9 +3954,12 @@ function showPicks(ids, rare, quiz=null, from=null){
 /* ========================= 종료·덱 보기 ========================= */
 async function endGame(win){
   store.del('save');
+  G._win = win;
   if(win){
-    await talk(STORY.epilogue, 'title');
+    await cutscene();
     record.wins++;
+    store.set('record', record);
+    await writeReport(true);      // 탐험을 끝내면 보고서를 꼭 써요
   }
   record.best = Math.max(record.best||0, win ? 99 : (G.act-1)*G.map.length + G.step);
   store.set('record', record);
@@ -3717,6 +3974,7 @@ async function endGame(win){
   ].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
   $('#noteBtn').hidden = !G.quiz.n;
   $('#learnBtn').hidden = !G.quiz.n && !(G.stats.solved||[]).length;
+  $('#reportBtn').textContent = G.report ? '보고서 보기' : '탐험 보고서 쓰기';
   go('end');
   if(win) setTimeout(()=>{ for(let i=0;i<4;i++) setTimeout(()=>burst(innerWidth*(.2+.2*i), innerHeight*.3, ['#ffd34d','#fff','#7fd1ff','#ff7a4a'], 50, {speed:9}), i*250) }, 500);
 }
@@ -3740,7 +3998,7 @@ function openPile(k){
 }
 // 몬스터 도감
 function openCodex(){
-  const keys = Object.keys(CODEX), n = keys.filter(k=>k in codex).length;
+  const keys = Object.keys(CODEX).filter(k=>k in codex || !ENEMIES[k] || monReady(k)), n = keys.filter(k=>k in codex).length;
   $('#codexTitle').textContent = `몬스터 도감 · ${n}/${keys.length}`;
   $('#codexGrid').innerHTML = keys.map(k=>{
     const d = CODEX[k], seen = k in codex;
@@ -3760,6 +4018,7 @@ $('#homeBtn').onclick = ()=>{ saveRun(); toast('여기까지 저장했어요. �
 $('#codexBtn').onclick = openCodex;
 $('#noteBtn').onclick = openWrongNote;
 $('#learnBtn').onclick = openLearn;
+$('#reportBtn').onclick = ()=>G.report ? showReport(G.report) : writeReport(false);
 $$('[data-note]').forEach(b=>b.onclick=openWrongNote);
 $('#storyBtn').onclick = async ()=>{ await talk(STORY.prologue, 'title'); store.set('sawPrologue', true) };
 $('#backTitle').onclick = showTitle;
@@ -3771,6 +4030,7 @@ $$('[data-codex]').forEach(b=>b.onclick=openCodex);
 $('#deckClose').onclick = ()=>$('#deckView').classList.remove('on');
 $('#codexClose').onclick = ()=>$('#codexView').classList.remove('on');
 addEventListener('keydown', e=>{
+  if(e.target && e.target.closest && e.target.closest('input,textarea,select')) return;
   if($('#talk').classList.contains('on')){ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); talkNext && talkNext() } return }
   if(e.key==='Escape'){ $('#deckView').classList.remove('on'); $('#codexView').classList.remove('on'); if(sel) clearSel() }
   if((e.key==='e'||e.key==='E') && B && !B.busy && $('#battle').classList.contains('on')) endTurn();
@@ -3779,7 +4039,7 @@ addEventListener('keydown', e=>{
 showRecord(); showContinue(); updateFsBtns();
 (window.requestIdleCallback || setTimeout)(prefetch, {timeout:2500});
 // 테스트·디버그용
-window.__game = {showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
+window.__game = {cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
 }
 </script>
 </body>

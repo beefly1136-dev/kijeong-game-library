@@ -14,9 +14,10 @@ from pixelize import pixelize
 
 SRC = 'design/source/mon-'
 OUT = 'assets/monsters/'
-KEYS = ['gear', 'mimic', 'concrete', 'smoke', 'jam', 'angler', 'virus', 'pest', 'boss', 'pipe', 'mold', 'core', 'titan']
+KEYS = ['gear', 'mimic', 'concrete', 'smoke', 'jam', 'angler', 'virus', 'pest', 'boss', 'pipe', 'mold', 'core', 'titan',
+        'overheat', 'plastic', 'sinkhole', 'noise', 'ice', 'tire', 'fake', 'bot', 'algae', 'drought']
 MON_H = 1000
-UNMIX = {'smoke', 'angler', 'pipe', 'mold', 'titan'}   # 연기·물·빛 번짐이 있는 몬스터만
+UNMIX = {'smoke', 'angler', 'pipe', 'mold', 'titan', 'plastic', 'ice', 'algae'}   # 연기·물·빛 번짐이 있는 몬스터만
 BAND = 28        # 배경에서 이 거리(px) 안쪽 가장자리만 흰색 빼기
 
 
