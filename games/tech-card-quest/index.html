@@ -195,8 +195,12 @@ button.pile:hover{background:#ffffff1f}
 .hand{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--cw)*.12 + 10px);width:min(860px,62vw);height:calc(var(--cw)*1.4);z-index:7}
 .slot{position:absolute;bottom:0;width:var(--cw);transform-origin:50% 120%;transition:left .25s ease,transform .25s ease}
 .slot .card{transition:transform .15s ease,box-shadow .15s}
+.slot.sel{z-index:40!important}
+.slot.sel .card{transform:translateY(-16%) rotate(calc(var(--r)*-1)) scale(1.18)}
+@media (hover:hover){
 .slot:hover,.slot.sel{z-index:40!important}
 .slot:hover .card,.slot.sel .card{transform:translateY(-16%) rotate(calc(var(--r)*-1)) scale(1.18)}
+}
 .slot.sel .card{box-shadow:0 0 0 3px #fff,0 0 26px var(--glow),0 10px 20px #000a}
 .slot.off .card{--dim:brightness(.62) saturate(.7)}
 .slot.no .card{animation:nope .3s}
@@ -692,9 +696,11 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 /* ============ 고를 카드 확대·기울이기 ============ */
 .rc,.dp,.ware{--rx:0deg;--ry:0deg}
 .rc .card,.dp .card,.ware .card{transition:transform .16s ease-out,box-shadow .2s}
+@media (hover:hover){
 .rc:not(.hide):hover,.dp:hover,.ware:not(:disabled):hover{z-index:6}
 .rc:not(.hide):hover .card,.dp:hover .card,.ware:not(:disabled):hover>.card{
   transform:perspective(700px) translateY(-6%) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.14);animation:cardFloat 1.4s ease-in-out .16s infinite}
+}
 .rc.pick .card{transform:perspective(700px) translateY(-8%) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.1)}
 @keyframes cardFloat{50%{translate:0 calc(var(--P)*-2)}}
 .dp:hover{transform:none}
@@ -970,15 +976,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* 세로 휴대폰: 카드를 크게 화면 아래 가득, 그 위 한 줄에 에너지·턴 종료, 몬스터는 위로 */
 @media (max-width:760px) and (orientation:portrait){
   :root{--cw:clamp(70px,min(25vw,15vh),130px)}
-  .hand{width:calc(100vw - 24px);bottom:4px;height:calc(var(--cw)*1.57)}
-  .energy{bottom:calc(var(--cw)*1.57 + 14px);left:8px;width:54px}
-  .endTurn{bottom:calc(var(--cw)*1.57 + 16px);right:8px;min-height:48px;padding:10px 14px;font-size:15px}
+  .hand{width:calc(100vw - 24px);bottom:66px;height:calc(var(--cw)*1.57)}
+  .energy{bottom:8px;left:10px;width:52px}
+  .endTurn{bottom:8px;right:8px;min-height:48px;padding:10px 14px;font-size:15px}
   #battle .stage{top:40px;bottom:calc(var(--cw)*1.57 + 76px);align-items:center;padding-left:0}
-  .enemies{align-items:flex-end;padding-bottom:0;margin-top:clamp(60px,14vh,160px)}
+  .enemies{align-items:flex-end;padding-bottom:0;margin-top:clamp(120px,22vh,240px)}
   .enemy{--mh:clamp(110px,24vh,260px)}.enemy.elite{--mh:clamp(120px,27vh,290px)}.enemy.boss{--mh:clamp(140px,30vh,330px)}.enemies.many .enemy{--mh:clamp(90px,19vh,210px)}
   .enemy .body .pic{max-width:46vw}
   .rewardRow{--cw:clamp(90px,28vw,150px);gap:10px;min-height:calc(var(--cw)*1.62)}
-  .hint{top:auto;bottom:calc(var(--cw)*1.57 + 72px);white-space:normal;max-width:90vw;text-align:center}
+  .hint{top:auto;bottom:calc(var(--cw)*1.57*1.25 + 76px);white-space:nowrap;font-size:13px;padding:5px 12px}
 }
 </style>
 </head>
