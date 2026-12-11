@@ -48,7 +48,7 @@
         const keys = s.cpu ? ['?', '?', '?'] : DA.keysOf(s.i);
         DA.$('#bmq').style.setProperty('--pc', s.cpu ? '#7BC47F' : DA.PCOLORS[s.i]);
         DA.$('#bmq').innerHTML = `<div class="bmwho">${s.cpu ? '🐢 거북이 할아버지 차례' : `${s.i + 1}P ${s.pl.char.name} 차례!`}</div>
-          <div class="bmturn"><i id="bturn"></i><span>넘기기 제한 시간</span></div><div class="bmtext">${DA.esc(q.text)}</div><div ${s.cpu ? '' : `data-bot="${v.correct}" data-botp="${s.i}"`}>${DA.optsHTML(v, keys)}</div>`;
+          <div class="bmturnrow"><span>⏱ 넘기기 제한 시간</span><div class="bmturn"><i id="bturn"></i></div></div><div class="bmtext">${DA.esc(q.text)}</div><div ${s.cpu ? '' : `data-bot="${v.correct}" data-botp="${s.i}"`}>${DA.optsHTML(v, keys)}</div>`;
         DA.fx.bump(DA.$('#bmq'), 'bump');
         if (cpuT) DA.cancel(cpuT);
         if (s.cpu) cpuT = DA.after(1500 + Math.random() * 1800, () => { if (!ended && !paused && holder === s.i) answer(s, Math.random() < 0.7 ? v.correct : (v.correct + 1) % 3); });

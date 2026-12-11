@@ -38,7 +38,7 @@
       <div class="tsub">기술·가정 복습 퀴즈 대전!</div>
       <div class="tchars">${DA.CHARS.map((c, i) => `<div class="tc" style="animation-delay:${i * 0.12}s">${DA.avatar(c, 'idle', 84)}</div>`).join('')}</div>
       <div class="tmodes">
-        ${[[1, '혼자 연습', '방향키로 조작'], [2, '2인 대전', '룰렛으로 랜덤 대결'], [3, '3인 대전', '룰렛으로 랜덤 대결'], [4, '골라 하기', '수업용 · 오락기 직접 선택']].map(([n, t, s]) =>
+        ${[[1, '혼자 연습', '방향키로 조작'], [2, '2인 대전', '룰렛으로 랜덤 대결'], [3, '3인 대전', '룰렛으로 랜덤 대결'], [4, '골라 하기', '수업용 · 오락기 선택']].map(([n, t, s]) =>
           `<button class="mode ${n === 4 ? 'pickm' : S.n === n ? 'cur' : ''}" data-mode="${n}"><span class="mk">${n === 4 ? '🎯' : n}</span><b>${t}</b><small>${s}</small></button>`).join('')}
       </div>
       <div class="insert"><b>← →</b> 로 고르고 <b>↑</b>·<b>Enter</b> 로 시작 (숫자 키 1~4도 가능) · <b>F</b> 전체화면 · <b>M</b> 소리</div>
@@ -154,11 +154,15 @@
         <div class="stitle">GAME SELECT<small>오늘 할 오락기를 골라요</small></div>
         <div class="gprow"><span class="gplabel">인원</span>${[1, 2, 3].map((n) => `<button class="btn small ${S.n === n ? 'on' : ''}" data-n="${n}">${n}인 (${n}키)</button>`).join('')}
           ${keepChars ? `<span class="keepc">${keepChars.map((c) => DA.avatar(c, 'idle', 40)).join('')} 같은 캐릭터로 계속 <button class="btn small" id="rechar">캐릭터 다시 고르기</button></span>` : ''}</div>
-        <div class="gpcols">${HALLS.map(([h, hn]) => `<div class="gpcol" style="--hc:${HALLCOLOR[h]}"><div class="gphall">${hn}</div>${list.map((g, i) => g.hall !== h ? '' :
-          `<button class="gcard ${i === cur ? 'cur' : ''} ${ok(g) ? '' : 'na'}" data-i="${i}"><span class="gi">${g.icon}</span><span class="gt"><b>${g.name}</b><small>${ok(g) ? DA.esc(g.desc) : '이 영역은 문제가 부족해요'}</small></span></button>`).join('')}</div>`).join('')}</div>
+        <div class="gpcols">${HALLS.map(([h, hn]) => `<div class="gpcol" style="--hc:${HALLCOLOR[h]}"><div class="gphall">${hn}<small>${list.filter((g) => g.hall === h).length}개</small></div><div class="gplist" data-h="${h}">${list.map((g, i) => g.hall !== h ? '' :
+          `<button class="gcard ${i === cur ? 'cur' : ''} ${ok(g) ? '' : 'na'}" data-i="${i}"><span class="gi">${g.icon}</span><span class="gt"><b>${g.name}</b></span></button>`).join('')}</div></div>`).join('')}</div>
+        <div class="gpinfo" style="--hc:${HALLCOLOR[list[cur].hall]}"><span class="gi">${list[cur].icon}</span><b>${list[cur].name}</b><span>${ok(list[cur]) ? DA.esc(list[cur].desc) : '이 문제 영역에서는 문제가 부족해요'}</span></div>
         <div class="shint">방향키로 고르고 Enter 또는 클릭! · 문제 영역: ${AREANAME[S.area]} (⚙에서 바꾸기) <button class="btn small" id="back">◀ 처음으로</button></div></div>`);
       document.querySelectorAll('[data-n]').forEach((b) => (b.onclick = () => { S.n = Number(b.dataset.n); saveS(); DA.sfx('pick'); draw(); }));
-      document.querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => choose(Number(b.dataset.i))));
+      document.querySelectorAll('[data-i]').forEach((b) => {
+        b.onclick = () => choose(Number(b.dataset.i));
+        b.onmouseenter = () => { cur = Number(b.dataset.i); document.querySelectorAll('.gcard').forEach((x) => x.classList.toggle('cur', x === b)); const g = list[cur], f = DA.$('.gpinfo'); f.style.setProperty('--hc', HALLCOLOR[g.hall]); f.innerHTML = `<span class="gi">${g.icon}</span><b>${g.name}</b><span>${ok(g) ? DA.esc(g.desc) : '이 문제 영역에서는 문제가 부족해요'}</span>`; };
+      });
       DA.$('#back').onclick = () => { S.mode = 'random'; keepChars = null; title(); };
       DA.$('#gear').onclick = () => openSettings(draw);
       const rc = DA.$('#rechar'); if (rc) rc.onclick = () => { keepChars = null; draw(); };
@@ -175,10 +179,15 @@
     DA.onRaw = (code) => {
       const col = (i) => ['기술', '가정', '흥미'].indexOf(list[i].hall);
       const same = (i) => list.map((g, k) => k).filter((k) => list[k].hall === list[i].hall);
-      if (code === 'ArrowDown' || code === 'ArrowUp') { const s = same(cur), k = s.indexOf(cur); cur = s[(k + (code === 'ArrowDown' ? 1 : s.length - 1)) % s.length]; }
+      // 관마다 2줄 격자: 위·아래는 두 칸씩, 왼쪽·오른쪽은 한 칸씩 (끝에서 옆 관으로)
+      const s = same(cur), k = s.indexOf(cur), hallOf = (c) => list.map((g, j) => j).filter((j) => col(j) === c);
+      if (code === 'ArrowDown') cur = s[k + 2 < s.length ? k + 2 : k % 2];
+      else if (code === 'ArrowUp') { let t = k - 2; if (t < 0) { t = s.length - 1; if (t % 2 !== k % 2) t--; if (t < 0) t = 0; } cur = s[t]; }
+      else if (code === 'ArrowRight' && k % 2 === 0 && k + 1 < s.length) cur = s[k + 1];
+      else if (code === 'ArrowLeft' && k % 2 === 1) cur = s[k - 1];
       else if (code === 'ArrowLeft' || code === 'ArrowRight') {
-        const c = (col(cur) + (code === 'ArrowRight' ? 1 : 2)) % 3, row = same(cur).indexOf(cur);
-        const t = list.map((g, k) => k).filter((k) => col(k) === c); cur = t[Math.min(row, t.length - 1)];
+        const t = hallOf((col(cur) + (code === 'ArrowRight' ? 1 : 2)) % 3), row = Math.floor(k / 2);
+        cur = t[Math.min(row * 2 + (code === 'ArrowLeft' ? 1 : 0), t.length - 1)];
       } else if (code === 'Enter' || code === 'Space') { choose(cur); return true; }
       else if (['Digit1', 'Digit2', 'Digit3'].includes(code)) { S.n = Number(code.slice(-1)); saveS(); }
       else return false;
@@ -251,7 +260,7 @@
         if (ps.every((x) => x.ready)) {
           DA.handler = null; DA.onEsc = null;
           DA.fx.banner(S.n === 1 ? 'START!' : 'FIGHT!', { color: '#ff6b6b' });
-          DA.after(1100, () => startMatch(ps.map((x) => L[x.cur])));
+          DA.after(750, () => startMatch(ps.map((x) => L[x.cur])));
         }
         return;
       }
@@ -333,8 +342,9 @@
       phase = 'slow'; stopT = t; from = pos;
       win = Math.floor(Math.random() * N);
       let extra = idx(win - Math.floor(pos)) + N - (pos - Math.floor(pos));
-      while (extra < 10) extra += N;
-      target = pos + extra; D = (3 * extra / speed) * 1000;
+      while (extra < 6) extra += N;
+      // 멈추는 연출은 1.4~2.4초 안에 끝낸다 (너무 오래 돌면 답답함)
+      target = pos + extra; D = Math.min(2400, Math.max(1400, (3 * extra / Math.max(speed, 1)) * 1000));
       DA.$('#rmsg').innerHTML = '<b class="stopword">STOP!</b>';
       DA.sfx('slam');
     };
