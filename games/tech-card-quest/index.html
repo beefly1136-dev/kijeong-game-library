@@ -986,6 +986,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .rewardRow{--cw:clamp(90px,28vw,150px);gap:10px;min-height:calc(var(--cw)*1.62)}
   .hint{top:auto;bottom:calc(var(--cw)*1.57*1.25 + 76px);white-space:nowrap;font-size:13px;padding:5px 12px}
 }
+
+/* ============ 해결 기술 카드·문제 진단 ============ */
+.card.fix{box-shadow:0 0 0 var(--P) #7dff9a,0 0 14px #7dff9a88,0 calc(var(--P)*2) 0 0 #0009}
+.card.fix .ctype{background:#1d8a3c;color:#fff}
+.card.fix .gem{--gc:#7dff9a}
+.weakTag{font-size:12px;font-weight:700;color:#0d3a18;background:#7dff9a;padding:1px 7px;box-shadow:0 0 0 2px #0d3a18;white-space:nowrap}
+.float.weakHit{color:#7dff9a;font-size:26px}
+.weakNote{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:140;width:max-content;max-width:min(560px,90vw);padding:10px 16px;font-size:15px;line-height:1.5;color:#f3e6c6;text-align:center;pointer-events:none;animation:wnIn 4.2s steps(8) forwards}
+.weakNote b{color:#7dff9a;display:block}
+@keyframes wnIn{0%{opacity:0;translate:0 10px}8%,85%{opacity:1;translate:0 0}100%{opacity:0}}
+.qFix{--cw:clamp(120px,16vw,180px)}
+@media (max-width:760px),(max-height:560px){ .qFix{--cw:clamp(84px,24vw,120px)} .weakTag{font-size:11px} }
 </style>
 </head>
 <body>
@@ -1207,7 +1219,7 @@ const CARDS = {
   crane:    {name:'타워 크레인',cost:2, ucost:1, type:'attack', rarity:'uncommon',emo:'🏗️', target:true, v:{}, u:{}, text:'내 방어도만큼\n피해',
              play:async(b,t,v)=>{await attack(t,b.p.block,true)}},
   vaccine:  {name:'백신',       cost:1, type:'attack', rarity:'uncommon',emo:'💉', target:true, v:{d:6,x:2}, u:{d:9,x:3}, text:'피해 {d}\n적의 힘 -{x}',
-             play:async(b,t,v)=>{await attack(t,v.d);addStatus(t,'str',-v.x)}},
+             play:async(b,t,v)=>{await weakAttack('vaccine',t,v.d);addStatus(t,'str',-v.x)}},
   recycle:  {name:'재활용',     cost:1, ucost:0, type:'skill', rarity:'uncommon',emo:'♻️', v:{}, u:{}, text:'버린 더미의\n무작위 1장을\n손으로',
              play:async(b)=>{
                if(!b.discard.length){ toast('버린 더미가 비어 있어요'); return }
@@ -1271,6 +1283,49 @@ const CARDS = {
                cs.forEach(c=>{ c.free = true; const s = slotOf(c.uid); if(s){ s.innerHTML = cardHTML(c); burst(...center(s), ['#7dff9a','#fff'], 16, {speed:4}) } });
              }},
 };
+
+/* ========================= 해결 기술 카드 =========================
+   몬스터(기술 문제)마다 그 문제를 해결하는 기술 카드가 있어요. 전투 전 「문제 진단」을 하면 그 전투에서만 손에 들어와요.
+   알맞은 몬스터에게 쓰면 약점 공략(피해 2배)이 되고, 해결 기술 설명이 나와요. 카드 팩·상점에는 나오지 않아요(rarity:'fix') */
+const FIX = {
+  gear:{emo:'🧴', name:'방청 도금', who:'녹슨 골렘'},
+  mimic:{emo:'🔍', name:'품질 검사', who:'불량품'},
+  pipe:{emo:'💧', name:'방수 처리', who:'누수 뱀'},
+  concrete:{emo:'🏢', name:'내진 보강', who:'균열 거인'},
+  smoke:{emo:'🚗', name:'전기 자동차', who:'매연 정령'},
+  jam:{emo:'🚦', name:'지능형 신호', who:'정체 지네'},
+  angler:{emo:'🔐', name:'2단계 인증', who:'피싱 아귀'},
+  virus:{emo:'🛡️', name:'보안 업데이트', who:'바이러스'},
+  pest:{emo:'🐞', name:'천적 방제', who:'병해충'},
+  mold:{emo:'🌬️', name:'환기·제습', who:'곰팡이'},
+  overheat:{emo:'❄️', name:'냉각 장치', who:'과열 모터'},
+  plastic:{emo:'♻️', name:'분리배출', who:'플라스틱'},
+  sinkhole:{emo:'📡', name:'지반 탐사', who:'싱크홀'},
+  noise:{emo:'🧱', name:'방음벽', who:'소음 골렘'},
+  ice:{emo:'🔥', name:'도로 열선', who:'블랙아이스'},
+  tire:{emo:'🛞', name:'타이어 재생', who:'폐타이어'},
+  fake:{emo:'✅', name:'팩트 체크', who:'가짜 뉴스'},
+  bot:{emo:'🔒', name:'기기 보안', who:'좀비 봇'},
+  algae:{emo:'🚰', name:'하수 처리', who:'녹조'},
+  drought:{emo:'💧', name:'점적 관개', who:'가뭄'}
+};
+for(const [m,f] of Object.entries(FIX)) CARDS['fx_'+m] = {name:f.name, cost:1, type:'attack', rarity:'fix', emo:f.emo, target:true, exhaust:true, fix:m,
+  v:{d:8}, u:{d:12}, text:`피해 {d}\n${f.who}에게 2배\n소멸`, play:async(b,t,v)=>{ await weakAttack('fx_'+m, t, v.d) }};
+// 원래 있던 카드 중 어떤 몬스터의 해결 기술에 해당하는 카드
+const WEAK_BY = {vaccine:['virus','bot']};
+const isWeak = (id, t)=>!!t && !t.isPlayer && (CARDS[id].fix===cxKey(t.key) || (WEAK_BY[id]||[]).includes(cxKey(t.key)));
+async function weakAttack(id, t, d){
+  const w = isWeak(id, t);
+  await attack(t, w ? d*2 : d, w);
+  if(w){
+    const m = cxKey(t.key), el = elOf(t);
+    floatAt(el, '약점 공략!', 'weakHit'); ring(el, '#7dff9a');
+    G.stats.fix = (G.stats.fix||0) + 1;
+    const n = document.createElement('div'); n.className = 'weakNote panel';
+    n.innerHTML = `<b>✔ 알맞은 해결 기술!</b> ${CODEX[m].fix}`;
+    document.body.append(n); setTimeout(()=>n.remove(), 4200);
+  }
+}
 const TYPE_NAME = {attack:'공격', skill:'기술', power:'능력'};
 const BASE_DECK = ['strike','strike','strike','strike','strike','defend','defend','defend','defend'];
 // 카드 한 장(덱 속 실물): {id, uid, up}
@@ -1633,7 +1688,7 @@ async function go(id, build){
   await c.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}).finished;
 }
 
-const RARITY_NAME = {common:'일반', uncommon:'고급', rare:'희귀'};
+const RARITY_NAME = {common:'일반', uncommon:'고급', rare:'희귀', fix:'해결 기술'};
 // 글자 폭(한글 1, 숫자·영문 0.6, 띄어쓰기 0.45)으로 줄 길이를 재서, 이름 띠와 설명판을 넘치면 글자를 줄여요
 const textW = t=>[...t].reduce((w,ch)=>w + (ch===' '?.45 : /[\x21-\x7e·]/.test(ch)?.62 : 1), 0);
 const fitScale = (lines, maxW, maxL)=>Math.max(.55, Math.min(1, maxW/Math.max(...lines.map(textW)), maxL/lines.length));
@@ -1641,7 +1696,7 @@ const fitScale = (lines, maxW, maxL)=>Math.max(.55, Math.min(1, maxW/Math.max(..
 function cardHTML(c){
   if(typeof c==='string') c = {id:c, up:false};
   const d = CARDS[c.id];
-  const tag = TYPE_NAME[d.type] + (d.rarity==='rare'?' · 희귀':d.rarity==='uncommon'?' · 고급':'');
+  const tag = d.rarity==='fix' ? '해결 기술' : TYPE_NAME[d.type] + (d.rarity==='rare'?' · 희귀':d.rarity==='uncommon'?' · 고급':'');
   return `<div class="card ${d.type} ${d.rarity}${c.up?' up':''}" data-id="${c.id}" data-up="${c.up?1:0}">
     <div class="cost${cost(c)!==d.cost?' down':''}">${cost(c)}</div>
     <div class="cname"${(()=>{const k=fitScale([d.name+(c.up?'+':'')],6.1,1);return k<1?` style="font-size:${(1.02*k).toFixed(3)}em"`:''})()}>${d.name}${c.up?'+':''}</div>
@@ -2848,10 +2903,30 @@ function startBattle(keys, kind, region){
     for(const cx of new Set(B.enemies.map(e=>cxKey(e.key)))) if(!(cx in codex)) await discover(cx);
     const h = G.hero;
     if(kind!=='battle') bubble(kind==='boss' ? h.start[0] : h.elite); else if(Math.random()<.5) bubble(pick(h.start));
+    if(kind!=='boss') await diagnose();
     if(hasRelic('wrench')){ addStatus(B.p,'str',1); relicPing('wrench') }
     if(hasRelic('goggles')){ alive().forEach(e=>addStatus(e,'vuln',1)); relicPing('goggles') }
     await startPlayerTurn();
   });
+}
+// 문제 진단: 전투에 나온 몬스터 하나를 골라 원인·해결 기술 문제를 내요
+// 맞히면 해결 기술 카드를 첫 손패에, 틀리면 풀이를 보여 주고 카드를 뽑을 더미 어딘가에 섞어요
+async function diagnose(){
+  const ms = [...new Set(B.enemies.map(e=>cxKey(e.key)))].filter(m=>FIX[m] && CARDS['fx_'+m]);
+  if(!ms.length || !QUIZ.dx) return;
+  const seen = G.dxSeen = G.dxSeen || {};
+  const m = ms.sort((a,b)=>(seen[a]||0)-(seen[b]||0) || Math.random()-.5)[0]; seen[m] = (seen[m]||0) + 1;
+  const ids = QUIZ.dx.list.map((x,i)=>x.m===m ? 'dx-'+i : null).filter(Boolean);
+  const left = ids.filter(id=>!G.quiz.asked.includes(id)), id = pick(left.length ? left : ids);
+  G.quiz.asked = G.quiz.asked.filter(x=>x!==id).concat(id);
+  const up = G.act>1, card = document.createElement('div'); card.className = 'qFix'; card.innerHTML = cardHTML({id:'fx_'+m, up});
+  const ok = await askQuiz(null, card, {id, title:`문제 진단 · ${CODEX[m].name}`, win:'맞히면 해결 기술 카드를 손에 들고 시작해요', okLabel:'해결 기술 받기'});
+  $('#reward').classList.remove('on'); updateTop();
+  const c = {...mkCard('fx_'+m), up, temp:true};
+  if(ok) B.draw.push(c); else B.draw.splice(Math.floor(Math.random()*(B.draw.length/2+1)), 0, c);   // 틀리면 다음 턴 이후에 뽑혀요
+  B.enemies.forEach(e=>{ if(cxKey(e.key)!==m) return; const pl = enemyEl(e) && enemyEl(e).querySelector('.plate');
+    if(pl && !pl.querySelector('.weakTag')) pl.insertAdjacentHTML('afterbegin', `<span class="weakTag">약점 · ${FIX[m].name}</span>`) });
+  toast(ok ? '🎯 진단 성공! 해결 기술 카드를 손에 들고 시작해요' : '해결 기술 카드를 뽑을 더미에 섞어 두었어요');
 }
 // 정예·보스 등장: 위에서 떨어져 땅이 흔들려요
 async function dropIn(e){
@@ -3803,6 +3878,49 @@ Object.assign(QUIZ, {
      e:'드론은 도로 사정과 관계없이 빠르게 날아가지만, 실을 수 있는 무게와 비행 시간이 짧고 날씨의 영향을 받아요.'},
   ]},
 });
+// ---- 문제 진단: 전투 전에 몬스터(기술 문제)의 원인이나 해결 기술을 묻는 문제. m: 몬스터 도감 칸 ----
+QUIZ.dx = {field:'기술 문제 진단', title:'문제 진단', c:'#7dff9a', special:true, list:[
+    {"m": "gear", "q": "쇠로 만든 기계가 녹스는 까닭으로 알맞은 것은?", "a": ["철이 공기 중의 산소·물과 만나 산화되어서", "기계를 자주 닦아서", "기계가 너무 차가워서", "전기가 많이 흘러서"], "e": "철은 산소와 물을 만나면 산화되어 녹이 슬어요. 습한 곳일수록 더 빨리 녹슬어요."},
+    {"m": "gear", "q": "금속 기계가 녹슬지 않게 막는 방법으로 가장 알맞은 것은?", "a": ["표면을 칠하거나 도금해 공기와 물을 막는다", "물로 자주 씻어 둔다", "습한 곳에 보관한다", "묻은 기름을 모두 닦아 낸다"], "e": "칠·도금·기름칠은 금속 표면이 산소와 물에 닿지 않게 막아 녹을 줄여요. 정기 점검도 중요해요."},
+    {"m": "mimic", "q": "공장에서 불량품이 많이 생기는 원인으로 알맞은 것은?", "a": ["부품의 크기·규격이 제각각이라서", "표준에 맞춰 만들어서", "품질 검사를 꼼꼼히 해서", "설계도를 정확히 따라서"], "e": "부품 규격이 제각각이면 서로 맞지 않아 불량이 생겨요. 그래서 표준화가 필요해요."},
+    {"m": "mimic", "q": "완성된 제품이 기준에 맞는지 확인해 불량품을 걸러 내는 활동은?", "a": ["품질 검사", "포장", "광고", "판매"], "e": "품질 검사로 불량품을 미리 걸러 내야 소비자가 제품을 믿고 쓸 수 있어요."},
+    {"m": "pipe", "q": "건물 배관에서 물이 새는 주된 원인은?", "a": ["배관 이음부가 낡거나 헐거워져서", "물을 아껴 써서", "배관을 새것으로 바꿔서", "방수 처리를 해서"], "e": "오래된 배관은 이음부가 낡고 헐거워져 물이 새요. 새는 물은 건물을 약하게 하고 곰팡이를 불러요."},
+    {"m": "pipe", "q": "건물에 물이 스며들거나 새지 않게 막는 건설 기술은?", "a": ["방수 처리", "단열 처리", "방음 처리", "조경 공사"], "e": "방수 처리는 물을, 단열은 열을, 방음은 소리를 막아요. 배관 점검과 낡은 관 교체도 함께 해요."},
+    {"m": "concrete", "q": "콘크리트는 누르는 힘에는 강하지만 어떤 힘에 약해서 금이 가기 쉬울까?", "a": ["당기는 힘(인장력)", "누르는 힘(압축력)", "중력", "마찰력"], "e": "콘크리트는 압축에 강하고 인장에 약해요. 그래서 당기는 힘을 견디는 철근을 함께 넣어요."},
+    {"m": "concrete", "q": "지진이 나도 건물이 무너지지 않도록 흔들림을 견디게 설계하는 것은?", "a": ["내진 설계", "외관 설계", "조명 설계", "실내 장식 설계"], "e": "내진 설계는 흔들림을 견디거나 줄이도록 구조를 만들어요. 금 간 건물은 철근으로 보강하고 안전 진단을 해요."},
+    {"m": "smoke", "q": "도시 공기를 더럽히는 매연의 주된 원인으로 알맞은 것은?", "a": ["화석 연료를 태우는 자동차의 배기가스", "전기 자동차 충전", "자전거 이용", "가로수 심기"], "e": "휘발유·경유를 태우는 엔진에서 매연과 온실가스가 나와요."},
+    {"m": "smoke", "q": "매연을 줄이는 수송 기술과 습관으로 알맞은 것은?", "a": ["전기·수소 자동차와 대중교통 이용", "혼자 큰 차 타기", "공회전 오래 하기", "짧은 거리도 차로 가기"], "e": "전기·수소 자동차는 달릴 때 배기가스가 거의 없고, 대중교통은 도로 위 차량 수를 줄여요."},
+    {"m": "jam", "q": "도로가 꽉 막히는 교통 정체의 원인으로 알맞은 것은?", "a": ["같은 시간에 차가 한꺼번에 몰려서", "대중교통을 많이 이용해서", "출발 시간을 나눠서", "신호를 잘 조절해서"], "e": "출퇴근 시간처럼 차가 한꺼번에 몰리면 도로가 감당하지 못해 막혀요."},
+    {"m": "jam", "q": "센서와 정보 통신 기술로 교통량을 살펴 신호 시간을 바꾸고 길 정보를 알려 주는 것은?", "a": ["지능형 교통 체계(ITS)", "수동 신호기", "과속 방지 턱", "가로등"], "e": "지능형 교통 체계는 실시간 교통량에 맞춰 신호를 조절하고 막히지 않는 길을 알려 정체를 줄여요."},
+    {"m": "angler", "q": "피싱 사기가 가짜 문자나 누리집으로 노리는 것은?", "a": ["개인 정보와 돈", "컴퓨터 속도", "화면 밝기", "배터리 수명"], "e": "피싱은 가짜 문자·누리집으로 비밀번호, 계좌 번호 같은 개인 정보와 돈을 빼 가요."},
+    {"m": "angler", "q": "비밀번호가 새어 나가도 계정을 지켜 주는 보안 방법은?", "a": ["2단계 인증", "모든 곳에 같은 비밀번호 쓰기", "친구와 비밀번호 공유", "공용 PC에서 자동 로그인"], "e": "2단계 인증은 휴대 전화 인증 번호처럼 한 번 더 확인해요. 링크는 누르기 전에 보낸 곳과 주소부터 확인해요."},
+    {"m": "virus", "q": "악성코드에 감염되기 쉬운 행동은?", "a": ["모르는 사람이 보낸 파일을 연다", "백신 프로그램을 켜 둔다", "운영 체제를 업데이트한다", "정품 프로그램을 쓴다"], "e": "출처를 모르는 파일과 링크로 악성코드가 들어와요."},
+    {"m": "virus", "q": "악성코드를 찾아 없애고, 해커가 노리는 보안 허점을 막는 방법은?", "a": ["백신 프로그램과 보안 업데이트", "화면 보호기 설정", "바탕 화면 정리", "글꼴 바꾸기"], "e": "백신은 악성코드를 찾아 치료하고, 보안 업데이트는 알려진 허점을 막아요."},
+    {"m": "pest", "q": "병해충이 갑자기 크게 늘어나는 까닭으로 알맞은 것은?", "a": ["해충을 잡아먹는 천적이 사라져서", "천적이 많아져서", "작물을 돌려 심어서", "스마트 팜으로 감시해서"], "e": "천적이 줄면 생태계 균형이 깨져 해충이 마구 늘어요. 같은 작물만 계속 심어도 병해충이 늘어요."},
+    {"m": "pest", "q": "농약 대신 무당벌레처럼 해충을 잡아먹는 생물을 이용하는 방법은?", "a": ["천적을 이용한 생물학적 방제", "화학적 방제", "작물을 모두 태우기", "밭에 물을 가득 채우기"], "e": "천적을 이용하면 농약을 덜 써서 땅과 사람에게 안전해요. 스마트 팜 센서로 병해충을 일찍 찾을 수도 있어요."},
+    {"m": "mold", "q": "곰팡이가 잘 자라는 환경은?", "a": ["따뜻하고 습한 곳", "건조하고 차가운 곳", "햇빛이 잘 드는 곳", "바람이 잘 통하는 곳"], "e": "곰팡이는 습도가 높고 따뜻하며 바람이 잘 안 통하는 곳에서 잘 자라요."},
+    {"m": "mold", "q": "먹을거리와 창고에 곰팡이가 피지 않게 하는 방법으로 알맞은 것은?", "a": ["환기하고 습도를 낮추며 알맞게 저장한다", "뚜껑을 열어 습한 곳에 둔다", "따뜻한 곳에 오래 둔다", "물을 뿌려 둔다"], "e": "환기·제습으로 습도를 낮추고 냉장·건조 같은 저장 기술을 쓰면 곰팡이를 막을 수 있어요."},
+    {"m": "overheat", "q": "모터가 너무 뜨거워져 고장 나는 원인으로 알맞은 것은?", "a": ["쉬지 않고 무리하게 계속 돌려서", "정해진 시간마다 쉬게 해서", "냉각 팬을 달아서", "정기 점검을 해서"], "e": "기계를 무리하게 오래 돌리면 열이 쌓여 부품이 망가지거나 불이 날 수 있어요."},
+    {"m": "overheat", "q": "기계에 쌓인 열을 밖으로 내보내 식히는 장치는?", "a": ["냉각 장치(냉각 팬·방열판)", "변속기", "브레이크", "스피커"], "e": "냉각 팬과 방열판이 열을 식히고, 과부하 차단기는 전기가 너무 많이 흐를 때 전기를 끊어 사고를 막아요."},
+    {"m": "plastic", "q": "미세 플라스틱이 생기는 까닭으로 알맞은 것은?", "a": ["버려진 플라스틱이 잘게 부서져서", "플라스틱을 분리배출해서", "유리병을 다시 써서", "플라스틱을 재활용해서"], "e": "플라스틱은 잘 썩지 않고 햇빛과 파도에 잘게 부서져 아주 작은 조각이 돼요."},
+    {"m": "plastic", "q": "미세 플라스틱을 줄이는 방법으로 알맞은 것은?", "a": ["사용을 줄이고 깨끗이 분리배출해 재활용한다", "일회용품을 더 많이 쓴다", "바다에 버린다", "아무 데나 땅에 묻는다"], "e": "줄이기·분리배출·재활용과 생분해성 플라스틱 같은 새 재료가 함께 필요해요."},
+    {"m": "sinkhole", "q": "도시에서 땅이 갑자기 꺼지는 싱크홀의 원인으로 알맞은 것은?", "a": ["낡은 상하수도관에서 물이 새 흙이 쓸려 나가서", "가로수를 많이 심어서", "도로를 깨끗이 청소해서", "공사 전에 지반을 조사해서"], "e": "땅속 관에서 샌 물이나 지하 공사가 흙을 쓸어 가면 빈 공간이 생겨 땅이 꺼져요."},
+    {"m": "sinkhole", "q": "싱크홀을 미리 막는 건설 기술로 알맞은 것은?", "a": ["지반 조사와 땅속 빈 공간 탐사", "건물 외벽 칠하기", "가로수 가지치기", "차선 다시 긋기"], "e": "공사 전에 지반을 조사하고, 땅속을 비추는 레이더 같은 센서로 빈 공간을 미리 찾아 메워요."},
+    {"m": "noise", "q": "공사장의 큰 소음과 진동이 주변 사람에게 주는 피해로 알맞은 것은?", "a": ["잠을 설치고 스트레스를 받는다", "공기가 깨끗해진다", "교통이 빨라진다", "물이 깨끗해진다"], "e": "큰 소음과 진동은 잠과 공부를 방해하고 스트레스와 청력 손상을 일으킬 수 있어요."},
+    {"m": "noise", "q": "공사장 소음을 줄이는 방법으로 알맞은 것은?", "a": ["방음벽을 세우고 저소음 장비를 쓴다", "밤에만 공사한다", "더 큰 장비를 쓴다", "주변 집 창문을 모두 연다"], "e": "방음벽이 소리를 막고, 소음이 적은 장비와 공법을 쓰며, 이른 아침과 밤에는 공사를 멈춰요."},
+    {"m": "ice", "q": "블랙아이스가 특히 위험한 까닭은?", "a": ["얇고 투명해 눈에 잘 띄지 않고 매우 미끄러워서", "두껍고 하얘서 잘 보여서", "도로를 따뜻하게 해서", "바퀴가 길을 더 잘 붙잡아서"], "e": "블랙아이스는 아스팔트 색이 그대로 비쳐 보여서 운전자가 알아채기 어려워요."},
+    {"m": "ice", "q": "겨울철 도로가 얼지 않게 하는 기술로 알맞은 것은?", "a": ["도로 열선과 제설제", "도로에 물 뿌리기", "차선 줄이기", "가로등 끄기"], "e": "도로 열선과 제설제로 얼음을 막고, 운전자는 속도를 줄이고 안전거리를 넉넉히 둬요."},
+    {"m": "tire", "q": "닳은 타이어가 위험한 까닭은?", "a": ["홈이 얕아져 길을 잘 붙잡지 못하고 미끄러워서", "더 조용해져서", "연비가 좋아져서", "무게가 가벼워져서"], "e": "타이어 홈이 닳으면 특히 젖은 길에서 미끄러지고 멈추는 거리가 길어져요."},
+    {"m": "tire", "q": "다 쓴 폐타이어를 처리하는 방법으로 알맞은 것은?", "a": ["재생 타이어나 고무 매트로 재활용한다", "산에 쌓아 둔다", "강에 버린다", "태워서 연기로 날린다"], "e": "공기압과 마모를 점검해 오래 쓰고, 다 쓴 타이어는 재생 타이어·고무 매트로 재활용해요."},
+    {"m": "fake", "q": "가짜 뉴스가 빠르게 퍼지는 까닭으로 알맞은 것은?", "a": ["사실인지 확인하지 않고 바로 공유해서", "출처를 확인해서", "여러 자료를 비교해서", "날짜를 확인해서"], "e": "자극적인 정보를 확인 없이 공유하면 가짜 뉴스가 순식간에 퍼져요."},
+    {"m": "fake", "q": "정보가 사실인지 확인하는 방법으로 알맞은 것은?", "a": ["출처와 날짜를 보고 여러 자료와 비교한다", "좋아요 수가 많으면 믿는다", "제목만 읽고 판단한다", "친구가 보냈으면 믿는다"], "e": "믿을 만한 출처인지, 최신 정보인지, 다른 자료와 내용이 같은지 따져 본 뒤에 공유해요."},
+    {"m": "bot", "q": "디도스(DDoS) 공격으로 누리집이 멈추는 까닭은?", "a": ["해킹된 수많은 기기가 한꺼번에 접속해서", "이용자가 아무도 없어서", "서버를 업데이트해서", "비밀번호를 바꿔서"], "e": "해커가 감염시킨 기기(좀비 봇) 수천 대가 동시에 접속하면 서버가 감당하지 못해 멈춰요."},
+    {"m": "bot", "q": "내 기기가 해커의 좀비 봇이 되지 않게 하는 방법은?", "a": ["기본 비밀번호를 바꾸고 보안 업데이트를 한다", "비밀번호를 0000으로 둔다", "업데이트를 꺼 둔다", "모르는 링크도 열어 본다"], "e": "공유기·카메라 같은 기기의 기본 비밀번호를 바꾸고 업데이트해요. 서비스는 접속을 여러 서버로 나눠 받아요."},
+    {"m": "algae", "q": "강에 녹조가 생기는 주된 원인은?", "a": ["비료와 생활 하수의 영양분이 너무 많이 흘러들어서", "물이 너무 깨끗해서", "물고기가 많아서", "물이 빠르게 잘 흘러서"], "e": "질소·인 같은 영양분이 넘치면 조류가 폭발적으로 늘어 물이 초록색이 되고 물고기가 살기 어려워져요."},
+    {"m": "algae", "q": "녹조를 막는 방법으로 알맞은 것은?", "a": ["비료를 알맞게 쓰고 하수를 깨끗이 처리한다", "비료를 더 많이 뿌린다", "하수를 그대로 흘려보낸다", "강물을 막아 고이게 한다"], "e": "영양분이 강에 들어가지 않게 하고, 물이 고이지 않게 흐름과 수질을 관리해요."},
+    {"m": "drought", "q": "가뭄이 농업에 주는 피해로 알맞은 것은?", "a": ["작물이 말라 식량 생산이 줄어든다", "작물이 더 빨리 자란다", "병해충이 모두 사라진다", "흙이 더 기름져진다"], "e": "물이 부족하면 작물이 시들고 수확량이 크게 줄어요."},
+    {"m": "drought", "q": "작물 뿌리에 필요한 만큼만 물을 한 방울씩 주는 물 절약 기술은?", "a": ["점적 관개", "밭에 물을 가득 채우기", "스프링클러를 하루 종일 켜기", "물길을 막아 두기"], "e": "점적 관개는 관의 작은 구멍으로 뿌리에 물을 조금씩 줘서 물을 크게 아껴요. 빗물 재활용과 스마트 팜 센서도 도와요."}
+  ]};
 const quizRegion = r=>{ const k = r ? baseRegion(r) : null; return k && QUIZ[k] && k!=='solve' && !QUIZ[k].special ? k : pick(Object.keys(QUIZ).filter(k=>k!=='solve' && !QUIZ[k].special)) };
 const quizTitle = k=>QUIZ[k].title || `${QUIZ[k].field} 기술 퀴즈`;
 const quizColor = k=>QUIZ[k].c || (REGIONS[k]||{}).c || '#ffd34d';
@@ -4227,6 +4345,7 @@ const NOTE = {
   plan:'작업 순서와 시간, 필요한 재료와 공구를 미리 정리한 표예요. 실행 단계에서 계획대로 되고 있는지 확인할 수 있어요.',
   tuneup:'공장 설비에 센서·사물 인터넷·인공지능을 연결해 생산 과정을 스스로 살피고 최적화하는 공장이에요. 불량과 고장을 미리 줄여요.',
 };
+for(const m in FIX) NOTE['fx_'+m] = `<b>문제</b> ${CODEX[m].prob}<br><b>해결</b> ${CODEX[m].fix}`;
 const KW = [['취약', ST.vuln[1]], ['약화', ST.weak[1]], ['힘', ST.str[1]], ['방어도', '받는 피해를 먼저 막아 줘요. 내 차례가 다시 오면 사라져요.'], ['소멸', '사용하면 이번 전투가 끝날 때까지 덱에서 빠져요.']];
 function zoomCard(c){
   const d = CARDS[c.id]; if(!d) return;
