@@ -348,7 +348,7 @@
       const m = this.meta[s], img = G.img['atl/' + (this.sect.sprite || this.sect.key)];
       if (!m || !img) return;
       // 시트마다 그려진 크기가 달라 자세별 보정값 k 를 곱한다 (meta.js)
-      const S = this.spScale * (m.k || 1), ax = s === 3 ? m.cx : m.fx;
+      const S = this.spScale * (m.k || 1), ax = m.wx ?? (s === 3 ? m.cx : m.fx); // 걷기 그림은 몸통 기준으로 고정 (발 기준이면 앞뒤로 튐)
       ctx.save(); ctx.globalAlpha *= alpha;
       if (flip) ctx.scale(-1, 1);
       const fr = img.frames && img.frames[s];
