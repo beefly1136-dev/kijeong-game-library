@@ -119,6 +119,9 @@ img{-webkit-user-drag:none;image-rendering:auto}
 .mapArea svg.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .mapArea .lines path{fill:none;stroke:#4a2c12;stroke-width:.5;stroke-dasharray:1.2 1.2;opacity:.8}
 .mapArea .lines path.open{stroke:#8a2d14;opacity:1;stroke-width:.7;animation:dash 1s linear infinite}
+.mapArea canvas.roads{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.mapArea canvas.roads.open{animation:roadGlow 1.2s steps(2) infinite}
+@keyframes roadGlow{50%{filter:brightness(1.18)}}
 #map .scene.bg-map{background-position:center top}
 .mapBanner{position:absolute;transform:translate(-50%,-50%);z-index:2;text-align:center;white-space:nowrap;color:#4a2f14;font-weight:700;line-height:1;pointer-events:none;text-shadow:0 1px 0 #f6e7c2}
 .node .nlab{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:10px;white-space:nowrap;font-size:13px;line-height:1.2;color:#f3e6c6;background:#3b2a14;padding:3px 7px;box-shadow:0 0 0 2px var(--rc,#5a3d1c);pointer-events:none}
@@ -2595,10 +2598,62 @@ const tp = p=>mapTall() ? [p[1], +(4 + p[0]*.92).toFixed(2)] : p;      // 위쪽
 const START = ()=>tp([1.5, 50]);
 const nodePos = (i,k,n)=>{ const nd = G.map[i] && G.map[i][k]; return tp(nd && nd.x!=null ? [nd.x, nd.y] : [6 + i*(88/Math.max(1,G.map.length-1)), n===1 ? 50 : 22 + k*(56/(n-1))]) };
 // 두 칸을 잇는 굽은 길(SVG 경로). 같은 길은 늘 같은 모양으로 휘어요
-function curve(x1, y1, x2, y2, seed){
+function curveCtrl(x1, y1, x2, y2, seed){
   const dx = x2-x1, dy = y2-y1, len = Math.hypot(dx,dy) || 1, off = ((seed*37)%9 - 4) * Math.min(1.6, len/12);
-  const cx = (x1+x2)/2 - dy/len*off, cy = (y1+y2)/2 + dx/len*off;
+  return [(x1+x2)/2 - dy/len*off, (y1+y2)/2 + dx/len*off];
+}
+function curve(x1, y1, x2, y2, seed){
+  const [cx, cy] = curveCtrl(x1, y1, x2, y2, seed);
   return `M${x1} ${y1}Q${cx.toFixed(2)} ${cy.toFixed(2)} ${x2} ${y2}`;
+}
+// 지도 위 칸을 잇는 흙길: 작은 캔버스에 도트로 찍고 크게 늘려(픽셀 그대로) 보여 줘요
+let mapRoads = [];
+const ROAD_PAL = {   // 갈 수 있는 길·지나온 길은 진한 흙색, 아직 못 가는 길은 바랜 흙색
+  go:  {edge:'#3d2410', side:'#a8773f', base:'#d0a262', dark:'#b88a4f', light:'#eccb8e', stone:'#7c6044'},
+  lock:{edge:'#6b553a', side:'#b19d7b', base:'#c9b893', dark:'#b8a682', light:'#dccfb1', stone:'#94836a'}};
+function drawRoads(){
+  const area = $('#mapArea'); if(!area) return;
+  area.querySelectorAll('canvas.roads').forEach(c=>c.remove());
+  const W = area.clientWidth, H = area.clientHeight; roadsSize = W+'x'+H; if(!W || !H) return;
+  const P = Math.max(2, Math.round(Math.min(W, H)/190)), gw = Math.ceil(W/P), gh = Math.ceil(H/P);
+  const R = Math.max(2, Math.min(4, Math.round(Math.min(W, H)/P/95)));   // 길 반폭(도트 수)
+  const hash = (x, y)=>{ let h = (x*374761393 + y*668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h>>>13), 1274126177); return ((h ^ (h>>>16))>>>0)/4294967296 };
+  const rgb = h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+  for(const kind of ['lock','done','open']){
+    const pal = Object.fromEntries(Object.entries(ROAD_PAL[kind==='lock'?'lock':'go']).map(([k,v])=>[k,rgb(v)]));
+    const segs = mapRoads.filter(r=>r.kind===kind); if(!segs.length) continue;
+    const lab = new Uint8Array(gw*gh);   // 0 빈칸, 1 테두리, 2 길
+    const stamp = (cx, cy, r, v)=>{
+      for(let y = Math.floor(cy-r); y <= Math.ceil(cy+r); y++) for(let x = Math.floor(cx-r); x <= Math.ceil(cx+r); x++){
+        if(x<0 || y<0 || x>=gw || y>=gh) continue;
+        const dx = x+.5-cx, dy = y+.5-cy; if(dx*dx+dy*dy > r*r) continue;
+        const i = y*gw+x; if(lab[i] < v) lab[i] = v;
+      }
+    };
+    const pass = v=>segs.forEach(({p})=>{
+      const [x1,y1,cx,cy,x2,y2] = p.map((n,j)=>n/100*(j%2 ? gh : gw));
+      const n = Math.ceil(Math.hypot(cx-x1, cy-y1) + Math.hypot(x2-cx, y2-cy)) * 2;
+      for(let k = 0; k <= n; k++){ const t = k/n, a = (1-t)*(1-t), b = 2*(1-t)*t, c = t*t;
+        stamp(a*x1+b*cx+c*x2, a*y1+b*cy+c*y2, v===1 ? R+1.1 : R+.1, v) }
+    });
+    pass(1); pass(2);
+    const cv = document.createElement('canvas'); cv.width = gw; cv.height = gh; cv.className = 'roads '+kind;
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(gw, gh), d = img.data;
+    for(let y = 0; y < gh; y++) for(let x = 0; x < gw; x++){
+      const i = y*gw+x, v = lab[i]; if(!v) continue;
+      let c;
+      if(v===1) c = pal.edge;
+      else {
+        const nearEdge = lab[i-gw]===1 || lab[i+gw]===1 || lab[i-1]===1 || lab[i+1]===1, h = hash(x, y);
+        c = h < .025 ? pal.stone : nearEdge ? pal.side : h < .16 ? pal.dark : h > .93 ? pal.light : pal.base;
+      }
+      d.set([...c, 255], i*4);
+    }
+    ctx.putImageData(img, 0, 0);
+    area.prepend(cv);
+  }
+  // 그리는 순서: 잠긴 길 → 지나온 길 → 갈 수 있는 길(맨 위)
+  ['open','done','lock'].forEach(k=>{ const c = area.querySelector('canvas.roads.'+k); if(c) area.prepend(c) });
 }
 const nodeLabel = n=>n.type==='track' ? `${TRACKS[n.region].name} · 기술 분야` : (n.type==='battle'||n.type==='elite'||n.type==='explore') ? `${REGIONS[n.region].name} · ${NODE[n.type].label}` : n.type==='boss' ? `${REGIONS[n.region].name} · 보스` : NODE[n.type].label;
 // 지도 위 미니 캐릭터: 16×20 도트를 코드로 그려요. assets/ui/chibi-{key}.webp가 있으면 그 그림을 써요
@@ -2721,9 +2776,9 @@ function chibiSrc(k){
 }
 function drawMap(){
   const area = $('#mapArea');
-  let lines = '';
-  const seg = (x1,y1,x2,y2,seed,open)=>`<path d="${curve(x1,y1,x2,y2,seed)}" class="${open?'open':''}" vector-effect="non-scaling-stroke" style="stroke-width:${open?4:3}px;stroke-dasharray:${open?'10 7':'7 7'}"/>`;
-  G.map[0].forEach((b,kb)=>{ const [x2,y2] = nodePos(0,kb,G.map[0].length); if(G.step===0 || G.path[0]===kb) lines += seg(...START(), x2, y2, kb+3, G.step===0) });   // 출발점에서 첫 칸까지
+  mapRoads = [];
+  const seg = (x1,y1,x2,y2,seed,kind)=>mapRoads.push({kind, p:[x1, y1, ...curveCtrl(x1,y1,x2,y2,seed), x2, y2]});
+  G.map[0].forEach((b,kb)=>{ const [x2,y2] = nodePos(0,kb,G.map[0].length); if(G.step===0 || G.path[0]===kb) seg(...START(), x2, y2, kb+3, G.step===0 ? 'open' : 'done') });   // 출발점에서 첫 칸까지
   G.map.forEach((col,i)=>{ if(i===0) return;
     G.map[i-1].forEach((a,ka)=>{
       if(i-1<G.step && G.path[i-1]!==ka) return;
@@ -2731,11 +2786,11 @@ function drawMap(){
         if(!linked(i-1, ka, kb)) return;
         const [x1,y1]=nodePos(i-1,ka,G.map[i-1].length), [x2,y2]=nodePos(i,kb,col.length);
         const open = i===G.step && (i-1<G.step) && G.path[i-1]===ka;
-        lines += seg(x1, y1, x2, y2, i*5+ka*3+kb*7, open);
+        seg(x1, y1, x2, y2, i*5+ka*3+kb*7, open ? 'open' : i<G.step && G.path[i]===kb ? 'done' : 'lock');
       });
     });
   });
-  let html = `<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>`;
+  let html = '';
   G.map.forEach((col,i)=>col.forEach((n,k)=>{
     const [x,y] = nodePos(i,k,col.length);
     const st = i<G.step ? (G.path[i]===k?'done':'skip') : i===G.step ? (linked(i-1, G.path[i-1], k) ? 'open' : 'skip') : 'lock';
@@ -2746,6 +2801,7 @@ function drawMap(){
   const [tx,ty] = tokenHome();
   html += `<div class="token chibi" id="token" style="left:${tx}%;top:${ty}%"><img src="${chibiSrc(G.hero.key)}" alt="${G.hero.name}"></div>`;
   area.innerHTML = html;
+  drawRoads();
   mapWasTall = mapTall();
   placeBanner();
   $$('.node').forEach(b=>{
@@ -2787,6 +2843,9 @@ function placeBanner(){
 let mapWasTall = null;
 addEventListener('resize', ()=>{ if(!$('#map').classList.contains('on') || !G) return;
   if(mapWasTall!==mapTall() && !entering) drawMap(); else placeBanner() });
+// 지도 칸이 보이거나 크기가 바뀌면 길을 다시 찍어요(숨어 있을 때는 크기가 0이라 못 그려요)
+let roadsSize = '';
+new ResizeObserver(()=>{ const a = $('#mapArea'), k = a.clientWidth+'x'+a.clientHeight; if(k!==roadsSize && G && a.clientWidth) drawRoads() }).observe($('#mapArea'));
 function showMap(){
   saveRun();
   $('#mapInfo').innerHTML = `${G.mode==='class'?`<span class="actTag">수업</span>`:''}${G.act>1?`<span class="actTag a${G.act}">${G.act}지역</span>`:''}${statusLine()}　${icon('compass')} ${G.step+1}/${G.map.length}`;
