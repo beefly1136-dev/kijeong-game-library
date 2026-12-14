@@ -873,9 +873,9 @@ body {
    ========================================================================== */
 .crafting-modal-v2 {
   width: 1060px;
-  max-width: 95vw;
+  max-width: 95%;
   height: 680px;
-  max-height: 92vh;
+  max-height: 92%;
   background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
   border: 2px solid #f59e0b;
   border-radius: 16px;
@@ -1725,9 +1725,9 @@ body {
    ========================================================================== */
 .maple-job-select-frame {
   width: 1120px;
-  max-width: 96vw;
+  max-width: 96%;
   height: 720px;
-  max-height: 94vh;
+  max-height: 94%;
   background: radial-gradient(circle at 65% 40%, #1e293b 0%, #0f172a 60%, #020617 100%);
   border: 4px solid #b8860b;
   border-radius: 18px;
@@ -2198,9 +2198,9 @@ body {
    ========================================================================== */
 .maple-craft-select-frame {
   width: 1160px;
-  max-width: 96vw;
+  max-width: 96%;
   height: 720px;
-  max-height: 94vh;
+  max-height: 94%;
   background: radial-gradient(circle at 65% 40%, #1e293b 0%, #0f172a 60%, #020617 100%);
   border: 4px solid #b8860b;
   border-radius: 18px;
@@ -2895,8 +2895,8 @@ body {
 .large-npc-dialogue-window {
   width: 1140px;
   height: 670px;
-  max-width: 96vw;
-  max-height: 94vh;
+  max-width: 96%;
+  max-height: 94%;
   background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
   border: 4px solid #f59e0b;
   border-radius: 20px;
@@ -3216,8 +3216,8 @@ kbd {
    ========================================================================== */
 .blueprint-modal-dialog {
   width: 900px;
-  max-width: 92vw;
-  max-height: 86vh;
+  max-width: 92%;
+  max-height: 86%;
   overflow-y: auto;
   background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
   border: 3px solid #38bdf8;
@@ -3503,7 +3503,7 @@ kbd {
    ========================================================================== */
 .job-guide-modal {
   width: 960px;
-  max-width: 94vw;
+  max-width: 94%;
 }
 
 .job-guide-body {
@@ -5006,8 +5006,8 @@ kbd {
    ========================================================================== */
 .prologue-overlay-box {
   width: 980px;
-  max-width: 95vw;
-  max-height: 88vh;
+  max-width: 95%;
+  max-height: 88%;
   background: #fffdf7;
   border: 4px solid #b45309;
   border-radius: 18px;
@@ -5599,8 +5599,8 @@ kbd {
    =================================================== */
 .job-detail-modal {
   width: 960px;
-  max-width: 96vw;
-  max-height: 92vh;
+  max-width: 96%;
+  max-height: 92%;
   background: linear-gradient(145deg, #182234 0%, #0d1522 100%);
   border: 3px solid #f59e0b;
   border-radius: 18px;
@@ -5648,7 +5648,7 @@ kbd {
 .job-detail-body {
   padding: 18px 20px;
   overflow-y: auto;
-  max-height: calc(88vh - 140px);
+  max-height: 600px;
 }
 
 .job-detail-layout {
@@ -6038,7 +6038,7 @@ kbd {
 .ending-cutscene-box {
   width: 900px;
   max-width: 94%;
-  max-height: 90vh;
+  max-height: 90%;
   background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
   border: 4px solid #fde047;
   border-radius: 16px;
@@ -6403,12 +6403,12 @@ kbd {
 /* 교사 전용 대시보드 모달 */
 .teacher-admin-modal {
   width: 780px;
-  max-width: 95vw;
+  max-width: 95%;
   background: #0f172a;
   border: 2px solid #f59e0b;
   border-radius: 12px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95);
-  max-height: 90vh;
+  max-height: 90%;
   display: flex;
   flex-direction: column;
 }
@@ -6559,8 +6559,8 @@ kbd {
    ========================================================================== */
 .student-report-modal {
   width: 920px;
-  max-width: 95vw;
-  max-height: 94vh;
+  max-width: 95%;
+  max-height: 94%;
   background: #0f172a;
   border: 2px solid #38bdf8;
   border-radius: 12px;
@@ -7363,7 +7363,7 @@ kbd {
 
 .controls-guide-modal {
   width: 780px;
-  max-width: 95vw;
+  max-width: 95%;
   background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
   border: 3px solid #f59e0b;
   border-radius: 16px;
@@ -7597,9 +7597,10 @@ kbd {
 
 
 </style>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Galmuri11:wght@400;700&family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <!-- Galmuri11·Pretendard는 Google Fonts에 없어 jsDelivr에서 불러옵니다. -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" rel="stylesheet" media="print" onload="this.media='all'">
 
   <!-- 🌟 [독립 실행 단일 파일 모드] 인라인 에셋 딕셔너리 및 자동 변환 엔진 -->
   <script>
@@ -9955,9 +9956,9 @@ const SpriteCache = {
       part_hair_2: 'assets/fast-9e8b5f8ecc120b5b83028d93.webp',
       part_hair_3: 'assets/fast-a5315e4e215664ed6c2d9b25.webp',
       part_face_0: 'assets/fast-173a138d4b2c726462b0e53b.webp',
-      part_face_1: 'assets/fast-4ea843ba889fd82729d61dc8.webp',
-      part_face_2: 'assets/fast-76acdfa31663e2f145834eb3.webp',
-      part_face_3: 'assets/113fca97243bb1b0e55b3d3b.png',
+      part_face_1: 'assets/char-eyes-ruby.webp',
+      part_face_2: 'assets/char-eyes-violet.webp',
+      part_face_3: 'assets/char-eyes-amber.webp',
       part_top_0: 'assets/fast-6bcab93cdd3003e7f4c62002.webp',
       part_top_1: 'assets/fast-0509c7110c5f20c626bbadce.webp',
       part_top_2: 'assets/fast-9fde2b115756c6dd038677b7.webp',
@@ -9975,9 +9976,9 @@ const SpriteCache = {
       part_weapon_2: 'assets/fast-fce0e2b6486bae82c8edde20.webp',
       part_weapon_3: 'assets/fast-c6df568e6d7a54d29f246c43.webp',
       // 단일 부위 풀 스프라이트 시트
-      char_outfit_cyber: 'assets/fast-95fd653f6257dc830f0eeed6.webp',
-      char_outfit_royal: 'assets/fast-445e48bf93782ca9102555c5.webp',
-      char_outfit_steampunk: 'assets/fast-c781a8b6f6be5a9a10113829.webp',
+      char_outfit_cyber: 'assets/char-outfit-navy.webp',
+      char_outfit_royal: 'assets/char-outfit-green.webp',
+      char_outfit_steampunk: 'assets/char-outfit-wine.webp',
       char_hair_black: 'assets/fast-28a3234435be604d185a9424.webp',
       char_hair_cyber_blue: 'assets/fast-466a88af2830c19b71c70a00.webp',
       char_hair_golden: 'assets/fast-77334fb15d7d932624446498.webp',
@@ -17492,14 +17493,14 @@ class Game {
     this.customOptions = {
       male: {
         hair: ['고글 발명가 헤어 (기본)', '칠흑의 다크 브라운', '사이버 스카이 블루', '황금빛 골든 헤어'],
-        face: ['총명한 발명가의 눈 (기본)', '루비빛 열정의 눈', '바이올렛 신비의 눈', '윙크와 장난스런 미소'],
-        outfit: ['기본 발명가 작업복 (기본)', '사이버 하이테크 슈트', '로열 아케인 제복', '스팀펑크 정예 아머'],
+        face: ['맑은 하늘색 눈 (기본)', '루비 빨간 눈', '바이올렛 보라 눈', '호박색 금빛 눈'],
+        outfit: ['갈색 가죽 작업복 (기본)', '남색 작업복', '초록 작업복', '와인색 작업복'],
         weapon: ['황동 스패너 렌치 (기본)', '플라즈마 커터', '스팀 피스톤 건틀릿', '나노 레이저 토치']
       },
       female: {
         hair: ['골든 트윈테일 (기본)', '다크 에보니 포니테일', '네온 사이버 핑크', '실버 플래티넘 헤어'],
-        face: ['에메랄드 맑은 눈 (기본)', '루비빛 열정의 눈', '바이올렛 신비의 눈', '윙크와 장난스런 미소'],
-        outfit: ['기본 발명가 작업복 (기본)', '사이버 하이테크 슈트', '로열 아케인 제복', '스팀펑크 정예 아머'],
+        face: ['에메랄드 초록 눈 (기본)', '루비 빨간 눈', '바이올렛 보라 눈', '호박색 금빛 눈'],
+        outfit: ['갈색 가죽 작업복 (기본)', '남색 작업복', '초록 작업복', '와인색 작업복'],
         weapon: ['황동 스패너 렌치 (기본)', '플라즈마 커터', '스팀 피스톤 건틀릿', '나노 레이저 토치']
       }
     };
@@ -17705,6 +17706,10 @@ class Game {
     const screen = document.getElementById('screen-char-select');
     if (!screen) return;
     screen.classList.remove('hidden', 'fade-out');
+    // 꾸미기 그림을 미리 불러와 버튼을 누를 때 기본 모습으로 잠깐 돌아갔다가 바뀌는 현상을 막습니다.
+    ['part_face_1','part_face_2','part_face_3','part_hair_1','part_hair_2','part_hair_3',
+     'part_weapon_1','part_weapon_2','part_weapon_3','char_outfit_cyber','char_outfit_royal','char_outfit_steampunk']
+      .forEach(key => { try { void SpriteCache[key]; } catch (e) {} });
     this.updateGenderUI();
 
     const inputCharName = document.getElementById('input-char-name');
@@ -20925,7 +20930,8 @@ function autoFitGameViewport() {
   const availW = window.innerWidth;
   const availH = window.innerHeight;
   const baseW = 1280;
-  const baseH = 840;
+  // 터치 화면에서는 상단 메뉴·하단 HUD를 화면 밖 조작부로 옮겨 높이 680 기준으로 키웁니다.
+  const baseH = container.offsetHeight || 840;
   
   // 가로/세로 중 화면에 맞춰 비율을 100% 온전히 유지하는 균등 배율(Scale) 계산
   const scale = Math.min(availW / baseW, availH / baseH);
@@ -20940,5 +20946,307 @@ window.addEventListener('load', autoFitGameViewport);
 
   </script>
 
+<style id="techstory-upgrade-css">
+/* ===== 1차 개선: 보스 퀴즈 한 화면 배치 ===== */
+#game-container > #modal-boss-quiz { position:absolute; inset:0; width:100%; height:100%; }
+.boss-quiz-modal { width:960px; max-width:96%; max-height:96%; display:flex; flex-direction:column; }
+.boss-quiz-header { padding:10px 18px; }
+.boss-quiz-body.modal-body { max-height:none; overflow-y:auto; padding:14px 20px 16px; }
+.boss-quiz-banner { margin-bottom:10px; padding:8px 12px; }
+.boss-quiz-penalty-bar { margin-bottom:10px; }
+.boss-quiz-question-card { padding:12px 16px; margin-bottom:12px; }
+.quiz-q-text { font-size:17px; }
+.boss-quiz-options-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.btn-quiz-option { font-size:15px; min-height:64px; align-items:center; }
+.btn-quiz-option:hover { transform:none; }
+
+/* ===== 이어하기 버튼 ===== */
+#btn-title-continue { margin:0; }
+.ts-confirm-new { background:linear-gradient(180deg,#dc2626,#991b1b)!important; }
+
+/* ===== 터치 조작 모드 ===== */
+html.touch-mode, html.touch-mode body { overscroll-behavior:none; touch-action:none; }
+html.touch-mode #game-container { height:680px; min-height:680px; max-height:680px; border-radius:0; box-shadow:none; }
+html.touch-mode #game-header, html.touch-mode #game-hud { display:none !important; }
+html.touch-mode #minimap-overlay { display:none; }
+html.touch-mode #quest-tracker { right:14px; top:12px; transform:scale(1.12); transform-origin:top right; }
+html.touch-mode #boss-bar-container { left:640px; transform:translateX(-50%) scale(1.1); transform-origin:top center; }
+.title-action-wrap:has(#btn-title-continue) { flex-direction:column; align-items:center; gap:10px; }
+#btn-title-continue span { display:block; }
+html.touch-mode #game-container .modal-window { max-height:664px; overflow-y:auto; }
+html.touch-mode #screen-char-select input { font-size:20px; }
+#ts-touch { position:fixed; inset:0; z-index:9000; pointer-events:none; font-family:'Pretendard',sans-serif; display:none; }
+html.touch-mode #ts-touch.on { display:block; }
+#ts-touch button { pointer-events:auto; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
+  border:2px solid rgba(255,255,255,.55); background:rgba(15,23,42,.55); color:#fff; border-radius:50%; font-weight:800; font-family:inherit;
+  display:flex; align-items:center; justify-content:center; flex-direction:column; line-height:1.1; padding:0; position:absolute; }
+#ts-touch button.held, #ts-touch .ts-act button.held { background:rgba(251,191,36,.8); color:#111; border-color:#fde68a; }
+#ts-touch button small { font-size:10px; font-weight:700; opacity:.9; }
+.ts-dpad { position:absolute; left:calc(14px + env(safe-area-inset-left)); bottom:14px; width:168px; height:168px; }
+#ts-touch .ts-dpad button { width:58px; height:58px; font-size:22px; }
+#ts-touch .ts-dpad .u { left:55px; top:0; } #ts-touch .ts-dpad .d { left:55px; bottom:0; } #ts-touch .ts-dpad .l { left:0; top:55px; } #ts-touch .ts-dpad .r { right:0; top:55px; }
+.ts-act { position:absolute; right:calc(14px + env(safe-area-inset-right)); bottom:14px; width:230px; height:190px; }
+#ts-touch .ts-act .atk { right:0; bottom:46px; width:74px; height:74px; font-size:15px; background:rgba(220,38,38,.6); }
+#ts-touch .ts-act .jmp { right:82px; bottom:0; width:70px; height:70px; font-size:15px; background:rgba(37,99,235,.6); }
+#ts-touch .ts-act .pick { right:160px; bottom:4px; width:50px; height:50px; font-size:13px; }
+#ts-touch .ts-act .sa { right:94px; bottom:84px; width:48px; height:48px; font-size:15px; }
+#ts-touch .ts-act .ss { right:146px; bottom:62px; width:48px; height:48px; font-size:15px; }
+#ts-touch .ts-act .sd { right:66px; bottom:132px; width:48px; height:48px; font-size:15px; }
+#ts-touch .ts-act .pot { right:8px; bottom:130px; width:48px; height:48px; font-size:15px; }
+.ts-top { position:absolute; left:calc(10px + env(safe-area-inset-left)); top:8px; display:flex; gap:6px; }
+#ts-touch .ts-top button { position:static; width:42px; height:42px; border-radius:12px; font-size:19px; }
+.ts-status { position:absolute; left:calc(10px + env(safe-area-inset-left)); top:54px; width:200px; background:rgba(15,23,42,.72);
+  border:1px solid rgba(255,255,255,.35); border-radius:10px; padding:5px 8px; color:#fff; font-size:11px; }
+.ts-status .row { display:flex; align-items:center; gap:6px; margin:2px 0; }
+.ts-status .bar { flex:1; height:8px; background:#334155; border-radius:4px; overflow:hidden; }
+.ts-status .bar i { display:block; height:100%; width:100%; }
+.ts-status .hp i { background:#ef4444; } .ts-status .mp i { background:#3b82f6; } .ts-status .xp i { background:#22c55e; }
+#ts-menu { position:fixed; z-index:9500; left:50%; top:50%; transform:translate(-50%,-50%); width:min(560px,92vw); max-height:88vh; overflow:auto;
+  background:#1e293b; border:3px solid #f59e0b; border-radius:16px; padding:14px; display:none; grid-template-columns:repeat(3,1fr); gap:8px; font-family:'Pretendard',sans-serif; }
+#ts-menu.on { display:grid; }
+#ts-menu h3 { grid-column:1/-1; color:#fde68a; font-size:16px; margin:0 0 4px; display:flex; justify-content:space-between; align-items:center; }
+#ts-menu button { min-height:48px; border-radius:10px; border:2px solid #475569; background:#0f172a; color:#fff; font-size:14px; font-weight:700; font-family:inherit; }
+#ts-menu h3 button { min-height:40px; width:auto; padding:0 14px; }
+#ts-rotate { position:fixed; inset:0; z-index:9900; background:#0b0f19; color:#fde68a; display:none; align-items:center; justify-content:center;
+  text-align:center; font:700 20px/1.6 'Pretendard',sans-serif; padding:24px; }
+@media (orientation:portrait) { html.touch-mode #ts-rotate { display:flex; } }
+</style>
+<div id="ts-touch" aria-hidden="true">
+  <div class="ts-top">
+    <button type="button" data-menu aria-label="메뉴">☰</button>
+    <button type="button" data-key="KeyQ" aria-label="퀘스트">💡</button>
+    <button type="button" data-key="KeyI" aria-label="가방">🎒</button>
+    <button type="button" data-key="KeyC" aria-label="공작소">⚙️</button>
+    <button type="button" data-key="KeyJ" aria-label="전직">🎖️</button>
+  </div>
+  <div class="ts-dpad">
+    <button type="button" class="u" data-key="ArrowUp" data-hold>▲</button>
+    <button type="button" class="l" data-key="ArrowLeft" data-hold>◀</button>
+    <button type="button" class="r" data-key="ArrowRight" data-hold>▶</button>
+    <button type="button" class="d" data-key="ArrowDown" data-hold>▼</button>
+  </div>
+  <div class="ts-status"><div class="row"><b id="ts-lv">Lv.1</b><span id="ts-job" style="opacity:.85"></span></div>
+    <div class="row">HP<div class="bar hp"><i id="ts-hp"></i></div></div>
+    <div class="row">MP<div class="bar mp"><i id="ts-mp"></i></div></div>
+    <div class="row">EXP<div class="bar xp"><i id="ts-xp"></i></div></div></div>
+  <div class="ts-act">
+    <button type="button" class="atk" data-key="KeyX" data-hold>공격</button>
+    <button type="button" class="jmp" data-key="Space" data-hold>점프</button>
+    <button type="button" class="pick" data-key="KeyZ">줍기</button>
+    <button type="button" class="sa" data-key="KeyA">A<small>스킬</small></button>
+    <button type="button" class="ss" data-key="KeyS">S<small>스킬</small></button>
+    <button type="button" class="sd" data-key="KeyD">D<small>필살</small></button>
+    <button type="button" class="pot" data-key="KeyH">🧪<small>물약</small></button>
+  </div>
+</div>
+<div id="ts-menu" role="dialog" aria-label="게임 메뉴"><h3>게임 메뉴 <button type="button" data-close>닫기</button></h3></div>
+<div id="ts-rotate">📱↻<br>휴대폰을 가로로 돌려 주세요.<br><small style="font-size:14px;color:#cbd5e1">테크스토리는 가로 화면에서 플레이합니다.</small></div>
+<script>
+/* ===== 테크스토리 1차 개선: 진행 저장·이어하기, 게임오버 재도전, 터치 조작, 퀴즈 배치 ===== */
+(() => {
+  const SAVE_KEY = 'techstory_save_v1';
+  const G = () => window.gameInstance;
+  const container = document.getElementById('game-container');
+
+  // 보스 퀴즈 창이 게임 화면 밖에 있어 휴대폰에서 잘리던 문제: 게임 화면 안으로 옮깁니다.
+  const quiz = document.getElementById('modal-boss-quiz');
+  if (quiz && container && quiz.parentElement !== container) container.appendChild(quiz);
+
+  // ---------- 진행 저장 ----------
+  const reportIds = ['report-text-manufacturing','report-text-construction','report-text-transport','report-text-communication','report-text-bio','report-text-overall','report-class-num','report-student-name','report-grade'];
+  function collect() {
+    const g = G(); const p = g?.player; const q = window.QuestSys;
+    if (!g || !g.gameStarted || !p || p.isDead || !q || g._tsResuming) return null;
+    const report = {};
+    reportIds.forEach(id => { const el = document.getElementById(id); if (el && 'value' in el) report[id] = el.value; });
+    return {
+      v: 1, t: Date.now(), map: g.currentMap,
+      player: {
+        nickname: p.nickname, gender: p.gender, customization: p.customization,
+        level: p.level, exp: p.exp, maxExp: p.maxExp, maxHp: p.maxHp, maxMp: p.maxMp,
+        baseAtk: p.baseAtk, bonusAtk: p.bonusAtk, speed: p.speed, jumpForce: p.jumpForce,
+        job: p.job, jobName: p.jobName, inventory: p.inventory, crafted: [...(p.craftedItems || [])],
+        potions: p.potions, mpPotions: p.mpPotions
+      },
+      quest: {
+        idx: q.currentQuestIndex, kills: q.killCounts, valves: q.valvesOpened, cleared: q.stageCleared,
+        flags: q.quests.map(x => [!!x.isAccepted, !!x.isRewardClaimed])
+      },
+      report
+    };
+  }
+  function save() {
+    const data = collect();
+    if (!data) return;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+  function load() {
+    try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return d && d.v === 1 && d.player ? d : null; } catch (e) { return null; }
+  }
+  setInterval(save, 4000);
+  addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  document.addEventListener('input', e => { if (reportIds.includes(e.target?.id)) save(); });
+
+  const STAGE_NAMES = { town: '기어스프링 마을', field1: '1단계 제조', field2: '2단계 건설', field3: '3단계 수송', field4: '4단계 통신', field5: '5단계 생명' };
+  function goToMap(g, map) {
+    const n = /^field([1-5])$/.exec(map || '');
+    if (n) g['setupStage' + n[1]](true); else g.setupTown(false);
+  }
+
+  function resume(data) {
+    const g = G(); if (!g) return;
+    const sp = data.player;
+    g._tsResuming = true;
+    // 이어하기에서는 조작법·첫 대화 창을 다시 띄우지 않습니다.
+    g.openControlsGuideModal = () => {};
+    g.startGameWithNickname(sp.nickname || '발명가', sp.gender || 'male', sp.customization || null);
+    const p = g.player;
+    ['level','exp','maxExp','maxHp','maxMp','baseAtk','bonusAtk','speed','jumpForce','job','jobName','potions','mpPotions'].forEach(k => { if (sp[k] !== undefined) p[k] = sp[k]; });
+    if (sp.inventory) p.inventory = Object.assign({}, p.inventory, sp.inventory);
+    p.craftedItems = new Set(sp.crafted || []);
+    p.hp = p.maxHp; p.mp = p.maxMp; p.isDead = false;
+    const q = window.QuestSys, sq = data.quest || {};
+    if (q) {
+      if (typeof sq.idx === 'number') q.currentQuestIndex = Math.max(0, Math.min(q.quests.length - 1, sq.idx));
+      if (sq.kills) Object.assign(q.killCounts, sq.kills);
+      if (typeof sq.valves === 'number') q.valvesOpened = sq.valves;
+      if (sq.cleared) Object.assign(q.stageCleared, sq.cleared);
+      (sq.flags || []).forEach((f, i) => { if (q.quests[i]) { q.quests[i].isAccepted = f[0]; q.quests[i].isRewardClaimed = f[1]; } });
+    }
+    goToMap(g, data.map);
+    Object.entries(data.report || {}).forEach(([id, val]) => { const el = document.getElementById(id); if (el && 'value' in el) el.value = val; });
+    const jobEl = document.getElementById('hud-player-job'); if (jobEl) jobEl.innerText = `[${p.jobName}]`;
+    try { p.updateStatusUI?.(); p.updatePotionUI?.(); g.updateSkillSlotLabels?.(); q?.updateTracker(p); g.updateBossBarUI?.(); } catch (e) {}
+    setTimeout(() => {
+      delete g.openControlsGuideModal;
+      document.getElementById('modal-controls-guide')?.classList.add('hidden');
+      g._tsResuming = false;
+      g.particleSys?.addNotice(p.x + 20, p.y - 40, `💾 [${STAGE_NAMES[data.map] || '저장 위치'}]에서 이어서 시작합니다!`, '#86efac');
+    }, 600);
+  }
+
+  // ---------- 타이틀 화면: 이어하기 ----------
+  function setupTitle() {
+    const start = document.getElementById('btn-title-start');
+    const data = load();
+    if (!start || !data) return;
+    const cont = start.cloneNode(false);
+    cont.id = 'btn-title-continue';
+    cont.innerHTML = `▶ 이어하기 <span style="font-size:12px;opacity:.9">${(data.player.nickname || '')} · Lv.${data.player.level || 1} · ${STAGE_NAMES[data.map] || ''}</span>`;
+    start.parentNode.insertBefore(cont, start);
+    cont.addEventListener('click', () => { AudioSys?.playLevelUp?.(); resume(data); });
+    const original = start.innerHTML;
+    start.innerHTML = '🚀 처음부터 새로 시작';
+    let armed = false, timer;
+    start.addEventListener('click', e => {
+      if (!load()) return;
+      if (!armed) {
+        e.stopImmediatePropagation(); e.preventDefault();
+        armed = true; start.classList.add('ts-confirm-new');
+        start.innerHTML = '⚠️ 저장된 진행이 지워져요. 한 번 더 누르면 새로 시작';
+        clearTimeout(timer);
+        timer = setTimeout(() => { armed = false; start.classList.remove('ts-confirm-new'); start.innerHTML = '🚀 처음부터 새로 시작'; }, 4000);
+        return;
+      }
+      try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
+      start.innerHTML = original;
+    }, true);
+  }
+
+  // ---------- 게임오버: 현재 단계 입구에서 다시 도전 ----------
+  function patchGameOver() {
+    const proto = (typeof Game !== 'undefined' ? Game : G()?.constructor)?.prototype;
+    if (!proto || proto._tsPatched) return;
+    proto._tsPatched = true;
+    const originalGameOver = proto.triggerGameOver;
+    proto.triggerGameOver = function () {
+      originalGameOver.call(this);
+      const btn = document.getElementById('btn-restart-action');
+      if (!btn) return;
+      const retry = btn.cloneNode(false);
+      retry.id = 'btn-retry-stage';
+      retry.innerHTML = `🔄 ${STAGE_NAMES[this.currentMap] || '이 단계'} 입구에서 다시 도전`;
+      btn.replaceWith(retry);
+      retry.addEventListener('click', () => this.retryFromCheckpoint());
+      const note = document.createElement('div');
+      note.style.cssText = 'margin-top:10px;font-size:13px;color:#cbd5e1';
+      note.textContent = '레벨·제작한 도구·퀘스트 진행은 그대로 남아 있어요.';
+      retry.after(note);
+    };
+    proto.retryFromCheckpoint = function () {
+      const p = this.player;
+      p.isDead = false; p.hp = p.maxHp; p.mp = p.maxMp; p.invincibleTimer = 180;
+      document.getElementById('modal-game-over')?.classList.add('hidden');
+      goToMap(this, this.currentMap);
+      try { p.updateStatusUI?.(); } catch (e) {}
+      this.particleSys?.addNotice(p.x + 20, p.y - 40, '💪 다시 도전! 체력이 모두 회복되었어요.', '#86efac');
+      save();
+    };
+  }
+
+  // ---------- 터치 조작 ----------
+  const touchCapable = matchMedia('(hover: none) and (pointer: coarse)').matches || /[?&]touch=1/.test(location.search);
+  function setupTouch() {
+    if (!touchCapable) return;
+    document.documentElement.classList.add('touch-mode');
+    window.autoFitGameViewport?.();
+    const ui = document.getElementById('ts-touch');
+    const send = (type, code) => {
+      const key = code === 'Space' ? ' ' : code.startsWith('Key') ? code.slice(3).toLowerCase() : code;
+      window.dispatchEvent(new KeyboardEvent(type, { code, key, bubbles: true }));
+    };
+    const held = new Map();
+    ui.querySelectorAll('button[data-key]').forEach(b => {
+      const code = b.dataset.key;
+      const down = e => {
+        e.preventDefault();
+        try { b.setPointerCapture(e.pointerId); } catch (err) {}
+        b.classList.add('held'); held.set(b, code); send('keydown', code);
+        if (!b.hasAttribute('data-hold')) setTimeout(() => up(), 90);
+      };
+      const up = () => { if (!held.has(b)) return; held.delete(b); b.classList.remove('held'); send('keyup', code); };
+      b.addEventListener('pointerdown', down);
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, up));
+      b.addEventListener('contextmenu', e => e.preventDefault());
+    });
+    const releaseAll = () => [...held.entries()].forEach(([b, code]) => { held.delete(b); b.classList.remove('held'); send('keyup', code); });
+
+    // 메뉴: 상단 메뉴줄의 버튼을 큰 버튼으로 모아 보여 줍니다.
+    const menu = document.getElementById('ts-menu');
+    document.querySelectorAll('#game-header button[id]').forEach(src => {
+      const label = src.textContent.replace(/\s+/g, ' ').trim();
+      if (!label) return;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.addEventListener('click', () => { menu.classList.remove('on'); src.click(); });
+      menu.appendChild(b);
+    });
+    menu.querySelector('[data-close]').addEventListener('click', () => menu.classList.remove('on'));
+    ui.querySelector('[data-menu]').addEventListener('click', () => { releaseAll(); menu.classList.add('on'); });
+
+    const blocking = () => {
+      const g = G();
+      if (!g || !g.gameStarted || menu.classList.contains('on')) return true;
+      const sel = '#game-container > .modal-backdrop:not(.hidden), #dialogue-backdrop:not(.hidden), #screen-title:not(.hidden), #screen-char-select:not(.hidden), #screen-story-prologue:not(.hidden)';
+      return [...document.querySelectorAll(sel)].some(el => getComputedStyle(el).display !== 'none');
+    };
+    const pct = (a, b) => Math.max(0, Math.min(100, b ? a / b * 100 : 0)) + '%';
+    setInterval(() => {
+      const block = blocking();
+      if (block && held.size) releaseAll();
+      ui.classList.toggle('on', !block);
+      const p = G()?.player; if (!p || block) return;
+      document.getElementById('ts-lv').textContent = 'Lv.' + p.level;
+      document.getElementById('ts-job').textContent = p.jobName || '';
+      document.getElementById('ts-hp').style.width = pct(p.hp, p.maxHp);
+      document.getElementById('ts-mp').style.width = pct(p.mp, p.maxMp);
+      document.getElementById('ts-xp').style.width = pct(p.exp, p.maxExp);
+    }, 200);
+  }
+
+  const boot = () => { patchGameOver(); setupTitle(); setupTouch(); window.autoFitGameViewport?.(); };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => setTimeout(boot, 0)); else setTimeout(boot, 0);
+})();
+</script>
 <script>(()=>{let embedded=false;const apply=()=>{document.documentElement.classList.toggle('gc-fullscreen',embedded||!!document.fullscreenElement);dispatchEvent(new Event('resize'))};addEventListener('message',e=>{if(e.source===parent&&e.origin==='https://game-center-site.beefly1136.workers.dev'&&e.data?.type==='game-center:fullscreen'){embedded=!!e.data.active;apply()}});document.addEventListener('fullscreenchange',apply);apply()})();</script></body>
 </html>
