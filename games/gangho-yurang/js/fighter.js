@@ -351,7 +351,8 @@
       const S = this.spScale * (m.k || 1), ax = s === 3 ? m.cx : m.fx;
       ctx.save(); ctx.globalAlpha *= alpha;
       if (flip) ctx.scale(-1, 1);
-      ctx.drawImage(img, m.ax, m.ay, m.w, m.h, -ax * S, -m.by * S, m.w * S, m.h * S);
+      const fr = img.frames && img.frames[s];
+      if (fr) ctx.drawImage(fr, -ax * S, -m.by * S, m.w * S, m.h * S); else if (!img.frames) ctx.drawImage(img, m.ax, m.ay, m.w, m.h, -ax * S, -m.by * S, m.w * S, m.h * S);
       ctx.restore();
     }
     drawBody(ctx) {

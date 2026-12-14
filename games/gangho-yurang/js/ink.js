@@ -60,7 +60,13 @@
       im.onload = () => {
         // 미리 풀어 두면 처음 그릴 때 화면이 멈칫하지 않는다
         const keep = () => { G.img[name] = im; done(); };
-        if (im.decode) im.decode().then(keep, keep); else keep();
+        const meta = name.startsWith('atl/') && (G.SPRITE_META || {})[name.slice(4)];
+        // 캐릭터 아틀라스는 4000px 넘게 길어서 그래픽카드가 한 장으로 못 다루면 매 프레임 느려진다.
+        // 받자마자 자세별 작은 그림으로 잘라 두고 큰 원본은 버린다.
+        const split = () => Promise.all(meta.map((m) => m ? createImageBitmap(im, m.ax, m.ay, m.w, m.h) : null))
+          .then((fr) => { G.img[name] = { frames: fr, width: im.width, height: im.height }; im.src = ''; done(); }, keep);
+        const go = meta && window.createImageBitmap ? split : keep;
+        if (im.decode) im.decode().then(go, go); else go();
       };
       im.onerror = () => { G.MISSING.add(name); console.warn('이미지 없음:', name); done(); };
       im.src = 'assets/img/' + name + '.webp';
@@ -83,7 +89,7 @@
   G.trimAtlases = function (keep) {
     for (const n of keep) if (n && n.startsWith('atl/')) G.atlUse[n] = ++G.atlClock;
     if (G.KEEP_ALL) return;
-    const drop = (n) => { const im = G.img[n]; delete G.img[n]; if (im) { im.onload = im.onerror = null; im.src = ''; } };
+    const drop = (n) => { const im = G.img[n]; delete G.img[n]; if (!im) return; if (im.frames) { for (const b of im.frames) if (b) b.close(); return; } im.onload = im.onerror = null; im.src = ''; };
     const held = Object.keys(G.img).filter((n) => n.startsWith('atl/')).sort((a, b) => (G.atlUse[b] || 0) - (G.atlUse[a] || 0));
     for (const n of held.slice(G.ATL_KEEP)) if (!keep.includes(n)) drop(n);
     // 컷인 · 마무리 컷신 · 필살 이펙트도 이번 판 것이 아니면 버린다 (다시 필요하면 또 받는다)
