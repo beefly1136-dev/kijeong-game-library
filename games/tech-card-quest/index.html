@@ -1100,7 +1100,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="overlay" id="handPick"></div>
 <div class="overlay" id="nodePop"></div>
 <div class="tip" id="tip" hidden></div>
-<svg class="arrow" id="arrow"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b3d" stroke="none" style="animation:none;filter:none"/></marker></defs><path id="arrowPath" marker-end="url(#ah)"/></svg>
+<svg class="arrow" id="arrow"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b3d" stroke="none" style="animation:none;filter:none"/></marker></defs><path id="arrowPath" marker-end="url(#ah)"/><g id="arrowArt"></g></svg>
 <div class="overlay" id="deckPick"></div>
 <div class="overlay" id="codexView"><h3 id="codexTitle"></h3><div class="codexGrid" id="codexGrid"></div><button class="btn" id="codexClose">닫기</button></div>
 <div class="overlay" id="disc"></div>
@@ -3437,6 +3437,90 @@ function drawArrow(x, y){
   const cx = (x1+x)/2, cy = Math.min(y1,y) - Math.abs(x-x1)*.35 - 60;
   $('#arrowPath').setAttribute('d', `M${x1} ${y1} Q${cx} ${cy} ${x} ${y}`);
   $('#arrow').classList.add('on');
+  arrowLast = [x1, y1, cx, cy, x, y, r.width];
+  renderArrow();
+}
+// ---- 조준선 모양(시험 중): dash 지금 점선 · ink 굵은 잉크 화살 · seg 마디 화살 · pixel 도트 계단선 · draft 설계 치수선 ----
+let ARROW_STYLE = 'dash', arrowLast = null, arrowRAF = 0;
+function arrowGeo(x1, y1, cx, cy, x2, y2){
+  const pts = [], N = 64;
+  for(let i=0;i<=N;i++){ const t = i/N, u = 1-t; pts.push([u*u*x1+2*u*t*cx+t*t*x2, u*u*y1+2*u*t*cy+t*t*y2]) }
+  const len = [0]; for(let i=1;i<=N;i++) len.push(len[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+  const L = len[N];
+  const at = d=>{ d = Math.max(0, Math.min(L, d)); let i = 1; while(i<N && len[i]<d) i++;
+    const f = (d-len[i-1])/((len[i]-len[i-1])||1), p = [pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f, pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f];
+    const dx = pts[i][0]-pts[i-1][0], dy = pts[i][1]-pts[i-1][1], m = Math.hypot(dx,dy)||1; return {p, tx:dx/m, ty:dy/m, nx:-dy/m, ny:dx/m} };
+  return {L, at};
+}
+const fmt = ps=>ps.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function renderArrow(){
+  const art = $('#arrowArt'); if(!art || !arrowLast) return;
+  const st = ARROW_STYLE, lock = !!document.querySelector('.enemy.aim');
+  $('#arrowPath').style.display = st==='dash' ? '' : 'none';
+  if(st==='dash'){ art.innerHTML = ''; return }
+  const [x1,y1,cx,cy,x2,y2,cw] = arrowLast, g = arrowGeo(x1,y1,cx,cy,x2,y2), u = Math.max(.7, cw/120), time = performance.now();
+  const K = '#1e1418', FILL = lock ? '#ffd34d' : '#fff3d6', SH = '#00000055';
+  let h = '';
+  if(st==='ink'){
+    // 끝으로 갈수록 굵어지는 한 덩어리 화살. 검은 외곽선 + 크림색 몸통 + 그림자
+    const H = 30*u, end = g.L - H, Lw = [], Rw = [];
+    for(let d=0; d<=end; d+=4){ const a = g.at(d), w = (2 + 9*Math.pow(d/end, 1.2))*u; Lw.push([a.p[0]+a.nx*w, a.p[1]+a.ny*w]); Rw.push([a.p[0]-a.nx*w, a.p[1]-a.ny*w]) }
+    const e = g.at(end), tip = g.at(g.L), hw = 22*u;
+    const head = [[e.p[0]+e.nx*hw, e.p[1]+e.ny*hw], tip.p, [e.p[0]-e.nx*hw, e.p[1]-e.ny*hw]];
+    const body = fmt([...Lw, ...Rw.reverse()]);
+    h += `<g transform="translate(0 ${5*u})" fill="${SH}"><polygon points="${body}"/><polygon points="${fmt(head)}"/></g>`;
+    h += `<g fill="${FILL}" stroke="${K}" stroke-width="${3.5*u}" stroke-linejoin="round"><polygon points="${body}"/><polygon points="${fmt(head)}"/></g>`;
+    h += `<polygon points="${body}" fill="${FILL}"/>`;   // 몸통과 머리 이음매의 선을 덮어요
+    const mid = []; for(let d=end*.15; d<=end; d+=4){ const a = g.at(d), w = (2 + 9*Math.pow(d/end, 1.2))*u*.35; mid.push([a.p[0]+a.nx*w, a.p[1]+a.ny*w]) }
+    h += `<polyline points="${fmt(mid)}" fill="none" stroke="${lock?'#fff6c8':'#ffffff'}" stroke-width="${2*u}" stroke-linecap="round" opacity=".9"/>`;
+  } else if(st==='seg'){
+    // 카드에서 몬스터로 흘러가는 마디 화살(마디가 점점 커져요)
+    const gap = 22*u, off = (time/22) % gap, end = g.L - 26*u;
+    for(let d = end - off; d > 14*u; d -= gap){
+      const a = g.at(d), k = .45 + .55*(d/end), w = 9*u*k, l = 8*u*k;
+      const P = (f,n)=>[a.p[0]+a.tx*f+a.nx*n, a.p[1]+a.ty*f+a.ny*n];
+      const poly = fmt([P(-l,-w), P(l*.2,-w), P(l,0), P(l*.2,w), P(-l,w), P(-l*.2,0)]);
+      h += `<polygon points="${poly}" transform="translate(0 ${4*u})" fill="${SH}"/><polygon points="${poly}" fill="${FILL}" stroke="${K}" stroke-width="${3*u}" stroke-linejoin="round"/>`;
+    }
+    const t = g.at(g.L), P = (f,n)=>[t.p[0]+t.tx*f+t.nx*n, t.p[1]+t.ty*f+t.ny*n], hw = 18*u, hl = 30*u;
+    const head = fmt([P(-hl,-hw), P(0,0), P(-hl,hw), P(-hl*.7,0)]);
+    h += `<polygon points="${head}" transform="translate(0 ${4*u})" fill="${SH}"/><polygon points="${head}" fill="${lock?'#ff5a3c':FILL}" stroke="${K}" stroke-width="${3.5*u}" stroke-linejoin="round"/>`;
+  } else if(st==='pixel'){
+    // 도트 계단선: 화면을 큰 칸으로 나눠 선이 지나는 칸만 칠해요. 화살촉도 칸으로 찍어요
+    const c = Math.round(4*u), cells = new Map(), key = (i,j)=>i+','+j;
+    const end = g.L - 18*c/4;
+    for(let d=0; d<=end; d+=c*.5){ const a = g.at(d), i = Math.round(a.p[0]/c), j = Math.round(a.p[1]/c); if(!cells.has(key(i,j))) cells.set(key(i,j), [i,j,d]) }
+    const tip = g.at(g.L), e = g.at(end), hw = 6.5*c;
+    const tri = [[e.p[0]+e.nx*hw, e.p[1]+e.ny*hw], tip.p, [e.p[0]-e.nx*hw, e.p[1]-e.ny*hw]];
+    const inTri = (px,py)=>{ const s = (a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]); const p = [px,py], d1 = s(tri[0],tri[1],p), d2 = s(tri[1],tri[2],p), d3 = s(tri[2],tri[0],p); return !((d1<0||d2<0||d3<0) && (d1>0||d2>0||d3>0)) };
+    const head = new Map(); const xs = tri.map(p=>p[0]), ys = tri.map(p=>p[1]);
+    for(let i=Math.floor(Math.min(...xs)/c); i<=Math.ceil(Math.max(...xs)/c); i++) for(let j=Math.floor(Math.min(...ys)/c); j<=Math.ceil(Math.max(...ys)/c); j++) if(inTri(i*c, j*c)) head.set(key(i,j), [i,j]);
+    const all = [...cells.values()].map(v=>[v[0],v[1]]).concat([...head.values()]);
+    const dark = new Map(); all.forEach(([i,j])=>{ for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) dark.set(key(i+a,j+b), [i+a,j+b]) });
+    const rect = ([i,j],col,dy=0)=>`<rect x="${i*c-c/2}" y="${j*c-c/2+dy}" width="${c}" height="${c}" fill="${col}"/>`;
+    h += [...dark.values()].map(v=>rect(v, SH, c)).join('') + [...dark.values()].map(v=>rect(v, K)).join('');
+    const mark = Math.floor(time/70);
+    h += [...cells.values()].map(([i,j,d],n)=>rect([i,j], (Math.floor(d/(c*3)) - mark) % 5 === 0 ? '#ff8a3c' : FILL)).join('');
+    h += [...head.values()].map(v=>rect(v, lock ? '#ff5a3c' : FILL)).join('');
+  } else if(st==='draft'){
+    // 설계 도면의 치수선: 가는 실선 + 눈금 + 열린 화살촉, 출발점에 작은 원
+    const end = g.L, tk = 16*u, path = []; for(let d=0; d<=end; d+=4) path.push(g.at(d).p);
+    const col = lock ? '#ffd34d' : '#e8f4ff';
+    h += `<polyline points="${fmt(path)}" fill="none" stroke="${K}" stroke-width="${7*u}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    for(let d=tk; d<end-24*u; d+=tk){ const a = g.at(d), w = (Math.round(d/tk)%4===0 ? 9 : 5)*u;
+      h += `<line x1="${a.p[0]+a.nx*w}" y1="${a.p[1]+a.ny*w}" x2="${a.p[0]-a.nx*w}" y2="${a.p[1]-a.ny*w}" stroke="${K}" stroke-width="${5*u}" stroke-linecap="round"/>`
+         + `<line x1="${a.p[0]+a.nx*w}" y1="${a.p[1]+a.ny*w}" x2="${a.p[0]-a.nx*w}" y2="${a.p[1]-a.ny*w}" stroke="${col}" stroke-width="${2*u}" stroke-linecap="round"/>` }
+    h += `<polyline points="${fmt(path)}" fill="none" stroke="${col}" stroke-width="${2.5*u}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const t = g.at(end), P = (f,n)=>[t.p[0]+t.tx*f+t.nx*n, t.p[1]+t.ty*f+t.ny*n];
+    const head = fmt([P(-26*u,-11*u), P(0,0), P(-26*u,11*u)]);
+    h += `<polyline points="${head}" fill="none" stroke="${K}" stroke-width="${8*u}" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${head}" fill="none" stroke="${col}" stroke-width="${3*u}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const s0 = g.at(0).p;
+    h += `<circle cx="${s0[0]}" cy="${s0[1]}" r="${6*u}" fill="${col}" stroke="${K}" stroke-width="${3*u}"/>`;
+  }
+  art.innerHTML = h;
+  // 움직이는 모양은 선이 보이는 동안 계속 다시 그려요
+  cancelAnimationFrame(arrowRAF);
+  if(st==='seg' || st==='pixel') arrowRAF = requestAnimationFrame(()=>{ if($('#arrow').classList.contains('on')) renderArrow() });
 }
 addEventListener('pointermove', ev=>{
   if(!sel || !B) return;
@@ -3451,9 +3535,9 @@ addEventListener('pointermove', ev=>{
     return;
   }
   if(CARDS[c.id].target){
-    drawArrow(ev.clientX, ev.clientY);
     const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.enemy:not(.dead)');
     $$('.enemy').forEach(e=>e.classList.toggle('aim', e===over));
+    drawArrow(ev.clientX, ev.clientY);
   } else if(sel.down && sel.moved){
     const s = slotOf(sel.uid); if(s) s.querySelector('.card').style.translate = `${ev.clientX-sel.sx}px ${ev.clientY-sel.sy}px`;
   }
@@ -4917,7 +5001,7 @@ addEventListener('keydown', e=>{
 showRecord(); showContinue(); updateFsBtns(); updateSndBtns();
 (window.requestIdleCallback || setTimeout)(prefetch, {timeout:2500});
 // 테스트·디버그용
-window.__game = {skipTalk, TRACKS, startTrack, chooseMode, placeBanner, layoutMap, fitCardBox, AU, cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
+window.__game = {skipTalk, setArrow:k=>{ ARROW_STYLE = k }, TRACKS, startTrack, chooseMode, placeBanner, layoutMap, fitCardBox, AU, cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
 }
 </script>
 </body>
