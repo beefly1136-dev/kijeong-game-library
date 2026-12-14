@@ -2611,6 +2611,13 @@ let mapRoads = [];
 const ROAD_PAL = {   // 갈 수 있는 길·지나온 길은 진한 흙색, 아직 못 가는 길은 바랜 흙색
   go:  {edge:'#3d2410', side:'#a8773f', base:'#d0a262', dark:'#b88a4f', light:'#eccb8e', stone:'#7c6044'},
   lock:{edge:'#6b553a', side:'#b19d7b', base:'#c9b893', dark:'#b8a682', light:'#dccfb1', stone:'#94836a'}};
+// 길가 장식(도트): d·g·G 풀, k·S·s·m 바위. '.'은 빈칸
+const ROAD_DECO_PAL = {
+  go:  {d:'#38521b', g:'#5d8a2a', G:'#9cc54a', k:'#3a3230', S:'#dcd5c8', s:'#9e968a', m:'#6c645b'},
+  lock:{d:'#6a6a48', g:'#8b8b5f', G:'#b0ae82', k:'#6d6359', S:'#dbd5ca', s:'#b4ada1', m:'#968d82'}};
+const ROAD_DECO = {
+  grass:[["..G...G..",".GgG.GgG.","GgdgGgdgG","dgddgddgd"], ["..G.G..",".GgGgG.","GgdgdgG","ddgddgd"], [".G...","GgG.G","gdgGg","ddgdd"], ["G..G..G","gG.gG.g","dgGdgGd"]],
+  rock: [["...kkk...","..kSSsk..",".kSssssk.","kSsssmsmk","kssmmmmmk",".kkkkkkk."], [".kkk.","kSssk","ksssk","ksmmk",".kkk."], [".kk..kk.","kSsk.kSk","kmmk.kmk",".kk...k."], ["..kkk..",".kSSsk.","kSsssmk",".kkkkk."]]};
 function drawRoads(){
   const area = $('#mapArea'); if(!area) return;
   area.querySelectorAll('canvas.roads').forEach(c=>c.remove());
@@ -2637,6 +2644,22 @@ function drawRoads(){
         stamp(a*x1+b*cx+c*x2, a*y1+b*cy+c*y2, v===1 ? R+1.1 : R+.1, v) }
     });
     pass(1); pass(2);
+    // 길가 풀·바위: 길을 따라 걸으며 양옆에 드문드문(같은 지도면 늘 같은 자리)
+    const deco = [];
+    segs.forEach(({p}, si)=>{
+      const [x1,y1,cx,cy,x2,y2] = p.map((n,j)=>n/100*(j%2 ? gh : gw));
+      const L = Math.hypot(cx-x1, cy-y1) + Math.hypot(x2-cx, y2-cy), n = Math.floor(L/4), seed = Math.round(p[0]*7 + p[1]*13 + p[4]*17 + p[5]*29);
+      for(let k = 1; k < n; k++){ const t = k/n; if(t < .14 || t > .86) continue;   // 칸 그림 밑은 건너뛰어요
+        const px = (1-t)*(1-t)*x1 + 2*(1-t)*t*cx + t*t*x2, py = (1-t)*(1-t)*y1 + 2*(1-t)*t*cy + t*t*y2;
+        let tx = 2*(1-t)*(cx-x1) + 2*t*(x2-cx), ty = 2*(1-t)*(cy-y1) + 2*t*(y2-cy); const tl = Math.hypot(tx,ty) || 1;
+        for(const side of [-1, 1]){
+          const h = hash(seed + k*31, side*977 + si), kind2 = h < .34 ? 'grass' : h < .47 ? 'rock' : null; if(!kind2) continue;
+          const spr = ROAD_DECO[kind2][Math.floor(hash(seed + k, side + 5)*ROAD_DECO[kind2].length)];
+          const off = R + 1 + spr.length/2 + hash(k, seed)*1.2;   // 길 테두리에 살짝 걸치게
+          deco.push([spr, Math.round(px - ty/tl*off*side - spr[0].length/2), Math.round(py + tx/tl*off*side - spr.length/2)]);
+        }
+      }
+    });
     const cv = document.createElement('canvas'); cv.width = gw; cv.height = gh; cv.className = 'roads '+kind;
     const ctx = cv.getContext('2d'), img = ctx.createImageData(gw, gh), d = img.data;
     for(let y = 0; y < gh; y++) for(let x = 0; x < gw; x++){
@@ -2649,6 +2672,12 @@ function drawRoads(){
       }
       d.set([...c, 255], i*4);
     }
+    const dp = Object.fromEntries(Object.entries(ROAD_DECO_PAL[kind==='lock'?'lock':'go']).map(([k,v])=>[k,rgb(v)]));
+    deco.forEach(([spr, ox, oy])=>spr.forEach((row, y)=>[...row].forEach((ch, x)=>{
+      const X = ox+x, Y = oy+y; if(ch==='.' || X<0 || Y<0 || X>=gw || Y>=gh) return;
+      const i = Y*gw+X; if(lab[i]===2) return;   // 길 바닥 위에는 안 찍고 테두리에는 걸쳐요
+      d.set([...dp[ch], 255], i*4);
+    })));
     ctx.putImageData(img, 0, 0);
     area.prepend(cv);
   }
