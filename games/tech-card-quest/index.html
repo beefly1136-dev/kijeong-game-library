@@ -117,7 +117,7 @@ img{-webkit-user-drag:none;image-rendering:auto}
 /* ---------- 지도 ---------- */
 .mapArea{position:absolute;left:3vw;right:3vw;top:70px;bottom:70px}
 .mapArea svg.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.mapArea .lines path{fill:none;stroke:#5a3d1c;stroke-width:.5;stroke-dasharray:1.2 1.2;opacity:.55}
+.mapArea .lines path{fill:none;stroke:#4a2c12;stroke-width:.5;stroke-dasharray:1.2 1.2;opacity:.8}
 .mapArea .lines path.open{stroke:#8a2d14;opacity:1;stroke-width:.7;animation:dash 1s linear infinite}
 #map .scene.bg-map{background-position:center top}
 .mapBanner{position:absolute;transform:translate(-50%,-50%);z-index:2;text-align:center;white-space:nowrap;color:#4a2f14;font-weight:700;line-height:1;pointer-events:none;text-shadow:0 1px 0 #f6e7c2}
@@ -1458,6 +1458,9 @@ const REGIONS = {
            lore:'도시 전체에 전기를 보내던 화력 발전소. 굴뚝마다 검은 연기를 뿜으며 혼자 돌아가고 있다.', tip:''},
 };
 // 2·3지역 전용 배경(assets/bg/factory2.webp 등)이 있으면 그 그림을 쓰고, 없으면 1지역 그림에 색과 날씨를 입힌다
+// 수업 모드 분야 지도(assets/bg/map-factory.webp 등)가 있으면 그 그림을 써요
+const TRACK_MAPS = ['factory','site','road','net','farm'].filter(k=>HAVE.has(A.bg('map-'+k)));
+if(TRACK_MAPS.length) document.head.insertAdjacentHTML('beforeend', `<style>${TRACK_MAPS.map(k=>`.bg-map.bg-map-${k}{background-image:url(${A.bg('map-'+k)}),radial-gradient(ellipse at 50% 50%,#e9d8ae,#c9ae78 70%,#8d7346)}`).join('')}</style>`);
 const OWN_BG = Object.keys(REGIONS).filter(k=>(REGIONS[k].a2||REGIONS[k].a3) && HAVE.has(A.bg(k)));
 OWN_BG.forEach(k=>{ REGIONS[k].bg = k; REGIONS[k].own = true });
 for(const k of ['tower','plant']) if(REGIONS[k]) REGIONS[k].own = true;   // 보스 배경은 원래 전용 그림
@@ -2512,7 +2515,7 @@ function genMap(act=1, track=null){
   };
   if(track) for(const w of Object.values(W)) if(w.explore){ w.battle = (w.battle||0) + w.explore; delete w.explore }   // 수업 모드: 분야와 상관없는 탐사 사건은 빼요
   for(let i=1;i<=6;i++){
-    const n = rand(2,3), col = [];
+    const n = track || i===1 || i===6 ? rand(2,3) : rand(2,4), col = [];
     for(let k=0;k<n;k++) col.push({type:roll(W[i]), region:pick(route[i])});
     if((i===3||i===5) && !col.some(n=>n.type==='battle')) col[0].type = 'battle';
     if(i===4 && !col.some(n=>n.type==='shop')) col[col.length-1].type = 'shop';      // 중간에 고물상 한 번
@@ -2528,14 +2531,30 @@ function genMap(act=1, track=null){
 // 칸 위치를 정해 저장해요: 열마다 조금씩 어긋나고 위아래로 흩어져서 실제 길처럼 보여요
 // 왼쪽 위 지도 제목 띠(배너)는 비워 둬요
 function layoutMap(steps){
-  const L = steps.length, r = a=>(Math.random()*2-1)*a;
+  const L = steps.length, r = a=>(Math.random()*2-1)*a, placed = [];
+  // 두 칸 사이 거리: 가로 1%가 세로 약 2.2%만큼 길어요(지도 영역이 가로로 넓어서)
+  const gap = (x,y)=>Math.min(99, ...placed.map(([px,py])=>Math.hypot((x-px)*2.2, y-py)));
   steps.forEach((col,i)=>{
-    const n = col.length, bx = L>1 ? 6 + i*(88/(L-1)) : 50, top = bx<30 ? 24 : 12, bot = 90, band = (bot-top)/n, zig = (i%2 ? 1 : -1)*1.5;
-    col.forEach((nd,k)=>{
-      nd.x = +(bx + (i && i<L-1 ? (k%2 ? zig : -zig) + r(1.2) : 0)).toFixed(1);
-      nd.y = +(n===1 ? (i===L-1 ? 50 + r(6) : 46 + r(12)) : top + band*(k+.5) + r(band*.08)).toFixed(1);
-    });
+    const n = col.length, bx = L>1 ? 6 + i*(88/(L-1)) : 50, mid = i && i<L-1;
+    const pts = [];
+    for(let k=0;k<n;k++){
+      let best = null, bg = -1;
+      for(let t=0;t<400 && bg<19;t++){            // 다른 칸과 충분히 떨어진 자리를 찾아요(못 찾으면 가장 넓은 자리)
+        const top = bx<30 ? 25 : 11, x = mid ? bx + r(4.2) : bx, y = n===1 ? (i===L-1 ? 50 + r(8) : 50 + r(14)) : top + Math.random()*(86-top), g = gap(x,y);
+        if(g>bg){ best = [x,y]; bg = g }
+      }
+      placed.push(best); pts.push(best);
+    }
+    pts.sort((a,b)=>a[1]-b[1]);                 // 위 → 아래 순서(칸 순서와 같게)
+    col.forEach((nd,k)=>{ nd.x = +pts[k][0].toFixed(1); nd.y = +pts[k][1].toFixed(1) });
   });
+  // 길 잇기: 각 칸은 다음 열에서 가까운 한두 칸으로만 이어져요(미로처럼 갈림길과 막다른 선택이 생겨요)
+  for(let i=0;i<L-1;i++){
+    const A = steps[i], Bc = steps[i+1], near = a=>Bc.map((b,kb)=>[Math.abs(b.y-a.y), kb]).sort((p,q)=>p[0]-q[0]);
+    A.forEach(a=>{ const nb = near(a); a.to = [nb[0][1]]; if(nb[1] && Math.random()<.45) a.to.push(nb[1][1]) });
+    Bc.forEach((b,kb)=>{ if(!A.some(a=>a.to.includes(kb))){ const ka = A.map((a,k)=>[Math.abs(a.y-b.y),k]).sort((p,q)=>p[0]-q[0])[0][1]; A[ka].to.push(kb) } });
+    A.forEach(a=>a.to.sort((p,q)=>p-q));
+  }
   return steps;
 }
 // 수업 모드 첫 갈림길: 다섯 기술 분야
@@ -2559,6 +2578,7 @@ async function newRun(hero, mode='story'){
        act:1, step:0, map:cls ? forkMap() : genMap(1), path:[], seen:new Set(), events:new Set(), camps:0,
        stats:{kills:0, dmg:0, cards:0, turns:0, gold:0, battles:0}, quiz:{ok:0, n:0, wrong:[], asked:[]}, t0:Date.now()};
   record.runs++; store.set('record', record);
+  if(cls) decodeAll(Object.keys(TRACKS).map(k=>A.ui('node-track-'+k)));
   await talk(cls ? STORY.classBrief : STORY.brief, 'base');
   G.relicFrom = {[hero.relic]: `${hero.name}의 시작 장비`};
   await relicGet(hero.relic, `${hero.name}이(가) 처음부터 가지고 출발하는 시작 장비예요`);
@@ -2702,12 +2722,13 @@ function chibiSrc(k){
 function drawMap(){
   const area = $('#mapArea');
   let lines = '';
-  const seg = (x1,y1,x2,y2,seed,open)=>`<path d="${curve(x1,y1,x2,y2,seed)}" class="${open?'open':''}" vector-effect="non-scaling-stroke" style="stroke-width:${open?3:2}px;stroke-dasharray:${open?'10 8':'6 8'}"/>`;
+  const seg = (x1,y1,x2,y2,seed,open)=>`<path d="${curve(x1,y1,x2,y2,seed)}" class="${open?'open':''}" vector-effect="non-scaling-stroke" style="stroke-width:${open?4:3}px;stroke-dasharray:${open?'10 7':'7 7'}"/>`;
   G.map[0].forEach((b,kb)=>{ const [x2,y2] = nodePos(0,kb,G.map[0].length); if(G.step===0 || G.path[0]===kb) lines += seg(...START(), x2, y2, kb+3, G.step===0) });   // 출발점에서 첫 칸까지
   G.map.forEach((col,i)=>{ if(i===0) return;
     G.map[i-1].forEach((a,ka)=>{
       if(i-1<G.step && G.path[i-1]!==ka) return;
       col.forEach((b,kb)=>{
+        if(!linked(i-1, ka, kb)) return;
         const [x1,y1]=nodePos(i-1,ka,G.map[i-1].length), [x2,y2]=nodePos(i,kb,col.length);
         const open = i===G.step && (i-1<G.step) && G.path[i-1]===ka;
         lines += seg(x1, y1, x2, y2, i*5+ka*3+kb*7, open);
@@ -2717,10 +2738,10 @@ function drawMap(){
   let html = `<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>`;
   G.map.forEach((col,i)=>col.forEach((n,k)=>{
     const [x,y] = nodePos(i,k,col.length);
-    const st = i<G.step ? (G.path[i]===k?'done':'skip') : i===G.step ? 'open' : 'lock';
+    const st = i<G.step ? (G.path[i]===k?'done':'skip') : i===G.step ? (linked(i-1, G.path[i-1], k) ? 'open' : 'skip') : 'lock';
     const rc = REGIONS[n.region].c;
     html += `<button class="node ${n.type} ${st}" style="left:${x}%;top:${y}%;--rc:${rc}" data-i="${i}" data-k="${k}" ${st==='open'?'':'tabindex="-1"'}
-      aria-label="${nodeLabel(n)}">${n.type==='track' ? `<span class="temo">${TRACKS[n.region].emo}</span><span class="nlab">${TRACKS[n.region].name}</span>` : pic(A.ui('node-'+n.type), ic(NODE[n.type].icon))}</button>`;
+      aria-label="${nodeLabel(n)}">${n.type==='track' ? `${pic(A.ui('node-track-'+n.region), `<span class="temo">${TRACKS[n.region].emo}</span>`)}<span class="nlab">${TRACKS[n.region].name}</span>` : pic(A.ui('node-'+n.type), ic(NODE[n.type].icon))}</button>`;
   }));
   const [tx,ty] = tokenHome();
   html += `<div class="token chibi" id="token" style="left:${tx}%;top:${ty}%"><img src="${chibiSrc(G.hero.key)}" alt="${G.hero.name}"></div>`;
@@ -2734,6 +2755,8 @@ function drawMap(){
     if(b.classList.contains('open')) b.onclick = ()=>enterNode(+b.dataset.i, +b.dataset.k);
   });
 }
+// 앞 열 ka번 칸에서 다음 열 kb번 칸으로 가는 길이 있나요? (옛 저장은 to가 없어서 모두 이어져 있어요)
+const linked = (i, ka, kb)=>{ if(i<0) return true; const a = G.map[i] && G.map[i][ka]; return !a || !a.to || a.to.includes(kb) };
 const tokenHome = ()=>G.step===0 ? START() : nodePos(G.step-1, G.path[G.step-1], G.map[G.step-1].length);
 // 미니 캐릭터를 걸어서 옮겨요
 async function walkTo(x, y){
@@ -2767,6 +2790,8 @@ function showMap(){
   saveRun();
   $('#mapInfo').innerHTML = `${G.mode==='class'?`<span class="actTag">수업</span>`:''}${G.act>1?`<span class="actTag a${G.act}">${G.act}지역</span>`:''}${statusLine()}　${icon('compass')} ${G.step+1}/${G.map.length}`;
   $('#mapRelics').innerHTML = relicsHTML(); bindRelics($('#mapRelics'));
+  const mbg = G.track && HAVE.has(A.bg('map-'+G.track)) ? 'map-'+G.track : 'map';
+  $('#map .scene').className = 'scene bg-map' + (mbg!=='map' ? ' bg-'+mbg : '');
   $('#map .scene').classList.toggle('a2', G.act===2); $('#map .scene').classList.toggle('a3', G.act===3);
   updateTop();
   go('map', drawMap).then(warmNext);
