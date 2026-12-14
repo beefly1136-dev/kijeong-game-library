@@ -64,7 +64,7 @@
         // 캐릭터 아틀라스는 4000px 넘게 길어서 그래픽카드가 한 장으로 못 다루면 매 프레임 느려진다.
         // 받자마자 자세별 작은 그림으로 잘라 두고 큰 원본은 버린다.
         const split = () => Promise.all(meta.map((m) => m ? createImageBitmap(im, m.ax, m.ay, m.w, m.h) : null))
-          .then((fr) => { G.img[name] = { frames: fr, width: im.width, height: im.height }; im.src = ''; done(); }, keep);
+          .then((fr) => { G.img[name] = { frames: fr, width: im.width, height: im.height }; im.onload = im.onerror = null; im.src = ''; done(); }, keep);
         const go = meta && window.createImageBitmap ? split : keep;
         if (im.decode) im.decode().then(go, go); else go();
       };
