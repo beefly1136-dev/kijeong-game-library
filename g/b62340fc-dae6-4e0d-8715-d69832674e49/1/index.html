@@ -12631,14 +12631,14 @@ class Player {
         if (baseImg && baseImg.complete && baseImg.naturalWidth > 0) {
           // 1. 베이스 캐릭터 원본 그리기 (한벌옷 의상만 교체 적용)
           ctx.drawImage(baseImg, sx, sy, sw, sh, 0, dy, this.width, this.height);
-          // 개별 상·하의 하위 호환
-          if (custom.top > 0) {
+          // 개별 상·하의 하위 호환 (한벌옷을 고른 캐릭터는 옛 상·하의 레이어를 겹치지 않음: 캐릭터 선택 화면과 똑같이 보이게)
+          if (custom.outfit === undefined && custom.top > 0) {
             const topLayer = SpriteCache['part_top_' + custom.top];
             if (topLayer && topLayer.complete && topLayer.naturalWidth > 0) {
               ctx.drawImage(topLayer, sx, sy, sw, sh, 0, dy, this.width, this.height);
             }
           }
-          if (custom.bottom > 0) {
+          if (custom.outfit === undefined && custom.bottom > 0) {
             const botLayer = SpriteCache['part_bottom_' + custom.bottom];
             if (botLayer && botLayer.complete && botLayer.naturalWidth > 0) {
               ctx.drawImage(botLayer, sx, sy, sw, sh, 0, dy, this.width, this.height);
