@@ -2910,7 +2910,7 @@ function startBattle(keys, kind, region){
   });
 }
 // 문제 진단: 전투에 나온 몬스터 하나를 골라 원인·해결 기술 문제를 내요
-// 맞히면 해결 기술 카드를 첫 손패에, 틀리면 풀이를 보여 주고 카드를 뽑을 더미 어딘가에 섞어요
+// 맞히면 해결 기술 카드를 첫 손패에, 틀리면 풀이만 보여 주고 이번 전투에서는 카드를 주지 않아요
 async function diagnose(){
   const ms = [...new Set(B.enemies.map(e=>cxKey(e.key)))].filter(m=>FIX[m] && CARDS['fx_'+m]);
   if(!ms.length || !QUIZ.dx) return;
@@ -2920,13 +2920,12 @@ async function diagnose(){
   const left = ids.filter(id=>!G.quiz.asked.includes(id)), id = pick(left.length ? left : ids);
   G.quiz.asked = G.quiz.asked.filter(x=>x!==id).concat(id);
   const up = G.act>1, card = document.createElement('div'); card.className = 'qFix'; card.innerHTML = cardHTML({id:'fx_'+m, up});
-  const ok = await askQuiz(null, card, {id, title:`문제 진단 · ${CODEX[m].name}`, win:'맞히면 해결 기술 카드를 손에 들고 시작해요', okLabel:'해결 기술 받기'});
+  const ok = await askQuiz(null, card, {id, title:`문제 진단 · ${CODEX[m].name}`, win:'맞히면 해결 기술 카드를 손에 들고 시작해요 · 틀리면 이번 전투에서는 못 써요', okLabel:'해결 기술 받기'});
   $('#reward').classList.remove('on'); updateTop();
-  const c = {...mkCard('fx_'+m), up, temp:true};
-  if(ok) B.draw.push(c); else B.draw.splice(Math.floor(Math.random()*(B.draw.length/2+1)), 0, c);   // 틀리면 다음 턴 이후에 뽑혀요
+  if(ok) B.draw.push({...mkCard('fx_'+m), up, temp:true});
   B.enemies.forEach(e=>{ if(cxKey(e.key)!==m) return; const pl = enemyEl(e) && enemyEl(e).querySelector('.plate');
     if(pl && !pl.querySelector('.weakTag')) pl.insertAdjacentHTML('afterbegin', `<span class="weakTag">약점 · ${FIX[m].name}</span>`) });
-  toast(ok ? '🎯 진단 성공! 해결 기술 카드를 손에 들고 시작해요' : '해결 기술 카드를 뽑을 더미에 섞어 두었어요');
+  toast(ok ? '🎯 진단 성공! 해결 기술 카드를 손에 들고 시작해요' : '진단 실패! 이번 전투에서는 해결 기술 카드를 쓸 수 없어요');
 }
 // 정예·보스 등장: 위에서 떨어져 땅이 흔들려요
 async function dropIn(e){
