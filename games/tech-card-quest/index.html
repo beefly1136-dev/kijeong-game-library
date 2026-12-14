@@ -3441,7 +3441,10 @@ function drawArrow(x, y){
   renderArrow();
 }
 // ---- 조준선 모양(시험 중): dash 지금 점선 · ink 굵은 잉크 화살 · seg 마디 화살 · pixel 도트 계단선 · draft 설계 치수선 ----
-let ARROW_STYLE = 'dash', arrowLast = null, arrowRAF = 0;
+// 그림 조준선: assets/ui/aim-seg(선 조각)·aim-head(화살촉), 몬스터에 닿으면 -lock 그림. 그림이 있으면 기본으로 써요
+const AIM_IMG = {};
+['aim-seg','aim-head','aim-seg-lock','aim-head-lock'].forEach(k=>{ if(HAVE.has(A.ui(k))){ const im = new Image(); im.src = A.ui(k); AIM_IMG[k] = im } });
+let ARROW_STYLE = AIM_IMG['aim-seg'] && AIM_IMG['aim-head'] ? 'img' : 'dash', arrowLast = null, arrowRAF = 0;
 function arrowGeo(x1, y1, cx, cy, x2, y2){
   const pts = [], N = 64;
   for(let i=0;i<=N;i++){ const t = i/N, u = 1-t; pts.push([u*u*x1+2*u*t*cx+t*t*x2, u*u*y1+2*u*t*cy+t*t*y2]) }
@@ -3502,6 +3505,15 @@ function renderArrow(){
     const mark = Math.floor(time/70);
     h += [...cells.values()].map(([i,j,d],n)=>rect([i,j], (Math.floor(d/(c*3)) - mark) % 5 === 0 ? '#ff8a3c' : FILL)).join('');
     h += [...head.values()].map(v=>rect(v, lock ? '#ff5a3c' : FILL)).join('');
+  } else if(st==='img'){
+    // 선 조각 그림을 곡선을 따라 줄지어 놓고(카드 → 몬스터로 흘러가요) 끝에 화살촉 그림
+    const pick = k=>(lock && AIM_IMG[k+'-lock']) || AIM_IMG[k], seg = pick('aim-seg'), head = pick('aim-head');
+    const ratio = im=>im && im.naturalWidth ? im.naturalHeight/im.naturalWidth : .5;
+    const deg = a=>Math.atan2(a.ty, a.tx)*180/Math.PI;
+    const img = (im, a, w)=>{ const hh = w*ratio(im); return `<image href="${im.src}" x="${(-w/2).toFixed(1)}" y="${(-hh/2).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" transform="translate(${a.p[0].toFixed(1)} ${a.p[1].toFixed(1)}) rotate(${deg(a).toFixed(1)})" style="image-rendering:pixelated"/>` };
+    const HW = 46*u, gap = 19*u, end = g.L - HW*.62, off = (time/28) % gap;
+    for(let d = end - off; d > 8*u; d -= gap){ const k = .55 + .45*(d/end); h += img(seg, g.at(d), 26*u*k) }
+    h += img(head, g.at(g.L - HW*.42), HW);
   } else if(st==='draft'){
     // 설계 도면의 치수선: 가는 실선 + 눈금 + 열린 화살촉, 출발점에 작은 원
     const end = g.L, tk = 16*u, path = []; for(let d=0; d<=end; d+=4) path.push(g.at(d).p);
@@ -3520,7 +3532,7 @@ function renderArrow(){
   art.innerHTML = h;
   // 움직이는 모양은 선이 보이는 동안 계속 다시 그려요
   cancelAnimationFrame(arrowRAF);
-  if(st==='seg' || st==='pixel') arrowRAF = requestAnimationFrame(()=>{ if($('#arrow').classList.contains('on')) renderArrow() });
+  if(st==='seg' || st==='pixel' || st==='img') arrowRAF = requestAnimationFrame(()=>{ if($('#arrow').classList.contains('on')) renderArrow() });
 }
 addEventListener('pointermove', ev=>{
   if(!sel || !B) return;
