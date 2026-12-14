@@ -51,6 +51,13 @@
   const FB = { 12: 6, 13: 3, 14: 2, 15: 0, 16: 12, 17: 12, 18: 5, 19: 2, 20: 0, 21: 0, 22: 0, 23: 0, 24: 2, 25: 3, 26: 3, 27: 3,
     28: 2, 29: 0, 30: 3, 31: 0, 32: 8, 33: 2, 34: 2, 35: 8, 36: 2, 37: 12 };
   const LYING = 10;
+  // 사이 그림 번호 (그림이 들어오면 자동으로 쓴다)
+  //   38~41 서서 숨쉬기 ← _sil_idle
+  //   42~45 휘두르는 중간: 찌르기·가로베기·올려베기·쓸어베기 ← _sil_mid
+  //   46~49 친 뒤 되돌아오는 중간: 같은 순서 ← _sil_follow
+  //   50~53 걷기 사이 컷 (20·50·21·51·22·52·23·53 차례) ← _sil_walk2
+  const MID = { L1h: 42, L2h: 43, L3h: 44, LOh: 45 }, FOLLOW = { L1h: 46, L2h: 47, L3h: 48, LOh: 49 };
+  const WALK8 = [20, 50, 21, 51, 22, 52, 23, 53];
   const SPRITE_H = 440; // 화면 기준 서 있는 키 (월드 픽셀)
 
   G.Fighter = class {
@@ -295,11 +302,15 @@
       let tg, k = 0.35, s = this.state;
       if (s === 'move') {
         const m = this.move, f = this.mf; let acc = 0, prev = this.startVis || this.vis, found = false;
-        for (const [d, name, ez] of m.frames) {
-          const p = this.poseOf(name);
+        for (let j = 0; j < m.frames.length; j++) {
+          const [d, name, ez] = m.frames[j], p = this.poseOf(name);
           if (f < acc + d) {
             const t = clamp((f - acc + 1) / d, 0, 1), e = (G.ease[ez] || G.ease.lin)(t);
             tg = { s: (ez === 'snap' || t >= 0.4) ? p.s : prev.s, rot: lerp(prev.rot, p.rot, e), dx: lerp(prev.dx, p.dx, e), dy: lerp(prev.dy, p.dy, e), sx: lerp(prev.sx, p.sx, e), sy: lerp(prev.sy, p.sy, e), flip: (t >= 0.4 ? p.flip : prev.flip) };
+            // 사이 그림: 준비 자세 끝무렵엔 휘두르는 중간 그림, 친 뒤 돌아올 땐 따라 휘두른 그림 (그림이 있을 때만)
+            const nx = m.frames[j + 1], mid = nx && nx[2] === 'snap' && MID[nx[1]], fol = j > 0 && FOLLOW[m.frames[j - 1][1]];
+            if (mid && t >= 0.55 && this.meta[mid]) tg.s = mid;
+            else if (fol && ez === 'io' && t < 0.45 && this.meta[fol]) tg.s = fol;
             this.curKey = name; found = true; break;
           }
           acc += d; prev = p;
@@ -309,13 +320,15 @@
       } else {
         const map = { guard: this.crouch ? 'cguard' : 'guard', block: this.crouch ? 'cblock' : 'block', walk: 'idle', jump: this.t < 4 ? 'jump0' : this.vy < -9 ? 'jump' : this.vy < 4 ? 'jumpTop' : 'fall', hit: this.hitHeavy ? 'hitH' : 'hit', locked: 'hit', roll: 'getup', ko: this.y < -20 ? 'air' : 'ko' };
         tg = { ...this.poseOf(map[s] || s) };
+        if (s === 'idle' && this.meta[38]) tg.s = 38 + (Math.floor((this.t + this.idx * 20) / 14) % 4); // 숨쉬기 그림 4컷
         if (s === 'idle' || s === 'intro' || s === 'win') { // 숨쉬기: 들숨·날숨에 어깨가 살짝 오르내리고 몸이 앞뒤로 흔들린다
           const ph = this.t * 0.055 + this.idx * 2, br = Math.sin(ph), sw = Math.sin(ph * 0.5 + 1);
           tg.sy *= 1 + br * 0.011; tg.sx *= 1 - br * 0.005; tg.rot += br * 0.7 + sw * 0.5; tg.dx += sw * 2.5; tg.dy -= (br + 1) * 1.2;
         }
         if (s === 'walk') {
           const ph = this.walkPh;
-          if (this.meta[20]) { tg.s = 20 + Math.floor((((ph / (2 * Math.PI)) % 1) + 1) % 1 * 4); tg.dy -= Math.abs(Math.sin(ph * 2)) * 4; tg.rot += Math.sin(ph * 2) * 0.8; } // 걷기 그림이 있으면 한 바퀴 4컷 (한 걸음마다 몸이 살짝 뜬다)
+          const wc = (((ph / (2 * Math.PI)) % 1) + 1) % 1;
+          if (this.meta[20]) { tg.s = this.meta[50] ? WALK8[Math.floor(wc * 8)] : 20 + Math.floor(wc * 4); tg.dy -= Math.abs(Math.sin(ph * 2)) * 4; tg.rot += Math.sin(ph * 2) * 0.8; } // 걷기 그림이 있으면 한 바퀴 4컷 (한 걸음마다 몸이 살짝 뜬다)
           else { tg.dy -= Math.abs(Math.sin(ph)) * 7; tg.rot += Math.sin(ph) * 2.5 + 3; tg.sy *= 1 - Math.abs(Math.cos(ph)) * 0.015; }
         }
         k = s === 'ko' || s === 'down' ? 0.2 : 0.4;
