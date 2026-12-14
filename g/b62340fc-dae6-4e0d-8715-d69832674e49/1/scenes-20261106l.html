@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>테크스토리: 혁신의 연금술사 (TechStory: The Innovators)</title>
+  <meta name="claude:search" content="중학교 1학년 기술·가정 교과와 연계한 2D 횡스크롤 픽셀아트 발명 모험 RPG입니다. 플레이어는 발명가 캐릭터를 꾸며 몬스터를 사냥하고, 투입·과정·산출·되먹임 4단계로 발명품을 만들고, 제조·건설·수송·통신·생명 기술 보스를 물리친 뒤 퀴즈를 풉니다. 키보드와 휴대폰 터치로 조작하며 학습 성찰 보고서도 작성합니다.">
   <meta name="description" content="중학교 기술·가정 교과 연계 2D 횡스크롤 플랫폼 액션 교육 RPG 게임. 기술의 개념과 기술 혁신, 기술 시스템의 4단계를 재미있게 탐험하며 학습합니다.">
   <style>
 /* ==========================================================================
@@ -20321,7 +20322,7 @@ class Game {
       AudioSys.playExplosion();
       this.particleSys.addNotice(this.boss.x + this.boss.width / 2, this.boss.y - 40, '💥 [교사 관리자] 보스 즉시 격파!', '#ef4444');
     } else {
-      alert('현재 필드에 살아있는 보스가 없습니다.');
+      window.tsNotice('현재 필드에 살아있는 보스가 없습니다.');
     }
   }
 
@@ -20761,7 +20762,7 @@ class Game {
             curTextarea.classList.add('input-error');
             curTextarea.focus();
           }
-          alert(`⚠️ [성찰 작성 안내]\n${check.reason}\n\n동일한 글자 반복이나 무의미한 입력을 지양하고, 성실하고 구체적인 소감을 문장으로 작성해야 다음 단계로 넘어갈 수 있습니다!`);
+          window.tsNotice(`⚠️ [성찰 작성 안내]\n${check.reason}\n\n동일한 글자 반복이나 무의미한 입력을 지양하고, 성실하고 구체적인 소감을 문장으로 작성해야 다음 단계로 넘어갈 수 있습니다!`);
           return false;
         }
       }
@@ -20814,7 +20815,7 @@ class Game {
             const lastVal = document.getElementById('report-text-overall')?.value || '';
             const lastCheck = validateReportText(lastVal);
             if (!lastCheck.valid) {
-              alert(`⚠️ [성찰 작성 안내]\n${lastCheck.reason}\n\n종합 소감도 동일한 글자 반복 없이 성실하게 문장으로 작성해야 보고서를 완성할 수 있습니다!`);
+              window.tsNotice(`⚠️ [성찰 작성 안내]\n${lastCheck.reason}\n\n종합 소감도 동일한 글자 반복 없이 성실하게 문장으로 작성해야 보고서를 완성할 수 있습니다!`);
               return;
             }
             this.exportReportJPG();
@@ -20912,7 +20913,7 @@ class Game {
     const curTextarea = document.getElementById(currentInputId);
     const curLen = curTextarea ? curTextarea.value.trim().length : 0;
     if (curLen < 20) {
-      alert(`⚠️ [성찰 작성 안내]\n최소 20자 이상 성실하게 작성해야 보고서를 저장하거나 인쇄할 수 있습니다!\n(현재 작성 글자 수: ${curLen} / 20자)`);
+      window.tsNotice(`⚠️ [성찰 작성 안내]\n최소 20자 이상 성실하게 작성해야 보고서를 저장하거나 인쇄할 수 있습니다!\n(현재 작성 글자 수: ${curLen} / 20자)`);
       return;
     }
     window.print();
@@ -21547,6 +21548,20 @@ html.touch-mode #modal-ts-settings input[type=range]{height:28px}
     if (document.activeElement !== canvas) canvas?.focus({ preventScroll: true });
   };
   window.tsRefocusGame = refocus;
+  // 브라우저 알림창(alert) 대신 게임 안 알림 상자 (알림창이 막힌 환경에서도 보이게)
+  window.tsNotice = (msg) => {
+    let box = document.getElementById('ts-notice');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'ts-notice';
+      box.style.cssText = 'position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9800;max-width:620px;background:#1e293b;color:#f8fafc;border:3px solid #f59e0b;border-radius:14px;padding:18px 20px;font:600 16px/1.6 Pretendard,sans-serif;white-space:pre-line;word-break:keep-all;box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center';
+      (container || document.body).appendChild(box);
+    }
+    box.innerHTML = '';
+    const t = document.createElement('div'); t.textContent = String(msg); box.appendChild(t);
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = '확인';
+    b.style.cssText = 'margin-top:12px;min-height:44px;padding:0 28px;border-radius:10px;border:none;background:#f59e0b;color:#1c1917;font-weight:800;font-size:16px;cursor:pointer';
+    b.onclick = () => box.remove(); box.appendChild(b);
+  };
   // 게임 화면을 누르면 (iframe 안이어도) 키보드가 바로 게임으로 들어오게 합니다.
   container?.addEventListener('pointerdown', e => { if (!typing(e.target)) { try { window.focus(); } catch (err) {} } }, true);
   // 버튼을 누른 뒤 포커스가 버튼에 남아 Space/Enter가 버튼을 다시 누르는 문제 방지
