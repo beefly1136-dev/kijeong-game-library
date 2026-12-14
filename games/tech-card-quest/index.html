@@ -153,7 +153,7 @@ img{-webkit-user-drag:none;image-rendering:auto}
 .enemy.elite{--mh:clamp(170px,50vh,480px)}
 .enemy.boss{--mh:clamp(200px,52vh,500px)}
 .enemies.many .enemy{--mh:clamp(130px,38vh,360px)}
-.enemy .body{height:calc(var(--mh)*var(--ms,1));display:flex;align-items:flex-end;justify-content:center;transform-origin:bottom center;transition:filter .2s}
+.enemy .body{position:relative;height:calc(var(--mh)*var(--ms,1));display:flex;align-items:flex-end;justify-content:center;transform-origin:bottom center;transition:filter .2s}
 .enemy .body .pic{height:100%;max-width:40vw}
 .enemy .body img{height:100%;width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 0 #0005)}
 .enemy .emo{font-size:calc(var(--mh)*.62);line-height:1;filter:drop-shadow(0 8px 0 #0006)}
@@ -174,6 +174,24 @@ img{-webkit-user-drag:none;image-rendering:auto}
 .st.str{color:#ffb35a}.st.weak{color:#c9a6ff}.st.vuln{color:#ff8f8f}.st.auto{color:#9fd6ff}.st.regen{color:#7dff9a}.st.draw,.st.next{color:#ffe27a}
 .enemy.aim .body{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 16px #ff5a3c)}
 .enemy.aimable .body{cursor:crosshair}
+/* 대상 고르기: 몬스터 둘레의 도트 모서리 표식. 고를 수 있으면 깜빡이고, 손가락이 닿으면 금색으로 딱 조여요 */
+.tgt{position:absolute;inset:-3% -7%;pointer-events:none;opacity:0;z-index:2;--tw:calc(var(--P,3px)*2);--tk:#1a1420}
+.tgt i{position:absolute;width:clamp(14px,16%,34px);aspect-ratio:1;border:0 solid #fff6dc;
+  filter:drop-shadow(var(--P,3px) 0 0 var(--tk)) drop-shadow(calc(var(--P,3px)*-1) 0 0 var(--tk)) drop-shadow(0 var(--P,3px) 0 var(--tk)) drop-shadow(0 calc(var(--P,3px)*-1) 0 var(--tk))}
+.tgt i:nth-child(1){left:0;top:0;border-width:var(--tw) 0 0 var(--tw)}
+.tgt i:nth-child(2){right:0;top:0;border-width:var(--tw) var(--tw) 0 0}
+.tgt i:nth-child(3){left:0;bottom:0;border-width:0 0 var(--tw) var(--tw)}
+.tgt i:nth-child(4){right:0;bottom:0;border-width:0 var(--tw) var(--tw) 0}
+.enemy.aimable .tgt{opacity:.7;animation:tgtBlink .9s steps(1) infinite}
+@keyframes tgtBlink{50%{opacity:.2}}
+.enemy.aim .tgt{opacity:1;animation:tgtSnap .2s steps(3) both}
+.enemy.aim .tgt i{border-color:#ffd34d}
+@keyframes tgtSnap{from{inset:-16% -20%}to{inset:-3% -7%}}
+.enemy.aim .body .pic{animation:aimFlash .26s steps(2)}
+@keyframes aimFlash{from{filter:brightness(2.4) saturate(0)}to{filter:none}}
+/* 공격 카드를 끌면 카드가 작아져 손가락 바로 아래를 따라와요 */
+.slot.sel .card.drag{scale:.62;transition:rotate .14s steps(3);box-shadow:0 0 0 3px #fff,0 0 0 6px #1a1420,0 12px 0 #0006}
+.slot.sel .card.drag.lock{box-shadow:0 0 0 3px #ffd34d,0 0 0 6px #1a1420,0 12px 0 #0006}
 .enemy.dead{pointer-events:none}
 
 .side{position:absolute;top:58px;display:flex;flex-direction:column;gap:10px;z-index:4}
@@ -3197,7 +3215,7 @@ function buildEnemies(){
   box.innerHTML = B.enemies.map(e=>{const d=ENEMIES[e.key];return `
     <div class="enemy ${d.elite?'elite':''} ${d.boss?'boss':''} ${e.a2||''} ${monImg(d.img)!==d.img?d.img:''} m-${MON_MOVE[monImg(d.img)]||'breathe'}" data-i="${e.i}" style="--ms:${MON_SCALE[d.img]||1};--d:${(-Math.random()*2).toFixed(2)}s">
       <div class="intent" title="눌러서 설명 보기"></div>
-      <div class="body">${pic(A.mon(monImg(d.img)), `<span class="emo">${d.emo}</span>`)}</div>
+      <div class="body">${pic(A.mon(monImg(d.img)), `<span class="emo">${d.emo}</span>`)}<div class="tgt"><i></i><i></i><i></i><i></i></div></div>
       <div class="shadow"></div>
       <div class="plate"><span class="nm">${d.name}</span><div class="bar"><i></i><b></b><span></span></div>
         <div class="sts"><span class="blk"></span><span class="ss"></span></div></div>
@@ -3420,7 +3438,6 @@ function pickSel(uid, x, y, slid=false){
   if(def.target){
     setHint('공격할 몬스터를 고르세요');
     $$('.enemy').forEach(e=>{ if(!e.classList.contains('dead')) e.classList.add('aimable') });
-    if(!slid) drawArrow(x, y - 60);
   } else setHint('한 번 더 누르거나 위로 끌어 올려 사용해요');
 }
 // 손패 칸 안에 손가락이 있는지(누른 채 옆으로 밀면 옆 카드로 바꿔 골라요)
@@ -3428,6 +3445,22 @@ const inHand = y=>y > $('#hand').getBoundingClientRect().top + 6;
 function slotAt(x, y){
   const e = document.elementsFromPoint(x, y).find(e=>e.closest && e.closest('#hand .slot'));
   return e ? +e.closest('.slot').dataset.uid : null;
+}
+// 공격 카드 끌기: 카드가 손가락 바로 아래에 붙어 따라오고, 움직이는 쪽으로 살짝 기울어요
+function dragCard(x, y){
+  const s = slotOf(sel.uid); if(!s) return; const cd = s.querySelector('.card');
+  if(!cd.classList.contains('drag')){
+    cd.style.translate = ''; cd.style.rotate = ''; cd.classList.add('drag');
+    const r = cd.getBoundingClientRect(); sel.home = [r.left + r.width/2, r.top]; sel.lx = x;
+  }
+  const tilt = Math.max(-12, Math.min(12, (x - sel.lx)*1.2)); sel.lx = x;
+  cd.style.translate = `${(x - sel.home[0]).toFixed(1)}px ${(y + 18 - sel.home[1]).toFixed(1)}px`;
+  cd.style.rotate = tilt.toFixed(1)+'deg';
+  clearTimeout(sel.tt); sel.tt = setTimeout(()=>{ cd.style.rotate = '0deg' }, 90);
+}
+function undrag(uid){
+  const s = uid!=null && slotOf(uid), cd = s && s.querySelector('.card');
+  if(cd){ cd.classList.remove('drag','lock'); cd.style.translate = ''; cd.style.rotate = '' }
 }
 function drawArrow(x, y){
   if(!sel) return;
@@ -3444,16 +3477,17 @@ addEventListener('pointermove', ev=>{
   const c = selCard(); if(!c) return;
   if(sel.down && inHand(ev.clientY)){
     // 손패 위에서 옆으로 미는 중: 손가락 아래 카드로 고르기를 넘겨요
-    const s = slotOf(sel.uid); if(s) s.querySelector('.card').style.translate = '';
+    undrag(sel.uid);
     $('#arrow').classList.remove('on'); $$('.enemy').forEach(e=>e.classList.remove('aim'));
     const u = slotAt(ev.clientX, ev.clientY), nc = u!=null && u!==sel.uid && B.hand.find(x=>x.uid===u);
     if(nc && canPlay(nc)) pickSel(u, ev.clientX, ev.clientY, true);
     return;
   }
   if(CARDS[c.id].target){
-    drawArrow(ev.clientX, ev.clientY);
+    if(sel.down && sel.moved) dragCard(ev.clientX, ev.clientY);
     const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.enemy:not(.dead)');
     $$('.enemy').forEach(e=>e.classList.toggle('aim', e===over));
+    const s = slotOf(sel.uid); if(s) s.querySelector('.card').classList.toggle('lock', !!over);
   } else if(sel.down && sel.moved){
     const s = slotOf(sel.uid); if(s) s.querySelector('.card').style.translate = `${ev.clientX-sel.sx}px ${ev.clientY-sel.sy}px`;
   }
@@ -3462,15 +3496,14 @@ addEventListener('pointerup', ev=>{
   if(!sel || !sel.down || !B) return;
   sel.down = false;
   const c = selCard(); if(!c) return;
-  const s = slotOf(sel.uid); if(s) s.querySelector('.card').style.translate = '';
-  if(!sel.moved) return;                // 눌렀다 뗀 것: 고른 상태 유지
-  if(inHand(ev.clientY)) return;        // 손패 위에서 뗐어요: 마지막으로 고른 카드를 그대로 골라 둬요
-  const def = CARDS[c.id];
+  const uid = sel.uid, def = CARDS[c.id];
+  if(!sel.moved || inHand(ev.clientY)){ undrag(uid); return }   // 눌렀다 뗐거나 손패 위에서 뗐어요: 고른 상태 유지
   if(def.target){
     const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.enemy:not(.dead)');
-    if(over) return playCard(sel.uid, B.enemies[+over.dataset.i]);
-    return clearSel();
+    if(over){ playCard(uid, B.enemies[+over.dataset.i]); if(slotOf(uid)) undrag(uid); return }   // 끌던 자리에서 몬스터로 날아가요
+    undrag(uid); return clearSel();
   }
+  const s = slotOf(uid); if(s) s.querySelector('.card').style.translate = '';
   if(ev.clientY < $('#hand').getBoundingClientRect().top + 10) return playCard(sel.uid, null);
   clearSel();
 });
