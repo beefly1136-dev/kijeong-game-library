@@ -117,8 +117,17 @@ img{-webkit-user-drag:none;image-rendering:auto}
 /* ---------- 지도 ---------- */
 .mapArea{position:absolute;left:3vw;right:3vw;top:70px;bottom:70px}
 .mapArea svg.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.mapArea .lines line{stroke:#5a3d1c;stroke-width:.5;stroke-dasharray:1.2 1.2;opacity:.55}
-.mapArea .lines line.open{stroke:#8a2d14;opacity:1;stroke-width:.7;animation:dash 1s linear infinite}
+.mapArea .lines path{fill:none;stroke:#5a3d1c;stroke-width:.5;stroke-dasharray:1.2 1.2;opacity:.55}
+.mapArea .lines path.open{stroke:#8a2d14;opacity:1;stroke-width:.7;animation:dash 1s linear infinite}
+#map .scene.bg-map{background-position:center top}
+.mapBanner{position:absolute;transform:translate(-50%,-50%);z-index:2;text-align:center;white-space:nowrap;color:#4a2f14;font-weight:700;line-height:1;pointer-events:none;text-shadow:0 1px 0 #f6e7c2}
+.node .nlab{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:10px;white-space:nowrap;font-size:13px;line-height:1.2;color:#f3e6c6;background:#3b2a14;padding:3px 7px;box-shadow:0 0 0 2px var(--rc,#5a3d1c);pointer-events:none}
+.node .temo{font-size:1.1em;line-height:1}
+.modeOpts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.modeOpt{flex:1 1 220px;max-width:300px;display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 16px;background:#2a2433;color:#f3e6c6;border:0;box-shadow:inset 0 0 0 3px var(--line,#5a4a6a);cursor:pointer;font:inherit}
+.modeOpt b{font-size:18px;color:var(--gold,#ffd34d)}
+.modeOpt span{font-size:14px;line-height:1.45}
+.modeOpt:hover,.modeOpt:focus-visible{box-shadow:inset 0 0 0 3px #fff;outline:none}
 @keyframes dash{to{stroke-dashoffset:-2.4}}
 .node{position:absolute;transform:translate(-50%,-50%);width:clamp(54px,6.4vw,76px);aspect-ratio:1;border-radius:50%;border:0;padding:0;
   background:radial-gradient(circle at 35% 30%,#fff7e0,#e8d3a3 60%,#b69460);box-shadow:0 0 0 3px #5a3d1c,0 0 0 6px var(--rc,#5a3d1c00),0 6px 0 #0005;
@@ -393,7 +402,7 @@ img,.scene,.pic{image-rendering:auto}
 .node{background:#e8d3a3;--e:var(--rc,#3b2a14);box-shadow:0 var(--nP) 0 0 var(--e),0 var(--P) 0 0 var(--e),var(--nP) 0 0 0 var(--e),var(--P) 0 0 0 var(--e),inset 0 0 0 var(--P) #3b2a14,inset 0 calc(var(--P)*-3) 0 0 #00000033,0 calc(var(--P)*3) 0 0 #0006}
 .node.open:hover,.node.open:focus-visible{--e:#fff}
 .node.open{animation:beat 1s steps(2) infinite}
-.mapArea .lines line{stroke-linecap:square;shape-rendering:crispEdges}
+.mapArea .lines path{stroke-linecap:square}
 /* 그림자·빛: 번짐 없이 딱 떨어지게 */
 .member .spr img,.enemy .body img{filter:none}
 .member.on .spr img{filter:drop-shadow(0 0 var(--P) var(--c)) brightness(1.08)}
@@ -429,7 +438,7 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 .chip{display:inline-block;padding:0 6px;margin:0 2px;--face:#3a3446;color:#fff}
 /* 장비 아이콘 */
 .relics{display:flex;gap:calc(var(--P)*3);flex-wrap:wrap}
-#mapRelics{position:absolute;top:58px;left:14px;z-index:4}
+#mapRelics{position:absolute;bottom:14px;left:14px;z-index:4}
 .relic{width:38px;height:38px;display:grid;place-items:center;font-size:20px;padding:0;--face:#2c2838;--edge:#c9a457;cursor:pointer}
 .relic img{width:30px;height:30px;object-fit:contain}
 .relics.small{justify-content:center;margin-top:4px}
@@ -565,7 +574,8 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
   .pickInfo{top:calc(6% + 34px);font-size:12px;padding:6px 10px}
   .pickInfo .row{font-size:11px}
   .tbox{gap:10px;padding:12px 12px 18px;bottom:2vh}
-  #mapRelics{top:48px;left:8px}.relic{width:32px;height:32px}
+  #mapRelics{top:auto;bottom:8px;left:8px}.relic{width:32px;height:32px}
+  .mapArea{top:52px;bottom:56px}.node{width:clamp(44px,min(6.4vw,13vh),76px)}.node .pic img{width:clamp(34px,min(5vw,10vh),62px)}.node .nlab{font-size:11px;margin-top:6px;padding:2px 5px}
   .endStats{grid-template-columns:repeat(2,auto)}
   .endSpr{height:min(26vh,220px)}
   .evc{flex-direction:column;align-items:flex-start;gap:4px}.evc span{white-space:normal}
@@ -1034,6 +1044,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div class="scene bg-map"></div>
   <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="mapInfo"></span><button class="tbtn" id="homeBtn" aria-label="저장하고 처음 화면으로" title="저장하고 처음 화면으로"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></button><button class="tbtn" data-snd aria-label="소리 설정" title="소리 설정 (M: 끄기·켜기)"></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-note aria-label="기술 퀴즈 오답 노트" title="기술 퀴즈 · 오답 노트"></button><button class="tbtn" data-codex aria-label="몬스터 도감"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zm18 0h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg></button><button class="tbtn" data-deck></button></div>
   <div class="relics" id="mapRelics"></div>
+  <div class="mapBanner" id="mapBanner" hidden></div>
   <div class="mapArea" id="mapArea"></div>
   <div class="caption panel" id="caption"></div>
 </section>
@@ -1393,58 +1404,58 @@ const HEROES = [
 /* ========================= 데이터: 지역·몬스터 ========================= */
 const REGIONS = {
   factory:{name:'녹슨 공장',     sub:'제조 기술 구역',     c:'#e0742a', fights:[['gear'],['mimic','mimic'],['gear','mimic']], elite:'gear_e',
-           lore:'원료를 가공해 물건을 만들던 공장이에요. 기계가 멈추자 녹과 불량품이 쌓이기 시작했어요.',
+           lore:'원료를 가공해 물건을 만들던 공장이다. 기계가 멈추자 녹과 불량품이 쌓이기 시작했다.',
            tip:'톱니 골렘은 방어도를 쌓아요. 방어도가 없을 때 크게 때리는 게 좋아요.'},
   site:   {name:'무너진 공사장', sub:'건설 기술 구역',     c:'#e0b21c', fights:[['pipe'],['pipe','pipe']],                   elite:'concrete',
-           lore:'건물과 다리를 세우던 공사장이에요. 배관이 새고 콘크리트에 금이 갔어요.',
+           lore:'건물과 다리를 세우던 공사장이다. 배관이 새고 콘크리트에 금이 갔다.',
            tip:'누수 파이프 뱀은 취약을 걸어요. 취약하면 받는 피해가 50% 늘어나니 방어를 챙겨요.'},
   road:   {name:'막힌 고속도로', sub:'수송 기술 구역',     c:'#e04545', fights:[['smoke'],['smoke','smoke']],                elite:'jam',
-           lore:'사람과 물건을 실어 나르던 고속도로예요. 매연과 정체로 길이 꽉 막혔어요.',
+           lore:'사람과 물건을 실어 나르던 고속도로다. 매연과 정체로 길이 꽉 막혔다.',
            tip:'매연 연기 정령은 약화를 걸어요. 약화되면 주는 피해가 25% 줄어요.'},
   net:    {name:'데이터 바다',   sub:'정보통신 기술 구역', c:'#9b72ee', fights:[['angler'],['virus','virus'],['angler','virus']], elite:'angler_e',
-           lore:'정보가 오가던 데이터 바다예요. 피싱과 악성코드가 바다를 어지럽히고 있어요.',
+           lore:'정보가 오가던 데이터 바다다. 피싱과 악성코드가 바다를 어지럽히고 있다.',
            tip:'피싱 아귀는 먼저 미끼로 취약을 걸고, 그다음에 크게 물어요. 예고를 보고 막아요.'},
   farm:   {name:'시든 농장',     sub:'생명 기술 구역',     c:'#3fae69', fights:[['pest'],['mold','mold'],['pest','mold']],  elite:'pest_e',
-           lore:'먹을거리를 기르던 농장이에요. 병해충과 곰팡이가 작물을 시들게 했어요.',
+           lore:'먹을거리를 기르던 농장이다. 병해충과 곰팡이가 작물을 시들게 했다.',
            tip:'병해충은 시간이 갈수록 힘이 세져요. 오래 끌지 말고 빨리 처리해요.'},
   dump:   {name:'폐기물 산',     sub:'1지역 · 오염 신호의 근원지', c:'#8fd14f', fights:[], elite:null,
-           lore:'도시가 쓰고 버린 물건들이 쌓여 산이 된 곳. 모든 일이 여기서 시작됐어요.', tip:''},
+           lore:'도시가 쓰고 버린 물건들이 쌓여 산이 된 곳. 모든 일이 여기서 시작됐다.', tip:''},
   // ---- 2지역: 오염이 짙어진 테크랜드. 몬스터가 더 강하고(체력·공격력 증가) 둘씩 몰려다녀요 ----
   factory2:{name:'폭주 생산 라인', sub:'2지역 · 제조 기술', c:'#ff8a3c', bg:'factory', a2:true, fights:[['gear','mimic'],['mimic','mimic'],['gear','gear']], elite:['gear_e','mimic'],
-           lore:'코어 타워의 신호를 받은 공장이 멈추지 않고 불량품을 쏟아 내고 있어요.',
+           lore:'코어 타워의 신호를 받은 공장이 멈추지 않고 불량품을 쏟아 내고 있다.',
            tip:'2지역 몬스터는 체력과 공격력이 더 높아요. 덱에서 약한 카드를 빼고 강화한 카드를 믿어요.'},
   site2:  {name:'흔들리는 고층 현장', sub:'2지역 · 건설 기술', c:'#ffd23c', bg:'site', a2:true, fights:[['pipe','pipe'],['pipe','mimic']], elite:['concrete','pipe'],
-           lore:'오염된 신호 때문에 크레인과 배관이 제멋대로 움직여요. 건물 뼈대가 흔들려요.',
+           lore:'오염된 신호 때문에 크레인과 배관이 제멋대로 움직인다. 건물 뼈대가 흔들린다.',
            tip:'정예 거인 옆에 파이프 뱀이 붙어 있어요. 약한 쪽을 먼저 쓰러뜨리면 받는 피해가 줄어요.'},
   road2:  {name:'혼돈의 교차로',  sub:'2지역 · 수송 기술', c:'#ff5a5a', bg:'road', a2:true, fights:[['smoke','smoke'],['smoke','pipe']], elite:['jam','smoke'],
-           lore:'신호등이 모두 꺼져서 차들이 뒤엉켰어요. 매연이 하늘을 덮었어요.',
+           lore:'신호등이 모두 꺼져서 차들이 뒤엉켰다. 매연이 하늘을 덮었다.',
            tip:'약화가 계속 걸리면 방화벽 카드로 풀 수 있어요.'},
   net2:   {name:'심층 데이터 해구', sub:'2지역 · 정보통신 기술', c:'#b48cff', bg:'net', a2:true, fights:[['virus','virus'],['angler','virus']], elite:['angler_e','virus'],
-           lore:'데이터 바다의 가장 깊은 곳. 해킹된 신호가 코어 타워로 흘러 들어가요.',
+           lore:'데이터 바다의 가장 깊은 곳. 해킹된 신호가 코어 타워로 흘러 들어간다.',
            tip:'바이러스 떼는 힘을 키워요. 수가 많으면 선반 절삭처럼 모두를 때리는 카드가 좋아요.'},
   farm2:  {name:'변이 온실',      sub:'2지역 · 생명 기술', c:'#5fd06a', bg:'farm', a2:true, fights:[['pest','mold'],['mold','mold']], elite:['pest_e','mold'],
-           lore:'자동 온실의 제어 장치가 오염돼 병해충과 곰팡이가 거대하게 자랐어요.',
+           lore:'자동 온실의 제어 장치가 오염돼 병해충과 곰팡이가 거대하게 자랐다.',
            tip:'곰팡이는 약화를 걸어요. 약화된 턴에는 방어에 힘을 쏟아요.'},
   tower:  {name:'코어 타워',      sub:'2지역 · 오염 신호의 마지막 근원', c:'#7fd1ff', bg:'tower', a2:true, fights:[], elite:null,
-           lore:'테크랜드 한가운데의 코어 타워. 도시 전체에 신호를 보내던 심장이 오염됐어요.', tip:''},
+           lore:'테크랜드 한가운데의 코어 타워. 도시 전체에 신호를 보내던 심장이 오염됐다.', tip:''},
   // ---- 3지역: 발전소가 멈춰 정전된 테크랜드. 몬스터가 가장 강하고 셋씩 몰려다녀요 ----
   factory3:{name:'꺼진 용광로', sub:'3지역 · 제조 기술', c:'#ff9a3c', bg:'factory', a3:true, fights:[['gear','mimic','mimic'],['gear','gear'],['mimic','mimic','mimic']], elite:['gear_e','gear'],
-           lore:'전기가 끊겨 용광로가 식었어요. 반쯤 만들다 만 제품들이 불량품 몬스터가 되었어요.',
+           lore:'전기가 끊겨 용광로가 식었다. 반쯤 만들다 만 제품들이 불량품 몬스터가 되었다.',
            tip:'3지역 몬스터는 가장 강해요. 여럿이 나오면 모두를 때리는 카드와 방어 카드를 함께 챙겨요.'},
   site3:  {name:'불 꺼진 신도시', sub:'3지역 · 건설 기술', c:'#ffc23c', bg:'site', a3:true, fights:[['pipe','pipe','mimic'],['pipe','gear']], elite:['concrete','pipe'],
-           lore:'새로 지은 건물들이 정전으로 멈췄어요. 펌프가 꺼지자 배관마다 물이 새요.',
+           lore:'새로 지은 건물들이 정전으로 멈췄다. 펌프가 꺼지자 배관마다 물이 샌다.',
            tip:'거인이 방어도를 쌓는 턴에는 옆의 작은 몬스터를 먼저 쓰러뜨려요.'},
   road3:  {name:'멈춘 물류 항구', sub:'3지역 · 수송 기술', c:'#ff6a4a', bg:'road', a3:true, fights:[['smoke','smoke','smoke'],['smoke','virus']], elite:['jam','smoke'],
-           lore:'배와 트럭이 오가던 물류 항구예요. 크레인이 멈추자 매연과 정체가 뒤엉켰어요.',
+           lore:'배와 트럭이 오가던 물류 항구다. 크레인이 멈추자 매연과 정체가 뒤엉켰다.',
            tip:'매연 정령 셋이 약화를 겹쳐 걸어요. 방화벽 카드로 약화를 풀 수 있어요.'},
   net3:   {name:'끊어진 통신망', sub:'3지역 · 정보통신 기술', c:'#d08cff', bg:'net', a3:true, fights:[['virus','virus','virus'],['angler','angler']], elite:['angler_e','virus'],
-           lore:'기지국 전원이 꺼져 통신이 끊겼어요. 그 틈에 악성 코드가 백업 회선으로 숨어들어요.',
+           lore:'기지국 전원이 꺼져 통신이 끊겼다. 그 틈에 악성 코드가 백업 회선으로 숨어든다.',
            tip:'바이러스 셋은 함께 힘을 키워요. 빨리 줄이지 않으면 공격이 아주 세져요.'},
   farm3:  {name:'메마른 수직 농장', sub:'3지역 · 생명 기술', c:'#8fd04f', bg:'farm', a3:true, fights:[['pest','pest'],['mold','mold','pest']], elite:['pest_e','mold'],
-           lore:'조명과 양액 펌프가 꺼진 수직 농장이에요. 시든 작물에 병해충과 곰팡이가 번졌어요.',
+           lore:'조명과 양액 펌프가 꺼진 수직 농장이다. 시든 작물에 병해충과 곰팡이가 번졌다.',
            tip:'병해충은 갈수록 세져요. 3지역에서는 특히 먼저 쓰러뜨려요.'},
   plant:  {name:'검은 발전소', sub:'3지역 · 오염의 마지막 동력원', c:'#ff7a1f', bg:HAVE.has('assets/bg/plant.webp')?'plant':'tower', a3:true, fights:[], elite:null,
-           lore:'도시 전체에 전기를 보내던 화력 발전소. 굴뚝마다 검은 연기를 뿜으며 혼자 돌아가고 있어요.', tip:''},
+           lore:'도시 전체에 전기를 보내던 화력 발전소. 굴뚝마다 검은 연기를 뿜으며 혼자 돌아가고 있다.', tip:''},
 };
 // 2·3지역 전용 배경(assets/bg/factory2.webp 등)이 있으면 그 그림을 쓰고, 없으면 1지역 그림에 색과 날씨를 입힌다
 const OWN_BG = Object.keys(REGIONS).filter(k=>(REGIONS[k].a2||REGIONS[k].a3) && HAVE.has(A.bg(k)));
@@ -1496,6 +1507,13 @@ const ENEMIES = {
   bot:     {name:'디도스 좀비 봇',     img:'bot',      emo:'🤖', hp:[12,15], pat:[{atk:2,times:3},{str:1,atk:3}]},
   algae:   {name:'녹조 늪괴물',        img:'algae',    emo:'🦠', hp:[30,34], pat:[{block:6},{weak:2,atk:4},{atk:11}]},
   drought: {name:'가뭄 선인장',        img:'drought',  emo:'🌵', hp:[22,26], pat:[{atk:7},{block:5,str:1},{atk:4,times:2}]},
+  // ---- 수업 모드 전용: 분야 정예와 분야 보스 ----
+  overheat_e:{name:'폭주 과열 모터',  img:'overheat', emo:'🔥', hp:[48,52], elite:true, pat:[{atk:5,times:2},{str:3,block:8},{atk:14}]},
+  cb_factory:{name:'톱니 골렘 대장',   img:'gear',     emo:'⚙️', hp:[120,120], boss:true, pat:[{atk:10},{block:14,str:2},{atk:5,times:3},{atk:18},{weak:2,atk:6}]},
+  cb_site:   {name:'콘크리트 대거인',  img:'concrete', emo:'🗿', hp:[125,125], boss:true, pat:[{block:15,atk:7},{atk:16},{vuln:2,atk:6},{str:2,block:10},{atk:20}]},
+  cb_road:   {name:'과열 모터 대왕',   img:'overheat', emo:'🔥', hp:[110,110], boss:true, pat:[{atk:5,times:3},{str:2,block:8},{atk:16},{weak:2,atk:6},{atk:20}]},
+  cb_net:    {name:'심해 피싱 대왕아귀',img:'angler',  emo:'🐟', hp:[115,115], boss:true, pat:[{vuln:2,weak:1},{atk:17},{atk:6,times:3},{block:12,str:2},{atk:20}]},
+  cb_farm:   {name:'병해충 여왕',      img:'pest',     emo:'🪲', hp:[115,115], boss:true, pat:[{atk:6,times:2},{weak:2,block:10},{atk:15},{str:2,atk:5},{atk:19}]},
   core:    {name:'오염 코어',          img:'core',     emo:'💠', hp:[180,180], boss:true, cx:'core', pat:[{atk:11},{atk:4,times:3},{block:14,str:1},{vuln:1,weak:1,atk:7},{atk:20}]},
 };
 // 새 몬스터 전투 조합 — 그림이 있는 몬스터만 지역 전투에 더해요
@@ -1505,6 +1523,18 @@ const NEW_FIGHTS = {
   factory3:[['overheat','overheat','plastic'],['plastic','gear','mimic']], site3:[['sinkhole','noise','pipe'],['noise','noise']], road3:[['ice','ice','tire'],['tire','tire','smoke']], net3:[['bot','bot','bot','fake'],['fake','fake','virus']], farm3:[['drought','drought','algae'],['algae','pest']],
 };
 const monReady = k=>HAVE.has(A.mon(ENEMIES[k].img));
+// 수업 모드: 기술 분야(트랙) 하나만 공부해요. 몬스터·문제·설계 퍼즐이 모두 그 분야에서 나와요
+const TRACKS = {
+  factory:{name:'제조 기술',      sub:'기계·로봇',          emo:'⚙️', fights:[['gear'],['mimic','mimic'],['gear','mimic'],['tire'],['tire','mimic'],['gear','tire']], elites:[['gear_e']], boss:'cb_factory'},
+  site:   {name:'건설 기술',      sub:'구조물과 건설',      emo:'🏗️', fights:[['pipe'],['pipe','pipe'],['sinkhole'],['noise'],['algae'],['sinkhole','pipe']], elites:[['concrete']], boss:'cb_site'},
+  road:   {name:'전기·전자 기술', sub:'전기·전자와 자동 제어', emo:'⚡', fights:[['smoke'],['smoke','smoke'],['overheat'],['overheat','smoke']], elites:[['overheat_e']], boss:'cb_road'},
+  net:    {name:'정보 통신 기술', sub:'정보 통신과 인공지능', emo:'📡', fights:[['angler'],['virus','virus'],['fake'],['bot','bot','bot'],['ice','ice'],['angler','virus']], elites:[['angler_e'],['jam']], boss:'cb_net'},
+  farm:   {name:'생명 기술',      sub:'생명 기술과 융합',    emo:'🌱', fights:[['pest'],['mold','mold'],['plastic','plastic'],['drought'],['pest','mold']], elites:[['pest_e']], boss:'cb_farm'},
+};
+const bossOf = ()=>G && G.track ? TRACKS[G.track].boss : ACT[G.act].boss;
+const fightsOf = r=>{ if(!G || !G.track) return REGIONS[r].fights; const fs = TRACKS[G.track].fights.filter(f=>f.every(monReady)); return fs.length ? fs : [[TRACKS[G.track].elites[0][0]]] };
+const elitesOf = r=>G && G.track ? TRACKS[G.track].elites : [[].concat(REGIONS[r].elite)];
+const monsOf = r=>[...new Set([...fightsOf(r).flat(), ...elitesOf(r).flat()])];
 for(const [r, fs] of Object.entries(NEW_FIGHTS)) if(REGIONS[r]) REGIONS[r].fights.push(...fs.filter(f=>f.every(monReady)));
 // 그림이 아직 없으면 폐기물 거대괴수 그림을 색만 바꿔서 써요
 const monImg = img=>HAVE.has(A.mon(img)) ? img : (img==='core'||img==='titan') ? 'boss' : img;
@@ -1542,6 +1572,7 @@ const NODE = {
   shop   :{icon:'coin',    label:'고물상 로봇'},
   design :{icon:'book',    label:'설계실'},
   boss   :{icon:'crown',   label:'보스'},
+  track  :{icon:'book',    label:'기술 분야'},
 };
 
 /* ========================= 데이터: 이야기 ========================= */
@@ -1549,10 +1580,10 @@ const NODE = {
 const STORY = {
   prologue:[
     {w:'narr', t:'기술로 움직이던 도시, 테크랜드.'},
-    {w:'narr', t:'도시 한가운데의 코어 타워는\n공장과 공사장, 도로, 농장, 데이터 바다에\n에너지와 설계도를 보내 주었어요.'},
-    {w:'narr', t:'그런데 어느 날, 도시 끝 폐기물 산에서\n거대한 그림자가 깨어났어요.\n사람들이 쓰고 버린 물건들이 뭉쳐 생긴 괴물이었죠.'},
-    {w:'narr', t:'괴물이 내뿜은 오염 신호가 퍼지자\n기술 문제들이 몬스터가 되어 도시를 덮쳤어요.\n녹, 누수, 매연, 피싱, 병해충…'},
-    {w:'narr', t:'코어 타워의 빛이 점점 약해지고 있어요.\n마지막 희망은 기술 카드를 다루는 탐험대뿐!'},
+    {w:'narr', t:'도시 한가운데의 코어 타워는\n공장과 공사장, 도로, 농장, 데이터 바다에\n에너지와 설계도를 보내 주었다.'},
+    {w:'narr', t:'그런데 어느 날, 도시 끝 폐기물 산에서\n거대한 그림자가 깨어났다.\n사람들이 쓰고 버린 물건들이 뭉쳐 생긴 괴물이었다.'},
+    {w:'narr', t:'괴물이 내뿜은 오염 신호가 퍼지자\n기술 문제들이 몬스터가 되어 도시를 덮쳤다.\n녹, 누수, 매연, 피싱, 병해충…'},
+    {w:'narr', t:'코어 타워의 빛이 점점 약해지고 있다.\n마지막 희망은 기술 카드를 다루는 탐험대뿐!'},
   ],
   brief:[
     {w:'comm', t:'{name} 대장, 들려요? 기지 통신 연결됐어요.'},
@@ -1563,22 +1594,28 @@ const STORY = {
     {w:'hero', k:'depart'},
   ],
   boss:[
-    {w:'narr', t:'땅이 흔들려요. 쓰레기 더미가 꿈틀거리며 일어서더니 거대한 형체가 되었어요.'},
+    {w:'narr', t:'땅이 흔들린다. 쓰레기 더미가 꿈틀거리며 일어서더니 거대한 형체가 되었다.'},
     {w:'boss', t:'…또 왔군. 쓰고, 버리고, 잊어버리는 자들.'},
     {w:'boss', t:'나는 너희가 버린 모든 것이다. 이 도시도 똑같이 버려지게 해 주마!'},
     {w:'hero', k:'boss'},
     {w:'comm', t:'대장! 거대괴수는 체력이 절반 아래로 떨어지면 더 강해질 거예요. 조심해요!'},
   ],
   rage:[{w:'boss', t:'크으… 버려진 것들의 분노를 보여 주마!'}],
+  classBrief:[
+    {w:'comm', t:'{name} 대장, 수업 모드예요! 기지 통신 연결됐어요.'},
+    {w:'comm', t:'먼저 공부할 기술 분야를 골라요. 고른 분야의 몬스터와 기술 문제만 나와요.'},
+    {w:'comm', t:'분야 끝에 있는 보스를 물리치면 수업 탐험이 끝나요. 문제를 맞힐수록 강해져요!'},
+    {w:'hero', k:'depart'},
+  ],
   act2:[
-    {w:'narr', t:'거대괴수가 쓰러지자, 뭉쳐 있던 폐기물이 하나둘 흩어졌어요.'},
+    {w:'narr', t:'거대괴수가 쓰러지자, 뭉쳐 있던 폐기물이 하나둘 흩어졌다.'},
     {w:'boss', t:'…끝난 줄 아느냐… 나를 깨운 건… 코어 타워의… 신호다…'},
     {w:'comm', t:'대장! 큰일이에요. 오염 신호가 멈추지 않아요. 신호의 근원이 코어 타워 안쪽으로 옮겨 갔어요!'},
     {w:'hero', t:'여기서 멈출 수는 없어. 코어 타워까지 간다!'},
     {w:'comm', t:'2지역은 오염이 훨씬 짙어요. 몬스터들이 더 세고, 둘씩 몰려다녀요. 구조 드론으로 구급약과 부품을 보냈어요!'},
   ],
   core:[
-    {w:'narr', t:'코어 타워 꼭대기. 거대한 결정이 심장처럼 깜빡이며 오염 신호를 내뿜고 있어요.'},
+    {w:'narr', t:'코어 타워 꼭대기. 거대한 결정이 심장처럼 깜빡이며 오염 신호를 내뿜고 있다.'},
     {w:'core', t:'접속 감지. 침입자를 제거한다.'},
     {w:'core', t:'나는 도시의 모든 기계를 다스리던 코어. 쌓여 가는 오염과 쓰레기 데이터가… 나를 바꾸었다.'},
     {w:'hero', k:'boss'},
@@ -1586,14 +1623,14 @@ const STORY = {
   ],
   coreRage:[{w:'core', t:'경고. 출력 한계 초과. 모든 신호를… 공격으로 전환한다!'}],
   act3:[
-    {w:'narr', t:'오염 코어에 금이 가더니, 탁한 빛이 빠져나가고 맑은 푸른빛이 돌아왔어요.'},
+    {w:'narr', t:'오염 코어에 금이 가더니, 탁한 빛이 빠져나가고 맑은 푸른빛이 돌아왔다.'},
     {w:'core', t:'…시스템… 복구 중… 고마워. 하지만… 경고. 나에게 에너지를 보내던 검은 발전소가… 아직 오염돼 있다.'},
     {w:'comm', t:'대장! 코어 타워는 살아났는데 전기가 자꾸 끊겨요. 도시의 전기를 만드는 검은 발전소가 문제예요!'},
     {w:'hero', t:'에너지가 멈추면 모든 기술이 멈춰. 발전소까지 간다!'},
     {w:'comm', t:'3지역은 정전으로 깜깜해요. 몬스터가 셋씩 몰려다니고 가장 강해요. 구조 드론으로 보급을 보냈어요!'},
   ],
   titan:[
-    {w:'narr', t:'검은 연기를 뿜는 굴뚝 사이로, 발전 설비가 뭉쳐 만든 강철 거인이 일어섰어요.'},
+    {w:'narr', t:'검은 연기를 뿜는 굴뚝 사이로, 발전 설비가 뭉쳐 만든 강철 거인이 일어섰다.'},
     {w:'titan', t:'더… 많은 연료를… 더… 많은 전기를…'},
     {w:'titan', t:'사람들은 끝없이 에너지를 원했다. 나는 그 욕심이 만든 거인이다!'},
     {w:'hero', k:'boss'},
@@ -1601,13 +1638,13 @@ const STORY = {
   ],
   titanRage:[{w:'titan', t:'과부하… 과부하! 도시의 모든 전기를… 끌어모은다!'}],
   epilogue:[
-    {w:'narr', t:'타이탄의 굴뚝에서 검은 연기가 멈추고, 발전소의 터빈이 조용히 돌기 시작했어요.'},
+    {w:'narr', t:'타이탄의 굴뚝에서 검은 연기가 멈추고, 발전소의 터빈이 조용히 돌기 시작했다.'},
     {w:'comm', t:'발전소가 태양광·풍력 발전과 스마트 그리드로 다시 연결됐어요! 코어 타워 출력도 정상이에요!'},
     {w:'hero', k:'epi'},
-    {w:'narr', t:'도시 곳곳에 다시 불이 켜지고, 코어 타워에 푸른 빛이 가득 찼어요.'},
+    {w:'narr', t:'도시 곳곳에 다시 불이 켜지고, 코어 타워에 푸른 빛이 가득 찼다.'},
     {w:'comm', t:'몬스터들이 원래의 기계와 자연으로 돌아가고 있어요!'},
-    {w:'narr', t:'기술은 문제를 만들기도 하지만,\n그 문제를 해결하는 것도 결국 기술이에요.'},
-    {w:'narr', t:'테크랜드에 새로운 아침이 밝았어요.\n— 끝 —'},
+    {w:'narr', t:'기술은 문제를 만들기도 하지만,\n그 문제를 해결하는 것도 결국 기술이다.'},
+    {w:'narr', t:'테크랜드에 새로운 아침이 밝았다.\n— 끝 —'},
   ],
   defeat:[
     {w:'hero', k:'lose'},
@@ -2341,7 +2378,7 @@ const SAVE_V = 1;
 function saveRun(){
   if(!G) return;
   store.set('save', {v:SAVE_V, hero:G.hero.key, hp:G.hp, maxHp:G.maxHp, gold:G.gold, relics:G.relics,
-    deck:G.deck.map(c=>[c.id, c.up?1:0]), act:G.act, step:G.step, map:G.map, path:G.path,
+    deck:G.deck.map(c=>[c.id, c.up?1:0]), mode:G.mode||'story', track:G.track||null, act:G.act, step:G.step, map:G.map, path:G.path,
     seen:[...G.seen], events:[...G.events], camps:G.camps, stats:G.stats, quiz:G.quiz, relicFrom:G.relicFrom||{}, played:Date.now()-G.t0, at:Date.now()});
 }
 function readSave(){
@@ -2352,7 +2389,7 @@ function readSave(){
 function loadRun(d){
   G = {hero:heroOf(d.hero), hp:d.hp, maxHp:d.maxHp, gold:d.gold, relics:d.relics.filter(k=>RELICS[k]),
        deck:d.deck.filter(([id])=>CARDS[id]).map(([id,up])=>({...mkCard(id), up:!!up})),
-       act:d.act||1, step:d.step, map:d.map, path:d.path, seen:new Set(d.seen), events:new Set(d.events), camps:d.camps||0,
+       mode:d.mode||'story', track:TRACKS[d.track] ? d.track : null, act:d.act||1, step:d.step, map:d.map, path:d.path, seen:new Set(d.seen), events:new Set(d.events), camps:d.camps||0,
        stats:d.stats, quiz:{ok:0, n:0, wrong:[], asked:[], ...d.quiz}, relicFrom:d.relicFrom||{}, t0:Date.now()-(d.played||0)};
 }
 function showContinue(){
@@ -2363,7 +2400,7 @@ function showContinue(){
   st.classList.toggle('ghost', !!d);
   if(d){
     const h = heroOf(d.hero);
-    info.innerHTML = `<b style="color:${h.c}">${h.name}</b> · ${d.act||1}지역 ${d.step+1}/${d.map.length} 지점　${icon('heart')} ${d.hp}/${d.maxHp}　${icon('coin')} ${d.gold}　${icon('deck')} ${d.deck.length}장`;
+    info.innerHTML = `<b style="color:${h.c}">${h.name}</b> · ${d.mode==='class' ? `수업 모드 ${TRACKS[d.track] ? TRACKS[d.track].name : '분야 고르기'}` : `${d.act||1}지역`} ${d.step+1}/${d.map.length} 지점　${icon('heart')} ${d.hp}/${d.maxHp}　${icon('coin')} ${d.gold}　${icon('deck')} ${d.deck.length}장`;
   }
 }
 async function continueRun(){
@@ -2408,8 +2445,30 @@ async function toggleFS(){
 document.addEventListener('fullscreenchange', updateFsBtns);
 document.addEventListener('webkitfullscreenchange', updateFsBtns);
 
+let chosenMode = 'story';
+function chooseMode(){
+  return new Promise(res=>{
+    const ov = $('#nodePop');
+    ov.innerHTML = `<div class="npBox panel" style="--rc:#ffd34d;max-width:min(680px,94vw)">
+      <h3>어떻게 탐험할까요?</h3>
+      <div class="modeOpts">
+        <button class="modeOpt" data-m="story"><b>📖 스토리 모드</b><span>테크랜드를 구하는 3지역 원정이에요. 모든 기술 분야를 넘나들며 보스 셋을 물리쳐요.</span></button>
+        <button class="modeOpt" data-m="class"><b>🏫 수업 모드</b><span>제조·건설·전기·전자·정보 통신·생명 기술 중 한 분야를 골라요. 그 분야의 몬스터와 문제만 나오고, 한 지역으로 끝나요.</span></button>
+      </div>
+      <div class="rowBtns"><button class="btn ghost" id="modeBack">돌아가기</button></div></div>`;
+    ov.classList.add('on');
+    const close = v=>{ ov.classList.remove('on'); document.removeEventListener('keydown', key, true); res(v) };
+    const key = e=>{ e.stopPropagation(); if(e.key==='Escape') close(null) };
+    document.addEventListener('keydown', key, true);
+    ov.querySelectorAll('.modeOpt').forEach(b=>b.onclick=()=>close(b.dataset.m));
+    $('#modeBack').onclick = ()=>close(null);
+  });
+}
 async function startStory(){
-  if(!store.get('sawPrologue', false)){
+  const mode = await chooseMode();
+  if(!mode) return showTitle();
+  chosenMode = mode;
+  if(mode==='story' && !store.get('sawPrologue', false)){
     await talk(STORY.prologue, 'title');
     store.set('sawPrologue', true);
   }
@@ -2419,7 +2478,7 @@ async function startStory(){
 function showSelect(){
   chosen = null;
   $('#departBtn').disabled = true;
-  $('#pickInfo').innerHTML = '원정대를 이끌 대원을 골라요';
+  $('#pickInfo').innerHTML = `${chosenMode==='class' ? '<b>🏫 수업 모드</b> · ' : ''}원정대를 이끌 대원을 골라요`;
   const box = $('#lineup'); box.classList.remove('picked');
   box.innerHTML = HEROES.map((h,i)=>`
     <button class="member" style="--c:${h.c}" data-i="${i}" aria-label="${h.name}">
@@ -2440,8 +2499,8 @@ function showSelect(){
 
 // 칸 구성(왼쪽→오른쪽): 0 전투 · 1 전투만 · 2 자유 · 3 전투/정예만 · 4 자유+고물상 · 5 전투/정예만 · 6 쉼터(모닥불 보장) · 7 보스
 // → 어느 길로 가도 보스 전에 최소 4번은 싸워야 해요(탐사만 골라서 깰 수 없어요)
-function genMap(act=1){
-  const route = ROUTE[act], steps = [[{type:'battle', region:route[0][0]}]];
+function genMap(act=1, track=null){
+  const route = track ? Array(7).fill([track]) : ROUTE[act], steps = [[{type:'battle', region:route[0][0]}]];
   const roll = (w)=>{ let r = Math.random()*Object.values(w).reduce((a,b)=>a+b,0); for(const [k,v] of Object.entries(w)){ if((r-=v)<0) return k } return 'battle' };
   const W = {
     1:{battle:1},
@@ -2451,6 +2510,7 @@ function genMap(act=1){
     5:{battle:.6, elite:.4},
     6:{camp:.45, explore:.25, shop:.15, design:.15},
   };
+  if(track) for(const w of Object.values(W)) if(w.explore){ w.battle = (w.battle||0) + w.explore; delete w.explore }   // 수업 모드: 분야와 상관없는 탐사 사건은 빼요
   for(let i=1;i<=6;i++){
     const n = rand(2,3), col = [];
     for(let k=0;k<n;k++) col.push({type:roll(W[i]), region:pick(route[i])});
@@ -2462,16 +2522,44 @@ function genMap(act=1){
     steps.push(col);
   }
   if(!steps.flat().some(n=>n.type==='design')){ const col = steps[2]; col[col.length-1].type = 'design' }   // 지역마다 설계실 한 번은
-  steps.push([{type:'boss', region:ACT[act].bossRegion}]);
+  steps.push([{type:'boss', region:track || ACT[act].bossRegion}]);
+  return layoutMap(steps);
+}
+// 칸 위치를 정해 저장해요: 열마다 조금씩 어긋나고 위아래로 흩어져서 실제 길처럼 보여요
+// 왼쪽 위 지도 제목 띠(배너)는 비워 둬요
+function layoutMap(steps){
+  const L = steps.length, r = a=>(Math.random()*2-1)*a;
+  steps.forEach((col,i)=>{
+    const n = col.length, bx = L>1 ? 6 + i*(88/(L-1)) : 50, top = bx<30 ? 24 : 12, bot = 90, band = (bot-top)/n, zig = (i%2 ? 1 : -1)*1.5;
+    col.forEach((nd,k)=>{
+      nd.x = +(bx + (i && i<L-1 ? (k%2 ? zig : -zig) + r(1.2) : 0)).toFixed(1);
+      nd.y = +(n===1 ? (i===L-1 ? 50 + r(6) : 46 + r(12)) : top + band*(k+.5) + r(band*.08)).toFixed(1);
+    });
+  });
   return steps;
 }
+// 수업 모드 첫 갈림길: 다섯 기술 분야
+function forkMap(){
+  const ks = Object.keys(TRACKS);
+  return [ks.map((k,j)=>({type:'track', region:k, x:34 + (2-Math.abs(j-2))*7, y:14 + j*18}))];
+}
+async function startTrack(k){
+  const T = TRACKS[k];
+  G.track = k; G.map = genMap(1, k); G.step = 0; G.path = [];
+  decodeAll([A.bg(REGIONS[k].bg||k)], 1500);
+  await chapter(T.name, `수업 모드 · ${T.sub}`, REGIONS[k].c);
+  await talk([{w:'comm', t:`${T.name} 구역이에요! 여기서 만나는 몬스터와 문제는 모두 ${T.name}(${T.sub}) 내용이에요.`},
+              {w:'comm', t:`지도 오른쪽 끝에 ${ENEMIES[T.boss].name}이(가) 기다려요. 문제를 맞혀 카드를 모으고 보스를 물리쳐요!`}], 'base');
+  showMap();
+}
 
-async function newRun(hero){
-  G = {hero, hp:hero.hp, maxHp:hero.hp, gold:30, relics:[hero.relic], deck:[...BASE_DECK, hero.sig].map(mkCard),
-       act:1, step:0, map:genMap(1), path:[], seen:new Set(), events:new Set(), camps:0,
+async function newRun(hero, mode='story'){
+  const cls = mode==='class';
+  G = {hero, hp:hero.hp, maxHp:hero.hp, gold:30, relics:[hero.relic], deck:[...BASE_DECK, hero.sig].map(mkCard), mode, track:null,
+       act:1, step:0, map:cls ? forkMap() : genMap(1), path:[], seen:new Set(), events:new Set(), camps:0,
        stats:{kills:0, dmg:0, cards:0, turns:0, gold:0, battles:0}, quiz:{ok:0, n:0, wrong:[], asked:[]}, t0:Date.now()};
   record.runs++; store.set('record', record);
-  await talk(STORY.brief, 'base');
+  await talk(cls ? STORY.classBrief : STORY.brief, 'base');
   G.relicFrom = {[hero.relic]: `${hero.name}의 시작 장비`};
   await relicGet(hero.relic, `${hero.name}이(가) 처음부터 가지고 출발하는 시작 장비예요`);
   showMap();
@@ -2481,8 +2569,18 @@ const deckBtnHTML = ()=>`${icon('deck')} <span>${G.deck.length}</span>`;
 function updateTop(){ $$('[data-deck]').forEach(b=>b.innerHTML=deckBtnHTML()); $$('[data-note]').forEach(b=>b.innerHTML=`<svg class="ic" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="2"/></svg> <span>퀴즈 ${G?G.quiz.ok:0}/${G?G.quiz.n:0}</span>`) }
 
 /* ---------- 지도 ---------- */
-const nodePos = (i,k,n)=>[6 + i*(88/(G.map.length-1)), n===1 ? 50 : 22 + k*(56/(n-1))];
-const nodeLabel = n=>(n.type==='battle'||n.type==='elite'||n.type==='explore') ? `${REGIONS[n.region].name} · ${NODE[n.type].label}` : n.type==='boss' ? `${REGIONS[n.region].name} · 보스` : NODE[n.type].label;
+// 세로 화면(휴대폰을 세워 들었을 때)에서는 길이 위 → 아래로 이어지게 가로·세로를 바꿔요
+const mapTall = ()=>innerHeight > innerWidth*1.15;
+const tp = p=>mapTall() ? [p[1], +(4 + p[0]*.92).toFixed(2)] : p;      // 위쪽 상단바 아래로 조금 내려요
+const START = ()=>tp([1.5, 50]);
+const nodePos = (i,k,n)=>{ const nd = G.map[i] && G.map[i][k]; return tp(nd && nd.x!=null ? [nd.x, nd.y] : [6 + i*(88/Math.max(1,G.map.length-1)), n===1 ? 50 : 22 + k*(56/(n-1))]) };
+// 두 칸을 잇는 굽은 길(SVG 경로). 같은 길은 늘 같은 모양으로 휘어요
+function curve(x1, y1, x2, y2, seed){
+  const dx = x2-x1, dy = y2-y1, len = Math.hypot(dx,dy) || 1, off = ((seed*37)%9 - 4) * Math.min(1.6, len/12);
+  const cx = (x1+x2)/2 - dy/len*off, cy = (y1+y2)/2 + dx/len*off;
+  return `M${x1} ${y1}Q${cx.toFixed(2)} ${cy.toFixed(2)} ${x2} ${y2}`;
+}
+const nodeLabel = n=>n.type==='track' ? `${TRACKS[n.region].name} · 기술 분야` : (n.type==='battle'||n.type==='elite'||n.type==='explore') ? `${REGIONS[n.region].name} · ${NODE[n.type].label}` : n.type==='boss' ? `${REGIONS[n.region].name} · 보스` : NODE[n.type].label;
 // 지도 위 미니 캐릭터: 16×20 도트를 코드로 그려요. assets/ui/chibi-{key}.webp가 있으면 그 그림을 써요
 const CHIBI_PAL = {"K": "#1a1420", "S": "#f4c8a0", "s": "#d39a74", "E": "#1a1420", "W": "#ffffff", "B": "#7a4a28", "b": "#4a2c18", "M": "#c3ccd6", "m": "#7d8794", "p": "#f08c8c"};
 const CHIBI = {
@@ -2604,13 +2702,15 @@ function chibiSrc(k){
 function drawMap(){
   const area = $('#mapArea');
   let lines = '';
+  const seg = (x1,y1,x2,y2,seed,open)=>`<path d="${curve(x1,y1,x2,y2,seed)}" class="${open?'open':''}" vector-effect="non-scaling-stroke" style="stroke-width:${open?3:2}px;stroke-dasharray:${open?'10 8':'6 8'}"/>`;
+  G.map[0].forEach((b,kb)=>{ const [x2,y2] = nodePos(0,kb,G.map[0].length); if(G.step===0 || G.path[0]===kb) lines += seg(...START(), x2, y2, kb+3, G.step===0) });   // 출발점에서 첫 칸까지
   G.map.forEach((col,i)=>{ if(i===0) return;
     G.map[i-1].forEach((a,ka)=>{
       if(i-1<G.step && G.path[i-1]!==ka) return;
       col.forEach((b,kb)=>{
         const [x1,y1]=nodePos(i-1,ka,G.map[i-1].length), [x2,y2]=nodePos(i,kb,col.length);
         const open = i===G.step && (i-1<G.step) && G.path[i-1]===ka;
-        lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${open?'open':''}" vector-effect="non-scaling-stroke" style="stroke-width:${open?3:2}px;stroke-dasharray:${open?'10 8':'6 8'}"/>`;
+        lines += seg(x1, y1, x2, y2, i*5+ka*3+kb*7, open);
       });
     });
   });
@@ -2620,11 +2720,13 @@ function drawMap(){
     const st = i<G.step ? (G.path[i]===k?'done':'skip') : i===G.step ? 'open' : 'lock';
     const rc = REGIONS[n.region].c;
     html += `<button class="node ${n.type} ${st}" style="left:${x}%;top:${y}%;--rc:${rc}" data-i="${i}" data-k="${k}" ${st==='open'?'':'tabindex="-1"'}
-      aria-label="${nodeLabel(n)}">${pic(A.ui('node-'+n.type), ic(NODE[n.type].icon))}</button>`;
+      aria-label="${nodeLabel(n)}">${n.type==='track' ? `<span class="temo">${TRACKS[n.region].emo}</span><span class="nlab">${TRACKS[n.region].name}</span>` : pic(A.ui('node-'+n.type), ic(NODE[n.type].icon))}</button>`;
   }));
   const [tx,ty] = tokenHome();
   html += `<div class="token chibi" id="token" style="left:${tx}%;top:${ty}%"><img src="${chibiSrc(G.hero.key)}" alt="${G.hero.name}"></div>`;
   area.innerHTML = html;
+  mapWasTall = mapTall();
+  placeBanner();
   $$('.node').forEach(b=>{
     const n = G.map[+b.dataset.i][+b.dataset.k];
     b.onmouseenter = b.onfocus = ()=>{ $('#caption').textContent = nodeLabel(n); $('#caption').classList.add('on') };
@@ -2632,7 +2734,7 @@ function drawMap(){
     if(b.classList.contains('open')) b.onclick = ()=>enterNode(+b.dataset.i, +b.dataset.k);
   });
 }
-const tokenHome = ()=>G.step===0 ? [1.5,50] : nodePos(G.step-1, G.path[G.step-1], G.map[G.step-1].length);
+const tokenHome = ()=>G.step===0 ? START() : nodePos(G.step-1, G.path[G.step-1], G.map[G.step-1].length);
 // 미니 캐릭터를 걸어서 옮겨요
 async function walkTo(x, y){
   const t = $('#token'); if(!t) return;
@@ -2641,15 +2743,35 @@ async function walkTo(x, y){
   await sleep(720);
   t.classList.remove('walk','back');
 }
+// 지도 그림 왼쪽 위 제목 띠(배너)에 지금 가는 곳을 적어요. 배경은 cover·위쪽 맞춤이라 그 비율로 위치를 계산해요
+const MAP_W = 1600, MAP_H = 900, BANNER = {x:.1625, y:.132, w:.15, h:.05};
+function bannerText(){
+  if(!G) return '';
+  if(G.mode==='class') return G.track ? `수업 · ${TRACKS[G.track].name}` : '수업 · 분야 고르기';
+  return `${G.act}지역 · ${ACT[G.act].goal}`;
+}
+function placeBanner(){
+  const el = $('#mapBanner'), sc = $('#map .scene'); if(!el || !sc || !G) return;
+  const W = sc.clientWidth, H = sc.clientHeight, s = Math.max(W/MAP_W, H/MAP_H), ox = (W-MAP_W*s)/2;
+  const cx = ox + BANNER.x*MAP_W*s, cy = BANNER.y*MAP_H*s, w = BANNER.w*MAP_W*s, h = BANNER.h*MAP_H*s, t = bannerText();
+  el.textContent = t;
+  el.style.left = cx+'px'; el.style.top = cy+'px';
+  el.style.fontSize = Math.min(h*.62, w/(t.length*.82)).toFixed(1)+'px';
+  const tb = $('#map .topbar').getBoundingClientRect().bottom;
+  el.hidden = cx - w/2 < 0 || cy - h/2 < tb || h < 11;
+}
+let mapWasTall = null;
+addEventListener('resize', ()=>{ if(!$('#map').classList.contains('on') || !G) return;
+  if(mapWasTall!==mapTall() && !entering) drawMap(); else placeBanner() });
 function showMap(){
   saveRun();
-  $('#mapInfo').innerHTML = `${G.act>1?`<span class="actTag a${G.act}">${G.act}지역</span>`:''}${statusLine()}　${icon('compass')} ${G.step+1}/${G.map.length}`;
+  $('#mapInfo').innerHTML = `${G.mode==='class'?`<span class="actTag">수업</span>`:''}${G.act>1?`<span class="actTag a${G.act}">${G.act}지역</span>`:''}${statusLine()}　${icon('compass')} ${G.step+1}/${G.map.length}`;
   $('#mapRelics').innerHTML = relicsHTML(); bindRelics($('#mapRelics'));
   $('#map .scene').classList.toggle('a2', G.act===2); $('#map .scene').classList.toggle('a3', G.act===3);
   updateTop();
   go('map', drawMap).then(warmNext);
-  const goal = ACT[G.act].goal;
-  $('#caption').textContent = G.step===G.map.length-1 ? `${goal}에 도착했어요. ${G.act===LAST_ACT?'마지막':'이 지역의 마지막'} 싸움이에요!` : `다음 갈 곳을 골라요 — 목표: 오른쪽 끝 ${goal}`;
+  const goal = G.track ? ENEMIES[bossOf()].name : ACT[G.act].goal;
+  $('#caption').textContent = G.mode==='class' && !G.track ? '공부할 기술 분야를 골라요' : G.step===G.map.length-1 ? `${goal}에게 도착했어요. ${G.track || G.act===LAST_ACT?'마지막':'이 지역의 마지막'} 싸움이에요!` : `다음 갈 곳을 골라요 — 목표: 오른쪽 끝 ${goal}`;
   $('#caption').classList.add('on');
 }
 // 다음에 갈 수 있는 칸의 몬스터·배경 그림을 미리 풀어 두면 전투에 들어갈 때 덜 끊겨요
@@ -2658,7 +2780,7 @@ function warmNext(){
   (G.map[G.step]||[]).forEach(n=>{
     const R = REGIONS[n.region];
     srcs.add(A.bg(R.bg||n.region));
-    const keys = n.type==='boss' ? [ACT[G.act].boss] : n.type==='elite' ? [].concat(R.elite||[]) : n.type==='battle' ? R.fights.flat() : [];
+    const keys = n.type==='boss' ? [bossOf()] : n.type==='elite' ? elitesOf(n.region).flat() : n.type==='battle' ? fightsOf(n.region).flat() : [];
     keys.forEach(k=>srcs.add(A.mon(monImg(ENEMIES[k].img))));
   });
   decodeAll([...srcs]);
@@ -2671,7 +2793,7 @@ function decodeAll(srcs, cap=900){
   });
   return Promise.race([Promise.all(ps), sleep(cap)]);
 }
-const NODE_GO = {battle:'싸우러 가기', elite:'정예에 도전하기', explore:'살펴보러 가기', camp:'쉬어 가기', shop:'구경하러 가기', design:'설계하러 가기', boss:'보스에게 도전하기'};
+const NODE_GO = {track:'이 분야로 가기', battle:'싸우러 가기', elite:'정예에 도전하기', explore:'살펴보러 가기', camp:'쉬어 가기', shop:'구경하러 가기', design:'설계하러 가기', boss:'보스에게 도전하기'};
 const NODE_DESC = {
   battle :'이 지역 몬스터와 싸워요. 이기면 카드 팩과 부품을 얻어요.',
   elite  :'강한 정예 몬스터가 기다려요. 이기면 희귀 카드 팩과 장비를 얻어요.',
@@ -2680,6 +2802,7 @@ const NODE_DESC = {
   shop   :'고물상 로봇에게 부품을 주고 카드와 장비를 사요. 덱에서 카드를 뺄 수도 있어요.',
   design :'기술 퍼즐(순서 맞추기·짝 맞추기)을 풀어요. 실수 없이 풀면 카드 강화와 부품을 얻어요.',
   boss   :'이 지역 오염 신호의 근원이에요. 충분히 준비됐는지 확인하고 들어가요!',
+  track  :'이 기술 분야만 공부하는 길이에요. 몬스터와 퀴즈·설계 퍼즐이 모두 이 분야에서 나와요.',
 };
 // 칸을 누르면: 캐릭터가 이동 → 큰 안내창 → 들어가기/되돌아가기
 let entering = false;
@@ -2693,35 +2816,39 @@ async function enterNode(i, k){
     $('#caption').textContent = '다른 칸을 골라도 돼요'; $('#caption').classList.add('on');
     return;
   }
+  if(n.type==='track'){ entering = false; return startTrack(n.region) }
   G.path[i] = k;
   // 처음 들어가는 지역: 제목 카드와 기지 통신
   if(n.type!=='camp' && n.type!=='shop' && n.type!=='design' && !G.seen.has(n.region)){
     G.seen.add(n.region);
     decodeAll([A.bg(REGIONS[n.region].bg||n.region)], 2000);
     await chapter(R.name, R.sub, R.c);
-    if(n.type==='boss') await talk(STORY[ACT[G.act].story], n.region);
-    else await talk([{w:'narr', t:R.lore}, {w:'comm', t:R.tip}], n.region);
+    if(n.type==='boss' && !G.track) await talk(STORY[ACT[G.act].story], n.region);
+    else if(n.type!=='boss') await talk([{w:'narr', t:R.lore}, {w:'comm', t:R.tip}], n.region);
   }
+  if(n.type==='boss' && G.track) await talk([{w:'narr', t:`${TRACKS[G.track].name} 구역 가장 깊은 곳. ${ENEMIES[bossOf()].name}이(가) 길을 막아섰다.`},
+    {w:'comm', t:'대장! 보스는 체력이 절반 아래로 떨어지면 분노해요. 그때 나오는 약점 퀴즈를 맞히면 막을 수 있어요!'}], n.region);
   entering = false;
   if(n.type==='camp') return showCamp();
   if(n.type==='shop') return showShop();
   if(n.type==='design') return showDesign();
   if(n.type==='explore') return showEvent(n.region);
-  if(n.type==='boss') return startBattle([ACT[G.act].boss], 'boss', n.region);
-  if(n.type==='elite') return startBattle([].concat(R.elite), 'elite', n.region);
-  return startBattle(pick(R.fights), 'battle', n.region);
+  if(n.type==='boss') return startBattle([bossOf()], 'boss', n.region);
+  if(n.type==='elite') return startBattle(pick(elitesOf(n.region)), 'elite', n.region);
+  return startBattle(pick(fightsOf(n.region)), 'battle', n.region);
 }
 function nodePopup(n){
   return new Promise(res=>{
     const R = REGIONS[n.region], ov = $('#nodePop'), img = A.ui('node-'+n.type);
-    const mons = n.type==='battle' ? [...new Set(R.fights.flat())] : n.type==='elite' ? [].concat(R.elite) : n.type==='boss' ? [ACT[G.act].boss] : [];
-    const place = n.type==='camp'||n.type==='shop' ? '쉬어 가는 곳' : n.type==='design' ? '기술 퍼즐' : R.name;
+    const mons = n.type==='battle' ? [...new Set(fightsOf(n.region).flat())] : n.type==='elite' ? [...new Set(elitesOf(n.region).flat())] : n.type==='boss' ? [bossOf()]
+      : n.type==='track' ? [...new Set(TRACKS[n.region].fights.flat().filter(monReady))] : [];
+    const place = n.type==='camp'||n.type==='shop' ? '쉬어 가는 곳' : n.type==='design' ? '기술 퍼즐' : n.type==='track' ? `${TRACKS[n.region].emo} ${TRACKS[n.region].name}` : R.name;
     ov.innerHTML = `<div class="npBox panel" style="--rc:${R.c}">
       <div class="npArt ${HAVE.has(img)?'':'noimg'}">${pic(img, ic(NODE[n.type].icon))}</div>
-      <span class="npType">${n.type==='boss' ? '보스' : NODE[n.type].label}</span>
+      <span class="npType">${n.type==='boss' ? '보스' : n.type==='track' ? `기술 분야 · ${TRACKS[n.region].sub}` : NODE[n.type].label}</span>
       <h3>${place}</h3>
       <p>${NODE_DESC[n.type]}</p>
-      ${mons.length ? `<p class="npMon">${n.type==='battle'?'나올 수 있는 몬스터':'몬스터'}: ${mons.map(k=>ENEMIES[k].name).join(', ')}${G.act>1&&n.type!=='boss'?' <b style="color:#e2c6ff">(오염 강화)</b>':''}</p>` : ''}
+      ${mons.length ? `<p class="npMon">${n.type==='battle'||n.type==='track'?'나올 수 있는 몬스터':'몬스터'}: ${mons.map(k=>ENEMIES[k].name).join(', ')}${G.act>1&&n.type!=='boss'?' <b style="color:#e2c6ff">(오염 강화)</b>':''}</p>` : ''}
       <p class="npMon">${statusLine()}</p>
       <div class="rowBtns"><button class="btn ghost" id="npBack">다른 곳 고르기</button><button class="btn" id="npGo">${NODE_GO[n.type]}</button></div></div>`;
     ov.classList.add('on');
@@ -3567,7 +3694,7 @@ async function victory(){
   rays.remove();
   if(hasRelic('dna') && G.hp<G.maxHp){ relicPing('dna'); heal(6); await sleep(500) }
   const kind = B.kind, region = B.region; B = null;
-  if(kind==='boss'){ await actSummary(); return G.act<LAST_ACT ? advance() : endGame(true) }
+  if(kind==='boss'){ await actSummary(); return !G.track && G.act<LAST_ACT ? advance() : endGame(true) }
   let gold = kind==='elite' ? rand(28,36) : rand(12,18);
   gold = Math.round(gold*(ACT_GOLD[G.act]||1));
   if(hasRelic('magnet')) gold += 15;
@@ -3582,9 +3709,9 @@ async function bossRage(){
   if(!boss || B.rage || boss.hp<=0 || boss.hp>boss.max/2) return false;
   B.rage = true;
   await sleep(300);
-  await talk(boss.key==='core' ? STORY.coreRage : boss.key==='titan' ? STORY.titanRage : STORY.rage);
+  await talk(boss.key==='core' ? STORY.coreRage : boss.key==='titan' ? STORY.titanRage : boss.key==='boss' ? STORY.rage : [{w:'narr', t:`${ENEMIES[boss.key].name}이(가) 분노해 몸을 크게 부풀렸다!`}]);
   const body = enemyEl(boss).querySelector('.body');
-  if(QUIZ[boss.key] && await bossQuiz(boss)){   // 약점을 맞히면 분노를 막고 취약·약화를 걸어요
+  if((QUIZ[boss.key] || G.track) && await bossQuiz(boss)){   // 약점을 맞히면 분노를 막고 취약·약화를 걸어요
     await banner('약점 공략!');
     body.animate([{filter:'none'},{filter:'brightness(2.4) saturate(0)'},{filter:'none'}],{duration:600,easing:'steps(5)'});
     addStatus(boss,'vuln',2); await sleep(250); addStatus(boss,'weak',2); updateEnemy(boss, true);
@@ -4016,7 +4143,7 @@ const quizColor = k=>QUIZ[k].c || (REGIONS[k]||{}).c || '#ffd34d';
 const SOLVE_RATE = .4;     // 퀴즈 열 번 중 네 번쯤은 「기술적 문제 해결」 문제가 나와요
 function nextQuiz(region, force){
   const leftOf = k=>QUIZ[k].list.map((_,i)=>`${k}-${i}`).filter(id=>!G.quiz.asked.includes(id));
-  const k = force || (Math.random()<SOLVE_RATE ? 'solve' : quizRegion(region)), list = QUIZ[k].list;
+  const k = force || (G && G.track && QUIZ[G.track] ? G.track : Math.random()<SOLVE_RATE ? 'solve' : quizRegion(region)), list = QUIZ[k].list;
   let left = leftOf(k);
   if(!left.length){ G.quiz.asked = G.quiz.asked.filter(id=>!id.startsWith(k+'-')); left = list.map((_,i)=>`${k}-${i}`) }
   const id = pick(left); G.quiz.asked.push(id);
@@ -4075,7 +4202,7 @@ function healEl(n, sub='카드 대신 한 번'){
 async function bossQuiz(boss){
   const d = ENEMIES[boss.key], el = document.createElement('div');
   el.className = 'qBoss'; el.innerHTML = pic(A.mon(monImg(d.img)), d.emo);
-  const ok = await askQuiz(null, el, {k:boss.key, title:`보스 약점 퀴즈 · ${d.name}`, win:'맞히면 분노를 막고 약점(취약·약화)을 드러내요', lose:'분노를 막지 못했어요!', okLabel:'약점 공략!'});
+  const ok = await askQuiz(null, el, {k:QUIZ[boss.key] ? boss.key : G.track, title:`보스 약점 퀴즈 · ${d.name}`, win:'맞히면 분노를 막고 약점(취약·약화)을 드러내요', lose:'분노를 막지 못했어요!', okLabel:'약점 공략!'});
   $('#reward').classList.remove('on'); updateTop();
   return ok;
 }
@@ -4126,8 +4253,12 @@ const PUZ_PAIR = [
   {t:'의료와 생명 기술', p:[['PCR','DNA를 증폭해 감염을 확인한다'],['MRI','자기장으로 연한 조직을 찍는다'],['유전자 치료','질병 유전자를 정상 유전자로 바꾼다'],['줄기세포','손상된 조직을 재생한다']]},
   {t:'융합 기술', p:[['스마트 팜','작물을 원격으로 관찰·관리한다'],['스마트 빌딩','냉난방·조명·보안을 통합 관리한다'],['풀필먼트 시스템','수요를 예측해 주문 즉시 배송한다'],['웨어러블 로봇','부족한 근력을 보조한다']]},
 ];
+const PUZ_TRACK = {'건설 구조물의 생애 주기':'site', '건축 구조물의 시공 순서':'site', '자전거의 동력 전달':'factory', '로봇 자동화의 명령 실행':'factory',
+  '세탁기의 시퀀스 제어':'road', '음성 인식 과정':'net', '생명 기술의 발달':'farm', '기계요소의 종류':'factory', '동력 전달 장치':'factory', '로봇의 구조':'factory',
+  '전기·전자 부품':'road', '건설 관계자':'site', '정보 통신 기술의 활용':'net', '인공지능 기술':'net', '의료와 생명 기술':'farm', '융합 기술':'farm'};
 function showDesign(){
-  const order = Math.random()<.5, P = order ? pick(PUZ_ORDER) : pick(PUZ_PAIR);
+  const fit = P=>!G.track || PUZ_TRACK[P.t]===G.track, po = PUZ_ORDER.filter(fit), pp = PUZ_PAIR.filter(fit);
+  const order = !pp.length || (po.length && Math.random()<.5), P = order ? pick(po.length ? po : PUZ_ORDER) : pick(pp);
   let miss = 0;
   $('#evBg').className = 'scene ' + bgCls('explore') + ' dim';
   $('#evArt').innerHTML = pic(A.ui('node-design'), '<span class="evEmo">📐</span>');
@@ -4191,17 +4322,17 @@ function showDesign(){
    이번 지역에서 만난 기술 문제마다 「알맞은 해결 방법」을 골라야 정리돼요. 틀리면 다시 생각해서 골라요. */
 function actSummary(){
   return new Promise(done=>{
-    const ov = $('#reward'), bossK = cxKey(ACT[G.act].boss);
+    const ov = $('#reward'), bossK = cxKey(bossOf());
     let regs = [...new Set(G.map.map((col,i)=>col[G.path[i]]).filter(Boolean).map(n=>n.region))];
     if(regs.length<2) regs = [...new Set(G.map.flat().map(n=>n.region))];   // 지나온 길 기록이 없으면 이 지역 전체에서
     const met = (G.stats.solved||[]).filter(k=>CODEX[k] && k!==bossK);
-    const mons = [...new Set(regs.flatMap(r=>[...((REGIONS[r]||{}).fights||[]).flat(), ...[].concat((REGIONS[r]||{}).elite||[])]).filter(k=>ENEMIES[k]).map(cxKey))].filter(k=>CODEX[k] && k!==bossK);
+    const mons = [...new Set(regs.flatMap(r=>REGIONS[r] ? monsOf(r) : []).filter(k=>ENEMIES[k]).map(cxKey))].filter(k=>CODEX[k] && k!==bossK);
     const pool = [...new Set([...shuffle(mons.filter(k=>met.includes(k))), ...shuffle(mons)])];
     const items = [bossK, ...pool.slice(0,2)].filter(k=>CODEX[k]);
     const allFix = Object.keys(CODEX);
     let miss = 0, n = 0;
     const optsOf = k=>shuffle([k, ...shuffle(allFix.filter(x=>x!==k && CODEX[x].fix!==CODEX[k].fix)).slice(0,2)]);
-    ov.innerHTML = `<h3>${G.act}지역 정리 노트</h3><p class="tagline">이번 지역에서 해결한 기술 문제예요. 문제를 읽고 알맞은 해결 방법을 골라 정리해요</p>
+    ov.innerHTML = `<h3>${G.track ? TRACKS[G.track].name : G.act+'지역'} 정리 노트</h3><p class="tagline">이번 지역에서 해결한 기술 문제예요. 문제를 읽고 알맞은 해결 방법을 골라 정리해요</p>
       <div class="sumList">${items.map((k,i)=>`<div class="sumItem panel" data-k="${k}"><b>${CODEX[k].name}</b><small>${CODEX[k].field}</small><p>문제 · ${CODEX[k].prob}</p>
         <p class="sumQ">이 문제를 해결하는 방법은?</p>
         <div class="sumOpts">${optsOf(k).map(x=>`<button data-x="${x}">${CODEX[x].fix}</button>`).join('')}</div></div>`).join('')}</div>
@@ -4234,11 +4365,11 @@ function actSummary(){
 /* ========================= 엔딩 컷신 ========================= */
 // 그림(assets/bg/end1~5.webp)이 없으면 지금 있는 배경으로 대신 보여 줘요
 const ENDING = [
-  {img:'end1', fb:'plant', t:'블랙아웃 타이탄이 쓰러지자,\n검은 발전소의 굴뚝에서 피어오르던 검은 연기가 멈췄어요.'},
-  {img:'end2', fb:'plant', t:'원정대는 낡은 석탄 보일러 대신 태양광·풍력 발전과 스마트 그리드를 연결했어요.\n발전소가 깨끗한 빛으로 다시 깨어났어요.'},
-  {img:'end3', fb:'title', t:'멈췄던 도시에 불빛이 하나둘 돌아왔어요.\n공장은 다시 돌고, 다리는 튼튼해지고, 신호등이 길을 열었어요.'},
-  {img:'end4', fb:'base',  t:h=>`기지로 돌아온 ${h.name}와(과) 원정대를 사람들이 환호하며 맞이했어요.\n「${h.epi}」`},
-  {img:'end5', fb:'title', t:'기술은 문제를 만들기도 하지만, 그 문제를 해결하는 것도 결국 기술과 사람이에요.\n테크랜드의 내일은 이제 여러분이 설계할 차례예요.'},
+  {img:'end1', fb:'plant', t:'블랙아웃 타이탄이 쓰러지자,\n검은 발전소의 굴뚝에서 피어오르던 검은 연기가 멈췄다.'},
+  {img:'end2', fb:'plant', t:'원정대는 낡은 석탄 보일러 대신 태양광·풍력 발전과 스마트 그리드를 연결했다.\n발전소가 깨끗한 빛으로 다시 깨어났다.'},
+  {img:'end3', fb:'title', t:'멈췄던 도시에 불빛이 하나둘 돌아왔다.\n공장은 다시 돌고, 다리는 튼튼해지고, 신호등이 길을 열었다.'},
+  {img:'end4', fb:'base',  t:h=>`기지로 돌아온 ${h.name}와(과) 원정대를 사람들이 환호하며 맞이했다.\n「${h.epi}」`},
+  {img:'end5', fb:'title', t:'기술은 문제를 만들기도 하지만, 그 문제를 해결하는 것도 결국 기술과 사람이다.\n테크랜드의 내일은 이제 여러분이 설계할 차례다.'},
   {img:'end5', fb:'title', t:'— 끝 —', fin:true},
 ];
 function cutscene(){
@@ -4646,7 +4777,7 @@ async function endGame(win){
   store.del('save');
   G._win = win;
   if(win){
-    await cutscene();
+    if(!G.track) await cutscene();
     record.wins++;
     store.set('record', record);
     await writeReport(true);      // 탐험을 끝내면 보고서를 꼭 써요
@@ -4655,8 +4786,10 @@ async function endGame(win){
   store.set('record', record);
   $('#endBg').className = 'scene ' + (win ? 'bg-title' : 'bg-base') + ' dim';
   $('#endSpr').innerHTML = pic(A.hero(G.hero.key,'full'), '');
-  $('#endTitle').textContent = win ? '탐험 성공! 테크랜드를 구했어요' : '탐험 실패';
-  $('#endText').textContent = win ? `${G.hero.name}의 원정대가 검은 발전소를 되살리고 테크랜드에 다시 불을 밝혔어요` : `${G.act}지역 ${G.step+1}번째 지점에서 쓰러졌어요. 기지에서 다시 준비해요!`;
+  const T = G.track && TRACKS[G.track];
+  $('#endTitle').textContent = win ? (T ? `수업 완료! ${T.name} 구역을 지켰어요` : '탐험 성공! 테크랜드를 구했어요') : '탐험 실패';
+  $('#endText').textContent = win ? (T ? `${G.hero.name}의 원정대가 ${ENEMIES[T.boss].name}을(를) 물리쳤어요. 오답 노트로 ${T.name} 문제를 다시 확인해 보세요` : `${G.hero.name}의 원정대가 검은 발전소를 되살리고 테크랜드에 다시 불을 밝혔어요`)
+    : `${T ? T.name+' 구역' : G.act+'지역'} ${G.step+1}번째 지점에서 쓰러졌어요. 기지에서 다시 준비해요!`;
   const m = Math.max(1, Math.round((Date.now()-G.t0)/60000)), st = G.stats;
   $('#endStats').innerHTML = [
     ['전투', st.battles+'번'], ['물리친 몬스터', st.kills+'마리'], ['준 피해', st.dmg], ['낸 카드', st.cards+'장'],
@@ -4741,7 +4874,7 @@ $('#reportBtn').onclick = ()=>G.report ? showReport(G.report) : writeReport(fals
 $$('[data-note]').forEach(b=>b.onclick=openWrongNote);
 $('#storyBtn').onclick = async ()=>{ await talk(STORY.prologue, 'title'); store.set('sawPrologue', true) };
 $('#backTitle').onclick = showTitle;
-$('#departBtn').onclick = ()=>{ if(chosen) newRun(chosen) };
+$('#departBtn').onclick = ()=>{ if(chosen) newRun(chosen, chosenMode) };
 $('#againBtn').onclick = showTitle;
 $('#endTurn').onclick = endTurn;
 $$('[data-deck]').forEach(b=>b.onclick=openDeck);
@@ -4759,7 +4892,7 @@ addEventListener('keydown', e=>{
 showRecord(); showContinue(); updateFsBtns(); updateSndBtns();
 (window.requestIdleCallback || setTimeout)(prefetch, {timeout:2500});
 // 테스트·디버그용
-window.__game = {skipTalk, fitCardBox, AU, cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
+window.__game = {skipTalk, TRACKS, startTrack, chooseMode, placeBanner, layoutMap, fitCardBox, AU, cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
 }
 </script>
 </body>
