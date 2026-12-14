@@ -2960,10 +2960,10 @@ async function enterNode(i, k){
 }
 function nodePopup(n){
   return new Promise(res=>{
-    const R = REGIONS[n.region], ov = $('#nodePop'), img = A.ui('node-'+n.type);
+    const R = REGIONS[n.region], ov = $('#nodePop'), img = A.ui(n.type==='track' ? 'node-track-'+n.region : 'node-'+n.type);
     const mons = n.type==='battle' ? [...new Set(fightsOf(n.region).flat())] : n.type==='elite' ? [...new Set(elitesOf(n.region).flat())] : n.type==='boss' ? [bossOf()]
       : n.type==='track' ? [...new Set(TRACKS[n.region].fights.flat().filter(monReady))] : [];
-    const place = n.type==='camp'||n.type==='shop' ? '쉬어 가는 곳' : n.type==='design' ? '기술 퍼즐' : n.type==='track' ? `${TRACKS[n.region].emo} ${TRACKS[n.region].name}` : R.name;
+    const place = n.type==='camp'||n.type==='shop' ? '쉬어 가는 곳' : n.type==='design' ? '기술 퍼즐' : n.type==='track' ? (HAVE.has(img) ? '' : TRACKS[n.region].emo+' ') + TRACKS[n.region].name : R.name;
     ov.innerHTML = `<div class="npBox panel" style="--rc:${R.c}">
       <div class="npArt ${HAVE.has(img)?'':'noimg'}">${pic(img, ic(NODE[n.type].icon))}</div>
       <span class="npType">${n.type==='boss' ? '보스' : n.type==='track' ? `기술 분야 · ${TRACKS[n.region].sub}` : NODE[n.type].label}</span>
