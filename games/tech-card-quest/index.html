@@ -1094,7 +1094,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="overlay" id="codexView"><h3 id="codexTitle"></h3><div class="codexGrid" id="codexGrid"></div><button class="btn" id="codexClose">닫기</button></div>
 <div class="overlay" id="disc"></div>
 <div class="overlay" id="relicGet"></div>
-<div id="talk"><div class="scene"></div><div class="shade"></div><button class="tbtn" id="talkSkip">넘기기 ▶▶</button>
+<div id="talk"><div class="scene"></div><div class="shade"></div>
   <div class="tbox panel" id="tbox"><div class="face" id="tface"></div><div class="tmain"><div class="who" id="twho"></div><div class="txt" id="ttxt"></div></div><span class="more" id="tmore">▼</span></div></div>
 <div id="chapter"></div>
 <div class="vig" id="vig"></div>
@@ -1298,7 +1298,7 @@ const FIX = {
   smoke:{emo:'🚗', name:'전기 자동차', who:'매연 정령'},
   jam:{emo:'📊', name:'빅데이터', who:'정체 지네'},
   angler:{emo:'🔐', name:'생체 인증', who:'피싱 아귀'},
-  virus:{emo:'🔑', name:'암호 기법', who:'바이러스'},
+  virus:{emo:'🔑', name:'암호화', who:'바이러스'},
   pest:{emo:'🚁', name:'방제 드론', who:'병해충'},
   mold:{emo:'🌬️', name:'스마트 환기', who:'곰팡이'},
   overheat:{emo:'🌡️', name:'피드백 제어', who:'과열 모터'},
@@ -1517,7 +1517,7 @@ const CODEX = {
   smoke:   {name:'매연 연기 정령',      field:'전기·전자',     prob:'연료를 태우는 자동차의 배기가스가 공기를 더럽혀요.', fix:'전동기로 달리고 회생 제동으로 에너지를 다시 쓰는 전기 자동차를 이용해요.'},
   jam:     {name:'정체 지네',           field:'정보 통신',     prob:'차가 한꺼번에 몰리면 길이 막혀 시간과 에너지가 낭비돼요.', fix:'빅데이터로 교통 체증이 생기는 시간과 장소를 찾아 교통 정책을 세워요.'},
   angler:  {name:'피싱 낚시 아귀',      field:'정보 통신', prob:'피싱으로 개인 정보를 낚아 가 동의 없이 쓰거나 넘겨요.', fix:'지문·얼굴 같은 생체 보안 기술로 본인만 인증하게 해요.'},
-  virus:   {name:'악성코드 바이러스 떼',field:'정보 통신', prob:'몰래 기기에 숨어들어 해킹으로 정보를 빼 가요.', fix:'암호 기법으로 정보를 보호하고, 보안 수단을 강화해요.'},
+  virus:   {name:'악성코드 바이러스 떼',field:'정보 통신', prob:'몰래 기기에 숨어들어 해킹으로 정보를 빼 가요.', fix:'정보를 암호화해 보내고 받는 사람만 키로 복호화하게 해서 정보를 지켜요.'},
   pest:    {name:'병해충 무리',         field:'생명·융합',     prob:'병충해가 작물을 갉아 먹어 수확량이 크게 줄어요.', fix:'스마트 팜에서 드론으로 병충해를 찾아 방제하고, 강한 품종을 개발해요.'},
   mold:    {name:'곰팡이 포자 덩어리',  field:'건설·생명',     prob:'습한 곳에 결로가 생기고 곰팡이가 피면 건물과 먹을거리가 상해요.', fix:'유지 관리로 점검·보수하고, 인공지능으로 환기를 자동 조절해요.'},
   boss:    {name:'폐기물 거대괴수',     field:'지속가능한 기술',     prob:'함부로 쓰고 버린 물건이 쌓이면 땅과 물과 공기가 오염돼요.', fix:'쓰레기를 재활용하고, 바이오 에너지와 생물 정화로 지속가능한 도시를 만들어요.'},
@@ -2220,7 +2220,7 @@ function speaker(w){
 }
 const lineText = L=>(L.k ? G.hero[L.k] : L.t).replace(/\{name\}/g, G ? G.hero.name : '');
 let talkNext = null, talkSkip = false;
-// 대사를 차례로 보여 줘요. 화면을 누르면 다음, '넘기기'는 끝까지 건너뛰어요
+// 대사를 차례로 보여 줘요. 화면을 누르면 다음 대사로 넘어가요
 async function talk(lines, bg){
   const ov = $('#talk');
   ov.querySelector('.scene').className = 'scene' + (bg ? ' '+bgCls(bg) : '');
@@ -2249,7 +2249,8 @@ function sayLine(L){
   });
 }
 $('#talk').addEventListener('click', ()=>talkNext && talkNext());
-$('#talkSkip').addEventListener('click', ev=>{ ev.stopPropagation(); talkSkip = true; if(talkNext){ talkNext(); talkNext && talkNext() } });
+// 테스트용: 대화를 끝까지 건너뛰어요(화면에는 버튼이 없어요)
+function skipTalk(){ talkSkip = true; if(talkNext){ talkNext(); talkNext && talkNext() } }
 
 // 지역 제목 카드
 async function chapter(title, sub, color){
@@ -3793,10 +3794,10 @@ const QUIZ = {
      e:'구조 로봇이 두 사람 중 한 명만 구할 수 있는 상황이 윤리적 딜레마의 예예요.'},
     {q:'인공지능을 바르게 활용하기 위해 사회 구성원이 갖추어야 하는 가치관과 행동 양식은?', a:['인공지능 윤리','인공지능 알고리즘','빅데이터','자연어 처리'],
      e:'개발자·사용자·운영자 모두 책임 있는 윤리 의식을 갖추고 공정성을 추구해야 해요.'},
-    {q:'지문·음성·얼굴 같은 생체 정보의 고유한 특징으로 본인 여부를 판단하는 기술은?', a:['생체 보안 기술','암호 해독 기술','클라우드 컴퓨팅','추천 알고리즘'],
+    {q:'지문·음성·얼굴 같은 생체 정보의 고유한 특징으로 본인 여부를 판단하는 기술은?', a:['생체 보안 기술','암호화 기술','클라우드 컴퓨팅','추천 알고리즘'],
      e:'복잡한 비밀번호 없이도 본인 확인이 되어 출입 통제나 비대면 거래에 쓰여요.'},
-    {q:'정보를 전송하거나 처리할 때 정보를 안전하게 보호하는 기법은?', a:['암호 기법','압축 기법','증폭 기법','정류 기법'],
-     e:'많은 정보가 오가는 오늘날, 암호 기법은 정보를 지키는 중요한 역할을 해요.'},
+    {q:'정보를 보호하기 위해, 원래 정보를 알아볼 수 없는 암호문으로 바꾸는 과정은?', a:['암호화','복호화','압축','증폭'],
+     e:'암호화는 정보를 암호문으로 바꾸고, 복호화는 암호문을 다시 원래 정보로 되돌려요.'},
     {q:'인공지능 기술이 사회에 주는 영향으로 알맞은 것은?', a:['새로운 산업과 일자리를 만들고 경제 성장을 돕는다','모든 직업이 한꺼번에 사라진다','일하는 방식에 아무 변화가 없다','문화·예술 분야에는 쓰일 수 없다'],
      e:'반복적인 일은 인공지능과 로봇이 맡고, 새로운 산업과 직업이 생기며 예술 분야에서도 활용돼요.'},
   ]},
@@ -3878,7 +3879,7 @@ Object.assign(QUIZ, {
      e:'생태 용량은 자연이 스스로 자원을 만들거나 훼손된 자원을 되살리는 능력이에요.'},
     {q:'바이오 에너지와 생물 정화는 생명 기술의 어느 분야에 속할까?', a:['환경 및 에너지 분야','의료 분야','식량 분야','건설 분야'],
      e:'환경 및 에너지 분야는 생명 기술을 친환경 에너지 생산과 환경 정화에 적용해요.'},
-    {q:'미생물이나 식물을 이용해 오염된 땅과 물을 깨끗하게 하는 기술은?', a:['생물 정화','토공사','시퀀스 제어','암호 기법'],
+    {q:'미생물이나 식물을 이용해 오염된 땅과 물을 깨끗하게 하는 기술은?', a:['생물 정화','토공사','시퀀스 제어','암호화'],
      e:'생물 정화는 생명 기술을 환경 정화에 적용한 예예요.'},
   ]},
   core:{field:'정보 통신·융합', title:'보스 약점 퀴즈', c:'#7fd1ff', special:true, list:[
@@ -3891,7 +3892,7 @@ Object.assign(QUIZ, {
   ]},
   titan:{field:'에너지·융합', title:'보스 약점 퀴즈', c:'#ff9a3d', special:true, list:[
     {q:'자연광을 실내로 들여 조명을 대신하는 채광 장치를 쓰면 좋은 점은?', a:['전기 에너지를 아낄 수 있다','건물이 더 어두워진다','전기를 더 많이 쓴다','공기가 오염된다'],
-     e:'천창·광선반·광 덕트는 태양광을 활용해 에너지를 절약하고 밝은 공간을 만들어요.'},
+     e:'천창 같은 채광 장치는 태양광을 활용해 에너지를 절약하고 밝은 공간을 만들어요.'},
     {q:'멈춘 발전소를 다시 돌리려면? 외부의 힘으로 코일을 돌려 기계적 에너지를 전기 에너지로 바꾸는 부품은?', a:['발전기','전동기','변압기','저항기'],
      e:'발전기는 전자기 유도로 전기를 만들어요. 전동기와 구조는 비슷하지만 에너지 변환 방향이 반대예요.'},
     {q:'스마트 빌딩이 에너지를 아끼는 방법으로 알맞은 것은?', a:['인공지능이 센서 정보로 설비를 관리한다','전등을 하루 종일 켜 둔다','냉난방을 손으로만 조절한다','센서를 모두 떼어 낸다'],
@@ -3952,17 +3953,17 @@ QUIZ.dx = {field:'기술 문제 진단', title:'문제 진단', c:'#7dff9a', spe
      e:'전기 자동차는 연료를 태우지 않고 전동기로 달려요.'},
     {m:'smoke', q:'전기 자동차가 감속할 때 운동 에너지를 전기 에너지로 바꿔 배터리를 충전하는 시스템은?', a:['회생 제동 시스템','페달 보조 시스템','시퀀스 제어','크루즈 컨트롤'],
      e:'버려지던 에너지를 다시 쓰는 똑똑한 기술이에요.'},
-    {m:'jam', q:'도시의 교통 데이터를 분석해 교통 체증이 생기는 시간과 장소를 찾아내는 기술은?', a:['빅데이터','증강 현실','바이오칩','광선반'],
-     e:'빅데이터 분석으로 교통 정책을 세우고 심야 버스 노선도 정해요.'},
+    {m:'jam', q:'정체 지네를 막을 빅데이터 기술! 빅데이터에 대한 설명으로 알맞은 것은?', a:['대량의 데이터를 분석해 유용한 정보를 얻는 기술','현실 위에 가상 정보를 겹쳐 보여 주는 기술','저장 공간을 인터넷으로 빌려 쓰는 서비스','사물에 센서를 달아 서로 연결하는 기술'],
+     e:'빅데이터는 교통·날씨·의료 등 여러 분야의 의사 결정에 쓰여요. 교통 데이터를 분석하면 체증이 생기는 시간과 장소를 찾을 수 있어요.'},
     {m:'angler', q:'비밀번호 없이 지문·얼굴로 본인을 확인하는 생체 보안 기술의 좋은 점은?', a:['강력한 보안과 편리함을 함께 준다','누구나 문을 열 수 있다','정보가 모두 공개된다','인증이 필요 없다'],
      e:'생체 정보는 사람마다 고유해서 높은 수준의 보안을 제공해요.'},
-    {m:'angler', q:'비밀번호 대신 사람마다 고유한 지문·얼굴·음성으로 본인인지 확인하는 기술은?', a:['생체 보안 기술','암호 해독','저작권 보호','추천 알고리즘'],
+    {m:'angler', q:'비밀번호 대신 사람마다 고유한 지문·얼굴·음성으로 본인인지 확인하는 기술은?', a:['생체 보안 기술','복호화','저작권 보호','추천 알고리즘'],
      e:'출입 통제, 비대면 거래, 온라인 신원 확인에 쓰여요.'},
-    {m:'virus', q:'해킹으로 정보가 새어 나가도 읽을 수 없도록, 정보를 안전하게 보호하는 기법은?', a:['암호 기법','압축 기법','증폭 기법','정류 기법'],
-     e:'암호 기법은 정보를 전송하거나 처리할 때 정보를 보호해요.'},
+    {m:'virus', q:'바이러스가 암호문을 훔쳐 가도 읽을 수 없어요. 암호문을 받은 사람이 키로 원래 정보로 되돌리는 과정은?', a:['복호화','암호화','압축','해킹'],
+     e:'보내는 쪽은 암호화하고 받는 쪽은 키로 복호화해요. 키가 없으면 내용을 알 수 없어요.'},
     {m:'virus', q:'해킹 등으로 본인 동의 없이 개인 정보가 수집되거나 넘겨지는 피해는?', a:['개인 정보 유출','저작권 침해','사이버 폭력','데이터 편향성'],
      e:'보안 수단과 관련 법규를 강화해야 이런 피해를 막을 수 있어요.'},
-    {m:'pest', q:'스마트 팜에서 병충해를 찾고 농약을 뿌리는 데 쓰는 것은?', a:['드론','청진기','풀필먼트 로봇','광선반'],
+    {m:'pest', q:'스마트 팜에서 병충해를 찾고 농약을 뿌리는 데 쓰는 것은?', a:['드론','청진기','풀필먼트 로봇','굴착기'],
      e:'드론은 무인 항공 장치 기술과 영상 촬영 기술을 결합한 융합 기술 제품이에요.'},
     {m:'pest', q:'제초제에 견디도록 작물의 일부 유전자를 인위적으로 바꾼 생물체는?', a:['유전자 변형 생물체(GMO)','줄기세포','발효 식품','바이오칩'],
      e:'GMO는 생산성을 높이지만 안전성과 생태계 교란에 대한 걱정도 있어요.'},
@@ -3978,7 +3979,7 @@ QUIZ.dx = {field:'기술 문제 진단', title:'문제 진단', c:'#7dff9a', spe
      e:'생물 정화는 생명 기술의 환경 및 에너지 분야에 속해요.'},
     {m:'plastic', q:'생물 정화와 바이오 에너지는 생명 기술의 어느 활용 분야일까?', a:['환경 및 에너지 분야','의료 분야','식량 생산 및 농업 분야','정보 통신 분야'],
      e:'생명 기술은 의료, 식량·농업, 환경·에너지 분야로 나눠요.'},
-    {m:'sinkhole', q:'땅을 팔 때 주변 흙이 무너져 내리지 않도록 경계에 세우는 것은?', a:['흙막이','거푸집','행어 케이블','광선반'],
+    {m:'sinkhole', q:'땅을 팔 때 주변 흙이 무너져 내리지 않도록 경계에 세우는 것은?', a:['흙막이','거푸집','행어 케이블','배관'],
      e:'흙막이 없이 땅을 파면 주변 땅이 꺼질 수 있어요.'},
     {m:'sinkhole', q:'흙막이를 설치하고 안쪽 흙을 파내는 공사는?', a:['토공사','골조 공사','마감 공사','가설 공사'],
      e:'토공사 다음에 말뚝을 박고 콘크리트를 타설하는 기초 공사를 해요.'},
@@ -4758,7 +4759,7 @@ addEventListener('keydown', e=>{
 showRecord(); showContinue(); updateFsBtns(); updateSndBtns();
 (window.requestIdleCallback || setTimeout)(prefetch, {timeout:2500});
 // 테스트·디버그용
-window.__game = {fitCardBox, AU, cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
+window.__game = {skipTalk, fitCardBox, AU, cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
 }
 </script>
 </body>
