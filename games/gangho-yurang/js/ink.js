@@ -63,8 +63,14 @@
         const meta = name.startsWith('atl/') && (G.SPRITE_META || {})[name.slice(4)];
         // 캐릭터 아틀라스는 4000px 넘게 길어서 그래픽카드가 한 장으로 못 다루면 매 프레임 느려진다.
         // 받자마자 자세별 작은 그림으로 잘라 두고 큰 원본은 버린다.
-        const split = () => Promise.all(meta.map((m) => m ? createImageBitmap(im, m.ax, m.ay, m.w, m.h) : null))
-          .then((fr) => { G.img[name] = { frames: fr, width: im.width, height: im.height }; im.onload = im.onerror = null; im.src = ''; done(); }, keep);
+        // 화면이 작은 기기(휴대폰)에서는 화면에 그려질 크기로 줄여 둔다 (메모리 · 그리기 부담)
+        const r = Math.min(1, ((G.game && G.game.k) || 1) * 1.2);
+        const opt = (m) => r < 0.95 ? { resizeWidth: Math.max(1, Math.round(m.w * r)), resizeHeight: Math.max(1, Math.round(m.h * r)), resizeQuality: 'high' } : undefined;
+        // <img> 에서 바로 자르면 자를 때마다 큰 그림 전체를 다시 풀어서(54번) 수십 초가 걸린다.
+        // 한 번만 풀어 비트맵으로 만든 뒤 거기서 자른다.
+        const split = () => createImageBitmap(im).then((whole) => Promise.all(meta.map((m) => m ? createImageBitmap(whole, m.ax, m.ay, m.w, m.h, opt(m)) : null))
+          .then((fr) => { whole.close(); return fr; }, (e) => { whole.close(); throw e; }))
+          .then((fr) => { G.img[name] = { frames: fr, width: im.width, height: im.height }; im.onload = im.onerror = null; im.src = ''; G.trimAtlasesOnly(); done(); }, keep);
         const go = meta && window.createImageBitmap ? split : keep;
         if (im.decode) im.decode().then(go, go); else go();
       };
@@ -81,7 +87,17 @@
   G.need = function (names) {
     const list = [...new Set(names)].filter((n) => n && G.ALL_IMAGES.has(n) && !G.img[n] && !G.MISSING.has(n));
     for (const n of list) if (n.startsWith('atl/')) G.atlUse[n] = ++G.atlClock;
-    return Promise.all(list.map(loadOne));
+    return Promise.all(list.map((n) => n.startsWith('atl/') ? loadAtlas(n) : loadOne(n)));
+  };
+  // 캐릭터 아틀라스는 한 번에 한 장씩만 받고 푼다. 차례가 왔을 때 이미 안 쓰게 된 것(선택 화면에서 지나친 문파)은 건너뛴다.
+  let atlChain = Promise.resolve();
+  const atlRank = (n) => Object.keys(G.atlUse).filter((o) => G.atlUse[o] > (G.atlUse[n] || 0)).length;
+  const loadAtlas = (n) => (pending[n] || (atlChain = atlChain.then(() => (G.img[n] || atlRank(n) < G.ATL_KEEP) ? loadOne(n) : null)));
+  // 받아 둔 아틀라스가 G.ATL_KEEP 장을 넘으면 가장 오래 안 쓴 것부터 버린다
+  G.trimAtlasesOnly = function () {
+    if (G.KEEP_ALL) return;
+    const held = Object.keys(G.img).filter((n) => n.startsWith('atl/')).sort((a, b) => (G.atlUse[b] || 0) - (G.atlUse[a] || 0));
+    for (const n of held.slice(G.ATL_KEEP)) { const im = G.img[n]; delete G.img[n]; if (im && im.frames) for (const b of im.frames) if (b) b.close(); }
   };
   G.ready = (names) => names.every((n) => !n || !G.ALL_IMAGES.has(n) || G.img[n] || G.MISSING.has(n));
   // 캐릭터 아틀라스는 최근에 쓴 것 몇 장만 남기고 버린다 (한 장이 풀면 30~45MB)
