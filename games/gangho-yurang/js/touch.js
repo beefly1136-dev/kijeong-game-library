@@ -30,6 +30,7 @@
       for (const t of e.changedTouches) {
         const [x, y] = this.pos(t);
         if (!this.inFight || this.game.pz) { this.game.onTap(x, y); continue; }
+        if (this.game.ui.hitMute(x, y)) { this.game.ui.toggleMute(); continue; }
         if (x > G.W / 2 - 80 && x < G.W / 2 + 80 && y < 290) { this.game.onTap(x, y, 'pause'); continue; }
         if (x < G.W * 0.45) { if (!this.stick) this.stick = { id: t.identifier, ox: x, oy: y, x, y, wasUp: false }; continue; }
         let best = null, bd = 1e9;
