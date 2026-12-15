@@ -725,7 +725,11 @@
       else if (this.scene !== 'loading') this.stepMenus();
       // 고르는 중인 문파 · 복수행 내 문파 그림을 미리 받아 둔다
       const pk = this.scene === 'select' && this.sel ? this.sel.cur.map((i) => this.sel.order[i]) : this.scene === 'run' && this.run.r ? [this.run.r.sect] : null;
-      if (pk && pk.join() !== this.pfKey) { this.pfKey = pk.join(); this.prefetch(pk); G.trimAtlases(this.prefetchList(pk)); }
+      // 선택 화면에서는 커서가 0.4초 머문 뒤에만 받는다 (훑어 지나갈 때마다 큰 그림을 받으면 멈칫거린다)
+      if (pk && pk.join() !== this.pfKey) {
+        if (this.pfWant !== pk.join()) { this.pfWant = pk.join(); this.pfT = 0; }
+        if (this.scene !== 'select' || ++this.pfT >= 24) { this.pfKey = pk.join(); this.prefetch(pk); G.trimAtlases(this.prefetchList(pk)); }
+      }
       if (this.fade > 0) this.fade = Math.max(0, this.fade - 0.06);
       G.input.endFrame(); G.touch.endFrame();
     }
