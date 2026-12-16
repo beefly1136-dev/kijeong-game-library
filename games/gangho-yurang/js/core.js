@@ -349,7 +349,7 @@ window.G = window.G || {};
       this.sample('sfx_swing_heavy', 0.55, 1.0); this.sample('sfx_land', 0.5, 1.0, 0.03);
     },
     coin() {
-      if (!this.ctx) return; const t = this.ctx.currentTime;
+      if (!this.ctx || this.MUTED_SFX.has('coin')) return; const t = this.ctx.currentTime;
       for (const [i, f] of [[0, 2093], [1, 2637], [2, 3136]]) { this.tone(t + i * 0.07, 0.5, 'sine', f, f, 0.07, 0.002); this.tone(t + i * 0.07, 0.3, 'sine', f * 2.76, f * 2.76, 0.02, 0.002); }
       this.noise(t, 0.05, 'highpass', 5000, 9000, 0.08);
     },
@@ -365,8 +365,10 @@ window.G = window.G || {};
       }
       this.dest = null;
     },
+    // 띠링 같은 방울·전자음(메뉴 고르기·옮기기·꽃잎·은자·안 됨)은 게임 전체에서 내지 않는다
+    MUTED_SFX: new Set(['select', 'move', 'petal', 'coin', 'deny']),
     play(k) {
-      if (!this.ctx) return;
+      if (!this.ctx || this.MUTED_SFX.has(k)) return;
       if (k === 'ult' && !this.pickBuf('sfx_ult_start')) { this.ultStart(); return; }
       if (k === 'ultHit' && !this.pickBuf('sfx_ult_impact')) { this.ultImpact(); return; }
       if (k === 'coin') { this.coin(); return; }
