@@ -7894,7 +7894,7 @@ window.gcScenes = (() => {
               </div>
               <!-- 성형 -->
               <div class="setting-row">
-                <span class="setting-label">성형:</span>
+                <span class="setting-label">눈:</span>
                 <div class="setting-selector">
                   <button id="btn-face-prev" class="btn-arrow" type="button">◀</button>
                   <span class="setting-value" id="label-face">맑은 하늘색 눈 (기본)</span>
@@ -15220,8 +15220,10 @@ class TownPortal {
       ctx.fillRect(px, py, pw, ph);
     }
 
-    // 포탈 상단 안내 명판
-    const centerX = rx + this.width / 2;
+    // 포탈 상단 안내 명판 (화면 왼쪽·오른쪽 끝에서 잘리지 않게 안쪽으로 당김)
+    ctx.font = 'bold 13px "Galmuri11", sans-serif';
+    const halfW = ctx.measureText(this.label).width / 2 + 14;
+    const centerX = Math.max(halfW, Math.min(ctx.canvas.width - halfW, rx + this.width / 2));
     const bannerY = ry - 34;
     ctx.font = 'bold 13px "Galmuri11", sans-serif';
     const bText = this.label;
@@ -21511,6 +21513,23 @@ html.touch-mode #ts-touch.on { display:block; }
   </div>
 </div>
 <style id="techstory-upgrade2-css">
+/* ===== 3차: 글자 잘림·겹침 정리 ===== */
+.step-num{color:#fff !important;background:#b45309 !important;padding:3px 8px;border-radius:6px;display:inline-block}
+.prologue-body{padding:18px 26px}
+.roadmap-item{padding:10px 12px}
+.roadmap-item .r-icon{font-size:22px;margin:2px 0}
+.r-desc,.r-title{word-break:keep-all}
+.job-req-status-box{flex-direction:column;gap:4px}
+.job-req-status-box .req-item{display:block;flex:none;padding:2px 0;border:none;background:none;border-radius:0;font-size:13px;line-height:1.5;word-break:keep-all}
+.report-info-table th{white-space:nowrap}
+#report-date-text{white-space:nowrap}
+.npc-speech-paragraph.ts-long{font-size:16.5px;line-height:1.55}
+.npc-speech-paragraph.ts-longer{font-size:14.5px;line-height:1.45}
+.npc-speech-paragraph.ts-longer div,.npc-speech-paragraph.ts-longer p{margin-top:4px !important;margin-bottom:4px !important;padding-top:6px !important;padding-bottom:6px !important}
+.maple-job-info-card{overflow-y:auto}
+html.touch-mode .job-story-box{display:none}
+html.touch-mode .job-stats-container{margin-top:4px}
+
 #modal-ts-settings .ts-settings-win{width:460px;background:#1e293b;border:3px solid #f59e0b;border-radius:16px;padding:16px 18px;color:#f1f5f9;font-family:'Pretendard',sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 #modal-ts-settings h3{margin:0 0 10px;color:#fde68a;font-size:18px;display:flex;justify-content:space-between;align-items:center}
 #modal-ts-settings button{min-height:44px;border-radius:10px;border:2px solid #475569;background:#0f172a;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
@@ -21548,6 +21567,18 @@ html.touch-mode #modal-ts-settings input[type=range]{height:28px}
     if (document.activeElement !== canvas) canvas?.focus({ preventScroll: true });
   };
   window.tsRefocusGame = refocus;
+  // 대화 내용이 길어 아래가 잘리면 글자를 한 단계 줄여 한눈에 보이게
+  const dlgText = document.getElementById('dialogue-text');
+  if (dlgText) {
+    const fit = () => {
+      dlgText.classList.remove('ts-long', 'ts-longer');
+      const area = dlgText.parentElement;
+      const over = () => area && area.scrollHeight > area.clientHeight + 4;
+      if (over()) dlgText.classList.add('ts-long');
+      if (over()) dlgText.classList.add('ts-longer');
+    };
+    new MutationObserver(() => requestAnimationFrame(fit)).observe(dlgText, { childList: true, subtree: true, characterData: true });
+  }
   // 브라우저 알림창(alert) 대신 게임 안 알림 상자 (알림창이 막힌 환경에서도 보이게)
   window.tsNotice = (msg) => {
     let box = document.getElementById('ts-notice');
