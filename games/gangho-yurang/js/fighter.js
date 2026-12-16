@@ -229,7 +229,7 @@
       if (ex) this.qi -= G.QS;
       this.startMove(key, opp, game);
       this.ex = ex;
-      if (ex) { game.fx.text(this.x, this.y - 520, '강화', '#a3241a', 60); G.audio.play('petal'); game.flash = Math.max(game.flash, 0.3); }
+      if (ex) { game.fx.text(this.x, this.y - 520, '강화', '#a3241a', 60); G.audio.play('swingH'); game.flash = Math.max(game.flash, 0.3); }
       if (qcf || qcb) this.markCmd(game);
       return true;
     }
