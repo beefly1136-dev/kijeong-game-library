@@ -437,6 +437,30 @@
       c.restore();
       this.region(x - r - 14, y - r - 14, (r + 14) * 2, (r + 14) * 2, () => g.openPause());
     }
+    // 소리 단추 — 어느 화면에서나 눌러 소리를 끄고 켠다
+    mutePos() {
+      const g = this.g;
+      if (g.scene === 'fight') return [G.W / 2 + 125, 238];
+      if (g.scene === 'run') return [G.W - 70, 290];
+      if (g.scene === 'title') return [G.W - 70, 150];
+      return [G.W - 70, 70];
+    }
+    hitMute(x, y) { const [mx, my] = this.mutePos(); return Math.hypot(x - mx, y - my) < 50; }
+    toggleMute() { const m = G.audio.toggleMute(); this.g.toast = { text: m ? '소리 끔' : '소리 켬', t: 70 }; if (!m) G.audio.play('select'); }
+    drawMuteButton() {
+      const c = this.ctx, g = this.g, [x, y] = this.mutePos(), r = 30, off = G.audio.muted;
+      if (g.pz) return;
+      c.save();
+      c.fillStyle = 'rgba(236,226,204,0.75)'; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(22,17,13,0.8)'; c.lineWidth = 4; c.stroke();
+      c.fillStyle = INK; c.beginPath(); // 스피커
+      c.moveTo(x - 16, y - 6); c.lineTo(x - 8, y - 6); c.lineTo(x + 2, y - 15); c.lineTo(x + 2, y + 15); c.lineTo(x - 8, y + 6); c.lineTo(x - 16, y + 6); c.closePath(); c.fill();
+      c.lineWidth = 3.5; c.lineCap = 'round';
+      if (off) { c.strokeStyle = RED; c.beginPath(); c.moveTo(x + 8, y - 8); c.lineTo(x + 20, y + 8); c.moveTo(x + 20, y - 8); c.lineTo(x + 8, y + 8); c.stroke(); }
+      else { c.strokeStyle = INK; c.beginPath(); c.arc(x + 3, y, 9, -0.9, 0.9); c.stroke(); c.beginPath(); c.arc(x + 3, y, 16, -0.9, 0.9); c.stroke(); }
+      c.restore();
+      this.region(x - r - 12, y - r - 12, (r + 12) * 2, (r + 12) * 2, () => this.toggleMute());
+    }
     drawPauseOverlay(z) {
       const c = this.ctx, g = this.g;
       this.regions.length = 0; // 멈춘 동안에는 아래 화면을 누를 수 없다
