@@ -365,8 +365,8 @@ window.G = window.G || {};
       }
       this.dest = null;
     },
-    // 띠링 같은 방울·전자음(메뉴 고르기·옮기기·꽃잎·은자·안 됨)은 게임 전체에서 내지 않는다
-    MUTED_SFX: new Set(['select', 'move', 'petal', 'coin', 'deny']),
+    // 띠링 같은 방울·전자음(메뉴 고르기·옮기기·꽃잎·은자·안 됨·징)은 게임 전체에서 내지 않는다
+    MUTED_SFX: new Set(['select', 'move', 'petal', 'coin', 'deny', 'gong']),
     play(k) {
       if (!this.ctx || this.MUTED_SFX.has(k)) return;
       if (k === 'ult' && !this.pickBuf('sfx_ult_start')) { this.ultStart(); return; }
