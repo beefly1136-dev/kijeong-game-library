@@ -2395,7 +2395,7 @@ function readSave(){
 function loadRun(d){
   G = {hero:heroOf(d.hero), hp:d.hp, maxHp:d.maxHp, gold:d.gold, relics:d.relics.filter(k=>RELICS[k]),
        deck:d.deck.filter(([id])=>CARDS[id]).map(([id,up])=>({...mkCard(id), up:!!up})),
-       mode:d.mode||'story', track:TRACKS[d.track] ? d.track : null, act:d.act||1, step:d.step, map:d.map, path:d.path, seen:new Set(d.seen), events:new Set(d.events), camps:d.camps||0,
+       mode:d.mode||'story', track:TRACKS[d.track] ? d.track : null, act:d.act||1, step:d.step, map:widenLinks(d.map), path:d.path, seen:new Set(d.seen), events:new Set(d.events), camps:d.camps||0,
        stats:d.stats, quiz:{ok:0, n:0, wrong:[], asked:[], ...d.quiz}, relicFrom:d.relicFrom||{}, t0:Date.now()-(d.played||0)};
 }
 function showContinue(){
@@ -2551,14 +2551,23 @@ function layoutMap(steps){
     pts.sort((a,b)=>a[1]-b[1]);                 // 위 → 아래 순서(칸 순서와 같게)
     col.forEach((nd,k)=>{ nd.x = +pts[k][0].toFixed(1); nd.y = +pts[k][1].toFixed(1) });
   });
-  // 길 잇기: 각 칸은 다음 열에서 가까운 한두 칸으로만 이어져요(미로처럼 갈림길과 막다른 선택이 생겨요)
+  // 길 잇기: 각 칸은 다음 열에서 가까운 두 칸(가끔 세 칸)으로 이어져요. 늘 고를 길이 둘 이상이에요
   for(let i=0;i<L-1;i++){
     const A = steps[i], Bc = steps[i+1], near = a=>Bc.map((b,kb)=>[Math.abs(b.y-a.y), kb]).sort((p,q)=>p[0]-q[0]);
-    A.forEach(a=>{ const nb = near(a); a.to = [nb[0][1]]; if(nb[1] && Math.random()<.45) a.to.push(nb[1][1]) });
+    A.forEach(a=>{ const nb = near(a); a.to = nb.slice(0, Math.random()<.25 ? 3 : 2).map(p=>p[1]) });
     Bc.forEach((b,kb)=>{ if(!A.some(a=>a.to.includes(kb))){ const ka = A.map((a,k)=>[Math.abs(a.y-b.y),k]).sort((p,q)=>p[0]-q[0])[0][1]; A[ka].to.push(kb) } });
     A.forEach(a=>a.to.sort((p,q)=>p-q));
   }
   return steps;
+}
+// 예전 저장 지도: 다음 열로 가는 길이 하나뿐인 칸에 가장 가까운 길을 하나 더 이어요(있던 길은 그대로)
+function widenLinks(map){
+  (map||[]).forEach((A,i)=>{ const Bc = map[i+1]; if(!Bc || Bc.length<2) return;
+    A.forEach(a=>{ if(!a.to || a.to.length>=2 || a.y==null) return;
+      const nb = Bc.map((b,kb)=>[Math.abs((b.y??50)-a.y), kb]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]).filter(kb=>!a.to.includes(kb));
+      if(nb.length){ a.to.push(nb[0]); a.to.sort((p,q)=>p-q) } });
+  });
+  return map;
 }
 // 수업 모드 첫 갈림길: 다섯 기술 분야
 function forkMap(){
