@@ -21842,7 +21842,7 @@ html.touch-mode .prologue-overlay-box{transform:none}
 
   const FX = { list: [], parts: [], flash: null, banner: null };
   window.TSFX = FX;
-  const add = (o) => { if (FX.list.length > 260) FX.list.shift(); o.t = 0; FX.list.push(o); return o; };
+  const add = (o) => { if (FX.list.length > 420) return o; o.t = 0; FX.list.push(o); return o; };
   const part = (o) => { if (FX.parts.length > 480) FX.parts.splice(0, 40); o.age = 0; FX.parts.push(o); };
 
   // ===== 기본 재료 =====
@@ -21966,27 +21966,84 @@ html.touch-mode .prologue-overlay-box{transform:none}
       .map(m => ({ x: m.x + m.width / 2, y: m.y + m.height / 2, top: m.y, w: m.width, h: m.height }));
   };
   const targets = (x, f, reach) => onScreen().filter(m => f === 1 ? (m.x > x - 20 && m.x < x + reach) : (m.x < x + 20 && m.x > x - reach)).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
-  const ultBase = (s, pal, job) => {
-    FX.flash = { c: pal[2], t: 0, dur: 16, a: 0.5 };
-    FX.vignette = { c: pal[0], t: 0, dur: 70 };
-    add({ k: 'glow', x: s.x, y: s.y, r0: 40, r1: 420, c: pal[0], dur: 30, a: 1 });
-    add({ k: 'ring', x: s.x, y: s.y, r0: 30, r1: 900, w: 16, c: pal[0], dur: 34, sq: 1 });
-    add({ k: 'ring', x: s.x, y: s.y, r0: 20, r1: 700, w: 8, c: pal[2], dur: 28, sq: 1, delay: 6 });
-    add({ k: 'rays', x: s.x, y: s.y, n: 14, len: 520, c: pal[0], dur: 40 });
+  const CH = 24; // 모으기 시간 (프레임)
+  const scr = () => { const g = window.gameInstance; const c = g?.camera || { x: 0, y: 0 }; return { x: c.x, y: c.y, W: g?.canvas?.width || 1280, H: g?.canvas?.height || 680 }; };
+  const charge = (s, pal) => {
+    FX.dim = { t: 0, dur: CH + 50, a: 0.55, peak: CH };
+    FX.hold = CH + 2;
+    add({ k: 'ring', x: s.x, y: s.y, r0: 260, r1: 20, w: 5, c: pal[0], dur: CH, sq: 1 });
+    add({ k: 'ring', x: s.x, y: s.y, r0: 180, r1: 10, w: 3, c: pal[2], dur: CH, sq: 1, delay: 6 });
+    add({ k: 'glow', x: s.x, y: s.y, r0: 20, r1: 150, c: pal[0], dur: CH, a: 1, grow: true });
+    for (let i = 0; i < 46; i++) {
+      const a = R(0, TAU), d = R(160, 340), life = R(14, CH);
+      part({ k: 'streak', x: s.x + Math.cos(a) * d, y: s.y + Math.sin(a) * d * 0.8, vx: -Math.cos(a) * d / life, vy: -Math.sin(a) * d * 0.8 / life, g: 0, drag: 1, life, w: R(1.5, 3), c: pal[i % 2], c2: pal[2] });
+    }
+  };
+  const burst = (s, pal) => {
+    shake(34, 18);
+    FX.flash = { c: pal[2], t: 0, dur: 14, a: 0.6 };
+    add({ k: 'glow', x: s.x, y: s.y, r0: 80, r1: 620, c: pal[0], dur: 34, a: 1 });
+    add({ k: 'glow', x: s.x, y: s.y, r0: 40, r1: 260, c: pal[2], dur: 22, a: 1 });
+    add({ k: 'ring', x: s.x, y: s.y, r0: 40, r1: 1100, w: 22, c: pal[0], dur: 36, sq: 1 });
+    add({ k: 'ring', x: s.x, y: s.y, r0: 30, r1: 860, w: 10, c: pal[2], dur: 30, sq: 1, delay: 5 });
+    add({ k: 'ring', x: s.x, y: s.y, r0: 20, r1: 640, w: 6, c: pal[1], dur: 26, sq: 1, delay: 10 });
+    add({ k: 'ring', x: s.x, y: s.y + 46, r0: 30, r1: 900, w: 12, c: pal[0], dur: 30, sq: 0.16 });
+    add({ k: 'rays', x: s.x, y: s.y, n: 20, len: 900, c: pal[0], dur: 46 });
+    sparks(s.x, s.y, 60, pal, 22, { g: 0.12 });
+    add({ k: 'call', delay: 20, fn: () => embers(s.x, s.y, 50, pal, 4, { spread: 520, spreadY: 220, up: 1.4 }) });
+  };
+  const SET = { // 직업별 화면 전체 대형 연출
+    mechanic: (s, pal) => {
+      const v = scr();
+      for (let i = 0; i < 16; i++) {
+        const tx = v.x + R(60, v.W - 60), ty = s.y + R(0, 50);
+        add({ k: 'meteor', x: tx, y: ty, c: i % 2 ? pal[0] : '#ff5a1f', c2: pal[2], dur: 26, delay: i * 2.5, fall: 18, big: true,
+          onHit: () => { impact(tx, ty, pal, 1.2); add({ k: 'ring', x: tx, y: ty + 10, r0: 10, r1: 150, w: 7, c: pal[0], dur: 18, sq: 0.2 }); shards(tx, ty, 6, '#7c4a1e', 9); dust(tx, ty, 2, 30); if (i % 4 === 0) shake(8, 8); } });
+      }
+    },
+    architect: (s, pal) => {
+      const v = scr();
+      add({ k: 'hexfield', x: s.x, y: s.y, c: pal[0], c2: pal[2], dur: 60 });
+      for (let i = 0; i < 9; i++) { const px = v.x + (i + 0.5) * v.W / 9 + R(-30, 30); add({ k: 'pillar', x: px, y: s.y + 50, h: 760, w: 80, c: pal[0], c2: pal[2], dur: 30, delay: 4 + Math.abs(i - 4) * 3 }); }
+    },
+    pilot: (s, pal) => {
+      const v = scr(); const cx = v.x + v.W / 2, cy = v.y + v.H * 0.55;
+      [[-0.45, 0], [0.45, 4], [0.05, 8], [-0.2, 12], [0.3, 15]].forEach(([ang, d], i) => add({ k: 'cut', x: cx + R(-120, 120), y: cy + R(-80, 80), ang, len: 1700, th: 26, c: i % 2 ? pal[1] : pal[0], c2: '#ffffff', dur: 18, delay: d }));
+      add({ k: 'speed', x: v.x - 100, y: cy, f: 1, len: 1500, n: 40, c: pal[0], dur: 30, spread: 300 });
+    },
+    cyber: (s, pal) => {
+      const v = scr();
+      add({ k: 'grid', x: s.x, y: s.y + 46, w: 1400, c: pal[1], dur: 60 });
+      for (let i = 0; i < 14; i++) { const tx = v.x + R(40, v.W - 40); add({ k: 'bolt', x1: tx + R(-80, 80), y1: v.y - 20, x2: tx, y2: s.y + 46, amp: 50, c: i % 2 ? pal[0] : pal[1], dur: 16, delay: i * 2.2, w: 4, hit: true, pal }); }
+      for (let i = 0; i < 50; i++) part({ k: 'bit', x: v.x + R(0, v.W), y: v.y - R(0, 200), vx: 0, vy: R(10, 18), g: 0, drag: 1, life: R(30, 48), s: R(6, 12), c: pal[i % 2] });
+    },
+    bio: (s, pal) => {
+      const v = scr();
+      add({ k: 'bloom', x: s.x, y: s.y, r: 340, c: pal[1], c2: pal[0], dur: 60, spin: true });
+      add({ k: 'bloom', x: s.x, y: s.y, r: 200, c: pal[2], c2: pal[1], dur: 54, delay: 6, spin: true });
+      for (let i = 0; i < 7; i++) { const px = v.x + (i + 0.5) * v.W / 7; add({ k: 'pillar', x: px, y: s.y + 50, h: 700, w: 60, c: pal[0], c2: pal[2], dur: 34, delay: 6 + i * 2 }); }
+      petals(s.x, s.y - 80, 50, pal);
+    },
+    novice: (s, pal) => {
+      add({ k: 'glow', x: s.x, y: s.y, r0: 120, r1: 1100, c: pal[2], dur: 40, a: 0.9 });
+      for (let i = 0; i < 5; i++) add({ k: 'ring', x: s.x, y: s.y, r0: 20, r1: 500 + i * 150, w: 8, c: i % 2 ? pal[1] : pal[0], dur: 30, sq: 1, delay: i * 4 });
+    }
   };
   const STRIKE = {
-    mechanic: (m, pal, d) => { add({ k: 'meteor', x: m.x, y: m.y, c: pal[0], c2: pal[2], dur: 22 + d, delay: d, fall: 22, onHit: () => { impact(m.x, m.y, pal, 1.3); shards(m.x, m.y, 8, '#7c4a1e', 9); } }); },
-    architect: (m, pal, d) => { add({ k: 'pillar', x: m.x, y: m.y + m.h / 2, h: 700, w: 90, c: pal[0], c2: pal[2], dur: 26, delay: d }); add({ k: 'hex', x: m.x, y: m.y, r: 70, c: pal[1], dur: 30, delay: d }); add({ k: 'call', delay: d + 4, fn: () => impact(m.x, m.y, pal, 1.1) }); },
-    pilot: (m, pal, d) => { for (let i = 0; i < 3; i++) add({ k: 'cut', x: m.x, y: m.y, ang: R(0, Math.PI), len: 220, c: i % 2 ? pal[1] : pal[0], c2: pal[2], dur: 14, delay: d + i * 3 }); add({ k: 'call', delay: d + 6, fn: () => impact(m.x, m.y, pal, 1) }); },
-    cyber: (m, pal, d) => { add({ k: 'bolt', x1: m.x + R(-60, 60), y1: m.y - 520, x2: m.x, y2: m.y, amp: 46, c: pal[0], dur: 20, delay: d, w: 5 }); add({ k: 'bolt', x1: m.x + R(-60, 60), y1: m.y - 520, x2: m.x, y2: m.y, amp: 30, c: pal[1], dur: 16, delay: d + 3 }); add({ k: 'call', delay: d + 2, fn: () => impact(m.x, m.y, pal, 1.2) }); },
-    bio: (m, pal, d) => { add({ k: 'pillar', x: m.x, y: m.y + m.h / 2, h: 600, w: 70, c: pal[0], c2: pal[2], dur: 30, delay: d }); add({ k: 'bloom', x: m.x, y: m.y + m.h / 2, r: 80, c: pal[1], c2: pal[0], dur: 40, delay: d }); add({ k: 'call', delay: d + 4, fn: () => { impact(m.x, m.y, pal, 1); petals(m.x, m.y, 10, pal); } }); },
-    novice: (m, pal, d) => { add({ k: 'call', delay: d, fn: () => impact(m.x, m.y, pal, 1.4) }); }
+    mechanic: (m, pal, d) => { add({ k: 'meteor', x: m.x, y: m.y, c: pal[0], c2: pal[2], dur: 22, delay: d, fall: 18, big: true, onHit: () => { impact(m.x, m.y, pal, 1.5); shards(m.x, m.y, 8, '#7c4a1e', 9); } }); },
+    architect: (m, pal, d) => { add({ k: 'hex', x: m.x, y: m.y, r: 80, c: pal[1], dur: 30, delay: d }); add({ k: 'call', delay: d + 4, fn: () => impact(m.x, m.y, pal, 1.4) }); },
+    pilot: (m, pal, d) => { for (let i = 0; i < 3; i++) add({ k: 'cut', x: m.x, y: m.y, ang: R(0, Math.PI), len: 260, th: 10, c: i % 2 ? pal[1] : pal[0], c2: pal[2], dur: 14, delay: d + i * 3 }); add({ k: 'call', delay: d + 6, fn: () => impact(m.x, m.y, pal, 1.3) }); },
+    cyber: (m, pal, d) => { add({ k: 'bolt', x1: m.x + R(-60, 60), y1: m.y - 520, x2: m.x, y2: m.y, amp: 46, c: pal[0], dur: 20, delay: d, w: 5 }); add({ k: 'call', delay: d + 2, fn: () => impact(m.x, m.y, pal, 1.4) }); },
+    bio: (m, pal, d) => { add({ k: 'bloom', x: m.x, y: m.y + m.h / 2, r: 90, c: pal[1], c2: pal[0], dur: 40, delay: d }); add({ k: 'call', delay: d + 4, fn: () => { impact(m.x, m.y, pal, 1.3); petals(m.x, m.y, 10, pal); } }); },
+    novice: (m, pal, d) => { add({ k: 'call', delay: d, fn: () => impact(m.x, m.y, pal, 1.6) }); }
   };
   const ult = (job) => (s, pal) => {
-    ultBase(s, pal, job);
-    onScreen().forEach((m, i) => (STRIKE[job] || STRIKE.novice)(m, pal, 6 + i * 3));
-    if (job === 'bio') add({ k: 'call', delay: 4, fn: () => embers(s.x, s.y, 40, pal, 4, { spread: 300, spreadY: 120, up: 1.2 }) });
-    if (job === 'novice') add({ k: 'glow', x: s.x, y: s.y, r0: 100, r1: 900, c: pal[2], dur: 36, a: 0.8, delay: 4 });
+    charge(s, pal);
+    add({ k: 'call', delay: CH, fn: () => {
+      burst(s, pal);
+      (SET[job] || SET.novice)(s, pal);
+      onScreen().forEach((m, i) => (STRIKE[job] || STRIKE.novice)(m, pal, 4 + i * 3));
+    } });
   };
   ['mechanic', 'architect', 'pilot', 'cyber', 'bio', 'novice'].forEach(j => SK['ult_' + j] = ult(j));
 
@@ -22012,8 +22069,8 @@ html.touch-mode .prologue-overlay-box{transform:none}
   FX.callout = (pl, slot) => {
     const job = PAL[pl.job] ? pl.job : 'novice';
     const name = (NAMES[job] || NAMES.novice)[slot];
-    if (slot === 2) FX.banner = { text: name, pal: PAL[job], t: 0, dur: 90 };
-    else add({ k: 'label', follow: pl, text: name, c: PAL[job][0], dur: 50 });
+    if (slot === 2) return;
+    add({ k: 'label', follow: pl, text: name, c: PAL[job][0], dur: 50 });
   };
   const SLOT_S = new Set(['mechanic_gears', 'architect_barrier', 'pilot_cyclone', 'cyber_matrix', 'bio_hurricane']);
   FX.spawnSkill = (skill, pl) => {
@@ -22021,7 +22078,7 @@ html.touch-mode .prologue-overlay-box{transform:none}
     const fn = SK[skill.type];
     if (!fn) return false;
     const s = { x: skill.x, y: skill.y, facing: skill.facing || pl.facing || 1 };
-    if (skill.type.startsWith('ult_')) { shake(30, 14); FX.callout(pl, 2); }
+    if (skill.type.startsWith('ult_')) { /* 궁극기는 이름 표시 없이 연출만 */ }
     else FX.callout(pl, (SLOT_S.has(skill.type) || (job === 'novice' && /railgun/.test(skill.type))) ? 1 : 0);
     fn(s, PAL[skill.type.startsWith('ult_') ? skill.type.slice(4) : job] || PAL[job]);
     return true;
@@ -22033,7 +22090,19 @@ html.touch-mode .prologue-overlay-box{transform:none}
     const Y = (o.follow ? o.follow.y + o.follow.height * 0.5 : o.y) - cam.y;
     const fade = 1 - k;
     switch (o.k) {
-      case 'glow': glow(ctx, X, Y, o.r0 + (o.r1 - o.r0) * ease(k), o.c, o.a * fade); break;
+      case 'glow': glow(ctx, X, Y, o.r0 + (o.r1 - o.r0) * ease(k), o.c, o.a * (o.grow ? 0.4 + k * 0.6 : fade)); break;
+      case 'hexfield': {
+        const rr = 1200 * ease(Math.min(1, k * 1.6)), cell = 54;
+        ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = o.c;
+        for (let gx = -12; gx <= 12; gx++) for (let gy = -7; gy <= 7; gy++) {
+          const hx = X + gx * cell * 1.5, hy = Y + gy * cell * 1.732 + (gx % 2 ? cell * 0.866 : 0);
+          const d = Math.hypot(hx - X, hy - Y); if (d > rr) continue;
+          const edge = Math.max(0, 1 - Math.abs(d - rr) / 160);
+          ctx.globalAlpha = fade * (0.18 + edge * 0.8); hexPath(ctx, hx, hy, cell * 0.92); ctx.stroke();
+          if (edge > 0.7) glow(ctx, hx, hy, 40, o.c2, fade * edge * 0.5);
+        }
+        ctx.restore(); break;
+      }
       case 'ring': {
         const r = o.r0 + (o.r1 - o.r0) * ease(k);
         ctx.globalAlpha = fade; ctx.strokeStyle = o.c; ctx.lineWidth = Math.max(0.5, o.w * fade);
@@ -22135,7 +22204,7 @@ html.touch-mode .prologue-overlay-box{transform:none}
       }
       case 'hex': { ctx.globalAlpha = fade; ctx.strokeStyle = o.c; ctx.lineWidth = 3; hexPath(ctx, X, Y, o.r * ease(Math.min(1, k * 3))); ctx.stroke(); break; }
       case 'speed': {
-        if (!o.ls) o.ls = Array.from({ length: o.n }, () => ({ dy: R(-60, 60), l: R(60, 180), o: R(0, 1) }));
+        if (!o.ls) o.ls = Array.from({ length: o.n }, () => ({ dy: R(-(o.spread || 60), o.spread || 60), l: R(60, 180) * (o.spread ? 2 : 1), o: R(0, 1) }));
         ctx.save(); ctx.translate(X, Y); ctx.scale(o.f, 1); ctx.strokeStyle = o.c; ctx.lineWidth = 2;
         for (const l of o.ls) { const x0 = (l.o + k) * o.len - 80; ctx.globalAlpha = fade * 0.8; ctx.beginPath(); ctx.moveTo(x0, l.dy); ctx.lineTo(x0 + l.l, l.dy); ctx.stroke(); }
         ctx.restore(); break;
@@ -22169,7 +22238,8 @@ html.touch-mode .prologue-overlay-box{transform:none}
         glow(ctx, 0, 0, o.r * 0.9, o.c, fade * 0.6); ctx.restore(); break;
       }
       case 'bloom': {
-        ctx.save(); ctx.translate(X, Y); const r = o.r * ease(Math.min(1, k * 2.5));
+        ctx.save(); ctx.translate(X, Y); const r = o.r * ease(Math.min(1, k * 2.5)); if (o.spin) ctx.rotate(o.t * 0.03);
+        glow(ctx, 0, 0, r * 0.8, o.c2, fade * 0.8);
         for (let i = 0; i < 6; i++) { ctx.rotate(TAU / 6); ctx.globalAlpha = fade * 0.8; ctx.fillStyle = i % 2 ? o.c : o.c2; ctx.beginPath(); ctx.ellipse(0, -r * 0.55, r * 0.22, r * 0.55, 0, 0, TAU); ctx.fill(); }
         ctx.restore(); break;
       }
@@ -22177,16 +22247,18 @@ html.touch-mode .prologue-overlay-box{transform:none}
         const fall = Math.min(1, o.t / o.fall);
         const mx = X - 220 * (1 - fall), my = Y - 560 * (1 - fall);
         if (fall < 1) {
-          ctx.globalAlpha = 0.6; ctx.strokeStyle = o.c; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(mx - 90, my - 230); ctx.lineTo(mx, my); ctx.stroke();
-          glow(ctx, mx, my, 50, o.c, 1); glow(ctx, mx, my, 20, o.c2, 1);
+          const sc = o.big ? 1.6 : 1; ctx.globalAlpha = 0.35; ctx.strokeStyle = o.c; ctx.lineWidth = 26 * sc; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx - 110, my - 280); ctx.lineTo(mx, my); ctx.stroke();
+          ctx.globalAlpha = 0.9; ctx.lineWidth = 8 * sc; ctx.stroke(); ctx.strokeStyle = o.c2; ctx.lineWidth = 3 * sc; ctx.stroke();
+          glow(ctx, mx, my, 56 * sc, o.c, 1); glow(ctx, mx, my, 22 * sc, o.c2, 1);
         } else if (!o.done) { o.done = true; o.onHit && o.onHit(); }
         break;
       }
       case 'cut': {
         const L = o.len * ease(Math.min(1, k * 2.5));
         ctx.save(); ctx.translate(X, Y); ctx.rotate(o.ang);
-        ctx.globalAlpha = fade; ctx.fillStyle = o.c; ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.quadraticCurveTo(0, -8 * fade, L / 2, 0); ctx.quadraticCurveTo(0, 8 * fade, -L / 2, 0); ctx.fill();
-        ctx.fillStyle = o.c2; ctx.fillRect(-L / 2, -1, L, 2); ctx.restore(); break;
+        const th = (o.th || 8) * fade; ctx.globalAlpha = fade * 0.4; ctx.fillStyle = o.c; ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.quadraticCurveTo(0, -th * 2, L / 2, 0); ctx.quadraticCurveTo(0, th * 2, -L / 2, 0); ctx.fill();
+        ctx.globalAlpha = fade; ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.quadraticCurveTo(0, -th, L / 2, 0); ctx.quadraticCurveTo(0, th, -L / 2, 0); ctx.fill();
+        ctx.fillStyle = o.c2; ctx.fillRect(-L / 2, -Math.max(1, th * 0.15), L, Math.max(2, th * 0.3)); glow(ctx, 0, 0, 80 + th * 3, o.c, fade); ctx.restore(); break;
       }
       case 'star': {
         ctx.save(); ctx.translate(X, Y); ctx.rotate(o.rot); ctx.globalAlpha = fade; ctx.fillStyle = o.c2;
@@ -22241,7 +22313,8 @@ html.touch-mode .prologue-overlay-box{transform:none}
 
   FX.draw = (ctx, cam) => {
     hitBudget = Math.max(0, hitBudget - 0.5);
-    if (!FX.list.length && !FX.parts.length && !FX.flash && !FX.banner && !FX.vignette) return;
+    if (FX.hold > 0 && --FX.hold === 0 && FX.held?.length) { const q = FX.held; FX.held = []; q.forEach((fn, i) => add({ k: 'call', delay: 4 + i * 2, fn })); }
+    if (!FX.list.length && !FX.parts.length && !FX.flash && !FX.banner && !FX.vignette && !FX.dim) return;
     ctx.save();
     drawNormalParts(ctx, cam);
     ctx.globalCompositeOperation = 'source-over';
@@ -22249,7 +22322,7 @@ html.touch-mode .prologue-overlay-box{transform:none}
       const o = FX.list[i];
       if (o.delay > 0) { o.delay--; continue; }
       o.t++;
-      if (o.k === 'call') { o.fn(); FX.list.splice(i, 1); continue; }
+      if (o.k === 'call') { FX.list.splice(i, 1); try { o.fn(); } catch (e) { console.error('[fx]', e && e.message); } continue; }
       const k = Math.min(1, o.t / o.dur);
       if (o.k !== 'label') drawPrim(ctx, o, k, cam);
       if (o.t >= o.dur) FX.list.splice(i, 1);
@@ -22258,6 +22331,11 @@ html.touch-mode .prologue-overlay-box{transform:none}
     ctx.globalCompositeOperation = 'source-over';
     for (const o of FX.list) if (o.k === 'label' && !(o.delay > 0)) drawPrim(ctx, o, Math.min(1, o.t / o.dur), cam);
     const W = ctx.canvas.width, H = ctx.canvas.height;
+    if (FX.dim) {
+      const d = FX.dim; d.t++; const a = d.t < d.peak ? d.t / d.peak : Math.max(0, 1 - (d.t - d.peak) / (d.dur - d.peak));
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a * d.a; ctx.fillStyle = '#060814'; ctx.fillRect(0, 0, W, H);
+      if (d.t >= d.dur) FX.dim = null;
+    }
     if (FX.vignette) {
       const v = FX.vignette; v.t++; const a = Math.sin(Math.min(1, v.t / v.dur) * Math.PI) * 0.55;
       const gr = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.75);
@@ -22300,9 +22378,12 @@ html.touch-mode .prologue-overlay-box{transform:none}
     const atk = P.executeAttack;
     P.executeAttack = function () { const r = atk.apply(this, arguments); FX.attack(this); return r; };
     P.drawAttackEffect = function () {};
+    // 궁극기: 모으는 동안 데미지 숫자를 잠시 붙잡았다가 폭발과 함께 터뜨림
+    const ultD = P.executeSkillD;
+    P.executeSkillD = function () { FX.hold = CH + 2; return ultD.apply(this, arguments); };
     // 피격 지점 빛
     const dmg = PS.addDamage;
-    PS.addDamage = function (x, y, amount, isCrit) { const r = dmg.apply(this, arguments); if (typeof amount === 'number' && amount > 0) FX.hit(x, y + 34, isCrit); return r; };
+    PS.addDamage = function (x, y, amount, isCrit) { if (FX.hold > 0) { const self = this, args = arguments; (FX.held = FX.held || []).push(() => { dmg.apply(self, args); if (typeof amount === 'number' && amount > 0) FX.hit(x, y + 34, isCrit); }); return; } const r = dmg.apply(this, arguments); if (typeof amount === 'number' && amount > 0) FX.hit(x, y + 34, isCrit); return r; };
     // 영어 대문자 스킬 외침과 긴 궁극기 안내는 새 스킬 이름 표시로 대신함
     const note = PS.addNotice;
     PS.addNotice = function (x, y, text) { if (typeof text === 'string' && (/^[^가-힣]*[A-Z]{3,}[^가-힣]*$/.test(text) || text.includes('[전체 궁극기]'))) return; return note.apply(this, arguments); };
