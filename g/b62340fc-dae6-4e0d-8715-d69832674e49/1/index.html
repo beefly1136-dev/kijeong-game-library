@@ -15569,260 +15569,110 @@ class CraftingSystem {
 
     const r = this.recipes[this.currentIdx];
     this.selectedRecipe = r;
-
     const isCrafted = player.craftedItems.has(r.id);
     const hasMaterials = this.checkMaterials(r, player);
+    const short = n => String(n || '').split('[')[0].trim();
+    const GOAL = {
+      steam_hammer: '마이스터 메카닉 전직 도구', pulley_rope: '스마트 아키텍트 전직 도구', hover_booster: '키네틱 파일럿 전직 도구',
+      railgun: '사이버 네티시스트 전직 도구', bio_capsule: '바이오 가드너 전직 도구', flint_axe: '공격력 +12', emp_disruptor: '몬스터 마비 · 보스 방어 -40%'
+    };
 
-    let missingCount = 0;
-    for (const [matId, qty] of Object.entries(r.materials)) {
-      if ((player.inventory[matId] || 0) < qty) missingCount++;
+    const card = document.getElementById('maple-craft-info-card');
+    if (!card) return;
+
+    // 왼쪽: 발명품 목록 (아이콘, 이름, 상태 점만)
+    const listHtml = this.recipes.map((it, idx) => {
+      const done = player.craftedItems.has(it.id);
+      const ready = !done && this.checkMaterials(it, player);
+      const st = done ? 'done' : (ready ? 'ready' : 'need');
+      const stTxt = done ? '완성' : (ready ? '만들 수 있음' : '');
+      return `<button type="button" class="v3c-item ${idx === this.currentIdx ? 'on' : ''} st-${st}" data-idx="${idx}">
+        <i>${it.icon}</i><span>${short(it.name)}</span>${stTxt ? `<em>${stTxt}</em>` : ''}</button>`;
+    }).join('');
+
+    // 1단계: 재료
+    const mats = Object.entries(r.materials).map(([id, q]) => {
+      const has = player.inventory[id] || 0;
+      const m = MaterialMeta[id] || { name: id, icon: '📦' };
+      return `<span class="v3c-mat ${has >= q ? 'ok' : ''}"><i>${m.icon}</i>${m.name}<b>${Math.min(has, q)}/${q}</b></span>`;
+    }).join('');
+
+    // 2단계: 되먹임 질문 (재료가 모였을 때만)
+    let step2 = '';
+    if (isCrafted) {
+      step2 = `<p class="v3c-note ok">✓ ${r.fbExplain || '되먹임 완료'}</p>`;
+    } else if (!hasMaterials) {
+      step2 = `<p class="v3c-note">재료를 다 모으면 열려요.</p>`;
+    } else {
+      const q = String(r.feedbackQuestion || '').replace(/^되먹임\(Feedback\):\s*/, '').trim();
+      step2 = `<p class="v3c-q">${q}</p><div class="v3c-opts">` + r.feedbackOptions.map((o, i) => {
+        const sel = this.selectedFeedbackOpt === o;
+        const cls = sel ? (o.isBest ? ' fb-correct' : ' fb-wrong') : '';
+        return `<button type="button" class="craft-fb-btn${sel ? ' selected' : ''}${cls}" data-idx="${i}"><span class="craft-fb-letter">${String.fromCharCode(65 + i)}</span><span class="craft-fb-text">${o.text.replace(/^[A-Z]\.\s*/, '')}</span></button>`;
+      }).join('') + `</div>`;
+      if (this.selectedFeedbackOpt) {
+        step2 += this.selectedFeedbackOpt.isBest
+          ? `<p class="v3c-note ok">✓ ${r.fbExplain || '좋은 개선안이에요!'}</p>`
+          : `<p class="v3c-note bad">${r.fbHint || '다시 생각해 봐요.'}</p>`;
+      }
     }
 
-    // =========================================================================
-    // 1. 좌측 메이플 양피지 인포 패널 (#maple-craft-info-card) 렌더링
-    // =========================================================================
-    const leftCard = document.getElementById('maple-craft-info-card');
-    if (leftCard) {
-      // 1-1. 상단 뱃지 행
-      let statusRibbonHtml = '';
-      if (isCrafted) {
-        statusRibbonHtml = `<span class="craft-status-ribbon ribbon-crafted">✅ 발명 완성</span>`;
-      } else if (hasMaterials) {
-        statusRibbonHtml = `<span class="craft-status-ribbon ribbon-ready">⚡ 즉시 제작 가능</span>`;
-      } else {
-        statusRibbonHtml = `<span class="craft-status-ribbon ribbon-need">❌ 재료 ${missingCount}종 부족</span>`;
+    // 3단계: 만들기
+    const canCraft = !isCrafted && hasMaterials && !!this.selectedFeedbackOpt?.isBest;
+    let btnText = '🛠️ 만들기';
+    if (isCrafted) btnText = '✓ 완성했어요';
+    else if (!hasMaterials) btnText = '🔒 재료가 부족해요';
+    else if (!this.selectedFeedbackOpt?.isBest) btnText = '위 질문에 답하면 만들 수 있어요';
+    const step3 = `<button class="btn-maple-craft-advance" id="btn-craft-submit" type="button" ${canCraft ? '' : 'disabled'}>${btnText}</button>` +
+      (isCrafted ? `<button class="btn-maple-craft-dismantle" id="btn-craft-dismantle" type="button">♻️ 분해해서 재료 돌려받기</button>` : '');
+
+    const stepCls = n => {
+      const cur = isCrafted ? 4 : (!hasMaterials ? 1 : (!this.selectedFeedbackOpt?.isBest ? 2 : 3));
+      return n < cur ? 'done' : (n === cur ? 'cur' : 'wait');
+    };
+
+    card.innerHTML = `
+      <div class="v3c">
+        <nav class="v3c-list">${listHtml}</nav>
+        <section class="v3c-main">
+          <header class="v3c-head">
+            <div class="v3c-icon">${r.icon}</div>
+            <div><h2>${short(r.name)}</h2><p>${GOAL[r.id] || ''}</p></div>
+          </header>
+          <ol class="v3c-steps">
+            <li class="${stepCls(1)}"><div class="v3c-num">1</div><div class="v3c-body"><h4>재료 모으기 <small>투입</small></h4><div class="v3c-mats">${mats}</div></div></li>
+            <li class="${stepCls(2)}"><div class="v3c-num">2</div><div class="v3c-body"><h4>문제 고치기 <small>되먹임</small></h4>${step2}</div></li>
+            <li class="${stepCls(3)}"><div class="v3c-num">3</div><div class="v3c-body"><h4>만들기 <small>과정 → 산출</small></h4>${step3}</div></li>
+          </ol>
+        </section>
+      </div>`;
+
+    card.querySelectorAll('.v3c-item').forEach(b => b.addEventListener('click', () => {
+      const i = +b.dataset.idx; if (i !== this.currentIdx) this.selectRecipeIndex(i, player);
+    }));
+    card.querySelectorAll('.craft-fb-btn').forEach(btn => btn.addEventListener('click', () => {
+      if (player.craftedItems.has(r.id)) return;
+      this.selectedFeedbackOpt = r.feedbackOptions[parseInt(btn.dataset.idx, 10)];
+      player.fbLog = player.fbLog || {};
+      const log = player.fbLog[r.id] || (player.fbLog[r.id] = { tries: 0, ok: false });
+      if (!log.ok) { log.tries++; if (this.selectedFeedbackOpt.isBest) log.ok = true; }
+      if (window.AudioSys?.playTone) AudioSys.playTone(this.selectedFeedbackOpt.isBest ? 660 : 220, this.selectedFeedbackOpt.isBest ? 'sine' : 'square', 0.12);
+      this.renderCraftingModal(player);
+    }));
+    document.getElementById('btn-craft-submit')?.addEventListener('click', () => {
+      if (!this.selectedFeedbackOpt?.isBest) return;
+      this.executeCraft(player, window.gameInstance?.particleSys);
+    });
+    document.getElementById('btn-craft-dismantle')?.addEventListener('click', () => {
+      const btn = document.getElementById('btn-craft-dismantle');
+      if (btn && !btn.dataset.armed) {
+        btn.dataset.armed = '1';
+        btn.innerHTML = '⚠️ 한 번 더 누르면 분해 (전직 중이면 견습 발명가로 돌아가요)';
+        setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.innerHTML = '♻️ 분해해서 재료 돌려받기'; } }, 4000);
+        return;
       }
-
-      // 1-2. 연계 전직 역할 설명
-      let roleDesc = '';
-      if (r.id === 'steam_hammer') roleDesc = '마이스터 메카닉 전직 도구 [1스테이지 보스 공략 필수]';
-      else if (r.id === 'pulley_rope') roleDesc = '스마트 아키텍트 전직 도구 [2스테이지 고소 지형 극복 필수]';
-      else if (r.id === 'hover_booster') roleDesc = '키네틱 파일럿 전직 도구 [3스테이지 부유 기동 필수]';
-      else if (r.id === 'railgun') roleDesc = '사이버 네티시스트 전직 도구 [4스테이지 초고속 타격 필수]';
-      else if (r.id === 'bio_capsule') roleDesc = '바이오 가드너 전직 도구 [5스테이지 생명 정화 필수]';
-      else if (r.id === 'flint_axe') roleDesc = '인류 최초 석기 도구: 기본 공격력 +12';
-      else if (r.id === 'emp_disruptor') roleDesc = '통신·제어 기술: 화면 전체 몬스터 일시 마비 & 보스 방어력 -40%';
-
-      // 1-3. 투입 재료 칩 생성 (글씨는 크게, 불필요한 부가 설명 제거)
-      let matChipsHtml = '';
-      for (const [matId, qty] of Object.entries(r.materials)) {
-        const has = player.inventory[matId] || 0;
-        const isOk = has >= qty;
-        const meta = MaterialMeta[matId] || { name: matId, icon: '📦' };
-        matChipsHtml += `
-          <span class="craft-mat-chip ${isOk ? 'chip-ok' : 'chip-need'}">
-            <span class="chip-ico">${meta.icon}</span>
-            <span class="chip-name">${meta.name}</span>
-            <strong class="chip-qty">${qty}개</strong>
-            <span class="chip-have">(보유 ${has}개)</span>
-            <span class="chip-mark">${isOk ? '✅' : '❌'}</span>
-          </span>
-        `;
-      }
-
-      // 1-4. 되먹임(Feedback) 선택지 버튼 생성 (정답 유추 방지: 보너스 힌트 텍스트 완전 제거!)
-      let feedbackButtonsHtml = '';
-      r.feedbackOptions.forEach((opt, idx) => {
-        const letter = String.fromCharCode(65 + idx); // A, B, C
-        const isSelected = (this.selectedFeedbackOpt === opt);
-        const resultCls = isSelected ? (opt.isBest ? ' fb-correct' : ' fb-wrong') : '';
-        feedbackButtonsHtml += `
-          <button class="craft-fb-btn ${isSelected ? 'selected' : ''}${resultCls}" data-idx="${idx}" type="button">
-            <span class="craft-fb-letter">${letter}</span>
-            <span class="craft-fb-text">${opt.text.replace(/^[A-Z]\.\s*/, '')}</span>
-          </button>
-        `;
-      });
-      // 고른 개선안의 결과를 공작소 창 안에 바로 보여 줍니다. (정답일 때만 제작 가능)
-      if (this.selectedFeedbackOpt && !isCrafted) {
-        feedbackButtonsHtml += this.selectedFeedbackOpt.isBest
-          ? `<div class="craft-fb-result ok">✅ <b>좋은 개선안이에요!</b> ${r.fbExplain || ''}</div>`
-          : `<div class="craft-fb-result no">❌ <b>다시 생각해 봐요.</b> ${r.fbHint || ''} <span class="craft-fb-free">재료는 쓰이지 않았어요. 다른 개선안을 골라 보세요.</span></div>`;
-      } else if (isCrafted && r.fbExplain) {
-        feedbackButtonsHtml += `<div class="craft-fb-result ok">✅ <b>되먹임 완료.</b> ${r.fbExplain}</div>`;
-      }
-
-      // 1-5. 액션 버튼 행
-      let actionBtnsHtml = '';
-      if (isCrafted) {
-        actionBtnsHtml = `
-          <div class="craft-action-btns-row">
-            <button class="btn-maple-craft-advance" disabled type="button">✅ 이미 발명 완성 완료</button>
-            <button class="btn-maple-craft-dismantle" id="btn-craft-dismantle" type="button">♻️ 자원 분해 (100% 회수)</button>
-          </div>
-        `;
-      } else {
-        const canCraft = hasMaterials && !!this.selectedFeedbackOpt?.isBest;
-        let btnText = `🛠️ [${r.name.split('[')[0].trim()}] 발명품 제작하기`;
-        if (!hasMaterials) btnText = `🔒 필수 원자재 부족 (몬스터 수집 필요)`;
-        else if (!this.selectedFeedbackOpt) btnText = `💡 4단계 되먹임(Feedback) 개선안을 위에서 선택하세요`;
-        else if (!this.selectedFeedbackOpt.isBest) btnText = `🔁 더 좋은 개선안을 골라야 제작할 수 있어요`;
-
-        actionBtnsHtml = `
-          <div class="craft-action-btns-row">
-            <button class="btn-maple-craft-advance" id="btn-craft-submit" ${!canCraft ? 'disabled' : ''} type="button">
-              ${btnText}
-            </button>
-          </div>
-        `;
-      }
-
-      leftCard.innerHTML = `
-        <!-- 상단 1: 대형 타이틀 및 카테고리/상태 뱃지 -->
-        <div class="craft-card-top-group">
-          <div class="craft-header-main-row">
-            <div class="craft-title-wrap">
-              <span class="craft-category-ribbon">${r.category.split('(')[0].trim()}</span>
-              <h2 class="craft-title-ko">${r.icon} ${r.name.split('[')[0].trim()}</h2>
-            </div>
-            <div class="craft-header-status-wrap">
-              ${statusRibbonHtml}
-            </div>
-          </div>
-          <div class="craft-header-sub-row">
-            <span class="craft-sub-role-badge">🎓 ${roleDesc}</span>
-          </div>
-        </div>
-
-        <!-- 상단 2: 해결할 문제 (인간의 결핍) -->
-        <div class="craft-need-box">
-          <div class="craft-need-label">해결할 문제</div>
-          <div class="craft-need-text">${r.need.replace('인간의 결핍:', '').trim()}</div>
-        </div>
-
-        <!-- 기술 시스템 4단계 보드 (투입 ➔ 과정 ➔ 산출 ➔ 되먹임) -->
-        <div class="craft-pipeline-summary">
-          <!-- 1. 투입 -->
-          <div class="craft-stage-mini-row">
-            <span class="craft-mini-tag tag-input">투입</span>
-            <div class="craft-materials-chips">
-              ${matChipsHtml}
-            </div>
-          </div>
-
-          <!-- 2. 과정 & 3. 산출 -->
-          <div class="craft-stage-mini-row">
-            <span class="craft-mini-tag tag-process">과정·산출</span>
-            <div class="craft-duo-compact">
-              <span class="process-text">⚙️ ${r.processDesc}</span>
-              <span class="arrow-sep">➔</span>
-              <span class="output-text">🎁 <strong>${r.outputDesc}</strong></span>
-            </div>
-          </div>
-
-          <!-- 4. 되먹임 -->
-          <div class="craft-fb-box">
-            <div class="craft-fb-q-line">
-              <span class="craft-mini-tag tag-feedback">되먹임</span>
-              <span class="craft-fb-question">💡 ${r.feedbackQuestion.replace('되먹임(Feedback):', '').trim()}</span>
-            </div>
-            <div class="craft-fb-options">
-              ${feedbackButtonsHtml}
-            </div>
-          </div>
-        </div>
-
-        <!-- 하단 액션 버튼 -->
-        <div class="craft-card-action-bar">
-          ${actionBtnsHtml}
-        </div>
-      `;
-
-      // 되먹임 옵션 버튼 이벤트 연결
-      leftCard.querySelectorAll('.craft-fb-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const optIdx = parseInt(btn.dataset.idx, 10);
-          if (player.craftedItems.has(r.id)) return;
-          this.selectedFeedbackOpt = r.feedbackOptions[optIdx];
-          // 학습보고서 참고 카드용 기록: 몇 번 만에 최적의 되먹임을 찾았는지
-          player.fbLog = player.fbLog || {};
-          const log = player.fbLog[r.id] || (player.fbLog[r.id] = { tries: 0, ok: false });
-          if (!log.ok) { log.tries++; if (this.selectedFeedbackOpt.isBest) log.ok = true; }
-          if (window.AudioSys?.playTone) AudioSys.playTone(this.selectedFeedbackOpt.isBest ? 660 : 220, this.selectedFeedbackOpt.isBest ? 'sine' : 'square', 0.12);
-          this.renderCraftingModal(player);
-        });
-      });
-
-      // 발명품 제작 버튼 이벤트 연결
-      document.getElementById('btn-craft-submit')?.addEventListener('click', () => {
-        if (!this.selectedFeedbackOpt?.isBest) return;
-        this.executeCraft(player, window.gameInstance?.particleSys);
-      });
-
-      // 발명품 분해 버튼 이벤트 연결
-      document.getElementById('btn-craft-dismantle')?.addEventListener('click', () => {
-        const btn = document.getElementById('btn-craft-dismantle');
-        if (btn && !btn.dataset.armed) {
-          btn.dataset.armed = '1';
-          btn.innerHTML = '⚠️ 한 번 더 누르면 분해 (전직 상태면 견습 발명가로 돌아가요)';
-          setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.innerHTML = '♻️ 자원 분해 (100% 회수)'; } }, 4000);
-          return;
-        }
-        this.dismantleItem(r, player, window.gameInstance?.particleSys);
-      });
-    }
-
-    // =========================================================================
-    // 2. 우측 초대형 발명품 쇼케이스 무대 (#craft-large-visual-box) 렌더링
-    // =========================================================================
-    const rightVisual = document.getElementById('craft-large-visual-box');
-    if (rightVisual) {
-      let roleDescRight = '';
-      if (r.id === 'steam_hammer') roleDescRight = '🛠️ 마이스터 메카닉 전직';
-      else if (r.id === 'pulley_rope') roleDescRight = '🏗️ 스마트 아키텍트 전직';
-      else if (r.id === 'hover_booster') roleDescRight = '🛹 키네틱 파일럿 전직';
-      else if (r.id === 'railgun') roleDescRight = '📡 사이버 네티시스트 전직';
-      else if (r.id === 'bio_capsule') roleDescRight = '🌱 바이오 가드너 전직';
-      else if (r.id === 'flint_axe') roleDescRight = '🪓 공격력 +12 강화';
-      else if (r.id === 'emp_disruptor') roleDescRight = '📡 제어 기술 도구';
-
-      rightVisual.innerHTML = `
-        <span class="craft-visual-badge">Stage ${r.stage} 발명품</span>
-        <div class="craft-huge-icon-circle">${r.icon}</div>
-        <div class="craft-visual-name">${r.name.split('[')[0].trim()}</div>
-        <div class="craft-visual-role">${roleDescRight}</div>
-      `;
-    }
-
-    // =========================================================================
-    // 3. 하단 발명품 선택 썸네일 캐러셀 바 (#craft-carousel-cards-list) 렌더링
-    // =========================================================================
-    const carouselContainer = document.getElementById('craft-carousel-cards-list');
-    if (carouselContainer) {
-      carouselContainer.innerHTML = '';
-      this.recipes.forEach((item, idx) => {
-        const itemCrafted = player.craftedItems.has(item.id);
-        const itemHasMats = this.checkMaterials(item, player);
-        const isSelected = (idx === this.currentIdx);
-
-        let statusTag = '';
-        if (itemCrafted) {
-          statusTag = `<span class="thumb-status-tag tag-crafted">완료</span>`;
-        } else if (itemHasMats) {
-          statusTag = `<span class="thumb-status-tag tag-ready">가능</span>`;
-        } else {
-          statusTag = `<span class="thumb-status-tag tag-need">부족</span>`;
-        }
-
-        const thumbCard = document.createElement('div');
-        thumbCard.className = `maple-thumb-card ${isSelected ? 'selected' : ''}`;
-        thumbCard.innerHTML = `
-          ${isSelected ? '<span class="badge-selected-tag">선택</span>' : ''}
-          ${statusTag}
-          <div class="thumb-craft-icon">${item.icon}</div>
-          <div class="thumb-name">${item.name.split('[')[0].trim()}</div>
-          <div class="thumb-craft-sub">${item.category.split('(')[0].trim().replace(/^\d+\.\s*/, '')}</div>
-        `;
-
-        thumbCard.addEventListener('click', () => {
-          if (this.currentIdx !== idx) {
-            this.selectRecipeIndex(idx, player);
-          }
-        });
-
-        carouselContainer.appendChild(thumbCard);
-      });
-    }
+      this.dismantleItem(r, player, window.gameInstance?.particleSys);
+    });
   }
 
   executeCraft(player, particleSys) {
@@ -21889,10 +21739,613 @@ html.touch-mode #modal-ts-settings input[type=range]{height:28px}
 .btn-boss-quiz-portal{background:var(--v3-accent) !important;color:var(--v3-accent-ink) !important;border:none !important;border-radius:12px !important;box-shadow:none !important;font:800 15px var(--v3-ui) !important;animation:none !important}
 .boss-quiz-footer{background:transparent !important;border-top:1px solid var(--v3-line) !important}
 .boss-quiz-hint-text{color:var(--v3-muted) !important;font-family:var(--v3-ui) !important}
+
+/* 공작소 v3: 목록 + 3단계 */
+#modal-crafting .maple-craft-select-frame{width:980px !important;max-width:980px !important;height:auto !important;max-height:800px}
+#modal-crafting .maple-craft-sub-tag,#modal-crafting .maple-craft-artwork-stage,#modal-crafting .maple-craft-carousel-bar{display:none !important}
+#modal-crafting .maple-craft-stage{display:block !important;padding:0 !important;height:auto !important}
+#modal-crafting .maple-craft-info-card{all:unset;display:block;width:100%}
+.v3c{display:grid;grid-template-columns:230px 1fr;min-height:560px;font-family:var(--v3-ui);color:var(--v3-text)}
+.v3c-list{display:flex;flex-direction:column;gap:4px;padding:14px;border-right:1px solid var(--v3-line);overflow-y:auto;max-height:640px}
+.v3c-item{all:unset;box-sizing:border-box;display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.v3c-item i{grid-row:1/3;font-style:normal;font-size:22px;text-align:center}
+.v3c-item span{font:600 14px var(--v3-ui);color:var(--v3-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3c-item em{font:600 11.5px var(--v3-ui);font-style:normal;color:var(--v3-muted)}
+.v3c-item.st-ready em{color:var(--v3-accent2)}
+.v3c-item.st-done em{color:var(--v3-ok)}
+.v3c-item.st-need{opacity:.7}
+.v3c-item:hover{background:var(--v3-surface)}
+.v3c-item.on{background:var(--v3-surface);border-color:var(--v3-accent);opacity:1}
+.v3c-main{padding:22px 28px;display:flex;flex-direction:column;gap:18px}
+.v3c-head{display:flex;align-items:center;gap:16px}
+.v3c-icon{width:64px;height:64px;border-radius:18px;background:var(--v3-surface);border:1px solid var(--v3-line2);display:flex;align-items:center;justify-content:center;font-size:34px}
+.v3c-head h2{font:800 24px var(--v3-ui);margin:0;color:var(--v3-text)}
+.v3c-head p{font:500 14px var(--v3-ui);margin:4px 0 0;color:var(--v3-muted)}
+.v3c-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.v3c-steps li{display:flex;gap:14px;padding:14px 16px;border-radius:14px;background:var(--v3-surface);border:1px solid var(--v3-line)}
+.v3c-steps li.cur{border-color:rgba(240,181,68,.6)}
+.v3c-steps li.wait{opacity:.5}
+.v3c-num{width:28px;height:28px;flex:none;border-radius:50%;background:var(--v3-surface2);color:var(--v3-muted);font:800 14px var(--v3-ui);display:flex;align-items:center;justify-content:center}
+.v3c-steps li.cur .v3c-num{background:var(--v3-accent);color:var(--v3-accent-ink)}
+.v3c-steps li.done .v3c-num{background:var(--v3-ok);color:#06240f;font-size:0}
+.v3c-steps li.done .v3c-num::after{content:'✓';font-size:14px}
+.v3c-body{flex:1;min-width:0}
+.v3c-body h4{font:700 15.5px var(--v3-ui);margin:3px 0 10px;color:var(--v3-text)}
+.v3c-body h4 small{font:600 12px var(--v3-ui);color:var(--v3-dim);margin-left:6px}
+.v3c-mats{display:flex;flex-wrap:wrap;gap:8px}
+.v3c-mat{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:var(--v3-surface2);border:1px solid rgba(248,113,113,.45);font:600 14px var(--v3-ui)}
+.v3c-mat i{font-style:normal}
+.v3c-mat b{color:var(--v3-bad);font-weight:800}
+.v3c-mat.ok{border-color:rgba(74,222,128,.5)}
+.v3c-mat.ok b{color:var(--v3-ok)}
+.v3c-q{font:600 15px/1.5 var(--v3-ui);margin:0 0 10px;color:#d5dce7}
+.v3c-opts{display:flex;flex-direction:column;gap:6px}
+.v3c-opts .craft-fb-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--v3-surface2);border:1px solid var(--v3-line2);cursor:pointer;font:500 14.5px var(--v3-ui);color:var(--v3-text)}
+.v3c-opts .craft-fb-btn:hover{border-color:var(--v3-accent)}
+.v3c-opts .craft-fb-letter{width:22px;height:22px;flex:none;border-radius:50%;background:var(--v3-surface);color:var(--v3-accent2);font:800 12px var(--v3-ui);display:flex;align-items:center;justify-content:center}
+.v3c-opts .craft-fb-btn.fb-correct{border-color:var(--v3-ok);background:rgba(74,222,128,.1)}
+.v3c-opts .craft-fb-btn.fb-wrong{border-color:var(--v3-bad);background:rgba(248,113,113,.1)}
+.v3c-note{font:500 14px/1.5 var(--v3-ui);color:var(--v3-muted);margin:8px 0 0}
+.v3c-note.ok{color:#86efac !important}.v3c-note.bad{color:#fca5a5 !important}
+.v3c .btn-maple-craft-advance{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:14px;border-radius:12px;background:var(--v3-accent);color:var(--v3-accent-ink);font:800 17px var(--v3-ui);cursor:pointer}
+.v3c .btn-maple-craft-advance:hover{background:var(--v3-accent2)}
+.v3c .btn-maple-craft-advance:disabled{background:var(--v3-surface2);color:var(--v3-muted);cursor:default}
+.v3c .btn-maple-craft-dismantle{all:unset;display:block;margin:10px auto 0;font:600 13px var(--v3-ui);color:var(--v3-muted);cursor:pointer;text-decoration:underline}
 /* --- 휴대폰 --- */
 html.touch-mode #quest-tracker{right:14px !important;width:250px !important;transform:scale(1.05) !important}
 html.touch-mode .prologue-overlay-box{transform:none}
 </style>
+<script id="techstory-fx-v3">
+/* 테크스토리 스킬 이펙트 v3: 빛 번짐, 충격파, 베기 궤적, 광선, 번개, 파편을 캔버스로 직접 그립니다. */
+(() => {
+  const TAU = Math.PI * 2;
+  const R = (a, b) => a + Math.random() * (b - a);
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const PAL = {
+    novice:   ['#ffd166', '#ff9f1c', '#fff6d8'],
+    mechanic: ['#ff8a3d', '#ffd166', '#fff1d6'],
+    architect:['#38bdf8', '#7dd3fc', '#e6f8ff'],
+    pilot:    ['#22d3ee', '#f472b6', '#ffffff'],
+    cyber:    ['#a855f7', '#38bdf8', '#f3ecff'],
+    bio:      ['#4ade80', '#f472b6', '#eefff3']
+  };
+  const NAMES = {
+    novice: ['스팀 해머', '전자기 레일건', '초신성 폭발'],
+    mechanic: ['스팀 앤빌 지진파', '마그마 기어 오버드라이브', '팩토리 융단 폭격'],
+    architect: ['홀로그램 나노 큐브', '에코 세이프티 배리어', '청사진 대붕괴'],
+    pilot: ['제트 소닉 슬래시', '볼텍스 토네이도', '하이퍼드라이브'],
+    cyber: ['광자 펄스 레일건', '바이너리 매트릭스', '매트릭스 오버로드'],
+    bio: ['가시 덩굴 채찍', '꽃가루 폭풍', '세계수 옴니-블룸']
+  };
+
+  // 색별 빛 번짐 스프라이트 캐시 (매 프레임 그라디언트를 만들지 않도록)
+  const glowCache = new Map();
+  const glowSprite = (color) => {
+    let c = glowCache.get(color);
+    if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.18, color); gr.addColorStop(0.5, color + '55'); gr.addColorStop(1, color + '00');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    glowCache.set(color, c); return c;
+  };
+  const softCache = new Map();
+  const softSprite = (color) => { // 연기처럼 가장자리만 흐린 원
+    let c = softCache.get(color); if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, color); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    softCache.set(color, c); return c;
+  };
+  const glow = (ctx, x, y, r, color, a = 1) => { if (r <= 0 || a <= 0) return; const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, a) * 0.85; ctx.drawImage(glowSprite(color), x - r, y - r, r * 2, r * 2); ctx.globalCompositeOperation = op; };
+
+  const FX = { list: [], parts: [], flash: null, banner: null };
+  window.TSFX = FX;
+  const add = (o) => { if (FX.list.length > 260) FX.list.shift(); o.t = 0; FX.list.push(o); return o; };
+  const part = (o) => { if (FX.parts.length > 480) FX.parts.splice(0, 40); o.age = 0; FX.parts.push(o); };
+
+  // ===== 기본 재료 =====
+  const sparks = (x, y, n, pal, spd = 9, opt = {}) => {
+    for (let i = 0; i < n; i++) {
+      const a = opt.dir != null ? opt.dir + R(-opt.spread, opt.spread) : R(0, TAU);
+      const v = R(spd * 0.35, spd);
+      part({ k: 'streak', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: opt.g ?? 0.25, drag: 0.92, life: R(18, 32), w: R(1.6, 3), c: pal[i % 2], c2: pal[2] });
+    }
+  };
+  const embers = (x, y, n, pal, spd = 3, opt = {}) => {
+    for (let i = 0; i < n; i++) {
+      const a = R(0, TAU), v = R(0.3, spd);
+      part({ k: 'dot', x: x + R(-opt.spread || 0, opt.spread || 0), y: y + R(-(opt.spreadY || 0), opt.spreadY || 0), vx: Math.cos(a) * v, vy: Math.sin(a) * v - (opt.up || 0.6), g: -0.02, drag: 0.97, life: R(30, 60), r: R(3, 7), c: pal[i % 3] });
+    }
+  };
+  const shards = (x, y, n, color, spd = 8) => {
+    for (let i = 0; i < n; i++) {
+      const a = R(-Math.PI * 0.95, -Math.PI * 0.05), v = R(spd * 0.4, spd);
+      part({ k: 'shard', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.45, drag: 0.98, life: R(30, 50), s: R(3, 7), rot: R(0, TAU), vr: R(-0.4, 0.4), c: color });
+    }
+  };
+  const dust = (x, y, n, spread = 60) => {
+    for (let i = 0; i < n; i++) part({ k: 'smoke', x: x + R(-spread, spread), y: y - R(0, 10), vx: R(-1.6, 1.6), vy: R(-1.4, -0.2), g: -0.01, drag: 0.96, life: R(40, 70), r: R(14, 30), c: 'rgba(120,96,72,0.55)' });
+  };
+  const impact = (x, y, pal, s = 1) => {
+    add({ k: 'glow', x, y, r0: 30 * s, r1: 110 * s, c: pal[0], dur: 16, a: 1 });
+    add({ k: 'glow', x, y, r0: 14 * s, r1: 46 * s, c: pal[2], dur: 10, a: 1 });
+    add({ k: 'ring', x, y, r0: 10 * s, r1: 120 * s, w: 7 * s, c: pal[1], dur: 18, sq: 1 });
+    sparks(x, y, Math.round(14 * s), pal, 10 * s);
+  };
+  const shake = (d, i) => window.gameInstance?.camera?.shake?.(d, i);
+
+  // ===== 스킬별 연출 =====
+  const SK = {};
+  // 지면 강타 (스팀 해머 / 앤빌)
+  SK.mechanic_anvil = (s, pal) => {
+    const x = s.x, gy = s.y;
+    add({ k: 'pillar', x, y: gy, h: 420, w: 70, c: pal[0], c2: pal[2], dur: 22 });
+    add({ k: 'ring', x, y: gy, r0: 20, r1: 260, w: 10, c: pal[0], dur: 26, sq: 0.22 });
+    add({ k: 'ring', x, y: gy, r0: 10, r1: 170, w: 6, c: pal[2], dur: 18, sq: 0.22, delay: 4 });
+    add({ k: 'cracks', x, y: gy, n: 7, len: 150, c: pal[0], dur: 40 });
+    add({ k: 'glow', x, y: gy - 10, r0: 60, r1: 220, c: pal[0], dur: 20, a: 1 });
+    sparks(x, gy - 6, 34, pal, 13, { dir: -Math.PI / 2, spread: 1.2, g: 0.45 });
+    shards(x, gy - 4, 18, '#8b5a2b', 11);
+    dust(x, gy, 10, 90);
+    embers(x, gy - 30, 16, pal, 3, { spread: 60, up: 1.2 });
+  };
+  SK.steam_hammer = SK.mechanic_anvil;
+  // 불타는 톱니바퀴가 앞으로 굴러감
+  SK.mechanic_gears = (s, pal) => {
+    for (let i = 0; i < 3; i++) add({ k: 'gear', x: s.x, y: s.y - 10 - i * 26, f: s.facing, vx: 10 + i * 2.2, r: 38 - i * 6, c: pal[0], c2: pal[1], dur: 40, delay: i * 5, spin: 0.35 + i * 0.1 });
+    add({ k: 'glow', x: s.x, y: s.y - 30, r0: 40, r1: 120, c: pal[0], dur: 14, a: 0.9 });
+  };
+  // 홀로그램 큐브: 앞쪽에서 펼쳐졌다가 접히며 폭발
+  SK.architect_matrix = (s, pal) => {
+    const cx = s.x + s.facing * 170;
+    add({ k: 'cube', x: cx, y: s.y, size: 120, c: pal[0], c2: pal[2], dur: 34 });
+    add({ k: 'grid', x: cx, y: s.y + 60, w: 320, c: pal[0], dur: 34 });
+    add({ k: 'glow', x: cx, y: s.y, r0: 20, r1: 200, c: pal[0], dur: 30, a: 0.8, delay: 18 });
+    add({ k: 'ring', x: cx, y: s.y, r0: 20, r1: 210, w: 8, c: pal[1], dur: 18, sq: 1, delay: 20 });
+    add({ k: 'call', delay: 20, fn: () => sparks(cx, s.y, 26, pal, 12) });
+  };
+  // 육각 보호막
+  SK.architect_barrier = (s, pal) => {
+    const p = window.gameInstance?.player;
+    add({ k: 'dome', follow: p, x: s.x, y: s.y, r: 96, c: pal[0], c2: pal[2], dur: 60 });
+    add({ k: 'ring', follow: p, x: s.x, y: s.y, r0: 20, r1: 260, w: 6, c: pal[1], dur: 22, sq: 1 });
+    embers(s.x, s.y, 20, pal, 2.5, { spread: 70, spreadY: 50, up: 0.8 });
+  };
+  // 초음속 슬래시: 큰 초승달 궤적 + 음속 고리
+  SK.pilot_sonic = (s, pal) => {
+    add({ k: 'slash', x: s.x - s.facing * 20, y: s.y, f: s.facing, r: 120, th: 34, c: pal[0], c2: pal[2], dur: 16, a0: -1.25, a1: 1.15 });
+    add({ k: 'slash', x: s.x + s.facing * 40, y: s.y, f: s.facing, r: 100, th: 22, c: pal[1], c2: pal[2], dur: 16, a0: -1.0, a1: 1.0, delay: 4 });
+    for (let i = 0; i < 4; i++) add({ k: 'ring', x: s.x + s.facing * (40 + i * 70), y: s.y, r0: 10, r1: 70 - i * 8, w: 4, c: pal[2], dur: 18, sq: 1, xs: 0.35, delay: i * 2 });
+    add({ k: 'speed', x: s.x, y: s.y, f: s.facing, len: 380, n: 16, c: pal[0], dur: 18 });
+    sparks(s.x + s.facing * 160, s.y, 20, pal, 12, { dir: s.facing === 1 ? 0 : Math.PI, spread: 0.6, g: 0.05 });
+  };
+  // 회오리
+  SK.pilot_cyclone = (s, pal) => {
+    add({ k: 'tornado', x: s.x + s.facing * 60, y: s.y, f: s.facing, vx: 6.5, h: 230, c: pal[0], c2: pal[1], dur: 42 });
+    dust(s.x + s.facing * 60, s.y + 10, 6, 40);
+  };
+  // 레일건: 충전 후 두꺼운 광선 + 주변 번개
+  SK.cyber_railgun = (s, pal) => {
+    const len = 760;
+    add({ k: 'glow', x: s.x, y: s.y, r0: 10, r1: 70, c: pal[1], dur: 8, a: 1 });
+    add({ k: 'beam', x: s.x, y: s.y, f: s.facing, len, th: 38, c: pal[0], c2: pal[2], dur: 28, delay: 4 });
+    add({ k: 'ring', x: s.x + s.facing * 10, y: s.y, r0: 6, r1: 80, w: 6, c: pal[2], dur: 14, sq: 1, xs: 0.4, delay: 4 });
+    for (let i = 0; i < 3; i++) add({ k: 'bolt', x1: s.x, y1: s.y, x2: s.x + s.facing * len, y2: s.y + R(-20, 20), amp: 26, c: pal[1], dur: 22, delay: 5 + i * 3 });
+    add({ k: 'call', delay: 5, fn: () => { sparks(s.x + s.facing * 30, s.y, 18, pal, 10, { dir: s.facing === 1 ? 0 : Math.PI, spread: 0.5, g: 0.05 }); } });
+  };
+  SK.railgun = SK.cyber_railgun;
+  // 바이너리 매트릭스: 데이터 비 + 대상에게 번개
+  SK.cyber_matrix = (s, pal) => {
+    const cx = s.x + s.facing * 140;
+    add({ k: 'grid', x: cx, y: s.y + 40, w: 380, c: pal[1], dur: 38 });
+    for (let i = 0; i < 26; i++) part({ k: 'bit', x: cx + R(-200, 200), y: s.y - R(120, 260), vx: 0, vy: R(6, 11), g: 0, drag: 1, life: R(22, 34), s: R(6, 11), c: pal[i % 2] });
+    const tg = targets(s.x, s.facing, 420);
+    tg.slice(0, 6).forEach((m, i) => add({ k: 'bolt', x1: cx, y1: s.y - 200, x2: m.x, y2: m.y, amp: 30, c: pal[i % 2], dur: 18, delay: 8 + i * 3, hit: true, pal }));
+  };
+  // 가시 덩굴: 땅에서 가시가 줄지어 솟음
+  SK.bio_thornbloom = (s, pal) => {
+    for (let i = 0; i < 7; i++) add({ k: 'thorn', x: s.x + s.facing * (30 + i * 52), y: s.y + 8, h: 110 + i * 14 + R(-12, 12), f: s.facing, c: '#16a34a', c2: pal[0], dur: 34, delay: i * 2.5 });
+    add({ k: 'call', delay: 8, fn: () => petals(s.x + s.facing * 180, s.y - 40, 18, pal) });
+  };
+  // 꽃가루 폭풍: 잎과 꽃잎이 소용돌이
+  SK.bio_hurricane = (s, pal) => {
+    const cx = s.x + s.facing * 150;
+    add({ k: 'vortex', x: cx, y: s.y, r: 130, c: pal[0], c2: pal[1], dur: 42 });
+    for (let i = 0; i < 44; i++) part({ k: 'orbit', cx, cy: s.y, a: R(0, TAU), rad: R(20, 140), va: R(0.12, 0.22), vr: R(-0.6, 0.6), life: R(30, 44), s: R(4, 8), c: i % 3 === 0 ? pal[1] : pal[0], x: cx, y: s.y });
+  };
+  const petals = (x, y, n, pal) => { for (let i = 0; i < n; i++) part({ k: 'leaf', x: x + R(-60, 60), y: y + R(-20, 20), vx: R(-2, 2), vy: R(-3, -0.5), g: 0.06, drag: 0.98, life: R(40, 70), s: R(4, 8), rot: R(0, TAU), vr: R(-0.2, 0.2), c: i % 2 ? pal[1] : pal[0] }); };
+
+  // ===== 궁극기 =====
+  const onScreen = () => {
+    const g = window.gameInstance; if (!g) return [];
+    const cam = g.camera || { x: 0, y: 0 }; const W = g.canvas?.width || 1280;
+    const arr = [...(g.monsters || []), ...(g.boss ? [g.boss] : [])];
+    return arr.filter(m => m && (m.isAlive || (m.respawnTimer ?? 0) > 240) && m.x + m.width > cam.x - 40 && m.x < cam.x + W + 40)
+      .map(m => ({ x: m.x + m.width / 2, y: m.y + m.height / 2, top: m.y, w: m.width, h: m.height }));
+  };
+  const targets = (x, f, reach) => onScreen().filter(m => f === 1 ? (m.x > x - 20 && m.x < x + reach) : (m.x < x + 20 && m.x > x - reach)).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
+  const ultBase = (s, pal, job) => {
+    FX.flash = { c: pal[2], t: 0, dur: 16, a: 0.5 };
+    FX.vignette = { c: pal[0], t: 0, dur: 70 };
+    add({ k: 'glow', x: s.x, y: s.y, r0: 40, r1: 420, c: pal[0], dur: 30, a: 1 });
+    add({ k: 'ring', x: s.x, y: s.y, r0: 30, r1: 900, w: 16, c: pal[0], dur: 34, sq: 1 });
+    add({ k: 'ring', x: s.x, y: s.y, r0: 20, r1: 700, w: 8, c: pal[2], dur: 28, sq: 1, delay: 6 });
+    add({ k: 'rays', x: s.x, y: s.y, n: 14, len: 520, c: pal[0], dur: 40 });
+  };
+  const STRIKE = {
+    mechanic: (m, pal, d) => { add({ k: 'meteor', x: m.x, y: m.y, c: pal[0], c2: pal[2], dur: 22 + d, delay: d, fall: 22, onHit: () => { impact(m.x, m.y, pal, 1.3); shards(m.x, m.y, 8, '#7c4a1e', 9); } }); },
+    architect: (m, pal, d) => { add({ k: 'pillar', x: m.x, y: m.y + m.h / 2, h: 700, w: 90, c: pal[0], c2: pal[2], dur: 26, delay: d }); add({ k: 'hex', x: m.x, y: m.y, r: 70, c: pal[1], dur: 30, delay: d }); add({ k: 'call', delay: d + 4, fn: () => impact(m.x, m.y, pal, 1.1) }); },
+    pilot: (m, pal, d) => { for (let i = 0; i < 3; i++) add({ k: 'cut', x: m.x, y: m.y, ang: R(0, Math.PI), len: 220, c: i % 2 ? pal[1] : pal[0], c2: pal[2], dur: 14, delay: d + i * 3 }); add({ k: 'call', delay: d + 6, fn: () => impact(m.x, m.y, pal, 1) }); },
+    cyber: (m, pal, d) => { add({ k: 'bolt', x1: m.x + R(-60, 60), y1: m.y - 520, x2: m.x, y2: m.y, amp: 46, c: pal[0], dur: 20, delay: d, w: 5 }); add({ k: 'bolt', x1: m.x + R(-60, 60), y1: m.y - 520, x2: m.x, y2: m.y, amp: 30, c: pal[1], dur: 16, delay: d + 3 }); add({ k: 'call', delay: d + 2, fn: () => impact(m.x, m.y, pal, 1.2) }); },
+    bio: (m, pal, d) => { add({ k: 'pillar', x: m.x, y: m.y + m.h / 2, h: 600, w: 70, c: pal[0], c2: pal[2], dur: 30, delay: d }); add({ k: 'bloom', x: m.x, y: m.y + m.h / 2, r: 80, c: pal[1], c2: pal[0], dur: 40, delay: d }); add({ k: 'call', delay: d + 4, fn: () => { impact(m.x, m.y, pal, 1); petals(m.x, m.y, 10, pal); } }); },
+    novice: (m, pal, d) => { add({ k: 'call', delay: d, fn: () => impact(m.x, m.y, pal, 1.4) }); }
+  };
+  const ult = (job) => (s, pal) => {
+    ultBase(s, pal, job);
+    onScreen().forEach((m, i) => (STRIKE[job] || STRIKE.novice)(m, pal, 6 + i * 3));
+    if (job === 'bio') add({ k: 'call', delay: 4, fn: () => embers(s.x, s.y, 40, pal, 4, { spread: 300, spreadY: 120, up: 1.2 }) });
+    if (job === 'novice') add({ k: 'glow', x: s.x, y: s.y, r0: 100, r1: 900, c: pal[2], dur: 36, a: 0.8, delay: 4 });
+  };
+  ['mechanic', 'architect', 'pilot', 'cyber', 'bio', 'novice'].forEach(j => SK['ult_' + j] = ult(j));
+
+  // 기본 공격 베기 궤적
+  FX.attack = (pl) => {
+    const job = PAL[pl.job] ? pl.job : 'novice', pal = PAL[job];
+    const x = pl.x + pl.width / 2 + pl.facing * 26, y = pl.y + pl.height * 0.45;
+    FX.swing = (FX.swing || 0) + 1;
+    const flip = FX.swing % 2 ? 1 : -1;
+    add({ k: 'slash', x, y, f: pl.facing, r: 78, th: 20, c: pal[0], c2: pal[2], dur: 11, a0: -1.2 * flip, a1: 1.0 * flip });
+  };
+  // 피격 지점 (데미지 숫자가 뜰 때)
+  let hitBudget = 0;
+  FX.hit = (x, y, crit) => {
+    if (hitBudget > 10) return; hitBudget++;
+    const pl = window.gameInstance?.player; const pal = PAL[pl?.job] || PAL.novice;
+    const hp = crit ? ['#ff5d5d', '#ffd166', '#fff3d6'] : ['#ffffff', pal[0], '#ffffff'];
+    add({ k: 'glow', x, y, r0: 14, r1: crit ? 70 : 46, c: hp[1], dur: 10, a: 0.95 });
+    add({ k: 'star', x, y, r: crit ? 52 : 34, c: hp[0], c2: hp[2], dur: 8, rot: R(0, 1) });
+    sparks(x, y, crit ? 10 : 6, hp, crit ? 9 : 7);
+  };
+  // 스킬 이름 표시
+  FX.callout = (pl, slot) => {
+    const job = PAL[pl.job] ? pl.job : 'novice';
+    const name = (NAMES[job] || NAMES.novice)[slot];
+    if (slot === 2) FX.banner = { text: name, pal: PAL[job], t: 0, dur: 90 };
+    else add({ k: 'label', follow: pl, text: name, c: PAL[job][0], dur: 50 });
+  };
+  const SLOT_S = new Set(['mechanic_gears', 'architect_barrier', 'pilot_cyclone', 'cyber_matrix', 'bio_hurricane']);
+  FX.spawnSkill = (skill, pl) => {
+    const job = PAL[pl.job] ? pl.job : 'novice';
+    const fn = SK[skill.type];
+    if (!fn) return false;
+    const s = { x: skill.x, y: skill.y, facing: skill.facing || pl.facing || 1 };
+    if (skill.type.startsWith('ult_')) { shake(30, 14); FX.callout(pl, 2); }
+    else FX.callout(pl, (SLOT_S.has(skill.type) || (job === 'novice' && /railgun/.test(skill.type))) ? 1 : 0);
+    fn(s, PAL[skill.type.startsWith('ult_') ? skill.type.slice(4) : job] || PAL[job]);
+    return true;
+  };
+
+  // ===== 그리기 =====
+  const drawPrim = (ctx, o, k, cam) => {
+    const X = (o.follow ? o.follow.x + o.follow.width / 2 : o.x) - cam.x;
+    const Y = (o.follow ? o.follow.y + o.follow.height * 0.5 : o.y) - cam.y;
+    const fade = 1 - k;
+    switch (o.k) {
+      case 'glow': glow(ctx, X, Y, o.r0 + (o.r1 - o.r0) * ease(k), o.c, o.a * fade); break;
+      case 'ring': {
+        const r = o.r0 + (o.r1 - o.r0) * ease(k);
+        ctx.globalAlpha = fade; ctx.strokeStyle = o.c; ctx.lineWidth = Math.max(0.5, o.w * fade);
+        ctx.beginPath(); ctx.ellipse(X, Y, r * (o.xs || 1), r * o.sq, 0, 0, TAU); ctx.stroke();
+        ctx.globalAlpha = fade * 0.5; ctx.lineWidth = Math.max(0.5, o.w * fade * 2.4); ctx.stroke();
+        break;
+      }
+      case 'slash': {
+        const sweep = ease(Math.min(1, k * 1.8));
+        const a0 = o.a0, a1 = o.a0 + (o.a1 - o.a0) * sweep;
+        ctx.save(); ctx.translate(X, Y); ctx.scale(o.f, 1);
+        const steps = 18;
+        for (let pass = 0; pass < 2; pass++) {
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) { const a = a0 + (a1 - a0) * i / steps; const th = o.th * Math.sin(Math.PI * i / steps) * (pass ? 0.4 : 1); const rr = o.r + th * 0.5; i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+          for (let i = steps; i >= 0; i--) { const a = a0 + (a1 - a0) * i / steps; const th = o.th * Math.sin(Math.PI * i / steps) * (pass ? 0.4 : 1); const rr = o.r - th * 0.5; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+          ctx.closePath(); ctx.globalAlpha = fade * (pass ? 1 : 0.85); ctx.fillStyle = pass ? o.c2 : o.c; ctx.fill();
+        }
+        const ea = a1; glow(ctx, Math.cos(ea) * o.r, Math.sin(ea) * o.r, o.th * 1.6, o.c, fade);
+        ctx.restore(); break;
+      }
+      case 'beam': {
+        const grow = Math.min(1, k * 4), thin = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
+        const L = o.len * ease(grow), th = o.th * thin * (1 + Math.sin(o.t * 1.7) * 0.08);
+        ctx.save(); ctx.translate(X, Y); ctx.scale(o.f, 1);
+        ctx.globalAlpha = 0.28 * thin; ctx.fillStyle = o.c; ctx.fillRect(0, -th * 1.3, L, th * 2.6);
+        ctx.globalAlpha = 0.9 * thin; ctx.fillRect(0, -th * 0.55, L, th * 1.1);
+        ctx.globalAlpha = thin; ctx.fillStyle = o.c2; ctx.fillRect(0, -th * 0.22, L, th * 0.44);
+        glow(ctx, 0, 0, th * 2.6, o.c, thin); glow(ctx, L, 0, th * 2.2, o.c, thin);
+        ctx.restore(); break;
+      }
+      case 'pillar': {
+        const w = o.w * (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8 * 0.85);
+        const gr = ctx.createLinearGradient(0, Y - o.h, 0, Y);
+        gr.addColorStop(0, o.c + '00'); gr.addColorStop(0.6, o.c + 'aa'); gr.addColorStop(1, o.c2);
+        ctx.globalAlpha = fade; ctx.fillStyle = gr; ctx.fillRect(X - w / 2, Y - o.h, w, o.h);
+        ctx.fillStyle = o.c2; ctx.globalAlpha = fade * 0.9; ctx.fillRect(X - w * 0.12, Y - o.h * 0.8, w * 0.24, o.h * 0.8);
+        glow(ctx, X, Y, w * 1.4, o.c, fade); break;
+      }
+      case 'bolt': {
+        if (!o.pts || o.t % 3 < 1) {
+          o.pts = []; const n = 10;
+          for (let i = 0; i <= n; i++) { const q = i / n; o.pts.push([o.x1 + (o.x2 - o.x1) * q + (i && i < n ? R(-o.amp, o.amp) : 0), o.y1 + (o.y2 - o.y1) * q + (i && i < n ? R(-o.amp, o.amp) * 0.6 : 0)]); }
+        }
+        if (o.hit && !o.didHit) { o.didHit = true; impact(o.x2, o.y2, o.pal, 0.8); }
+        for (const [lw, a, col] of [[(o.w || 3) * 3.5, 0.35, o.c], [o.w || 3, 1, o.c], [1.2, 1, '#ffffff']]) {
+          ctx.globalAlpha = fade * a; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.beginPath();
+          o.pts.forEach(([px, py], i) => i ? ctx.lineTo(px - cam.x, py - cam.y) : ctx.moveTo(px - cam.x, py - cam.y)); ctx.stroke();
+        }
+        glow(ctx, o.x2 - cam.x, o.y2 - cam.y, 50, o.c, fade); break;
+      }
+      case 'cracks': {
+        if (!o.rays) o.rays = Array.from({ length: o.n }, (_, i) => ({ a: (i % 2 ? 1 : -1) * R(0.05, 0.35) + (i % 2 ? 0 : Math.PI), l: R(0.5, 1) * o.len }));
+        ctx.globalAlpha = fade; ctx.strokeStyle = o.c; ctx.lineWidth = 3;
+        for (const r of o.rays) { const L = r.l * ease(Math.min(1, k * 3)); ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X + Math.cos(r.a) * L, Y + Math.sin(r.a) * L * 0.25); ctx.stroke(); }
+        break;
+      }
+      case 'gear': {
+        const gx = X + o.f * o.vx * o.t, gy = Y;
+        ctx.save(); ctx.translate(gx, gy); ctx.rotate(o.t * o.spin * o.f);
+        glow(ctx, 0, 0, o.r * 2.6, o.c, fade);
+        ctx.globalAlpha = fade; ctx.fillStyle = o.c2; ctx.strokeStyle = '#fff1d6'; ctx.lineWidth = 2;
+        ctx.beginPath(); const T = 10;
+        for (let i = 0; i < T * 2; i++) { const a = i / (T * 2) * TAU; const rr = i % 2 ? o.r : o.r * 1.28; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = o.c; ctx.beginPath(); ctx.arc(0, 0, o.r * 0.45, 0, TAU); ctx.fill();
+        ctx.restore();
+        if (o.t % 2 < 1) part({ k: 'streak', x: gx + cam.x, y: gy + cam.y, vx: -o.f * R(2, 5), vy: R(-2, 0.5), g: 0.2, drag: 0.92, life: 16, w: 2, c: o.c, c2: '#fff1d6' });
+        break;
+      }
+      case 'cube': {
+        const unfold = k < 0.55 ? ease(k / 0.55) : 1, crush = k > 0.55 ? (k - 0.55) / 0.45 : 0;
+        const sz = o.size * (0.4 + unfold * 0.6) * (1 - crush * 0.7);
+        ctx.save(); ctx.translate(X, Y); ctx.rotate(o.t * 0.06);
+        ctx.globalAlpha = fade; ctx.strokeStyle = o.c; ctx.lineWidth = 2.5;
+        const h = sz / 2, d = sz * 0.3;
+        ctx.strokeRect(-h, -h, sz, sz); ctx.strokeRect(-h + d, -h - d, sz, sz);
+        [[-h, -h], [h, -h], [h, h], [-h, h]].forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a + d, b - d); ctx.stroke(); });
+        ctx.globalAlpha = fade * 0.18; ctx.fillStyle = o.c; ctx.fillRect(-h, -h, sz, sz);
+        glow(ctx, 0, 0, sz, o.c, fade * 0.7);
+        ctx.restore(); break;
+      }
+      case 'grid': {
+        ctx.save(); ctx.globalAlpha = fade * 0.6 * Math.min(1, k * 4); ctx.strokeStyle = o.c; ctx.lineWidth = 1.2;
+        const w = o.w * ease(Math.min(1, k * 2.5));
+        for (let i = -6; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(X + i * w / 12, Y); ctx.lineTo(X + i * w / 6, Y + 26); ctx.stroke(); }
+        for (let j = 0; j < 3; j++) { ctx.beginPath(); ctx.moveTo(X - w / 2 - j * w / 12, Y + j * 9); ctx.lineTo(X + w / 2 + j * w / 12, Y + j * 9); ctx.stroke(); }
+        ctx.restore(); break;
+      }
+      case 'dome': {
+        const pop = Math.min(1, k * 6), r = o.r * (0.7 + 0.3 * ease(pop)) + Math.sin(o.t * 0.3) * 2;
+        ctx.save(); ctx.translate(X, Y);
+        ctx.globalAlpha = fade * 0.16; ctx.fillStyle = o.c; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+        ctx.globalAlpha = fade * 0.9; ctx.strokeStyle = o.c2; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+        ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = o.c; ctx.lineWidth = 1.2;
+        for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + o.t * 0.02; hexPath(ctx, Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.28); ctx.stroke(); }
+        hexPath(ctx, 0, 0, r * 0.28); ctx.stroke();
+        ctx.restore(); break;
+      }
+      case 'hex': { ctx.globalAlpha = fade; ctx.strokeStyle = o.c; ctx.lineWidth = 3; hexPath(ctx, X, Y, o.r * ease(Math.min(1, k * 3))); ctx.stroke(); break; }
+      case 'speed': {
+        if (!o.ls) o.ls = Array.from({ length: o.n }, () => ({ dy: R(-60, 60), l: R(60, 180), o: R(0, 1) }));
+        ctx.save(); ctx.translate(X, Y); ctx.scale(o.f, 1); ctx.strokeStyle = o.c; ctx.lineWidth = 2;
+        for (const l of o.ls) { const x0 = (l.o + k) * o.len - 80; ctx.globalAlpha = fade * 0.8; ctx.beginPath(); ctx.moveTo(x0, l.dy); ctx.lineTo(x0 + l.l, l.dy); ctx.stroke(); }
+        ctx.restore(); break;
+      }
+      case 'tornado': {
+        const tx = X + o.f * o.vx * o.t, rise = Math.min(1, k * 4);
+        ctx.save(); ctx.translate(tx, Y);
+        for (let i = 0; i < 9; i++) {
+          const yy = -i * o.h / 9 * rise, rw = 22 + i * 11;
+          ctx.globalAlpha = fade * 0.35; ctx.strokeStyle = i % 2 ? o.c2 : o.c; ctx.lineWidth = 12;
+          ctx.beginPath(); ctx.ellipse(0, yy, rw, rw * 0.24, 0, o.t * 0.5 + i, o.t * 0.5 + i + Math.PI * 1.4); ctx.stroke();
+          ctx.globalAlpha = fade; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+        glow(ctx, 0, -o.h * 0.4 * rise, 70, o.c, fade * 0.7);
+        ctx.restore();
+        if (o.t % 2 < 1) part({ k: 'streak', x: tx + cam.x + R(-30, 30), y: Y + cam.y - R(0, o.h), vx: R(-4, 4), vy: R(-3, -1), g: 0, drag: 0.9, life: 14, w: 2, c: o.c, c2: '#ffffff' });
+        break;
+      }
+      case 'thorn': {
+        const g2 = k < 0.25 ? ease(k / 0.25) : 1, sink = k > 0.7 ? (k - 0.7) / 0.3 : 0;
+        const h = o.h * g2 * (1 - sink);
+        ctx.save(); ctx.translate(X, Y); ctx.scale(o.f, 1);
+        ctx.globalAlpha = 1 - sink; ctx.fillStyle = o.c; ctx.strokeStyle = o.c2; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-18, 0); ctx.quadraticCurveTo(-8, -h * 0.5, 10, -h); ctx.quadraticCurveTo(5, -h * 0.45, 18, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        glow(ctx, 8, -h, 26, o.c2, (1 - sink) * 0.9);
+        ctx.restore(); break;
+      }
+      case 'vortex': {
+        ctx.save(); ctx.translate(X, Y);
+        for (let i = 0; i < 5; i++) { const rr = o.r * (0.3 + i * 0.18) * ease(Math.min(1, k * 3)); ctx.strokeStyle = i % 2 ? o.c2 : o.c; ctx.beginPath(); ctx.ellipse(0, 0, rr, rr * 0.6, 0, o.t * 0.25 + i, o.t * 0.25 + i + 2.4); ctx.globalAlpha = fade * 0.35; ctx.lineWidth = 12; ctx.stroke(); ctx.globalAlpha = fade; ctx.lineWidth = 4; ctx.stroke(); }
+        glow(ctx, 0, 0, o.r * 0.9, o.c, fade * 0.6); ctx.restore(); break;
+      }
+      case 'bloom': {
+        ctx.save(); ctx.translate(X, Y); const r = o.r * ease(Math.min(1, k * 2.5));
+        for (let i = 0; i < 6; i++) { ctx.rotate(TAU / 6); ctx.globalAlpha = fade * 0.8; ctx.fillStyle = i % 2 ? o.c : o.c2; ctx.beginPath(); ctx.ellipse(0, -r * 0.55, r * 0.22, r * 0.55, 0, 0, TAU); ctx.fill(); }
+        ctx.restore(); break;
+      }
+      case 'meteor': {
+        const fall = Math.min(1, o.t / o.fall);
+        const mx = X - 220 * (1 - fall), my = Y - 560 * (1 - fall);
+        if (fall < 1) {
+          ctx.globalAlpha = 0.6; ctx.strokeStyle = o.c; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(mx - 90, my - 230); ctx.lineTo(mx, my); ctx.stroke();
+          glow(ctx, mx, my, 50, o.c, 1); glow(ctx, mx, my, 20, o.c2, 1);
+        } else if (!o.done) { o.done = true; o.onHit && o.onHit(); }
+        break;
+      }
+      case 'cut': {
+        const L = o.len * ease(Math.min(1, k * 2.5));
+        ctx.save(); ctx.translate(X, Y); ctx.rotate(o.ang);
+        ctx.globalAlpha = fade; ctx.fillStyle = o.c; ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.quadraticCurveTo(0, -8 * fade, L / 2, 0); ctx.quadraticCurveTo(0, 8 * fade, -L / 2, 0); ctx.fill();
+        ctx.fillStyle = o.c2; ctx.fillRect(-L / 2, -1, L, 2); ctx.restore(); break;
+      }
+      case 'star': {
+        ctx.save(); ctx.translate(X, Y); ctx.rotate(o.rot); ctx.globalAlpha = fade; ctx.fillStyle = o.c2;
+        const r = o.r * (0.6 + 0.4 * ease(k));
+        for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.12, 0); ctx.lineTo(-r * 0.12, 0); ctx.fill(); }
+        ctx.restore(); break;
+      }
+      case 'rays': {
+        if (!o.as) o.as = Array.from({ length: o.n }, () => R(0, TAU));
+        ctx.save(); ctx.translate(X, Y); ctx.globalAlpha = fade * 0.5; ctx.fillStyle = o.c;
+        for (const a of o.as) { ctx.save(); ctx.rotate(a + o.t * 0.01); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(o.len * ease(k), -18); ctx.lineTo(o.len * ease(k), 18); ctx.closePath(); ctx.fill(); ctx.restore(); }
+        ctx.restore(); break;
+      }
+      case 'label': {
+        const up = ease(Math.min(1, k * 4)) * 16;
+        ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
+        ctx.font = '800 17px "Pretendard","Galmuri11",sans-serif'; ctx.textAlign = 'center';
+        const ty = Y - 78 - up; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(10,12,20,0.85)'; ctx.strokeText(o.text, X, ty);
+        ctx.fillStyle = '#ffffff'; ctx.fillText(o.text, X, ty);
+        ctx.fillStyle = o.c; ctx.fillRect(X - 22, ty + 7, 44, 2.5);
+        ctx.restore(); break;
+      }
+    }
+  };
+  const hexPath = (ctx, x, y, r) => { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + Math.PI / 6; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); };
+
+  const drawParts = (ctx, cam) => {
+    for (let i = FX.parts.length - 1; i >= 0; i--) {
+      const p = FX.parts[i]; p.age++;
+      if (p.age > p.life) { FX.parts.splice(i, 1); continue; }
+      const k = p.age / p.life, a = 1 - k;
+      if (p.k === 'orbit') { p.a += p.va; p.rad = Math.max(8, p.rad + p.vr); p.x = p.cx + Math.cos(p.a) * p.rad; p.y = p.cy + Math.sin(p.a) * p.rad * 0.55; }
+      else { p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy; }
+      const x = p.x - cam.x, y = p.y - cam.y;
+      if (p.k === 'streak') {
+        ctx.globalAlpha = a; ctx.strokeStyle = p.c; ctx.lineWidth = p.w * 2.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - p.vx * 2.6, y - p.vy * 2.6); ctx.stroke();
+        ctx.strokeStyle = p.c2; ctx.lineWidth = p.w * 0.8; ctx.stroke();
+      } else if (p.k === 'dot') { glow(ctx, x, y, p.r * 2.2, p.c, a); }
+      else if (p.k === 'bit') { ctx.globalAlpha = a; ctx.fillStyle = p.c; ctx.fillRect(x - p.s / 2, y - p.s / 2, p.s, p.s * 1.4); glow(ctx, x, y, p.s * 2, p.c, a * 0.6); }
+      else if (p.k === 'orbit') { glow(ctx, x, y, p.s * 2, p.c, a); }
+    }
+  };
+  const drawNormalParts = (ctx, cam) => { // 빛나지 않는 것들 (파편, 연기, 잎)
+    for (const p of FX.parts) {
+      const a = 1 - p.age / p.life, x = p.x - cam.x, y = p.y - cam.y;
+      if (p.k === 'shard') { p.rot += p.vr; ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot); ctx.globalAlpha = a; ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.7); ctx.restore(); }
+      else if (p.k === 'smoke') { ctx.globalAlpha = a * 0.8; const r = p.r * (1 + (1 - a)); ctx.drawImage(softSprite(p.c), x - r, y - r, r * 2, r * 2); }
+      else if (p.k === 'leaf') { p.rot += p.vr; ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot); ctx.globalAlpha = a; ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(0, 0, p.s, p.s * 0.45, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+    }
+  };
+
+  FX.draw = (ctx, cam) => {
+    hitBudget = Math.max(0, hitBudget - 0.5);
+    if (!FX.list.length && !FX.parts.length && !FX.flash && !FX.banner && !FX.vignette) return;
+    ctx.save();
+    drawNormalParts(ctx, cam);
+    ctx.globalCompositeOperation = 'source-over';
+    for (let i = FX.list.length - 1; i >= 0; i--) {
+      const o = FX.list[i];
+      if (o.delay > 0) { o.delay--; continue; }
+      o.t++;
+      if (o.k === 'call') { o.fn(); FX.list.splice(i, 1); continue; }
+      const k = Math.min(1, o.t / o.dur);
+      if (o.k !== 'label') drawPrim(ctx, o, k, cam);
+      if (o.t >= o.dur) FX.list.splice(i, 1);
+    }
+    drawParts(ctx, cam);
+    ctx.globalCompositeOperation = 'source-over';
+    for (const o of FX.list) if (o.k === 'label' && !(o.delay > 0)) drawPrim(ctx, o, Math.min(1, o.t / o.dur), cam);
+    const W = ctx.canvas.width, H = ctx.canvas.height;
+    if (FX.vignette) {
+      const v = FX.vignette; v.t++; const a = Math.sin(Math.min(1, v.t / v.dur) * Math.PI) * 0.55;
+      const gr = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.75);
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(5,8,20,1)');
+      ctx.globalAlpha = a; ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+      if (v.t >= v.dur) FX.vignette = null;
+    }
+    if (FX.flash) {
+      const f = FX.flash; f.t++; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = f.a * (1 - f.t / f.dur); ctx.fillStyle = f.c; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over'; if (f.t >= f.dur) FX.flash = null;
+    }
+    if (FX.banner) {
+      const b = FX.banner; b.t++; const k = b.t / b.dur;
+      const inK = ease(Math.min(1, b.t / 12)), outA = k > 0.8 ? (1 - k) / 0.2 : 1;
+      const y = H * 0.3;
+      ctx.globalAlpha = outA * 0.75; ctx.fillStyle = 'rgba(8,10,20,0.85)';
+      ctx.fillRect(0, y - 46, W, 92);
+      ctx.globalAlpha = outA; ctx.fillStyle = b.pal[0]; ctx.fillRect(W / 2 - 360 * inK, y - 46, 720 * inK, 3); ctx.fillRect(W / 2 - 360 * inK, y + 43, 720 * inK, 3);
+      ctx.font = '700 15px "Pretendard",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = b.pal[1]; ctx.fillText('궁극기', W / 2, y - 16);
+      ctx.font = '900 38px "Pretendard","Galmuri11",sans-serif';
+      const tx = W / 2 + (1 - inK) * 120;
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.strokeText(b.text, tx, y + 26);
+      const gr = ctx.createLinearGradient(0, y - 4, 0, y + 30); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, b.pal[0]);
+      ctx.fillStyle = gr; ctx.fillText(b.text, tx, y + 26);
+      if (b.t >= b.dur) FX.banner = null;
+    }
+    ctx.restore();
+  };
+
+  // ===== 게임에 연결 =====
+  const hook = () => {
+    const g = window.gameInstance; const P = g?.player?.constructor?.prototype; const PS = g?.particleSys?.constructor?.prototype;
+    if (!P || !PS) return false;
+    if (P._fx3) return true; P._fx3 = true;
+    // 스킬: 옛 이펙트 대신 새 이펙트를 그림
+    P.drawActiveSkills = function (ctx, camera) {
+      for (const s of this.activeSkills) if (!s._fx3) { s._fx3 = true; FX.spawnSkill(s, this); }
+    };
+    // 기본 공격 베기 궤적
+    const atk = P.executeAttack;
+    P.executeAttack = function () { const r = atk.apply(this, arguments); FX.attack(this); return r; };
+    P.drawAttackEffect = function () {};
+    // 피격 지점 빛
+    const dmg = PS.addDamage;
+    PS.addDamage = function (x, y, amount, isCrit) { const r = dmg.apply(this, arguments); if (typeof amount === 'number' && amount > 0) FX.hit(x, y + 34, isCrit); return r; };
+    // 영어 대문자 스킬 외침과 긴 궁극기 안내는 새 스킬 이름 표시로 대신함
+    const note = PS.addNotice;
+    PS.addNotice = function (x, y, text) { if (typeof text === 'string' && (/^[^가-힣]*[A-Z]{3,}[^가-힣]*$/.test(text) || text.includes('[전체 궁극기]'))) return; return note.apply(this, arguments); };
+    // 기존 불꽃 입자를 빛나게
+    PS.draw = function (ctx, camera) {
+      if (this.particles.length) {
+        ctx.save();
+        for (const p of this.particles) {
+          const a = Math.max(0, p.life), x = p.x - camera.x, y = p.y - camera.y;
+          if (String(p.color).startsWith('rgba')) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.drawImage(softSprite(p.color), x - p.size * 2, y - p.size * 2, p.size * 4, p.size * 4); }
+          else { ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y, p.size * 2.6, p.color, a); }
+        }
+        ctx.restore();
+      }
+      FX.draw(ctx, camera);
+      if (!this.damageTexts.length) return;
+      ctx.save(); ctx.textAlign = 'center';
+      for (const d of this.damageTexts) {
+        const x = d.x - camera.x, y = d.y - camera.y;
+        ctx.globalAlpha = Math.max(0, Math.min(1, d.life * 1.6));
+        if (d.isNotice) {
+          ctx.font = '700 16px "Pretendard","Galmuri11",sans-serif'; ctx.lineWidth = 4.5; ctx.strokeStyle = 'rgba(8,10,20,0.9)';
+          ctx.strokeText(d.amount, x, y); ctx.fillStyle = d.color || '#fef08a'; ctx.fillText(d.amount, x, y); continue;
+        }
+        const age = (d.isCritical ? 1 : 1) - d.life; const pop = age < 0.12 ? 1.5 - age / 0.12 * 0.5 : 1;
+        const fs = Math.round((d.isCritical ? 34 : 25) * pop);
+        ctx.font = `900 ${fs}px "Galmuri11","Pretendard",sans-serif`;
+        ctx.lineWidth = d.isCritical ? 7 : 5; ctx.strokeStyle = d.isCritical ? '#3a0a00' : '#141826'; ctx.lineJoin = 'round';
+        ctx.strokeText(d.amount, x, y);
+        const gr = ctx.createLinearGradient(0, y - fs, 0, y);
+        if (d.isCritical) { gr.addColorStop(0, '#fff3b0'); gr.addColorStop(0.5, '#ffb020'); gr.addColorStop(1, '#ff4d2e'); }
+        else { gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#ffe7a8'); }
+        ctx.fillStyle = gr; ctx.fillText(d.amount, x, y);
+        if (d.isCritical) { ctx.font = '800 11px "Pretendard",sans-serif'; ctx.fillStyle = '#ffd166'; ctx.fillText('CRITICAL', x, y - fs - 2); }
+      }
+      ctx.restore();
+    };
+    return true;
+  };
+  const boot = () => { if (!hook()) setTimeout(boot, 200); };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => setTimeout(boot, 0)); else setTimeout(boot, 0);
+})();
+</script>
 <script id="techstory-v3-js">
 (() => {
   const $ = id => document.getElementById(id);
