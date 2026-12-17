@@ -81,6 +81,9 @@
 
   // 모든 문파의 힘은 같다: 체력 100 · 일반 공격 같은 수치 · 초식1 합 11 · 초식2 합 10 (보통 초식은 내공 없이 · 강화는 1칸) · 필살 35 · 막기 깎임 0.7
   G.QS = 100 / 3; // 내공 한 칸 (모두 세 칸)
+  // 초식을 쓰면 필살 게이지가 줄어든다: 날리는 초식(암기·장풍·부채·독안개·진) 20, 몸으로 쓰는 초식 15
+  G.SKILL_COST = { melee: 15, ranged: 20 };
+  G.skillCost = (m) => (m.proj ? G.SKILL_COST.ranged : G.SKILL_COST.melee);
   G.SECTS = {
     hwasan: {
       key: 'hwasan', sprite: 'hwasan', name: '화산파', title: '매화검수', hanja: '華山', seal: '華',

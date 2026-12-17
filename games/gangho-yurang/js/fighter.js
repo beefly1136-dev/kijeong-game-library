@@ -226,7 +226,8 @@
       if (!m || (chainTo && !chainTo.includes(key))) return false;
       if (m.proj && !m.proj[0].zone && !m.proj[0].trap && game.projs && game.projs.some((p) => p.owner === this && !p.zone && !p.trap && !p.done)) { G.audio.play('deny'); game.fx.text(this.x, this.y - 470, '아직 날아가는 중', '#5e554c', 40); return false; }
       const ex = this.inp.guard && this.qi >= G.QS;
-      if (ex) this.qi -= G.QS;
+      if (ex) this.qi -= G.QS; // 강화 초식은 내공 한 칸
+      else this.qi = Math.max(0, this.qi - G.skillCost(m)); // 보통 초식도 필살 게이지를 조금 쓴다
       this.startMove(key, opp, game);
       this.ex = ex;
       if (ex) { game.fx.text(this.x, this.y - 520, '강화', '#a3241a', 60); G.audio.play('swingH'); game.flash = Math.max(game.flash, 0.3); }
@@ -237,7 +238,7 @@
     startMove(key, opp, game) {
       const m = this.sect.moves[key]; if (!m) return;
       if (game && game.onMoveStart) game.onMoveStart(this, key);
-      if (m.ult) this.qi = Math.max(0, this.qi - (m.cost || 100)); // 보통 초식은 내공이 들지 않는다
+      if (m.ult) this.qi = Math.max(0, this.qi - 100); // 필살은 게이지를 모두 쓴다 (보통 초식의 소모는 trySkill 에서)
       this.state = 'move'; this.t = 0; this.move = m; this.moveKey = key; this.mf = 0;
       this.ex = false; this.cmd = false;
       this.hitDone = m.hits.map(() => false); this.contact = false; this.connected = false; this.ultLink = false; this.swooshDone = {};
