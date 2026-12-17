@@ -7786,12 +7786,12 @@ window.gcScenes = (() => {
         <div class="prologue-header">
           <div class="prologue-title-area">
             <span class="prologue-leaf">📘</span>
-            <span class="prologue-header-text">테크스토리 세계관 & 교과 학습 안내</span>
+            <span class="prologue-header-text">모험 준비</span>
           </div>
           <div class="prologue-counter">
             <span id="story-chapter-badge">제 1 장 / 총 5 장</span>
           </div>
-          <button id="btn-prologue-skip" type="button" style="padding:6px 14px;border-radius:20px;border:1.5px solid #94a3b8;background:rgba(15,23,42,.75);color:#f8fafc;font-weight:700;font-size:14px;cursor:pointer">⏭ 건너뛰기</button>
+          <button id="btn-prologue-skip" type="button">건너뛰기 ⏭</button>
         </div>
 
         <div class="prologue-body" id="prologue-content-area">
@@ -7800,7 +7800,7 @@ window.gcScenes = (() => {
 
         <div class="prologue-footer">
           <button id="btn-prologue-prev" class="btn-prologue-nav btn-secondary" type="button">
-            ◀ 이전 이야기
+            ◀ 이전
           </button>
           <div class="prologue-page-dots" id="prologue-page-dots">
             <span class="dot active"></span>
@@ -7941,17 +7941,17 @@ window.gcScenes = (() => {
     <!-- Top Game Header Bar -->
     <header id="game-header">
       <div class="logo-area">
-        <span class="game-tag">기술·가정 연계 RPG</span>
-        <h1 class="game-title">테크스토리: 혁신의 연금술사</h1>
+        <h1 class="game-title">테크스토리</h1>
+        <span class="v3-area-chip" id="v3-area-chip">기어스프링 마을</span>
       </div>
       <div class="header-controls">
         <span class="badge-single" title="혼자서 모든 퀘스트와 보스전을 진행하는 1인 전용 게임">👤 1인용</span>
-        <button id="btn-settings" class="btn-retro" title="소리 크기, 마을 귀환, 조작법, 교사모드">⚙️ 설정</button>
-        <button id="btn-job-guide-top" class="btn-retro highlight-guide" title="5대 기술 영역 전직 도감 (단축키: K)">📚 전직도감</button>
-        <button id="btn-job-top" class="btn-retro highlight-job" title="5대 기술 영역 전직 (단축키: J)">🎖️ 전직소</button>
-        <button id="btn-bestiary-top" class="btn-retro" title="몬스터 도감 및 기술 교과 해설 (단축키: B)">📖 도감</button>
-        <button id="btn-crafting-top" class="btn-retro highlight" title="기술 시스템 조합소 열기 (단축키: C)">🔧 공작소</button>
-        <button id="btn-report-top" class="btn-retro highlight-report" title="학생 기술 탐구 성찰 보고서 열기" onclick="window.gameInstance?.openStudentReportModal()">📝 학습보고서</button>
+        <button id="btn-crafting-top" data-label="🔧 공작소" class="btn-retro v3-nav" title="공작소: 재료로 발명 도구 만들기 (C)"><i>🔧</i>공작소<kbd>C</kbd></button>
+        <button id="btn-job-top" data-label="🎖️ 전직소" class="btn-retro v3-nav" title="전직소: 직업 고르기 (J)"><i>🎖️</i>전직<kbd>J</kbd></button>
+        <button id="btn-bestiary-top" data-label="📖 몬스터 도감" class="btn-retro v3-nav" title="몬스터·직업 도감 (B)"><i>📖</i>도감<kbd>B</kbd></button>
+        <button id="btn-report-top" data-label="📝 학습 보고서" class="btn-retro v3-nav" title="학습 보고서 쓰기" onclick="window.gameInstance?.openStudentReportModal()"><i>📝</i>보고서</button>
+        <button id="btn-job-guide-top" data-label="📚 직업 도감" class="btn-retro v3-hidden" title="5대 기술 영역 전직 도감 (단축키: K)">📚 전직도감</button>
+        <button id="btn-settings" data-label="⚙️ 설정" class="btn-retro v3-icon" title="설정: 소리, 마을 귀환, 조작법, 교사모드" aria-label="설정">⚙️</button>
         <button id="btn-teacher-admin" class="btn-retro highlight-admin" title="교사 전용 수업 관리자 모드" onclick="window.gameInstance?.openTeacherPasswordModal()">🎓 교사모드</button>
         <button id="btn-help" class="btn-retro" title="조작법 및 게임 안내">❓ 조작법</button>
       </div>
@@ -7974,8 +7974,8 @@ window.gcScenes = (() => {
       <div id="quest-tracker" class="maple-box">
         <div class="tracker-header" id="tracker-header-bar">
           <div class="tracker-title-left">
-            <span>📜 기술 퀘스트</span>
-            <span class="quest-hint-key">[Q 또는 💡]</span>
+            <span>📜 지금 할 일</span>
+            <span class="quest-hint-key">Q</span>
           </div>
           <button id="btn-toggle-tracker" class="btn-tracker-toggle" title="퀘스트 창 접기/펼치기" type="button">➖</button>
         </div>
@@ -8056,12 +8056,12 @@ window.gcScenes = (() => {
           <div class="slot-icon jump-icon">👟</div>
           <span class="slot-name">점프</span>
         </div>
-        <div class="quickslot-item" data-key="Z">
+        <div class="quickslot-item v3-hidden" data-key="Z">
           <span class="key-badge">Z</span>
           <div class="slot-icon pickup-icon">🤲</div>
           <span class="slot-name">줍기</span>
         </div>
-        <div class="quickslot-item" data-key="Shift">
+        <div class="quickslot-item v3-hidden" data-key="Shift">
           <span class="key-badge">Shift</span>
           <div class="slot-icon dash-icon">💨</div>
           <span class="slot-name">부스터</span>
@@ -8083,7 +8083,7 @@ window.gcScenes = (() => {
           <div class="slot-icon ult-icon">
             <img src="assets/ef34703a680b381a6f3fe7a9.svg" alt="전체궁극기" class="ult-quickslot-img">
           </div>
-          <span class="slot-name">전체궁극기</span>
+          <span class="slot-name">궁극기</span>
           <div class="cooldown-overlay hidden" id="cd-d"></div>
           <div class="cooldown-timer-text hidden" id="cd-timer-d">30s</div>
         </div>
@@ -8092,12 +8092,12 @@ window.gcScenes = (() => {
           <div class="slot-icon potion-icon">🧪</div>
           <span class="slot-name" id="potion-label">포션(10)</span>
         </div>
-        <div class="quickslot-item highlight-slot" data-key="C" id="slot-craft">
+        <div class="quickslot-item v3-hidden highlight-slot" data-key="C" id="slot-craft">
           <span class="key-badge">C</span>
           <div class="slot-icon craft-icon">⚙️</div>
           <span class="slot-name">공작소</span>
         </div>
-        <div class="quickslot-item" data-key="Q" id="slot-quest-bulb">
+        <div class="quickslot-item v3-hidden" data-key="Q" id="slot-quest-bulb">
           <span class="key-badge">Q</span>
           <div class="slot-icon bulb-icon">💡</div>
           <span class="slot-name">퀘스트</span>
@@ -8106,8 +8106,8 @@ window.gcScenes = (() => {
 
       <!-- Right EXP & Utility Buttons -->
       <div class="hud-utilities">
-        <button id="btn-inventory-open" class="btn-hud">🎒 가방 [I]</button>
-        <button id="btn-job-hud" class="btn-hud btn-hud-job">🎖️ 전직 [J]</button>
+        <button id="btn-inventory-open" class="btn-hud" title="가방 (I)"><i>🎒</i>가방<kbd>I</kbd></button>
+        <button id="btn-job-hud" class="btn-hud btn-hud-job v3-hidden">🎖️ 전직 [J]</button>
       </div>
 
       <!-- Bottom Global EXP Bar -->
@@ -8124,8 +8124,8 @@ window.gcScenes = (() => {
         <div class="maple-craft-header">
           <div class="maple-craft-title-group">
             <span class="maple-craft-top-icon">🔧</span>
-            <span class="maple-craft-main-title">기술 시스템 발명소</span>
-            <span class="maple-craft-sub-tag">문제 해결 4단계: 투입 ➔ 과정 ➔ 산출 ➔ 되먹임</span>
+            <span class="maple-craft-main-title">공작소</span>
+            <span class="maple-craft-sub-tag">투입 → 과정 → 산출 → 되먹임</span>
           </div>
           <div class="maple-craft-header-right">
             <button class="btn-maple-close" id="btn-close-crafting" type="button" title="닫기 [ESC]">✕</button>
@@ -8202,7 +8202,7 @@ window.gcScenes = (() => {
             💡 마우스로 <strong>[다음 이야기 ▶]</strong> 버튼 또는 대화 선택지를 클릭하세요.
           </div>
           <div class="npc-dialogue-btn-row">
-            <button id="btn-dialogue-next" class="btn-dialogue-action primary" type="button">다음 이야기 ▶ (마우스 클릭)</button>
+            <button id="btn-dialogue-next" class="btn-dialogue-action primary" type="button">다음 ▶</button>
             <button id="btn-dialogue-close" class="btn-dialogue-action secondary" type="button">대화 마치기 [ESC]</button>
           </div>
         </div>
@@ -8251,11 +8251,11 @@ window.gcScenes = (() => {
         <div class="maple-job-header">
           <div class="maple-job-title-group">
             <span class="maple-leaf-icon">🎖️</span>
-            <span class="maple-job-main-title">직업 선택 및 전직 (Job Advancement)</span>
-            <span class="maple-job-sub-tag">중등 기술·가정 5대 핵심 영역</span>
+            <span class="maple-job-main-title">전직소</span>
+            <span class="maple-job-sub-tag">5대 기술 영역 중 하나를 골라요</span>
           </div>
           <div class="maple-job-header-right">
-            <span class="maple-version-badge">Ver. 1.2.286</span>
+            
             <button class="btn-maple-close" id="btn-close-job" type="button" title="닫기 [ESC]">✕</button>
           </div>
         </div>
@@ -8396,7 +8396,7 @@ window.gcScenes = (() => {
               <div class="controls-guide-badge">✨ 신입 발명가 가이드</div>
             </div>
             <div class="controls-guide-tip">
-              💡 상단 <strong>[❓ 조작법]</strong> 버튼으로 언제든 다시 볼 수 있습니다.
+              ⚙️ 설정에서 언제든 다시 볼 수 있어요.
             </div>
           </div>
           <div class="controls-guide-right">
@@ -8684,10 +8684,10 @@ window.gcScenes = (() => {
     <div id="modal-student-report" class="modal-backdrop hidden">
       <div class="modal-window student-report-modal">
         <div class="modal-header report-header no-print">
-          <h2>📝 중학교 기술·가정 1학년 기술 혁신 탐구 성찰 보고서</h2>
+          <h2>📝 학습 보고서</h2>
           <div class="report-header-actions">
-            <button id="btn-report-download-pdf" class="btn-report-action pdf" type="button">📄 PDF 파일로 저장 (인쇄)</button>
-            <button id="btn-report-download-jpg" class="btn-report-action jpg" type="button">🖼️ JPG 이미지로 저장</button>
+            <button id="btn-report-download-pdf" class="btn-report-action pdf" type="button">📄 PDF 저장</button>
+            <button id="btn-report-download-jpg" class="btn-report-action jpg" type="button">🖼️ 이미지 저장</button>
             <button class="btn-close" id="btn-close-student-report">&times;</button>
           </div>
         </div>
@@ -15115,7 +15115,7 @@ class TownNPC {
 
     ctx.save();
     ctx.font = 'bold 12.5px "Galmuri11", sans-serif';
-    const tagText = '💬 [클릭하여 대화하기]';
+    const tagText = this.isNearPlayer ? '💬 대화하기' : '💬';
     const tagW = ctx.measureText(tagText).width + 18;
     const tagH = 24;
 
@@ -15148,20 +15148,20 @@ class TownNPC {
     const nameY = ry + this.height + 6;
     ctx.save();
     ctx.font = 'bold 13px "Galmuri11", sans-serif';
-    const fullText = `${this.name} [${this.role}]`;
-    const plateW = ctx.measureText(fullText).width + 20;
+    const fullText = this.name;
+    const plateW = ctx.measureText(fullText).width + 22;
     const plateH = 22;
     const plateX = centerX - plateW / 2;
 
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 1.8;
+    ctx.fillStyle = 'rgba(15, 21, 34, 0.86)';
+    ctx.strokeStyle = 'rgba(240, 181, 68, 0.75)';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.roundRect(plateX, nameY, plateW, plateH, 6);
+    ctx.roundRect(plateX, nameY, plateW, plateH, 11);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = '#ffe2a3';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(fullText, centerX, nameY + plateH / 2);
@@ -15569,260 +15569,110 @@ class CraftingSystem {
 
     const r = this.recipes[this.currentIdx];
     this.selectedRecipe = r;
-
     const isCrafted = player.craftedItems.has(r.id);
     const hasMaterials = this.checkMaterials(r, player);
+    const short = n => String(n || '').split('[')[0].trim();
+    const GOAL = {
+      steam_hammer: '마이스터 메카닉 전직 도구', pulley_rope: '스마트 아키텍트 전직 도구', hover_booster: '키네틱 파일럿 전직 도구',
+      railgun: '사이버 네티시스트 전직 도구', bio_capsule: '바이오 가드너 전직 도구', flint_axe: '공격력 +12', emp_disruptor: '몬스터 마비 · 보스 방어 -40%'
+    };
 
-    let missingCount = 0;
-    for (const [matId, qty] of Object.entries(r.materials)) {
-      if ((player.inventory[matId] || 0) < qty) missingCount++;
+    const card = document.getElementById('maple-craft-info-card');
+    if (!card) return;
+
+    // 왼쪽: 발명품 목록 (아이콘, 이름, 상태 점만)
+    const listHtml = this.recipes.map((it, idx) => {
+      const done = player.craftedItems.has(it.id);
+      const ready = !done && this.checkMaterials(it, player);
+      const st = done ? 'done' : (ready ? 'ready' : 'need');
+      const stTxt = done ? '완성' : (ready ? '만들 수 있음' : '');
+      return `<button type="button" class="v3c-item ${idx === this.currentIdx ? 'on' : ''} st-${st}" data-idx="${idx}">
+        <i>${it.icon}</i><span>${short(it.name)}</span>${stTxt ? `<em>${stTxt}</em>` : ''}</button>`;
+    }).join('');
+
+    // 1단계: 재료
+    const mats = Object.entries(r.materials).map(([id, q]) => {
+      const has = player.inventory[id] || 0;
+      const m = MaterialMeta[id] || { name: id, icon: '📦' };
+      return `<span class="v3c-mat ${has >= q ? 'ok' : ''}"><i>${m.icon}</i>${m.name}<b>${Math.min(has, q)}/${q}</b></span>`;
+    }).join('');
+
+    // 2단계: 되먹임 질문 (재료가 모였을 때만)
+    let step2 = '';
+    if (isCrafted) {
+      step2 = `<p class="v3c-note ok">✓ ${r.fbExplain || '되먹임 완료'}</p>`;
+    } else if (!hasMaterials) {
+      step2 = `<p class="v3c-note">재료를 다 모으면 열려요.</p>`;
+    } else {
+      const q = String(r.feedbackQuestion || '').replace(/^되먹임\(Feedback\):\s*/, '').trim();
+      step2 = `<p class="v3c-q">${q}</p><div class="v3c-opts">` + r.feedbackOptions.map((o, i) => {
+        const sel = this.selectedFeedbackOpt === o;
+        const cls = sel ? (o.isBest ? ' fb-correct' : ' fb-wrong') : '';
+        return `<button type="button" class="craft-fb-btn${sel ? ' selected' : ''}${cls}" data-idx="${i}"><span class="craft-fb-letter">${String.fromCharCode(65 + i)}</span><span class="craft-fb-text">${o.text.replace(/^[A-Z]\.\s*/, '')}</span></button>`;
+      }).join('') + `</div>`;
+      if (this.selectedFeedbackOpt) {
+        step2 += this.selectedFeedbackOpt.isBest
+          ? `<p class="v3c-note ok">✓ ${r.fbExplain || '좋은 개선안이에요!'}</p>`
+          : `<p class="v3c-note bad">${r.fbHint || '다시 생각해 봐요.'}</p>`;
+      }
     }
 
-    // =========================================================================
-    // 1. 좌측 메이플 양피지 인포 패널 (#maple-craft-info-card) 렌더링
-    // =========================================================================
-    const leftCard = document.getElementById('maple-craft-info-card');
-    if (leftCard) {
-      // 1-1. 상단 뱃지 행
-      let statusRibbonHtml = '';
-      if (isCrafted) {
-        statusRibbonHtml = `<span class="craft-status-ribbon ribbon-crafted">✅ 발명 완성</span>`;
-      } else if (hasMaterials) {
-        statusRibbonHtml = `<span class="craft-status-ribbon ribbon-ready">⚡ 즉시 제작 가능</span>`;
-      } else {
-        statusRibbonHtml = `<span class="craft-status-ribbon ribbon-need">❌ 재료 ${missingCount}종 부족</span>`;
+    // 3단계: 만들기
+    const canCraft = !isCrafted && hasMaterials && !!this.selectedFeedbackOpt?.isBest;
+    let btnText = '🛠️ 만들기';
+    if (isCrafted) btnText = '✓ 완성했어요';
+    else if (!hasMaterials) btnText = '🔒 재료가 부족해요';
+    else if (!this.selectedFeedbackOpt?.isBest) btnText = '위 질문에 답하면 만들 수 있어요';
+    const step3 = `<button class="btn-maple-craft-advance" id="btn-craft-submit" type="button" ${canCraft ? '' : 'disabled'}>${btnText}</button>` +
+      (isCrafted ? `<button class="btn-maple-craft-dismantle" id="btn-craft-dismantle" type="button">♻️ 분해해서 재료 돌려받기</button>` : '');
+
+    const stepCls = n => {
+      const cur = isCrafted ? 4 : (!hasMaterials ? 1 : (!this.selectedFeedbackOpt?.isBest ? 2 : 3));
+      return n < cur ? 'done' : (n === cur ? 'cur' : 'wait');
+    };
+
+    card.innerHTML = `
+      <div class="v3c">
+        <nav class="v3c-list">${listHtml}</nav>
+        <section class="v3c-main">
+          <header class="v3c-head">
+            <div class="v3c-icon">${r.icon}</div>
+            <div><h2>${short(r.name)}</h2><p>${GOAL[r.id] || ''}</p></div>
+          </header>
+          <ol class="v3c-steps">
+            <li class="${stepCls(1)}"><div class="v3c-num">1</div><div class="v3c-body"><h4>재료 모으기 <small>투입</small></h4><div class="v3c-mats">${mats}</div></div></li>
+            <li class="${stepCls(2)}"><div class="v3c-num">2</div><div class="v3c-body"><h4>문제 고치기 <small>되먹임</small></h4>${step2}</div></li>
+            <li class="${stepCls(3)}"><div class="v3c-num">3</div><div class="v3c-body"><h4>만들기 <small>과정 → 산출</small></h4>${step3}</div></li>
+          </ol>
+        </section>
+      </div>`;
+
+    card.querySelectorAll('.v3c-item').forEach(b => b.addEventListener('click', () => {
+      const i = +b.dataset.idx; if (i !== this.currentIdx) this.selectRecipeIndex(i, player);
+    }));
+    card.querySelectorAll('.craft-fb-btn').forEach(btn => btn.addEventListener('click', () => {
+      if (player.craftedItems.has(r.id)) return;
+      this.selectedFeedbackOpt = r.feedbackOptions[parseInt(btn.dataset.idx, 10)];
+      player.fbLog = player.fbLog || {};
+      const log = player.fbLog[r.id] || (player.fbLog[r.id] = { tries: 0, ok: false });
+      if (!log.ok) { log.tries++; if (this.selectedFeedbackOpt.isBest) log.ok = true; }
+      if (window.AudioSys?.playTone) AudioSys.playTone(this.selectedFeedbackOpt.isBest ? 660 : 220, this.selectedFeedbackOpt.isBest ? 'sine' : 'square', 0.12);
+      this.renderCraftingModal(player);
+    }));
+    document.getElementById('btn-craft-submit')?.addEventListener('click', () => {
+      if (!this.selectedFeedbackOpt?.isBest) return;
+      this.executeCraft(player, window.gameInstance?.particleSys);
+    });
+    document.getElementById('btn-craft-dismantle')?.addEventListener('click', () => {
+      const btn = document.getElementById('btn-craft-dismantle');
+      if (btn && !btn.dataset.armed) {
+        btn.dataset.armed = '1';
+        btn.innerHTML = '⚠️ 한 번 더 누르면 분해 (전직 중이면 견습 발명가로 돌아가요)';
+        setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.innerHTML = '♻️ 분해해서 재료 돌려받기'; } }, 4000);
+        return;
       }
-
-      // 1-2. 연계 전직 역할 설명
-      let roleDesc = '';
-      if (r.id === 'steam_hammer') roleDesc = '마이스터 메카닉 전직 도구 [1스테이지 보스 공략 필수]';
-      else if (r.id === 'pulley_rope') roleDesc = '스마트 아키텍트 전직 도구 [2스테이지 고소 지형 극복 필수]';
-      else if (r.id === 'hover_booster') roleDesc = '키네틱 파일럿 전직 도구 [3스테이지 부유 기동 필수]';
-      else if (r.id === 'railgun') roleDesc = '사이버 네티시스트 전직 도구 [4스테이지 초고속 타격 필수]';
-      else if (r.id === 'bio_capsule') roleDesc = '바이오 가드너 전직 도구 [5스테이지 생명 정화 필수]';
-      else if (r.id === 'flint_axe') roleDesc = '인류 최초 석기 도구: 기본 공격력 +12';
-      else if (r.id === 'emp_disruptor') roleDesc = '통신·제어 기술: 화면 전체 몬스터 일시 마비 & 보스 방어력 -40%';
-
-      // 1-3. 투입 재료 칩 생성 (글씨는 크게, 불필요한 부가 설명 제거)
-      let matChipsHtml = '';
-      for (const [matId, qty] of Object.entries(r.materials)) {
-        const has = player.inventory[matId] || 0;
-        const isOk = has >= qty;
-        const meta = MaterialMeta[matId] || { name: matId, icon: '📦' };
-        matChipsHtml += `
-          <span class="craft-mat-chip ${isOk ? 'chip-ok' : 'chip-need'}">
-            <span class="chip-ico">${meta.icon}</span>
-            <span class="chip-name">${meta.name}</span>
-            <strong class="chip-qty">${qty}개</strong>
-            <span class="chip-have">(보유 ${has}개)</span>
-            <span class="chip-mark">${isOk ? '✅' : '❌'}</span>
-          </span>
-        `;
-      }
-
-      // 1-4. 되먹임(Feedback) 선택지 버튼 생성 (정답 유추 방지: 보너스 힌트 텍스트 완전 제거!)
-      let feedbackButtonsHtml = '';
-      r.feedbackOptions.forEach((opt, idx) => {
-        const letter = String.fromCharCode(65 + idx); // A, B, C
-        const isSelected = (this.selectedFeedbackOpt === opt);
-        const resultCls = isSelected ? (opt.isBest ? ' fb-correct' : ' fb-wrong') : '';
-        feedbackButtonsHtml += `
-          <button class="craft-fb-btn ${isSelected ? 'selected' : ''}${resultCls}" data-idx="${idx}" type="button">
-            <span class="craft-fb-letter">${letter}</span>
-            <span class="craft-fb-text">${opt.text.replace(/^[A-Z]\.\s*/, '')}</span>
-          </button>
-        `;
-      });
-      // 고른 개선안의 결과를 공작소 창 안에 바로 보여 줍니다. (정답일 때만 제작 가능)
-      if (this.selectedFeedbackOpt && !isCrafted) {
-        feedbackButtonsHtml += this.selectedFeedbackOpt.isBest
-          ? `<div class="craft-fb-result ok">✅ <b>좋은 개선안이에요!</b> ${r.fbExplain || ''}</div>`
-          : `<div class="craft-fb-result no">❌ <b>다시 생각해 봐요.</b> ${r.fbHint || ''} <span class="craft-fb-free">재료는 쓰이지 않았어요. 다른 개선안을 골라 보세요.</span></div>`;
-      } else if (isCrafted && r.fbExplain) {
-        feedbackButtonsHtml += `<div class="craft-fb-result ok">✅ <b>되먹임 완료.</b> ${r.fbExplain}</div>`;
-      }
-
-      // 1-5. 액션 버튼 행
-      let actionBtnsHtml = '';
-      if (isCrafted) {
-        actionBtnsHtml = `
-          <div class="craft-action-btns-row">
-            <button class="btn-maple-craft-advance" disabled type="button">✅ 이미 발명 완성 완료</button>
-            <button class="btn-maple-craft-dismantle" id="btn-craft-dismantle" type="button">♻️ 자원 분해 (100% 회수)</button>
-          </div>
-        `;
-      } else {
-        const canCraft = hasMaterials && !!this.selectedFeedbackOpt?.isBest;
-        let btnText = `🛠️ [${r.name.split('[')[0].trim()}] 발명품 제작하기`;
-        if (!hasMaterials) btnText = `🔒 필수 원자재 부족 (몬스터 수집 필요)`;
-        else if (!this.selectedFeedbackOpt) btnText = `💡 4단계 되먹임(Feedback) 개선안을 위에서 선택하세요`;
-        else if (!this.selectedFeedbackOpt.isBest) btnText = `🔁 더 좋은 개선안을 골라야 제작할 수 있어요`;
-
-        actionBtnsHtml = `
-          <div class="craft-action-btns-row">
-            <button class="btn-maple-craft-advance" id="btn-craft-submit" ${!canCraft ? 'disabled' : ''} type="button">
-              ${btnText}
-            </button>
-          </div>
-        `;
-      }
-
-      leftCard.innerHTML = `
-        <!-- 상단 1: 대형 타이틀 및 카테고리/상태 뱃지 -->
-        <div class="craft-card-top-group">
-          <div class="craft-header-main-row">
-            <div class="craft-title-wrap">
-              <span class="craft-category-ribbon">${r.category.split('(')[0].trim()}</span>
-              <h2 class="craft-title-ko">${r.icon} ${r.name.split('[')[0].trim()}</h2>
-            </div>
-            <div class="craft-header-status-wrap">
-              ${statusRibbonHtml}
-            </div>
-          </div>
-          <div class="craft-header-sub-row">
-            <span class="craft-sub-role-badge">🎓 ${roleDesc}</span>
-          </div>
-        </div>
-
-        <!-- 상단 2: 해결할 문제 (인간의 결핍) -->
-        <div class="craft-need-box">
-          <div class="craft-need-label">📌 해결할 문제 (인간의 결핍):</div>
-          <div class="craft-need-text">${r.need.replace('인간의 결핍:', '').trim()}</div>
-        </div>
-
-        <!-- 기술 시스템 4단계 보드 (투입 ➔ 과정 ➔ 산출 ➔ 되먹임) -->
-        <div class="craft-pipeline-summary">
-          <!-- 1. 투입 -->
-          <div class="craft-stage-mini-row">
-            <span class="craft-mini-tag tag-input">1. 투입</span>
-            <div class="craft-materials-chips">
-              ${matChipsHtml}
-            </div>
-          </div>
-
-          <!-- 2. 과정 & 3. 산출 -->
-          <div class="craft-stage-mini-row">
-            <span class="craft-mini-tag tag-process">2·3. 과정·산출</span>
-            <div class="craft-duo-compact">
-              <span class="process-text">⚙️ ${r.processDesc}</span>
-              <span class="arrow-sep">➔</span>
-              <span class="output-text">🎁 <strong>${r.outputDesc}</strong></span>
-            </div>
-          </div>
-
-          <!-- 4. 되먹임 -->
-          <div class="craft-fb-box">
-            <div class="craft-fb-q-line">
-              <span class="craft-mini-tag tag-feedback">4. 되먹임</span>
-              <span class="craft-fb-question">💡 ${r.feedbackQuestion.replace('되먹임(Feedback):', '').trim()}</span>
-            </div>
-            <div class="craft-fb-options">
-              ${feedbackButtonsHtml}
-            </div>
-          </div>
-        </div>
-
-        <!-- 하단 액션 버튼 -->
-        <div class="craft-card-action-bar">
-          ${actionBtnsHtml}
-        </div>
-      `;
-
-      // 되먹임 옵션 버튼 이벤트 연결
-      leftCard.querySelectorAll('.craft-fb-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const optIdx = parseInt(btn.dataset.idx, 10);
-          if (player.craftedItems.has(r.id)) return;
-          this.selectedFeedbackOpt = r.feedbackOptions[optIdx];
-          // 학습보고서 참고 카드용 기록: 몇 번 만에 최적의 되먹임을 찾았는지
-          player.fbLog = player.fbLog || {};
-          const log = player.fbLog[r.id] || (player.fbLog[r.id] = { tries: 0, ok: false });
-          if (!log.ok) { log.tries++; if (this.selectedFeedbackOpt.isBest) log.ok = true; }
-          if (window.AudioSys?.playTone) AudioSys.playTone(this.selectedFeedbackOpt.isBest ? 660 : 220, this.selectedFeedbackOpt.isBest ? 'sine' : 'square', 0.12);
-          this.renderCraftingModal(player);
-        });
-      });
-
-      // 발명품 제작 버튼 이벤트 연결
-      document.getElementById('btn-craft-submit')?.addEventListener('click', () => {
-        if (!this.selectedFeedbackOpt?.isBest) return;
-        this.executeCraft(player, window.gameInstance?.particleSys);
-      });
-
-      // 발명품 분해 버튼 이벤트 연결
-      document.getElementById('btn-craft-dismantle')?.addEventListener('click', () => {
-        const btn = document.getElementById('btn-craft-dismantle');
-        if (btn && !btn.dataset.armed) {
-          btn.dataset.armed = '1';
-          btn.innerHTML = '⚠️ 한 번 더 누르면 분해 (전직 상태면 견습 발명가로 돌아가요)';
-          setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.innerHTML = '♻️ 자원 분해 (100% 회수)'; } }, 4000);
-          return;
-        }
-        this.dismantleItem(r, player, window.gameInstance?.particleSys);
-      });
-    }
-
-    // =========================================================================
-    // 2. 우측 초대형 발명품 쇼케이스 무대 (#craft-large-visual-box) 렌더링
-    // =========================================================================
-    const rightVisual = document.getElementById('craft-large-visual-box');
-    if (rightVisual) {
-      let roleDescRight = '';
-      if (r.id === 'steam_hammer') roleDescRight = '🛠️ 마이스터 메카닉 전직';
-      else if (r.id === 'pulley_rope') roleDescRight = '🏗️ 스마트 아키텍트 전직';
-      else if (r.id === 'hover_booster') roleDescRight = '🛹 키네틱 파일럿 전직';
-      else if (r.id === 'railgun') roleDescRight = '📡 사이버 네티시스트 전직';
-      else if (r.id === 'bio_capsule') roleDescRight = '🌱 바이오 가드너 전직';
-      else if (r.id === 'flint_axe') roleDescRight = '🪓 공격력 +12 강화';
-      else if (r.id === 'emp_disruptor') roleDescRight = '📡 제어 기술 도구';
-
-      rightVisual.innerHTML = `
-        <span class="craft-visual-badge">Stage ${r.stage} 발명품</span>
-        <div class="craft-huge-icon-circle">${r.icon}</div>
-        <div class="craft-visual-name">${r.name.split('[')[0].trim()}</div>
-        <div class="craft-visual-role">${roleDescRight}</div>
-      `;
-    }
-
-    // =========================================================================
-    // 3. 하단 발명품 선택 썸네일 캐러셀 바 (#craft-carousel-cards-list) 렌더링
-    // =========================================================================
-    const carouselContainer = document.getElementById('craft-carousel-cards-list');
-    if (carouselContainer) {
-      carouselContainer.innerHTML = '';
-      this.recipes.forEach((item, idx) => {
-        const itemCrafted = player.craftedItems.has(item.id);
-        const itemHasMats = this.checkMaterials(item, player);
-        const isSelected = (idx === this.currentIdx);
-
-        let statusTag = '';
-        if (itemCrafted) {
-          statusTag = `<span class="thumb-status-tag tag-crafted">완료</span>`;
-        } else if (itemHasMats) {
-          statusTag = `<span class="thumb-status-tag tag-ready">가능</span>`;
-        } else {
-          statusTag = `<span class="thumb-status-tag tag-need">부족</span>`;
-        }
-
-        const thumbCard = document.createElement('div');
-        thumbCard.className = `maple-thumb-card ${isSelected ? 'selected' : ''}`;
-        thumbCard.innerHTML = `
-          ${isSelected ? '<span class="badge-selected-tag">선택</span>' : ''}
-          ${statusTag}
-          <div class="thumb-craft-icon">${item.icon}</div>
-          <div class="thumb-name">${item.name.split('[')[0].trim()}</div>
-          <div class="thumb-craft-sub">${item.category.split('(')[0].trim().replace(/^\d+\.\s*/, '')}</div>
-        `;
-
-        thumbCard.addEventListener('click', () => {
-          if (this.currentIdx !== idx) {
-            this.selectRecipeIndex(idx, player);
-          }
-        });
-
-        carouselContainer.appendChild(thumbCard);
-      });
-    }
+      this.dismantleItem(r, player, window.gameInstance?.particleSys);
+    });
   }
 
   executeCraft(player, particleSys) {
@@ -16191,79 +16041,54 @@ class QuestSystem {
     if (imgEl) imgEl.src = 'assets/fast-a60b1f0fd1d8a404d4542258.webp';
     if (roleEl) roleEl.innerText = '기어스프링 촌장';
     if (nameEl) nameEl.innerText = '에디 박사';
-    if (tagEl) tagEl.innerText = `📜 [기술 탐구 퀘스트] ${q.domain}`;
+    if (tagEl) tagEl.innerText = `퀘스트 · ${q.domain}`;
 
     const isComplete = player ? q.checkComplete(player) : false;
 
-    if (q.isRewardClaimed) {
-      // 🔒 [이미 보상 수령 완료 상태]: 보상 중복 수령 원천 차단!
-      textEl.innerHTML = `
-        <div style="margin-bottom: 8px;">
-          <span style="background: #1e3a8a; color: #93c5fd; font-size: 15px; padding: 4px 10px; border-radius: 6px; font-weight: 800;">✨ 퀘스트 완료 & 보상 수령 완료</span>
-        </div>
-        <div style="font-size: 18px; color: #ffd166; font-weight: 800; margin-bottom: 6px;">${q.title}</div>
-        <div style="background: rgba(30, 41, 59, 0.7); border-left: 4px solid #38bdf8; padding: 10px 14px; margin: 8px 0; border-radius: 0 8px 8px 0;">
-          <div style="font-size: 16px; color: #86efac; font-weight: 700;">✅ 이미 보상을 성공적으로 수령했습니다! (퀘스트당 1회 한정)</div>
-          <div style="font-size: 15px; color: #fef08a; margin-top: 4px;">🌌 다음 스테이지 차원 포탈이 열려 있습니다. 포탈을 통과하여 새로운 여정을 시작하세요!</div>
-        </div>
-        "<strong>${nick} 발명가님</strong>, 이 퀘스트의 보상은 이미 모두 수령하셨습니다! 차원 포탈을 통과하여 다음 기술 영역으로 이동하세요!"
-      `;
+    const v3Title = String(q.title || '').replace(/^\s*📜\s*/, '');
+    const v3List = () => {
+      const raw = (player && q.getSummaryDesc ? q.getSummaryDesc(player) : q.desc) || '';
+      return '<ul class="v3-q-list">' + raw.split('\n').filter(l => l.trim()).map(l => {
+        const done = l.includes('✅');
+        return `<li class="${done ? 'ok' : ''}">${l.replace(/^\s*•\s*/, '').replace('✅', '').trim()}</li>`;
+      }).join('') + '</ul>';
+    };
+    const pct = player ? Math.min(100, Math.round(q.getProgressPercent(player))) : 0;
 
+    if (q.isRewardClaimed) {
+      textEl.innerHTML = `
+        <div class="v3-q-tag ok">완료한 퀘스트</div>
+        <div class="v3-q-title">${v3Title}</div>
+        <p class="v3-q-say">보상은 이미 받았어요. 사냥터 끝의 포탈로 다음 지역에 갈 수 있어요.</p>
+      `;
       optList.innerHTML = `
-        <button class="btn-dialogue-option" style="background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%); border: 2px solid #38bdf8; color: #fff; font-weight: 700;" onclick="QuestSys.closeDialogue()">
-          <span class="opt-icon">👋</span> <strong>[확인]</strong> 탐험을 계속합니다. [ESC]
-        </button>
+        <button class="btn-dialogue-option v3-primary" onclick="QuestSys.closeDialogue()">확인 [ESC]</button>
       `;
     } else if (isComplete) {
-      // 🎁 [완료 상태]: 보상 받기 or 닫기 2개만 깔끔하게 제공
       textEl.innerHTML = `
-        <div style="margin-bottom: 8px;">
-          <span style="background: #15803d; color: #86efac; font-size: 15px; padding: 4px 10px; border-radius: 6px; font-weight: 800;">🎉 퀘스트 목표 100% 달성 완료!</span>
-        </div>
-        <div style="font-size: 18px; color: #ffd166; font-weight: 800; margin-bottom: 6px;">${q.title}</div>
-        <div style="background: rgba(30, 41, 59, 0.7); border-left: 4px solid #4ade80; padding: 10px 14px; margin: 8px 0; border-radius: 0 8px 8px 0;">
-          <div style="font-size: 16px; color: #86efac; font-weight: 700;">✅ 달성 현황: ${q.getProgressText(player)}</div>
-          <div style="font-size: 16px; color: #fef08a; margin-top: 4px;">🎁 수령 가능 보상: <strong>경험치 +${q.expReward} EXP</strong> 및 <strong>다음 차원 포탈 통과 승인</strong>!</div>
-        </div>
-        "훌륭합니다, <strong>${nick} 발명가님</strong>! 아래 [보상 받기]를 눌러 경험치를 수령하고 다음 스테이지 포탈 권한을 획득하세요!"
+        <div class="v3-q-tag ok">목표 달성!</div>
+        <div class="v3-q-title">${v3Title}</div>
+        ${v3List()}
+        <p class="v3-q-say">잘했네, <strong>${nick}</strong>! 보상을 받으면 다음 지역 포탈이 열린다네.</p>
       `;
-
       optList.innerHTML = `
-        <button class="btn-dialogue-option" style="background: linear-gradient(180deg, #15803d 0%, #166534 100%); border: 2px solid #86efac; color: #fff; font-weight: 700;" onclick="QuestSys.claimCurrentQuestReward()">
-          <span class="opt-icon">🎁</span> <strong>[보상 받기]</strong> (+${q.expReward} EXP 및 다음 차원 포탈 승인)
-        </button>
-        <button class="btn-dialogue-option" onclick="QuestSys.closeDialogue()">
-          <span class="opt-icon">👋</span> <strong>[닫기]</strong> 나중에 수령하겠습니다. [ESC]
-        </button>
+        <button class="btn-dialogue-option v3-primary" onclick="QuestSys.claimCurrentQuestReward()">🎁 보상 받기 (+${q.expReward} EXP)</button>
+        <button class="btn-dialogue-option" onclick="QuestSys.closeDialogue()">나중에 받기 [ESC]</button>
       `;
     } else {
-      // 📊 [진행 중 상태]: 진행 상황 확인 or 공작소 열기 2개만 깔끔하게 제공
       q.isAccepted = true;
       if (player) this.updateTracker(player);
 
       textEl.innerHTML = `
-        <div style="margin-bottom: 8px;">
-          <span style="background: #0369a1; color: #7dd3fc; font-size: 15px; padding: 4px 10px; border-radius: 6px; font-weight: 800;">📊 퀘스트 진행 상황 확인</span>
-        </div>
-        <div style="font-size: 18px; color: #fef08a; font-weight: 800; margin-bottom: 6px;">${q.title}</div>
-        <div style="background: rgba(30, 41, 59, 0.7); border-left: 4px solid #38bdf8; padding: 10px 14px; margin: 8px 0; border-radius: 0 8px 8px 0;">
-          <div style="font-size: 17px; color: #38bdf8; font-weight: 700; margin-bottom: 6px;">📈 현재 달성도: ${player ? q.getProgressText(player) : ''} (${player ? Math.round(q.getProgressPercent(player)) : 0}%)</div>
-          <div style="font-size: 15px; color: #f1f5f9; line-height: 1.6; background: rgba(15, 23, 42, 0.6); padding: 8px 12px; border-radius: 6px; margin-bottom: 6px;">
-            <strong>🎯 [퀘스트 요약 임무]</strong><br>
-            ${(player && q.getSummaryDesc ? q.getSummaryDesc(player) : q.desc).replace(/\n/g, '<br>')}
-          </div>
-          <div style="font-size: 14px; color: #facc15; margin-top: 4px;">💡 <strong>[순서 안내]</strong>: 몬스터 사냥 ➔ [C키 공작소] 도구 제작 ➔ [J키 전직소] 1차 전직</div>
-        </div>
-        "<strong>${nick} 발명가님</strong>, 요약 목표를 확인하고 공작소에서 도구를 먼저 완성한 뒤 전직소에서 전직을 진행하세요!"
+        <div class="v3-q-tag">진행 중 · ${pct}%</div>
+        <div class="v3-q-title">${v3Title}</div>
+        <div class="v3-q-bar"><i style="width:${pct}%"></i></div>
+        ${v3List()}
+        <p class="v3-q-hint">순서: 몬스터 사냥 → 공작소(C)에서 도구 만들기 → 전직소(J)에서 전직</p>
       `;
-
       optList.innerHTML = `
-        <button class="btn-dialogue-option" style="background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%); border: 2px solid #38bdf8; color: #fff; font-weight: 700;" onclick="QuestSys.closeDialogue()">
-          <span class="opt-icon">📊</span> <strong>[진행 상황 확인 완료]</strong> 사냥과 제작을 계속합니다! [ESC]
-        </button>
-        <button class="btn-dialogue-option" onclick="QuestSys.closeDialogue(); window.gameInstance?.toggleCraftModal();">
-          <span class="opt-icon">🛠️</span> <strong>[공작소 열기 (C)]</strong> 기술 도구 제작하러 가기
-        </button>
+        <button class="btn-dialogue-option v3-primary" onclick="QuestSys.closeDialogue(); document.getElementById('btn-crafting-top')?.click();">🛠️ 공작소 열기 (C)</button>
+        <button class="btn-dialogue-option" onclick="QuestSys.closeDialogue()">계속 모험하기 [ESC]</button>
       `;
     }
 
@@ -16403,20 +16228,21 @@ class QuestSystem {
     const fillEl = document.getElementById('tracker-progress-fill');
     const textEl = document.getElementById('tracker-progress-text');
 
-    if (titleEl) titleEl.innerText = q.title;
+    if (titleEl) titleEl.innerText = String(q.title || '').replace(/^\s*📜\s*/, '');
     const summaryText = (player && q.getSummaryDesc) ? q.getSummaryDesc(player) : q.desc;
-    if (descEl) descEl.innerText = q.isAccepted ? summaryText : `[퀘스트 알림 클릭]\n${summaryText}`;
+    if (descEl) descEl.innerText = summaryText;
     if (fillEl) fillEl.style.width = `${Math.min(100, q.getProgressPercent(player))}%`;
     if (textEl) {
+      textEl.style.color = '';
       if (!q.isAccepted) {
-        textEl.innerText = `[수락 대기중 - 퀘스트 클릭]`;
-        textEl.style.color = '#fef08a';
+        textEl.innerText = '여기를 눌러 퀘스트 받기';
+        textEl.dataset.state = 'new';
       } else if (q.checkComplete(player)) {
-        textEl.innerText = `[완료 가능! 보상 수령 클릭]`;
-        textEl.style.color = '#86efac';
+        textEl.innerText = '완료! 여기를 눌러 보상 받기';
+        textEl.dataset.state = 'done';
       } else {
         textEl.innerText = q.getProgressText(player);
-        textEl.style.color = '#cbd5e1';
+        textEl.dataset.state = 'progress';
       }
     }
   }
@@ -16818,7 +16644,7 @@ class Game {
     ];
 
     // 5. 사냥터 이동 포탈 (확대된 114x156 게이트, 마을 우측 1840px, 지면 y:620에 안착)
-    this.townPortal = new TownPortal(1840, 464, 'field1', '🚪 [사냥터: 기어스프링 초원]', 114, 156);
+    this.townPortal = new TownPortal(1840, 464, 'field1', '사냥터 ▶ 기어스프링 초원', 114, 156);
 
     AudioSys.setStageBGM('town');
   }
@@ -16848,7 +16674,7 @@ class Game {
     this.townNpcs = [];
 
     // 사냥터 좌측 입구 귀환 포탈 (Stage 1 -> 마을)
-    this.townPortal = new TownPortal(40, 464, 'town', '🏡 [마을: 기어스프링 마을]', 114, 156);
+    this.townPortal = new TownPortal(40, 464, 'town', '◀ 기어스프링 마을', 114, 156);
     if (window.QuestSys && window.QuestSys.stageCleared && window.QuestSys.stageCleared[1]) {
       this.portal = new StagePortal(1740, 470, 2);
     }
@@ -16856,7 +16682,7 @@ class Game {
     const stageName = document.getElementById('minimap-stage-name');
     const chTag = document.getElementById('minimap-ch-tag');
     if (stageName) stageName.innerText = '기어스프링 초원';
-    if (chTag) chTag.innerText = 'Stage 1 [제조]';
+    if (chTag) chTag.innerText = '1단계 · 제조';
 
     this.platforms.push(new Platform(0, 620, this.worldWidth, 120, false, true, 'grass'));
     AudioSys.setStageBGM(1);
@@ -16932,7 +16758,7 @@ class Game {
     this.player.vy = 0;
 
     // 이전 스테이지 복귀 포탈 (Stage 2 -> Stage 1)
-    this.townPortal = new TownPortal(40, 464, 'stage1', '🔙 [이전: Stage 1 기어스프링 초원]', 114, 156);
+    this.townPortal = new TownPortal(40, 464, 'stage1', '◀ 1 기어스프링 초원', 114, 156);
     if (window.QuestSys && window.QuestSys.stageCleared && window.QuestSys.stageCleared[2]) {
       this.portal = new StagePortal(1740, 470, 3);
     }
@@ -16940,7 +16766,7 @@ class Game {
     const stageName = document.getElementById('minimap-stage-name');
     const chTag = document.getElementById('minimap-ch-tag');
     if (stageName) stageName.innerText = '메가스트럭처 건설 현장';
-    if (chTag) chTag.innerText = 'Stage 2 [건설]';
+    if (chTag) chTag.innerText = '2단계 · 건설';
 
     // 바닥
     this.platforms.push(new Platform(0, 620, this.worldWidth, 120, false, true, 'cyber'));
@@ -17012,7 +16838,7 @@ class Game {
     this.player.vy = 0;
 
     // 이전 스테이지 복귀 포탈 (Stage 3 -> Stage 2)
-    this.townPortal = new TownPortal(40, 464, 'stage2', '🔙 [이전: Stage 2 메가스트럭처]', 114, 156);
+    this.townPortal = new TownPortal(40, 464, 'stage2', '◀ 2 메가스트럭처', 114, 156);
     if (window.QuestSys && window.QuestSys.stageCleared && window.QuestSys.stageCleared[3]) {
       this.portal = new StagePortal(1740, 470, 4);
     }
@@ -17020,7 +16846,7 @@ class Game {
     const stageName = document.getElementById('minimap-stage-name');
     const chTag = document.getElementById('minimap-ch-tag');
     if (stageName) stageName.innerText = '하이퍼루프 스피드웨이';
-    if (chTag) chTag.innerText = 'Stage 3 [수송]';
+    if (chTag) chTag.innerText = '3단계 · 수송';
 
     // 바닥
     this.platforms.push(new Platform(0, 620, this.worldWidth, 120, false, true, 'cyber'));
@@ -17092,7 +16918,7 @@ class Game {
     this.player.vy = 0;
 
     // 이전 스테이지 복귀 포탈 (Stage 4 -> Stage 3)
-    this.townPortal = new TownPortal(40, 464, 'stage3', '🔙 [이전: Stage 3 하이퍼루프]', 114, 156);
+    this.townPortal = new TownPortal(40, 464, 'stage3', '◀ 3 하이퍼루프', 114, 156);
     if (window.QuestSys && window.QuestSys.stageCleared && window.QuestSys.stageCleared[4]) {
       this.portal = new StagePortal(1740, 470, 5);
     }
@@ -17100,7 +16926,7 @@ class Game {
     const stageName = document.getElementById('minimap-stage-name');
     const chTag = document.getElementById('minimap-ch-tag');
     if (stageName) stageName.innerText = '사이버 네오폴리스';
-    if (chTag) chTag.innerText = 'Stage 4 [통신]';
+    if (chTag) chTag.innerText = '4단계 · 통신';
 
     // 바닥
     this.platforms.push(new Platform(0, 620, this.worldWidth, 120, false, true, 'cyber'));
@@ -17170,12 +16996,12 @@ class Game {
     this.player.vy = 0;
 
     // 이전 스테이지 복귀 포탈 (Stage 5 -> Stage 4)
-    this.townPortal = new TownPortal(40, 464, 'stage4', '🔙 [이전: Stage 4 사이버 네오폴리스]', 114, 156);
+    this.townPortal = new TownPortal(40, 464, 'stage4', '◀ 4 사이버 네오폴리스', 114, 156);
 
     const stageName = document.getElementById('minimap-stage-name');
     const chTag = document.getElementById('minimap-ch-tag');
     if (stageName) stageName.innerText = '세계수 에코 바이오돔';
-    if (chTag) chTag.innerText = 'Stage 5 [생명]';
+    if (chTag) chTag.innerText = '5단계 · 생명';
 
     // 1. 세계수 바닥 대지 (0~2000px)
     this.platforms.push(new Platform(0, 620, this.worldWidth, 120, false, true, 'grass'));
@@ -17279,7 +17105,7 @@ class Game {
       const isJobMatched = (this.player.job === this.boss.requiredJob);
       let newHtml = '';
       if (!isLevelEnough) {
-        newHtml = `⚠️ <span style="color:#ef4444; font-weight:bold;">[레벨 부족: Lv.${this.player.level} / Lv.${bossLv}]</span> 보스 레벨보다 낮아 <b>피해 0(면역)</b>입니다! 필드 몬스터를 사냥해 레벨을 올려야 합니다!`;
+        newHtml = `⚠️ 레벨이 낮아 공격이 통하지 않아요 (Lv.${this.player.level} / 필요 Lv.${bossLv}). 몬스터를 더 사냥해 레벨을 올리세요.`;
       } else if (!isJobMatched) {
         newHtml = `🛡️ <span style="color:#f87171">[${this.boss.domainName} 면역 발동 중]</span> [J키 전직소]에서 <b>${this.boss.requiredJobKorean}</b> 직업으로 전직해야만 타격 가능!`;
       } else {
@@ -17390,7 +17216,7 @@ class Game {
     });
 
     if (badge) {
-      badge.innerText = `제 ${idx + 1} 장 / 총 5 장`;
+      badge.innerText = `${idx + 1} / 5`;
     }
 
     if (prevBtn) {
@@ -17404,207 +17230,71 @@ class Game {
         nextBtn.innerHTML = '🚀 기어스프링 마을로 출발 ▶';
         nextBtn.classList.add('pulse-ready');
       } else {
-        nextBtn.innerHTML = '다음 이야기 ▶';
+        nextBtn.innerHTML = '다음 ▶';
         nextBtn.classList.remove('pulse-ready');
       }
     }
 
     if (!content) return;
 
-    if (idx === 0) {
-      content.innerHTML = `
-        <div class="story-chapter ch-1">
-          <div class="story-hero-row">
-            <div class="story-avatar-card">
-              <img src="assets/fast-a60b1f0fd1d8a404d4542258.webp" alt="에디 박사" class="story-edison-img">
-              <div class="avatar-tag">총괄 고문 : 에디 박사</div>
-            </div>
-            <div class="story-speech-bubble">
-              <h3 class="bubble-title">"어서 오게나, 미래를 밝힐 견습 발명가여!"</h3>
-              <p class="bubble-p">
-                이곳은 고대 위대한 기술 문명이 잠든 <strong>'테크 대륙'</strong>일세.<br>
-                알 수 없는 과열 이상 현상으로 기계 생명체들이 폭주하고 평화가 위협받고 있네.<br>
-                하지만 걱정할 것 없네! 우리에게는 인간의 가장 위대한 지혜, 바로 <strong>'기술(Technology)'</strong>이 있으니까!
-              </p>
-            </div>
-          </div>
-          <div class="story-roadmap-box">
-            <h4 class="edu-card-head">🧭 발명가의 3단계 모험 로드맵</h4>
-            <div class="roadmap-grid">
-              <div class="roadmap-item">
-                <div class="r-step">1단계</div>
-                <div class="r-icon">🏡</div>
-                <div class="r-title">기어스프링 마을 탐색</div>
-                <div class="r-desc">에디 박사, 장인 볼트, 안내원 레나와 대화하며 기술 기초와 퀘스트 수주</div>
-              </div>
-              <div class="roadmap-item">
-                <div class="r-step">2단계</div>
-                <div class="r-icon">⚙️</div>
-                <div class="r-title">자원 수집 & 도구 제작</div>
-                <div class="r-desc">사냥터에서 재료를 수집하고 [공작소 C]에서 핵심 발명 도구 직접 제작</div>
-              </div>
-              <div class="roadmap-item">
-                <div class="r-step">3단계</div>
-                <div class="r-icon">🎖️</div>
-                <div class="r-title">5대 기술 장인 전직</div>
-                <div class="r-desc">Lv.3 달성 및 기술 도구를 완성하여 원하는 전문 직업으로 1차 전직</div>
-              </div>
-            </div>
+    const pages = [
+      `<div class="v3-story">
+        <div class="v3-story-hero">
+          <img src="assets/fast-a60b1f0fd1d8a404d4542258.webp" alt="에디 박사" class="v3-story-face">
+          <div>
+            <div class="v3-story-who">에디 박사</div>
+            <h3 class="v3-story-h">"어서 오게, 견습 발명가!"</h3>
+            <p class="v3-story-p">테크 대륙의 기계들이 과열로 폭주하고 있네.<br>자네의 <b>기술</b>로 다섯 지역을 되살려 주게.</p>
           </div>
         </div>
-      `;
-    } else if (idx === 1) {
-      content.innerHTML = `
-        <div class="story-chapter ch-2">
-          <div class="chapter-lead">
-            <h3 class="chapter-lead-title">💡 [중학교 기술 교과서 핵심] 기술(Technology)이란?</h3>
-            <p class="chapter-lead-sub">인간의 창조적 지혜가 자연과 결합하여 세상을 변화시키는 힘입니다.</p>
-          </div>
-          <div class="story-definition-card">
-            <div class="def-quote-mark">“</div>
-            <p class="def-text">
-              <strong>기술(Technology)</strong>이란 인간이 생존과 편리를 위해<br>
-              <mark>자연의 자원을 변형하고 도구를 제작·활용하여 생활의 필요와 욕구를 충족</mark>하는<br>
-              모든 창조적 수단과 생산적 활동을 의미합니다.
-            </p>
-          </div>
-          <div class="story-era-grid">
-            <div class="era-card">
-              <div class="era-icon">🪨🔥</div>
-              <h5 class="era-title">원시 기술 혁신</h5>
-              <p class="era-body">자연석을 깨뜨려 만든 뗀석기 주먹도끼, 불과 바퀴의 발견으로 자연을 극복하고 문명의 기틀을 마련했습니다.</p>
-            </div>
-            <div class="era-card">
-              <div class="era-icon">⚙️🚂</div>
-              <h5 class="era-title">산업 기술 혁신</h5>
-              <p class="era-body">증기기관과 전기에너지, 공장 자동화를 통해 대량 생산 시대를 열고 인간의 신체적 한계를 뛰어넘었습니다.</p>
-            </div>
-            <div class="era-card">
-              <div class="era-icon">🌐🤖</div>
-              <h5 class="era-title">지능 기술 혁신</h5>
-              <p class="era-body">반도체, 컴퓨터, 인공지능, 우주공학과 친환경 생명공학을 융합하여 미래 초연결 스마트 사회를 이끌어갑니다.</p>
-            </div>
-          </div>
+        <div class="v3-steps3">
+          <div><span>1</span><b>마을에서 대화</b><small>퀘스트 받기</small></div>
+          <div><span>2</span><b>사냥터에서 재료 모으기</b><small>공작소에서 도구 만들기</small></div>
+          <div><span>3</span><b>Lv.3 이 되면 전직</b><small>5가지 직업 중 하나</small></div>
         </div>
-      `;
-    } else if (idx === 2) {
-      content.innerHTML = `
-        <div class="story-chapter ch-3">
-          <div class="chapter-lead">
-            <h3 class="chapter-lead-title">⚙️ 모든 발명의 핵심 엔진 : [기술 시스템의 4단계]</h3>
-            <p class="chapter-lead-sub">게임 내 모든 아이템 제작과 문제 해결은 이 4단계 순환 시스템에 따라 작동합니다.</p>
-          </div>
-          <div class="story-system-grid">
-            <div class="system-step-box step-1">
-              <div class="step-num">1. 투입 (Input)</div>
-              <div class="step-icon">🪨⚙️🔋</div>
-              <div class="step-title">자원 수집</div>
-              <p class="step-desc">재료, 도구, 에너지, 정보 등 기술 문제 해결에 필요한 원천 자원을 획득합니다. (필드에서 Z키로 줍기)</p>
-            </div>
-            <div class="system-arrow">➔</div>
-            <div class="system-step-box step-2">
-              <div class="step-num">2. 과정 (Process)</div>
-              <div class="step-icon">🔨📐✨</div>
-              <div class="step-title">변환 & 가공</div>
-              <p class="step-desc">설계도에 맞춰 재료를 자르고, 체결하고, 결합하여 새로운 기능을 부여합니다. (공작소 C키)</p>
-            </div>
-            <div class="system-arrow">➔</div>
-            <div class="system-step-box step-3">
-              <div class="step-num">3. 산출 (Output)</div>
-              <div class="step-icon">🛠️🚀📱</div>
-              <div class="step-title">결과물 완성</div>
-              <p class="step-desc">인간에게 실질적 편리와 효용을 제공하는 완성된 기술 도구, 장비, 지능 서비스 등의 최종 산출물입니다.</p>
-            </div>
-            <div class="system-arrow">➔</div>
-            <div class="system-step-box step-4">
-              <div class="step-num">4. 되먹임 (Feedback)</div>
-              <div class="step-icon">🔄🔍💡</div>
-              <div class="step-title">되먹임 & 보완</div>
-              <p class="step-desc">산출물에 결함이 있거나 더 나은 성능이 필요할 때 투입과 과정을 재점검하여 보완하고 분해·재설계합니다.</p>
-            </div>
-          </div>
-          <div class="story-mini-tip">
-            📌 <strong>인게임 팁:</strong> 사냥터에서 재료를 수집한 뒤 <strong>[C: 공작소]</strong>를 열면 이 4단계를 직접 체험하며 발명품을 완성할 수 있습니다!
-          </div>
+      </div>`,
+      `<div class="v3-story">
+        <h3 class="v3-story-title">💡 기술이란?</h3>
+        <p class="v3-story-def">자연의 자원을 바꾸고 도구를 만들어<br><mark>사람의 필요와 욕구를 채우는 모든 활동</mark></p>
+        <div class="v3-cards3">
+          <div><i>🪨</i><b>옛날</b><small>주먹도끼, 불, 바퀴</small></div>
+          <div><i>🚂</i><b>산업 시대</b><small>증기기관, 전기, 공장</small></div>
+          <div><i>🤖</i><b>오늘날</b><small>컴퓨터, 인공지능, 바이오</small></div>
         </div>
-      `;
-    } else if (idx === 3) {
-      content.innerHTML = `
-        <div class="story-chapter ch-4">
-          <div class="chapter-lead">
-            <h3 class="chapter-lead-title">🛠️ 인류 문명을 지탱하는 [기술 5대 영역]</h3>
-            <p class="chapter-lead-sub">각 영역은 고유한 가치를 지니며 서로 융합하여 현대의 스마트 문명을 완성합니다.</p>
-          </div>
-          <div class="story-domain-grid">
-            <div class="domain-card domain-mech">
-              <div class="d-header"><span class="d-icon">🛠️</span> <strong>제조 기술</strong></div>
-              <p class="d-body">자원을 가공하여 실생활에 필요한 생활용품, 기계, 로봇, 도구를 만드는 모든 기술의 뿌리입니다.</p>
-            </div>
-            <div class="domain-card domain-arch">
-              <div class="d-header"><span class="d-icon">🏛️</span> <strong>건설 기술</strong></div>
-              <p class="d-body">자연재해로부터 인간을 보호하고 쾌적한 주거와 도로, 교량, 댐 등 사회 기반 시설을 구축합니다.</p>
-            </div>
-            <div class="domain-card domain-pilot">
-              <div class="d-header"><span class="d-icon">🛹</span> <strong>수송 기술</strong></div>
-              <p class="d-body">사람과 화물을 육상·해상·항공·우주를 통해 안전하고 신속하게 이동시키는 공간 초월 기술입니다.</p>
-            </div>
-            <div class="domain-card domain-cyber">
-              <div class="d-header"><span class="d-icon">📡</span> <strong>통신 기술</strong></div>
-              <p class="d-body">정보를 생산, 처리, 가공, 전송하여 전 세계를 실시간으로 연결하는 ICT 및 지능 제어 기술입니다.</p>
-            </div>
-            <div class="domain-card domain-bio">
-              <div class="d-header"><span class="d-icon">🌱</span> <strong>생명 기술</strong></div>
-              <p class="d-body">생명체의 기능과 유전 정보를 활용하여 질병 치료, 식량 증산, 환경 정화를 실현하는 미래 바이오 기술입니다.</p>
-            </div>
-          </div>
+      </div>`,
+      `<div class="v3-story">
+        <h3 class="v3-story-title">⚙️ 기술 시스템 4단계</h3>
+        <p class="v3-story-sub">공작소에서 도구를 만들 때 이 순서를 그대로 따라가요.</p>
+        <div class="v3-flow4">
+          <div><span class="step-num">투입</span><i>🪨</i><small>재료 모으기</small></div><em>→</em>
+          <div><span class="step-num">과정</span><i>🔨</i><small>자르고 조립하기</small></div><em>→</em>
+          <div><span class="step-num">산출</span><i>🛠️</i><small>도구 완성</small></div><em>→</em>
+          <div><span class="step-num">되먹임</span><i>🔍</i><small>점검하고 고치기</small></div>
         </div>
-      `;
-    } else if (idx === 4) {
-      content.innerHTML = `
-        <div class="story-chapter ch-5">
-          <div class="chapter-lead">
-            <h3 class="chapter-lead-title">🏡 첫 마을 탐험 & [1차 전직 시스템] 안내</h3>
-            <p class="chapter-lead-sub">게임을 시작하면 몬스터가 없는 평화로운 첫 마을 [기어스프링 마을]로 이동합니다!</p>
-          </div>
-          <div class="story-town-guide-box">
-            <div class="t-guide-col">
-              <h5 class="t-guide-title">🏘️ 기어스프링 마을의 주요 NPC</h5>
-              <div class="t-npc-row">
-                <span class="t-npc-tag edison">에디 박사</span>
-                <span class="t-npc-desc">기술 총괄 고문 (세계관 스토리, 퀘스트 부여 및 기술 교과 멘토링)</span>
-              </div>
-              <div class="t-npc-row">
-                <span class="t-npc-tag bolt">장인 볼트</span>
-                <span class="t-npc-desc">제조·공작 명장 (공작소 제작법 및 제작품 분해 기술 지도)</span>
-              </div>
-              <div class="t-npc-row">
-                <span class="t-npc-tag lena">안내원 레나</span>
-                <span class="t-npc-desc">사냥터 길잡이 (기어스프링 초원 이동 포탈 위치 및 몬스터 정보 안내)</span>
-              </div>
-            </div>
-            <div class="t-guide-col">
-              <h5 class="t-guide-title">🎖️ 1차 전직 조건 & 5대 직업</h5>
-              <div class="t-req-row">
-                <span class="t-req-badge">조건 1</span> <span>사냥터 탐험을 통해 <strong>LEVEL 3</strong> 달성</span>
-              </div>
-              <div class="t-req-row">
-                <span class="t-req-badge">조건 2</span> <span><strong>공작소 [C]</strong>에서 직업별 핵심 기술 도구 제작</span>
-              </div>
-              <div class="t-job-pills">
-                <span class="j-pill">🛠️ 마이스터 메카닉</span>
-                <span class="j-pill">🏛️ 스마트 아키텍트</span>
-                <span class="j-pill">🛹 키네틱 파일럿</span>
-                <span class="j-pill">📡 사이버 네티시스트</span>
-                <span class="j-pill">🌱 바이오 가드너</span>
-              </div>
-            </div>
-          </div>
-          <div class="story-ready-box">
-            <span>✨ 모든 기초 소양을 갖추었습니다. 이제 나만의 발명가를 생성하고 기어스프링 마을로 출발하세요!</span>
-          </div>
+      </div>`,
+      `<div class="v3-story">
+        <h3 class="v3-story-title">🛠️ 기술의 5대 영역</h3>
+        <p class="v3-story-sub">스테이지마다 영역 하나씩, 그 영역의 직업으로 전직할 수 있어요.</p>
+        <div class="v3-cards5">
+          <div><i>🛠️</i><b>제조</b><small>물건과 기계</small></div>
+          <div><i>🏛️</i><b>건설</b><small>집, 다리, 도로</small></div>
+          <div><i>🛹</i><b>수송</b><small>사람과 짐의 이동</small></div>
+          <div><i>📡</i><b>통신</b><small>정보 주고받기</small></div>
+          <div><i>🌱</i><b>생명</b><small>식량, 의료, 환경</small></div>
         </div>
-      `;
-    }
+      </div>`,
+      `<div class="v3-story">
+        <h3 class="v3-story-title">🏡 첫 마을, 기어스프링</h3>
+        <p class="v3-story-sub">마을 사람들에게 말을 걸어 보세요.</p>
+        <div class="v3-npcs">
+          <div><b>에디 박사</b><small>이야기와 퀘스트</small></div>
+          <div><b>장인 볼트</b><small>공작소 도움말</small></div>
+          <div><b>안내원 레나</b><small>사냥터 가는 길</small></div>
+        </div>
+        <p class="v3-story-tip">전직 조건: <b>Lv.3</b> + 공작소에서 <b>직업 도구 만들기</b></p>
+      </div>`
+    ];
+    content.innerHTML = pages[idx] || '';
   }
 
   prevStoryPrologue() {
@@ -21266,7 +20956,7 @@ html.touch-mode #ts-touch.on { display:block; }
     <button type="button" data-menu aria-label="메뉴">☰</button>
     <button type="button" data-key="KeyQ" aria-label="퀘스트">💡</button>
     <button type="button" data-key="KeyI" aria-label="가방">🎒</button>
-    <button type="button" data-key="KeyC" aria-label="공작소">⚙️</button>
+    <button type="button" data-key="KeyC" aria-label="공작소">🔧</button>
     <button type="button" data-key="KeyJ" aria-label="전직">🎖️</button>
   </div>
   <div class="ts-dpad">
@@ -21465,7 +21155,7 @@ html.touch-mode #ts-touch.on { display:block; }
     // 메뉴: 상단 메뉴줄의 버튼을 큰 버튼으로 모아 보여 줍니다.
     const menu = document.getElementById('ts-menu');
     document.querySelectorAll('#game-header button[id]').forEach(src => {
-      const label = src.textContent.replace(/\s+/g, ' ').trim();
+      const label = (src.dataset.label || src.textContent).replace(/\s+/g, ' ').trim();
       if (!label) return;
       const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
       b.addEventListener('click', () => { menu.classList.remove('on'); src.click(); });
@@ -21699,6 +21389,1075 @@ html.touch-mode #modal-ts-settings input[type=range]{height:28px}
   };
   const boot = () => { if (!patch()) setTimeout(boot, 100); };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => setTimeout(boot, 0)); else setTimeout(boot, 0);
+})();
+</script>
+<style id="techstory-v3-css">
+/* ===== 테크스토리 v3 디자인: 남색 바탕 + 황동 강조 하나, 본문은 읽기 쉬운 글꼴 ===== */
+:root{
+  --v3-bg:#0f1522; --v3-panel:#161d2c; --v3-surface:#1e2738; --v3-surface2:#263147;
+  --v3-line:rgba(255,255,255,.09); --v3-line2:rgba(255,255,255,.16);
+  --v3-text:#eef2f7; --v3-muted:#9aa6b8; --v3-dim:#6b778a;
+  --v3-accent:#f0b544; --v3-accent2:#ffcf6b; --v3-accent-ink:#2a1a00;
+  --v3-ok:#4ade80; --v3-bad:#f87171; --v3-info:#60a5fa;
+  --v3-radius:14px; --v3-ui:'Pretendard','Noto Sans KR',-apple-system,'Segoe UI',sans-serif;
+  --v3-pixel:'Galmuri11','Galmuri9',monospace;
+}
+.v3-hidden{display:none !important}
+
+/* --- 공통 글꼴: 본문은 Pretendard, 제목·숫자만 픽셀체 --- */
+.modal-window,.large-npc-dialogue-window,.prologue-overlay-box,.ts-settings-win,.char-select-controls,
+#quest-tracker,.maple-job-select-frame,.maple-craft-select-frame,.btn-retro,.btn-hud{font-family:var(--v3-ui) !important;letter-spacing:-.2px}
+.modal-header h2,.npc-dialogue-top-bar .dialogue-top-title,.prologue-header-text,.game-title,.v3-story-title,.v3-story-h,
+.maple-job-main-title,.maple-craft-main-title,.key-badge,.level-badge,.bar-text{font-family:var(--v3-pixel) !important}
+
+/* --- 상단 바 --- */
+#game-header{height:54px;background:var(--v3-bg) !important;border-bottom:1px solid var(--v3-line) !important;padding:0 14px !important}
+#game-header .logo-area{gap:10px}
+#game-header .game-title{font-size:17px;color:var(--v3-accent2);text-shadow:none;letter-spacing:0}
+.v3-area-chip{font:600 13px var(--v3-ui);color:var(--v3-text);background:var(--v3-surface);border:1px solid var(--v3-line2);padding:4px 10px;border-radius:999px}
+#game-header .header-controls{gap:6px}
+#game-header .btn-retro{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:10px;
+  font:600 14px var(--v3-ui) !important;color:var(--v3-text);background:transparent;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+#game-header .btn-retro:hover,#game-header .btn-retro:focus-visible{background:var(--v3-surface);border-color:var(--v3-line2)}
+#game-header .btn-retro i{font-style:normal;font-size:16px}
+#game-header .btn-retro kbd{font:700 10px var(--v3-pixel);color:var(--v3-muted);border:1px solid var(--v3-line2);border-radius:4px;padding:1px 4px;margin-left:2px}
+#game-header .btn-retro.v3-icon{width:36px;justify-content:center;padding:0;font-size:17px !important;background:var(--v3-surface);border-color:var(--v3-line)}
+#game-header .badge-single,#game-header #btn-teacher-admin,#game-header #btn-help{display:none !important}
+
+/* --- 화면 위 오버레이 (퀘스트, 미니맵) --- */
+#viewport-wrapper .maple-box{background:rgba(15,21,34,.82) !important;border:1px solid var(--v3-line2) !important;border-radius:12px !important;box-shadow:0 6px 20px rgba(0,0,0,.35) !important;backdrop-filter:blur(6px)}
+#minimap-overlay{width:176px !important;padding:8px !important}
+#minimap-overlay .minimap-title{font:600 12px var(--v3-ui);color:var(--v3-text);margin-bottom:6px}
+#minimap-overlay .channel-tag{background:var(--v3-surface2);color:var(--v3-muted);font:600 10.5px var(--v3-ui)}
+#minimapCanvas{width:160px;height:89px;border:none !important;border-radius:8px !important}
+#quest-tracker{width:268px !important;right:204px !important;padding:12px 14px !important;cursor:pointer}
+#quest-tracker .tracker-header{border:none !important;margin:0 0 6px !important;padding:0 !important;display:flex;justify-content:space-between;align-items:center}
+#quest-tracker .tracker-title-left{font:700 12px var(--v3-ui);color:var(--v3-accent2);gap:6px}
+#quest-tracker .quest-hint-key{font:700 10px var(--v3-pixel);color:var(--v3-muted);border:1px solid var(--v3-line2);border-radius:4px;padding:0 4px}
+#quest-tracker .btn-tracker-toggle{background:transparent !important;border:none !important;color:var(--v3-muted) !important;font-size:12px;width:22px;height:22px}
+#quest-tracker .tracker-title{font:700 14px/1.35 var(--v3-ui) !important;color:var(--v3-text) !important;margin-bottom:6px !important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#quest-tracker .tracker-desc{font:500 13px/1.6 var(--v3-ui) !important;color:#cdd5e1 !important;background:none !important;border:none !important;padding:0 !important;margin:0 0 8px !important;white-space:pre-line}
+#quest-tracker .progress-container{height:6px !important;background:rgba(255,255,255,.08) !important;border:none !important;border-radius:99px !important;overflow:hidden}
+#quest-tracker .progress-fill{background:linear-gradient(90deg,var(--v3-accent),var(--v3-accent2)) !important;border-radius:99px}
+#quest-tracker .tracker-sub{font:700 12.5px var(--v3-ui) !important;margin-top:8px !important;text-align:left !important}
+#quest-tracker .tracker-sub[data-state=progress]{display:none}
+#quest-tracker .tracker-sub[data-state=new]{color:var(--v3-accent2) !important}
+#quest-tracker .tracker-sub[data-state=done]{color:var(--v3-ok) !important}
+#quest-tracker.minimized{width:190px !important}
+
+/* --- 하단 HUD --- */
+#game-hud{background:var(--v3-bg) !important;border-top:1px solid var(--v3-line) !important;padding:10px 22px 18px !important}
+.hud-player-profile{width:380px !important;gap:14px !important}
+.avatar-frame{width:60px !important;height:60px !important;border:2px solid var(--v3-accent) !important;box-shadow:none !important;background:var(--v3-surface) !important}
+.level-badge{background:var(--v3-accent) !important;color:var(--v3-accent-ink) !important;border:none !important;font-size:10.5px !important;border-radius:6px !important}
+.bars-container{flex:1}
+.char-name-row{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
+.char-name-row .char-name{font:700 15px var(--v3-ui) !important;color:var(--v3-text) !important}
+.char-name-row .char-job{font:600 12px var(--v3-ui) !important;color:var(--v3-muted) !important}
+.stat-bar-row{gap:8px !important;margin-bottom:4px !important}
+.stat-bar-row .bar-label{font:700 11px var(--v3-ui) !important;color:var(--v3-muted) !important;width:22px}
+.stat-bar-row .bar-track{height:16px !important;border-radius:99px !important;background:rgba(255,255,255,.07) !important;border:none !important;overflow:hidden}
+.stat-bar-row .bar-fill{border-radius:99px !important}
+.hp-fill{background:linear-gradient(90deg,#e5484d,#ff6b6b) !important}
+.mp-fill{background:linear-gradient(90deg,#3b82f6,#60a5fa) !important}
+.stat-bar-row .bar-text{font-size:10.5px !important;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.hud-quickslots{gap:8px !important}
+.quickslot-item{width:62px !important;height:64px !important;background:var(--v3-surface) !important;border:1px solid var(--v3-line2) !important;border-radius:12px !important;box-shadow:none !important}
+.quickslot-item:hover{border-color:var(--v3-accent) !important}
+.quickslot-item.highlight-slot,.quickslot-item.ultimate-slot{border-color:rgba(240,181,68,.55) !important;background:#2a2516 !important}
+.quickslot-item .key-badge{background:transparent !important;border:none !important;color:var(--v3-muted) !important;font-size:10px !important;top:4px !important;left:6px !important;padding:0 !important}
+.quickslot-item .slot-icon{font-size:22px !important;margin-top:6px !important}
+.quickslot-item .slot-name{font:600 11px var(--v3-ui) !important;color:var(--v3-text) !important;max-width:58px !important}
+.quickslot-item .cooldown-overlay{border-radius:12px !important}
+.hud-utilities{width:auto !important}
+.hud-utilities .btn-hud{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 18px !important;border-radius:12px !important;background:var(--v3-surface) !important;border:1px solid var(--v3-line2) !important;font:700 15px var(--v3-ui) !important;color:var(--v3-text) !important}
+.hud-utilities .btn-hud:hover{border-color:var(--v3-accent) !important}
+.hud-utilities .btn-hud i{font-style:normal;font-size:20px}
+.hud-utilities .btn-hud kbd{font:700 10px var(--v3-pixel);color:var(--v3-muted);border:1px solid var(--v3-line2);border-radius:4px;padding:1px 4px}
+.exp-bar-wrapper{height:8px !important;background:#0a0f19 !important;border-top:none !important}
+.exp-bar-fill{background:linear-gradient(90deg,var(--v3-accent),var(--v3-accent2)) !important}
+.exp-bar-text{font-size:0 !important}
+
+/* --- 모든 창(모달) 공통 틀 --- */
+.modal-backdrop{background:rgba(6,10,18,.72) !important;backdrop-filter:blur(2px)}
+.modal-window,.large-npc-dialogue-window,.prologue-overlay-box,.maple-job-select-frame,.maple-craft-select-frame,.ts-settings-win{
+  background:var(--v3-panel) !important;border:1px solid var(--v3-line2) !important;border-radius:18px !important;
+  box-shadow:0 24px 60px rgba(0,0,0,.55) !important;color:var(--v3-text) !important;outline:none !important}
+.modal-header,.npc-dialogue-top-bar,.prologue-header,.maple-job-header,.maple-craft-header{
+  background:transparent !important;border-bottom:1px solid var(--v3-line) !important;padding:14px 20px !important;box-shadow:none !important}
+.modal-header h2,.npc-dialogue-top-bar .dialogue-top-title,.prologue-header-text,.maple-job-main-title,.maple-craft-main-title{
+  font-size:17px !important;color:var(--v3-text) !important;text-shadow:none !important;letter-spacing:0 !important}
+.btn-close,.btn-maple-close,.ts-x{all:unset;box-sizing:border-box;display:inline-flex !important;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;
+  color:var(--v3-muted) !important;font:600 20px var(--v3-ui) !important;cursor:pointer;background:transparent !important;border:none !important}
+.btn-close:hover,.btn-maple-close:hover,.ts-x:hover{background:var(--v3-surface) !important;color:var(--v3-text) !important}
+.ts-x{font-size:14px !important;width:auto;padding:0 12px}
+.maple-craft-sub-tag,.maple-job-sub-tag{background:var(--v3-surface) !important;border:1px solid var(--v3-line) !important;color:var(--v3-muted) !important;font:600 12px var(--v3-ui) !important;text-shadow:none !important}
+.maple-job-top-icon,.maple-craft-top-icon,.dialogue-top-icon,.prologue-leaf{filter:none !important;text-shadow:none !important}
+
+/* 공통 버튼 */
+.btn-dialogue-action,.btn-prologue-nav,.btn-maple-confirm,.btn-maple-cancel,#btn-controls-guide-start,.ts-set-grid button{
+  font:700 15px var(--v3-ui) !important;border-radius:12px !important;padding:11px 20px !important;text-shadow:none !important;box-shadow:none !important;cursor:pointer;
+  background:var(--v3-surface2) !important;color:var(--v3-text) !important;border:1px solid var(--v3-line2) !important;animation:none !important}
+.btn-dialogue-action.primary,.btn-prologue-nav.btn-primary,.btn-maple-confirm,#btn-controls-guide-start{
+  background:var(--v3-accent) !important;color:var(--v3-accent-ink) !important;border-color:var(--v3-accent) !important}
+.btn-dialogue-action.primary:hover,.btn-prologue-nav.btn-primary:hover,.btn-maple-confirm:hover,#btn-controls-guide-start:hover{background:var(--v3-accent2) !important}
+
+/* --- NPC 대화창 --- */
+.large-npc-dialogue-window{max-width:900px !important}
+.npc-dialogue-main-body{gap:20px !important;padding:20px !important}
+.npc-profile-card{background:transparent !important;border:none !important;box-shadow:none !important;padding:0 !important;width:170px !important}
+.npc-portrait-frame{border:2px solid var(--v3-line2) !important;border-radius:16px !important;box-shadow:none !important;background:var(--v3-surface) !important}
+.npc-role-tag{background:var(--v3-surface) !important;color:var(--v3-accent2) !important;border:1px solid var(--v3-line2) !important;font:600 12px var(--v3-ui) !important}
+.npc-name-heading{font:700 18px var(--v3-ui) !important;color:var(--v3-text) !important;text-shadow:none !important}
+.npc-speech-panel{background:transparent !important;border:none !important;box-shadow:none !important;padding:0 !important}
+.npc-speech-scroll-area{background:var(--v3-surface) !important;border:1px solid var(--v3-line) !important;border-radius:14px !important;padding:16px 18px !important}
+.npc-speech-paragraph{font-family:var(--v3-ui) !important;color:var(--v3-text) !important;text-shadow:none !important}
+.npc-speech-paragraph strong{color:var(--v3-accent2) !important}
+.npc-dialogue-options{gap:8px !important}
+.npc-dialogue-options button,.npc-dialogue-options .dialogue-option-btn{font:600 14.5px var(--v3-ui) !important;text-align:left;background:var(--v3-surface) !important;border:1px solid var(--v3-line2) !important;border-radius:12px !important;color:var(--v3-text) !important;box-shadow:none !important;text-shadow:none !important}
+.npc-dialogue-options button:hover,.npc-dialogue-options .dialogue-option-btn:hover{border-color:var(--v3-accent) !important;background:var(--v3-surface2) !important}
+.npc-dialogue-bottom-bar{background:transparent !important;border-top:1px solid var(--v3-line) !important;padding:12px 20px !important}
+.npc-dialogue-hint{visibility:hidden}
+
+/* --- 프롤로그 (모험 준비) --- */
+#screen-story-prologue{background:radial-gradient(ellipse at center,#1a2236 0%,#0a0f19 75%) !important}
+.prologue-overlay-box{width:880px !important;max-width:880px !important;height:auto !important;min-height:0 !important}
+.prologue-header{display:flex;align-items:center;gap:12px}
+.prologue-title-area{flex:1}
+#story-chapter-badge{background:var(--v3-surface) !important;border:1px solid var(--v3-line) !important;color:var(--v3-muted) !important;font:700 12px var(--v3-ui) !important;padding:4px 10px !important;border-radius:99px !important;box-shadow:none !important}
+#btn-prologue-skip{all:unset;cursor:pointer;font:600 13px var(--v3-ui);color:var(--v3-muted);padding:6px 10px;border-radius:8px}
+#btn-prologue-skip:hover{background:var(--v3-surface);color:var(--v3-text)}
+.prologue-body{background:transparent !important;padding:28px 36px !important;min-height:330px;display:flex;align-items:center;justify-content:center}
+.prologue-footer{background:transparent !important;border-top:1px solid var(--v3-line) !important;padding:14px 20px !important}
+.prologue-page-dots .dot{background:var(--v3-surface2) !important;border:none !important;width:8px !important;height:8px !important}
+.prologue-page-dots .dot.active{background:var(--v3-accent) !important;width:22px !important;border-radius:99px !important}
+.v3-story{width:100%;color:var(--v3-text);font-family:var(--v3-ui);text-align:center}
+.v3-story-hero{display:flex;gap:24px;align-items:center;text-align:left;margin:0 auto 26px;max-width:640px}
+.v3-story-face{width:112px;height:112px;border-radius:20px;object-fit:cover;background:var(--v3-surface);border:2px solid var(--v3-line2)}
+.v3-story-who{font:700 13px var(--v3-ui);color:var(--v3-accent2);margin-bottom:4px}
+.v3-story-h{font-size:22px;margin:0 0 8px;color:var(--v3-text)}
+.v3-story-p{font-size:17px;line-height:1.65;color:#d5dce7;margin:0}
+.v3-story-p b,.v3-story-tip b{color:var(--v3-accent2)}
+.v3-story-title{font-size:24px;margin:0 0 8px;color:var(--v3-text)}
+.v3-story-sub{font-size:16px;color:var(--v3-muted);margin:0 0 24px}
+.v3-story-def{font-size:19px;line-height:1.7;margin:6px 0 26px;color:#d5dce7}
+.v3-story-def mark{background:none;color:var(--v3-accent2);font-weight:700}
+.v3-steps3,.v3-cards3,.v3-cards5,.v3-npcs{display:grid;gap:12px}
+.v3-steps3,.v3-cards3,.v3-npcs{grid-template-columns:repeat(3,1fr)}
+.v3-cards5{grid-template-columns:repeat(5,1fr)}
+.v3-steps3>div,.v3-cards3>div,.v3-cards5>div,.v3-npcs>div,.v3-flow4>div{background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:14px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.v3-steps3 span{width:26px;height:26px;border-radius:50%;background:var(--v3-accent);color:var(--v3-accent-ink);font:800 14px var(--v3-ui);display:flex;align-items:center;justify-content:center}
+.v3-steps3 b,.v3-cards3 b,.v3-cards5 b,.v3-npcs b{font-size:16px}
+.v3-steps3 small,.v3-cards3 small,.v3-cards5 small,.v3-npcs small,.v3-flow4 small{font-size:13.5px;color:var(--v3-muted)}
+.v3-cards3 i,.v3-cards5 i,.v3-flow4 i{font-style:normal;font-size:30px}
+.v3-flow4{display:flex;align-items:stretch;justify-content:center;gap:8px}
+.v3-flow4>div{flex:1;max-width:160px}
+.v3-flow4 em{font-style:normal;color:var(--v3-dim);font-size:22px;align-self:center}
+.v3-flow4 .step-num{background:var(--v3-accent) !important;color:var(--v3-accent-ink) !important;font:800 13px var(--v3-ui) !important;padding:3px 10px !important;border-radius:99px !important}
+.v3-story-tip{margin:22px 0 0;font-size:15.5px;color:#d5dce7;background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:12px;padding:12px}
+
+/* --- 캐릭터 만들기 --- */
+.char-select-job-notice{display:none !important}
+.char-select-controls{gap:0 !important;background:rgba(15,21,34,.9) !important;border:1px solid var(--v3-line2);border-radius:18px;padding:18px !important;width:380px !important;box-shadow:0 24px 60px rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+.char-wooden-box{background:transparent !important;border:none !important;box-shadow:none !important;margin:0 !important;padding:0 !important}
+.char-wooden-box::before,.char-wooden-box::after{display:none !important}
+.char-wooden-header{background:transparent !important;border:none !important;padding:0 0 8px !important;justify-content:flex-start !important;box-shadow:none !important}
+.char-wooden-header .box-nail{display:none !important}
+.char-wooden-header .box-title{font:700 13px var(--v3-ui) !important;color:var(--v3-muted) !important;text-shadow:none !important}
+.char-wooden-body{background:transparent !important;border:none !important;padding:0 0 16px !important;box-shadow:none !important}
+.char-name-input{font:600 17px var(--v3-ui) !important;background:var(--v3-surface) !important;border:1px solid var(--v3-line2) !important;border-radius:12px !important;color:var(--v3-text) !important;padding:12px 14px !important;box-shadow:none !important}
+.char-name-input:focus{border-color:var(--v3-accent) !important;outline:none}
+.char-feedback{font:500 12.5px var(--v3-ui) !important;color:var(--v3-muted) !important;margin-top:6px !important}
+.char-feedback.error{color:var(--v3-bad) !important}.char-feedback.success{color:var(--v3-ok) !important}
+.char-settings-grid{background:transparent !important;border:none !important;padding:0 !important;gap:6px !important;box-shadow:none !important}
+.setting-row{background:var(--v3-surface) !important;border:1px solid var(--v3-line) !important;border-radius:12px !important;padding:6px 8px 6px 14px !important;box-shadow:none !important}
+.setting-row.highlight-row{border-color:var(--v3-line2) !important}
+.setting-label{font:600 13px var(--v3-ui) !important;color:var(--v3-muted) !important;text-shadow:none !important}
+.setting-value{font:600 14px var(--v3-ui) !important;color:var(--v3-text) !important;text-shadow:none !important}
+.btn-arrow{background:var(--v3-surface2) !important;border:none !important;border-radius:8px !important;color:var(--v3-text) !important;box-shadow:none !important;width:30px !important;height:30px !important}
+.btn-arrow:hover{background:var(--v3-accent) !important;color:var(--v3-accent-ink) !important}
+.char-action-buttons{margin-top:16px !important;gap:8px !important}
+.btn-maple-confirm{flex:1}
+.preview-name-tag{background:rgba(15,21,34,.88) !important;border:1px solid var(--v3-line2) !important;border-radius:99px !important;box-shadow:none !important}
+#preview-name-text{font:700 14px var(--v3-ui) !important;color:var(--v3-text) !important}
+
+/* --- 설정 창 --- */
+.ts-settings-win{padding:20px 22px !important;width:420px !important}
+.ts-settings-win h3{display:flex;justify-content:space-between;align-items:center;font:700 18px var(--v3-ui) !important;color:var(--v3-text) !important;margin:0 0 14px !important}
+.ts-sound-row{font:600 14px var(--v3-ui)}
+.ts-sound-row input[type=range]{accent-color:var(--v3-accent)}
+.ts-set-grid button{font-size:14px !important;padding:10px !important}
+.ts-set-note{color:var(--v3-muted) !important;font:500 12.5px/1.5 var(--v3-ui) !important}
+
+/* --- 인벤토리 / 도감 / 전직 도감 / 보고서 / 퀴즈 --- */
+.modal-window .modal-body,.modal-window .inv-content,.modal-window .bestiary-content{font-family:var(--v3-ui)}
+.inv-slot,.bestiary-card,.job-guide-card{background:var(--v3-surface) !important;border:1px solid var(--v3-line) !important;border-radius:12px !important;box-shadow:none !important}
+.inv-slot:hover,.bestiary-card:hover,.job-guide-card:hover{border-color:var(--v3-line2) !important}
+.inv-slot.selected,.bestiary-card.selected,.job-guide-card.selected{border-color:var(--v3-accent) !important;background:#2a2516 !important}
+.item-detail-panel,.bestiary-detail,.job-guide-detail{background:var(--v3-surface) !important;border:1px solid var(--v3-line) !important;border-radius:14px !important;font-family:var(--v3-ui)}
+.inv-grid-wrapper h3{font:700 14px var(--v3-ui) !important;color:var(--v3-muted) !important}
+.v3-tabbtn{all:unset;cursor:pointer;font:600 13px var(--v3-ui);color:var(--v3-muted);padding:6px 12px;border-radius:8px;border:1px solid var(--v3-line2);margin-left:auto;margin-right:8px}
+.v3-tabbtn:hover{color:var(--v3-text);border-color:var(--v3-accent)}
+.student-report-modal .modal-header{background:var(--v3-panel) !important}
+.boss-quiz-modal .modal-header{background:transparent !important}
+
+
+/* --- v3 추가: 퀘스트 대화, 조작법, 전직소, 공작소, 보고서, 캐릭터 패널 보정 --- */
+.v3-q-tag{display:inline-block;font:700 12.5px var(--v3-ui);color:var(--v3-accent2);background:rgba(240,181,68,.12);border:1px solid rgba(240,181,68,.35);padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.v3-q-tag.ok{color:var(--v3-ok);background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.35)}
+.v3-q-title{font:800 19px/1.4 var(--v3-ui);color:var(--v3-text);margin-bottom:10px}
+.v3-q-bar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.v3-q-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--v3-accent),var(--v3-accent2));border-radius:99px}
+.v3-q-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.v3-q-list li{font:600 16px var(--v3-ui);color:var(--v3-text);padding:8px 12px 8px 36px;background:rgba(255,255,255,.04);border-radius:10px;position:relative}
+.v3-q-list li::before{content:'';position:absolute;left:12px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--v3-dim)}
+.v3-q-list li.ok{color:var(--v3-muted)}
+.v3-q-list li.ok::before{content:'✓';border-color:var(--v3-ok);background:var(--v3-ok);color:#06240f;font:900 10px/10px var(--v3-ui);text-align:center}
+.v3-q-say,.v3-q-hint{font:500 15px/1.6 var(--v3-ui);color:#cdd5e1;margin:6px 0 0}
+.v3-q-hint{font-size:13.5px;color:var(--v3-muted)}
+.npc-dialogue-options .btn-dialogue-option.v3-primary{background:var(--v3-accent) !important;color:var(--v3-accent-ink) !important;border-color:var(--v3-accent) !important;font-weight:800 !important}
+.npc-dialogue-options .btn-dialogue-option.v3-primary:hover{background:var(--v3-accent2) !important}
+.prologue-counter{background:none !important;border:none !important;box-shadow:none !important;padding:0 !important}
+.char-select-controls *{box-sizing:border-box}
+.char-wooden-box,.char-wooden-body,.char-settings-grid,.setting-row,.char-name-input,.char-action-buttons{width:100% !important;max-width:100% !important;min-width:0 !important}
+.setting-selector{min-width:0;flex:1;justify-content:flex-end}
+.setting-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#label-branch small{display:none}
+/* 조작법 */
+.controls-guide-header{align-items:center}
+.controls-guide-title{font-size:18px !important;color:var(--v3-text) !important}
+.controls-guide-subtitle{font:500 13px var(--v3-ui) !important;color:var(--v3-muted) !important}
+.controls-guide-img-box{border:1px solid var(--v3-line2) !important;border-radius:14px !important;box-shadow:none !important}
+.controls-guide-badge{background:rgba(15,21,34,.85) !important;border:1px solid var(--v3-line2) !important;color:var(--v3-text) !important;font-family:var(--v3-ui) !important}
+.controls-guide-tip{background:none !important;border:none !important;color:var(--v3-muted) !important;font:500 13px var(--v3-ui) !important}
+.guide-control-item{background:var(--v3-surface) !important;border:1px solid var(--v3-line) !important;border-left:1px solid var(--v3-line) !important;border-radius:12px !important;box-shadow:none !important}
+.guide-item-title{font:700 15px var(--v3-ui) !important;color:var(--v3-text) !important}
+.guide-item-desc{font:500 13px var(--v3-ui) !important;color:var(--v3-muted) !important}
+.key-3d{background:var(--v3-surface2) !important;border:1px solid var(--v3-line2) !important;border-bottom-width:3px !important;color:var(--v3-text) !important;box-shadow:none !important;border-radius:8px !important}
+.guide-extra-keys{background:var(--v3-surface) !important;border:1px solid var(--v3-line) !important;border-left:1px solid var(--v3-line) !important;border-radius:12px !important;color:var(--v3-muted) !important;font-family:var(--v3-ui) !important}
+.guide-extra-keys kbd{background:var(--v3-surface2) !important;border:1px solid var(--v3-line2) !important;color:var(--v3-text) !important}
+.controls-guide-modal .modal-footer,.controls-guide-footer{background:transparent !important;border-top:1px solid var(--v3-line) !important}
+/* 전직소, 공작소 정보 카드 */
+.maple-job-info-card,.maple-craft-info-card{background:var(--v3-surface) !important;border:1px solid var(--v3-line2) !important;border-radius:16px !important;box-shadow:none !important;color:var(--v3-text) !important;font-family:var(--v3-ui) !important}
+.maple-job-info-card *,.maple-craft-info-card *{text-shadow:none !important}
+.maple-job-info-card .job-title-ko,.maple-craft-info-card h2,.maple-craft-info-card h3{color:var(--v3-text) !important}
+.maple-job-info-card .job-title-en{color:var(--v3-muted) !important}
+.maple-job-info-card .job-story-box,.maple-job-info-card .job-stats-container,.maple-job-info-card .job-req-status-box,
+.maple-craft-info-card [class*="box"],.maple-craft-info-card [class*="panel"]{background:rgba(255,255,255,.04) !important;border:1px solid var(--v3-line) !important;border-radius:12px !important;color:#d5dce7 !important}
+.maple-job-info-card .job-story-text,.maple-job-info-card p,.maple-craft-info-card p{color:#d5dce7 !important}
+.maple-job-artwork-stage,.maple-craft-artwork-stage{background:radial-gradient(ellipse at center,rgba(240,181,68,.10) 0%,transparent 65%) !important}
+.maple-job-carousel-bar,.maple-craft-carousel-bar{background:transparent !important;border-top:1px solid var(--v3-line) !important;box-shadow:none !important}
+.btn-carousel-arrow{background:var(--v3-surface2) !important;border:1px solid var(--v3-line2) !important;color:var(--v3-text) !important;border-radius:10px !important;box-shadow:none !important}
+.carousel-cards-list>*{border-radius:12px !important;border:1px solid var(--v3-line2) !important;background:var(--v3-surface) !important;box-shadow:none !important}
+.carousel-cards-list>.active,.carousel-cards-list>.selected{border:2px solid var(--v3-accent) !important}
+.maple-leaf-icon{filter:none !important}
+/* 보고서 */
+.report-header-actions{gap:8px !important;align-items:center}
+.btn-report-action{font:700 13px var(--v3-ui) !important;border-radius:10px !important;padding:8px 12px !important;background:var(--v3-surface2) !important;border:1px solid var(--v3-line2) !important;color:var(--v3-text) !important;box-shadow:none !important}
+.btn-report-action.jpg{background:var(--v3-accent) !important;color:var(--v3-accent-ink) !important;border-color:var(--v3-accent) !important}
+.report-step-tabs{background:transparent !important;border-bottom:1px solid var(--v3-line) !important;padding:10px 16px !important;gap:6px !important}
+.report-tab-btn{font:600 13px var(--v3-ui) !important;background:transparent !important;border:1px solid var(--v3-line2) !important;color:var(--v3-muted) !important;border-radius:99px !important;box-shadow:none !important}
+.report-tab-btn.active{background:var(--v3-accent) !important;color:var(--v3-accent-ink) !important;border-color:var(--v3-accent) !important}
+#ts-report-ref{background:var(--v3-surface) !important;border:1px solid var(--v3-line2) !important;color:#d5dce7 !important;font-family:var(--v3-ui) !important}
+#ts-report-ref h4{color:var(--v3-accent2) !important}
+#ts-report-ref .chips span{background:var(--v3-surface2) !important;color:var(--v3-text) !important;border-color:var(--v3-line2) !important}
+/* 배너 */
+.banner-popup{background:rgba(15,21,34,.92) !important;border:1px solid rgba(240,181,68,.5) !important;border-radius:16px !important;box-shadow:0 16px 40px rgba(0,0,0,.45) !important}
+.banner-title{font-family:var(--v3-pixel) !important;color:var(--v3-accent2) !important;text-shadow:none !important}
+.banner-desc{font-family:var(--v3-ui) !important;color:var(--v3-text) !important}
+
+/* 공작소 카드 내부 */
+.maple-craft-info-card .craft-category-ribbon{background:rgba(240,181,68,.14) !important;color:var(--v3-accent2) !important;border:1px solid rgba(240,181,68,.35) !important;border-radius:99px !important;font:700 12.5px var(--v3-ui) !important}
+.maple-craft-info-card .craft-title-ko{color:var(--v3-text) !important;font-family:var(--v3-ui) !important;font-weight:800 !important}
+.maple-craft-info-card .craft-sub-role-badge{background:transparent !important;border:none !important;color:var(--v3-muted) !important;font:600 13px var(--v3-ui) !important;padding:0 !important}
+.maple-craft-info-card .craft-status-ribbon{border-radius:99px !important;font:700 12.5px var(--v3-ui) !important;box-shadow:none !important;border:1px solid transparent !important}
+.maple-craft-info-card .ribbon-need{background:rgba(248,113,113,.12) !important;color:var(--v3-bad) !important;border-color:rgba(248,113,113,.4) !important}
+.maple-craft-info-card .ribbon-ready{background:rgba(240,181,68,.14) !important;color:var(--v3-accent2) !important;border-color:rgba(240,181,68,.4) !important}
+.maple-craft-info-card .ribbon-crafted{background:rgba(74,222,128,.12) !important;color:var(--v3-ok) !important;border-color:rgba(74,222,128,.4) !important}
+.maple-craft-info-card .craft-need-box,.maple-craft-info-card .craft-pipeline-summary,.maple-craft-info-card .craft-fb-box{background:rgba(255,255,255,.035) !important;border:1px solid var(--v3-line) !important;border-radius:14px !important;box-shadow:none !important}
+.maple-craft-info-card .craft-need-label{color:var(--v3-muted) !important;font:700 12.5px var(--v3-ui) !important}
+.maple-craft-info-card .craft-need-text{color:var(--v3-text) !important;font:500 15px/1.55 var(--v3-ui) !important}
+.maple-craft-info-card .craft-mini-tag{background:var(--v3-surface2) !important;color:var(--v3-text) !important;border:1px solid var(--v3-line2) !important;border-radius:99px !important;font:700 12px var(--v3-ui) !important;min-width:64px;text-align:center}
+.maple-craft-info-card .craft-mat-chip{background:var(--v3-surface2) !important;border:1px solid var(--v3-line2) !important;border-radius:10px !important;color:var(--v3-text) !important;font-family:var(--v3-ui) !important}
+.maple-craft-info-card .craft-mat-chip *{color:inherit !important}
+.maple-craft-info-card .craft-mat-chip .chip-have{color:var(--v3-muted) !important}
+.maple-craft-info-card .craft-mat-chip.chip-need{border-color:rgba(248,113,113,.5) !important}
+.maple-craft-info-card .craft-mat-chip.chip-ok{border-color:rgba(74,222,128,.5) !important}
+.maple-craft-info-card .craft-duo-compact{background:transparent !important;border:none !important;color:#d5dce7 !important;font:500 14px/1.5 var(--v3-ui) !important}
+.maple-craft-info-card .craft-duo-compact *{color:inherit !important}
+.maple-craft-info-card .craft-fb-question{color:var(--v3-text) !important;font:700 15px var(--v3-ui) !important}
+.maple-craft-info-card .craft-fb-btn{background:var(--v3-surface2) !important;border:1px solid var(--v3-line2) !important;border-radius:12px !important;color:var(--v3-text) !important;box-shadow:none !important;font-family:var(--v3-ui) !important}
+.maple-craft-info-card .craft-fb-btn:hover{border-color:var(--v3-accent) !important}
+.maple-craft-info-card .craft-fb-btn .craft-fb-text{color:var(--v3-text) !important}
+.maple-craft-info-card .craft-fb-letter{background:var(--v3-surface) !important;color:var(--v3-accent2) !important;border:1px solid var(--v3-line2) !important}
+.maple-craft-info-card .craft-fb-btn.fb-correct{border-color:var(--v3-ok) !important;background:rgba(74,222,128,.1) !important}
+.maple-craft-info-card .craft-fb-btn.fb-wrong{border-color:var(--v3-bad) !important;background:rgba(248,113,113,.1) !important}
+.maple-craft-info-card .btn-maple-craft-advance{background:var(--v3-accent) !important;color:var(--v3-accent-ink) !important;border:none !important;border-radius:12px !important;box-shadow:none !important;text-shadow:none !important;font:800 16px var(--v3-ui) !important}
+.maple-craft-info-card .btn-maple-craft-advance:disabled{background:var(--v3-surface2) !important;color:var(--v3-muted) !important}
+.maple-craft-info-card .btn-maple-craft-dismantle{background:transparent !important;border:1px solid var(--v3-line2) !important;color:var(--v3-muted) !important;border-radius:12px !important;box-shadow:none !important}
+.maple-craft-artwork-stage{border:1px solid var(--v3-line) !important;border-radius:16px !important}
+.craft-magic-circle,.craft-halo-fx,.craft-reflection{opacity:.35}
+.carousel-cards-list .thumb-status-tag{border-radius:99px !important}
+
+/* 보스 체력바, 미니맵 제목 */
+.boss-bar-wrapper{background:rgba(15,21,34,.88) !important;border:1px solid rgba(248,113,113,.45) !important;border-radius:14px !important;box-shadow:0 10px 30px rgba(0,0,0,.4) !important;backdrop-filter:blur(6px)}
+.boss-bar-wrapper .boss-badge{background:#e5484d !important;border:none !important;border-radius:6px !important;font-family:var(--v3-pixel) !important}
+.boss-bar-wrapper .boss-name{color:var(--v3-text) !important;text-shadow:none !important;font:700 14px var(--v3-ui) !important}
+.boss-bar-wrapper .boss-hp-numbers{color:var(--v3-muted) !important;font-family:var(--v3-pixel) !important;text-shadow:none !important}
+.boss-bar-wrapper .boss-hp-track{height:10px !important;background:rgba(255,255,255,.08) !important;border:none !important;border-radius:99px !important;overflow:hidden}
+.boss-bar-wrapper .boss-hp-fill{background:linear-gradient(90deg,#e5484d,#ff7a7a) !important;border-radius:99px !important}
+.boss-bar-wrapper .boss-shield-alert{background:transparent !important;border:none !important;color:#fca5a5 !important;font:600 12.5px/1.45 var(--v3-ui) !important;text-shadow:none !important;animation:none !important}
+#minimap-overlay .minimap-title{flex-wrap:nowrap;gap:6px}
+#minimap-overlay #minimap-stage-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#minimap-overlay .channel-tag{white-space:nowrap;flex-shrink:0}
+
+/* 휴대폰 터치 조작 */
+#ts-touch button{border:1px solid rgba(255,255,255,.28) !important;background:rgba(15,21,34,.55) !important;backdrop-filter:blur(4px);font-family:var(--v3-ui) !important;box-shadow:none !important}
+#ts-touch button.held,#ts-touch .ts-act button.held{background:rgba(240,181,68,.85) !important;color:#2a1a00 !important;border-color:#ffcf6b !important}
+#ts-touch .ts-act .atk{background:rgba(240,181,68,.78) !important;color:#2a1a00 !important;border-color:rgba(255,207,107,.9) !important}
+#ts-touch .ts-act .jmp{background:rgba(30,39,56,.75) !important}
+#ts-touch .ts-top button{background:rgba(15,21,34,.7) !important;border-radius:12px !important}
+.ts-status{background:rgba(15,21,34,.78) !important;border:1px solid rgba(255,255,255,.16) !important;border-radius:12px !important;padding:7px 10px !important;font-family:var(--v3-ui) !important}
+.ts-status .bar{background:rgba(255,255,255,.1) !important;border-radius:99px !important;height:7px !important}
+.ts-status .bar i{border-radius:99px}
+.ts-status .xp i{background:linear-gradient(90deg,#f0b544,#ffcf6b) !important}
+.ts-status #ts-lv{color:#ffcf6b}
+
+#ts-menu{background:var(--v3-panel) !important;border:1px solid var(--v3-line2) !important;border-radius:18px !important}
+#ts-menu h3{color:var(--v3-text) !important;font-family:var(--v3-ui) !important}
+#ts-menu button{background:var(--v3-surface) !important;border:1px solid var(--v3-line2) !important;border-radius:12px !important;font-family:var(--v3-ui) !important}
+
+/* 보스 퀴즈 */
+.boss-quiz-banner,.boss-quiz-question-card{background:var(--v3-surface) !important;border:1px solid var(--v3-line) !important;border-left:1px solid var(--v3-line) !important;border-radius:14px !important;box-shadow:none !important;font-family:var(--v3-ui) !important}
+.boss-quiz-banner .banner-badge{background:rgba(240,181,68,.14) !important;color:var(--v3-accent2) !important;border:1px solid rgba(240,181,68,.35) !important;border-radius:99px !important}
+.boss-quiz-penalty-bar{background:rgba(248,113,113,.08) !important;border:1px solid rgba(248,113,113,.3) !important;border-radius:12px !important;font-family:var(--v3-ui) !important}
+.quiz-q-text{font-family:var(--v3-ui) !important;color:var(--v3-text) !important}
+.boss-quiz-options-grid button{background:var(--v3-surface) !important;border:1px solid var(--v3-line2) !important;border-radius:12px !important;font-family:var(--v3-ui) !important;color:var(--v3-text) !important;box-shadow:none !important}
+.boss-quiz-options-grid button:hover{border-color:var(--v3-accent) !important}
+.boss-quiz-options-grid button.correct,.boss-quiz-options-grid button.is-correct{border-color:var(--v3-ok) !important;background:rgba(74,222,128,.1) !important}
+.boss-quiz-options-grid button.wrong,.boss-quiz-options-grid button.is-wrong{border-color:var(--v3-bad) !important;background:rgba(248,113,113,.1) !important}
+.btn-boss-quiz-portal{background:var(--v3-accent) !important;color:var(--v3-accent-ink) !important;border:none !important;border-radius:12px !important;box-shadow:none !important;font:800 15px var(--v3-ui) !important;animation:none !important}
+.boss-quiz-footer{background:transparent !important;border-top:1px solid var(--v3-line) !important}
+.boss-quiz-hint-text{color:var(--v3-muted) !important;font-family:var(--v3-ui) !important}
+
+/* 공작소 v3: 목록 + 3단계 */
+#modal-crafting .maple-craft-select-frame{width:980px !important;max-width:980px !important;height:auto !important;max-height:800px}
+#modal-crafting .maple-craft-sub-tag,#modal-crafting .maple-craft-artwork-stage,#modal-crafting .maple-craft-carousel-bar{display:none !important}
+#modal-crafting .maple-craft-stage{display:block !important;padding:0 !important;height:auto !important}
+#modal-crafting .maple-craft-info-card{all:unset;display:block;width:100%}
+.v3c{display:grid;grid-template-columns:230px 1fr;min-height:560px;font-family:var(--v3-ui);color:var(--v3-text)}
+.v3c-list{display:flex;flex-direction:column;gap:4px;padding:14px;border-right:1px solid var(--v3-line);overflow-y:auto;max-height:640px}
+.v3c-item{all:unset;box-sizing:border-box;display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.v3c-item i{grid-row:1/3;font-style:normal;font-size:22px;text-align:center}
+.v3c-item span{font:600 14px var(--v3-ui);color:var(--v3-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3c-item em{font:600 11.5px var(--v3-ui);font-style:normal;color:var(--v3-muted)}
+.v3c-item.st-ready em{color:var(--v3-accent2)}
+.v3c-item.st-done em{color:var(--v3-ok)}
+.v3c-item.st-need{opacity:.7}
+.v3c-item:hover{background:var(--v3-surface)}
+.v3c-item.on{background:var(--v3-surface);border-color:var(--v3-accent);opacity:1}
+.v3c-main{padding:22px 28px;display:flex;flex-direction:column;gap:18px}
+.v3c-head{display:flex;align-items:center;gap:16px}
+.v3c-icon{width:64px;height:64px;border-radius:18px;background:var(--v3-surface);border:1px solid var(--v3-line2);display:flex;align-items:center;justify-content:center;font-size:34px}
+.v3c-head h2{font:800 24px var(--v3-ui);margin:0;color:var(--v3-text)}
+.v3c-head p{font:500 14px var(--v3-ui);margin:4px 0 0;color:var(--v3-muted)}
+.v3c-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.v3c-steps li{display:flex;gap:14px;padding:14px 16px;border-radius:14px;background:var(--v3-surface);border:1px solid var(--v3-line)}
+.v3c-steps li.cur{border-color:rgba(240,181,68,.6)}
+.v3c-steps li.wait{opacity:.5}
+.v3c-num{width:28px;height:28px;flex:none;border-radius:50%;background:var(--v3-surface2);color:var(--v3-muted);font:800 14px var(--v3-ui);display:flex;align-items:center;justify-content:center}
+.v3c-steps li.cur .v3c-num{background:var(--v3-accent);color:var(--v3-accent-ink)}
+.v3c-steps li.done .v3c-num{background:var(--v3-ok);color:#06240f;font-size:0}
+.v3c-steps li.done .v3c-num::after{content:'✓';font-size:14px}
+.v3c-body{flex:1;min-width:0}
+.v3c-body h4{font:700 15.5px var(--v3-ui);margin:3px 0 10px;color:var(--v3-text)}
+.v3c-body h4 small{font:600 12px var(--v3-ui);color:var(--v3-dim);margin-left:6px}
+.v3c-mats{display:flex;flex-wrap:wrap;gap:8px}
+.v3c-mat{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:var(--v3-surface2);border:1px solid rgba(248,113,113,.45);font:600 14px var(--v3-ui)}
+.v3c-mat i{font-style:normal}
+.v3c-mat b{color:var(--v3-bad);font-weight:800}
+.v3c-mat.ok{border-color:rgba(74,222,128,.5)}
+.v3c-mat.ok b{color:var(--v3-ok)}
+.v3c-q{font:600 15px/1.5 var(--v3-ui);margin:0 0 10px;color:#d5dce7}
+.v3c-opts{display:flex;flex-direction:column;gap:6px}
+.v3c-opts .craft-fb-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--v3-surface2);border:1px solid var(--v3-line2);cursor:pointer;font:500 14.5px var(--v3-ui);color:var(--v3-text)}
+.v3c-opts .craft-fb-btn:hover{border-color:var(--v3-accent)}
+.v3c-opts .craft-fb-letter{width:22px;height:22px;flex:none;border-radius:50%;background:var(--v3-surface);color:var(--v3-accent2);font:800 12px var(--v3-ui);display:flex;align-items:center;justify-content:center}
+.v3c-opts .craft-fb-btn.fb-correct{border-color:var(--v3-ok);background:rgba(74,222,128,.1)}
+.v3c-opts .craft-fb-btn.fb-wrong{border-color:var(--v3-bad);background:rgba(248,113,113,.1)}
+.v3c-note{font:500 14px/1.5 var(--v3-ui);color:var(--v3-muted);margin:8px 0 0}
+.v3c-note.ok{color:#86efac !important}.v3c-note.bad{color:#fca5a5 !important}
+.v3c .btn-maple-craft-advance{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:14px;border-radius:12px;background:var(--v3-accent);color:var(--v3-accent-ink);font:800 17px var(--v3-ui);cursor:pointer}
+.v3c .btn-maple-craft-advance:hover{background:var(--v3-accent2)}
+.v3c .btn-maple-craft-advance:disabled{background:var(--v3-surface2);color:var(--v3-muted);cursor:default}
+.v3c .btn-maple-craft-dismantle{all:unset;display:block;margin:10px auto 0;font:600 13px var(--v3-ui);color:var(--v3-muted);cursor:pointer;text-decoration:underline}
+/* --- 휴대폰 --- */
+html.touch-mode #quest-tracker{right:14px !important;width:250px !important;transform:scale(1.05) !important}
+html.touch-mode .prologue-overlay-box{transform:none}
+</style>
+<script id="techstory-fx-v3">
+/* 테크스토리 스킬 이펙트 v3: 빛 번짐, 충격파, 베기 궤적, 광선, 번개, 파편을 캔버스로 직접 그립니다. */
+(() => {
+  const TAU = Math.PI * 2;
+  const R = (a, b) => a + Math.random() * (b - a);
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const PAL = {
+    novice:   ['#ffd166', '#ff9f1c', '#fff6d8'],
+    mechanic: ['#ff8a3d', '#ffd166', '#fff1d6'],
+    architect:['#38bdf8', '#7dd3fc', '#e6f8ff'],
+    pilot:    ['#22d3ee', '#f472b6', '#ffffff'],
+    cyber:    ['#a855f7', '#38bdf8', '#f3ecff'],
+    bio:      ['#4ade80', '#f472b6', '#eefff3']
+  };
+  const NAMES = {
+    novice: ['스팀 해머', '전자기 레일건', '초신성 폭발'],
+    mechanic: ['스팀 앤빌 지진파', '마그마 기어 오버드라이브', '팩토리 융단 폭격'],
+    architect: ['홀로그램 나노 큐브', '에코 세이프티 배리어', '청사진 대붕괴'],
+    pilot: ['제트 소닉 슬래시', '볼텍스 토네이도', '하이퍼드라이브'],
+    cyber: ['광자 펄스 레일건', '바이너리 매트릭스', '매트릭스 오버로드'],
+    bio: ['가시 덩굴 채찍', '꽃가루 폭풍', '세계수 옴니-블룸']
+  };
+
+  // 색별 빛 번짐 스프라이트 캐시 (매 프레임 그라디언트를 만들지 않도록)
+  const glowCache = new Map();
+  const glowSprite = (color) => {
+    let c = glowCache.get(color);
+    if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.18, color); gr.addColorStop(0.5, color + '55'); gr.addColorStop(1, color + '00');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    glowCache.set(color, c); return c;
+  };
+  const softCache = new Map();
+  const softSprite = (color) => { // 연기처럼 가장자리만 흐린 원
+    let c = softCache.get(color); if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, color); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    softCache.set(color, c); return c;
+  };
+  const glow = (ctx, x, y, r, color, a = 1) => { if (r <= 0 || a <= 0) return; const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, a) * 0.85; ctx.drawImage(glowSprite(color), x - r, y - r, r * 2, r * 2); ctx.globalCompositeOperation = op; };
+
+  const FX = { list: [], parts: [], flash: null, banner: null };
+  window.TSFX = FX;
+  const add = (o) => { if (FX.list.length > 420) return o; o.t = 0; FX.list.push(o); return o; };
+  const part = (o) => { if (FX.parts.length > 480) FX.parts.splice(0, 40); o.age = 0; FX.parts.push(o); };
+
+  // ===== 기본 재료 =====
+  const sparks = (x, y, n, pal, spd = 9, opt = {}) => {
+    for (let i = 0; i < n; i++) {
+      const a = opt.dir != null ? opt.dir + R(-opt.spread, opt.spread) : R(0, TAU);
+      const v = R(spd * 0.35, spd);
+      part({ k: 'streak', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: opt.g ?? 0.25, drag: 0.92, life: R(18, 32), w: R(1.6, 3), c: pal[i % 2], c2: pal[2] });
+    }
+  };
+  const embers = (x, y, n, pal, spd = 3, opt = {}) => {
+    for (let i = 0; i < n; i++) {
+      const a = R(0, TAU), v = R(0.3, spd);
+      part({ k: 'dot', x: x + R(-opt.spread || 0, opt.spread || 0), y: y + R(-(opt.spreadY || 0), opt.spreadY || 0), vx: Math.cos(a) * v, vy: Math.sin(a) * v - (opt.up || 0.6), g: -0.02, drag: 0.97, life: R(30, 60), r: R(3, 7), c: pal[i % 3] });
+    }
+  };
+  const shards = (x, y, n, color, spd = 8) => {
+    for (let i = 0; i < n; i++) {
+      const a = R(-Math.PI * 0.95, -Math.PI * 0.05), v = R(spd * 0.4, spd);
+      part({ k: 'shard', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.45, drag: 0.98, life: R(30, 50), s: R(3, 7), rot: R(0, TAU), vr: R(-0.4, 0.4), c: color });
+    }
+  };
+  const dust = (x, y, n, spread = 60) => {
+    for (let i = 0; i < n; i++) part({ k: 'smoke', x: x + R(-spread, spread), y: y - R(0, 10), vx: R(-1.6, 1.6), vy: R(-1.4, -0.2), g: -0.01, drag: 0.96, life: R(40, 70), r: R(14, 30), c: 'rgba(120,96,72,0.55)' });
+  };
+  const impact = (x, y, pal, s = 1) => {
+    add({ k: 'glow', x, y, r0: 30 * s, r1: 110 * s, c: pal[0], dur: 16, a: 1 });
+    add({ k: 'glow', x, y, r0: 14 * s, r1: 46 * s, c: pal[2], dur: 10, a: 1 });
+    add({ k: 'ring', x, y, r0: 10 * s, r1: 120 * s, w: 7 * s, c: pal[1], dur: 18, sq: 1 });
+    sparks(x, y, Math.round(14 * s), pal, 10 * s);
+  };
+  const shake = (d, i) => window.gameInstance?.camera?.shake?.(d, i);
+
+  // ===== 스킬별 연출 =====
+  const SK = {};
+  // 지면 강타 (스팀 해머 / 앤빌)
+  SK.mechanic_anvil = (s, pal) => {
+    const x = s.x, gy = s.y;
+    add({ k: 'pillar', x, y: gy, h: 420, w: 70, c: pal[0], c2: pal[2], dur: 22 });
+    add({ k: 'ring', x, y: gy, r0: 20, r1: 260, w: 10, c: pal[0], dur: 26, sq: 0.22 });
+    add({ k: 'ring', x, y: gy, r0: 10, r1: 170, w: 6, c: pal[2], dur: 18, sq: 0.22, delay: 4 });
+    add({ k: 'cracks', x, y: gy, n: 7, len: 150, c: pal[0], dur: 40 });
+    add({ k: 'glow', x, y: gy - 10, r0: 60, r1: 220, c: pal[0], dur: 20, a: 1 });
+    sparks(x, gy - 6, 34, pal, 13, { dir: -Math.PI / 2, spread: 1.2, g: 0.45 });
+    shards(x, gy - 4, 18, '#8b5a2b', 11);
+    dust(x, gy, 10, 90);
+    embers(x, gy - 30, 16, pal, 3, { spread: 60, up: 1.2 });
+  };
+  SK.steam_hammer = SK.mechanic_anvil;
+  // 불타는 톱니바퀴가 앞으로 굴러감
+  SK.mechanic_gears = (s, pal) => {
+    for (let i = 0; i < 3; i++) add({ k: 'gear', x: s.x, y: s.y - 10 - i * 26, f: s.facing, vx: 10 + i * 2.2, r: 38 - i * 6, c: pal[0], c2: pal[1], dur: 40, delay: i * 5, spin: 0.35 + i * 0.1 });
+    add({ k: 'glow', x: s.x, y: s.y - 30, r0: 40, r1: 120, c: pal[0], dur: 14, a: 0.9 });
+  };
+  // 홀로그램 큐브: 앞쪽에서 펼쳐졌다가 접히며 폭발
+  SK.architect_matrix = (s, pal) => {
+    const cx = s.x + s.facing * 170;
+    add({ k: 'cube', x: cx, y: s.y, size: 120, c: pal[0], c2: pal[2], dur: 34 });
+    add({ k: 'grid', x: cx, y: s.y + 60, w: 320, c: pal[0], dur: 34 });
+    add({ k: 'glow', x: cx, y: s.y, r0: 20, r1: 200, c: pal[0], dur: 30, a: 0.8, delay: 18 });
+    add({ k: 'ring', x: cx, y: s.y, r0: 20, r1: 210, w: 8, c: pal[1], dur: 18, sq: 1, delay: 20 });
+    add({ k: 'call', delay: 20, fn: () => sparks(cx, s.y, 26, pal, 12) });
+  };
+  // 육각 보호막
+  SK.architect_barrier = (s, pal) => {
+    const p = window.gameInstance?.player;
+    add({ k: 'dome', follow: p, x: s.x, y: s.y, r: 96, c: pal[0], c2: pal[2], dur: 60 });
+    add({ k: 'ring', follow: p, x: s.x, y: s.y, r0: 20, r1: 260, w: 6, c: pal[1], dur: 22, sq: 1 });
+    embers(s.x, s.y, 20, pal, 2.5, { spread: 70, spreadY: 50, up: 0.8 });
+  };
+  // 초음속 슬래시: 큰 초승달 궤적 + 음속 고리
+  SK.pilot_sonic = (s, pal) => {
+    add({ k: 'slash', x: s.x - s.facing * 20, y: s.y, f: s.facing, r: 120, th: 34, c: pal[0], c2: pal[2], dur: 16, a0: -1.25, a1: 1.15 });
+    add({ k: 'slash', x: s.x + s.facing * 40, y: s.y, f: s.facing, r: 100, th: 22, c: pal[1], c2: pal[2], dur: 16, a0: -1.0, a1: 1.0, delay: 4 });
+    for (let i = 0; i < 4; i++) add({ k: 'ring', x: s.x + s.facing * (40 + i * 70), y: s.y, r0: 10, r1: 70 - i * 8, w: 4, c: pal[2], dur: 18, sq: 1, xs: 0.35, delay: i * 2 });
+    add({ k: 'speed', x: s.x, y: s.y, f: s.facing, len: 380, n: 16, c: pal[0], dur: 18 });
+    sparks(s.x + s.facing * 160, s.y, 20, pal, 12, { dir: s.facing === 1 ? 0 : Math.PI, spread: 0.6, g: 0.05 });
+  };
+  // 회오리
+  SK.pilot_cyclone = (s, pal) => {
+    add({ k: 'tornado', x: s.x + s.facing * 60, y: s.y, f: s.facing, vx: 6.5, h: 230, c: pal[0], c2: pal[1], dur: 42 });
+    dust(s.x + s.facing * 60, s.y + 10, 6, 40);
+  };
+  // 레일건: 충전 후 두꺼운 광선 + 주변 번개
+  SK.cyber_railgun = (s, pal) => {
+    const len = 760;
+    add({ k: 'glow', x: s.x, y: s.y, r0: 10, r1: 70, c: pal[1], dur: 8, a: 1 });
+    add({ k: 'beam', x: s.x, y: s.y, f: s.facing, len, th: 38, c: pal[0], c2: pal[2], dur: 28, delay: 4 });
+    add({ k: 'ring', x: s.x + s.facing * 10, y: s.y, r0: 6, r1: 80, w: 6, c: pal[2], dur: 14, sq: 1, xs: 0.4, delay: 4 });
+    for (let i = 0; i < 3; i++) add({ k: 'bolt', x1: s.x, y1: s.y, x2: s.x + s.facing * len, y2: s.y + R(-20, 20), amp: 26, c: pal[1], dur: 22, delay: 5 + i * 3 });
+    add({ k: 'call', delay: 5, fn: () => { sparks(s.x + s.facing * 30, s.y, 18, pal, 10, { dir: s.facing === 1 ? 0 : Math.PI, spread: 0.5, g: 0.05 }); } });
+  };
+  SK.railgun = SK.cyber_railgun;
+  // 바이너리 매트릭스: 데이터 비 + 대상에게 번개
+  SK.cyber_matrix = (s, pal) => {
+    const cx = s.x + s.facing * 140;
+    add({ k: 'grid', x: cx, y: s.y + 40, w: 380, c: pal[1], dur: 38 });
+    for (let i = 0; i < 26; i++) part({ k: 'bit', x: cx + R(-200, 200), y: s.y - R(120, 260), vx: 0, vy: R(6, 11), g: 0, drag: 1, life: R(22, 34), s: R(6, 11), c: pal[i % 2] });
+    const tg = targets(s.x, s.facing, 420);
+    tg.slice(0, 6).forEach((m, i) => add({ k: 'bolt', x1: cx, y1: s.y - 200, x2: m.x, y2: m.y, amp: 30, c: pal[i % 2], dur: 18, delay: 8 + i * 3, hit: true, pal }));
+  };
+  // 가시 덩굴: 땅에서 가시가 줄지어 솟음
+  SK.bio_thornbloom = (s, pal) => {
+    for (let i = 0; i < 7; i++) add({ k: 'thorn', x: s.x + s.facing * (30 + i * 52), y: s.y + 8, h: 110 + i * 14 + R(-12, 12), f: s.facing, c: '#16a34a', c2: pal[0], dur: 34, delay: i * 2.5 });
+    add({ k: 'call', delay: 8, fn: () => petals(s.x + s.facing * 180, s.y - 40, 18, pal) });
+  };
+  // 꽃가루 폭풍: 잎과 꽃잎이 소용돌이
+  SK.bio_hurricane = (s, pal) => {
+    const cx = s.x + s.facing * 150;
+    add({ k: 'vortex', x: cx, y: s.y, r: 130, c: pal[0], c2: pal[1], dur: 42 });
+    for (let i = 0; i < 44; i++) part({ k: 'orbit', cx, cy: s.y, a: R(0, TAU), rad: R(20, 140), va: R(0.12, 0.22), vr: R(-0.6, 0.6), life: R(30, 44), s: R(4, 8), c: i % 3 === 0 ? pal[1] : pal[0], x: cx, y: s.y });
+  };
+  const petals = (x, y, n, pal) => { for (let i = 0; i < n; i++) part({ k: 'leaf', x: x + R(-60, 60), y: y + R(-20, 20), vx: R(-2, 2), vy: R(-3, -0.5), g: 0.06, drag: 0.98, life: R(40, 70), s: R(4, 8), rot: R(0, TAU), vr: R(-0.2, 0.2), c: i % 2 ? pal[1] : pal[0] }); };
+
+  // ===== 궁극기 =====
+  const onScreen = () => {
+    const g = window.gameInstance; if (!g) return [];
+    const cam = g.camera || { x: 0, y: 0 }; const W = g.canvas?.width || 1280;
+    const arr = [...(g.monsters || []), ...(g.boss ? [g.boss] : [])];
+    return arr.filter(m => m && (m.isAlive || (m.respawnTimer ?? 0) > 240) && m.x + m.width > cam.x - 40 && m.x < cam.x + W + 40)
+      .map(m => ({ x: m.x + m.width / 2, y: m.y + m.height / 2, top: m.y, w: m.width, h: m.height }));
+  };
+  const targets = (x, f, reach) => onScreen().filter(m => f === 1 ? (m.x > x - 20 && m.x < x + reach) : (m.x < x + 20 && m.x > x - reach)).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
+  const CH = 24; // 모으기 시간 (프레임)
+  const scr = () => { const g = window.gameInstance; const c = g?.camera || { x: 0, y: 0 }; return { x: c.x, y: c.y, W: g?.canvas?.width || 1280, H: g?.canvas?.height || 680 }; };
+  const charge = (s, pal) => {
+    FX.dim = { t: 0, dur: CH + 50, a: 0.55, peak: CH };
+    FX.hold = CH + 2;
+    add({ k: 'ring', x: s.x, y: s.y, r0: 260, r1: 20, w: 5, c: pal[0], dur: CH, sq: 1 });
+    add({ k: 'ring', x: s.x, y: s.y, r0: 180, r1: 10, w: 3, c: pal[2], dur: CH, sq: 1, delay: 6 });
+    add({ k: 'glow', x: s.x, y: s.y, r0: 20, r1: 150, c: pal[0], dur: CH, a: 1, grow: true });
+    for (let i = 0; i < 46; i++) {
+      const a = R(0, TAU), d = R(160, 340), life = R(14, CH);
+      part({ k: 'streak', x: s.x + Math.cos(a) * d, y: s.y + Math.sin(a) * d * 0.8, vx: -Math.cos(a) * d / life, vy: -Math.sin(a) * d * 0.8 / life, g: 0, drag: 1, life, w: R(1.5, 3), c: pal[i % 2], c2: pal[2] });
+    }
+  };
+  const burst = (s, pal) => {
+    shake(34, 18);
+    FX.flash = { c: pal[2], t: 0, dur: 14, a: 0.6 };
+    add({ k: 'glow', x: s.x, y: s.y, r0: 80, r1: 620, c: pal[0], dur: 34, a: 1 });
+    add({ k: 'glow', x: s.x, y: s.y, r0: 40, r1: 260, c: pal[2], dur: 22, a: 1 });
+    add({ k: 'ring', x: s.x, y: s.y, r0: 40, r1: 1100, w: 22, c: pal[0], dur: 36, sq: 1 });
+    add({ k: 'ring', x: s.x, y: s.y, r0: 30, r1: 860, w: 10, c: pal[2], dur: 30, sq: 1, delay: 5 });
+    add({ k: 'ring', x: s.x, y: s.y, r0: 20, r1: 640, w: 6, c: pal[1], dur: 26, sq: 1, delay: 10 });
+    add({ k: 'ring', x: s.x, y: s.y + 46, r0: 30, r1: 900, w: 12, c: pal[0], dur: 30, sq: 0.16 });
+    add({ k: 'rays', x: s.x, y: s.y, n: 20, len: 900, c: pal[0], dur: 46 });
+    sparks(s.x, s.y, 60, pal, 22, { g: 0.12 });
+    add({ k: 'call', delay: 20, fn: () => embers(s.x, s.y, 50, pal, 4, { spread: 520, spreadY: 220, up: 1.4 }) });
+  };
+  const SET = { // 직업별 화면 전체 대형 연출
+    mechanic: (s, pal) => {
+      const v = scr();
+      for (let i = 0; i < 16; i++) {
+        const tx = v.x + R(60, v.W - 60), ty = s.y + R(0, 50);
+        add({ k: 'meteor', x: tx, y: ty, c: i % 2 ? pal[0] : '#ff5a1f', c2: pal[2], dur: 26, delay: i * 2.5, fall: 18, big: true,
+          onHit: () => { impact(tx, ty, pal, 1.2); add({ k: 'ring', x: tx, y: ty + 10, r0: 10, r1: 150, w: 7, c: pal[0], dur: 18, sq: 0.2 }); shards(tx, ty, 6, '#7c4a1e', 9); dust(tx, ty, 2, 30); if (i % 4 === 0) shake(8, 8); } });
+      }
+    },
+    architect: (s, pal) => {
+      const v = scr();
+      add({ k: 'hexfield', x: s.x, y: s.y, c: pal[0], c2: pal[2], dur: 60 });
+      for (let i = 0; i < 9; i++) { const px = v.x + (i + 0.5) * v.W / 9 + R(-30, 30); add({ k: 'pillar', x: px, y: s.y + 50, h: 760, w: 80, c: pal[0], c2: pal[2], dur: 30, delay: 4 + Math.abs(i - 4) * 3 }); }
+    },
+    pilot: (s, pal) => {
+      const v = scr(); const cx = v.x + v.W / 2, cy = v.y + v.H * 0.55;
+      [[-0.45, 0], [0.45, 4], [0.05, 8], [-0.2, 12], [0.3, 15]].forEach(([ang, d], i) => add({ k: 'cut', x: cx + R(-120, 120), y: cy + R(-80, 80), ang, len: 1700, th: 26, c: i % 2 ? pal[1] : pal[0], c2: '#ffffff', dur: 18, delay: d }));
+      add({ k: 'speed', x: v.x - 100, y: cy, f: 1, len: 1500, n: 40, c: pal[0], dur: 30, spread: 300 });
+    },
+    cyber: (s, pal) => {
+      const v = scr();
+      add({ k: 'grid', x: s.x, y: s.y + 46, w: 1400, c: pal[1], dur: 60 });
+      for (let i = 0; i < 14; i++) { const tx = v.x + R(40, v.W - 40); add({ k: 'bolt', x1: tx + R(-80, 80), y1: v.y - 20, x2: tx, y2: s.y + 46, amp: 50, c: i % 2 ? pal[0] : pal[1], dur: 16, delay: i * 2.2, w: 4, hit: true, pal }); }
+      for (let i = 0; i < 50; i++) part({ k: 'bit', x: v.x + R(0, v.W), y: v.y - R(0, 200), vx: 0, vy: R(10, 18), g: 0, drag: 1, life: R(30, 48), s: R(6, 12), c: pal[i % 2] });
+    },
+    bio: (s, pal) => {
+      const v = scr();
+      add({ k: 'bloom', x: s.x, y: s.y, r: 340, c: pal[1], c2: pal[0], dur: 60, spin: true });
+      add({ k: 'bloom', x: s.x, y: s.y, r: 200, c: pal[2], c2: pal[1], dur: 54, delay: 6, spin: true });
+      for (let i = 0; i < 7; i++) { const px = v.x + (i + 0.5) * v.W / 7; add({ k: 'pillar', x: px, y: s.y + 50, h: 700, w: 60, c: pal[0], c2: pal[2], dur: 34, delay: 6 + i * 2 }); }
+      petals(s.x, s.y - 80, 50, pal);
+    },
+    novice: (s, pal) => {
+      add({ k: 'glow', x: s.x, y: s.y, r0: 120, r1: 1100, c: pal[2], dur: 40, a: 0.9 });
+      for (let i = 0; i < 5; i++) add({ k: 'ring', x: s.x, y: s.y, r0: 20, r1: 500 + i * 150, w: 8, c: i % 2 ? pal[1] : pal[0], dur: 30, sq: 1, delay: i * 4 });
+    }
+  };
+  const STRIKE = {
+    mechanic: (m, pal, d) => { add({ k: 'meteor', x: m.x, y: m.y, c: pal[0], c2: pal[2], dur: 22, delay: d, fall: 18, big: true, onHit: () => { impact(m.x, m.y, pal, 1.5); shards(m.x, m.y, 8, '#7c4a1e', 9); } }); },
+    architect: (m, pal, d) => { add({ k: 'hex', x: m.x, y: m.y, r: 80, c: pal[1], dur: 30, delay: d }); add({ k: 'call', delay: d + 4, fn: () => impact(m.x, m.y, pal, 1.4) }); },
+    pilot: (m, pal, d) => { for (let i = 0; i < 3; i++) add({ k: 'cut', x: m.x, y: m.y, ang: R(0, Math.PI), len: 260, th: 10, c: i % 2 ? pal[1] : pal[0], c2: pal[2], dur: 14, delay: d + i * 3 }); add({ k: 'call', delay: d + 6, fn: () => impact(m.x, m.y, pal, 1.3) }); },
+    cyber: (m, pal, d) => { add({ k: 'bolt', x1: m.x + R(-60, 60), y1: m.y - 520, x2: m.x, y2: m.y, amp: 46, c: pal[0], dur: 20, delay: d, w: 5 }); add({ k: 'call', delay: d + 2, fn: () => impact(m.x, m.y, pal, 1.4) }); },
+    bio: (m, pal, d) => { add({ k: 'bloom', x: m.x, y: m.y + m.h / 2, r: 90, c: pal[1], c2: pal[0], dur: 40, delay: d }); add({ k: 'call', delay: d + 4, fn: () => { impact(m.x, m.y, pal, 1.3); petals(m.x, m.y, 10, pal); } }); },
+    novice: (m, pal, d) => { add({ k: 'call', delay: d, fn: () => impact(m.x, m.y, pal, 1.6) }); }
+  };
+  const ult = (job) => (s, pal) => {
+    charge(s, pal);
+    add({ k: 'call', delay: CH, fn: () => {
+      burst(s, pal);
+      (SET[job] || SET.novice)(s, pal);
+      onScreen().forEach((m, i) => (STRIKE[job] || STRIKE.novice)(m, pal, 4 + i * 3));
+    } });
+  };
+  ['mechanic', 'architect', 'pilot', 'cyber', 'bio', 'novice'].forEach(j => SK['ult_' + j] = ult(j));
+
+  // 기본 공격 베기 궤적
+  FX.attack = (pl) => {
+    const job = PAL[pl.job] ? pl.job : 'novice', pal = PAL[job];
+    const x = pl.x + pl.width / 2 + pl.facing * 26, y = pl.y + pl.height * 0.45;
+    FX.swing = (FX.swing || 0) + 1;
+    const flip = FX.swing % 2 ? 1 : -1;
+    add({ k: 'slash', x, y, f: pl.facing, r: 78, th: 20, c: pal[0], c2: pal[2], dur: 11, a0: -1.2 * flip, a1: 1.0 * flip });
+  };
+  // 피격 지점 (데미지 숫자가 뜰 때)
+  let hitBudget = 0;
+  FX.hit = (x, y, crit) => {
+    if (hitBudget > 10) return; hitBudget++;
+    const pl = window.gameInstance?.player; const pal = PAL[pl?.job] || PAL.novice;
+    const hp = crit ? ['#ff5d5d', '#ffd166', '#fff3d6'] : ['#ffffff', pal[0], '#ffffff'];
+    add({ k: 'glow', x, y, r0: 14, r1: crit ? 70 : 46, c: hp[1], dur: 10, a: 0.95 });
+    add({ k: 'star', x, y, r: crit ? 52 : 34, c: hp[0], c2: hp[2], dur: 8, rot: R(0, 1) });
+    sparks(x, y, crit ? 10 : 6, hp, crit ? 9 : 7);
+  };
+  // 스킬 이름 표시
+  FX.callout = (pl, slot) => {
+    const job = PAL[pl.job] ? pl.job : 'novice';
+    const name = (NAMES[job] || NAMES.novice)[slot];
+    if (slot === 2) return;
+    add({ k: 'label', follow: pl, text: name, c: PAL[job][0], dur: 50 });
+  };
+  const SLOT_S = new Set(['mechanic_gears', 'architect_barrier', 'pilot_cyclone', 'cyber_matrix', 'bio_hurricane']);
+  FX.spawnSkill = (skill, pl) => {
+    const job = PAL[pl.job] ? pl.job : 'novice';
+    const fn = SK[skill.type];
+    if (!fn) return false;
+    const s = { x: skill.x, y: skill.y, facing: skill.facing || pl.facing || 1 };
+    if (skill.type.startsWith('ult_')) { /* 궁극기는 이름 표시 없이 연출만 */ }
+    else FX.callout(pl, (SLOT_S.has(skill.type) || (job === 'novice' && /railgun/.test(skill.type))) ? 1 : 0);
+    fn(s, PAL[skill.type.startsWith('ult_') ? skill.type.slice(4) : job] || PAL[job]);
+    return true;
+  };
+
+  // ===== 그리기 =====
+  const drawPrim = (ctx, o, k, cam) => {
+    const X = (o.follow ? o.follow.x + o.follow.width / 2 : o.x) - cam.x;
+    const Y = (o.follow ? o.follow.y + o.follow.height * 0.5 : o.y) - cam.y;
+    const fade = 1 - k;
+    switch (o.k) {
+      case 'glow': glow(ctx, X, Y, o.r0 + (o.r1 - o.r0) * ease(k), o.c, o.a * (o.grow ? 0.4 + k * 0.6 : fade)); break;
+      case 'hexfield': {
+        const rr = 1200 * ease(Math.min(1, k * 1.6)), cell = 54;
+        ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = o.c;
+        for (let gx = -12; gx <= 12; gx++) for (let gy = -7; gy <= 7; gy++) {
+          const hx = X + gx * cell * 1.5, hy = Y + gy * cell * 1.732 + (gx % 2 ? cell * 0.866 : 0);
+          const d = Math.hypot(hx - X, hy - Y); if (d > rr) continue;
+          const edge = Math.max(0, 1 - Math.abs(d - rr) / 160);
+          ctx.globalAlpha = fade * (0.18 + edge * 0.8); hexPath(ctx, hx, hy, cell * 0.92); ctx.stroke();
+          if (edge > 0.7) glow(ctx, hx, hy, 40, o.c2, fade * edge * 0.5);
+        }
+        ctx.restore(); break;
+      }
+      case 'ring': {
+        const r = o.r0 + (o.r1 - o.r0) * ease(k);
+        ctx.globalAlpha = fade; ctx.strokeStyle = o.c; ctx.lineWidth = Math.max(0.5, o.w * fade);
+        ctx.beginPath(); ctx.ellipse(X, Y, r * (o.xs || 1), r * o.sq, 0, 0, TAU); ctx.stroke();
+        ctx.globalAlpha = fade * 0.5; ctx.lineWidth = Math.max(0.5, o.w * fade * 2.4); ctx.stroke();
+        break;
+      }
+      case 'slash': {
+        const sweep = ease(Math.min(1, k * 1.8));
+        const a0 = o.a0, a1 = o.a0 + (o.a1 - o.a0) * sweep;
+        ctx.save(); ctx.translate(X, Y); ctx.scale(o.f, 1);
+        const steps = 18;
+        for (let pass = 0; pass < 2; pass++) {
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) { const a = a0 + (a1 - a0) * i / steps; const th = o.th * Math.sin(Math.PI * i / steps) * (pass ? 0.4 : 1); const rr = o.r + th * 0.5; i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+          for (let i = steps; i >= 0; i--) { const a = a0 + (a1 - a0) * i / steps; const th = o.th * Math.sin(Math.PI * i / steps) * (pass ? 0.4 : 1); const rr = o.r - th * 0.5; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+          ctx.closePath(); ctx.globalAlpha = fade * (pass ? 1 : 0.85); ctx.fillStyle = pass ? o.c2 : o.c; ctx.fill();
+        }
+        const ea = a1; glow(ctx, Math.cos(ea) * o.r, Math.sin(ea) * o.r, o.th * 1.6, o.c, fade);
+        ctx.restore(); break;
+      }
+      case 'beam': {
+        const grow = Math.min(1, k * 4), thin = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
+        const L = o.len * ease(grow), th = o.th * thin * (1 + Math.sin(o.t * 1.7) * 0.08);
+        ctx.save(); ctx.translate(X, Y); ctx.scale(o.f, 1);
+        ctx.globalAlpha = 0.28 * thin; ctx.fillStyle = o.c; ctx.fillRect(0, -th * 1.3, L, th * 2.6);
+        ctx.globalAlpha = 0.9 * thin; ctx.fillRect(0, -th * 0.55, L, th * 1.1);
+        ctx.globalAlpha = thin; ctx.fillStyle = o.c2; ctx.fillRect(0, -th * 0.22, L, th * 0.44);
+        glow(ctx, 0, 0, th * 2.6, o.c, thin); glow(ctx, L, 0, th * 2.2, o.c, thin);
+        ctx.restore(); break;
+      }
+      case 'pillar': {
+        const w = o.w * (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8 * 0.85);
+        const gr = ctx.createLinearGradient(0, Y - o.h, 0, Y);
+        gr.addColorStop(0, o.c + '00'); gr.addColorStop(0.6, o.c + 'aa'); gr.addColorStop(1, o.c2);
+        ctx.globalAlpha = fade; ctx.fillStyle = gr; ctx.fillRect(X - w / 2, Y - o.h, w, o.h);
+        ctx.fillStyle = o.c2; ctx.globalAlpha = fade * 0.9; ctx.fillRect(X - w * 0.12, Y - o.h * 0.8, w * 0.24, o.h * 0.8);
+        glow(ctx, X, Y, w * 1.4, o.c, fade); break;
+      }
+      case 'bolt': {
+        if (!o.pts || o.t % 3 < 1) {
+          o.pts = []; const n = 10;
+          for (let i = 0; i <= n; i++) { const q = i / n; o.pts.push([o.x1 + (o.x2 - o.x1) * q + (i && i < n ? R(-o.amp, o.amp) : 0), o.y1 + (o.y2 - o.y1) * q + (i && i < n ? R(-o.amp, o.amp) * 0.6 : 0)]); }
+        }
+        if (o.hit && !o.didHit) { o.didHit = true; impact(o.x2, o.y2, o.pal, 0.8); }
+        for (const [lw, a, col] of [[(o.w || 3) * 3.5, 0.35, o.c], [o.w || 3, 1, o.c], [1.2, 1, '#ffffff']]) {
+          ctx.globalAlpha = fade * a; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.beginPath();
+          o.pts.forEach(([px, py], i) => i ? ctx.lineTo(px - cam.x, py - cam.y) : ctx.moveTo(px - cam.x, py - cam.y)); ctx.stroke();
+        }
+        glow(ctx, o.x2 - cam.x, o.y2 - cam.y, 50, o.c, fade); break;
+      }
+      case 'cracks': {
+        if (!o.rays) o.rays = Array.from({ length: o.n }, (_, i) => ({ a: (i % 2 ? 1 : -1) * R(0.05, 0.35) + (i % 2 ? 0 : Math.PI), l: R(0.5, 1) * o.len }));
+        ctx.globalAlpha = fade; ctx.strokeStyle = o.c; ctx.lineWidth = 3;
+        for (const r of o.rays) { const L = r.l * ease(Math.min(1, k * 3)); ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X + Math.cos(r.a) * L, Y + Math.sin(r.a) * L * 0.25); ctx.stroke(); }
+        break;
+      }
+      case 'gear': {
+        const gx = X + o.f * o.vx * o.t, gy = Y;
+        ctx.save(); ctx.translate(gx, gy); ctx.rotate(o.t * o.spin * o.f);
+        glow(ctx, 0, 0, o.r * 2.6, o.c, fade);
+        ctx.globalAlpha = fade; ctx.fillStyle = o.c2; ctx.strokeStyle = '#fff1d6'; ctx.lineWidth = 2;
+        ctx.beginPath(); const T = 10;
+        for (let i = 0; i < T * 2; i++) { const a = i / (T * 2) * TAU; const rr = i % 2 ? o.r : o.r * 1.28; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = o.c; ctx.beginPath(); ctx.arc(0, 0, o.r * 0.45, 0, TAU); ctx.fill();
+        ctx.restore();
+        if (o.t % 2 < 1) part({ k: 'streak', x: gx + cam.x, y: gy + cam.y, vx: -o.f * R(2, 5), vy: R(-2, 0.5), g: 0.2, drag: 0.92, life: 16, w: 2, c: o.c, c2: '#fff1d6' });
+        break;
+      }
+      case 'cube': {
+        const unfold = k < 0.55 ? ease(k / 0.55) : 1, crush = k > 0.55 ? (k - 0.55) / 0.45 : 0;
+        const sz = o.size * (0.4 + unfold * 0.6) * (1 - crush * 0.7);
+        ctx.save(); ctx.translate(X, Y); ctx.rotate(o.t * 0.06);
+        ctx.globalAlpha = fade; ctx.strokeStyle = o.c; ctx.lineWidth = 2.5;
+        const h = sz / 2, d = sz * 0.3;
+        ctx.strokeRect(-h, -h, sz, sz); ctx.strokeRect(-h + d, -h - d, sz, sz);
+        [[-h, -h], [h, -h], [h, h], [-h, h]].forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a + d, b - d); ctx.stroke(); });
+        ctx.globalAlpha = fade * 0.18; ctx.fillStyle = o.c; ctx.fillRect(-h, -h, sz, sz);
+        glow(ctx, 0, 0, sz, o.c, fade * 0.7);
+        ctx.restore(); break;
+      }
+      case 'grid': {
+        ctx.save(); ctx.globalAlpha = fade * 0.6 * Math.min(1, k * 4); ctx.strokeStyle = o.c; ctx.lineWidth = 1.2;
+        const w = o.w * ease(Math.min(1, k * 2.5));
+        for (let i = -6; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(X + i * w / 12, Y); ctx.lineTo(X + i * w / 6, Y + 26); ctx.stroke(); }
+        for (let j = 0; j < 3; j++) { ctx.beginPath(); ctx.moveTo(X - w / 2 - j * w / 12, Y + j * 9); ctx.lineTo(X + w / 2 + j * w / 12, Y + j * 9); ctx.stroke(); }
+        ctx.restore(); break;
+      }
+      case 'dome': {
+        const pop = Math.min(1, k * 6), r = o.r * (0.7 + 0.3 * ease(pop)) + Math.sin(o.t * 0.3) * 2;
+        ctx.save(); ctx.translate(X, Y);
+        ctx.globalAlpha = fade * 0.16; ctx.fillStyle = o.c; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+        ctx.globalAlpha = fade * 0.9; ctx.strokeStyle = o.c2; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+        ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = o.c; ctx.lineWidth = 1.2;
+        for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + o.t * 0.02; hexPath(ctx, Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.28); ctx.stroke(); }
+        hexPath(ctx, 0, 0, r * 0.28); ctx.stroke();
+        ctx.restore(); break;
+      }
+      case 'hex': { ctx.globalAlpha = fade; ctx.strokeStyle = o.c; ctx.lineWidth = 3; hexPath(ctx, X, Y, o.r * ease(Math.min(1, k * 3))); ctx.stroke(); break; }
+      case 'speed': {
+        if (!o.ls) o.ls = Array.from({ length: o.n }, () => ({ dy: R(-(o.spread || 60), o.spread || 60), l: R(60, 180) * (o.spread ? 2 : 1), o: R(0, 1) }));
+        ctx.save(); ctx.translate(X, Y); ctx.scale(o.f, 1); ctx.strokeStyle = o.c; ctx.lineWidth = 2;
+        for (const l of o.ls) { const x0 = (l.o + k) * o.len - 80; ctx.globalAlpha = fade * 0.8; ctx.beginPath(); ctx.moveTo(x0, l.dy); ctx.lineTo(x0 + l.l, l.dy); ctx.stroke(); }
+        ctx.restore(); break;
+      }
+      case 'tornado': {
+        const tx = X + o.f * o.vx * o.t, rise = Math.min(1, k * 4);
+        ctx.save(); ctx.translate(tx, Y);
+        for (let i = 0; i < 9; i++) {
+          const yy = -i * o.h / 9 * rise, rw = 22 + i * 11;
+          ctx.globalAlpha = fade * 0.35; ctx.strokeStyle = i % 2 ? o.c2 : o.c; ctx.lineWidth = 12;
+          ctx.beginPath(); ctx.ellipse(0, yy, rw, rw * 0.24, 0, o.t * 0.5 + i, o.t * 0.5 + i + Math.PI * 1.4); ctx.stroke();
+          ctx.globalAlpha = fade; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+        glow(ctx, 0, -o.h * 0.4 * rise, 70, o.c, fade * 0.7);
+        ctx.restore();
+        if (o.t % 2 < 1) part({ k: 'streak', x: tx + cam.x + R(-30, 30), y: Y + cam.y - R(0, o.h), vx: R(-4, 4), vy: R(-3, -1), g: 0, drag: 0.9, life: 14, w: 2, c: o.c, c2: '#ffffff' });
+        break;
+      }
+      case 'thorn': {
+        const g2 = k < 0.25 ? ease(k / 0.25) : 1, sink = k > 0.7 ? (k - 0.7) / 0.3 : 0;
+        const h = o.h * g2 * (1 - sink);
+        ctx.save(); ctx.translate(X, Y); ctx.scale(o.f, 1);
+        ctx.globalAlpha = 1 - sink; ctx.fillStyle = o.c; ctx.strokeStyle = o.c2; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-18, 0); ctx.quadraticCurveTo(-8, -h * 0.5, 10, -h); ctx.quadraticCurveTo(5, -h * 0.45, 18, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        glow(ctx, 8, -h, 26, o.c2, (1 - sink) * 0.9);
+        ctx.restore(); break;
+      }
+      case 'vortex': {
+        ctx.save(); ctx.translate(X, Y);
+        for (let i = 0; i < 5; i++) { const rr = o.r * (0.3 + i * 0.18) * ease(Math.min(1, k * 3)); ctx.strokeStyle = i % 2 ? o.c2 : o.c; ctx.beginPath(); ctx.ellipse(0, 0, rr, rr * 0.6, 0, o.t * 0.25 + i, o.t * 0.25 + i + 2.4); ctx.globalAlpha = fade * 0.35; ctx.lineWidth = 12; ctx.stroke(); ctx.globalAlpha = fade; ctx.lineWidth = 4; ctx.stroke(); }
+        glow(ctx, 0, 0, o.r * 0.9, o.c, fade * 0.6); ctx.restore(); break;
+      }
+      case 'bloom': {
+        ctx.save(); ctx.translate(X, Y); const r = o.r * ease(Math.min(1, k * 2.5)); if (o.spin) ctx.rotate(o.t * 0.03);
+        glow(ctx, 0, 0, r * 0.8, o.c2, fade * 0.8);
+        for (let i = 0; i < 6; i++) { ctx.rotate(TAU / 6); ctx.globalAlpha = fade * 0.8; ctx.fillStyle = i % 2 ? o.c : o.c2; ctx.beginPath(); ctx.ellipse(0, -r * 0.55, r * 0.22, r * 0.55, 0, 0, TAU); ctx.fill(); }
+        ctx.restore(); break;
+      }
+      case 'meteor': {
+        const fall = Math.min(1, o.t / o.fall);
+        const mx = X - 220 * (1 - fall), my = Y - 560 * (1 - fall);
+        if (fall < 1) {
+          const sc = o.big ? 1.6 : 1; ctx.globalAlpha = 0.35; ctx.strokeStyle = o.c; ctx.lineWidth = 26 * sc; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx - 110, my - 280); ctx.lineTo(mx, my); ctx.stroke();
+          ctx.globalAlpha = 0.9; ctx.lineWidth = 8 * sc; ctx.stroke(); ctx.strokeStyle = o.c2; ctx.lineWidth = 3 * sc; ctx.stroke();
+          glow(ctx, mx, my, 56 * sc, o.c, 1); glow(ctx, mx, my, 22 * sc, o.c2, 1);
+        } else if (!o.done) { o.done = true; o.onHit && o.onHit(); }
+        break;
+      }
+      case 'cut': {
+        const L = o.len * ease(Math.min(1, k * 2.5));
+        ctx.save(); ctx.translate(X, Y); ctx.rotate(o.ang);
+        const th = (o.th || 8) * fade; ctx.globalAlpha = fade * 0.4; ctx.fillStyle = o.c; ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.quadraticCurveTo(0, -th * 2, L / 2, 0); ctx.quadraticCurveTo(0, th * 2, -L / 2, 0); ctx.fill();
+        ctx.globalAlpha = fade; ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.quadraticCurveTo(0, -th, L / 2, 0); ctx.quadraticCurveTo(0, th, -L / 2, 0); ctx.fill();
+        ctx.fillStyle = o.c2; ctx.fillRect(-L / 2, -Math.max(1, th * 0.15), L, Math.max(2, th * 0.3)); glow(ctx, 0, 0, 80 + th * 3, o.c, fade); ctx.restore(); break;
+      }
+      case 'star': {
+        ctx.save(); ctx.translate(X, Y); ctx.rotate(o.rot); ctx.globalAlpha = fade; ctx.fillStyle = o.c2;
+        const r = o.r * (0.6 + 0.4 * ease(k));
+        for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.12, 0); ctx.lineTo(-r * 0.12, 0); ctx.fill(); }
+        ctx.restore(); break;
+      }
+      case 'rays': {
+        if (!o.as) o.as = Array.from({ length: o.n }, () => R(0, TAU));
+        ctx.save(); ctx.translate(X, Y); ctx.globalAlpha = fade * 0.5; ctx.fillStyle = o.c;
+        for (const a of o.as) { ctx.save(); ctx.rotate(a + o.t * 0.01); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(o.len * ease(k), -18); ctx.lineTo(o.len * ease(k), 18); ctx.closePath(); ctx.fill(); ctx.restore(); }
+        ctx.restore(); break;
+      }
+      case 'label': {
+        const up = ease(Math.min(1, k * 4)) * 16;
+        ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
+        ctx.font = '800 17px "Pretendard","Galmuri11",sans-serif'; ctx.textAlign = 'center';
+        const ty = Y - 78 - up; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(10,12,20,0.85)'; ctx.strokeText(o.text, X, ty);
+        ctx.fillStyle = '#ffffff'; ctx.fillText(o.text, X, ty);
+        ctx.fillStyle = o.c; ctx.fillRect(X - 22, ty + 7, 44, 2.5);
+        ctx.restore(); break;
+      }
+    }
+  };
+  const hexPath = (ctx, x, y, r) => { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + Math.PI / 6; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); };
+
+  const drawParts = (ctx, cam) => {
+    for (let i = FX.parts.length - 1; i >= 0; i--) {
+      const p = FX.parts[i]; p.age++;
+      if (p.age > p.life) { FX.parts.splice(i, 1); continue; }
+      const k = p.age / p.life, a = 1 - k;
+      if (p.k === 'orbit') { p.a += p.va; p.rad = Math.max(8, p.rad + p.vr); p.x = p.cx + Math.cos(p.a) * p.rad; p.y = p.cy + Math.sin(p.a) * p.rad * 0.55; }
+      else { p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy; }
+      const x = p.x - cam.x, y = p.y - cam.y;
+      if (p.k === 'streak') {
+        ctx.globalAlpha = a; ctx.strokeStyle = p.c; ctx.lineWidth = p.w * 2.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - p.vx * 2.6, y - p.vy * 2.6); ctx.stroke();
+        ctx.strokeStyle = p.c2; ctx.lineWidth = p.w * 0.8; ctx.stroke();
+      } else if (p.k === 'dot') { glow(ctx, x, y, p.r * 2.2, p.c, a); }
+      else if (p.k === 'bit') { ctx.globalAlpha = a; ctx.fillStyle = p.c; ctx.fillRect(x - p.s / 2, y - p.s / 2, p.s, p.s * 1.4); glow(ctx, x, y, p.s * 2, p.c, a * 0.6); }
+      else if (p.k === 'orbit') { glow(ctx, x, y, p.s * 2, p.c, a); }
+    }
+  };
+  const drawNormalParts = (ctx, cam) => { // 빛나지 않는 것들 (파편, 연기, 잎)
+    for (const p of FX.parts) {
+      const a = 1 - p.age / p.life, x = p.x - cam.x, y = p.y - cam.y;
+      if (p.k === 'shard') { p.rot += p.vr; ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot); ctx.globalAlpha = a; ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.7); ctx.restore(); }
+      else if (p.k === 'smoke') { ctx.globalAlpha = a * 0.8; const r = p.r * (1 + (1 - a)); ctx.drawImage(softSprite(p.c), x - r, y - r, r * 2, r * 2); }
+      else if (p.k === 'leaf') { p.rot += p.vr; ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot); ctx.globalAlpha = a; ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(0, 0, p.s, p.s * 0.45, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+    }
+  };
+
+  FX.draw = (ctx, cam) => {
+    hitBudget = Math.max(0, hitBudget - 0.5);
+    if (FX.hold > 0 && --FX.hold === 0 && FX.held?.length) { const q = FX.held; FX.held = []; q.forEach((fn, i) => add({ k: 'call', delay: 4 + i * 2, fn })); }
+    if (!FX.list.length && !FX.parts.length && !FX.flash && !FX.banner && !FX.vignette && !FX.dim) return;
+    ctx.save();
+    drawNormalParts(ctx, cam);
+    ctx.globalCompositeOperation = 'source-over';
+    for (let i = FX.list.length - 1; i >= 0; i--) {
+      const o = FX.list[i];
+      if (o.delay > 0) { o.delay--; continue; }
+      o.t++;
+      if (o.k === 'call') { FX.list.splice(i, 1); try { o.fn(); } catch (e) { console.error('[fx]', e && e.message); } continue; }
+      const k = Math.min(1, o.t / o.dur);
+      if (o.k !== 'label') drawPrim(ctx, o, k, cam);
+      if (o.t >= o.dur) FX.list.splice(i, 1);
+    }
+    drawParts(ctx, cam);
+    ctx.globalCompositeOperation = 'source-over';
+    for (const o of FX.list) if (o.k === 'label' && !(o.delay > 0)) drawPrim(ctx, o, Math.min(1, o.t / o.dur), cam);
+    const W = ctx.canvas.width, H = ctx.canvas.height;
+    if (FX.dim) {
+      const d = FX.dim; d.t++; const a = d.t < d.peak ? d.t / d.peak : Math.max(0, 1 - (d.t - d.peak) / (d.dur - d.peak));
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a * d.a; ctx.fillStyle = '#060814'; ctx.fillRect(0, 0, W, H);
+      if (d.t >= d.dur) FX.dim = null;
+    }
+    if (FX.vignette) {
+      const v = FX.vignette; v.t++; const a = Math.sin(Math.min(1, v.t / v.dur) * Math.PI) * 0.55;
+      const gr = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.75);
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(5,8,20,1)');
+      ctx.globalAlpha = a; ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+      if (v.t >= v.dur) FX.vignette = null;
+    }
+    if (FX.flash) {
+      const f = FX.flash; f.t++; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = f.a * (1 - f.t / f.dur); ctx.fillStyle = f.c; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over'; if (f.t >= f.dur) FX.flash = null;
+    }
+    if (FX.banner) {
+      const b = FX.banner; b.t++; const k = b.t / b.dur;
+      const inK = ease(Math.min(1, b.t / 12)), outA = k > 0.8 ? (1 - k) / 0.2 : 1;
+      const y = H * 0.3;
+      ctx.globalAlpha = outA * 0.75; ctx.fillStyle = 'rgba(8,10,20,0.85)';
+      ctx.fillRect(0, y - 46, W, 92);
+      ctx.globalAlpha = outA; ctx.fillStyle = b.pal[0]; ctx.fillRect(W / 2 - 360 * inK, y - 46, 720 * inK, 3); ctx.fillRect(W / 2 - 360 * inK, y + 43, 720 * inK, 3);
+      ctx.font = '700 15px "Pretendard",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = b.pal[1]; ctx.fillText('궁극기', W / 2, y - 16);
+      ctx.font = '900 38px "Pretendard","Galmuri11",sans-serif';
+      const tx = W / 2 + (1 - inK) * 120;
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.strokeText(b.text, tx, y + 26);
+      const gr = ctx.createLinearGradient(0, y - 4, 0, y + 30); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, b.pal[0]);
+      ctx.fillStyle = gr; ctx.fillText(b.text, tx, y + 26);
+      if (b.t >= b.dur) FX.banner = null;
+    }
+    ctx.restore();
+  };
+
+  // ===== 게임에 연결 =====
+  const hook = () => {
+    const g = window.gameInstance; const P = g?.player?.constructor?.prototype; const PS = g?.particleSys?.constructor?.prototype;
+    if (!P || !PS) return false;
+    if (P._fx3) return true; P._fx3 = true;
+    // 스킬: 옛 이펙트 대신 새 이펙트를 그림
+    P.drawActiveSkills = function (ctx, camera) {
+      for (const s of this.activeSkills) if (!s._fx3) { s._fx3 = true; FX.spawnSkill(s, this); }
+    };
+    // 기본 공격 베기 궤적
+    const atk = P.executeAttack;
+    P.executeAttack = function () { const r = atk.apply(this, arguments); FX.attack(this); return r; };
+    P.drawAttackEffect = function () {};
+    // 궁극기: 모으는 동안 데미지 숫자를 잠시 붙잡았다가 폭발과 함께 터뜨림
+    const ultD = P.executeSkillD;
+    P.executeSkillD = function () { FX.hold = CH + 2; return ultD.apply(this, arguments); };
+    // 피격 지점 빛
+    const dmg = PS.addDamage;
+    PS.addDamage = function (x, y, amount, isCrit) { if (FX.hold > 0) { const self = this, args = arguments; (FX.held = FX.held || []).push(() => { dmg.apply(self, args); if (typeof amount === 'number' && amount > 0) FX.hit(x, y + 34, isCrit); }); return; } const r = dmg.apply(this, arguments); if (typeof amount === 'number' && amount > 0) FX.hit(x, y + 34, isCrit); return r; };
+    // 영어 대문자 스킬 외침과 긴 궁극기 안내는 새 스킬 이름 표시로 대신함
+    const note = PS.addNotice;
+    PS.addNotice = function (x, y, text) { if (typeof text === 'string' && (/^[^가-힣]*[A-Z]{3,}[^가-힣]*$/.test(text) || text.includes('[전체 궁극기]'))) return; return note.apply(this, arguments); };
+    // 기존 불꽃 입자를 빛나게
+    PS.draw = function (ctx, camera) {
+      if (this.particles.length) {
+        ctx.save();
+        for (const p of this.particles) {
+          const a = Math.max(0, p.life), x = p.x - camera.x, y = p.y - camera.y;
+          if (String(p.color).startsWith('rgba')) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.drawImage(softSprite(p.color), x - p.size * 2, y - p.size * 2, p.size * 4, p.size * 4); }
+          else { ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y, p.size * 2.6, p.color, a); }
+        }
+        ctx.restore();
+      }
+      FX.draw(ctx, camera);
+      if (!this.damageTexts.length) return;
+      ctx.save(); ctx.textAlign = 'center';
+      for (const d of this.damageTexts) {
+        const x = d.x - camera.x, y = d.y - camera.y;
+        ctx.globalAlpha = Math.max(0, Math.min(1, d.life * 1.6));
+        if (d.isNotice) {
+          ctx.font = '700 16px "Pretendard","Galmuri11",sans-serif'; ctx.lineWidth = 4.5; ctx.strokeStyle = 'rgba(8,10,20,0.9)';
+          ctx.strokeText(d.amount, x, y); ctx.fillStyle = d.color || '#fef08a'; ctx.fillText(d.amount, x, y); continue;
+        }
+        const age = (d.isCritical ? 1 : 1) - d.life; const pop = age < 0.12 ? 1.5 - age / 0.12 * 0.5 : 1;
+        const fs = Math.round((d.isCritical ? 34 : 25) * pop);
+        ctx.font = `900 ${fs}px "Galmuri11","Pretendard",sans-serif`;
+        ctx.lineWidth = d.isCritical ? 7 : 5; ctx.strokeStyle = d.isCritical ? '#3a0a00' : '#141826'; ctx.lineJoin = 'round';
+        ctx.strokeText(d.amount, x, y);
+        const gr = ctx.createLinearGradient(0, y - fs, 0, y);
+        if (d.isCritical) { gr.addColorStop(0, '#fff3b0'); gr.addColorStop(0.5, '#ffb020'); gr.addColorStop(1, '#ff4d2e'); }
+        else { gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#ffe7a8'); }
+        ctx.fillStyle = gr; ctx.fillText(d.amount, x, y);
+        if (d.isCritical) { ctx.font = '800 11px "Pretendard",sans-serif'; ctx.fillStyle = '#ffd166'; ctx.fillText('CRITICAL', x, y - fs - 2); }
+      }
+      ctx.restore();
+    };
+    return true;
+  };
+  const boot = () => { if (!hook()) setTimeout(boot, 200); };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => setTimeout(boot, 0)); else setTimeout(boot, 0);
+})();
+</script>
+<script id="techstory-v3-js">
+(() => {
+  const $ = id => document.getElementById(id);
+  const tidy = t => (t || '').replace(/\s+/g, ' ').trim();
+  // 상단 바의 지역 이름을 미니맵 지역 이름과 맞춤
+  const syncArea = () => { const src = $('minimap-stage-name'), chip = $('v3-area-chip'); if (src && chip) chip.textContent = tidy(src.textContent) || '기어스프링 마을'; };
+  // 창 제목에서 영어 부제와 괄호 설명을 걷어 내 짧게
+  const SHORT = { 'modal-inventory': '🎒 가방', 'modal-bestiary': '📖 몬스터 도감', 'modal-job-guide': '📚 직업 도감' };
+  const boot = () => {
+    const src = $('minimap-stage-name');
+    if (src) new MutationObserver(syncArea).observe(src, { childList: true, characterData: true, subtree: true });
+    syncArea();
+    for (const [id, t] of Object.entries(SHORT)) { const h = document.querySelector(`#${id} .modal-header h2`); if (h) h.textContent = t; }
+    // 몬스터 도감 ↔ 직업 도감 전환 버튼 (상단 바의 '전직도감' 버튼을 대신함)
+    const link = (fromId, label, targetBtn) => {
+      const head = document.querySelector(`#${fromId} .modal-header`);
+      if (!head || head.querySelector('.v3-tabbtn')) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'v3-tabbtn'; b.textContent = label;
+      b.addEventListener('click', () => { $(fromId)?.classList.add('hidden'); $(targetBtn)?.click(); });
+      head.insertBefore(b, head.querySelector('.btn-close'));
+    };
+    link('modal-bestiary', '📚 직업 도감 보기', 'btn-job-guide-top');
+    link('modal-job-guide', '📖 몬스터 도감 보기', 'btn-bestiary-top');
+    // 퀘스트 카드 아무 곳이나 누르면 퀘스트 창 열기
+    const qt = $('quest-tracker');
+    qt?.addEventListener('click', e => {
+      if (e.target.closest('.tracker-header') || qt.classList.contains('minimized')) return;
+      $('slot-quest-bulb')?.click();
+    });
+  };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
 <script>(()=>{let embedded=false;const apply=()=>{document.documentElement.classList.toggle('gc-fullscreen',embedded||!!document.fullscreenElement);dispatchEvent(new Event('resize'))};addEventListener('message',e=>{if(e.source===parent&&e.origin==='https://game-center-site.beefly1136.workers.dev'&&e.data?.type==='game-center:fullscreen'){embedded=!!e.data.active;apply()}});document.addEventListener('fullscreenchange',apply);apply()})();</script></body>
