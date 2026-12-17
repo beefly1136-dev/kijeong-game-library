@@ -161,6 +161,7 @@
       this.timer = 99 * 60;
       if (f1.actionable && f1.hp < f1.hpMax) f1.hp = f1.lagHp = f1.hpMax;
       if ((this.prac && this.prac.infQi) || (this.trial && this.trialCur().qi)) { if (!(f1.state === 'move' && f1.move.ult)) f1.qi = 100; }
+      if (this.trial) { f1.qi = Math.max(f1.qi, G.SKILL_COST.ranged); f1.projCD = 0; } // 콤보 과제는 날리는 초식 제한 없이 연습
       if (f2.actionable) { if (++z.idleT > 40 && f2.hp < f2.hpMax) { f2.hp = f2.lagHp = f2.hpMax; } } else z.idleT = 0;
       if (this.prac) {
         const cur = this.prac.cur;

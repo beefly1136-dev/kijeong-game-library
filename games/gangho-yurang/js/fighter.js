@@ -76,7 +76,7 @@
         airJumps: 1, airAtk: false, juggle: 0, comboScale: 1, koRot: 0, alpha: 1, lock: 0, ghost: false, invuln: 0, knock: false,
         buf: { a: 0, s: 0, up: 0, dashF: 0, dashB: 0, ult: 0 }, inp: G.EMPTY_PAD, walkPh: 0, curKey: 'intro', ultLink: false,
         holdBack: false, flashT: 0, landT: 0, turnT: 0, prevS: -1, fadeT: 0, fadeN: 3, swooshDone: {}, bleed: 0,
-        gb: 0, gbT: 0, ex: false, cmd: false, wake: '', hist: [], clock: 0, lastDir: 5,
+        gb: 0, gbT: 0, ex: false, cmd: false, wake: '', hist: [], clock: 0, projCD: 0, lastDir: 5,
       });
       this.vis = { ...SP.intro }; this.target = SP.intro;
     }
@@ -102,7 +102,7 @@
 
     // =========================================================== 갱신
     update(inp, opp, game) {
-      this.t++; this.inp = inp; this.clock++;
+      this.t++; this.inp = inp; this.clock++; if (this.projCD > 0) this.projCD--;
       const dn = this.dirNum(inp);
       if (dn !== this.lastDir) { this.lastDir = dn; this.hist.push({ d: dn, c: this.clock }); if (this.hist.length > 16) this.hist.shift(); }
       if (this.gbT > 0) this.gbT--; else if (this.gb > 0) this.gb = Math.max(0, this.gb - 0.7);
@@ -226,6 +226,13 @@
       if (!m || (chainTo && !chainTo.includes(key))) return false;
       if (m.proj && !m.proj[0].zone && !m.proj[0].trap && game.projs && game.projs.some((p) => p.owner === this && !p.zone && !p.trap && !p.done)) { G.audio.play('deny'); game.fx.text(this.x, this.y - 470, '아직 날아가는 중', '#5e554c', 40); return false; }
       const ex = this.inp.guard && this.qi >= G.QS;
+      // 날리는 초식: 게이지가 모자라면 못 쓰고, 쓴 뒤 1.2초 동안은 다시 못 쓴다 (뒤에서 던지기만 하는 것 막기)
+      if (m.proj && !ex) {
+        const say = (t) => { if (!(game.ai && this === game.f2)) game.fx.text(this.x, this.y - 470, t, '#5e554c', 40); };
+        if (this.projCD > 0) { say('아직 못 날린다'); return false; }
+        if (this.qi < G.skillCost(m)) { say('내공 부족'); return false; }
+      }
+      if (m.proj) this.projCD = G.PROJ_CD;
       if (ex) this.qi -= G.QS; // 강화 초식은 내공 한 칸
       else this.qi = Math.max(0, this.qi - G.skillCost(m)); // 보통 초식도 필살 게이지를 조금 쓴다
       this.startMove(key, opp, game);

@@ -84,6 +84,9 @@
   // 초식을 쓰면 필살 게이지가 줄어든다: 날리는 초식(암기·장풍·부채·독안개·진) 20, 몸으로 쓰는 초식 15
   G.SKILL_COST = { melee: 15, ranged: 20 };
   G.skillCost = (m) => (m.proj ? G.SKILL_COST.ranged : G.SKILL_COST.melee);
+  G.PROJ_CD = 72;        // 날리는 초식 재사용 대기 (1.2초). 게이지가 모자라면 날리는 초식은 못 쓴다
+  G.PROJ_FAR = 960;      // 이보다 멀리서 맞히면 (화면 반) 피해 · 밀려남 절반
+  G.PROJ_QI = 2;         // 날리는 초식으로 맞혔을 때 게이지 (가까이 맞히면 7)
   G.SECTS = {
     hwasan: {
       key: 'hwasan', sprite: 'hwasan', name: '화산파', title: '매화검수', hanja: '華山', seal: '華',

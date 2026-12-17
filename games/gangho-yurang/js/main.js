@@ -473,6 +473,8 @@
     }
     resolve(a, d, h, A, B, proj) {
       a.contact = true;
+      // 날리는 초식을 멀리서(화면 반 이상) 맞히면 피해 · 밀려남이 절반
+      if (proj && Math.abs(a.x - d.x) > G.PROJ_FAR) { h = { ...h, dmg: h.dmg * 0.5, kb: (h.kb || 0) * 0.5, chip: (h.chip || 0.5) * 0.5 }; if (proj.far !== true) { proj.far = true; this.fx.text(d.x, d.y - 430, '멀다', '#5e554c', 34); } }
       const dir = proj && proj.boomer ? (Math.sign(d.x - a.x) || a.facing) : proj ? (Math.sign(proj.vx) || Math.sign(d.x - proj.x) || 1) : (Math.sign(d.x - a.x) || a.facing);
       const hx = (Math.max(A[0], B[0]) + Math.min(A[2], B[2])) / 2, hy = (Math.max(A[1], B[1]) + Math.min(A[3], B[3])) / 2;
       // 간파 (종남일기) — 투사체는 간파하면 그냥 튕겨냄
@@ -525,7 +527,7 @@
       const ai0 = a === this.f1 ? 0 : 1; this.combo[ai0]++; if (this.runFight && !ai0) this.runFight.stat.maxCombo = Math.max(this.runFight.stat.maxCombo, this.combo[0]); this.pracHit(a, Math.round(dmg * 10) / 10); this.trialHit(a, a.moveKey);
       if (am.lifesteal) a.hp = Math.min(a.hpMax, a.hp + am.lifesteal);
       if (am.bleed) d.bleed = 180;
-      a.qi = Math.min(100, a.qi + 7); d.qi = Math.min(100, d.qi + 5);
+      a.qi = Math.min(100, a.qi + (proj ? G.PROJ_QI : 7)); d.qi = Math.min(100, d.qi + 5); // 날리는 초식으로 맞히면 게이지가 덜 찬다
       const ai = ai0;
       const heavy = h.lvl === 'H';
       const ang = dir > 0 ? h.ang : Math.PI - h.ang;
