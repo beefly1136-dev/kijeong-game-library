@@ -76,7 +76,7 @@
         airJumps: 1, airAtk: false, juggle: 0, comboScale: 1, koRot: 0, alpha: 1, lock: 0, ghost: false, invuln: 0, knock: false,
         buf: { a: 0, s: 0, up: 0, dashF: 0, dashB: 0, ult: 0 }, inp: G.EMPTY_PAD, walkPh: 0, curKey: 'intro', ultLink: false,
         holdBack: false, flashT: 0, landT: 0, turnT: 0, prevS: -1, fadeT: 0, fadeN: 3, swooshDone: {}, bleed: 0,
-        gb: 0, gbT: 0, ex: false, cmd: false, wake: '', hist: [], clock: 0, lastDir: 5,
+        gb: 0, gbT: 0, ex: false, cmd: false, wake: '', hist: [], clock: 0, projCD: 0, lastDir: 5,
       });
       this.vis = { ...SP.intro }; this.target = SP.intro;
     }
@@ -102,7 +102,7 @@
 
     // =========================================================== 갱신
     update(inp, opp, game) {
-      this.t++; this.inp = inp; this.clock++;
+      this.t++; this.inp = inp; this.clock++; if (this.projCD > 0) this.projCD--;
       const dn = this.dirNum(inp);
       if (dn !== this.lastDir) { this.lastDir = dn; this.hist.push({ d: dn, c: this.clock }); if (this.hist.length > 16) this.hist.shift(); }
       if (this.gbT > 0) this.gbT--; else if (this.gb > 0) this.gb = Math.max(0, this.gb - 0.7);
@@ -226,10 +226,18 @@
       if (!m || (chainTo && !chainTo.includes(key))) return false;
       if (m.proj && !m.proj[0].zone && !m.proj[0].trap && game.projs && game.projs.some((p) => p.owner === this && !p.zone && !p.trap && !p.done)) { G.audio.play('deny'); game.fx.text(this.x, this.y - 470, '아직 날아가는 중', '#5e554c', 40); return false; }
       const ex = this.inp.guard && this.qi >= G.QS;
-      if (ex) this.qi -= G.QS;
+      // 날리는 초식: 게이지가 모자라면 못 쓰고, 쓴 뒤 1.2초 동안은 다시 못 쓴다 (뒤에서 던지기만 하는 것 막기)
+      if (m.proj && !ex) {
+        const say = (t) => { if (!(game.ai && this === game.f2)) game.fx.text(this.x, this.y - 470, t, '#5e554c', 40); };
+        if (this.projCD > 0) { say('아직 못 날린다'); return false; }
+        if (this.qi < G.skillCost(m)) { say('내공 부족'); return false; }
+      }
+      if (m.proj) this.projCD = G.PROJ_CD;
+      if (ex) this.qi -= G.QS; // 강화 초식은 내공 한 칸
+      else this.qi = Math.max(0, this.qi - G.skillCost(m)); // 보통 초식도 필살 게이지를 조금 쓴다
       this.startMove(key, opp, game);
       this.ex = ex;
-      if (ex) { game.fx.text(this.x, this.y - 520, '강화', '#a3241a', 60); G.audio.play('petal'); game.flash = Math.max(game.flash, 0.3); }
+      if (ex) { game.fx.text(this.x, this.y - 520, '강화', '#a3241a', 60); G.audio.play('swingH'); game.flash = Math.max(game.flash, 0.3); }
       if (qcf || qcb) this.markCmd(game);
       return true;
     }
@@ -237,7 +245,7 @@
     startMove(key, opp, game) {
       const m = this.sect.moves[key]; if (!m) return;
       if (game && game.onMoveStart) game.onMoveStart(this, key);
-      if (m.ult) this.qi = Math.max(0, this.qi - (m.cost || 100)); // 보통 초식은 내공이 들지 않는다
+      if (m.ult) this.qi = Math.max(0, this.qi - 100); // 필살은 게이지를 모두 쓴다 (보통 초식의 소모는 trySkill 에서)
       this.state = 'move'; this.t = 0; this.move = m; this.moveKey = key; this.mf = 0;
       this.ex = false; this.cmd = false;
       this.hitDone = m.hits.map(() => false); this.contact = false; this.connected = false; this.ultLink = false; this.swooshDone = {};
@@ -298,18 +306,25 @@
 
     // =========================================================== 자세 (스프라이트)
     poseOf(name) { const a = ALT[name]; if (a && this.meta[a.s]) return a; return SP[name] || SP.idle; }
+    idleS() { return 38 + (Math.floor((this.clock + this.idx * 20) / 14) % 4); } // 숨쉬기 4컷 (상태가 바뀌어도 이어서 돈다)
     updateVisual() {
       let tg, k = 0.35, s = this.state;
       if (s === 'move') {
         const m = this.move, f = this.mf; let acc = 0, prev = this.startVis || this.vis, found = false;
         for (let j = 0; j < m.frames.length; j++) {
-          const [d, name, ez] = m.frames[j], p = this.poseOf(name);
+          const [d, name, ez] = m.frames[j];
+          let p = this.poseOf(name);
+          // 초식이 끝나 서는 자세는 기본 서기(0) 대신 숨쉬기 그림으로 (끝난 뒤 그림이 한 번 더 튀지 않게)
+          if (name === 'idle' && p.s === 0 && this.meta[38]) p = { ...p, s: this.idleS() };
           if (f < acc + d) {
             const t = clamp((f - acc + 1) / d, 0, 1), e = (G.ease[ez] || G.ease.lin)(t);
-            tg = { s: (ez === 'snap' || t >= 0.4) ? p.s : prev.s, rot: lerp(prev.rot, p.rot, e), dx: lerp(prev.dx, p.dx, e), dy: lerp(prev.dy, p.dy, e), sx: lerp(prev.sx, p.sx, e), sy: lerp(prev.sy, p.sy, e), flip: (t >= 0.4 ? p.flip : prev.flip) };
-            // 사이 그림: 준비 자세 끝무렵엔 휘두르는 중간 그림, 친 뒤 돌아올 땐 따라 휘두른 그림 (그림이 있을 때만)
-            const nx = m.frames[j + 1], mid = nx && nx[2] === 'snap' && MID[nx[1]], fol = j > 0 && FOLLOW[m.frames[j - 1][1]];
-            if (mid && t >= 0.55 && this.meta[mid]) tg.s = mid;
+            const nx = m.frames[j + 1], windup = nx && nx[2] === 'snap';
+            // 준비 자세(다음이 내려치기)는 처음부터 보여 준다 — 힘을 모으는 모습이 눈에 남게
+            const on = ez === 'snap' || windup || t >= 0.4;
+            tg = { s: on ? p.s : prev.s, rot: lerp(prev.rot, p.rot, e), dx: lerp(prev.dx, p.dx, e), dy: lerp(prev.dy, p.dy, e), sx: lerp(prev.sx, p.sx, e), sy: lerp(prev.sy, p.sy, e), flip: (on ? p.flip : prev.flip) };
+            // 사이 그림: 준비 자세 마지막 한두 프레임엔 휘두르는 중간 그림, 친 뒤 돌아올 땐 따라 휘두른 그림 (그림이 있을 때만)
+            const mid = windup && MID[nx[1]], fol = j > 0 && FOLLOW[m.frames[j - 1][1]];
+            if (mid && acc + d - f <= Math.max(1, Math.round(d * 0.25)) && this.meta[mid]) tg.s = mid;
             else if (fol && ez === 'io' && t < 0.45 && this.meta[fol]) tg.s = fol;
             this.curKey = name; found = true; break;
           }
@@ -320,7 +335,7 @@
       } else {
         const map = { guard: this.crouch ? 'cguard' : 'guard', block: this.crouch ? 'cblock' : 'block', walk: 'idle', jump: this.t < 4 ? 'jump0' : this.vy < -9 ? 'jump' : this.vy < 4 ? 'jumpTop' : 'fall', hit: this.hitHeavy ? 'hitH' : 'hit', locked: 'hit', roll: 'getup', ko: this.y < -20 ? 'air' : 'ko' };
         tg = { ...this.poseOf(map[s] || s) };
-        if (s === 'idle' && this.meta[38]) tg.s = 38 + (Math.floor((this.t + this.idx * 20) / 14) % 4); // 숨쉬기 그림 4컷
+        if (s === 'idle' && this.meta[38]) tg.s = this.idleS(); // 숨쉬기 그림 4컷
         if (s === 'idle' || s === 'intro' || s === 'win') { // 숨쉬기: 들숨·날숨에 어깨가 살짝 오르내리고 몸이 앞뒤로 흔들린다
           const ph = this.t * 0.055 + this.idx * 2, br = Math.sin(ph), sw = Math.sin(ph * 0.5 + 1);
           tg.sy *= 1 + br * 0.011; tg.sx *= 1 - br * 0.005; tg.rot += br * 0.7 + sw * 0.5; tg.dx += sw * 2.5; tg.dy -= (br + 1) * 1.2;
@@ -337,7 +352,9 @@
       if (this.turnT > 0 && s !== 'move') { const e = this.turnT / 7; tg.sx *= 1 - e * e * 0.22; } // 돌아설 때 한순간 몸을 좁혔다 편다
       const v = this.vis;
       // 그림이 바뀔 때 앞 그림을 겹쳐 두고 서서히 지운다. 초식은 짧게(날카롭게), 걷기·막기·점프 사이는 길게(부드럽게)
-      if (tg.s !== v.s) { this.prevS = v.s; this.prevFlip = v.flip; this.fadeN = s === 'move' ? 3 : s === 'walk' ? 4 : 6; this.fadeT = this.fadeN; v.s = tg.s; }
+      // 그림이 바뀔 때: 초식·걷기·숨쉬기는 바로 바꾼다(겹쳐 지우면 두 겹으로 흐려 보인다).
+      // 서기↔막기·점프처럼 상태가 바뀔 때만 2프레임 아주 짧게 겹친다.
+      if (tg.s !== v.s) { const soft = !(s === 'move' || s === 'walk' || (s === 'idle' && tg.s >= 38 && tg.s <= 41 && v.s >= 38 && v.s <= 41)); this.prevS = v.s; this.prevFlip = v.flip; this.fadeN = soft ? 2 : 0; this.fadeT = this.fadeN; v.s = tg.s; }
       v.flip = tg.flip;
       for (const key of ['rot', 'dx', 'dy', 'sx', 'sy']) v[key] = lerp(v[key], tg[key], k);
       if (this.fadeT > 0) this.fadeT--;

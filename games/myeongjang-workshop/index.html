@@ -2538,7 +2538,7 @@ function renderEnding(){
   $('#endCap').textContent = it.cap;
   $('#endDots').innerHTML = sc.map((_, i) => `<i class="${i === endI ? 'on' : ''}"></i>`).join('');
   const last = endI === sc.length - 1;
-  $('#btnEndNext').style.display = last ? 'none' : ''; $('#btnEndSkip').style.display = last ? 'none' : ''; $('#endLast').style.display = last ? 'flex' : 'none';
+  $('#btnEndNext').hidden = last; $('#btnEndSkip').hidden = last; $('#endLast').hidden = !last;
 }
 $('#btnEndNext').onclick = () => { SFX.click(); endI++; renderEnding(); };
 $('#btnEndSkip').onclick = () => { SFX.click(); showReport('ending'); };
