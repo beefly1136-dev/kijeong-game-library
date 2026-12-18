@@ -156,7 +156,7 @@ img{-webkit-user-drag:none;image-rendering:auto}
 .enemy.elite{--mh:clamp(170px,50vh,480px)}
 .enemy.boss{--mh:clamp(200px,52vh,500px)}
 .enemies.many .enemy{--mh:clamp(130px,38vh,360px)}
-.enemy .body{height:calc(var(--mh)*var(--ms,1));display:flex;align-items:flex-end;justify-content:center;transform-origin:bottom center;transition:filter .2s}
+.enemy .body{height:calc(var(--mh)*var(--ms,1)*var(--fit,1));display:flex;align-items:flex-end;justify-content:center;transform-origin:bottom center;transition:filter .2s}
 .enemy .body .pic{height:100%;max-width:40vw}
 .enemy .body img{height:100%;width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 0 #0005)}
 .enemy .emo{font-size:calc(var(--mh)*.62);line-height:1;filter:drop-shadow(0 8px 0 #0006)}
@@ -1733,6 +1733,7 @@ async function go(id, build){
   AU.play(sceneMusic(id));
   if(build) await build();
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));     // 새 화면을 한 번 그린 다음에 걷어요
+  if(id==='battle' && B) fitEnemies();
   c.style.pointerEvents = '';
   await c.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}).finished;
 }
@@ -3312,7 +3313,20 @@ function buildEnemies(){
     el.addEventListener('pointerenter', ()=>{ if(sel && CARDS[selCard().id].target && e.hp>0) el.classList.add('aim') });
     el.addEventListener('pointerleave', ()=>el.classList.remove('aim'));
   });
+  fitEnemies();
 }
+// 큰 몬스터는 머리 위 예고가 위쪽 막대 밑으로 숨지 않게 몸 그림 높이를 그만큼만 줄여요
+function fitEnemies(){
+  const tb = $('#battle .topbar'), lim = tb ? tb.getBoundingClientRect().bottom + 6 : 0;
+  document.querySelectorAll('#enemies .enemy').forEach(el=>{
+    const body = el.querySelector('.body'), it = el.querySelector('.intent'); if(!body || !it) return;
+    const h = body.getBoundingClientRect().height; if(!h) return;
+    const f = +el.style.getPropertyValue('--fit') || 1, base = h/f;
+    const nf = Math.max(.5, Math.min(1, (h + it.getBoundingClientRect().top - lim)/base));
+    if(Math.abs(nf - f) > .005) el.style.setProperty('--fit', nf.toFixed(3));
+  });
+}
+{ const ro = new ResizeObserver(()=>{ if(B && $('#battle').classList.contains('on')) fitEnemies() }); ro.observe($('#battle')); ro.observe($('#enemies')); }
 function intentHTML(e){
   const it = e.intent, out = [];
   if(it.atk){ out.push(`<span class="atk">${icon('sword')}${calcDamage(e,B.p,it.atk)}${it.times>1?'×'+it.times:''}</span>`) }
