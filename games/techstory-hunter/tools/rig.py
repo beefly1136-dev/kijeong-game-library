@@ -10,7 +10,7 @@ R = dict(skin=hexs('8a4636 c97a56 f0b184 ffd9b0'), steel=hexs('3c4560 77859f b9c
          copper=hexs('4f2320 8f4030 c96f42 f6ae6c'), leather=hexs('38201c 633626 8f5532 bd7f48'), dark=hexs('1d1a2b 2f2d45 474a68 6a7192'),
          red=hexs('5a1428 9c2136 d8403f ff7d5c'), white=hexs('6d7490 a9b2c6 dfe6ee ffffff'), green=hexs('1f4a35 35803f 74b83c c2ee5a'),
          orange=hexs('5e2010 a8421a ee7a26 ffb060'), khaki=hexs('4a4030 776a4a a6976a d0c394'), cyan=hexs('0b4a7a 1390c0 3fe0ec d9ffff'), glow=hexs('b4380e f0781a ffc23c fff6c0'), pants=hexs('23283f 35426a 506596 7c94bd'),
-         violet=hexs('2a1a5c 5230a8 8a5ce0 cda8ff'), navy=hexs('141a36 26305c 3c4c88 6a80c0'), mint=hexs('2f6a5c 5aa88c 9adcbc e2fff0'), forest=hexs('0f3328 1c5a40 2f8058 62b888'), hairV=hexs('351a78 6a3cd0 a07af0 dcc4ff'), hairG=hexs('1c5a2a 3a9a34 74d048 c8f884'), hairB=hexs('38201c 5c3526 845038 b07850'), hairS=hexs('4c4c74 8286b0 b9c0dc e4e9f7'), hairR=hexs('5a1020 9c1c28 d03434 ff7a5c'), white2=hexs('5a6484 98a4c0 d4deec ffffff'))
+         violet=hexs('2a1a5c 5230a8 8a5ce0 cda8ff'), navy=hexs('141a36 26305c 3c4c88 6a80c0'), mint=hexs('2f6a5c 5aa88c 9adcbc e2fff0'), forest=hexs('0f3328 1c5a40 2f8058 62b888'), hairV=hexs('351a78 6a3cd0 a07af0 dcc4ff'), hairG=hexs('1c5a2a 3a9a34 74d048 c8f884'), hairB=hexs('38201c 5c3526 845038 b07850'), hairR=hexs('5a1020 9c1c28 d03434 ff7a5c'), white2=hexs('5a6484 98a4c0 d4deec ffffff'))
 
 
 class Cv:
