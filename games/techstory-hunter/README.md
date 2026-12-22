@@ -19,7 +19,7 @@
 
 ```
 A=<기존 테크스토리 assets 폴더>
-python3 tools/make_hero.py $A   # 직업 6개와 마을 사람 (새로 그린 원본은 tools/src)
+python3 tools/make_hero.py $A   # 직업 6개와 마을 사람 (새로 그린 원본은 tools/src, 단장 서윤은 tools/chief.py)
 python3 tools/make_town.py $A
 python3 tools/make_world.py $A
 python3 tools/make_deep.py      # 유리 온실 숲, 코어 탑, 새 몬스터와 보스
