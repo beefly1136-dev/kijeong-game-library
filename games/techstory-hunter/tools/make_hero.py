@@ -1,39 +1,23 @@
-# 주인공 도트 시트를 만들어요: 머리는 기존 테크스토리 그림을 도트 크기로 줄이고, 몸과 무기는 관절로 그려요.
+# 주인공 도트 시트를 만들어요: 머리는 기존 테크스토리 그림을 도트 크기로 줄이고(모루, 해길, 하린, 이솔은 heads.py), 몸과 무기는 관절로 그려요.
 # 실행: python3 tools/make_hero.py <기존 테크스토리 assets 폴더>
 import sys, os, glob, json, math
 import numpy as np
 from PIL import Image
 from rig import *
+import heads
 SRC = sys.argv[1].rstrip('/') + '/fast-'
 DST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../assets/')
-
-
-def violet(im):   # 푸른 머리를 보라색으로 (고글은 그대로)
-    a = np.asarray(im).copy(); hsv = np.asarray(im.convert('RGB').convert('HSV')).astype(int).copy(); h = hsv[..., 0]; m = (h > 120) & (h < 175) & (hsv[..., 1] > 60); m[215:315, 300:545] = False
-    hsv[..., 0] = np.where(m, h + 45, h); hsv[..., 1] = np.where(m, hsv[..., 1] * .72, hsv[..., 1]); a[..., :3] = np.asarray(Image.fromarray(hsv.astype(np.uint8), 'HSV').convert('RGB')); return Image.fromarray(a)
-
-
-def beard(im):   # 대장장이의 수염
-    im = im.copy(); d = ImageDraw.Draw(im); ox, oy = 351, 318; C = ['#24140f', '#4a2c1e', '#6e4630', '#94664a']
-    for k, (g, c) in enumerate(((9, 0), (0, 1), (-14, 2))):
-        d.polygon([(ox - 122 - g, oy - 40), (ox - 98, oy - 8), (ox - 46, oy - 18 - g), (ox, oy - 8 - g), (ox + 46, oy - 18 - g), (ox + 98, oy - 8), (ox + 122 + g, oy - 40), (ox + 112 + g, oy + 48), (ox + 74, oy + 88 + g), (ox + 40, oy + 80 + g), (ox, oy + 118 + g), (ox - 40, oy + 80 + g), (ox - 74, oy + 88 + g), (ox - 112 - g, oy + 48)], fill=C[c])
-    for x in range(-84, 90, 28): d.polygon([(ox + x - 8, oy + 10), (ox + x + 8, oy + 10), (ox + x * .9, oy + 78 - abs(x) * .3)], fill=C[3] if x < 10 else C[1])
-    d.rounded_rectangle((ox - 28, oy + 2, ox + 28, oy + 22), 9, fill='#7a2c28'); d.rectangle((ox - 20, oy + 2, ox + 20, oy + 9), fill='#fff2e0')
-    for s in (-1, 1): d.polygon([(ox, oy - 26), (ox + s * 52, oy - 20), (ox + s * 74, oy + 6), (ox + s * 40, oy + 4), (ox, oy + 2)], fill=C[1]); d.polygon([(ox + s * 6, oy - 20), (ox + s * 48, oy - 14), (ox + s * 58, oy - 4), (ox + s * 10, oy - 8)], fill=C[2])
-    return im
 
 
 def trim(kind, big):   # 자른 자리가 네모나게 보이지 않도록 가장자리를 다듬어요
     h, w = big.shape; y, x = np.mgrid[0:h, 0:w]; u, v = (x + .5) / w, (y + .5) / h
     if kind == 'tails': return big & ~((u < .27) & (v > 1 - abs(u - .13) * 1.5)) & ~((u > .78) & (v > .98 - abs(u - .88) * 1.7))
     if kind == 'left': return big & ~((u < .30) & (v > .93 - abs(u - .14) * 1.6)) & ~((u < .12) & (np.hypot((u - .12) / .12, (v - .42) / .46) > 1))
-    if kind == 'corner': return big & ~((u < .26) & (v > .66 + u * .5))
     return big
 
 
 def head(key, box, width, flip, cut=None, fix=None, edge=None):
-    im = Image.open(glob.glob(SRC + key + '*')[0]).convert('RGBA')
-    if fix: im = fix(im)
+    im = heads.make(key, SRC) if fix else Image.open(glob.glob(SRC + key + '*')[0]).convert('RGBA')
     im = im.crop(box); a = np.asarray(im).astype(float)
     if cut: a[cut[1]:, cut[0]:, 3] = 0
     a[..., :3] *= a[..., 3:] / 255; im = Image.fromarray(a.astype(np.uint8)); h = round(im.height * width / im.width)
@@ -49,15 +33,22 @@ def head(key, box, width, flip, cut=None, fix=None, edge=None):
     return o.transpose(Image.FLIP_LEFT_RIGHT) if flip else o
 
 
+DROP = dict(moru=6, keeper=3)   # 턱 아래로 내려오는 수염 길이
+
+
+def own(n):   # 주인공 머리와 똑같은 비율(168화소를 38칸으로)로 줄여요
+    b = heads.make(n, SRC).getbbox(); return head(n, b, round((b[2] - b[0]) * 38 / 168), True, None, True)
+
+
 HEADS = dict(hunter=head('661d50e9', (68, 73, 236, 224), 38, True), mech=head('94a5b973', (278, 0, 692, 362), 40, True), arch=head('65ac76e8', (150, 0, 402, 216), 40, False, (196, 160)), pilot=head('037bf1b4', (112, 0, 434, 352), 38, False),
-             sig=head('fac06f38', (112, 0, 612, 366), 51, False, None, violet, 'tails'), bio=head('fb3be12e', (120, 0, 680, 452), 55, False, None, None, None),
-             seoyun=head('6bb50258', (58, 0, 356, 306), 42, False), moru=head('348180fb', (95, 0, 585, 446), 42, False, None, beard), daon=head('fc24b858', (100, 0, 566, 426), 46, False, None, None, 'left'), narae=head('ff113a81', (236, 0, 632, 388), 47, False, None, None, 'left'), keeper=head('3268e56b', (232, 0, 645, 402), 42, False, None, None, 'corner'))
+             sig=own('sig'), bio=own('bio'),
+             seoyun=head('6bb50258', (58, 0, 356, 306), 42, False), moru=own('moru'), daon=head('fc24b858', (100, 0, 566, 426), 46, False, None, None, 'left'), narae=head('ff113a81', (236, 0, 632, 388), 47, False, None, None, 'left'), keeper=own('keeper'))
 # 옷차림: (소매, 장갑, 다리, 신발, 몸통, 덧옷). 덧옷은 치마·가운·앞치마예요
 OUTFIT = dict(hunter=('white', 'leather', 'pants', 'leather', 'leather', None), mech=('dark', 'copper', 'dark', 'copper', 'copper', None), arch=('khaki', 'dark', 'pants', 'leather', 'green', None), pilot=('orange', 'dark', 'pants', 'leather', 'orange', None),
               sig=('white2', 'dark', 'navy', 'white2', 'navy', ('skirt', 'violet')), bio=('mint', 'leather', 'khaki', 'leather', 'green', ('coat', 'mint')),
-              seoyun=('forest', 'skin', 'leather', 'leather', 'forest', ('skirt', 'navy')), moru=('white', 'skin', 'dark', 'leather', 'white', ('apron', 'leather')), daon=('pants', 'skin', 'pants', 'leather', 'green', None), narae=('orange', 'leather', 'pants', 'leather', 'orange', None), keeper=('white', 'skin', 'dark', 'leather', 'leather', ('coat', 'white')))
+              seoyun=('forest', 'skin', 'leather', 'leather', 'forest', ('skirt', 'navy')), moru=('white', 'skin', 'dark', 'leather', 'white', ('apron', 'leather')), daon=('pants', 'skin', 'pants', 'leather', 'green', None), narae=('orange', 'leather', 'pants', 'leather', 'orange', None), keeper=('navy', 'skin', 'dark', 'leather', 'navy', None))
 # 흔들리는 머리: (시작 x, 시작 y, 길이, 색)
-TAILS = dict(sig=[(-19, -14, 30, 'hairV'), (19, -14, 28, 'hairV')], bio=[(-17, -16, 22, 'hairG'), (16, -16, 20, 'hairG')], daon=[(-17, -18, 24, 'hairB')], narae=[(-17, -18, 25, 'hairR')])
+TAILS = dict(daon=[(-17, -18, 24, 'hairB')], narae=[(-17, -18, 25, 'hairR')])
 ID = dict(x=0, y=0, lean=0, hd=(0, 0), fl=(14, 2), bl=(-16, -14), fa=(28, 40), ba=(-14, 18), w=20, two=False, scarf=0)
 
 
@@ -175,7 +166,7 @@ def draw(job, **kw):
         if job == 'mech': c.limb((sh[0] - 1, sh[1] - 1), (sh[0] - 1, sh[1] - 1), 5, 5, 'copper'); c.limb((sh[0] - 1, sh[1] - 1), (sh[0] - 1, sh[1] - 1), 2.2, 2.2, 'brass')
     low = abs(k['fa'][0]) < 60   # 팔을 내린 자세는 얼굴 뒤로 보내 얼굴이 가려지지 않게 해요
     if low: front()
-    hd = HEADS[job]; c.stamp(hd, neck[0] - hd.width / 2 + 1 + k['hd'][0] + s * 5, neck[1] - hd.height + 5 + k['hd'][1])
+    hd = HEADS[job]; c.stamp(hd, neck[0] - hd.width / 2 + 1 + k['hd'][0] + s * 5, neck[1] - hd.height + 5 + DROP.get(job, 0) + k['hd'][1])
     if not low: front()
     return c.done()
 
@@ -233,11 +224,13 @@ for job in ('hunter', 'mech', 'arch', 'pilot', 'sig', 'bio'):
         meta[job][n] = [len(cells), len(fr)]; cells += [draw(job, **f) for f in fr]
 # 마을 사람들도 주인공과 같은 관절과 크기로 그려요. 한 사람에 서 있는 모습 4장
 PEOPLE = ('seoyun', 'moru', 'daon', 'narae', 'keeper', 'sig', 'bio'); idle = [draw(n, **f) for n in PEOPLE for f in frames(n)['idle']]
-# 대화 그림: 같은 머리를 더 크게 줄인 것
-FACE = dict(seoyun=('6bb50258', (58, 0, 356, 306)), moru=('348180fb', (95, 0, 585, 446), beard), daon=('fc24b858', (100, 0, 566, 426)), narae=('ff113a81', (236, 0, 632, 388)), keeper=('3268e56b', (232, 0, 645, 402)), sig=('fac06f38', (112, 0, 612, 366), violet), bio=('fb3be12e', (120, 0, 680, 452)))
-face = []
+# 대화 그림: 머리끝부터 어깨까지 80칸 안에 다 들어오게 줄인 윗몸
+FS = 80; FACE = dict(seoyun=('6bb50258', (52, 0, 356, 372)), daon=('fc24b858', (30, 0, 590, 540)), narae=('ff113a81', (90, 0, 650, 520))); face = []
 for n in PEOPLE:
-    k, b, *fx = FACE[n]; z = min(88, 88 * (b[2] - b[0]) / (b[3] - b[1])); f = head(k, b, round(z), False, None, fx[0] if fx else None, 'corner' if n == 'keeper' else None); o = Image.new('RGBA', (88, 88)); o.paste(f, ((88 - f.width) // 2, 88 - f.height), f); face.append(np.asarray(o))
-s = sheet(cells, W, H, 12, 'hero'), sheet(idle, W, H, 4, 'people'), sheet(face, 88, 88, len(face), 'faces')
+    if n in FACE: im = Image.open(glob.glob(SRC + FACE[n][0] + '*')[0]).convert('RGBA').crop(FACE[n][1])
+    else: im = heads.make(n, SRC, True)
+    if n == 'seoyun': im.paste((0, 0, 0, 0), (282, 292, 304, 372))   # 흔들던 손끝
+    im = im.crop(im.getbbox()); z = min((FS - 4) / im.width, (FS - 3) / im.height); f = shrink(im, im.width * z, im.height * z, 40); f = f if n in FACE else f.transpose(Image.FLIP_LEFT_RIGHT); o = Image.new('RGBA', (FS, FS)); o.paste(f, ((FS - f.width) // 2, FS - f.height), f); face.append(np.asarray(o))
+s = sheet(cells, W, H, 12, 'hero'), sheet(idle, W, H, 4, 'people'), sheet(face, FS, FS, len(face), 'faces')
 json.dump(dict(w=W, h=H, ox=OX, oy=OY, cols=12, anim=meta, people=PEOPLE), open(DST + 'hero.json', 'w'))
 print(len(cells), s)
