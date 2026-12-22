@@ -5,7 +5,7 @@
 `index.html`을 웹 서버로 열면 실행돼요.
 
 - `story.js` 사람, 대화, 도입부, 할 일 문장. 이야기를 고칠 때는 이 파일만 바꿔요
-- `learn.js` 문제 상황, 개념 고르기 문장과 그림, 도감
+- `learn.js` 문제 상황, 개념 고르기 문장, 도감
 - `stage.js` 지형, 몬스터 배치, 건물과 사람의 자리
 - `bridge.js` 트러스교 계산
 - `labs.js` 신호 잇기, 유전자 재조합, 현수교 놓기
@@ -24,4 +24,5 @@ python3 tools/make_town.py $A
 python3 tools/make_world.py $A
 python3 tools/make_deep.py      # 유리 온실 숲, 코어 탑, 새 몬스터와 보스
 python3 tools/make_fox.py       # 여우
+python3 tools/make_cards.py     # 문제 그림 51장, 달구기와 쇳물 붓기 장면
 ```
