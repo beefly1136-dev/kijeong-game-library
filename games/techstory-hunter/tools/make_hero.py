@@ -33,25 +33,26 @@ def head(key, box, width, flip, cut=None, fix=None, edge=None, colors=30):
     return o.transpose(Image.FLIP_LEFT_RIGHT) if flip else o
 
 
-CHIEF = chief.make(False)   # 단장 서윤은 처음부터 코드로 그려요 (chief.py)
-DROP = {n: c[1] for n, c in heads.CUT.items()} | dict(seoyun=-2)   # 턱 아래로 내려오는 수염 길이
+CHIEF, FRONT = chief.make(SRC, False)   # 단장 서윤의 머리와, 그 가운데 몸 앞으로 오는 부분 (chief.py)
+DROP = {n: c[1] for n, c in heads.CUT.items()} | dict(seoyun=14)   # 턱 아래로 내려오는 수염 길이
 own = lambda n: head(n, heads.make(n).getbbox(), heads.CUT[n][0], n == 'baekhan', None, True)   # 얼굴 크기가 주인공과 같아지는 너비로 줄여요
 
 
 HEADS = dict(hunter=head('661d50e9', (68, 73, 236, 224), 38, True), mech=head('94a5b973', (278, 0, 692, 362), 40, True), arch=head('65ac76e8', (150, 0, 402, 216), 40, False, (196, 160)), pilot=head('037bf1b4', (112, 0, 434, 352), 38, False),
              sig=own('sig'), bio=own('bio'),
-             seoyun=head(CHIEF, CHIEF.getbbox(), 40, False, colors=48), moru=own('moru'), daon=head('fc24b858', (100, 0, 566, 426), 46, False, None, None, 'left'), narae=head('ff113a81', (236, 0, 632, 388), 47, False, None, None, 'left'), keeper=own('keeper'), baekhan=own('baekhan'), saebom=head('fe8ce939', (335, 70, 640, 318), 42, False))
+             seoyun=head(CHIEF, CHIEF.getbbox(), 46, False, colors=100), moru=own('moru'), daon=head('fc24b858', (100, 0, 566, 426), 46, False, None, None, 'left'), narae=head('ff113a81', (236, 0, 632, 388), 47, False, None, None, 'left'), keeper=own('keeper'), baekhan=own('baekhan'), saebom=head('fe8ce939', (335, 70, 640, 318), 42, False))
+HAIR_BACK = HEADS['seoyun']; _h = np.asarray(HAIR_BACK).copy(); _h[np.asarray(FRONT.crop(CHIEF.getbbox()).resize(HAIR_BACK.size, Image.BOX)) < 128] = 0; HEADS['seoyun'] = Image.fromarray(_h)   # 긴 머리는 몸 뒤로 보내요
 # 옷차림: (소매, 장갑, 다리, 신발, 몸통, 덧옷). 덧옷은 치마·가운·앞치마예요
 OUTFIT = dict(hunter=('white', 'leather', 'pants', 'leather', 'leather', None), mech=('dark', 'copper', 'dark', 'copper', 'copper', None), arch=('khaki', 'dark', 'pants', 'leather', 'green', None), pilot=('orange', 'dark', 'pants', 'leather', 'orange', None),
               sig=('navy', 'skin', 'skin', 'white2', 'navy', ('skirt', 'navy')), bio=('mint', 'skin', 'khaki', 'leather', 'green', ('coat', 'mint')),
-              seoyun=('forest', 'white2', 'white2', 'dark', 'forest', ('coat', 'forest')), moru=('white', 'leather', 'dark', 'leather', 'white', ('apron', 'leather')), daon=('pants', 'skin', 'pants', 'leather', 'green', None), narae=('orange', 'leather', 'pants', 'leather', 'orange', None), keeper=('navy', 'skin', 'dark', 'leather', 'navy', None), baekhan=('dark', 'copper', 'dark', 'leather', 'dark', ('coat', 'dark')), saebom=('white2', 'skin', 'khaki', 'leather', 'leather', ('coat', 'white2')))
+              seoyun=('forest', 'white2', 'dark', 'leather', 'forest', ('coat', 'forest')), moru=('white', 'leather', 'dark', 'leather', 'white', ('apron', 'leather')), daon=('pants', 'skin', 'pants', 'leather', 'green', None), narae=('orange', 'leather', 'pants', 'leather', 'orange', None), keeper=('navy', 'skin', 'dark', 'leather', 'navy', None), baekhan=('dark', 'copper', 'dark', 'leather', 'dark', ('coat', 'dark')), saebom=('white2', 'skin', 'khaki', 'leather', 'leather', ('coat', 'white2')))
 # 흔들리는 머리: (시작 x, 시작 y, 길이, 색)
 TAILS = dict(daon=[(-17, -18, 24, 'hairB')], narae=[(-17, -18, 25, 'hairR')])
 ID = dict(x=0, y=0, lean=0, hd=(0, 0), fl=(14, 2), bl=(-16, -14), fa=(28, 40), ba=(-14, 18), w=20, two=False, scarf=0)
 
 
 def draw(job, **kw):
-    k = {**ID, **kw}; c = Cv(); lean = D(k['lean'])
+    k = {**ID, **kw}; c = Cv(); lean = D(k['lean']); s0 = math.sin(lean)
     hip = (OX + k['x'], OY - 18 + k['y']); neck = (hip[0] + math.sin(lean) * 15, hip[1] - math.cos(lean) * 15)
     sh = (neck[0] + math.cos(lean) * -1, neck[1] + 3); shb = (neck[0] + 5, neck[1] + 3)
     slv, glv, legs, boots, body, over = OUTFIT[job]
@@ -133,9 +134,7 @@ def draw(job, **kw):
     for tx, ty, tl, tc in TAILS.get(job, ()):   # 묶은 머리는 몸 뒤에서 흔들려요
         f = k['scarf'] + tx * .05; a = (neck[0] + tx + k['hd'][0], neck[1] + ty + k['hd'][1]); dr = -math.sin(lean) * 16 - (3 if tx < 0 else -3); m = (a[0] + dr * .5 + math.sin(f) * 1.6, a[1] + tl * .55); e = (m[0] + dr * .8 + math.sin(f + 1.2) * 3.2, m[1] + tl * .5 - abs(dr) * .3)
         c.limb(a, m, 3.6, 4.6, tc); c.limb(m, e, 4.6, 1.8, tc)
-    if job == 'seoyun':   # 등 뒤로 곧게 내려온 긴 머리
-        q = math.sin(k['scarf']); x, y = neck[0] - 15.5 + k['hd'][0], neck[1] - 4 + k['hd'][1]; L = lambda a, b, t: c.poly([(x + a, y), (x + b, y), (x + b * .92 + 1 + q * .7, y + 15), (x + (a + b) / 2 + .5 + q * 1.6, y + 29 - abs(a - 5) * .5)] + ([(x + a + .4 + q * .7, y + 15)]), 'hairS', t, False)
-        L(0, 13, 1); L(.6, 5.4, 2); L(8, 10.6, 2)
+    if job == 'seoyun': hd = HAIR_BACK; c.stamp(hd, neck[0] - hd.width / 2 + 1 + k['hd'][0] + s0 * 5, neck[1] - hd.height + 5 + DROP[job] + k['hd'][1])
     if over and over[0] == 'coat': c.poly([(neck[0] - 7, neck[1] + 2), (neck[0] + 7, neck[1] + 2), (hip[0] + 8 - lean * 4, hip[1] + 9), (hip[0] - 11 - lean * 12, hip[1] + 9)], over[1], 1)
     if job == 'pilot': c.limb((neck[0] - 7, neck[1] + 4), (neck[0] - 7, neck[1] + 11), 4.2, 4.2, 'leather')
     if job == 'mech':
@@ -240,8 +239,8 @@ PEOPLE = ('seoyun', 'moru', 'daon', 'narae', 'keeper', 'sig', 'bio', 'baekhan', 
 FS = 80; FACE = dict(daon=('fc24b858', (30, 0, 590, 540)), narae=('ff113a81', (90, 0, 650, 520)), saebom=('fe8ce939', (330, 70, 690, 440))); face = []
 for n in PEOPLE:
     if n in FACE: im = Image.open(glob.glob(SRC + FACE[n][0] + '*')[0]).convert('RGBA').crop(FACE[n][1])
-    else: im = chief.make() if n == 'seoyun' else heads.make(n, True)
-    im = im.crop(im.getbbox()); z = min((FS - 4) / im.width, (FS - 3) / im.height); f = shrink(im, im.width * z, im.height * z, 56 if n == 'seoyun' else 40); o = Image.new('RGBA', (FS, FS)); o.paste(f, ((FS - f.width) // 2, FS - f.height), f); face.append(np.asarray(o))
+    else: im = chief.make(SRC) if n == 'seoyun' else heads.make(n, True)
+    im = im.crop(im.getbbox()); z = min((FS - 4) / im.width, (FS - 3) / im.height); f = shrink(im, im.width * z, im.height * z, 120 if n == 'seoyun' else 40); o = Image.new('RGBA', (FS, FS)); o.paste(f, ((FS - f.width) // 2, FS - f.height), f); face.append(np.asarray(o))
 s = sheet(cells, W, H, 12, 'hero'), sheet(idle, W, H, 4, 'people'), sheet(face, FS, FS, len(face), 'faces')
 json.dump(dict(w=W, h=H, ox=OX, oy=OY, cols=12, anim=meta, people=PEOPLE), open(DST + 'hero.json', 'w'))
 print(len(cells), s)
