@@ -290,19 +290,48 @@
       const I = G.input;
       if ((this.vsT > 25 && (I.any(G.MENU_KEYS.ok) || this.vsSkip)) || this.vsT >= 150) { this.vsSkip = false; this.startRound(true); }
     },
+    bakeVersus() {
+      const mid = this.stage.mid, im = mid.c || G.img[mid.n], W = G.W / 2 + 60, H = G.H / 2 + 20, q = 0.5;
+      const paint = (dark) => {
+        const cv = G.makeCanvas(W, H), x = cv.getContext('2d'); x.scale(q, q); const w = W / q, h = H / q;
+        const g = x.createLinearGradient(0, 0, 0, h);
+        if (dark) { g.addColorStop(0, '#2b231d'); g.addColorStop(1, '#120d0b'); } else { g.addColorStop(0, '#efe5cd'); g.addColorStop(1, '#d9caa9'); }
+        x.fillStyle = g; x.fillRect(0, 0, w, h);
+        if (im) { x.globalAlpha = dark ? 0.2 : 0.26; if (dark) x.globalCompositeOperation = 'luminosity'; const s = h * 1.05 / im.height; x.drawImage(im, dark ? w - im.width * s * 0.86 : -im.width * s * 0.12, 0, im.width * s, h * 1.05); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; }
+        if (G.img.tex_paper) { x.globalAlpha = dark ? 0.25 : 0.55; x.globalCompositeOperation = dark ? 'soft-light' : 'multiply'; x.drawImage(G.img.tex_paper, 0, 0, w, w); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; }
+        const v = x.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, h * 1.1); v.addColorStop(0, 'rgba(20,12,8,0)'); v.addColorStop(1, dark ? 'rgba(0,0,0,0.6)' : 'rgba(60,38,20,0.42)'); x.fillStyle = v; x.fillRect(0, 0, w, h);
+        return cv;
+      };
+      const l = paint(false), r = paint(true), x = r.getContext('2d'); x.setTransform(q, 0, 0, q, 0, 0);
+      // 붓으로 그은 비스듬한 경계: 결마다 끝이 다르게 갈라진다
+      const h = H / q, w = W / q; x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000';
+      const rnd = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+      x.beginPath(); x.moveTo(-10, -10); x.lineTo(w / 2 + 110, -10); let px = w / 2 + 110;
+      for (let y = 0; y <= h; y += 5) { const base = w / 2 + 120 - 240 * y / h; px = base + Math.sin(y * 0.013) * 14 + (rnd(y) - 0.5) * 12 + (rnd(y + 0.5) < 0.16 ? (rnd(y + 0.7) - 0.3) * 90 : 0); x.lineTo(px, y); }
+      x.lineTo(-10, h + 10); x.closePath(); x.fill(); x.globalCompositeOperation = 'source-over';
+      for (let n = 0; n < 60; n++) { const y = rnd(n + 9) * h, b = w / 2 + 120 - 240 * y / h, d = rnd(n + 77) * rnd(n + 7) * 190, s = 1.5 + rnd(n + 31) * 8 * (1 - d / 220); x.fillStyle = rnd(n + 5) < 0.2 ? 'rgba(150,28,18,0.85)' : 'rgba(22,16,13,0.88)'; x.beginPath(); x.ellipse(b - d, y, s * 1.5, s, -0.25, 0, 7); x.fill(); }
+      return { key: this.stage.key, l, r };
+    },
     drawVersus(c) {
       const t = this.vsT, ui = this.ui, a = this.f1, b = this.f2;
       const inT = G.ease.out(clamp(t / 22, 0, 1)), outT = t > 135 ? (t - 135) / 15 : 0;
       c.save(); c.globalAlpha = 1 - outT;
-      c.fillStyle = '#ece2c9'; c.fillRect(0, 0, G.W, G.H);
-      c.fillStyle = 'rgba(22,17,13,0.92)';
-      c.beginPath(); c.moveTo(G.W / 2 + 120, 0); c.lineTo(G.W, 0); c.lineTo(G.W, G.H); c.lineTo(G.W / 2 - 120, G.H); c.closePath(); c.fill();
-      const lx = -500 + inT * 900, rx = G.W + 500 - inT * 900;
-      ui.fullArt(a.sect.img.full, lx, 40, 1000, 1);
-      c.save(); if (b.tint) c.filter = 'hue-rotate(160deg) saturate(1.2)'; ui.fullArt(b.sect.img.full, rx, 40, 1000, 1, true); c.restore();
-      const nameA = this.fighters[0].name, nameB = this.fighters[1].name;
-      G.text(c, nameA, 80 + (1 - inT) * -400, 930, 64, '#16120e', { align: 'left', stroke: 'rgba(236,226,201,0.9)', strokeW: 8 });
-      G.text(c, nameB, G.W - 80 + (1 - inT) * 400, 930, 64, '#ece2c9', { align: 'right', stroke: 'rgba(22,17,13,0.9)', strokeW: 8 });
+      if (!this.vsBg || this.vsBg.key !== this.stage.key) this.vsBg = this.bakeVersus();
+      const slow = t * 0.28; // 천천히 밀려드는 움직임
+      c.drawImage(this.vsBg.l, -60 - slow * 0.5, -20, G.W + 120, G.H + 40);
+      const dx = (1 - inT) * 900; c.drawImage(this.vsBg.r, dx - 40 + slow * 0.5, -20, G.W + 120, G.H + 40);
+      const lx = -500 + inT * 880 + slow, rx = G.W + 500 - inT * 880 - slow;
+      // 인물 뒤 옅은 기운
+      for (const [x, col] of [[lx, 'rgba(150,28,18,0.20)'], [rx, 'rgba(236,226,204,0.17)']]) { const g = c.createRadialGradient(x, 520, 40, x, 520, 560); g.addColorStop(0, col); g.addColorStop(1, 'rgba(150,28,18,0)'); c.fillStyle = g; c.fillRect(x - 560, 0, 1120, G.H); }
+      ui.fullArt(a.sect.img.full, lx, 20, 1050, 1);
+      ui.fullArt(b.sect.img.full, rx, 20, 1050, 1, true, b.dye);
+      const nameA = this.fighters[0].name, nameB = this.fighters[1].name, nIn = G.ease.out(clamp((t - 8) / 20, 0, 1));
+      for (const [nm, left] of [[nameA, 1], [nameB, 0]]) {
+        const w = 760, x = left ? 40 - (1 - nIn) * 900 : G.W - 40 - w + (1 - nIn) * 900;
+        G.brushBarPath(c, x, 936, w, 92, left ? 61 : 67); c.fillStyle = left ? 'rgba(22,17,13,0.9)' : 'rgba(236,226,204,0.93)'; c.fill();
+        c.fillStyle = '#a3241a'; c.fillRect(left ? x + 22 : x + w - 32, 954, 10, 56);
+        G.text(c, nm, left ? x + 54 : x + w - 54, 984, 62, left ? '#ece2c9' : '#16120e', { align: left ? 'left' : 'right' });
+      }
       if (t > 18) { const s = 1 + Math.max(0, 1 - (t - 18) / 10) * 0.8; c.save(); c.translate(G.W / 2, G.H / 2 - 40); c.scale(s, s); G.seal(c, 0, 0, 230, '對', -0.06); c.restore(); }
       G.text(c, this.story ? `제${this.story.i + 1}장` : this.runFight ? '원수와 마주하다' : '비무', G.W / 2, 140, 48, '#a3241a', { stroke: 'rgba(236,226,201,0.9)', strokeW: 8 });
       c.restore();

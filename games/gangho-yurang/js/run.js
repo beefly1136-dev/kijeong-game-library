@@ -142,28 +142,28 @@
   };
   const BOSSES = {
     1: { base: 'tang', sprite: 'gwisu', name: '귀수', title: '무영루 일장주', hp: 150, level: 1, steal: 'gwisu_s', ultFx: 'fx_boss_gwisu', ultName: '귀조쇄혼',
-      img: { full: 'guisu_full', portrait: 'guisu_portrait', cutin: 'guisu_cutin' }, face: { cx: 0.64, cy: 0.45, r: 0.24 },
+      img: { full: 'guisu_full', portrait: 'guisu_portrait', cutin: 'guisu_cutin' }, face: { cx: 0.79, cy: 0.445, r: 0.19 },
       last: '크흐흐… 무영루의 칼은 하나가 아니다… 녹림의 혈도를 찾아라…' },
     2: { base: 'peng', sprite: 'hyeoldo', name: '혈도', title: '무영루 이장주', hp: 175, level: 2, steal: 'hyeoldo_s', ultFx: 'fx_boss_hyeoldo', ultName: '혈해만도',
-      img: { full: 'hyeoldo_full', portrait: 'hyeoldo_portrait', cutin: 'hyeoldo_cutin' }, face: { cx: 0.54, cy: 0.36, r: 0.25 },
+      img: { full: 'hyeoldo_full', portrait: 'hyeoldo_portrait', cutin: 'hyeoldo_cutin' }, face: { cx: 0.72, cy: 0.28, r: 0.18 },
       last: '이 몸을 베어도… 폐사찰의 무형검이 네 목을 기다린다…' },
     3: { base: 'jongnam', sprite: 'muhyeong', name: '무형검', title: '무영루 삼장주', hp: 200, level: 2, steal: 'muhyeong_s', ultFx: 'fx_boss_muhyeong', ultName: '무형무적',
-      img: { full: 'muhyeonggeom_full', portrait: 'muhyeonggeom_portrait', cutin: 'muhyeonggeom_cutin' }, face: { cx: 0.6, cy: 0.42, r: 0.24 },
+      img: { full: 'muhyeonggeom_full', portrait: 'muhyeonggeom_portrait', cutin: 'muhyeonggeom_cutin' }, face: { cx: 0.728, cy: 0.36, r: 0.19 },
       last: '보이지 않는 검도… 결국 베이는구나… 루주는 무영루 꼭대기에서 기다린다…' },
     4: { base: 'hwasan', sprite: 'rujoo', name: '루주', title: '무영루주', hp: 240, level: 3, steal: 'rujoo_s', ultFx: 'fx_boss_rujoo', ultName: '흑염무영',
-      img: { full: 'ruju_full', portrait: 'ruju_portrait', cutin: 'ruju_cutin' }, face: { cx: 0.66, cy: 0.38, r: 0.22 },
+      img: { full: 'ruju_full', portrait: 'ruju_portrait', cutin: 'ruju_cutin' }, face: { cx: 0.7, cy: 0.345, r: 0.195 },
       last: '나를 베어도… 무영루를 세운 손은 따로 있다… 정파의… 그…' },
   };
   // 숨은 장: 복수록 단서 5개 이상이면 루주 뒤에 나타난다
   const HIDDEN = { base: 'jongnam', sprite: 'heukmak', name: '청허자', title: '무영루를 세운 자', hp: 270, level: 3, ultName: '천마회귀', stage: 'hidden', stageName: '숨은 장',
-    face: { cx: 0.27, cy: 0.32, r: 0.1 }, last: '정파니 사파니… 모두 내가 쥔 바둑돌이었다…' };
+    face: { cx: 0.25, cy: 0.32, r: 0.1, l: 1 }, last: '정파니 사파니… 모두 내가 쥔 바둑돌이었다…' };
   // ----- 복수행을 끝낸 뒤 원수를 직접 고를 수 있다 (비무 · CPU 대전 · 연습)
   const PLAYABLE = [
     [BOSSES[1], '鬼', '복수행을 끝내면 풀린다', '낮게 엎드려 파고드는 쇠손톱 암살자. 당가처럼 빠르고 몸이 가볍다.'],
     [BOSSES[2], '血', '복수행을 끝내면 풀린다', '녹림을 피로 물들인 거한. 팽가의 대도를 쥐고 한 번에 크게 벤다.'],
     [BOSSES[3], '影', '복수행을 끝내면 풀린다', '눈을 가린 검객. 모습을 감추고 다가가 보이지 않는 검으로 벤다.'],
     [BOSSES[4], '樓', '복수행을 끝내면 풀린다', '무영루의 주인. 바닥을 기는 검은 불길과 분신술로 등 뒤를 노린다.'],
-    [Object.assign({}, HIDDEN, { img: { full: 'heukmak_full', portrait: 'heukmak_portrait', cutin: 'heukmak_cutin' }, ultFx: 'fx_boss_heukmak', face: { cx: 0.54, cy: 0.23, r: 0.14 } }),
+    [Object.assign({}, HIDDEN, { img: { full: 'heukmak_full', portrait: 'heukmak_portrait', cutin: 'heukmak_cutin' }, ultFx: 'fx_boss_heukmak', face: { cx: 0.553, cy: 0.18, r: 0.13 } }),
       '魔', '진상 엔딩을 보면 풀린다', '정파 원로로 숨어 지낸 흑막. 장력으로 크게 밀어내고 천마를 부린다.'],
   ];
   const WIN_LINE = { gwisu: '크흐흐… 목덜미가 비었더군.', hyeoldo: '칼이 무거우냐? 목숨은 더 무겁지!', muhyeong: '보이지 않았겠지. 그게 무형이다.',
@@ -356,22 +356,22 @@
           const has = (n) => G.hasImg(n);
           img = { full: has('heukmak_full') ? 'heukmak_full' : 'boss_heukmak_reveal', portrait: has('heukmak_portrait') ? 'heukmak_portrait' : 'boss_heukmak_reveal',
             cutin: has('heukmak_cutin') ? 'heukmak_cutin' : 'boss_heukmak_reveal' };
-          if (has('heukmak_portrait')) face = { cx: 0.54, cy: 0.23, r: 0.14 };
+          if (has('heukmak_portrait')) face = { cx: 0.553, cy: 0.18, r: 0.13 };
           ultFx = has('fx_boss_heukmak') ? 'fx_boss_heukmak' : 'fx_ult_jongnam';
         }
         return Object.assign({}, base, { sprite, name: b.name, title: b.title, hp: b.hp, img, face, ultFx, moves });
       }
       const rng = Math.random, others = G.SECT_ORDER.filter((k) => k !== r.sect), base = G.SECTS[others[(rng() * others.length) | 0]];
       if (kind === 'trial') return Object.assign({}, base, { name: '은거 고수', title: '옛 ' + base.name + ' 장로', hp: Math.round(base.hp * 1.1),
-        img: Object.assign({}, base.img, { portrait: 'npc_hermit' }), face: { cx: 0.53, cy: 0.27, r: 0.2 } });
+        img: Object.assign({}, base.img, { portrait: 'npc_hermit' }), face: { cx: 0.575, cy: 0.27, r: 0.2 } });
       const foes = CHAPTERS[r.ch].foes, name = kind === 'chase' ? '무영루 정예' : foes[(rng() * foes.length) | 0];
       const hpMul = (kind === 'chase' ? 1.15 : 0.8) + 0.1 * (r.ch - 1);
       // 일반 적: 자기 그림 + 무기에 맞는 문파의 기술을 빌려 씀
       const FOE = {
-        '흑도 패거리': { sprite: 'heukdo', base: 'peng', img: 'enemy_heukdo', title: '저잣거리 흑도', hp: 100, face: { cx: 0.45, cy: 0.17, r: 0.1 } },
-        '무영루 살수': { sprite: 'salsu', base: 'tang', img: 'enemy_salsu', title: '그림자 없는 칼', hp: 90, face: { cx: 0.32, cy: 0.125, r: 0.09 } },
-        '녹림도': { sprite: 'nokrim', base: 'peng', img: 'enemy_nokrim', title: '녹림 산적', hp: 110, face: { cx: 0.59, cy: 0.17, r: 0.1 } },
-        '무영루 정예': { sprite: 'elite', base: 'jongnam', img: 'enemy_elite', title: '무영루 정예 검수', hp: 105, face: { cx: 0.52, cy: 0.235, r: 0.09 } },
+        '흑도 패거리': { sprite: 'heukdo', base: 'peng', img: 'enemy_heukdo', title: '저잣거리 흑도', hp: 100, face: { cx: 0.473, cy: 0.1, r: 0.1, l: 1 } },
+        '무영루 살수': { sprite: 'salsu', base: 'tang', img: 'enemy_salsu', title: '그림자 없는 칼', hp: 90, face: { cx: 0.32, cy: 0.14, r: 0.095, l: 1 } },
+        '녹림도': { sprite: 'nokrim', base: 'peng', img: 'enemy_nokrim', title: '녹림 산적', hp: 110, face: { cx: 0.556, cy: 0.186, r: 0.1, l: 1 } },
+        '무영루 정예': { sprite: 'elite', base: 'jongnam', img: 'enemy_elite', title: '무영루 정예 검수', hp: 105, face: { cx: 0.466, cy: 0.242, r: 0.085, l: 1 } },
       }[name];
       if (FOE) {
         const fb = G.SECTS[FOE.base], fm = Object.assign({}, fb.moves); delete fm.ULT; // 일반 적은 필살 없음 (원수만)

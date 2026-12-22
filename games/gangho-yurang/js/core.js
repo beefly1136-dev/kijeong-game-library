@@ -29,6 +29,10 @@ window.G = window.G || {};
   // 터치 기기 여부 (터치스크린 노트북은 제외: 주 포인터가 coarse 일 때만)
   G.isTouch = (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches);
   G.touchUI = G.isTouch;
+  G.softGL = /[?&]gl=1/.test(location.search); // 시험용: 그래픽 장치가 없어도 WebGL 을 켠다
+  // 그래픽 장치 없이 CPU 로 흉내 내는 WebGL 은 느리다 → 간단한 그림으로 대신한다
+  G.slowGL = (gl) => { if (G.softGL) return false; try { const e = gl.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER))); } catch (e) { return false; } };
+  G.lv = 2; // 화면 품질 (2 전부 · 1 줄임 · 0 최소). 느린 기기에서는 main.js 가 스스로 낮춘다
 
   // ------------------------------------------------------------- 전체 화면
   //  안드로이드 · PC · 아이패드: 브라우저 전체 화면

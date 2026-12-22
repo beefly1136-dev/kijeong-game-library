@@ -74,7 +74,7 @@
     return { name, cost: 100, ult: true, invuln: [0, 40],
       frames: [[10, 'ultRaise', 'out'], [24, 'ultRaise', 'lin'], [6, 'ultDown', 'snap'], [30, 'ultDown', 'lin'], [12, 'idle', 'io']],
       onFrame(f, me, opp, game) {
-        if (f === 10) { me.ultX = opp.x; game.fx.mountainSword(me.ultX, 0, me.sect.ultFx); G.audio.play('wind'); }
+        if (f === 10) { me.ultX = opp.x; game.fx.mountainSword(me.ultX, 0, me); G.audio.play('wind'); }
         if (f === 34) game.ultFinish(me, opp, fin, 'msword');
       } };
   }
@@ -93,7 +93,7 @@
       desc: '빠른 쾌검으로 몰아친다. 연속 공격과 순간 접근에 능하지만 몸이 가볍다.',
       hp: 90, walk: 8.6, back: 6.2, dash: 26, jump: -27, chipMul: 0.7, scale: 1.15, size: 1,
       img: { full: 'hwasan_full', portrait: 'hwasan_portrait', cutin: 'hwasan_cutin' }, ultFx: 'fx_ult_hwasan',
-      face: { cx: 0.61, cy: 0.37, r: 0.19 },
+      face: { cx: 0.635, cy: 0.375, r: 0.175 },
       skills: [
         { key: 'S1', name: '매화낙영', input: '초식', desc: '꽃잎을 흩뿌리는 회전 베기 (2타)' },
         { key: 'S2', name: '암향부동', input: '앞 + 초식', desc: '그림자처럼 스쳐 지나가며 찌른다' },
@@ -119,7 +119,7 @@
       desc: '정직한 중검. 단단한 막기와 상대의 수를 읽는 간파에 능하다.',
       hp: 110, walk: 7.8, back: 6.0, dash: 23, jump: -26, chipMul: 0.7, scale: 1.15, size: 1,
       img: { full: 'jongnam_full', portrait: 'jongnam_portrait', cutin: 'jongnam_cutin' }, ultFx: 'fx_ult_jongnam',
-      face: { cx: 0.56, cy: 0.33, r: 0.19 },
+      face: { cx: 0.568, cy: 0.283, r: 0.172 },
       skills: [
         { key: 'S1', name: '종남일기', input: '초식', desc: '간파 자세 · 공격을 받아내면 즉시 반격' },
         { key: 'S2', name: '운해검류', input: '앞 + 초식', desc: '구름을 타듯 미끄러지며 길게 벤다' },
@@ -142,7 +142,7 @@
       desc: '느리지만 한 방이 크다. 상단 내려베기와 초식은 맞아도 끊기지 않는다.',
       hp: 93, walk: 6.4, back: 4.8, dash: 19, jump: -25, chipMul: 0.7, scale: 1.2, size: 1.08,
       img: { full: 'peng_full', portrait: 'peng_portrait', cutin: 'peng_cutin' }, ultFx: 'fx_ult_paeng',
-      face: { cx: 0.61, cy: 0.36, r: 0.2 },
+      face: { cx: 0.695, cy: 0.312, r: 0.182 },
       skills: [
         { key: 'S1', name: '맹호출림', input: '초식', desc: '호랑이처럼 뛰어들며 내려벤다 · 버팀' },
         { key: 'S2', name: '호포산하', input: '앞 + 초식', desc: '포효의 충격파로 주변을 날려 버린다 · 버팀' },
@@ -154,7 +154,7 @@
           hits: [{ from: 14, to: 18, box: [20, -430, 370, -20], dmg: 11, stun: 26, kb: 18, knock: true, lvl: 'H', lv: 'high', ang: 1.0, chip: 3, sw: { img: 'fx_slash_02', x: 200, y: -230, w: 800, rot: -8 } }],
           chain: { after: 20, onHit: true, to: ['ULT'] } },
         S2: { name: '호포산하', cost: 30, frames: [[10, 'ultRaise', 'out'], [16, 'stance', 'lin'], [12, 'idle', 'io']], armor: [0, 26], sfx: [[9, 'knock'], [10, 'swingH']],
-          onFrame(f, me, opp, game) { if (f === 10) { game.fx.ring(me.x, me.y - 160, 50, 46, 26); game.fx.impact(me.x + me.facing * 60, me.y - 200, 320, false); game.fx.dust(me.x, 0, 6); game.shake(12); } },
+          onFrame(f, me, opp, game) { if (f === 10) { const S = G.FXSTYLE.paeng, own = me.sect.sprite === 'hyeoldo'; if (!own) S.roar(game.fx, me); game.fx.dust(me.x, 0, 6); game.shake(12); } },
           hits: [{ from: 10, to: 14, box: [-160, -400, 320, 0], dmg: 10, stun: 24, kb: 22, knock: true, lvl: 'H', ang: 0 }],
           chain: { after: 18, onHit: true, to: ['ULT'] } },
         ULT: linkUlt('오호단혼도', 7, 14),
@@ -166,7 +166,7 @@
       desc: '단단한 몸과 빠른 주먹. 백보신권으로 먼 거리도 친다.',
       hp: 112, walk: 7.6, back: 5.6, dash: 22, jump: -26, chipMul: 0.7, scale: 1.12, size: 1.02,
       img: { full: 'shaolin_full', portrait: 'shaolin_portrait', cutin: 'shaolin_cutin' }, ultFx: 'fx_ult_sorim',
-      face: { cx: 0.52, cy: 0.36, r: 0.21 },
+      face: { cx: 0.54, cy: 0.255, r: 0.222 },
       skills: [
         { key: 'S1', name: '나한권', input: '초식', desc: '눈에 보이지 않을 만큼 빠른 5연타' },
         { key: 'S2', name: '백보신권', input: '앞 + 초식', desc: '주먹의 권풍을 멀리 날린다' },
@@ -190,7 +190,7 @@
       desc: '가장 빠르지만 몸이 약하다. 비도와 독안개로 거리를 지배한다.',
       hp: 110, walk: 8.8, back: 6.6, dash: 27, jump: -28, chipMul: 0.7, scale: 1.1, size: 0.96,
       img: { full: 'tang_full', portrait: 'tang_portrait', cutin: 'tang_cutin' }, ultFx: 'fx_ult_dang',
-      face: { cx: 0.57, cy: 0.36, r: 0.19 },
+      face: { cx: 0.69, cy: 0.355, r: 0.18 },
       skills: [
         { key: 'S1', name: '비도술', input: '초식', desc: '비도 세 자루를 부채꼴로 던진다' },
         { key: 'S2', name: '독무', input: '앞 + 초식', desc: '앞에 독안개를 깔아 지속 피해를 준다' },
@@ -213,7 +213,7 @@
     desc: '연검과 불진을 쓴다. 날아오는 기술을 지우고, 물러났다가 파고드는 반격에 능하다.',
     hp: 100, walk: 8.0, back: 7.0, dash: 25, jump: -27, chipMul: 0.7, scale: 1.12, size: 1,
     img: { full: 'emei_full', portrait: 'emei_portrait', cutin: 'emei_cutin' }, ultFx: 'fx_ult_emei',
-    face: { cx: 0.575, cy: 0.27, r: 0.17 },
+    face: { cx: 0.61, cy: 0.28, r: 0.16 },
     skills: [
       { key: 'S1', name: '불광보조', input: '초식', desc: '불진으로 빛의 원을 그려 날아오는 기술을 지운다 (2타)' },
       { key: 'S2', name: '월영섬', input: '앞 + 초식', desc: '달그림자처럼 물러났다가 미끄러지며 찌른다' },
@@ -249,7 +249,7 @@
     desc: '던지면 돌아오는 쇠살 부채와 땅에 까는 진으로 거리를 두고 상대를 묶는다.',
     hp: 92, walk: 7.6, back: 6.4, dash: 23, jump: -26, chipMul: 0.7, scale: 1.15, size: 1,
     img: { full: 'jegal_full', portrait: 'jegal_portrait', cutin: 'jegal_cutin' }, ultFx: 'fx_ult_jegal',
-    face: { cx: 0.6, cy: 0.31, r: 0.17 },
+    face: { cx: 0.64, cy: 0.3, r: 0.165 },
     skills: [
       { key: 'S1', name: '선풍회류', input: '초식', desc: '부채를 던지면 날아갔다가 되돌아온다 (갈 때 1타 · 올 때 1타)' },
       { key: 'S2', name: '팔진도', input: '앞 + 초식', desc: '앞쪽 땅에 팔괘 진을 깐다. 밟으면 발이 묶인다 (막을 수 없음)' },
@@ -269,8 +269,10 @@
   };
   G.SECT_ORDER = ['hwasan', 'jongnam', 'peng', 'shaolin', 'tang', 'emei', 'jegal'];
   // 살기 얼굴 (복수행에서 살기 50 이상) · 기술 카드 그림 (선택 화면)
+  // 살기 얼굴 그림에서 얼굴 자리
+  const SAL = { hwasan: { cx: 0.6, cy: 0.455, r: 0.155 }, jongnam: { cx: 0.58, cy: 0.39, r: 0.15 }, peng: { cx: 0.637, cy: 0.42, r: 0.155 }, shaolin: { cx: 0.557, cy: 0.36, r: 0.195 }, tang: { cx: 0.59, cy: 0.45, r: 0.15 }, emei: { cx: 0.595, cy: 0.28, r: 0.155 }, jegal: { cx: 0.61, cy: 0.355, r: 0.16 } };
   for (const [k, pre] of [['hwasan', 'hwasan'], ['jongnam', 'jongnam'], ['peng', 'paeng'], ['shaolin', 'sorim'], ['tang', 'dang'], ['emei', 'emei'], ['jegal', 'jegal']]) {
-    const sc = G.SECTS[k]; sc.img.sal = 'char_' + pre + '_portrait_sal'; sc.salFace = k === 'emei' ? { cx: 0.53, cy: 0.32, r: 0.17 } : k === 'jegal' ? { cx: 0.55, cy: 0.35, r: 0.16 } : { cx: 0.5, cy: 0.4, r: 0.2 };
+    const sc = G.SECTS[k]; sc.img.sal = 'char_' + pre + '_portrait_sal'; sc.salFace = SAL[k];
     sc.skills.forEach((sk, i) => { sk.img = 'skill_' + pre + '_' + ['1', '2', 'ult'][i]; });
   }
 

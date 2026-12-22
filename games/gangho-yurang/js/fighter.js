@@ -79,6 +79,7 @@
         gb: 0, gbT: 0, ex: false, cmd: false, wake: '', hist: [], clock: 0, projCD: 0, lastDir: 5,
       });
       this.vis = { ...SP.intro }; this.target = SP.intro;
+      const s0 = this.meta[38] ? 38 : 0; this.mo = { a: s0, b: s0, fa: false, fb: false, t: 1, pt: 1, u: 1, dur: 1, ez: 'lin', blur: 0 }; this.idlePh = 0; this.leanX = 0; this.leanV = 0; this.swayA = 1.5; this.pv = null;
     }
     setState(s) { this.state = s; this.t = 0; if (s !== 'move') this.move = null; }
     faceTo(o) { if (Math.abs(o.x - this.x) > 4) { const nf = o.x > this.x ? 1 : -1; if (nf !== this.facing) this.turnT = 7; this.facing = nf; } }
@@ -281,8 +282,9 @@
       if (m.onFrame) m.onFrame(f, this, opp, game);
       if (this.state !== 'move' || this.move !== m) return;
       // 휘두르기 먹선 (빗나가도 나옴)
-      m.hits.forEach((h, i) => { if (h.sw && f === h.from && !this.swooshDone[i]) { this.swooshDone[i] = true; game.fx.swoosh(this, h.sw); } });
-      if (m.swoosh) for (const s of m.swoosh) if (s.f === f) game.fx.swoosh(this, s);
+      m.hits.forEach((h, i) => { if (h.sw && f === h.from && !this.swooshDone[i]) { this.swooshDone[i] = true; game.fx.swoosh(this, h.sw, this.moveKey, i); } });
+      if (m.swoosh) for (const s of m.swoosh) if (s.f === f) game.fx.swoosh(this, s, this.moveKey, 0);
+      if (game.fx.castFrame) game.fx.castFrame(this, f);
       if (m.proj) for (const s of m.proj) if (s.f === f) game.spawnProj(this, s);
       if (m.invuln && f >= m.invuln[0] && f < m.invuln[1]) this.invuln = 2;
       if (m.ghost && f >= m.ghost[0] && f < m.ghost[1]) this.ghost = true;
@@ -306,7 +308,23 @@
 
     // =========================================================== 자세 (스프라이트)
     poseOf(name) { const a = ALT[name]; if (a && this.meta[a.s]) return a; return SP[name] || SP.idle; }
-    idleS() { return 38 + (Math.floor((this.clock + this.idx * 20) / 14) % 4); } // 숨쉬기 4컷 (상태가 바뀌어도 이어서 돈다)
+    idleS() { return 38 + (Math.floor(this.idlePh) % 4); } // 숨쉬기 4컷
+    realS(s) { for (let n = 0; !this.meta[s] && n < 4; n++) s = FB[s] ?? 0; return s; }
+    // 자세 바꾸기: 지금 보이는 그림에서 새 그림으로 dur 프레임에 걸쳐 몸이 움직인다 (morph.js)
+    poseTo(s, flip, dur, ez = 'out', blur = 0) {
+      const m = this.mo; if (m.b === s && m.fb === !!flip) return;
+      const cur = m.t > 0.5 ? [m.b, m.fb] : [m.a, m.fa];
+      this.mo = { a: cur[0], fa: cur[1], b: s, fb: !!flip, t: 0, pt: 0, u: 0, dur: Math.max(1, dur), ez, blur };
+    }
+    tickMorph(tg) {
+      const m = this.mo;
+      if (tg.loop && m.t >= 1) { // 걷기 · 숨쉬기: 끊김 없이 이어지는 고리
+        const [a, b, t] = tg.loop; const same = m.loopA === a && m.loopB === b;
+        this.mo = { a, b, fa: false, fb: false, t, pt: same ? m.pt : (m.loopA === b && m.loopB === a ? 1 - m.pt : t < 0.5 ? 0 : 1), u: 1, dur: 1, ez: 'lin', blur: 0, loopA: a, loopB: b, isLoop: true }; return;
+      }
+      if (m.isLoop) { m.isLoop = false; const nb = m.t >= 0.5 ? m.b : m.a; this.mo = { a: nb, b: nb, fa: false, fb: false, t: 1, pt: 1, u: 1, dur: 1, ez: 'lin', blur: 0 }; if (tg.s !== nb || tg.flip) this.poseTo(tg.s, tg.flip, tg.dur || 3, tg.ez2, tg.blur); }
+      const n = this.mo; if (n.u < 1) { n.u = Math.min(1, n.u + 1 / n.dur); n.t = n.ez === 'io' ? n.u * n.u * (3 - 2 * n.u) : n.ez === 'out' ? 1 - (1 - n.u) * (1 - n.u) : n.u; }
+    }
     updateVisual() {
       let tg, k = 0.35, s = this.state;
       if (s === 'move') {
@@ -315,17 +333,17 @@
           const [d, name, ez] = m.frames[j];
           let p = this.poseOf(name);
           // 초식이 끝나 서는 자세는 기본 서기(0) 대신 숨쉬기 그림으로 (끝난 뒤 그림이 한 번 더 튀지 않게)
-          if (name === 'idle' && p.s === 0 && this.meta[38]) p = { ...p, s: this.idleS() };
+          if (name === 'idle' && p.s === 0 && this.meta[38]) p = { ...p, s: G.morph.ok ? 38 : this.idleS() };
           if (f < acc + d) {
             const t = clamp((f - acc + 1) / d, 0, 1), e = (G.ease[ez] || G.ease.lin)(t);
             const nx = m.frames[j + 1], windup = nx && nx[2] === 'snap';
             // 준비 자세(다음이 내려치기)는 처음부터 보여 준다 — 힘을 모으는 모습이 눈에 남게
-            const on = ez === 'snap' || windup || t >= 0.4;
-            tg = { s: on ? p.s : prev.s, rot: lerp(prev.rot, p.rot, e), dx: lerp(prev.dx, p.dx, e), dy: lerp(prev.dy, p.dy, e), sx: lerp(prev.sx, p.sx, e), sy: lerp(prev.sy, p.sy, e), flip: (on ? p.flip : prev.flip) };
+            const on = ez === 'snap' || windup || G.morph.ok || t >= 0.4;
+            tg = { dur: ez === 'snap' ? 2 : windup ? Math.min(5, Math.max(2, d - 1)) : ez === 'io' ? 8 : Math.min(4, d), ez2: ez === 'io' ? 'io' : 'out', blur: ez === 'snap' ? 0.5 : 0, s: on ? p.s : prev.s, rot: lerp(prev.rot, p.rot, e), dx: lerp(prev.dx, p.dx, e), dy: lerp(prev.dy, p.dy, e), sx: lerp(prev.sx, p.sx, e), sy: lerp(prev.sy, p.sy, e), flip: (on ? p.flip : prev.flip) };
             // 사이 그림: 준비 자세 마지막 한두 프레임엔 휘두르는 중간 그림, 친 뒤 돌아올 땐 따라 휘두른 그림 (그림이 있을 때만)
             const mid = windup && MID[nx[1]], fol = j > 0 && FOLLOW[m.frames[j - 1][1]];
-            if (mid && acc + d - f <= Math.max(1, Math.round(d * 0.25)) && this.meta[mid]) tg.s = mid;
-            else if (fol && ez === 'io' && t < 0.45 && this.meta[fol]) tg.s = fol;
+            if (mid && acc + d - f <= Math.max(1, Math.round(d * 0.25)) && this.meta[mid]) { tg.s = mid; tg.dur = 1; tg.blur = 0.7; }
+            else if (fol && ez === 'io' && t < 0.45 && this.meta[fol]) { tg.s = fol; tg.dur = 4; tg.ez2 = 'out'; }
             this.curKey = name; found = true; break;
           }
           acc += d; prev = p;
@@ -335,7 +353,12 @@
       } else {
         const map = { guard: this.crouch ? 'cguard' : 'guard', block: this.crouch ? 'cblock' : 'block', walk: 'idle', jump: this.t < 4 ? 'jump0' : this.vy < -9 ? 'jump' : this.vy < 4 ? 'jumpTop' : 'fall', hit: this.hitHeavy ? 'hitH' : 'hit', locked: 'hit', roll: 'getup', ko: this.y < -20 ? 'air' : 'ko' };
         tg = { ...this.poseOf(map[s] || s) };
-        if (s === 'idle' && this.meta[38]) tg.s = this.idleS(); // 숨쉬기 그림 4컷
+        const DUR = { hit: 2, block: 2, guard: 4, crouch: 4, jump: this.t < 4 ? 2 : 6, fall: 5, land: 2, dash: 3, bdash: 3, air: 3, down: 4, ko: 4, getup: 7, roll: 4, win: 11, stagger: 4, locked: 2, idle: 7, walk: 4 };
+        tg.dur = DUR[s] || 4; tg.ez2 = s === 'idle' || s === 'win' || s === 'getup' ? 'io' : 'out'; tg.blur = s === 'hit' || s === 'dash' ? 0.5 : 0;
+        if (s === 'idle' && this.meta[38]) { // 숨쉬기 그림 4컷: 자세가 다 돌아온 뒤부터 천천히 이어서 돈다
+          if (this.mo.isLoop || (this.mo.t >= 1 && this.mo.b === 38)) { this.idlePh = (this.idlePh + 1 / 15) % 4; const i = Math.floor(this.idlePh), q = this.idlePh - i; tg.loop = [38 + i, 38 + (i + 1) % 4, q]; } else this.idlePh = 0;
+          tg.s = this.idleS();
+        }
         if (s === 'idle' || s === 'intro' || s === 'win') { // 숨쉬기: 들숨·날숨에 어깨가 살짝 오르내리고 몸이 앞뒤로 흔들린다
           const ph = this.t * 0.055 + this.idx * 2, br = Math.sin(ph), sw = Math.sin(ph * 0.5 + 1);
           tg.sy *= 1 + br * 0.011; tg.sx *= 1 - br * 0.005; tg.rot += br * 0.7 + sw * 0.5; tg.dx += sw * 2.5; tg.dy -= (br + 1) * 1.2;
@@ -343,7 +366,14 @@
         if (s === 'walk') {
           const ph = this.walkPh;
           const wc = (((ph / (2 * Math.PI)) % 1) + 1) % 1;
-          if (this.meta[20]) { tg.s = this.meta[50] ? WALK8[Math.floor(wc * 8)] : 20 + Math.floor(wc * 4); tg.dy -= Math.abs(Math.sin(ph * 2)) * 4; tg.rot += Math.sin(ph * 2) * 0.8; } // 걷기 그림이 있으면 한 바퀴 4컷 (한 걸음마다 몸이 살짝 뜬다)
+          if (this.meta[20]) {
+            const n8 = this.meta[50] ? 8 : 4, at = (i) => { i = ((i % n8) + n8) % n8; return n8 === 8 ? WALK8[i] : 20 + i; };
+            if (G.morph.ok) {
+              const fw = this.vx * this.facing >= 0, w8 = wc * n8;
+              if (this.t <= 1 && !this.mo.isLoop) this.walkIn = true;
+              if (this.walkIn) { tg.s = at(fw ? 1 : -1); if (this.mo.t >= 1 && this.mo.b === tg.s) { this.walkIn = false; this.walkPh = (fw ? 1 : -1) * 2 * Math.PI / n8; } }
+              if (!this.walkIn) { const c2 = (((this.walkPh / (2 * Math.PI)) % 1) + 1) % 1 * n8, i = Math.floor(c2), q = c2 - i; tg.loop = [at(i), at(i + 1), q]; tg.s = at(q < 0.5 ? i : i + 1); }
+            } else tg.s = at(Math.floor(wc * n8)); tg.dy -= Math.abs(Math.sin(ph * 2)) * 4; tg.rot += Math.sin(ph * 2) * 0.8; } // 걷기 그림이 있으면 한 바퀴 4컷 (한 걸음마다 몸이 살짝 뜬다)
           else { tg.dy -= Math.abs(Math.sin(ph)) * 7; tg.rot += Math.sin(ph) * 2.5 + 3; tg.sy *= 1 - Math.abs(Math.cos(ph)) * 0.015; }
         }
         k = s === 'ko' || s === 'down' ? 0.2 : 0.4;
@@ -351,14 +381,19 @@
       if (this.landT > 0) { tg.sy *= 1 - this.landT * 0.012; tg.sx *= 1 + this.landT * 0.008; }
       if (this.turnT > 0 && s !== 'move') { const e = this.turnT / 7; tg.sx *= 1 - e * e * 0.22; } // 돌아설 때 한순간 몸을 좁혔다 편다
       const v = this.vis;
-      // 그림이 바뀔 때 앞 그림을 겹쳐 두고 서서히 지운다. 초식은 짧게(날카롭게), 걷기·막기·점프 사이는 길게(부드럽게)
-      // 그림이 바뀔 때: 초식·걷기·숨쉬기는 바로 바꾼다(겹쳐 지우면 두 겹으로 흐려 보인다).
-      // 서기↔막기·점프처럼 상태가 바뀔 때만 2프레임 아주 짧게 겹친다.
-      if (tg.s !== v.s) { const soft = !(s === 'move' || s === 'walk' || (s === 'idle' && tg.s >= 38 && tg.s <= 41 && v.s >= 38 && v.s <= 41)); this.prevS = v.s; this.prevFlip = v.flip; this.fadeN = soft ? 2 : 0; this.fadeT = this.fadeN; v.s = tg.s; }
+      // 자세 잇기를 쓸 수 있으면 두 그림 사이를 움직여 잇고, 없으면 상태가 바뀔 때만 2프레임 짧게 겹친다
+      if (G.morph.ok) {
+        if (!tg.loop || this.mo.t < 1) this.poseToSoft(tg);
+        this.tickMorph(tg); this.fadeT = 0; v.s = this.mo.t > 0.5 ? this.mo.b : this.mo.a;
+      } else if (tg.s !== v.s) { const soft = !(s === 'move' || s === 'walk' || (s === 'idle' && tg.s >= 38 && tg.s <= 41 && v.s >= 38 && v.s <= 41)); this.prevS = v.s; this.prevFlip = v.flip; this.fadeN = soft ? 2 : 0; this.fadeT = this.fadeN; v.s = tg.s; }
+      // 옷자락 · 머리카락: 움직임보다 늦게 따라오다가 멈추면 앞으로 한 번 쏠린다
+      { const vr = this.vx * this.facing, want = clamp(-vr * 1.5, -30, 30); this.leanV = (this.leanV + (want - this.leanX) * 0.13) * 0.80; this.leanX = clamp(this.leanX + this.leanV, -44, 44);
+        this.swayA = lerp(this.swayA, s === 'ko' || s === 'down' ? 0.3 : 1.7 + Math.min(3.2, Math.abs(this.vx) * 0.22 + Math.abs(this.vy) * 0.1), 0.15); }
       v.flip = tg.flip;
       for (const key of ['rot', 'dx', 'dy', 'sx', 'sy']) v[key] = lerp(v[key], tg[key], k);
       if (this.fadeT > 0) this.fadeT--;
     }
+    poseToSoft(tg) { const m = this.mo; if (m.isLoop) return; if (m.b !== tg.s || m.fb !== !!tg.flip) this.poseTo(tg.s, tg.flip, tg.dur || 3, tg.ez2, tg.blur); }
     drawSprite(ctx, s, flip, alpha) {
       // 그림이 없는 자세는 비슷한 자세로 대신한다 (FB 표)
       for (let n = 0; !this.meta[s] && n < 4; n++) s = FB[s] ?? 0;
@@ -372,7 +407,7 @@
       if (fr) ctx.drawImage(fr, -ax * S, -m.by * S, m.w * S, m.h * S); else if (!img.frames) ctx.drawImage(img, m.ax, m.ay, m.w, m.h, -ax * S, -m.by * S, m.w * S, m.h * S);
       ctx.restore();
     }
-    drawBody(ctx) {
+    drawBody(ctx, q0) {
       const v = this.vis, pivot = -SPRITE_H * 0.45;
       ctx.save();
       ctx.translate(this.x, this.y); ctx.scale(this.facing, 1);
@@ -380,17 +415,21 @@
       ctx.translate(v.dx, v.dy);
       ctx.translate(0, pivot); ctx.rotate(v.rot * D2R); ctx.translate(0, -pivot);
       ctx.scale(v.sx, v.sy);
+      if (G.morph.ok) {
+        const q = clamp((q0 || 1) * (this.sect.size || 1) * 1.05, 0.35, 1), cv = G.morph.draw(this, this.mo, q);
+        if (cv) { const z = this.sect.size || 1, M = G.morph; ctx.drawImage(cv, 0, 0, M.vw, M.vh, M.X0 * z, M.Y0 * z, M.WW * z, M.WH * z); ctx.restore(); return; }
+      }
       this.drawSprite(ctx, v.s, v.flip, 1);
       // 앞 그림을 위에 엷게 겹쳐 서서히 지운다 (몸이 비쳐 보이지 않게 새 그림은 늘 진하게)
       if (this.fadeT > 0 && this.prevS >= 0 && this.prevS !== v.s) { const e = this.fadeT / this.fadeN; this.drawSprite(ctx, this.prevS, this.prevFlip, e * (2 - e) * 0.6); }
       ctx.restore();
     }
-    drawShadow(ctx) {
-      const h = -this.y, s = Math.max(0.35, 1 - h / 420);
-      const g = ctx.createRadialGradient(this.x, 6, 0, this.x, 6, 150 * s);
-      g.addColorStop(0, `rgba(20,15,10,${0.4 * s})`); g.addColorStop(1, 'rgba(20,15,10,0)');
-      ctx.save(); ctx.translate(this.x, 6); ctx.scale(1, 0.14); ctx.translate(-this.x, -6);
-      ctx.fillStyle = g; ctx.fillRect(this.x - 160, -160, 320, 320); ctx.restore();
+    drawShadow(ctx) { // 넓고 옅은 그림자 + 발밑의 짙은 접지 그림자
+      const h = -this.y, s = Math.max(0.35, 1 - h / 420), down = this.state === 'down' || this.state === 'ko' || this.state === 'getup';
+      const T = G.shadowTex || (G.shadowTex = (() => { const c = G.makeCanvas(128, 128), x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(14,10,8,1)'); g.addColorStop(0.35, 'rgba(14,10,8,0.62)'); g.addColorStop(0.7, 'rgba(14,10,8,0.18)'); g.addColorStop(1, 'rgba(14,10,8,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return c; })());
+      const w = (down ? 480 : 380) * s * (this.sect.size || 1);
+      ctx.save(); ctx.globalAlpha = 0.42 * s; ctx.drawImage(T, this.x - w / 2 - 14, 4 - w * 0.075, w, w * 0.15);
+      ctx.globalAlpha = 0.6 * s * s; ctx.drawImage(T, this.x - w * 0.33, 1 - w * 0.03, w * 0.66, w * 0.06); ctx.restore();
     }
     drawTrail() { /* 먹선은 fx.swoosh 로 대체 */ }
   };
