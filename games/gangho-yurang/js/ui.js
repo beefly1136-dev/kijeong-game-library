@@ -24,22 +24,25 @@
       for (const [yy, s] of [[y, 1], [y + h, 2]]) { G.brushBarPath(c, x - 10, yy - 4, w + 20, 8, s); c.fill(); }
       c.restore();
     }
-    fullArt(name, x, y, h, alpha = 1, flip = false) {
-      const im = G.img[name]; if (!im) return;
+    fullArt(name, x, y, h, alpha = 1, flip = false, dye = null) {
+      const im = dye ? G.dyedArt(name, dye) : G.img[name]; if (!im) return;
       const w = h * im.width / im.height, c = this.ctx;
       c.save(); c.globalAlpha *= alpha;
       if (flip) { c.translate(x, y); c.scale(-1, 1); c.drawImage(im, -w / 2, 0, w, h); } // 가운데 기준으로 뒤집기
       else c.drawImage(im, x - w / 2, y, w, h);
       c.restore();
     }
-    portrait(sect, cx, cy, r, grey = false, sal = false) {
+    portrait(sect, cx, cy, r, grey = false, sal = false, flip = false) {
       const salIm = sal && sect.img.sal && G.img[sect.img.sal];
       const im = salIm || G.img[sect.img.portrait], c = this.ctx; if (!im) return;
       const f = (salIm ? sect.salFace : sect.face) || { cx: 0.5, cy: 0.38, r: 0.24 };
       c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
       c.fillStyle = '#e6dcc2'; c.fillRect(cx - r, cy - r, r * 2, r * 2);
       const side = f.r * 2 * im.width; // 정사각형으로 잘라야 세로로 긴 그림도 얼굴이 찌그러지지 않는다
+      flip = flip && !f.l; // 그림이 이미 왼쪽을 보면 뒤집지 않는다
+      if (flip) { c.save(); c.translate(cx * 2, 0); c.scale(-1, 1); }
       c.drawImage(im, f.cx * im.width - side / 2, f.cy * im.height - side / 2, side, side, cx - r, cy - r, r * 2, r * 2);
+      if (flip) c.restore();
       if (grey) { c.fillStyle = 'rgba(236,226,201,0.55)'; c.fillRect(cx - r, cy - r, r * 2, r * 2); }
       c.restore();
       c.strokeStyle = INK; c.lineWidth = 6; c.lineCap = 'round';
@@ -325,53 +328,85 @@
     }
 
     // ------------------------------------------------------------- HUD
+    // 체력 막대 재료를 한 번만 굽는다: 바탕 · 먹 · 뒤따르는 피 · 위험 · 번쩍
+    bakeBar(len, H, seed) {
+      const mk = (fn) => { const cv = G.makeCanvas((len + 24) * 2, (H + 28) * 2), x = cv.getContext('2d'); x.scale(2, 2); x.translate(12, 14); fn(x); return cv; };
+      const fill = (st, tex, hi, a = 1) => mk((x) => {
+        x.save(); G.brushBarPath(x, 0, 0, len, H, seed); x.clip();
+        const g = x.createLinearGradient(0, 0, 0, H); st.forEach((v, n) => g.addColorStop(n / (st.length - 1), v)); x.globalAlpha = a; x.fillStyle = g; x.fillRect(-4, -4, len + 8, H + 8);
+        if (tex) { const rnd = (n) => { const v = Math.sin(n * 91.7 + seed * 13.1) * 43758.5453; return v - Math.floor(v); }; for (let n = 0; n < 150; n++) { const y = rnd(n) * H, X = rnd(n + 200) * len, w = 40 + rnd(n + 400) * 260; x.fillStyle = `rgba(${tex},${0.03 + rnd(n + 600) * 0.1})`; x.fillRect(X, y, w, 0.6 + rnd(n + 800) * 1.4); } } // 붓결
+        if (hi) { x.fillStyle = hi; x.fillRect(0, 4, len, 2.4); }
+        x.restore();
+      });
+      return {
+        bg: mk((x) => { x.shadowColor = 'rgba(236,226,204,0.9)'; x.shadowBlur = 14; G.brushBarPath(x, -5, -5, len + 10, H + 10, seed); x.fillStyle = 'rgba(20,14,12,0.9)'; x.fill(); x.shadowBlur = 0; G.brushBarPath(x, 0, 0, len, H, seed); x.fillStyle = '#b9ab8d'; x.fill(); x.fillStyle = 'rgba(40,28,20,0.32)'; x.fill(); }),
+        ink: fill(['#4a423c', '#241d19', '#120d0b'], '236,226,204', 'rgba(240,232,214,0.26)'),
+        lag: fill(['#c8402e', '#a3241a', '#741410'], '40,6,4', 'rgba(255,220,200,0.3)'),
+        low: fill(['#6d2a22', '#43130f', '#210706'], '236,200,190', 'rgba(255,220,210,0.25)'),
+        hot: fill(['#e0503a', '#c02c1e', '#8a160f'], null, null), white: fill(['#fff8ea', '#fff8ea'], null, null),
+      };
+    }
+    bakeEnso() { // 붓으로 한 번에 돌린 원
+      const cv = G.makeCanvas(360, 360), x = cv.getContext('2d'); x.scale(2, 2); x.translate(90, 90);
+      const g = x.createRadialGradient(0, 0, 10, 0, 0, 62); g.addColorStop(0, 'rgba(240,231,212,0.85)'); g.addColorStop(0.8, 'rgba(240,231,212,0.6)'); g.addColorStop(1, 'rgba(240,231,212,0)'); x.fillStyle = g; x.fillRect(-90, -90, 180, 180);
+      const rnd = (n) => { const v = Math.sin(n * 78.233) * 43758.5453; return v - Math.floor(v); };
+      for (let b = 0; b < 26; b++) { // 갈라진 붓털 여러 가닥
+        const r = 53 + b * 0.5 + rnd(b), a0 = -1.25 + rnd(b + 40) * 0.12, a1 = a0 + 5.5 + rnd(b + 80) * 0.55 - Math.abs(b - 13) * 0.018; x.lineCap = 'round';
+        for (let s = 0; s < 40; s++) { const u = s / 40, dry = u > 0.6 && rnd(b * 50 + s) < (u - 0.6) * 1.5; if (dry) continue; x.strokeStyle = `rgba(22,17,13,${0.85 - u * 0.25})`; x.lineWidth = 1.5 - u * 0.5; const a = a0 + (a1 - a0) * u; x.beginPath(); x.arc(0, 0, r + Math.sin(u * 5) * 1.6, a, a + (a1 - a0) / 38); x.stroke(); }
+      }
+      return cv;
+    }
     drawHUD() {
       const c = this.ctx, g = this.g;
       g.fighters.forEach((f, i) => {
         const left = i === 0, s = f.sect;
         const sal = left && g.runFight && g.run && g.run.r && g.run.r.karma >= 50; // 살기가 높으면 얼굴이 바뀐다
-        this.portrait(s, left ? 108 : G.W - 108, 104, 72, false, sal);
-        const len = 660, x0 = left ? 204 : G.W - 204 - len, y = 56;
-        const bar = (w, fill, seed, h = 30, yy = y) => { if (w < 2) return; const x = left ? x0 : x0 + len - w; if (G.brushBarPath(c, x, yy, w, h, seed)) { c.fillStyle = fill; c.fill(); } };
-        bar(len, 'rgba(22,17,13,0.14)', 3 + i);
-        bar(len * clamp(f.lagHp / f.hpMax, 0, 1), 'rgba(163,36,26,0.75)', 3 + i);
-        const hw = len * clamp(f.hp / f.hpMax, 0, 1), stroke = G.img.tex_stroke_thick_01;
-        if (stroke && hw > 2) {
-          const x = left ? x0 : x0 + len - hw;
-          c.save(); G.brushBarPath(c, x, y - 2, hw, 34, 3 + i); c.clip();
-          c.save(); if (!left) { c.translate(x0 * 2 + len, 0); c.scale(-1, 1); } c.drawImage(stroke, x0 - 30, y - 22, len + 60, 78); c.restore();
-          c.fillStyle = 'rgba(22,17,13,0.82)'; c.fillRect(x, y - 2, hw, 34); c.restore();
-        } else bar(hw, G.pattern(c, G.tex.ink), 3 + i);
-        // 내공
-        const ql = 440, qx = left ? x0 : x0 + len - ql, qy = 100;
-        c.fillStyle = 'rgba(22,17,13,0.12)'; G.brushBarPath(c, qx, qy, ql, 15, 8 + i); c.fill();
-        const qw = ql * f.qi / 100;
-        if (qw > 2) {
-          const full = f.qi >= 100, pulse = full ? 0.75 + 0.25 * Math.sin(this.time * 0.25) : 0.85;
-          G.brushBarPath(c, left ? qx : qx + ql - qw, qy, qw, 15, 8 + i); c.fillStyle = `rgba(163,36,26,${pulse})`; c.fill();
-          if (full) G.seal(c, left ? qx + ql + 30 : qx - 30, qy + 8, 40, '必', 0, pulse);
+        this.portrait(s, left ? 108 : G.W - 108, 104, 72, false, sal, !left); // 서로 마주 본다
+        const len = 660, x0 = left ? 204 : G.W - 204 - len, y = 54, H = 34, E = this.hudE || (this.hudE = [{ hp: 1, fl: 0, q: 0, qp: [0, 0, 0] }, { hp: 1, fl: 0, q: 0, qp: [0, 0, 0] }]), e = E[i];
+        const hr = clamp(f.hp / f.hpMax, 0, 1), lr = clamp(f.lagHp / f.hpMax, 0, 1), low = hr > 0 && hr < 0.25;
+        if (hr < e.hp - 0.001) e.fl = 1; e.hp = hr; e.fl *= 0.86;
+        // 붓 모양 바탕 · 뒤따라 줄어드는 피 · 먹 체력
+        const Bp = this.hudBar || (this.hudBar = [0, 1].map((n) => this.bakeBar(len, H, 3 + n)));
+        const part = (cv, w0, a) => { if (w0 < 1) return; c.globalAlpha = a; const sw = (w0 + 12) * 2; if (left) c.drawImage(cv, 0, 0, sw, cv.height, x0 - 12, y - 14, w0 + 12, cv.height / 2); else c.drawImage(cv, cv.width - sw, 0, sw, cv.height, x0 + len - w0, y - 14, w0 + 12, cv.height / 2); c.globalAlpha = 1; };
+        const B = Bp[i];
+        c.drawImage(B.bg, x0 - 12, y - 14, len + 24, H + 28);
+        part(B.lag, len * lr, 0.95); part(low ? B.low : B.ink, len * hr, 1);
+        if (low) part(B.hot, len * hr, 0.35 + 0.35 * Math.sin(this.time * 0.16));
+        if (e.fl > 0.03) part(B.white, len * hr, e.fl * 0.8);
+        if (hr > 0.004 && hr < 0.997) { const ex = left ? x0 + len * hr : x0 + len - len * hr; c.fillStyle = `rgba(163,36,26,${0.75 + e.fl * 0.25})`; c.fillRect(ex - 2, y + 1, 4, H - 3); }
+        // 내공 세 칸 (비스듬한 칸, 다 찬 칸은 빛난다)
+        const ql = 440, qx = left ? x0 : x0 + len - ql, qy = 100, sw = (ql - 16) / 3, sk = left ? 9 : -9, full = f.qi >= 100;
+        for (let n = 0; n < 3; n++) {
+          const v = clamp((f.qi - n * 100 / 3) / (100 / 3), 0, 1), X = left ? qx + n * (sw + 8) : qx + ql - (n + 1) * sw - n * 8, done = v > 0.995;
+          if (done && e.qp[n] === 0) e.qp[n] = 1.0001; else if (!done) e.qp[n] = 0; if (e.qp[n] > 0.02) e.qp[n] *= 0.93;
+          const para = (a, b, y0, y1) => { c.beginPath(); c.moveTo(a + (sk > 0 ? sk : 0), y0); c.lineTo(b + (sk > 0 ? sk : 0), y0); c.lineTo(b - (sk > 0 ? 0 : -sk) + (sk > 0 ? 0 : -sk) + (sk > 0 ? 0 : 0), y1); c.lineTo(a, y1); c.closePath(); };
+          para(X, X + sw, qy, qy + 15); c.fillStyle = 'rgba(24,17,14,0.34)'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(24,17,14,0.7)'; c.stroke();
+          if (v > 0.01) {
+            const a = left ? X : X + sw - sw * v, b = left ? X + sw * v : X + sw, g2 = c.createLinearGradient(0, qy, 0, qy + 15);
+            const pu = full ? 0.5 + 0.5 * Math.sin(this.time * 0.22 - n * 0.9) : 0;
+            g2.addColorStop(0, done ? `rgb(${216 + pu * 30 | 0},${58 + pu * 50 | 0},${44 + pu * 40 | 0})` : '#8e2a20'); g2.addColorStop(0.5, done ? '#b3281c' : '#741d16'); g2.addColorStop(1, done ? '#7c130f' : '#54120e');
+            para(a, b, qy + 1.5, qy + 13.5); c.fillStyle = g2; c.fill();
+            if (done) { c.fillStyle = 'rgba(255,236,214,0.4)'; c.fillRect(a + 8, qy + 3, b - a - 9, 2); }
+          }
+          if (e.qp[n] > 0.03) { const q = e.qp[n]; para(X - 8 * (1 - q), X + sw + 8 * (1 - q), qy - 8 * (1 - q), qy + 15 + 8 * (1 - q)); c.strokeStyle = `rgba(190,38,28,${q})`; c.lineWidth = 4 * q + 1; c.stroke(); c.fillStyle = `rgba(255,240,222,${q * 0.7})`; c.fill(); }
         }
-        // 세 칸 나눔 · 찬 칸 수
-        c.fillStyle = 'rgba(236,226,204,0.95)';
-        for (let n = 1; n < 3; n++) c.fillRect(qx + ql * n / 3 - 2, qy - 3, 4, 21);
-        const bars = Math.floor(f.qi / G.QS + 1e-6);
-        if (f.qi < 100) G.text(c, '一二三'.slice(0, bars) || '', left ? qx + ql + 14 : qx - 14, qy + 9, 26, 'rgba(163,36,26,0.9)', { align: left ? 'left' : 'right', serif: true, weight: 900 });
+        if (full) G.seal(c, left ? qx + ql + 34 : qx - 34, qy + 8, 42 + 3 * Math.sin(this.time * 0.25), '必', 0, 0.8 + 0.2 * Math.sin(this.time * 0.25));
         // 막기 한계 (막을수록 차고, 가득 차면 막기가 깨진다)
         if (f.gb > 1) {
           const gw = len * Math.min(1, f.gb / 100), gx = left ? x0 : x0 + len - gw, danger = f.gb > 70;
           c.fillStyle = danger ? `rgba(200,120,30,${0.7 + 0.3 * Math.sin(this.time * 0.4)})` : 'rgba(120,96,60,0.75)';
-          c.fillRect(gx, y + 33, gw, 6);
+          c.fillRect(gx, y + H + 1, gw, 5);
         }
         G.text(c, f.name + (g.mode === 'solo' && i === 1 && !g.tut ? ' (CPU)' : ''), left ? x0 + 18 : x0 + len - 18, 164, G.touchUI ? 48 : 44, INK, { align: left ? 'left' : 'right', stroke: 'rgba(236,226,204,0.8)', strokeW: 6 });
         for (let w = 0; w < 2; w++) {
           const sx = left ? x0 + len - 20 - w * 34 : x0 + 20 + w * 34;
-          if (g.wins[i] > w) G.seal(c, sx, 160, 26, '勝', 0); else { c.strokeStyle = 'rgba(163,36,26,0.45)'; c.lineWidth = 2; c.strokeRect(sx - 12, 148, 24, 24); }
+          if (g.wins[i] > w) G.seal(c, sx, 160, 26, '勝', 0); else { c.save(); c.translate(sx, 160); c.rotate(Math.PI / 4); c.fillStyle = 'rgba(24,17,14,0.22)'; c.fillRect(-9, -9, 18, 18); c.strokeStyle = 'rgba(24,17,14,0.75)'; c.lineWidth = 2; c.strokeRect(-9, -9, 18, 18); c.restore(); }
         }
       });
       // 엔소 타이머
-      c.strokeStyle = 'rgba(22,17,13,0.88)'; c.lineWidth = 9; c.lineCap = 'round';
-      c.beginPath(); c.arc(G.W / 2, 92, 58, -1.2, 4.75); c.stroke();
-      G.text(c, g.prac || g.trial ? '∞' : String(Math.ceil(g.timer / 60)), G.W / 2, 96, 78, INK);
+      const inf = g.prac || g.trial, sec = Math.ceil(g.timer / 60), hurry = !inf && sec <= 10 && g.fstate === 'fight';
+      c.drawImage(this.enso || (this.enso = this.bakeEnso()), G.W / 2 - 90, 2, 180, 180);
+      G.text(c, inf ? '∞' : String(sec), G.W / 2, 96, hurry ? 78 + 12 * (g.timer % 60) / 60 : 78, hurry ? '#a3241a' : INK);
       G.text(c, `제${g.round}합`, G.W / 2, 178, 32, 'rgba(22,17,13,0.75)');
       const rf = g.runFight, O = rf && rf.obj && G.RUN_OBJS[rf.obj];
       if (O) {
@@ -384,9 +419,11 @@
       const c = this.ctx, t = b.t; let a = Math.min(1, t / 8); if (t > b.dur - 15) a = Math.max(0, (b.dur - t) / 15);
       const sc = 1 + Math.max(0, 1 - t / 10) * 0.35;
       c.save(); c.globalAlpha = a;
-      const gr = c.createLinearGradient(0, 0, G.W, 0);
-      gr.addColorStop(0, 'rgba(236,226,201,0)'); gr.addColorStop(0.5, 'rgba(236,226,201,0.82)'); gr.addColorStop(1, 'rgba(236,226,201,0)');
-      c.fillStyle = gr; c.fillRect(0, G.H / 2 - 230, G.W, b.sub ? 290 : 230);
+      if (!this.banBg) { // 위아래도 부드럽게 풀리는 종이 안개
+        const cv = this.banBg = G.makeCanvas(240, 80), x = cv.getContext('2d'); x.translate(120, 40); x.scale(120, 40);
+        const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(240,231,210,0.92)'); g.addColorStop(0.5, 'rgba(238,228,206,0.7)'); g.addColorStop(1, 'rgba(236,226,201,0)'); x.fillStyle = g; x.fillRect(-1, -1, 2, 2);
+      }
+      c.drawImage(this.banBg, G.W * 0.08, G.H / 2 - 290, G.W * 0.84, b.sub ? 400 : 340);
       c.translate(G.W / 2, G.H / 2 - 120); c.scale(sc, sc);
       G.text(c, b.main, 0, 0, b.serif ? 150 : 180, b.col || INK, { serif: b.serif, weight: b.serif ? 900 : '' });
       if (b.sub) G.text(c, b.sub, 0, 115, 52, 'rgba(22,17,13,0.85)');
@@ -569,7 +606,7 @@
       c.save(); c.globalAlpha = a;
       this.paperOverlay(0.78);
       const left = winner === g.fighters[0];
-      this.fullArt(winner.sect.img.full, left ? 420 : G.W - 420, 60, 980, 1, !left);
+      this.fullArt(winner.sect.img.full, left ? 420 : G.W - 420, 60, 980, 1, !left, winner.dye);
       const tx = left ? 1250 : 670;
       G.seal(c, tx, 250, 170, '勝', -0.08);
       G.text(c, winner.name, tx, 440, 80, INK);

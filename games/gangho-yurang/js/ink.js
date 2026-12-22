@@ -44,10 +44,14 @@
     for (const n of ['1', '2', 'ult']) if (!G.IMAGES.includes('skill_' + pre + '_' + n)) G.IMAGES.push('skill_' + pre + '_' + n);
   }
   G.IMAGES.push('ui_silver', 'scroll_common', 'scroll_heritage', 'scroll_stolen', 'ko_hwasan', 'ko_jongnam', 'ko_paeng', 'ko_sorim', 'ko_dang', 'ko_emei', 'ko_jegal');
+  // 이펙트(fx_ · wpn_)는 이제 그림이 아니라 셰이더(vfx.js)로 그린다
+  G.IMAGES = G.IMAGES.filter((n) => !/^(fx_|wpn_)/.test(n));
+  // 자세 사이 움직임 지도 (morph.js)
+  for (const k in G.FLOW_META || {}) G.IMAGES.push('mf/' + k);
   // 큰 그림(캐릭터 아틀라스 · 필살 컷인 · 마무리 컷신 · 필살 이펙트 · 엔딩 · 뒤쪽 장 배경)은
   // 처음부터 모두 받지 않고, 쓰기 직전에 받아서 미리 풀어 둔다 (휴대폰 메모리 · 첫 로딩 시간)
   G.ALL_IMAGES = new Set(G.IMAGES);
-  G.isLazy = (n) => /^atl\/|_cutin$|^ko_|^fx_ult_|^fx_boss_|^end_|^bg_(ch2|ch3|ch4|hidden)_|^boss_heukmak_/.test(n);
+  G.isLazy = (n) => /^atl\/|^mf\/|_cutin$|^ko_|^fx_ult_|^fx_boss_|^end_|^bg_(ch2|ch3|ch4|hidden)_|^boss_heukmak_/.test(n);
   G.hasImg = (n) => !!G.img[n] || (G.ALL_IMAGES.has(n) && !G.MISSING.has(n));
   G.MISSING = new Set();
   const pending = {};
@@ -87,6 +91,7 @@
   G.need = function (names) {
     const list = [...new Set(names)].filter((n) => n && G.ALL_IMAGES.has(n) && !G.img[n] && !G.MISSING.has(n));
     for (const n of list) if (n.startsWith('atl/')) G.atlUse[n] = ++G.atlClock;
+    for (const n of list.slice()) if (n.startsWith('atl/') && G.ALL_IMAGES.has('mf/' + n.slice(4)) && !G.img['mf/' + n.slice(4)]) list.push('mf/' + n.slice(4));
     return Promise.all(list.map((n) => n.startsWith('atl/') ? loadAtlas(n) : loadOne(n)));
   };
   // 캐릭터 아틀라스는 한 번에 한 장씩만 받고 푼다. 차례가 왔을 때 이미 안 쓰게 된 것(선택 화면에서 지나친 문파)은 건너뛴다.
@@ -97,7 +102,7 @@
   G.trimAtlasesOnly = function () {
     if (G.KEEP_ALL) return;
     const held = Object.keys(G.img).filter((n) => n.startsWith('atl/')).sort((a, b) => (G.atlUse[b] || 0) - (G.atlUse[a] || 0));
-    for (const n of held.slice(G.ATL_KEEP)) { const im = G.img[n]; delete G.img[n]; if (im && im.frames) for (const b of im.frames) if (b) b.close(); }
+    for (const n of held.slice(G.ATL_KEEP)) { const im = G.img[n]; delete G.img[n]; const mf = G.img['mf/' + n.slice(4)]; if (mf) { delete G.img['mf/' + n.slice(4)]; mf.onload = mf.onerror = null; mf.src = ''; } if (im && im.frames) for (const b of im.frames) if (b) b.close(); }
   };
   G.ready = (names) => names.every((n) => !n || !G.ALL_IMAGES.has(n) || G.img[n] || G.MISSING.has(n));
   // 캐릭터 아틀라스는 최근에 쓴 것 몇 장만 남기고 버린다 (한 장이 풀면 30~45MB)
@@ -107,7 +112,7 @@
     if (G.KEEP_ALL) return;
     const drop = (n) => { const im = G.img[n]; delete G.img[n]; if (!im) return; if (im.frames) { for (const b of im.frames) if (b) b.close(); return; } im.onload = im.onerror = null; im.src = ''; };
     const held = Object.keys(G.img).filter((n) => n.startsWith('atl/')).sort((a, b) => (G.atlUse[b] || 0) - (G.atlUse[a] || 0));
-    for (const n of held.slice(G.ATL_KEEP)) if (!keep.includes(n)) drop(n);
+    for (const n of held.slice(G.ATL_KEEP)) if (!keep.includes(n)) { drop(n); drop('mf/' + n.slice(4)); }
     // 컷인 · 마무리 컷신 · 필살 이펙트도 이번 판 것이 아니면 버린다 (다시 필요하면 또 받는다)
     for (const n of Object.keys(G.img)) if (/_cutin$|^ko_|^fx_ult_|^fx_boss_/.test(n) && !keep.includes(n) && !(G.keepFx || []).includes(n)) drop(n);
   };
