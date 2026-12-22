@@ -5,6 +5,7 @@ const FX = (() => {
   const PAL = {   // 밝은 색 → 어두운 색
     slash: c('ffffff e2fbff a4e6ff 5ab4f4 2f6fd0 1f3c8c'), hot: c('ffffff fff6b0 ffd23e ff9420 e2481c 8a1c2c'), steam: c('ffffff eef5fb cfdcea a3b7cf 7189ab 4b5c80'),
     cyan: c('ffffff c9ffff 6ff4ff 22c0f0 1572cc 14357c'), gold: c('ffffff fff8c4 ffe066 f0a72c b0641a 5e3018'), red: c('ffffff ffd0b0 ff8a6a e8404a a01c40 541030'), fire: c('ffffff fff0c0 ffc060 ff8a2a d84a1a 6a1c2c'), pink: c('ffffff ffd3ea ff9dcf ff66b4 d8389c 8a1f7a'), wood: c('fff2d0 f3d7a0 e2b571 c58a48 8f5532 4c2a1a'), green: c('ffffff e6ffc0 a8f060 4cc850 1e8a50 14503c'),
+    violet: c('ffffff f0deff cda0ff 9a5cf4 5c2cc0 2e1670'), leaf: c('fffff0 e8ff9c a0f050 44c04c 167a48 0e4434'),
   };
   const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
   let w = 1, h = 1, buf, img, cv, g, list = [], cx = 0, cy = 0, dirty = false;
@@ -70,6 +71,21 @@ const FX = (() => {
       each(x0 - R, y0 - e.r * .16, x0 + R, y0 + e.r * .16, (x, y) => { const v = (y - y0 + e.r * .16) / (e.r * .32), u = (x - x0) / (.55 + v * .75), q = Math.hypot((x - x0) / R, (v - .5) * 2); if (q > 1) return 0; const gl = Math.abs(((u % 14) + 14) % 14) < 1.4 || [.06, .2, .38, .62, .9].some(s => Math.abs(v - s) < .5 / (e.r * .32) + .012); if (dith(x, y) < (t - .6) * 2.5) return 0; if (gl) return k[q > .8 ? 1 : 3]; return dith(x, y) < .28 ? k[4] : 0; });
     },
     bolt(e, t) { const x = e.x - cx, y = e.y - cy; for (let j = 0; j < 2; j++) { let X = x, Y = y - e.h; for (let i = 0; i < 8; i++) { const nx = x + (hash(i + e.seed + j * 9 + (t * 9 | 0)) - .5) * 16 * (i < 7), ny = y - e.h + (i + 1) * e.h / 8; line(X, Y, nx, ny, PAL[e.pal][j ? 3 : 0], j ? 1 : 2); X = nx; Y = ny; } } },
+    // 두 점 사이를 잇는 번개
+    zap(e, t) { const n = Math.max(3, Math.hypot(e.x1 - e.x, e.y1 - e.y) / 14 | 0), f = t * 12 | 0, k = PAL[e.pal]; if (t > .6 && f & 1) return; for (let j = 0; j < 3; j++) { let X = e.x, Y = e.y; for (let i = 1; i <= n; i++) { const u = i / n, w = i === n ? 0 : (j ? 24 : 13), nx = e.x + (e.x1 - e.x) * u + (hash(i * 3 + e.seed + j * 7 + f) - .5) * w, ny = e.y + (e.y1 - e.y) * u + (hash(i * 5 + e.seed + j * 11 + f) - .5) * w; if (!j) line(X - cx, Y - cy - 1, nx - cx, ny - cy - 1, k[3], t < .5 ? 5 : 3); line(X - cx, Y - cy, nx - cx, ny - cy, k[j ? 2 : 0], j ? 1 : 2); X = nx; Y = ny; } } },
+    // 전파: 부채꼴로 퍼지는 물결
+    wave(e, t) { const x0 = e.x - cx, y0 = e.y - cy, R = e.r * (.25 + .75 * t); each(x0 - R, y0 - R, x0 + R, y0 + R, (x, y) => { const dx = (x + .5 - x0) * e.f, dy = y + .5 - y0, d = Math.hypot(dx, dy); if (d > R || Math.abs(Math.atan2(dy, dx)) > e.w) return 0; const u = ((R - d) / 11) % 1; if (u > .36 || R - d > 34 || dith(x, y) < (t - .5) * 2) return 0; return pick(e.pal, u + (R - d) / 60 + t * .2, x, y); }); },
+    // 땅에서 감겨 올라오는 덩굴
+    vine(e, t) {
+      const H = e.h * Math.min(1, t * 6) * (t > .8 ? 1 - (t - .8) * 5 : 1), k = PAL.leaf; for (const s of [-1, 1]) for (let i = 0; i < H; i++) { const u = i / e.h, x = e.x - cx + s * Math.sin(i * .16 + e.seed) * e.r * (1 - u * .5), y = e.y - cy - i, w = 4 - u * 2.4; for (let q = 0; q < w; q++) px(x + q, y, k[q < 1 ? 2 : q < w - 1 ? 3 : 4]); if (i % 9 === 4) { const d = i % 2 ? 1 : -1; for (let q = 0; q < 6; q++) for (let b = 0; b < 4 - Math.abs(q - 2); b++) px(x + d * (q + 1), y - b - (q >> 1), k[b ? 2 : 1]); } if (i % 11 === 8) { px(x - 2, y, PAL.red[2]); px(x - 3, y - 1, PAL.red[1]); } }
+    },
+    // 떨어지는 잎
+    leaf(e, t) { const s = t * e.life, x = e.x + e.vx * s + Math.sin(s * 7 + e.seed) * 6 - cx, y = e.y + e.vy * s + e.g * s * s / 2 - cy, k = PAL[e.pal], a = s * 5 + e.seed, c1 = Math.cos(a), s1 = Math.sin(a), r = e.r * (1 - t * .4); for (let i = -r; i <= r; i++) { const w = Math.sqrt(1 - (i / r) ** 2) * r * .45; for (let j = -w; j <= w; j++) px(x + c1 * i - s1 * j, y + s1 * i + c1 * j, k[Math.abs(j) < .6 ? 1 : j < 0 ? 2 : 3]); } },
+    // 순식간에 자라는 거대한 나무
+    tree(e, t) {
+      const g = Math.min(1, t * 3.2), e1 = 1 - Math.pow(1 - g, 3), x0 = e.x - cx, y0 = e.y - cy, H = e.h * e1, gone = Math.max(0, t - .75) * 4, P = PAL.wood; each(x0 - 90, y0 - H, x0 + 90, y0, (x, y) => { const v = (y0 - y) / e.h, w = 15 + Math.pow(1 - Math.min(1, v * 1.7), 3) * 46 - v * 5, u = (x + .5 - x0 - Math.sin(v * 5) * 7) / w; if (Math.abs(u) > 1 || dith(x, y) < gone) return 0; if (Math.abs(u) > .9) return P[5]; return pick('wood', .5 + u * .3 + Math.sin(u * 14 + v * 12) * .1 + v * .1, x, y); });
+      const B2 = 13; for (let i = 0; i < B2; i++) { const a = i / B2 * 6.283, q = i % 3 === 0 ? .35 : 1, R = (26 + hash(i + e.seed) * 24) * Math.max(0, Math.min(1, t * 4.5 - .5 - hash(i) * .4)), X = x0 + Math.cos(a) * 88 * q * e1, Y = y0 - e.h * e1 - 6 + Math.sin(a) * 40 * q; if (R > 2) each(X - R, Y - R, X + R, Y + R, (x, y) => { const dx = (x + .5 - X) / R, dy = (y + .5 - Y) / R, d = dx * dx + dy * dy; if (d > 1 || dith(x, y) < gone) return 0; if (d > .92) return PAL.leaf[5]; return pick('leaf', .42 + dx * .22 + dy * .34 + (hash((x >> 1) * 7 + (y >> 1) * 31) - .5) * .26, x, y); }); }
+    },
     // 레벨 업·전직의 빛기둥
     beam(e, t) {
       const x0 = e.x - cx, R = e.r * Math.sin(Math.min(1, t * 1.15) * 3.1416) ** .5, y1 = e.y - cy; if (!(R > 0)) return;

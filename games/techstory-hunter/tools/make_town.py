@@ -1,4 +1,4 @@
-# 이음마을의 건물과 사람들을 만들어요. 실행: python3 tools/make_town.py <기존 테크스토리 assets 폴더> (make_world.py 보다 먼저)
+# 이음마을의 건물을 만들어요. 실행: python3 tools/make_town.py <기존 테크스토리 assets 폴더> (make_world.py 보다 먼저)
 import sys, os, glob, json, math
 import numpy as np
 from PIL import Image
@@ -97,8 +97,32 @@ a = Art(120, 150)   # 마을 문
 for x in (-44, 44): a.stones(a.rect(x - 12, 0, x + 12, 96), x); a.solid(a.rect(x - 15, 95, x + 15, 102), .8, STONE); a.solid(a.rect(x - 4, 102, x + 4, 114), .7 - (a.u - x) / 12, WOOD)
 a.beam(-52, 116, 52, 116, 8); a.cog(0, 118, 15, 10); a.add('arch')
 a = Art(44, 30); a.barrel(-10); a.crate(10); a.add('stuff')
+# ── 구름 협곡 ──
+a = Art(104, 236)   # 통신탑: 철골 뼈대와 접시 안테나
+W1 = lambda v: 24 - v * .098
+for d in (-1, 1): a.beam(d * 24, 0, d * 6, 184, 5)
+for i in range(6):
+    y0, y1 = i * 30 + 4, i * 30 + 34
+    for d in (-1, 1): a.beam(d * W1(y0), y0, -d * W1(y1), y1, 2.6)
+    a.beam(-W1(y1), y1, W1(y1), y1, 3)
+m = a.rect(-60, 0, 60, 190); q = m & (a.a[..., 3] > 0) & (a.a[..., :3].sum(2) > 110); g0 = a.a[..., :3].mean(2) / 190; a.paint(q, ramp(np.clip(g0, 0, .99), IRON, .4)); a.paint(q & (np.floor(a.v / 30) % 2 < 1), ramp(np.clip(g0, 0, .99), '4a1622 7a2430 a8383a d05a48 f08a62', .4))
+a.solid(a.rect(-1.6, 184, 1.6, 226), .7, IRON); a.solid(np.hypot(a.u, a.v - 227) < 4, .8, '5230a8 8a5ce0 cda8ff ffffff')
+for x, y, r in ((-20, 150, 17), (22, 118, 13)): d = np.hypot(a.u - x, a.v - y); a.solid(d < r, .9 - d / r * .4 - (a.u - x) / r * .2, '4b5c80 7189ab a3b7cf cfdcea ffffff'); a.fill(d < r * .3, .5, IRON); a.beam(x, y, x + (4 if x > 0 else -4), y + 6, 2)
+a.solid(a.rect(-34, 0, -10, 30), .6 - (a.u + 22) / 60, '26305c 3c4c88 6a80c0 9ab0e0'); a.fill(a.rect(-31, 15, -13, 27), .3 + a.v / 60, '0f3a52 1f86a8 46c4dc a8f4ff'); a.beam(-36, 31, -8, 31, 3); a.add('radio')
+a = Art(210, 122)   # 유리 온실
+m = (abs(a.u) < 90) & (a.v < 62 + np.sqrt(np.clip(1 - (a.u / 90) ** 2, 0, 1)) * 44) & (a.v > 0); a.solid(m, .16 + (a.v / 190) - (a.u / 420) + ((a.u + a.v * .6) % 46 < 9) * .22, '2a7a7a 48a898 7cccb0 b4ecd0 ecfff4', .6); inn = m & (a.v < 40)
+for x in range(-80, 90, 16): a.paint(m & (np.hypot((a.u - x) / 9, (a.v - 24 - (x % 5) * 2) / 15) < 1), ramp(np.clip(.6 - (a.u - x) / 26 + np.sin(a.u * 1.3 + a.v) * .14, 0, .99), '1f6a4a 2f8f50 58b858 9ce070', .5))
+for x in (-90, -45, 0, 45, 90): a.fill(m & (abs(a.u - x * np.sqrt(np.clip(1 - (np.maximum(0, a.v - 62) / 44) ** 2, 0, 1))) < 1.7), .8, '3c4c5c 77859f cfdcea f4fbff')
+for y in (62, 84): a.fill(m & (abs(a.v - y) < 1.5), .8, '3c4c5c 77859f cfdcea f4fbff')
+a.stones(a.rect(-93, 0, 93, 12)); a.door(0, 24, 42, False); a.barrel(-98); a.add('green')
+a = Art(120, 84)   # 천막
+q = a.v / 70; m = (abs(a.u) < (1 - q) * 50 + 3) & (a.v > 0) & (a.v < 70); a.solid(m, .62 - a.u / 140 + (np.floor((a.u + 100) / 11) % 2) * .16, '4a1622 9c3a30 d86a48 f0a868 ffe0b0', .5); a.fill((abs(a.u) < (1 - a.v / 52) * 17) & (a.v < 52) & (a.v > 0), .2, DARK); a.beam(0, 60, 0, 78, 3); a.crate(52, 15); a.barrel(-52); a.add('tent')
+a = Art(64, 196)   # 현수교의 주탑
+for d in (-1, 1): a.stones((abs(a.u - d * (17 - a.v * .025)) < 7) & (a.v < 176) & (a.v > 0), d * 3)
+for y in (34, 96, 150): a.solid(a.rect(-24, y, 24, y + 9), .72 - a.u / 90, BRASS)
+a.solid(a.rect(-20, 174, 20, 184), .8 - a.u / 90, IRON); a.cog(0, 184, 9, 8); a.add('pylon')
 
-tw = 520; x = y = rh = 0; pos = []
+tw = 640; x = y = rh = 0; pos = []
 for n, s in sprites:
     if x + s.w > tw: x = 0; y += rh; rh = 0
     pos.append((n, s, x, y)); x += s.w; rh = max(rh, s.h)
@@ -106,20 +130,4 @@ A = np.zeros((y + rh, tw, 4), np.uint8)
 for n, s, x, y in pos: A[y:y + s.h, x:x + s.w] = s.a; meta[n] = dict(r=[x, y, s.w, s.h], lit=[[round(v, 1) for v in q] for q in s.lit])
 Image.fromarray(A).save(DST + 'town.png')
 
-# ───────── 마을 사람들: 서 있는 모습 2장과 대화 그림 ─────────
-# 이름: (원본, 전신 자르기, 키, 얼굴 자르기) 자르기는 0~1 비율
-PEOPLE = dict(seoyun=('6bb50258', (0, 0, 1, 1), 61, (.06, 0, .98, .50)), moru=('bdbd9778', (0, 0, 1, 1), 72, (.02, 0, .98, .52)), daon=('fc24b858', (0, 0, 1, 1), 62, (.0, 0, .98, .56)), narae=('ff113a81', (.13, 0, .80, .765), 58, (.13, 0, .80, .46)), keeper=('3268e56b', (.1, 0, 1, .965), 63, (.12, 0, 1, .52)))
-P1, FW, FH, PW, PH = [], 72, 84, 88, 88; people = {}
-def cut(im, b): return im.crop((round(b[0] * im.width), round(b[1] * im.height), round(b[2] * im.width), round(b[3] * im.height)))
-def clean(im, board=False):   # 흰 테두리와 바닥 그림자를 지워요
-    a = np.asarray(im).copy(); lum = a[..., :3].astype(int); g = (lum.max(2) - lum.min(2) < 14) & (lum.mean(2) > 120) & (lum.mean(2) < 150); a[g, 3] = 0
-    if board: q = np.zeros_like(g); q[int(len(g) * .8):] = True; r, h, b = lum[..., 0], lum[..., 1], lum[..., 2]; a[q & ((b > r + 12) & (h > r) & (h > 70) | (lum.min(2) > 185)), 3] = 0; a[q & (abs(np.arange(g.shape[1]) - g.shape[1] * .56)[None] > g.shape[1] * .3), 3] = 0   # 보드를 지워요
-    ys, xs = np.where(a[..., 3] > 150); return Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
-N = np.zeros((FH + PH, max(FW * 2, PW) * len(PEOPLE), 4), np.uint8); step = max(FW * 2, PW)
-for i, (n, (k, body, tall, face)) in enumerate(PEOPLE.items()):
-    im = Image.open(glob.glob(SRC + k + '*')[0]).convert('RGBA'); f = clean(cut(im, body), n == 'narae'); w = f.width * tall / f.height
-    for j, q in enumerate((1, .975)):
-        c = shrink(f, w, tall * q, 34); o = Image.new('RGBA', (FW, FH)); o.paste(c, (round(FW / 2 - c.width / 2), FH - c.height), c); N[:FH, i * step + j * FW:i * step + (j + 1) * FW] = np.asarray(o)
-    h = clean(cut(im, face)); z = min(PW / h.width, PH / h.height); c = shrink(h, h.width * z, h.height * z, 40); o = Image.new('RGBA', (PW, PH)); o.paste(c, ((PW - c.width) // 2, PH - c.height), c); N[FH:, i * step:i * step + PW] = np.asarray(o); people[n] = i * step
-Image.fromarray(N).save(DST + 'people.png')
-json.dump(dict(art=meta, people=dict(x=people, w=FW, h=FH, pw=PW, ph=PH)), open(DST + 'town.json', 'w')); print(A.shape, N.shape)
+json.dump(dict(art=meta), open(DST + 'town.json', 'w')); print(A.shape)

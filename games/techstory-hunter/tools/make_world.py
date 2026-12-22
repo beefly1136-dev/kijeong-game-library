@@ -81,6 +81,23 @@ def boar(a, rear=0, down=0, stun=False):   # 증기 멧돼지는 원본 그림�
 
 add('boar', 'walk', [boar(i / 8 * 2 * math.pi) for i in range(8)])
 add('boar', 'hurt', [boar(.6, 3, 1, True)]); add('boar', 'atk', [boar(0, 6, 3), boar(.4, 7, 3)])
+# 구름 협곡의 몬스터: 고장 난 정찰 드론과 가시덩굴
+def pull(key, box, tall, n=30):
+    a = np.asarray(Image.open(glob.glob(SRC + key + '*')[0]).convert('RGBA').crop(box)).copy(); a[a[..., 3] < 150] = 0; ys, xs = np.where(a[..., 3] > 0); im = Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]); return shrink(im, im.width * tall / im.height, tall, n)
+dr = pull('d8317b04', (32, 340, 312, 532), 33); vn = pull('92145961', (322, 286, 684, 732), 66)
+def tilt(im, q, dy=0, dx=0, sx=1., sy=1.): z = im.resize((round(im.width * sx), round(im.height * sy)), Image.NEAREST).rotate(q, Image.NEAREST, expand=True); return cell(z, dy + (z.height - im.height * sy) / 2, dx).done()
+def spin(i, q=0, dy=0, dx=0):   # 날개는 두 장마다 짧아졌다 길어져요
+    a = np.asarray(dr).copy(); w = a.shape[1]; top = int(a.shape[0] * .36)
+    if i % 2:
+        for x0, x1 in ((0, int(w * .34)), (int(w * .66), w)):
+            m = (a[:top, x0:x1, :3].min(axis=2) > 165) & (abs(np.arange(x1 - x0) - (x1 - x0) / 2)[None] > (x1 - x0) * .24); a[:top, x0:x1, 3][m] = 0
+    return tilt(Image.fromarray(a), q, dy, dx)
+add('drone', 'walk', [spin(i, -4 if i < 4 else -6) for i in range(8)]); add('drone', 'hurt', [spin(0, 18, 1)]); add('drone', 'atk', [spin(0, 14), spin(1, -20)])
+def sway(i, k=3.2):   # 위쪽일수록 크게 흔들려요
+    a = np.asarray(vn); o = np.zeros_like(a); h = a.shape[0]; s = math.sin(i / 8 * 2 * math.pi) * k
+    for y in range(h): o[y] = np.roll(a[y], round(s * (1 - y / h) ** 1.4), axis=0)
+    return cell(Image.fromarray(o)).done()
+add('vine', 'walk', [sway(i) for i in range(8)]); add('vine', 'hurt', [tilt(vn, 0, 0, 0, 1.08, .86)]); add('vine', 'atk', [sway(6, 7), tilt(vn, -9, 2, 6, 1.06, .97)])
 def tint(a, pal, grain=0, gamma=1.):   # 재료 바꾸기: 밝기만 남기고 재료의 팔레트로 칠해요
     l = ((a[..., :3] @ [.3, .59, .11]) / 256) ** gamma; r = np.array(hexs(pal)); b = (np.array([[0, 2], [3, 1]]) * 6 - 9) / 256; yy, xx = np.mgrid[0:H, 0:W]
     if grain: l = np.where(l > .2, l + grain * np.sign(np.sin(yy * 1.25 + np.sin(xx * .16) * 2.2)), l)   # 나뭇결
@@ -135,6 +152,19 @@ p.paint((p.y >= hh) & (p.y < hh + 1), col('1b1218')[0]); p.paint((p.y > 4) & (p.
 v = Layer(320, 300); v.paint(v.y < 999, ramp(np.clip(v.y / 300, 0, .99), '2f7f6a 276f66 205d60 1a4a58 163a4c 122c40 0e2034', .9))
 for i in range(5): v.blobs([(x, 40 + i * 52 + rng.uniform(-10, 10), rng.uniform(12, 24)) for x in np.arange(0, 320, 14.)], ['1a5450 23685a 2f7f62 419a68', '184a4e 1f5c58 296f5e 358264', '153f4a 1b4f54 22605a 2b7060', '123444 17424c 1c5052 236058', '0f2a3c 133644 17424a 1c4e50'][i], .7, leaf=.1)
 v.save(DST + 'ravine.png')
+# 구름 협곡: 솟은 바위 기둥과 소나무
+k = Layer(1536, 300); r3 = np.random.default_rng(31)
+for lay, (pal, ca) in enumerate((('5b86a8 6c99b6 7fabc2 95bfcd b0d2d6', '6fae9a 8cc4a2 aed8aa'), ('2f4a5c 45606a 647c78 88998a b0b89c d4d4b4', '1f5a4a 2f7d4c 4c9f4a 86c64c'))):
+    for i in range(9):
+        cx = i * 171 + lay * 80 + r3.uniform(-40, 40); wd = r3.uniform(34, 70) * (1 if lay else .8); top = r3.uniform(40, 130) - (0 if lay else 24)
+        for o in (-1536, 0, 1536):
+            u = k.x - cx - o; edge = wd * (.78 + .22 * np.clip((k.y - top) / 200, 0, 1)) + np.sin(np.floor(k.y / 13) * 2.1 + i) * 4 + np.sin(k.y * .4 + i) * 1.2; m = (abs(u) < edge) & (k.y > top + np.sin(u * .2 + i) * 3)
+            t = .56 - u / wd * .3 + np.sin(k.y * .11 + np.sin(u * .07 + i) * 1.1 + np.sin(k.y * .03 + i * 2) * 3) * .09 + np.sin(u * .33 + np.sin(k.y * .05 + i) * 2) * .06 + ((k.y + np.floor(u / 9) * 5) % 26 < 1.4) * -.2 - (k.y - top) / 900; k.paint(m, ramp(np.clip(t, 0, .99), pal, .8))
+            k.paint(m & (k.y < top + 9 + np.sin(u * .5) * 3), ramp(np.clip(.9 - (k.y - top) / 14 - u / wd * .2, 0, .99), ca, .8))
+        for q in range(4 if lay else 2):   # 소나무
+            px, ph = cx + r3.uniform(-.7, .7) * wd, r3.uniform(20, 38); v2 = (k.y - (top + 5 - ph)) / ph; px %= 1536; half = (v2 * 9 + ((k.y - top + ph) % 7) * .9) * (.8 if lay else .55)
+            k.paint((abs(k.x - px) < 1.4) & (k.y > top - 3) & (k.y < top + 7), col('4a3424')[0]); k.paint((v2 > 0) & (v2 < .92) & (abs(k.x - px) < half), ramp(np.clip(.62 - (k.x - px) / 14 - v2 * .15, 0, .99), '173f3c 1f5f4a 2f7d4c 58a848' if lay else '5b9a98 74b0a0 92c6a8', .6))
+k.save(DST + 'cliff.png')
 m = Layer(320, 190); m.paint(m.y < 999, col('1a1420')[0]); m.blobs([(rng.uniform(0, 320), rng.uniform(0, 190), rng.uniform(9, 24)) for _ in range(260)], '1c1622 262030 332a3e 41364c 50435a', .8)
 for x in (40, 200): m.gear(x + 60, 80, 34, 12, '241b2c 30253a 3c3046 483a52')
 for x in (12, 172):
