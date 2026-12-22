@@ -808,11 +808,15 @@
     if (!solved.farm) L.push(low ? [P.bio, MY, 'bio'] : [LIFT, 0, 'bio', 1]); if (!solved.tower) L.push(low ? [LIFT, 95, 'sig', -1] : p.y < -200 && p.x > CANYON + 1860 && p.x < CANYON + 2240 ? [P.sig, -250, 'sig'] : [STEPS, -66, 'sig', -1]); return L;
   }
   function chevs(x, y, d) { for (let i = 0; i < 3; i++) { const Y = y + d * (i * 13 + (now * 22 % 13)), on = (now * 4 | 0) % 3 === i; for (let q = 0; q < 11; q++) { const w = 11 - q; box(x - w - 1, Y + d * q - 1, w * 2 + 2, 3, INK); } for (let q = 0; q < 10; q++) box(x - 10 + q, Y + d * q, 20 - q * 2, 1, on ? '#fff' : '#ffd23e'); } }
-  function mug(n, x, y, c) { panel(x - 17, y - 17, 34, 34, '#4a6a94', c); g.save(); g.beginPath(); g.rect(x - 14, y - 14, 28, 28); g.clip(); sprite('people', HS.people.indexOf(n) * 4, x, y + 48, 1); g.restore(); }
+  let small = null;   // 대화창 초상화를 절반으로 줄인 그림. 얼굴 전체가 틀 안에 들어와요
+  function mug(n, x, y, c) {
+    if (!small) { small = document.createElement('canvas'); small.width = img.faces.width / 2; small.height = 40; const q = small.getContext('2d'); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(img.faces, 0, 0, small.width, 40); }
+    x = Math.round(x); y = Math.round(y); panel(x - 23, y - 23, 46, 46, '#4a6a94', c); g.drawImage(small, HS.people.indexOf(n) * 40, 0, 40, 40, x - 20, y - 20, 40, 40);
+  }
   function guide() {
     const n = { l: 0, r: 0 }; for (const [x, y, who, d] of spots()) {
-      const X = Math.round(x - camx), Y = Math.round(vh - FLOOR - camy + y), c = STORY.who[who][2]; if (X > 66 && X < vw - 66) { if (d) { chevs(X, d > 0 ? Y - 52 : Y - 34, d); mug(who, X, d > 0 ? Y - 80 : Y - 92, c); } continue; }
-      const k = X < vw / 2 ? 'l' : 'r', s = k === 'l' ? -1 : 1, bx = s < 0 ? 42 : vw - 42, by = Math.round(vh * .4) + n[k]++ * 42; mug(who, bx, by, c); const o = 20 + (now * 6 | 0) % 3; for (let q = 0; q < 9; q++) { box(bx + s * (o + q) - 1, by - 10 + q, 3, 21 - q * 2, INK); } for (let q = 0; q < 8; q++) box(bx + s * (o + q), by - 8 + q, 1, 17 - q * 2, '#ffd23e');
+      const X = Math.round(x - camx), Y = Math.round(vh - FLOOR - camy + y), c = STORY.who[who][2]; if (X > 66 && X < vw - 66) { if (d) { chevs(X, d > 0 ? Y - 52 : Y - 34, d); mug(who, X, d > 0 ? Y - 86 : Y - 98, c); } continue; }
+      const k = X < vw / 2 ? 'l' : 'r', s = k === 'l' ? -1 : 1, i = n[k]++, bx = (s < 0 ? 48 : vw - 48) - (touch ? s * i * 50 : 0), by = Math.round(vh * .4) + (touch ? 0 : i * 52); mug(who, bx, by, c); if (touch && i) continue; const o = 26 + (now * 6 | 0) % 3; for (let q = 0; q < 9; q++) { box(bx + s * (o + q) - 1, by - 10 + q, 3, 21 - q * 2, INK); } for (let q = 0; q < 8; q++) box(bx + s * (o + q), by - 8 + q, 1, 17 - q * 2, '#ffd23e');
     }
   }
   // 두 갈래 길을 카메라로 미리 보여 줘요
@@ -821,7 +825,7 @@
   function peekHud() { const v = VIEW[peek.i]; box(0, 0, vw, 24, '#0d0a16'); box(0, vh - 30, vw, 30, '#0d0a16'); guide(); text(v[3], vw / 2, vh - 22, { a: 'c', b: 1, c: '#ffe066' }); }
   const goLeft = () => step1 === 'hill' || step1 === 'king' || step1 === 'smith' && p.x > STAGE.people.moru || step1 === 'report' && p.x > STAGE.people.seoyun;
   function hud() {
-    const j = p.job; panel(6, 6, 38, 38, '#4a6a94', JC[j]); g.save(); g.beginPath(); g.rect(9, 9, 32, 32); g.clip(); sprite('hero', HS.anim[j].idle[0], 23, 71, 1); g.restore(); const o = other(), mini = o && p.jobs.length < 3; if (mini) { panel(30, 32, 22, 22, '#33405e', JC[o]); icon(WEAPON[o], 41, 43); }
+    const j = p.job; panel(4, 5, 43, 42, '#4a6a94', JC[j]); g.save(); g.beginPath(); g.rect(6, 0, 39, 45); g.clip(); sprite('hero', HS.anim[j].idle[0], 25, 72, 1); g.restore(); const o = other(), mini = o && p.jobs.length < 3; if (mini) { panel(30, 32, 22, 22, '#33405e', JC[o]); icon(WEAPON[o], 41, 43); }
     text('Lv.' + p.lv, 50, 5, { b: 1, c: '#ffe066' }); text(mainJ() ? STORY.rank[j] : JN[j], 88, 5, { c: mainJ() ? JC[j] : '#fff' }); const w = 118, m = maxhp(); box(50, 19, w, 10, INK); box(51, 20, w - 2, 8, '#4a1f33'); const q = Math.round((w - 2) * p.hp / m); box(51, 20, q, 8, '#e8404a'); box(51, 20, q, 3, '#ff8a6a'); const bx = mini ? 55 : 50; box(bx, 31, w - (bx - 50), 6, INK); const e = p.lv >= MAXLV ? 1 : p.xp / NEED[p.lv]; box(bx + 1, 32, (w - (bx - 50) - 2) * clamp(e, 0, 1), 4, '#ffd23e'); box(bx + 1, 32, (w - (bx - 50) - 2) * clamp(e, 0, 1), 1, '#fff8c4');
     const s = goal(); g.font = '400 12px Galmuri11, sans-serif'; const gw = Math.round(g.measureText(s).width) + 18, gx = clamp(Math.round(vw / 2 - gw / 2), 176, vw - gw - 34); g.globalAlpha = .8; box(gx, 7, gw, 19, INK); g.globalAlpha = 1; box(gx, 7, 3, 19, '#ffd23e'); text(s, gx + 11, 10, { o: 0 });
     if (step1 === 'hill') { for (let i = 0; i < 3; i++) icon('ore', gx + gw / 2 - 18 + i * 18, 36, ores[i] && ores.filter(o => o.got).length > i ? 1 : .3); }
