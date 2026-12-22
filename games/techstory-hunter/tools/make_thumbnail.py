@@ -143,5 +143,4 @@ a = word(0, 5.4); logo(cv, a, 12, 9, ('fff6b8', 'ffe878', 'ffd24c', 'ffb42e', 'f
 b = word(1, 2); logo(cv, b, 18, 9 + a.shape[0] + 17, ('ffffff', 'd8fbff', '9cecff', '5cc8f0'), ('2a6c9c', '1c3c70', '14204a'), 2, '2070a8')
 star(cv, 20, 16, 9, 'ffe890'); star(cv, 16 + a.shape[1] - 6, 30, 7, 'ffe890'); star(cv, 408, 150, 12, 'ffd070')
 im = Image.fromarray(np.clip(cv, 0, 255).astype(np.uint8)); im.resize((1920, 1080), 0).save(sys.argv[2])
-for f in glob.glob(GAME + '/thumbnail-*.webp'): os.remove(f)
-im.save(GAME + '/t.webp', quality=82, method=6); h = hashlib.sha256(open(GAME + '/t.webp', 'rb').read()).hexdigest()[:24]; os.rename(GAME + '/t.webp', f'{GAME}/thumbnail-{h}.webp'); print(a.shape, b.shape, h, os.path.getsize(f'{GAME}/thumbnail-{h}.webp'))
+im.save('/tmp/t.webp', quality=82, method=6); d = open('/tmp/t.webp', 'rb').read(); h = hashlib.sha256(d).hexdigest()[:24]; out = f'{GAME}/../../covers/techstory-broken-core-{h}.webp'; open(out, 'wb').write(d); print(h, len(d))   # 이름이 바뀌면 site-catalog.json의 표지 경로도 바꿔요

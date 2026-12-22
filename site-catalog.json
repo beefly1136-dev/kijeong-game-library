@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-22T12:48:43.000Z",
+  "updated_at": "2026-12-22T14:44:35.000Z",
   "site_name": "기정T의 기술가정 놀이터",
   "popularity_note": "이전 당시 누적 플레이 횟수 기준",
   "categories": [
@@ -58,6 +58,24 @@
     }
   ],
   "games": [
+    {
+      "number": 37,
+      "title": "테크스토리: 깨진 코어",
+      "description": "제조·건설·수송·정보통신·생명 기술로 직업을 바꿔 가며 몬스터를 사냥하고, 무너진 다리와 멈춘 기계를 고쳐 깨진 코어를 되찾는 도트 액션 RPG",
+      "how_to": "방향키로 이동하고 스페이스로 점프, Z·X·C·V로 기술을 써요. 휴대전화는 화면 버튼으로 조작해요. 문제를 만나면 알맞은 기술의 직업으로 바꿔 해결하세요. 진행은 이 기기에 저장되고, 마지막에 활동 보고서를 이미지로 저장합니다.",
+      "tags": "기술 전반,제조 기술,건설 기술,수송 기술,정보 통신 기술,생명 기술,도트,액션 RPG,활동 보고서",
+      "category_id": 19,
+      "category_name": "기술 전반",
+      "game_type": "RPG",
+      "duration": "long",
+      "people": "solo",
+      "play_count": 0,
+      "thumbnail_url": "covers/techstory-broken-core-964d6b6881d6a8b2cae1679f.webp",
+      "play_url": "games/techstory-hunter/index.html",
+      "is_published": 1,
+      "is_featured": 0,
+      "sort_order": -4
+    },
     {
       "number": 35,
       "title": "테크 아르카나",

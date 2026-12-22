@@ -25,4 +25,5 @@ python3 tools/make_world.py $A
 python3 tools/make_deep.py      # 유리 온실 숲, 코어 탑, 새 몬스터와 보스
 python3 tools/make_fox.py       # 여우
 python3 tools/make_cards.py     # 문제 그림 51장, 달구기와 쇳물 붓기 장면
+python3 tools/make_thumbnail.py $A <큰 그림.png>   # 사이트 표지. covers/에 들어가요
 ```
