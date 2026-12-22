@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-11T04:10:00.000Z",
+  "updated_at": "2026-12-22T12:48:43.000Z",
   "site_name": "기정T의 기술가정 놀이터",
   "popularity_note": "이전 당시 누적 플레이 횟수 기준",
   "categories": [
@@ -256,6 +256,24 @@
       "play_count": 0,
       "thumbnail_url": "covers/unread-heart-b07c9a9d04836cb52e63edd4.webp",
       "play_url": "games/unread-heart/1/index.html",
+      "is_published": 1,
+      "is_featured": 0,
+      "sort_order": 1
+    },
+    {
+      "number": 36,
+      "title": "읽지 못한 영수증",
+      "description": "운동화와 할머니 선물을 사러 나선 윤슬과 언니를 따라가며 합리적인 소비와 소비자 권리를 배우는 이야기 탐험 게임",
+      "how_to": "방향키·WASD·클릭·터치로 이동하고, 노란 표시가 있는 곳을 살펴보세요. 휴대전화 앱과 단서 수첩을 이용해 미션을 풀고, 마지막에 학습 보고서를 이미지로 저장합니다.",
+      "tags": "청소년,소비생활,합리적 소비,소비자 권리,청약 철회,온라인 사기 예방,학습 보고서",
+      "category_id": 23,
+      "category_name": "청소년의 이해와 관계",
+      "game_type": "RPG",
+      "duration": "long",
+      "people": "solo",
+      "play_count": 0,
+      "thumbnail_url": "covers/unread-receipt-3693e77adf782a78fd43627e.webp",
+      "play_url": "games/unread-receipt/index.html",
       "is_published": 1,
       "is_featured": 0,
       "sort_order": 1
