@@ -39,11 +39,11 @@ own = lambda n: head(n, heads.make(n).getbbox(), heads.CUT[n][0], n == 'baekhan'
 
 HEADS = dict(hunter=head('661d50e9', (68, 73, 236, 224), 38, True), mech=head('94a5b973', (278, 0, 692, 362), 40, True), arch=head('65ac76e8', (150, 0, 402, 216), 40, False, (196, 160)), pilot=head('037bf1b4', (112, 0, 434, 352), 38, False),
              sig=own('sig'), bio=own('bio'),
-             seoyun=head('6bb50258', (58, 0, 356, 306), 42, False), moru=own('moru'), daon=head('fc24b858', (100, 0, 566, 426), 46, False, None, None, 'left'), narae=head('ff113a81', (236, 0, 632, 388), 47, False, None, None, 'left'), keeper=own('keeper'), baekhan=own('baekhan'))
+             seoyun=head('6bb50258', (58, 0, 356, 306), 42, False), moru=own('moru'), daon=head('fc24b858', (100, 0, 566, 426), 46, False, None, None, 'left'), narae=head('ff113a81', (236, 0, 632, 388), 47, False, None, None, 'left'), keeper=own('keeper'), baekhan=own('baekhan'), saebom=head('fe8ce939', (335, 70, 640, 318), 42, False))
 # 옷차림: (소매, 장갑, 다리, 신발, 몸통, 덧옷). 덧옷은 치마·가운·앞치마예요
 OUTFIT = dict(hunter=('white', 'leather', 'pants', 'leather', 'leather', None), mech=('dark', 'copper', 'dark', 'copper', 'copper', None), arch=('khaki', 'dark', 'pants', 'leather', 'green', None), pilot=('orange', 'dark', 'pants', 'leather', 'orange', None),
               sig=('navy', 'skin', 'skin', 'white2', 'navy', ('skirt', 'navy')), bio=('mint', 'skin', 'khaki', 'leather', 'green', ('coat', 'mint')),
-              seoyun=('forest', 'skin', 'leather', 'leather', 'forest', ('skirt', 'navy')), moru=('white', 'leather', 'dark', 'leather', 'white', ('apron', 'leather')), daon=('pants', 'skin', 'pants', 'leather', 'green', None), narae=('orange', 'leather', 'pants', 'leather', 'orange', None), keeper=('navy', 'skin', 'dark', 'leather', 'navy', None), baekhan=('dark', 'copper', 'dark', 'leather', 'dark', ('coat', 'dark')))
+              seoyun=('forest', 'skin', 'leather', 'leather', 'forest', ('skirt', 'navy')), moru=('white', 'leather', 'dark', 'leather', 'white', ('apron', 'leather')), daon=('pants', 'skin', 'pants', 'leather', 'green', None), narae=('orange', 'leather', 'pants', 'leather', 'orange', None), keeper=('navy', 'skin', 'dark', 'leather', 'navy', None), baekhan=('dark', 'copper', 'dark', 'leather', 'dark', ('coat', 'dark')), saebom=('white2', 'skin', 'khaki', 'leather', 'leather', ('coat', 'white2')))
 # 흔들리는 머리: (시작 x, 시작 y, 길이, 색)
 TAILS = dict(daon=[(-17, -18, 24, 'hairB')], narae=[(-17, -18, 25, 'hairR')])
 ID = dict(x=0, y=0, lean=0, hd=(0, 0), fl=(14, 2), bl=(-16, -14), fa=(28, 40), ba=(-14, 18), w=20, two=False, scarf=0)
@@ -174,7 +174,7 @@ def draw(job, **kw):
 
 
 def frames(job):
-    m = job == 'mech'; F = {}; rest = dict(mech=dict(fa=(20, 74), w=-62, two=True), arch=dict(fa=(24, 70), w=80), hunter=dict(fa=(14, 48), w=118), pilot=dict(fa=(20, 62), w=88), sig=dict(fa=(22, 70), w=52), bio=dict(fa=(22, 66), w=86), seoyun=dict(fa=(10, 34), w=0, ba=(-10, 14)), moru=dict(fa=(16, 60), w=0), daon=dict(fa=(18, 72), w=0), narae=dict(fa=(12, 96), w=0, ba=(-24, 30)), keeper=dict(fa=(24, 70), w=0), baekhan=dict(fa=(8, 26), w=0))[job]
+    m = job == 'mech'; F = {}; rest = dict(mech=dict(fa=(20, 74), w=-62, two=True), arch=dict(fa=(24, 70), w=80), hunter=dict(fa=(14, 48), w=118), pilot=dict(fa=(20, 62), w=88), sig=dict(fa=(22, 70), w=52), bio=dict(fa=(22, 66), w=86), seoyun=dict(fa=(10, 34), w=0, ba=(-10, 14)), moru=dict(fa=(16, 60), w=0), daon=dict(fa=(18, 72), w=0), narae=dict(fa=(12, 96), w=0, ba=(-24, 30)), keeper=dict(fa=(24, 70), w=0), baekhan=dict(fa=(8, 26), w=0), saebom=dict(fa=(14, 58), w=0, ba=(-10, 14)))[job]
     F['idle'] = [dict(rest, y=y, hd=(0, h), scarf=i * 1.57) for i, (y, h) in enumerate([(0, 0), (.6, 0), (1, 1), (.6, 1)])]
     run = []
     for i in range(8):
@@ -225,9 +225,9 @@ for job in ('hunter', 'mech', 'arch', 'pilot', 'sig', 'bio'):
     for n, fr in frames(job).items():
         meta[job][n] = [len(cells), len(fr)]; cells += [draw(job, **f) for f in fr]
 # 마을 사람들도 주인공과 같은 관절과 크기로 그려요. 한 사람에 서 있는 모습 4장
-PEOPLE = ('seoyun', 'moru', 'daon', 'narae', 'keeper', 'sig', 'bio', 'baekhan'); idle = [draw(n, **f) for n in PEOPLE for f in frames(n)['idle']]
+PEOPLE = ('seoyun', 'moru', 'daon', 'narae', 'keeper', 'sig', 'bio', 'baekhan', 'saebom'); idle = [draw(n, **f) for n in PEOPLE for f in frames(n)['idle']]
 # 대화 그림: 머리끝부터 어깨까지 80칸 안에 다 들어오게 줄인 윗몸
-FS = 80; FACE = dict(seoyun=('6bb50258', (52, 0, 356, 372)), daon=('fc24b858', (30, 0, 590, 540)), narae=('ff113a81', (90, 0, 650, 520))); face = []
+FS = 80; FACE = dict(seoyun=('6bb50258', (52, 0, 356, 372)), daon=('fc24b858', (30, 0, 590, 540)), narae=('ff113a81', (90, 0, 650, 520)), saebom=('fe8ce939', (330, 70, 690, 440))); face = []
 for n in PEOPLE:
     if n in FACE: im = Image.open(glob.glob(SRC + FACE[n][0] + '*')[0]).convert('RGBA').crop(FACE[n][1])
     else: im = heads.make(n, True)
