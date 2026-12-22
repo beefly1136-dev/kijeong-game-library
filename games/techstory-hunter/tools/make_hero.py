@@ -4,7 +4,7 @@ import sys, os, glob, json, math
 import numpy as np
 from PIL import Image
 from rig import *
-import heads, chief
+import heads, chief, folk
 SRC = sys.argv[1].rstrip('/') + '/fast-'
 DST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../assets/')
 
@@ -33,21 +33,15 @@ def head(key, box, width, flip, cut=None, fix=None, edge=None, colors=30):
     return o.transpose(Image.FLIP_LEFT_RIGHT) if flip else o
 
 
-CHIEF, FRONT = chief.make(SRC, False)   # 단장 서윤의 머리와, 그 가운데 몸 앞으로 오는 부분 (chief.py)
-DROP = {n: c[1] for n, c in heads.CUT.items()} | dict(seoyun=14)   # 턱 아래로 내려오는 수염 길이
+DROP = {n: c[1] for n, c in heads.CUT.items()}   # 턱 아래로 내려오는 수염 길이
 own = lambda n: head(n, heads.make(n).getbbox(), heads.CUT[n][0], n == 'baekhan', None, True)   # 얼굴 크기가 주인공과 같아지는 너비로 줄여요
 
 
 HEADS = dict(hunter=head('661d50e9', (68, 73, 236, 224), 38, True), mech=head('94a5b973', (278, 0, 692, 362), 40, True), arch=head('65ac76e8', (150, 0, 402, 216), 40, False, (196, 160)), pilot=head('037bf1b4', (112, 0, 434, 352), 38, False),
-             sig=own('sig'), bio=own('bio'),
-             seoyun=head(CHIEF, CHIEF.getbbox(), 46, False, colors=100), moru=own('moru'), daon=head('fc24b858', (100, 0, 566, 426), 46, False, None, None, 'left'), narae=head('ff113a81', (236, 0, 632, 388), 47, False, None, None, 'left'), keeper=own('keeper'), baekhan=own('baekhan'), saebom=head('fe8ce939', (335, 70, 640, 318), 42, False))
-HAIR_BACK = HEADS['seoyun']; _h = np.asarray(HAIR_BACK).copy(); _h[np.asarray(FRONT.crop(CHIEF.getbbox()).resize(HAIR_BACK.size, Image.BOX)) < 128] = 0; HEADS['seoyun'] = Image.fromarray(_h)   # 긴 머리는 몸 뒤로 보내요
+             sig=own('sig'), bio=own('bio'))
 # 옷차림: (소매, 장갑, 다리, 신발, 몸통, 덧옷). 덧옷은 치마·가운·앞치마예요
 OUTFIT = dict(hunter=('white', 'leather', 'pants', 'leather', 'leather', None), mech=('dark', 'copper', 'dark', 'copper', 'copper', None), arch=('khaki', 'dark', 'pants', 'leather', 'green', None), pilot=('orange', 'dark', 'pants', 'leather', 'orange', None),
-              sig=('navy', 'skin', 'skin', 'white2', 'navy', ('skirt', 'navy')), bio=('mint', 'skin', 'khaki', 'leather', 'green', ('coat', 'mint')),
-              seoyun=('forest', 'white2', 'dark', 'leather', 'forest', ('coat', 'forest')), moru=('white', 'leather', 'dark', 'leather', 'white', ('apron', 'leather')), daon=('pants', 'skin', 'pants', 'leather', 'green', None), narae=('orange', 'leather', 'pants', 'leather', 'orange', None), keeper=('navy', 'skin', 'dark', 'leather', 'navy', None), baekhan=('dark', 'copper', 'dark', 'leather', 'dark', ('coat', 'dark')), saebom=('white2', 'skin', 'khaki', 'leather', 'leather', ('coat', 'white2')))
-# 흔들리는 머리: (시작 x, 시작 y, 길이, 색)
-TAILS = dict(daon=[(-17, -18, 24, 'hairB')], narae=[(-17, -18, 25, 'hairR')])
+              sig=('navy', 'skin', 'skin', 'white2', 'navy', ('skirt', 'navy')), bio=('mint', 'skin', 'khaki', 'leather', 'green', ('coat', 'mint')))
 ID = dict(x=0, y=0, lean=0, hd=(0, 0), fl=(14, 2), bl=(-16, -14), fa=(28, 40), ba=(-14, 18), w=20, two=False, scarf=0)
 
 
@@ -65,7 +59,7 @@ def draw(job, **kw):
 
     def arm(o, a, front):
         el = P(o, D(a[0]), 7); hd = P(el, D(a[1]), 7)
-        c.limb(o, el, 3.3, 3, slv); c.limb(el, hd, 3, 3.1, glv if job in ('mech', 'arch', 'pilot', 'baekhan') else slv); c.limb(hd, hd, 3.1, 3.1, glv)
+        c.limb(o, el, 3.3, 3, slv); c.limb(el, hd, 3, 3.1, glv if job in ('mech', 'arch', 'pilot') else slv); c.limb(hd, hd, 3.1, 3.1, glv)
         return hd
     fh = P(P(sh, D(k['fa'][0]), 7), D(k['fa'][1]), 7); wa = D(k['w'])
 
@@ -95,15 +89,6 @@ def draw(job, **kw):
                 yield (u > 5), np.where(abs(v) < 1.4, 3, 1), 'green'
                 yield (abs(u + 1) < 2.6) & (abs(v) < 1.8), np.full_like(u, 2), 'green'
             c.box((fh[0] + d[0] * 5, fh[1] + d[1] * 5), ang, 8.5, 3, sp)
-        elif job == 'daon':   # 설계판
-            c.poly([(fh[0] - 2, fh[1] - 9), (fh[0] + 13, fh[1] - 11), (fh[0] + 11, fh[1] + 2), (fh[0] - 3, fh[1] + 3)], 'cyan', 2); c.poly([(fh[0] + 1, fh[1] - 6), (fh[0] + 10, fh[1] - 7.4), (fh[0] + 9.6, fh[1] - 6), (fh[0] + 1, fh[1] - 4.6)], 'cyan', 3, False)
-        elif job == 'moru':   # 집게 대신 든 작은 망치
-            c.limb((fh[0], fh[1] + 5), (fh[0], fh[1] - 9), 1.3, 1.3, 'leather'); c.box((fh[0], fh[1] - 11), 0, 7, 3.4, lambda u, v, up: [(abs(v) < 99, np.where(v < -1, 3, np.where(v < 1.4, 2, 1)), 'steel')])
-        elif job == 'keeper':   # 놋쇠 등불
-            x, y = fh[0] + 1, fh[1] + 2; c.limb((x - 4, y + 3), (x - 4, y + 12), .7, .7, 'brass'); c.limb((x + 4, y + 3), (x + 4, y + 12), .7, .7, 'brass'); c.limb((x - 2, y + 2), (x + 2, y + 2), 1.4, 1.4, 'brass'); c.limb((x, y + 7), (x, y + 8), 3, 3, 'glow'); c.limb((x - 3, y + 13), (x + 3, y + 13), 1.6, 1.6, 'brass')
-        elif job == 'seoyun':   # 땅에 짚고 선 지휘검
-            x, y = fh[0] + 1.5, fh[1]; c.poly([(x - 1.7, y + 3), (x + 1.7, y + 3), (x + 1.7, OY - 3), (x, OY + .5), (x - 1.7, OY - 3)], 'steel', 2); c.poly([(x - 1.7, y + 3), (x - .4, y + 3), (x - .4, OY - 2), (x - 1.7, OY - 3)], 'steel', 3, False)
-            c.limb((x, y - 5), (x, y + 2), 1.2, 1.2, 'leather'); c.limb((x - 5, y + 2.6), (x + 5, y + 2.6), 1.4, 1.4, 'brass'); c.limb((x, y - 6), (x, y - 6), 1.8, 1.8, 'brass')
         elif job == 'pilot':   # 손목에 찬 분사기
             def jet(u, v, up):
                 yield abs(v) < 3.6, np.where(v * up < -1, 3, np.where(v * up < 1.4, 2, 1)), 'dark'
@@ -131,10 +116,6 @@ def draw(job, **kw):
             yield (v < -1.6) & (abs(u) < 12), np.full_like(u, 2), 'orange'
             yield (v > 1.6) & (abs(abs(u) - 9) < 3), np.full_like(u, 3), 'glow'
         c.box((hip[0] + 1, OY - 2 + k.get('by', 0)), D(k['board']), 19, 5, bd)
-    for tx, ty, tl, tc in TAILS.get(job, ()):   # 묶은 머리는 몸 뒤에서 흔들려요
-        f = k['scarf'] + tx * .05; a = (neck[0] + tx + k['hd'][0], neck[1] + ty + k['hd'][1]); dr = -math.sin(lean) * 16 - (3 if tx < 0 else -3); m = (a[0] + dr * .5 + math.sin(f) * 1.6, a[1] + tl * .55); e = (m[0] + dr * .8 + math.sin(f + 1.2) * 3.2, m[1] + tl * .5 - abs(dr) * .3)
-        c.limb(a, m, 3.6, 4.6, tc); c.limb(m, e, 4.6, 1.8, tc)
-    if job == 'seoyun': hd = HAIR_BACK; c.stamp(hd, neck[0] - hd.width / 2 + 1 + k['hd'][0] + s0 * 5, neck[1] - hd.height + 5 + DROP[job] + k['hd'][1])
     if over and over[0] == 'coat': c.poly([(neck[0] - 7, neck[1] + 2), (neck[0] + 7, neck[1] + 2), (hip[0] + 8 - lean * 4, hip[1] + 9), (hip[0] - 11 - lean * 12, hip[1] + 9)], over[1], 1)
     if job == 'pilot': c.limb((neck[0] - 7, neck[1] + 4), (neck[0] - 7, neck[1] + 11), 4.2, 4.2, 'leather')
     if job == 'mech':
@@ -159,21 +140,11 @@ def draw(job, **kw):
     if over and over[0] == 'skirt': q = math.sin(k['scarf']) * 1; c.poly([T(-7, 3), T(7.6, 3), T(11 + q, -6.5), T(-10.5 + q, -6.5)], over[1]); c.poly([T(-10.2 + q, -5.4), T(10.8 + q, -5.4), T(11 + q, -6.8), T(-10.5 + q, -6.8)], 'navy' if job == 'sig' else 'white', 1 if job == 'sig' else 2, False)
     if job == 'sig': c.poly([T(1, 15), T(4.6, 15), T(4.8, 4), T(1.4, 4)], 'white2', 2, False); c.poly([T(-7.4, 5), T(8.2, 5), T(8.2, 3), T(-7.4, 3)], 'violet', 2, False)
     if over and over[0] == 'coat': c.poly([T(-8, 15), T(-2.5, 15), T(-3.6, -7), T(-9.4, -7)], over[1]); c.poly([T(5.4, 15), T(8.2, 15), T(9.4, -7), T(6.2, -7)], over[1])
-    if over and over[0] == 'apron': c.poly([T(-5.5, 10), T(7.6, 10), T(9, -8), T(-7, -8)], over[1]); c.poly([T(-3, 15), T(-1.2, 15), T(-1.2, 9), T(-3, 9)], over[1], 2, False); c.poly([T(4.4, 15), T(6.2, 15), T(6.2, 9), T(4.4, 9)], over[1], 2, False); c.limb(T(2, 5), T(2, 5), 1.8, 1.8, 'brass')
-    if job == 'keeper':
-        for v in (12, 8, 4): c.limb(T(3, v), T(3, v), .9, .9, 'brass'); c.limb(T(6.4, v), T(6.4, v), .9, .9, 'brass')
-    if job == 'baekhan': c.poly([T(-3, 15), T(-1, 15), T(-1.8, -7), T(-3.8, -7)], 'red', 0, False); c.poly([T(5, 15), T(6.4, 15), T(6.8, -7), T(5.4, -7)], 'red', 0, False); c.poly([T(-2.6, 15), T(-1.6, 15), T(-2.8, -7), T(-3.8, -7)], 'brass', 2, False)
-    if job == 'seoyun':   # 금단추와 금테, 흰 목장식
-        for q in ([(-2.6, 15), (-1.2, 15), (-2.2, -7), (-3.8, -7)], [(5.2, 15), (6.4, 15), (7.6, -7), (6.2, -7)], [(-9.6, -5.4), (-3.6, -5.4), (-3.7, -7), (-9.7, -7)], [(6.2, -5.4), (9.2, -5.4), (9.4, -7), (6.2, -7)]): c.poly([T(*v) for v in q], 'brass', 2, False)
-        c.poly([T(0, 15), T(4.6, 15), T(2.8, 6.5)], 'white2', 3, False); c.limb(T(2.4, 12.6), T(2.4, 12.6), 1.2, 1.2, 'mint')
-    if job == 'daon': c.poly([T(-7, 4), T(8.3, 4), T(8.3, 6.4), T(-7, 6.4)], 'dark', 1, False); c.poly([T(1, 15), T(3, 15), T(3.4, -2), T(1.8, -2)], 'dark', 1, False)
-    if job == 'narae': c.limb((neck[0] - 4, neck[1] + 1), (neck[0] + 6, neck[1] + 1.5), 3, 2.8, 'khaki'); c.poly([T(1, 14), T(3.4, 14), T(3.8, -2), T(2, -2)], 'dark', 1, False)
-    if not (over and over[0] == 'apron'): c.poly([T(-7.6, -2), T(8.2, -2), T(8.3, .8), T(-7.6, .8)], 'dark', 1, False); c.poly([T(2.6, -2), T(6, -2), T(6, .8), T(2.6, .8)], 'brass', 3, False)
+    c.poly([T(-7.6, -2), T(8.2, -2), T(8.3, .8), T(-7.6, .8)], 'dark', 1, False); c.poly([T(2.6, -2), T(6, -2), T(6, .8), T(2.6, .8)], 'brass', 3, False)
     leg(-1.5, k['fl'])
     if job == 'hunter': c.limb((neck[0] - 4, neck[1] + 1), (neck[0] + 6, neck[1] + 1.5), 3.2, 3, 'red')
     def front():
         weapon(); arm(sh, k['fa'], True)
-        if job == 'seoyun': e = (sh[0] - 1, sh[1] - .4); c.limb((e[0] - 2.6, e[1] + 2.6), (e[0] + 2.6, e[1] + 2.6), 1.5, 1.5, 'brass'); c.limb((e[0] - 1.6, e[1]), (e[0] + 1.6, e[1]), 2.6, 2.6, 'brass')   # 견장
         if job == 'mech': c.limb((sh[0] - 1, sh[1] - 1), (sh[0] - 1, sh[1] - 1), 5, 5, 'copper'); c.limb((sh[0] - 1, sh[1] - 1), (sh[0] - 1, sh[1] - 1), 2.2, 2.2, 'brass')
     low = abs(k['fa'][0]) < 60   # 팔을 내린 자세는 얼굴 뒤로 보내 얼굴이 가려지지 않게 해요
     if low: front()
@@ -183,7 +154,7 @@ def draw(job, **kw):
 
 
 def frames(job):
-    m = job == 'mech'; F = {}; rest = dict(mech=dict(fa=(20, 74), w=-62, two=True), arch=dict(fa=(24, 70), w=80), hunter=dict(fa=(14, 48), w=118), pilot=dict(fa=(20, 62), w=88), sig=dict(fa=(22, 70), w=52), bio=dict(fa=(22, 66), w=86), seoyun=dict(fa=(34, 96), w=0, ba=(-10, 14)), moru=dict(fa=(16, 60), w=0), daon=dict(fa=(18, 72), w=0), narae=dict(fa=(12, 96), w=0, ba=(-24, 30)), keeper=dict(fa=(24, 70), w=0), baekhan=dict(fa=(8, 26), w=0), saebom=dict(fa=(14, 58), w=0, ba=(-10, 14)))[job]
+    m = job == 'mech'; F = {}; rest = dict(mech=dict(fa=(20, 74), w=-62, two=True), arch=dict(fa=(24, 70), w=80), hunter=dict(fa=(14, 48), w=118), pilot=dict(fa=(20, 62), w=88), sig=dict(fa=(22, 70), w=52), bio=dict(fa=(22, 66), w=86))[job]
     F['idle'] = [dict(rest, y=y, hd=(0, h), scarf=i * 1.57) for i, (y, h) in enumerate([(0, 0), (.6, 0), (1, 1), (.6, 1)])]
     run = []
     for i in range(8):
@@ -233,8 +204,8 @@ for job in ('hunter', 'mech', 'arch', 'pilot', 'sig', 'bio'):
     meta[job] = {}
     for n, fr in frames(job).items():
         meta[job][n] = [len(cells), len(fr)]; cells += [draw(job, **f) for f in fr]
-# 마을 사람들도 주인공과 같은 관절과 크기로 그려요. 한 사람에 서 있는 모습 4장
-PEOPLE = ('seoyun', 'moru', 'daon', 'narae', 'keeper', 'sig', 'bio', 'baekhan', 'saebom'); idle = [draw(n, **f) for n in PEOPLE for f in frames(n)['idle']]
+# 마을 사람들은 대화 그림과 같은 원본 전신 그림으로 그려요. 한 사람에 서 있는 모습 4장
+PEOPLE = ('seoyun', 'moru', 'daon', 'narae', 'keeper', 'sig', 'bio', 'baekhan', 'saebom'); idle = [f for n in PEOPLE for f in folk.person(n, SRC, W, H, OX, OY)]
 # 대화 그림: 머리끝부터 어깨까지 80칸 안에 다 들어오게 줄인 윗몸
 FS = 80; FACE = dict(daon=('fc24b858', (30, 0, 590, 540)), narae=('ff113a81', (90, 0, 650, 520)), saebom=('fe8ce939', (330, 70, 690, 440))); face = []
 for n in PEOPLE:
