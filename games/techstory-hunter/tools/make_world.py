@@ -1,0 +1,172 @@
+# 몬스터 시트와 톱니 초원 배경을 만들어요. 실행: python3 tools/make_world.py <기존 테크스토리 assets 폴더>
+import sys, os, glob, json, math
+import numpy as np
+from PIL import Image
+from rig import *
+SRC = sys.argv[1].rstrip('/') + '/fast-'
+DST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../assets/')
+rng = np.random.default_rng(7)
+
+# ───────── 몬스터 ─────────
+sheet = Image.open(glob.glob(SRC + '2b08c3c4*')[0]).convert('RGBA')
+
+
+def grab(box, white=True):
+    a = np.asarray(sheet.crop(box)).copy(); on = a[..., 3] > 150
+    seed = np.zeros_like(on); todo = [(on.shape[0] * 3 // 4, on.shape[1] // 2)]
+    while todo:   # 몸과 이어진 부분만 남기고 반짝이 장식은 버려요
+        y, x = todo.pop()
+        if 0 <= y < on.shape[0] and 0 <= x < on.shape[1] and on[y, x] and not seed[y, x]: seed[y, x] = True; todo += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
+    a[..., 3] = np.where(seed, 255, 0); ys, xs = np.where(seed)
+    return Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
+
+
+def shrink(im, w, h, colors=26):
+    a = np.asarray(im).astype(float); a[..., :3] *= a[..., 3:] / 255
+    s = np.asarray(Image.fromarray(a.astype(np.uint8)).resize((max(1, round(w)), max(1, round(h))), Image.BOX)).astype(float)
+    al = s[..., 3:]; rgb = np.clip(s[..., :3] * 255 / np.maximum(al, 1), 0, 255); m = rgb.mean(axis=2, keepdims=True)
+    rgb = np.clip((rgb - 128) * 1.08 + 128 + (rgb - m) * .12, 0, 255).astype(np.uint8)
+    return Image.fromarray(np.dstack([np.asarray(Image.fromarray(rgb).quantize(colors, dither=0).convert('RGB')), np.where(al[..., 0] > 140, 255, 0).astype(np.uint8)]))
+
+
+def cell(im, dy=0, dx=0):
+    c = Cv(); c.stamp(im, OX - im.width / 2 + dx, OY - im.height + 1 + dy); return c
+
+
+cells, meta = [], {}
+def add(kind, name, fr): meta.setdefault(kind, {})[name] = [len(cells), len(fr)]; cells.extend(fr)
+
+
+snail = grab((40, 330, 320, 640)); mush = grab((330, 200, 585, 640))
+sx, sy = snail.width / 5.6, snail.height / 5.6
+key, body = snail.crop((0, 0, snail.width, 62)), snail.crop((0, 62, snail.width, snail.height))
+
+
+def snail_f(ks, sq, dx=0):   # ks: 태엽이 도는 너비, sq: 몸이 눌리는 정도
+    b = shrink(body, sx * (2 - sq), body.height / 5.6 * sq); k = shrink(key, sx, key.height / 5.6); c = cell(b, 0, dx)
+    ka = np.asarray(k); xs = np.where(ka[..., 3].any(axis=0))[0]; kk = k.crop((xs.min(), 0, xs.max() + 1, k.height)); w = max(3, round(kk.width * abs(ks)))
+    c.stamp(kk.resize((w, kk.height), Image.NEAREST), OX - b.width / 2 + dx + (xs.min() + kk.width / 2) - w / 2, OY - b.height - kk.height + 2); return c.done()
+
+
+add('snail', 'walk', [snail_f(k, q, d) for k, q, d in [(1, 1, 0), (.7, .96, 0), (.25, .92, 1), (.7, .96, 1), (1, 1, 0), (.7, 1.03, 0), (.25, 1.05, -1), (.7, 1.03, 0)]])
+add('snail', 'hurt', [snail_f(1, .82)]); add('snail', 'atk', [snail_f(.3, .8), snail_f(1, 1.14, 3)])
+mw, mh = mush.width / 6, mush.height / 6
+mf = lambda q, dy=0: cell(shrink(mush, mw * (2 - q) ** .8, mh * q), dy).done()
+add('mush', 'walk', [mf(1), mf(.9), mf(1.05, -4), mf(1.08, -9), mf(1.04, -9), mf(1, -4), mf(.88), mf(.95)])
+add('mush', 'hurt', [mf(.8)]); add('mush', 'atk', [mf(.76), mf(1.16, -6)])
+
+
+def boar(a, rear=0, down=0, stun=False):   # 증기 멧돼지는 원본 그림이 없어서 관절로 그려요
+    c = Cv(); s = math.sin(a); g = OY; x, y = OX - 2, g - 21 + down - abs(math.cos(a)) * 1.5
+    def leg(px, ph, back):
+        q = math.sin(a + ph) * 26; h = (px, y + 6); k = P(h, D(q), 7); f = P(k, D(q - 16 - 14 * math.cos(a + ph)), 7)
+        c.limb(h, k, 4.2 if not back else 3.8, 3.2, 'dark' if back else 'steel'); c.limb(k, f, 2.8, 2.6, 'dark'); c.limb(f, (f[0] + 1.5, f[1]), 2.8, 2.6, 'brass')
+    leg(x - 10, 2.2, True); leg(x + 11, 4.6, True)
+    c.limb((x - 9, y - 11), (x - 12, y - 24), 2.6, 2.4, 'brass'); c.limb((x - 1, y - 12), (x - 2, y - 28), 3, 2.8, 'copper'); c.limb((x - 2, y - 27), (x - 2, y - 28), 3.9, 3.9, 'brass')
+    c.limb((x - 21, y - 4), (x - 25, y - 10 + s * 2), 1.4, 1.4, 'brass')
+    c.limb((x - 11, y), (x + 9, y - 3), 13, 14.5, 'copper')
+    for u in (-13, -1): c.poly([(x + u, y - 15), (x + u + 3, y - 15), (x + u + 3, y + 13), (x + u, y + 13)], 'brass', None, False)
+    for u, v in ((-6, -8), (-6, 7), (5, -10)): c.limb((x + u, y + v), (x + u, y + v), 1.2, 1.2, 'brass')
+    c.limb((x - 6, y), (x - 6, y), 5, 5, 'dark'); c.limb((x - 6, y), (x - 6, y), 3.2, 3.2, 'glow')
+    hx, hy = x + 19, y - 1 + rear
+    for i in range(5): c.poly([(x - 2 + i * 4.4, y - 13 - i * .4), (x + 1 + i * 4.4, y - 21 - (i % 2) * 3), (x + 4 + i * 4.4, y - 12)], 'red')
+    c.limb((hx - 6, hy - 1), (hx + 3, hy + 2), 10.5, 8, 'copper'); c.limb((hx + 6, hy + 4), (hx + 12, hy + 5), 5.6, 5, 'brass')
+    c.limb((hx + 15, hy + 3.6), (hx + 15, hy + 6), 1.9, 1.9, 'dark')
+    c.poly([(hx - 10, hy - 8), (hx - 9, hy - 18), (hx - 1, hy - 9)], 'copper')
+    c.limb((hx + 6, hy + 9), (hx + 13, hy + 8), 1.9, 1.7, 'white'); c.limb((hx + 13, hy + 8), (hx + 16, hy + 1), 1.7, .9, 'white')
+    if stun: c.poly([(hx, hy - 5), (hx + 6, hy - 5), (hx + 6, hy - 3.6), (hx, hy - 3.6)], 'dark', 0, False)
+    else: c.limb((hx + 2, hy - 4), (hx + 4, hy - 3), 2.7, 2.4, 'dark'); c.limb((hx + 3.4, hy - 3.6), (hx + 4, hy - 3.4), 1.3, 1.3, 'glow')
+    leg(x - 14, 0, False); leg(x + 7, 2.6, False); return c.done()
+
+
+add('boar', 'walk', [boar(i / 8 * 2 * math.pi) for i in range(8)])
+add('boar', 'hurt', [boar(.6, 3, 1, True)]); add('boar', 'atk', [boar(0, 6, 3), boar(.4, 7, 3)])
+n = len(cells)
+def gold(a):   # 황금 몬스터: 밝기만 남기고 금빛 팔레트로 바꿔요
+    l = (a[..., :3] @ [.3, .59, .11]); r = np.array(hexs('2a1420 6e3512 b56a17 eba52a ffd84e fff3a8 ffffff')); b = np.array([[0, 2], [3, 1]]) * 6 - 9
+    q = np.clip((l + np.tile(b, (H // 2, W // 2))) / 256 * 7, 0, 6).astype(int); return np.dstack([r[q].astype(np.uint8), a[..., 3]])
+cells += [gold(c) for c in cells]
+cols = 12; rows = -(-len(cells) // cols); A = np.zeros((rows * H, cols * W, 4), np.uint8)
+for i, c in enumerate(cells): A[i // cols * H:(i // cols + 1) * H, i % cols * W:(i % cols + 1) * W] = c
+Image.fromarray(A).save(DST + 'mon.png'); mon = dict(w=W, h=H, ox=OX, oy=OY, cols=cols, gold=n, anim=meta)
+
+# ───────── 배경 ─────────
+BAY = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - .47
+bay = lambda h, w: np.tile(BAY, (h // 4 + 1, w // 4 + 1))[:h, :w]
+col = lambda s: np.array(hexs(s), np.uint8)
+
+
+def ramp(v, pal, d=1.):   # 0~1 값을 팔레트 단계로 (단계 사이는 바둑판 디더)
+    p = col(pal); h, w = v.shape; return p[np.clip(np.floor(v * len(p) + bay(h, w) * d), 0, len(p) - 1).astype(int)]
+
+
+def noise(n, k, seed):   # 양끝이 이어지는 1차원 물결
+    r = np.random.default_rng(seed); x = np.arange(n) / n * 2 * np.pi; return sum(r.uniform(.5, 1) / (i + 1) ** .9 * np.sin(x * (i + 1) * k + r.uniform(0, 7)) for i in range(6))
+
+
+class Layer:
+    def __init__(s, w, h): s.w, s.h = w, h; s.a = np.zeros((h, w, 4), np.uint8); s.y, s.x = np.mgrid[0:h, 0:w] + .5
+    def paint(s, m, rgb): s.a[m, :3] = (rgb[m] if getattr(rgb, 'ndim', 1) == 3 else rgb); s.a[m, 3] = 255
+    def blobs(s, cs, pal, d=.8, lo=.12, leaf=0.):   # 공 여러 개를 겹쳐 구름·나뭇잎 덩어리를 만들어요 (양끝 이어짐)
+        z = np.full((s.h, s.w), -1.); t = np.zeros((s.h, s.w))
+        for cx, cy, r in cs:
+            for o in (-s.w, 0, s.w):
+                x0, x1, y0, y1 = int(max(0, cx + o - r)), int(min(s.w, cx + o + r + 1)), int(max(0, cy - r)), int(min(s.h, cy + r + 1))
+                if x0 >= x1 or y0 >= y1: continue
+                dx, dy = (s.x[y0:y1, x0:x1] - cx - o) / r, (s.y[y0:y1, x0:x1] - cy) / r; q = 1 - dx * dx - dy * dy; m = q > 0; h = np.sqrt(np.maximum(q, 0)); zz = h * r + cy * .35
+                up = m & (zz > z[y0:y1, x0:x1]); z[y0:y1, x0:x1][up] = zz[up]; t[y0:y1, x0:x1][up] = np.clip(.5 + (-dx * .42 - dy * .52 + h * .22 - .1) * .85, lo, .999)[up]
+        if leaf:   # 잎 무늬: 작은 조각마다 밝기를 조금씩 흔들어요
+            r = np.random.default_rng(len(cs)); k = r.uniform(-1, 1, (s.h // 2 + 2, s.w // 3 + 2)); yy, xx = np.mgrid[0:s.h, 0:s.w]; t = np.clip(t + k[yy // 2, (xx + (yy // 2 % 2)) // 3] * leaf, 0, .999)
+        s.paint(z > -1, ramp(t, pal, d))
+    def gear(s, cx, cy, r, teeth, pal, hub=.45, rot=0.):
+        d = np.hypot(s.x - cx, s.y - cy); an = np.arctan2(s.y - cy, s.x - cx) + rot; R_ = r * np.where(np.cos(an * teeth) > .05, 1, .84)
+        sp = (d < r * .66) & (d > r * .3) & (np.abs(((an * 5 / 2 / np.pi) % 1) - .5) < .34); m = (d < R_) & ~sp
+        t = np.clip(.5 + (-(s.x - cx) - (s.y - cy)) / r * .28 + np.where(d > r * .78, .12, 0) - np.where((d < r * .7) & (d > r * .62), .25, 0), 0, .99); s.paint(m, ramp(t, pal, .5))
+        s.paint((d < r * .12), col(pal)[0])
+    def save(s, n): Image.fromarray(s.a).save(DST + n)
+
+
+# 하늘
+sky = Layer(640, 520); v = sky.y / 520; sky.paint(v < 2, ramp(np.clip(v * 1.0, 0, .999), '3f7fd6 4a92e2 5aa8ec 6fbdf2 8bd0f5 a9dff6 c6ebf4 e2f4ea fbf6d8 ffeec0', .9)); sky.save('sky.png')
+# 구름
+c = Layer(1024, 200)
+for i in range(9):
+    x, y, k = i * 114 + rng.uniform(-20, 20), rng.uniform(40, 150), rng.uniform(.5, 1.25)
+    b = [(x + u * k * 11, y - (1 - abs(u) / 4.6) * 9 * k * rng.uniform(.6, 1.5), (13 - abs(u) * 1.9) * k * rng.uniform(.8, 1.2)) for u in np.linspace(-4, 4, 11)]
+    t = Layer(1024, 200); t.blobs(b, '8fb6e0 b4d3ee d5e9f6 effafc ffffff ffffff', .5, .1); t.a[int(y + 5 * k):] = 0; m = t.a[..., 3] > 0; c.a[m] = t.a[m]
+c.save('cloud.png')
+# 먼 산과 반쯤 묻힌 거대 톱니
+f = Layer(1024, 230)
+for gx, gy, r in ((180, 150, 74), (640, 168, 58), (890, 130, 46)): f.gear(gx, gy, r, 12, '6d9ac6 7ba9d0 8ab8d8 9cc7e0', rot=.2)
+for base, amp, sd, pal in ((92, 26, 3, '6a9fc4 78aecb 89bfd2 9fd0d8 bfe3dc'), (140, 20, 9, '4f92a6 5ca3a8 6eb5a8 86c7a8 abdcab')):
+    top = base + noise(1024, 2, sd) * amp; sl = np.gradient(top); depth = f.y - top[None]; t = np.clip(.62 - sl[None] * .55 - depth / 260 + np.sin(f.x * .35 + depth * .22) * .05, 0, .99); f.paint(depth > 0, ramp(t, pal, .9))
+f.save('far.png')
+# 가운데 언덕과 숲
+g = Layer(1280, 230); top = 96 + noise(1280, 2, 21) * 20; dp = g.y - top[None]; t = np.clip(.8 - dp / 150 - np.gradient(top)[None] * .5, 0, .99); g.paint(dp > 0, ramp(t, '2c7a5a 3a8f58 4ea653 6bbd50 90d254 b9e45f', .9))
+for i in range(70):
+    x = rng.uniform(0, 1280); y = top[int(x)] + rng.uniform(4, 26); r = rng.uniform(5, 11)
+    g.paint((abs(g.x - x) < 1.5) & (g.y > y) & (g.y < y + r * 1.4), col('4a3424')[0]); g.blobs([(x + rng.uniform(-r, r) * .7, y - rng.uniform(-.2, 1) * r, r * rng.uniform(.5, .8)) for _ in range(7)], '1f5f50 2a7550 3a8f4c 58ab48 86c64c', .5, leaf=.13)
+top2 = 170 + noise(1280, 3, 5) * 11; dp = g.y - top2[None]; g.paint(dp > 0, ramp(np.clip(.95 - dp / 70 - np.gradient(top2)[None] * .4, 0, .99), '24704a 318549 459c45 63b342 8bca48 b9de58', .9)); g.save('mid.png')
+mills = [[x, round(float(top[x]))] for x in (210, 700, 1090)]
+# 앞쪽 덤불과 나무
+n = Layer(1536, 260); leaf = '123f3c 1a5344 246a48 348048 4f9a45 78b548 a8cf5a'
+for x, k in ((120, 1.1), (430, .85), (760, 1.2), (1080, .9), (1370, 1.05)):
+    for u in range(-1, 2): n.paint((abs(n.x - x - np.sin(n.y / 17 + u) * 2 - u * 4 * k) < 4.2 * k + np.maximum(0, n.y - 215) * .16) & (n.y > 95), ramp(np.clip((x - n.x) / (18 * k) + .5 + np.sin(n.y * .5 + n.x) * .08, 0, .99), '2b1a22 47291f 6b4024 935f2d', .7))
+    n.blobs([(x + math.cos(a) * r * 54 * k, 78 - k * 6 + math.sin(a) * r * 34 * k, rng.uniform(11, 19) * k) for a, r in zip(rng.uniform(0, 6.28, 46), np.sqrt(rng.uniform(0, 1, 46)))], leaf, .5, leaf=.15)
+n.blobs([(x, 240 + rng.uniform(-14, 10) - 10 * math.sin(x / 90) ** 2, rng.uniform(9, 17)) for x in np.arange(0, 1536, 5.)], leaf, .5, leaf=.15); n.save('near.png')
+# 땅과 발판
+W2 = 256; q = Layer(W2, 96); r2 = np.random.default_rng(4); t = np.clip(.72 - q.y / 130, 0, .99); q.paint(q.y > 6, ramp(t, '24141c 3a2024 54302a 704334 8e5a3e', .8))
+for i in range(46):
+    x, y, r = r2.uniform(0, W2), r2.uniform(24, 94), r2.uniform(2, 6); 
+    for o in (-W2, 0, W2): d = np.hypot((q.x - x - o) / 1.35, q.y - y); q.paint(d < r + 1, col('24141c')[0]); q.paint(d < r, ramp(np.clip(.55 - (q.x - x - o + q.y - y) / r * .3, 0, .99), '4d3a40 6d5552 8f7566 b39a80', .4))
+for x, y, r in ((60, 62, 17), (190, 50, 13)): q.gear(x, y, r + 1.5, 9, '1d1018 1d1018'); q.gear(x, y, r, 9, '4a2c22 6d4426 94642c b98a3c')
+e = 17 + noise(W2, 9, 8) * 2.2 + (np.arange(W2) % 7 < 3) * 3; dp = e[None] - q.y; q.paint((q.y > 6) & (dp > -2), col('16322c')[0]); q.paint((q.y > 6) & (dp > 0), ramp(np.clip(1.02 - (q.y - 6) / 14, 0, .99), '1f5a3a 2f7d3c 4c9f3a 7cc23e b4e052 e4f588', .9))
+bl = np.random.default_rng(2).integers(0, 6, W2); q.paint((q.y <= 7) & (7 - q.y < bl[None]) , ramp(np.clip((7 - q.y) / 8 + .5, 0, .99), '4c9f3a 7cc23e b4e052 e4f588', .5)); q.save('ground.png')
+p = Layer(48, 26); hh = np.minimum(24, 20 + 2 * np.sin(p.x / 48 * 6.28 * 3)); p.paint((p.y > 5) & (p.y < hh), ramp(np.clip(1 - p.y / 26 + ((p.x % 16) < 1.2) * -.4, 0, .99), '2b1a22 4d2c22 7a4a28 a86f34 cf9a4c', .6))
+p.paint((p.y >= hh) & (p.y < hh + 1), col('1b1218')[0]); p.paint((p.y > 4) & (p.y < 9 + (p.x % 5 < 2) * 2), ramp(np.clip(1.05 - (p.y - 4) / 8, 0, .99), '1f5a3a 4c9f3a 7cc23e b4e052 e4f588', .7)); p.save('plat.png')
+w = Layer(56, 92)   # 풍차 몸통 (날개는 게임에서 돌려요)
+wd = 12 + (w.y - 16) * .13; w.paint((w.y > 16) & (abs(w.x - 28) < wd + 1), col('2b1a22')[0]); w.paint((w.y > 16) & (abs(w.x - 28) < wd), ramp(np.clip(.62 - (w.x - 28) / wd * .4 - ((w.y % 9) < 1) * .12, 0, .99), '8a5a4a b98a68 dcb888 f4dcae fff2d0', .5))
+w.paint((w.y > 2) & (w.y < 19) & (abs(w.x - 28) < (w.y - 1) * .95 + 1), col('3a1620')[0]); w.paint((w.y > 4) & (w.y < 18) & (abs(w.x - 28) < (w.y - 3) * .95), ramp(np.clip(.6 - (w.x - 28) / 16 * .5, 0, .99), '7a2030 a8323a d8543f ff8a5c', .6))
+w.paint((abs(w.x - 28) < 5) & (w.y > 74), col('4a2a20')[0]); w.gear(28, 50, 9, 8, '5e3018 a8622a e2a23c ffe08a'); w.save('mill.png')
+open(DST + 'sheets.js', 'w').write('// tools/make_*.py 가 만든 파일이에요. 손으로 고치지 마세요.\nconst SHEETS = ' + json.dumps(dict(hero=json.load(open(DST + 'hero.json')), mon=mon, mills=mills)) + ';\n')
+os.remove(DST + 'hero.json')
