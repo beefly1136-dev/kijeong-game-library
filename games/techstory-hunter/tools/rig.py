@@ -99,4 +99,4 @@ def shrink(im, w, h, colors=26):
     s = np.asarray(Image.fromarray(a.astype(np.uint8)).resize((max(1, round(w)), max(1, round(h))), Image.BOX)).astype(float)
     al = s[..., 3:]; rgb = np.clip(s[..., :3] * 255 / np.maximum(al, 1), 0, 255); m = rgb.mean(axis=2, keepdims=True)
     rgb = np.clip((rgb - 128) * 1.08 + 128 + (rgb - m) * .12, 0, 255).astype(np.uint8)
-    return Image.fromarray(np.dstack([np.asarray(Image.fromarray(rgb).quantize(colors, dither=0).convert('RGB')), np.where(al[..., 0] > 140, 255, 0).astype(np.uint8)]))
+    return Image.fromarray(np.dstack([np.asarray(Image.fromarray(rgb).quantize(colors, dither=0, kmeans=4 if colors > 99 else 0).convert('RGB')), np.where(al[..., 0] > 140, 255, 0).astype(np.uint8)]))

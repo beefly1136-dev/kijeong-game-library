@@ -178,5 +178,8 @@ w = Layer(56, 92)   # 풍차 몸통 (날개는 게임에서 돌려요)
 wd = 12 + (w.y - 16) * .13; w.paint((w.y > 16) & (abs(w.x - 28) < wd + 1), col('2b1a22')[0]); w.paint((w.y > 16) & (abs(w.x - 28) < wd), ramp(np.clip(.62 - (w.x - 28) / wd * .4 - ((w.y % 9) < 1) * .12, 0, .99), '8a5a4a b98a68 dcb888 f4dcae fff2d0', .5))
 w.paint((w.y > 2) & (w.y < 19) & (abs(w.x - 28) < (w.y - 1) * .95 + 1), col('3a1620')[0]); w.paint((w.y > 4) & (w.y < 18) & (abs(w.x - 28) < (w.y - 3) * .95), ramp(np.clip(.6 - (w.x - 28) / 16 * .5, 0, .99), '7a2030 a8323a d8543f ff8a5c', .6))
 w.paint((abs(w.x - 28) < 5) & (w.y > 74), col('4a2a20')[0]); w.gear(28, 50, 9, 8, '5e3018 a8622a e2a23c ffe08a'); w.save(DST + 'mill.png')
+# 코어 이터: 새로 그린 그림을 게임 크기의 도트로 줄여요
+im = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src/eater.webp')).convert('RGBA'); a = np.asarray(im).astype(int).copy(); r, g, b = a[..., 0], a[..., 1], a[..., 2]; m = (r > g + 18) & (b > g + 6) & (r >= b) & (r < 170); a[m, 0] = g[m] + 6; a[m, 2] = g[m] + 8   # 전선에 물든 배경색 빼기
+im = Image.fromarray(a.astype(np.uint8)); im = im.crop(im.getbbox()); shrink(im, 330, 330 * im.height / im.width, 220).save(DST + 'eater.png')
 open(DST + 'sheets.js', 'w').write('// tools/make_*.py 가 만든 파일이에요. 손으로 고치지 마세요.\nconst SHEETS = ' + json.dumps(dict(hero=json.load(open(DST + 'hero.json')), mon=mon, mills=mills, town=json.load(open(DST + 'town.json')))) + ';\n')
 os.remove(DST + 'hero.json'); os.remove(DST + 'town.json')

@@ -17,7 +17,7 @@
 
 ```
 A=<기존 테크스토리 assets 폴더>
-python3 tools/make_hero.py $A   # 직업 6개와 마을 사람
+python3 tools/make_hero.py $A   # 직업 6개와 마을 사람 (새로 그린 원본은 tools/src)
 python3 tools/make_town.py $A
 python3 tools/make_world.py $A
 ```
