@@ -31,10 +31,10 @@
   `;
 
   const PALM = `void main(){ vec2 u=uv; u.x+=(n(vec2(u.y*.5+sd,sd))-.5)*.010; vec4 m=texture(X,u*.5+.5); vec4 c=vec4(0.); float wn=n(uv*.6+sd),st=fine(uv*.7+sd); float ha=textureLod(X,(uv+vec2(wn-.5,st-.5)*.16)*.5+.5,5.2).a;
-      float cl=step(.05,P.w); c=ov(c,mix(A.rgb,I.rgb,cl*.6),ha*ha*.55*P.y*ss(1.,.8,max(abs(uv.x),abs(uv.y))));
-      float v=m.r/max(m.a,.001); vec3 b=mix(I.rgb*.55,A.rgb*.80,ss(.04,.50,v)); b=mix(b,mix(K.rgb,A.rgb,cl*.45),ss(.42,.93,v)); b*=1.-.14*ss(.5,.8,st)*ss(.3,.9,v); c=ov(c,b,m.a);
+      float cl=step(.05,P.w); c=ov(c,mix(A.rgb,I.rgb,cl*.6),ha*ha*(.18+.37*cl)*P.y*ss(1.,.8,max(abs(uv.x),abs(uv.y)))); vec3 px=m.rgb/max(m.a,.001);
+      float v=m.r/max(m.a,.001); vec3 b=mix(I.rgb*.55,A.rgb*.80,ss(.04,.50,v)); b=mix(b,mix(K.rgb,A.rgb,cl*.45),ss(.42,.93,v)); b*=1.-.14*ss(.5,.8,st)*ss(.3,.9,v); b=mix(mix(mix(I.rgb*.5,K.rgb,v),px,ss(.15,.45,px.r-px.g)),b,cl); c=ov(c,b,m.a);
       if(P.z>0.){ float ck=cr(uv*.60+sd); vec3 hc=mix(A.rgb*.6,vec3(.80,.07,.08),cl); float vn=ss(.17,.02,ck)*m.a*ss(.10,.5,v+wn*.3); c=ov(c,hc,vn*P.z*.8); c=ov(c,mix(K.rgb,vec3(1.,.58,.44),cl),ss(.05,.0,ck)*m.a*P.z*.8*ss(.15,.5,v)); }
-      c=mix(c,ov(c,I.rgb,m.a*.55*ss(.30,.95,uv.y+(st-.5)*.3)),1.); float e=(1.-ss(.6,1.,t+(st-.5)*.6))*ss(0.,.05,t+.01); o=c*I.a*e; if(o.a<.004)discard; }`;
+      c=mix(c,ov(c,I.rgb,m.a*(.18+.37*cl)*ss(.30,.95,uv.y+(st-.5)*.3)),1.); float e=(1.-ss(.6,1.,t+(st-.5)*.6))*ss(0.,.05,t+.01); o=c*I.a*e; if(o.a<.004)discard; }`;
 
   const FS = {
     // 휘두른 획: P=(시작각, 휩쓴 각(부호=방향), 두께, 결 촘촘함) Q=(안개 번짐, 그려지는 속도, 밝은 날, 갈라짐)
@@ -172,7 +172,7 @@
       else { float in_=ss(.02,-.02,d)*step(-.52,y); c=ov(c,K.rgb,in_*(.25+.5*st)); c=ov(c,I.rgb,ss(.05,.0,abs(d))*step(-.52,y)*.75); c=ov(c,K.rgb,ss(.05,.0,abs(x))*in_); float g=max(abs(y+.55)-.02,abs(x)-.8); c=ov(c,I.rgb,ss(.02,-.01,g)*.8); c=ov(c,I.rgb,ss(.02,-.01,max(abs(y+.75)-.18,abs(x)-.09))*.7); }
       float e=1.-ss(.62,1.,t+(wn-.5)*.5); o=c*I.a*e; if(o.a<.004)discard; }`,
 
-    // 거대한 손바닥 (불수 · 천마수): 붓으로 휘갈긴 손(vfxart.js)에 먹빛을 입힌다. palmc 는 손톱이 있는 손. P=(-, 빛, 금 간 정도, -)
+    // 거대한 손바닥 (불수 · 천마수): 소림 필살 그림에서 옮긴 손(vfxart.js)에 먹빛을 입힌다. palmc 는 손톱이 있는 손. P=(-, 빛, 금 간 정도, -)
     palm: PALM, palmc: PALM,
 
     // 소용돌이 권풍: P=(팔 수, 도는 속도, 감김, 거칠기) Q=(심 밝기, 앞뒤 쏠림)
@@ -187,12 +187,12 @@
     mount: `float hh(float x,float s,float f){ float v=0.,a=.5; for(int i=0;i<4;i++){ float q=n(vec2(x*f+s,s*1.7)); v+=a*(1.-abs(q*2.-1.)); f*=2.1; a*=.52; } return v; }
       void main(){ float x=uv.x,y=1.-(uv.y*.5+.5); vec4 c=vec4(0.); float en=exp(-x*x*2.2); for(int i=0;i<3;i++){ float fi=float(i); float H=(hh(x*.5+.5,sd+fi*.31,.22*P.y)*1.05-.12)*en*(1.-fi*.24)*P.x; float d=H-y; if(d>0.){ float st=n(vec2(x*1.8+d*.7+sd,d*.55+fi)),s2=fine(vec2(x*1.2-d*.4,d*.35+sd)); float al=ss(0.,.012,d); float ton=ss(.0,.42,d)*.9; vec3 b=mix(I.rgb,A.rgb,sat(ton+.18*(2.-fi)+(st-.55)*P.z*1.3)); b=mix(b,I.rgb,ss(.55,.75,s2)*.55*ss(.5,.05,d)); al*=1.-ss(.15,.62,d+(st-.5)*.3)*.95; c=ov(c,b,al*(.55+.2*fi)); c=ov(c,I.rgb,ss(.012,.0,d)*.8*al); } } float e=(1.-ss(.62,1.,t))*ss(0.,.06,t+.01); o=c*I.a*e*ss(1.,.75,abs(x)); if(o.a<.004)discard; }`,
 
-    // 호랑이 기백: 털까지 심어 구워 둔 얼굴(vfxart.js)이 먹안개를 뚫고 나온다. P=(-, 눈빛, -, -)
+    // 호랑이 기백: 먹 번짐과 붓 줄무늬로 그린 얼굴(vfxart.js)이 먹안개를 뚫고 나온다. P=(-, 눈빛, -, -)
     tiger: `void main(){ float en=ss(0.,.16,t); float sc=mix(1.16,1.,en)-.05*ss(.2,1.,t); vec2 w=vec2(n(uv*.35+vec2(sd,T*.002))-.5,n2(uv*.35+vec2(sd,-T*.002))-.5); vec2 u=uv*sc; vec2 uw=u+w*(.02+.22*ss(.62,1.,t)); float inb=step(max(abs(uw.x),abs(uw.y)),1.);
       vec4 m=texture(X,uw*.5+.5)*inb; float ha=textureLod(X,(u+w*.30)*.5+.5,5.6).a*ss(1.,.78,length(uv)); float sm=n2(uv*.55+vec2(sd,-T*.004)),st=fine(uv*.5+sd); vec4 c=vec4(0.);
       c=ov(c,mix(I.rgb,A.rgb,.35*st),ss(.12,.75,ha+(sm-.5)*.7)*ss(.02,.22,ha)*ss(1.,.80,max(abs(uv.x),abs(uv.y)))*.88);
-      vec3 col=m.rgb/max(m.a,.001); float lu=dot(col,vec3(.3,.59,.11)); col=mix(col,mix(I.rgb,K.rgb,lu)*1.02,.20)*.97; c=ov(c,col,m.a);
-      vec2 e1=u-vec2(-.075,-.555),e2=u-vec2(.425,-.535); float fl=.82+.18*sin(t*70.); float g=exp(-length(e1*vec2(1.,1.7))*13.)+exp(-length(e2*vec2(1.,1.7))*13.); c=ov(c,vec3(.95,.30,.06),g*P.y*fl*.42); 
+      vec3 col=m.rgb/max(m.a,.001); float lu=dot(col,vec3(.3,.59,.11)); col=mix(mix(I.rgb*.7,K.rgb,lu),col,ss(.06,.22,col.r-col.b)); c=ov(c,col,m.a);
+      vec2 e1=u-vec2(-.309,-.027),e2=u-vec2(.309,-.027); float fl=.82+.18*sin(t*70.); float g=exp(-length(e1*vec2(1.,1.7))*13.)+exp(-length(e2*vec2(1.,1.7))*13.); c=ov(c,vec3(1.,.80,.22),g*P.y*fl*.34); 
       float e=1.-ss(.58,1.,t+(sm-.5)*.75); e*=ss(.0,.13,t+(st-.5)*.08); o=c*I.a*e; if(o.a<.004)discard; }`,
 
     // 먹 자국 (바닥에 떨어진 얼룩)
