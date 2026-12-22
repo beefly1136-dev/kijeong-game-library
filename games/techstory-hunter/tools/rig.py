@@ -9,7 +9,7 @@ hexs = lambda s: [tuple(int(c[i:i+2], 16) for i in (0, 2, 4)) for c in s.split()
 R = dict(skin=hexs('8a4636 c97a56 f0b184 ffd9b0'), steel=hexs('3c4560 77859f b9c6d6 f4fbff'), brass=hexs('5e3018 a8622a e2a23c ffe08a'),
          copper=hexs('4f2320 8f4030 c96f42 f6ae6c'), leather=hexs('38201c 633626 8f5532 bd7f48'), dark=hexs('1d1a2b 2f2d45 474a68 6a7192'),
          red=hexs('5a1428 9c2136 d8403f ff7d5c'), white=hexs('6d7490 a9b2c6 dfe6ee ffffff'), green=hexs('1f4a35 35803f 74b83c c2ee5a'),
-         khaki=hexs('4a4030 776a4a a6976a d0c394'), cyan=hexs('0b4a7a 1390c0 3fe0ec d9ffff'), glow=hexs('b4380e f0781a ffc23c fff6c0'), pants=hexs('23283f 35426a 506596 7c94bd'))
+         orange=hexs('5e2010 a8421a ee7a26 ffb060'), khaki=hexs('4a4030 776a4a a6976a d0c394'), cyan=hexs('0b4a7a 1390c0 3fe0ec d9ffff'), glow=hexs('b4380e f0781a ffc23c fff6c0'), pants=hexs('23283f 35426a 506596 7c94bd'))
 
 
 class Cv:

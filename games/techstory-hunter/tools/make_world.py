@@ -177,6 +177,8 @@ for x in (12, 172):
     m.blobs([(x + 52 + rng.uniform(-9, 9), 186 - rng.uniform(0, 9), rng.uniform(3, 6)) for _ in range(9)], '14506e 1f86a8 46c4dc a8f4ff', .4)
     d = np.hypot(m.x - x - 53, m.y - 42); q = d < 46; m.a[q, :3] = np.clip(m.a[q, :3] * (1 + ((np.floor((1 - d[q] / 46 + bay(190, 320)[q] * .12) * 4) / 4)[:, None] * np.array([1.3, .95, .4]))), 0, 255); m.paint((abs(m.x - x - 53) < 5) & (abs(m.y - 40) < 7), col('2b1a22')[0]); m.paint((abs(m.x - x - 53) < 4) & (abs(m.y - 40) < 6), col('ffc23c')[0]); m.paint((abs(m.x - x - 53) < 2) & (abs(m.y - 40) < 3), col('fff6c0')[0]); m.paint((abs(m.x - x - 53) < 1) & (m.y > 25) & (m.y < 34), col('2b1a22')[0])
 m.save('mine.png')
+# 호수 물결 (게임에서 두 겹을 엇갈려 흘려요)
+v = Layer(256, 110); wv = 6 + 2.2 * np.sin(v.x / 256 * 6.283 * 6) + 1.4 * np.sin(v.x / 256 * 6.283 * 11 + 1); dp = v.y - wv; t = np.clip(.86 - dp / 120 + .1 * np.sin(v.x / 256 * 6.283 * 4 + dp * .5) * np.exp(-dp / 40), 0, .99); v.paint(dp > 0, ramp(t, '123a6c 1b5590 2474b4 3396d0 57b8e4 8cd8f0', .9)); v.paint((dp > 0) & (dp < 2), col('eaffff')[0]); v.paint((dp > 9) & (np.sin(v.x / 256 * 6.283 * 9 + np.floor(dp / 9) * 2.1) > .86) & (np.floor(dp) % 9 < 1), col('b8f0ff')[0]); v.save('water.png')
 w = Layer(56, 92)   # 풍차 몸통 (날개는 게임에서 돌려요)
 wd = 12 + (w.y - 16) * .13; w.paint((w.y > 16) & (abs(w.x - 28) < wd + 1), col('2b1a22')[0]); w.paint((w.y > 16) & (abs(w.x - 28) < wd), ramp(np.clip(.62 - (w.x - 28) / wd * .4 - ((w.y % 9) < 1) * .12, 0, .99), '8a5a4a b98a68 dcb888 f4dcae fff2d0', .5))
 w.paint((w.y > 2) & (w.y < 19) & (abs(w.x - 28) < (w.y - 1) * .95 + 1), col('3a1620')[0]); w.paint((w.y > 4) & (w.y < 18) & (abs(w.x - 28) < (w.y - 3) * .95), ramp(np.clip(.6 - (w.x - 28) / 16 * .5, 0, .99), '7a2030 a8323a d8543f ff8a5c', .6))
