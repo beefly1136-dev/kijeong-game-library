@@ -1,0 +1,125 @@
+# 이음마을의 건물과 사람들을 만들어요. 실행: python3 tools/make_town.py <기존 테크스토리 assets 폴더> (make_world.py 보다 먼저)
+import sys, os, glob, json, math
+import numpy as np
+from PIL import Image
+from rig import *
+SRC = sys.argv[1].rstrip('/') + '/fast-'
+DST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../assets/')
+INK = col('1b1220')[0]
+STONE, WALL, WOOD, DARK = '3a3442 5a5262 81788a a89fae cdc6cf', '8a6a5a b8926e dcbb8c f2dcb0 fff0d2', '2b1a22 4d2c22 7a4a28 a86f34 cf9a4c', '14101c 221a2c 30263c 40344c'
+IRON, BRASS = '232a3e 3c4560 5f6d8a 8c9bb6 c4d0e0', '4a2414 7a4218 b0701e e2a23c ffe08a'
+sprites, meta = [], {}
+
+
+class Art(Layer):   # 바닥 가운데를 (0,0)으로 두고 위로 그리는 도화지
+    def __init__(s, w, h): super().__init__(w, h); s.u = s.x - w / 2; s.v = h - s.y; s.lit = []; s.r = np.random.default_rng(w * 7 + h); s.grain = s.r.uniform(-1, 1, (h, w))
+    def fill(s, m, t, pal, d=.6): s.paint(m, ramp(np.clip(t, 0, .99) * np.ones_like(s.u), pal, d))
+    def rect(s, x0, y0, x1, y1): return (s.u > x0) & (s.u < x1) & (s.v > y0) & (s.v < y1)
+    def edge(s, m):   # 테두리 한 줄
+        p = np.pad(m, 1); return (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]) & ~m
+    def solid(s, m, t, pal, d=.6): s.paint(s.edge(m), INK); s.fill(m, t, pal, d)
+    def beam(s, x0, y0, x1, y1, w=4):   # 나무 기둥
+        L = math.hypot(x1 - x0, y1 - y0); c, q = (x1 - x0) / L, (y1 - y0) / L; a = (s.u - x0) * c + (s.v - y0) * q; b = -(s.u - x0) * q + (s.v - y0) * c
+        s.solid((a > 0) & (a < L) & (abs(b) < w / 2), .62 + b / w * (.5 if c > .5 else 0) - np.where(abs(c) < .5, -b / w * .5, 0) + np.sin(a * .55 + b) * .07, WOOD, .4)
+    def stones(s, m, seed=0):
+        row = np.floor(s.v / 7); off = (row % 2) * 6 + seed; k = np.floor((s.u + off) / 12); n = np.sin(row * 12.9 + k * 78.2) * .16; g = (s.v % 7 < 1) | ((s.u + off) % 12 < 1)
+        s.solid(m, np.where(g, .08, .5 + n + (s.v % 7) / 7 * .2 - ((s.u + off) % 12) / 12 * .14), STONE, .5)
+    def plaster(s, m, x0, x1, top): s.solid(m, .74 - (s.u - x0) / (x1 - x0) * .22 - np.clip((s.v - top + 12) / 14, 0, 1) * .3 + s.grain * .03, WALL, .5)
+    def door(s, x, w=20, h=36, arch=True):
+        m = (abs(s.u - x) < w / 2) & (s.v > 2) & (s.v < h - (np.maximum(0, abs(s.u - x) - w * .1) ** 2 * .16 if arch else 0)); f = s.edge(m); s.fill(s.edge(m | f) | f, .7, WOOD); s.solid(m, .42 - ((s.u - x) % 5 < 1) * .3 + (s.v / h) * .16, WOOD, .4); s.paint(np.hypot(s.u - x - w * .3, s.v - h * .45) < 1.8, col('ffe08a')[0])
+        for y in (h * .25, h * .72): s.paint((abs(s.u - x) < w / 2 - 1) & (abs(s.v - y) < 1), col('5f6d8a')[0])
+    def window(s, x, y, w=14, h=15):
+        m = s.rect(x - w / 2, y, x + w / 2, y + h); f = s.rect(x - w / 2 - 2, y - 2, x + w / 2 + 2, y + h + 2); s.solid(f, .7 - (s.u - x) / w * .3, WOOD); s.fill(m, .2 + (s.v - y) / h * .5 - (s.u - x) / w * .2, '1b2036 27304e 35426a 4a5f8c'); s.paint(m & ((abs(s.u - x) < 1) | (abs(s.v - y - h / 2) < 1)), col('4d2c22')[0]); s.solid(s.rect(x - w / 2 - 3, y - 5, x + w / 2 + 3, y - 2), .8, WOOD); s.lit.append([x - w / 2, y + h, w, h])
+    def roof(s, x0, x1, y0, h, pal, lean=9):   # 옆으로 누운 기와 지붕
+        t = (s.v - y0) / h; a, b = x0 + t * lean, x1 - t * lean; m = (t > 0) & (t < 1) & (s.u > a) & (s.u < b); row = np.floor((s.v - y0) / 6); o = (row % 2) * 4; k = np.floor((s.u + o) / 8); fy = (s.v - y0) % 6
+        n = np.sin(row * 7.3 + k * 31.7) * .1; s.solid(m, np.where(fy < 1.2, .06, .42 + fy / 6 * .22 + n - (s.u - x0) / (x1 - x0) * .16 + t * .14 - ((s.u + o) % 8 < 1) * .22), pal, .5)
+        s.beam(x0 - 2, y0, x1 + 2, y0, 4); s.beam(x0 + lean - 1, y0 + h, x1 - lean + 1, y0 + h, 4)
+    def gable(s, x, y0, w, h, pal):   # 앞을 보는 세모 지붕과 벽
+        q = (s.v - y0) / h; m = (q > -.02) & (abs(s.u - x) < (1 - q) * w / 2); s.plaster(m, x - w / 2, x + w / 2, y0 + h)
+        for d in (-1, 1):
+            f = (s.u - x) * d; e = f - (1 - q) * w / 2; k = (q > -.12) & (q < 1.12) & (e > -1.5) & (e < 6) & (f > -1.5); s.solid(k, .62 - d * .14 + np.where(np.floor(s.v / 4) % 2 < 1, .1, -.06), pal, .4)
+        s.beam(x - w / 2 + 3, y0 + 1, x + w / 2 - 3, y0 + 1, 4)
+    def chimney(s, x, y0, y1, w=12): s.stones(s.rect(x - w / 2, y0, x + w / 2, y1), 3); s.solid(s.rect(x - w / 2 - 2, y1 - 5, x + w / 2 + 2, y1), .75 - (s.u - x) / w * .3, STONE)
+    def cog(s, x, y, r, teeth=8, pal=BRASS): s.gear(x + s.w / 2, s.h - y, r + 1.4, teeth, '1b1220 1b1220'); s.gear(x + s.w / 2, s.h - y, r, teeth, pal)
+    def crate(s, x, w=16): s.solid(s.rect(x - w / 2, 0, x + w / 2, w), .55 - (s.u - x) / w * .3 - ((s.v % 5) < 1) * .25, WOOD); s.beam(x - w / 2 + 2, 2, x + w / 2 - 2, w - 2, 3)
+    def barrel(s, x, h=19, w=14): t = abs((s.v - h / 2) / h * 2); m = (s.v > 0) & (s.v < h) & (abs(s.u - x) < w / 2 - t * t * 1.6); s.solid(m, .6 - (s.u - x) / w * .7 - ((s.u - x) % 4 < 1) * .14, WOOD); s.fill(m & ((abs(s.v - 4.5) < 1.2) | (abs(s.v - h + 4.5) < 1.2)), .65 - (s.u - x) / w * .6, IRON)
+    def lamp(s, x, h=52): s.beam(x, 0, x, h, 4); s.beam(x - 1, h - 4, x + 13, h - 4, 3); m = s.rect(x + 7, h - 20, x + 16, h - 8); s.solid(m, .2, '2b2438 3c3450 5a5076'); s.solid(s.rect(x + 5, h - 8, x + 18, h - 5), .7, IRON); s.lit.append([x + 8, h - 9, 7, 10])
+    def flowers(s, x0, x1):
+        for x in s.r.uniform(x0, x1, int((x1 - x0) / 3.2)): y = s.r.uniform(2, 9); s.paint((abs(s.u - x) < .6) & (s.v < y), col('3a8f4c')[0]); s.paint(np.hypot(s.u - x, s.v - y) < 1.9, col(['ff8ab8', 'fff2d0', 'ffd23e', '8ac8ff'][s.r.integers(4)])[0])
+    def add(s, name): sprites.append((name, s))
+
+
+RED, BLUE, TEAL, MOSS = '4a1622 7a2430 a8383a d05a48 f08a62', '1a2440 2a3c66 3c5a90 5a82b8 8cb4de', '133a40 1e5a5c 2f807a 52a898 8fd4b4', '2a3320 44542a 647a34 8ea444 bccb66'
+
+
+def cottage(name, w, roof, side=1, cog=False):
+    a = Art(w + 60, 150); h = w / 2; a.stones(a.rect(-h, 0, h, 11)); a.plaster(a.rect(-h + 2, 11, h - 2, 56), -h, h, 56)
+    for x in (-h + 3, h - 3, -side * h * .12): a.beam(x, 10, x, 56)
+    a.beam(-h, 33, h, 33, 3); a.beam(side * (h - 6), 12, side * h * .3, 32, 3); a.chimney(-side * h * .55, 60, 116); a.roof(-h - 9, h + 9, 54, 42, roof)
+    a.gable(side * h * .42, 56, w * .46, 34, roof); a.window(side * h * .42, 62, 10, 11); a.window(side * h * .45, 15, 16, 15); a.door(-side * h * .5)
+    if cog: a.cog(side * h * .42, 100, 10, 8)
+    a.barrel(-side * (h + 9)); a.flowers(side * h * .05, side * h * .95) if side > 0 else a.flowers(-h * .95, -h * .05); a.add(name)
+
+
+cottage('houseA', 118, RED); cottage('houseB', 104, BLUE, -1, True); cottage('houseC', 96, MOSS)
+# 헌터 회관: 가운데가 높은 이층 건물
+a = Art(250, 214); a.stones(a.rect(-94, 0, 94, 14)); a.plaster(a.rect(-90, 14, 90, 66), -90, 90, 66)
+for x in (-88, -46, 46, 88): a.beam(x, 13, x, 66)
+a.beam(-90, 40, 90, 40, 3); a.beam(-84, 16, -50, 38, 3); a.beam(84, 16, 50, 38, 3); a.roof(-102, 102, 64, 40, TEAL, 12)
+a.plaster(a.rect(-40, 14, 40, 122), -40, 40, 122); a.stones(a.rect(-42, 0, 42, 14)); a.beam(-39, 13, -39, 122); a.beam(39, 13, 39, 122); a.beam(-40, 68, 40, 68, 4); a.gable(0, 122, 92, 52, TEAL)
+a.door(0, 28, 46); a.cog(0, 140, 15, 10); a.window(-20, 82, 15, 20); a.window(20, 82, 15, 20); a.window(-67, 20, 17, 15); a.window(67, 20, 17, 15)
+for x in (-67, 67): a.solid(a.rect(x - 9, 43, x + 9, 62) & ~((abs(a.u - x) < (47 - a.v) * 1.3)), .55 - (a.u - x) / 26, '5a1428 9c2136 d8403f ff7d5c'); a.paint(np.hypot(a.u - x, a.v - 54) < 4, col('ffd23e')[0]); a.paint(np.hypot(a.u - x, a.v - 54) < 1.8, col('9c2136')[0])
+a.beam(0, 176, 0, 200, 3); a.solid(a.rect(1, 186, 24, 199) & (a.v > 186 + (a.u - 8) * .25), .6 + np.sin(a.u * .5) * .2, '0f3a52 1f86a8 46c4dc a8f4ff'); a.barrel(-104); a.crate(106); a.add('hall')
+# 대장간: 앞이 트인 작업장과 큰 굴뚝, 화덕과 모루
+a = Art(236, 200); a.fill(a.rect(-84, 0, 84, 66), .2 + a.v / 200 + a.grain * .05, DARK); a.stones(a.rect(-94, 0, -78, 68)); a.stones(a.rect(26, 0, 94, 68)); a.chimney(58, 60, 170, 34); a.paint(a.rect(38, 14, 80, 40) & (np.hypot((a.u - 59) / 21, np.maximum(0, a.v - 24) / 16) < 1), col('0d0912')[0])
+a.fill(a.rect(38, 8, 80, 15), .5 + a.grain * .3, IRON); a.roof(-104, 104, 66, 34, '2a2024 4a3230 704438 98644a c48c60', 10); a.beam(-78, 0, -78, 68, 5); a.beam(20, 0, 20, 68, 5); a.beam(-78, 60, 22, 60, 4); a.cog(-28, 84, 19, 10)
+for i, x in enumerate((-66, -56, -46)): a.beam(x, 34, x, 56, 2); a.solid(a.rect(x - 4, 28, x + 4, 36), .7 - i * .1, IRON)
+a.solid(a.rect(-24, 0, -8, 13), .5 - (a.u + 16) / 30, WOOD); a.solid(a.rect(-30, 13, -2, 22) & (a.v > 15 + np.maximum(0, abs(a.u + 14) - 9) * .6), .75 - (22 - a.v) / 20, IRON); a.barrel(-94, 20, 15); a.crate(104, 17); a.crate(100, 12); a.add('smithy')
+# 코어 탑: 다섯 조각이 꽂힐 둥근 고리
+a = Art(150, 268); w = 27 + np.maximum(0, 30 - a.v) * .5 + (a.v < 176) * 2; a.stones((abs(a.u) < w) & (a.v < 168) & (a.v > 0)); 
+for y in (30, 96, 162): a.solid((abs(a.u) < 34 - (y > 40) * 1) & (abs(a.v - y) < 4), .75 - a.u / 120 - (y - a.v) * .03, BRASS)
+a.door(0, 24, 40); a.window(0, 56, 12, 22); a.window(0, 118, 12, 22); a.cog(-31, 74, 13, 9); a.cog(-33, 97, 9, 8)
+for d in (-1, 1): a.beam(d * 22, 164, d * 34, 190, 5)
+d = np.hypot(a.u, a.v - 216); an = np.arctan2(a.v - 216, a.u); a.solid((d < 46) & (d > 36), .55 - a.u / 150 + (a.v - 216) / 160 + ((an * 5 / 2 / np.pi * 4) % 1 < .12) * -.3, BRASS)
+for i in range(5): q = math.pi / 2 + i * 2 * math.pi / 5; a.solid(np.hypot(a.u - math.cos(q) * 41, a.v - 216 - math.sin(q) * 41) < 8, .5, IRON); a.paint(np.hypot(a.u - math.cos(q) * 41, a.v - 216 - math.sin(q) * 41) < 5.4, col('14101c')[0])
+a.add('tower')
+# 언덕의 큰 풍차 (날개는 게임에서 돌려요)
+a = Art(150, 196); w = 27 + (150 - a.v) * .16; a.plaster((abs(a.u) < w) & (a.v > 16) & (a.v < 140), -44, 44, 140); a.stones((abs(a.u) < w + 2) & (a.v < 18) & (a.v > 0))
+for y, r in ((56, 41), (100, 34)): a.beam(-r, y, r, y, 5)
+for d in (-1, 1): a.beam(d * 42, 18, d * 29, 138, 4); a.beam(d * 36, 58, d * 8, 98, 3)
+q = (a.v - 138) / 46; a.solid((q > 0) & (abs(a.u) < 38 * np.sqrt(np.clip(1 - q * q, 0, 1))), .5 - a.u / 90 + q * .2 - ((a.u + 100) % 11 < 1) * .2, BRASS); a.solid((abs(a.u) < 40) & (abs(a.v - 139) < 4), .7 - a.u / 100, WOOD)
+a.door(0, 24, 40); a.window(0, 66, 14, 18); a.window(0, 108, 12, 14); a.cog(50, 30, 20, 11); a.cog(44, 62, 13, 9); a.barrel(-56); a.crate(-68, 13); a.flowers(-44, -16); a.add('windmill')
+a = Art(46, 62); a.lamp(-6); a.add('lamp')
+a = Art(74, 60)   # 우물
+a.beam(-22, 18, -22, 46); a.beam(22, 18, 22, 46); a.roof(-32, 32, 42, 14, RED, 8); a.beam(-20, 36, 20, 36, 3); a.beam(3, 24, 3, 36, 1.6); a.solid(a.rect(-3, 20, 8, 28), .5, WOOD); a.stones(a.rect(-27, 0, 27, 18)); a.solid(a.rect(-30, 17, 30, 21), .8 - a.u / 90, STONE); a.add('well')
+a = Art(84, 32); [a.solid(a.rect(x - 3.5, 0, x + 3.5, 26) & (a.v < 27 - abs(a.u - x)), .6 - (a.u - x) / 12 - (a.v % 9 < 1) * .1, WOOD) for x in range(-36, 40, 12)]; a.beam(-41, 16, 41, 16, 3); a.flowers(-40, 40); a.add('fence')
+a = Art(120, 150)   # 마을 문
+for x in (-44, 44): a.stones(a.rect(x - 12, 0, x + 12, 96), x); a.solid(a.rect(x - 15, 95, x + 15, 102), .8, STONE); a.solid(a.rect(x - 4, 102, x + 4, 114), .7 - (a.u - x) / 12, WOOD)
+a.beam(-52, 116, 52, 116, 8); a.cog(0, 118, 15, 10); a.add('arch')
+a = Art(44, 30); a.barrel(-10); a.crate(10); a.add('stuff')
+
+tw = 520; x = y = rh = 0; pos = []
+for n, s in sprites:
+    if x + s.w > tw: x = 0; y += rh; rh = 0
+    pos.append((n, s, x, y)); x += s.w; rh = max(rh, s.h)
+A = np.zeros((y + rh, tw, 4), np.uint8)
+for n, s, x, y in pos: A[y:y + s.h, x:x + s.w] = s.a; meta[n] = dict(r=[x, y, s.w, s.h], lit=[[round(v, 1) for v in q] for q in s.lit])
+Image.fromarray(A).save(DST + 'town.png')
+
+# ───────── 마을 사람들: 서 있는 모습 2장과 대화 그림 ─────────
+# 이름: (원본, 전신 자르기, 키, 얼굴 자르기) 자르기는 0~1 비율
+PEOPLE = dict(seoyun=('6bb50258', (0, 0, 1, 1), 61, (.06, 0, .98, .50)), moru=('bdbd9778', (0, 0, 1, 1), 72, (.02, 0, .98, .52)), daon=('fc24b858', (0, 0, 1, 1), 62, (.0, 0, .98, .56)), narae=('ff113a81', (.13, 0, .80, .765), 58, (.13, 0, .80, .46)), keeper=('3268e56b', (.1, 0, 1, .965), 63, (.12, 0, 1, .52)))
+P1, FW, FH, PW, PH = [], 72, 84, 88, 88; people = {}
+def cut(im, b): return im.crop((round(b[0] * im.width), round(b[1] * im.height), round(b[2] * im.width), round(b[3] * im.height)))
+def clean(im, board=False):   # 흰 테두리와 바닥 그림자를 지워요
+    a = np.asarray(im).copy(); lum = a[..., :3].astype(int); g = (lum.max(2) - lum.min(2) < 14) & (lum.mean(2) > 120) & (lum.mean(2) < 150); a[g, 3] = 0
+    if board: q = np.zeros_like(g); q[int(len(g) * .8):] = True; r, h, b = lum[..., 0], lum[..., 1], lum[..., 2]; a[q & ((b > r + 12) & (h > r) & (h > 70) | (lum.min(2) > 185)), 3] = 0; a[q & (abs(np.arange(g.shape[1]) - g.shape[1] * .56)[None] > g.shape[1] * .3), 3] = 0   # 보드를 지워요
+    ys, xs = np.where(a[..., 3] > 150); return Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
+N = np.zeros((FH + PH, max(FW * 2, PW) * len(PEOPLE), 4), np.uint8); step = max(FW * 2, PW)
+for i, (n, (k, body, tall, face)) in enumerate(PEOPLE.items()):
+    im = Image.open(glob.glob(SRC + k + '*')[0]).convert('RGBA'); f = clean(cut(im, body), n == 'narae'); w = f.width * tall / f.height
+    for j, q in enumerate((1, .975)):
+        c = shrink(f, w, tall * q, 34); o = Image.new('RGBA', (FW, FH)); o.paste(c, (round(FW / 2 - c.width / 2), FH - c.height), c); N[:FH, i * step + j * FW:i * step + (j + 1) * FW] = np.asarray(o)
+    h = clean(cut(im, face)); z = min(PW / h.width, PH / h.height); c = shrink(h, h.width * z, h.height * z, 40); o = Image.new('RGBA', (PW, PH)); o.paste(c, ((PW - c.width) // 2, PH - c.height), c); N[FH:, i * step:i * step + PW] = np.asarray(o); people[n] = i * step
+Image.fromarray(N).save(DST + 'people.png')
+json.dump(dict(art=meta, people=dict(x=people, w=FW, h=FH, pw=PW, ph=PH)), open(DST + 'town.json', 'w')); print(A.shape, N.shape)

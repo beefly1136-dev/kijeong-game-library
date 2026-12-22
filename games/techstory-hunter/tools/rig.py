@@ -55,3 +55,47 @@ class Cv:
 
 P = lambda p, a, l: (p[0] + math.sin(a) * l, p[1] + math.cos(a) * l)
 D = math.radians
+
+
+# ───────── 배경과 건물을 칠하는 도구 ─────────
+BAY = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - .47
+bay = lambda h, w: np.tile(BAY, (h // 4 + 1, w // 4 + 1))[:h, :w]
+col = lambda s: np.array(hexs(s), np.uint8)
+
+
+def ramp(v, pal, d=1.):   # 0~1 값을 팔레트 단계로 (단계 사이는 바둑판 디더)
+    p = col(pal); h, w = v.shape; return p[np.clip(np.floor(v * len(p) + bay(h, w) * d), 0, len(p) - 1).astype(int)]
+
+
+def noise(n, k, seed):   # 양끝이 이어지는 1차원 물결
+    r = np.random.default_rng(seed); x = np.arange(n) / n * 2 * np.pi; return sum(r.uniform(.5, 1) / (i + 1) ** .9 * np.sin(x * (i + 1) * k + r.uniform(0, 7)) for i in range(6))
+
+
+class Layer:
+    def __init__(s, w, h): s.w, s.h = w, h; s.a = np.zeros((h, w, 4), np.uint8); s.y, s.x = np.mgrid[0:h, 0:w] + .5
+    def paint(s, m, rgb): s.a[m, :3] = (rgb[m] if getattr(rgb, 'ndim', 1) == 3 else rgb); s.a[m, 3] = 255
+    def blobs(s, cs, pal, d=.8, lo=.12, leaf=0.):   # 공 여러 개를 겹쳐 구름·나뭇잎 덩어리를 만들어요 (양끝 이어짐)
+        z = np.full((s.h, s.w), -1.); t = np.zeros((s.h, s.w))
+        for cx, cy, r in cs:
+            for o in (-s.w, 0, s.w):
+                x0, x1, y0, y1 = int(max(0, cx + o - r)), int(min(s.w, cx + o + r + 1)), int(max(0, cy - r)), int(min(s.h, cy + r + 1))
+                if x0 >= x1 or y0 >= y1: continue
+                dx, dy = (s.x[y0:y1, x0:x1] - cx - o) / r, (s.y[y0:y1, x0:x1] - cy) / r; q = 1 - dx * dx - dy * dy; m = q > 0; h = np.sqrt(np.maximum(q, 0)); zz = h * r + cy * .35
+                up = m & (zz > z[y0:y1, x0:x1]); z[y0:y1, x0:x1][up] = zz[up]; t[y0:y1, x0:x1][up] = np.clip(.5 + (-dx * .42 - dy * .52 + h * .22 - .1) * .85, lo, .999)[up]
+        if leaf:   # 잎 무늬: 작은 조각마다 밝기를 조금씩 흔들어요
+            r = np.random.default_rng(len(cs)); k = r.uniform(-1, 1, (s.h // 2 + 2, s.w // 3 + 2)); yy, xx = np.mgrid[0:s.h, 0:s.w]; t = np.clip(t + k[yy // 2, (xx + (yy // 2 % 2)) // 3] * leaf, 0, .999)
+        s.paint(z > -1, ramp(t, pal, d))
+    def gear(s, cx, cy, r, teeth, pal, hub=.45, rot=0.):
+        d = np.hypot(s.x - cx, s.y - cy); an = np.arctan2(s.y - cy, s.x - cx) + rot; R_ = r * np.where(np.cos(an * teeth) > .05, 1, .84)
+        sp = (d < r * .66) & (d > r * .3) & (np.abs(((an * 5 / 2 / np.pi) % 1) - .5) < .34); m = (d < R_) & ~sp
+        t = np.clip(.5 + (-(s.x - cx) - (s.y - cy)) / r * .28 + np.where(d > r * .78, .12, 0) - np.where((d < r * .7) & (d > r * .62), .25, 0), 0, .99); s.paint(m, ramp(t, pal, .5))
+        s.paint((d < r * .12), col(pal)[0])
+    def save(s, path): Image.fromarray(s.a).save(path)
+
+
+def shrink(im, w, h, colors=26):
+    a = np.asarray(im).astype(float); a[..., :3] *= a[..., 3:] / 255
+    s = np.asarray(Image.fromarray(a.astype(np.uint8)).resize((max(1, round(w)), max(1, round(h))), Image.BOX)).astype(float)
+    al = s[..., 3:]; rgb = np.clip(s[..., :3] * 255 / np.maximum(al, 1), 0, 255); m = rgb.mean(axis=2, keepdims=True)
+    rgb = np.clip((rgb - 128) * 1.08 + 128 + (rgb - m) * .12, 0, 255).astype(np.uint8)
+    return Image.fromarray(np.dstack([np.asarray(Image.fromarray(rgb).quantize(colors, dither=0).convert('RGB')), np.where(al[..., 0] > 140, 255, 0).astype(np.uint8)]))
