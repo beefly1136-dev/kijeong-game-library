@@ -81,14 +81,16 @@ def boar(a, rear=0, down=0, stun=False):   # 증기 멧돼지는 원본 그림�
 
 add('boar', 'walk', [boar(i / 8 * 2 * math.pi) for i in range(8)])
 add('boar', 'hurt', [boar(.6, 3, 1, True)]); add('boar', 'atk', [boar(0, 6, 3), boar(.4, 7, 3)])
-n = len(cells)
-def gold(a):   # 황금 몬스터: 밝기만 남기고 금빛 팔레트로 바꿔요
-    l = (a[..., :3] @ [.3, .59, .11]); r = np.array(hexs('2a1420 6e3512 b56a17 eba52a ffd84e fff3a8 ffffff')); b = np.array([[0, 2], [3, 1]]) * 6 - 9
-    q = np.clip((l + np.tile(b, (H // 2, W // 2))) / 256 * 7, 0, 6).astype(int); return np.dstack([r[q].astype(np.uint8), a[..., 3]])
-cells += [gold(c) for c in cells]
+def tint(a, pal, grain=0, gamma=1.):   # 재료 바꾸기: 밝기만 남기고 재료의 팔레트로 칠해요
+    l = ((a[..., :3] @ [.3, .59, .11]) / 256) ** gamma; r = np.array(hexs(pal)); b = (np.array([[0, 2], [3, 1]]) * 6 - 9) / 256; yy, xx = np.mgrid[0:H, 0:W]
+    if grain: l = np.where(l > .2, l + grain * np.sign(np.sin(yy * 1.25 + np.sin(xx * .16) * 2.2)), l)   # 나뭇결
+    q = np.clip((l + np.tile(b, (H // 2, W // 2))) * len(r), 0, len(r) - 1).astype(int); return np.dstack([r[q].astype(np.uint8), a[..., 3]])
+base = list(cells); variants = {}
+for name, *arg in (('gold', '2a1420 6e3512 b56a17 eba52a ffd84e fff3a8 ffffff'), ('steel', '161c2c 2e3a55 52627f 7f92ae b1c1d4 e2ecf4 ffffff'), ('wood', '24130f 4c2a1a 74441f 9c6430 c58a48 e2b571 f3d7a0', .07), ('plastic', '3a1040 8a1f7a d8389c ff66b4 ff9dcf ffd3ea ffffff', 0, .85), ('hot', '3a0a14 8a1420 d8301c ff6a1c ffa72e ffe06a ffffff', 0, .8)):
+    variants[name] = len(cells); cells += [tint(c, *arg) for c in base]
 cols = 12; rows = -(-len(cells) // cols); A = np.zeros((rows * H, cols * W, 4), np.uint8)
 for i, c in enumerate(cells): A[i // cols * H:(i // cols + 1) * H, i % cols * W:(i % cols + 1) * W] = c
-Image.fromarray(A).save(DST + 'mon.png'); mon = dict(w=W, h=H, ox=OX, oy=OY, cols=cols, gold=n, anim=meta)
+Image.fromarray(A).save(DST + 'mon.png'); mon = dict(w=W, h=H, ox=OX, oy=OY, cols=cols, variants=variants, anim=meta)
 
 # ───────── 배경 ─────────
 BAY = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - .47
@@ -164,6 +166,17 @@ e = 17 + noise(W2, 9, 8) * 2.2 + (np.arange(W2) % 7 < 3) * 3; dp = e[None] - q.y
 bl = np.random.default_rng(2).integers(0, 6, W2); q.paint((q.y <= 7) & (7 - q.y < bl[None]) , ramp(np.clip((7 - q.y) / 8 + .5, 0, .99), '4c9f3a 7cc23e b4e052 e4f588', .5)); q.save('ground.png')
 p = Layer(48, 26); hh = np.minimum(24, 20 + 2 * np.sin(p.x / 48 * 6.28 * 3)); p.paint((p.y > 5) & (p.y < hh), ramp(np.clip(1 - p.y / 26 + ((p.x % 16) < 1.2) * -.4, 0, .99), '2b1a22 4d2c22 7a4a28 a86f34 cf9a4c', .6))
 p.paint((p.y >= hh) & (p.y < hh + 1), col('1b1218')[0]); p.paint((p.y > 4) & (p.y < 9 + (p.x % 5 < 2) * 2), ramp(np.clip(1.05 - (p.y - 4) / 8, 0, .99), '1f5a3a 4c9f3a 7cc23e b4e052 e4f588', .7)); p.save('plat.png')
+# 계곡 아래와 광산 벽
+v = Layer(320, 300); v.paint(v.y < 999, ramp(np.clip(v.y / 300, 0, .99), '2f7f6a 276f66 205d60 1a4a58 163a4c 122c40 0e2034', .9))
+for i in range(5): v.blobs([(x, 40 + i * 52 + rng.uniform(-10, 10), rng.uniform(12, 24)) for x in np.arange(0, 320, 14.)], ['1a5450 23685a 2f7f62 419a68', '184a4e 1f5c58 296f5e 358264', '153f4a 1b4f54 22605a 2b7060', '123444 17424c 1c5052 236058', '0f2a3c 133644 17424a 1c4e50'][i], .7, leaf=.1)
+v.save('ravine.png')
+m = Layer(320, 190); m.paint(m.y < 999, col('1a1420')[0]); m.blobs([(rng.uniform(0, 320), rng.uniform(0, 190), rng.uniform(9, 24)) for _ in range(260)], '1c1622 262030 332a3e 41364c 50435a', .8)
+for x in (40, 200): m.gear(x + 60, 80, 34, 12, '241b2c 30253a 3c3046 483a52')
+for x in (12, 172):
+    for bx, by, bw, bh in ((x, 0, 10, 190), (x + 96, 0, 10, 190), (x - 8, 14, 122, 11)): m.paint((m.x > bx - 1) & (m.x < bx + bw + 1) & (m.y > by - 1) & (m.y < by + bh + 1), col('160e14')[0]); m.paint((m.x > bx) & (m.x < bx + bw) & (m.y > by) & (m.y < by + bh), ramp(np.clip(.7 - ((m.x - bx) / bw if bh > bw else (m.y - by) / bh) * .6 + np.sin((m.y if bh > bw else m.x) * .4 + m.x * (bh > bw)) * .08, 0, .99), '2e1c1c 472a22 63402a 7e5636', .7))
+    m.blobs([(x + 52 + rng.uniform(-9, 9), 186 - rng.uniform(0, 9), rng.uniform(3, 6)) for _ in range(9)], '14506e 1f86a8 46c4dc a8f4ff', .4)
+    d = np.hypot(m.x - x - 53, m.y - 42); q = d < 46; m.a[q, :3] = np.clip(m.a[q, :3] * (1 + ((np.floor((1 - d[q] / 46 + bay(190, 320)[q] * .12) * 4) / 4)[:, None] * np.array([1.3, .95, .4]))), 0, 255); m.paint((abs(m.x - x - 53) < 5) & (abs(m.y - 40) < 7), col('2b1a22')[0]); m.paint((abs(m.x - x - 53) < 4) & (abs(m.y - 40) < 6), col('ffc23c')[0]); m.paint((abs(m.x - x - 53) < 2) & (abs(m.y - 40) < 3), col('fff6c0')[0]); m.paint((abs(m.x - x - 53) < 1) & (m.y > 25) & (m.y < 34), col('2b1a22')[0])
+m.save('mine.png')
 w = Layer(56, 92)   # 풍차 몸통 (날개는 게임에서 돌려요)
 wd = 12 + (w.y - 16) * .13; w.paint((w.y > 16) & (abs(w.x - 28) < wd + 1), col('2b1a22')[0]); w.paint((w.y > 16) & (abs(w.x - 28) < wd), ramp(np.clip(.62 - (w.x - 28) / wd * .4 - ((w.y % 9) < 1) * .12, 0, .99), '8a5a4a b98a68 dcb888 f4dcae fff2d0', .5))
 w.paint((w.y > 2) & (w.y < 19) & (abs(w.x - 28) < (w.y - 1) * .95 + 1), col('3a1620')[0]); w.paint((w.y > 4) & (w.y < 18) & (abs(w.x - 28) < (w.y - 3) * .95), ramp(np.clip(.6 - (w.x - 28) / 16 * .5, 0, .99), '7a2030 a8323a d8543f ff8a5c', .6))

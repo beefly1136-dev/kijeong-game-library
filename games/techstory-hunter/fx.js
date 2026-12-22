@@ -4,7 +4,7 @@ const FX = (() => {
   const c = s => s.split(' ').map(h => { const n = parseInt(h, 16); return (255 << 24 | (n & 255) << 16 | (n & 0xff00) | n >> 16) >>> 0; });
   const PAL = {   // 밝은 색 → 어두운 색
     slash: c('ffffff e2fbff a4e6ff 5ab4f4 2f6fd0 1f3c8c'), hot: c('ffffff fff6b0 ffd23e ff9420 e2481c 8a1c2c'), steam: c('ffffff eef5fb cfdcea a3b7cf 7189ab 4b5c80'),
-    cyan: c('ffffff c9ffff 6ff4ff 22c0f0 1572cc 14357c'), gold: c('ffffff fff8c4 ffe066 f0a72c b0641a 5e3018'), red: c('ffffff ffd0b0 ff8a6a e8404a a01c40 541030'), green: c('ffffff e6ffc0 a8f060 4cc850 1e8a50 14503c'),
+    cyan: c('ffffff c9ffff 6ff4ff 22c0f0 1572cc 14357c'), gold: c('ffffff fff8c4 ffe066 f0a72c b0641a 5e3018'), red: c('ffffff ffd0b0 ff8a6a e8404a a01c40 541030'), pink: c('ffffff ffd3ea ff9dcf ff66b4 d8389c 8a1f7a'), wood: c('fff2d0 f3d7a0 e2b571 c58a48 8f5532 4c2a1a'), green: c('ffffff e6ffc0 a8f060 4cc850 1e8a50 14503c'),
   };
   const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
   let w = 1, h = 1, buf, img, cv, g, list = [], cx = 0, cy = 0, dirty = false;
@@ -80,6 +80,9 @@ const FX = (() => {
       const k = PAL.cyan, y = e.y - cy - (t < .5 ? (1 - t * t * 4) * 330 : 0), x = e.x - cx, W = 11, H = 92; if (t > .5 && dith(x | 0, (t * 30) | 0) < 0) return;
       each(x - W, y - H, x + W, y, (X, Y) => { if (dith(X, Y) < (t - .62) * 2.7) return 0; const u = X - (x - W | 0), v = Y - (y - H | 0), edge = u < 3 || u > W * 2 - 4, dgl = Math.abs((v % 20) - u * 20 / (W * 2)) < 1.8 || Math.abs((v % 20) - 20 + u * 20 / (W * 2)) < 1.8; if (!edge && !dgl && v > 3 && v < H - 4) return dith(X, Y) < .3 ? k[5] : 0; return k[u < 1 || v < 1 ? 0 : u < 3 || v < 4 ? 1 : dgl ? 3 : 2]; });
       if (t < .5) for (let i = 0; i < 6; i++) line(x - W + i * 4, y - H - 6, x - W + i * 4, y - H - 20 - hash(i + e.seed) * 40, k[3 + (i & 1)]);
+    },
+    blade(e, t) {   // 돌아가는 톱날
+      const x0 = e.x - cx, y0 = e.y - cy, r = e.r, a0 = t * 5 + e.seed; each(x0 - r - 3, y0 - r - 3, x0 + r + 3, y0 + r + 3, (x, y) => { const dx = x + .5 - x0, dy = y + .5 - y0, d = Math.hypot(dx, dy), a = ((Math.atan2(dy, dx) + a0) / 6.2832 * 14 % 1 + 1) % 1, R = r + (1 - a) * 4; if (d > R) return 0; if (d > R - 1.2) return PAL.steam[5]; if (d < 3) return PAL.steam[5]; if (d < 6) return PAL.gold[2]; return PAL.steam[d > r - 3 ? 0 : hash(Math.floor(a * 3 + d / 4)) > .6 ? 1 : 2]; });
     },
     hammer(e, t) {   // 하늘에서 내려오는 거대한 증기 망치
       const y = e.y - cy - (t < .36 ? (1 - (t / .36) ** 3) * 420 : 0), x = e.x - cx, P = [PAL.gold, PAL.hot], W = 74, H = 66; if (t > .6 && dith((t * 99) | 0, 0) < 0) return;
