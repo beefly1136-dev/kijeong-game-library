@@ -98,6 +98,21 @@ def sway(i, k=3.2):   # 위쪽일수록 크게 흔들려요
     for y in range(h): o[y] = np.roll(a[y], round(s * (1 - y / h) ** 1.4), axis=0)
     return cell(Image.fromarray(o)).done()
 add('vine', 'walk', [sway(i) for i in range(8)]); add('vine', 'hurt', [tilt(vn, 0, 0, 0, 1.08, .86)]); add('vine', 'atk', [sway(6, 7), tilt(vn, -9, 2, 6, 1.06, .97)])
+# 등대 도시의 몬스터: 거미 로봇, 이진수 젤리, 화면 로봇
+sp, jl, tv = pull('d8317b04', (314, 430, 544, 610), 34), pull('d8317b04', (553, 395, 770, 600), 38), pull('d8317b04', (774, 290, 1160, 620), 62, 40)
+def crawl(i):   # 다리 끝이 좌우로 엇갈려 움직여요
+    a = np.asarray(sp); o = np.zeros_like(a); h, w = a.shape[:2]; s = math.sin(i / 8 * 2 * math.pi)
+    for x in range(w): d = abs(x - w / 2) / (w / 2); o[:, x] = np.roll(a[:, x], round(s * 2.6 * max(0, d - .35) * (1 if x < w / 2 else -1)), axis=0)
+    return cell(Image.fromarray(o), -1 - abs(s)).done()
+add('spider', 'walk', [crawl(i) for i in range(8)]); add('spider', 'hurt', [tilt(sp, 0, 0, 0, 1.1, .74)]); add('spider', 'atk', [tilt(sp, 0, 0, -3, 1.08, .8), tilt(sp, -14, -3, 5)])
+jq = lambda q, dy=0: tilt(jl, 0, dy, 0, (2 - q) ** .8, q)
+add('slime', 'walk', [jq(1), jq(.86), jq(1.06, -4), jq(1.12, -9), jq(1.04, -9), jq(1, -4), jq(.8), jq(.92)]); add('slime', 'hurt', [jq(.76)]); add('slime', 'atk', [jq(.74), jq(1.18, -6)])
+def screen(i, dx=0, q=0, dim=0):   # 몸은 까딱이고 두 손은 따로 떠다녀요
+    a = np.asarray(tv).copy(); w = a.shape[1]; L, R_ = int(w * .19), int(w * .775); s = math.sin(i / 8 * 2 * math.pi); body, hl, hr = a.copy(), a[:, :L], a[:, R_:]; body[:, :L] = 0; body[:, R_:] = 0
+    if dim: k = (body[..., 3] > 0) & (np.mgrid[0:a.shape[0], 0:w][0] % 3 == 0); body[k, :3] = body[k, :3] // 2 + 90
+    c = Cv(); x0 = OX - w / 2 + dx; y0 = OY - a.shape[0] + 1; b = Image.fromarray(body).rotate(q, Image.NEAREST, center=(w / 2, a.shape[0])); c.stamp(b, x0, y0 + round(abs(s)))
+    c.stamp(Image.fromarray(hl), x0 + (4 if q else 0), y0 + round(s * 3) - (6 if q else 0)); c.stamp(Image.fromarray(hr), x0 + R_ - (4 if q else 0), y0 - round(s * 3) - (6 if q else 0)); return c.done()
+add('tv', 'walk', [screen(i) for i in range(8)]); add('tv', 'hurt', [screen(2, -2, 9, 1)]); add('tv', 'atk', [screen(0, -1, 4), screen(4, 3, -7)])
 def tint(a, pal, grain=0, gamma=1.):   # 재료 바꾸기: 밝기만 남기고 재료의 팔레트로 칠해요
     l = ((a[..., :3] @ [.3, .59, .11]) / 256) ** gamma; r = np.array(hexs(pal)); b = (np.array([[0, 2], [3, 1]]) * 6 - 9) / 256; yy, xx = np.mgrid[0:H, 0:W]
     if grain: l = np.where(l > .2, l + grain * np.sign(np.sin(yy * 1.25 + np.sin(xx * .16) * 2.2)), l)   # 나뭇결
@@ -181,5 +196,48 @@ w.paint((abs(w.x - 28) < 5) & (w.y > 74), col('4a2a20')[0]); w.gear(28, 50, 9, 8
 # 코어 이터: 새로 그린 그림을 게임 크기의 도트로 줄여요
 im = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src/eater.webp')).convert('RGBA'); a = np.asarray(im).astype(int).copy(); r, g, b = a[..., 0], a[..., 1], a[..., 2]; m = (r > g + 18) & (b > g + 6) & (r >= b) & (r < 170); a[m, 0] = g[m] + 6; a[m, 2] = g[m] + 8   # 전선에 물든 배경색 빼기
 im = Image.fromarray(a.astype(np.uint8)); im = im.crop(im.getbbox()); shrink(im, 330, 330 * im.height / im.width, 220).save(DST + 'eater.png')
-open(DST + 'sheets.js', 'w').write('// tools/make_*.py 가 만든 파일이에요. 손으로 고치지 마세요.\nconst SHEETS = ' + json.dumps(dict(hero=json.load(open(DST + 'hero.json')), mon=mon, mills=mills, town=json.load(open(DST + 'town.json')))) + ';\n')
+# ── 등대 도시 ──
+nb = Layer(640, 520); v = nb.y / 520; nb.paint(v < 2, ramp(np.clip(v, 0, .999), '0b0a24 100f30 17143f 221a52 32226a 4a2c80 6c3a8e 98508c', .9)); r5 = np.random.default_rng(12)
+for i in range(150):
+    x, y = r5.integers(0, 640), int(r5.uniform(0, 1) ** 1.4 * 400); c5 = [(255, 255, 255), (190, 200, 255), (255, 214, 240)][r5.integers(3)]; nb.a[y, x, :3] = c5
+    if i % 13 == 0:
+        for d in (-1, 1): nb.a[y, (x + d) % 640, :3] = nb.a[min(519, max(0, y + d)), x, :3] = [q * 2 // 3 for q in c5]
+mx, my = 470, 110; d = np.hypot(nb.x - mx, nb.y - my); nb.paint(d < 24, ramp(np.clip(.8 - (nb.x - mx + nb.y - my) / 90 + np.sin(nb.x * .6 + nb.y * .3) * .05, 0, .99), 'a898d8 cabcf0 ece4ff ffffff', .5)); nb.save(DST + 'night.png')
+def towers(seed, n, W0, H0, lo, hi, body, wins, neon, den):   # 창이 켜진 빌딩 숲. 앞줄일수록 밝고 자세해요
+    k = Layer(W0, H0); r6 = np.random.default_rng(seed); step = W0 / n
+    for i in r6.permutation(n):
+        cx = i * step + r6.uniform(-14, 14); wd = r6.uniform(.42, .72) * step; top = H0 - r6.uniform(lo, hi); kind = r6.integers(4); nc = col(neon[r6.integers(len(neon))])[0]; wc = [col(c)[0] for c in wins]; gx, gy = r6.integers(5, 8), r6.integers(7, 10); sd = r6.integers(999)
+        for o in (-W0, 0, W0):
+            u, t = k.x - cx - o, k.y - top; edge = wd - np.where(t < 26, (26 - np.floor(t / 13) * 13) * (.45 if kind == 1 else .16), 0) if kind in (1, 2) else wd; m = (abs(u) < edge) & (t > (abs(u) * .5 if kind == 3 else 0)); k.paint((abs(u) < edge + 1) & (t > (abs(u) * .5 if kind == 3 else 0) - 1.2), col(body.split()[0])[0])
+            k.paint(m, ramp(np.clip(.62 - u / wd * .34 - t / H0 * .3, 0, .99), body, .7)); a, b = np.floor((u + 400) / gx), np.floor(t / gy); h1 = np.sin(a * 12.99 + b * 78.2 + sd) * 43758.5; h1 -= np.floor(h1); w = m & (t > 8) & (abs(u) < edge - 4) & ((u + 400) % gx < gx - 3) & (t % gy < gy - 4)
+            k.paint(w & (h1 < den), wc[0]); k.paint(w & (h1 < den * .55), wc[1]); k.paint(w & (h1 < den * .2), wc[2]); k.paint(w & (h1 > .93), col(body.split()[0])[0])
+            if kind == 0: k.paint((abs(u - wd * .4) < 1) & (t > -26) & (t < 1), col(body.split()[1])[0]); k.paint((abs(u - wd * .4) < 2) & (abs(t + 26) < 2), col('ff5a6a')[0])
+            if kind == 2: k.paint(m & (abs(abs(u) - edge + 3) < 1) & (t > 12), nc)
+            if kind == 1 and lo > 90:   # 그림만 있는 네온 간판
+                q, z = abs(u + wd * .1), abs(t - 52); k.paint((q < 13) & (z < 11), col('120e28')[0]); k.paint((q < 13) & (z < 11) & ((q > 11.4) | (z > 9.4)), nc); g5 = sd % 3; k.paint([(np.hypot(q, z) < 6) & (np.hypot(q, z) > 3.6), (abs(z - np.floor(q / 2.6)) < 1.1) & (q < 8), (q < 7) & (np.floor((u + 400) / 3) % 2 < 1) & (t - 52 > -7 + (np.floor((u + 400) / 3) * 5 % 9)) & (z < 7)][g5], nc)
+    return k
+towers(3, 22, 1024, 260, 60, 170, '241c56 2c2468 372c7c 453690', ('6a5ac0', '8f7ae0', 'e0b0ff'), ('c86aff', '5ad0ff'), .3).save(DST + 'city1.png')
+k = towers(8, 15, 1280, 300, 96, 236, '0e0c26 16133a 1f1a4c 2b2360 3a2e78', ('3f6ac0', 'ffb45a', 'fff0b0'), ('ff5ac8', '4fe8ff', 'ffc23c', '9a7aff'), .42)
+for y0 in (196,):   # 빌딩 사이를 지나는 고가 선로
+    m = (k.y > y0) & (k.y < y0 + 8); k.paint(m, ramp(np.clip(.9 - (k.y - y0) / 9, 0, .99), '16133a 2b2360 4a3c90 7a6ac8', .5)); k.paint((k.y > y0 + 7) & (k.y < y0 + 9), col('0e0c26')[0]); k.paint((k.y > y0 + 8) & (k.x % 128 < 9), ramp(np.clip(.8 - (k.x % 128) / 9, 0, .99), '0e0c26 1f1a4c 3a2e78', .5)); k.paint((k.y > y0 + 2) & (k.y < y0 + 4) & (k.x % 16 < 8), col('4fe8ff')[0])
+k.save(DST + 'city2.png')
+q = Layer(256, 96); r7 = np.random.default_rng(6); q.paint(q.y > 6, ramp(np.clip(.6 - q.y / 150, 0, .99), '0f0d24 171432 201c44 2c2658 3a336e', .7)); br, bk = np.floor((q.y - 26) / 12), 0; bx = q.x + (br % 2) * 16
+q.paint((q.y > 26) & (((q.y - 26) % 12 < 1) | (bx % 32 < 1)), col('0f0d24')[0]); q.paint((q.y > 27) & ((q.y - 26) % 12 >= 1) & ((q.y - 26) % 12 < 2) & (bx % 32 > 1), col('443c80')[0])
+for x0, y0, c7 in ((20, 44, '4fe8ff'), (148, 68, 'ff5ac8')):   # 바닥 속 전선과 관
+    pth = y0 + np.where((q.x > x0 + 40) & (q.x < x0 + 90), 10, 0); q.paint(abs(q.y - pth) < 3, col('0f0d24')[0]); q.paint(abs(q.y - pth) < 1.2, col(c7)[0]); q.paint((abs(q.y - pth) < 1.2) & (q.x % 32 < 18), col('2b2360')[0])
+q.paint((q.y > 5) & (q.y < 26), ramp(np.clip(1 - (q.y - 6) / 26 + ((q.x % 64) < 1.5) * -.5 + np.sin(q.x * .9 + q.y * 2.1) * .02, 0, .99), '2a2650 3c3870 565294 7672b4 a09cd4', .5)); q.paint((q.y > 5) & (q.y < 8), col('d8d4ff')[0]); q.paint((q.y > 12) & (q.y < 15) & (q.x % 64 > 10) & (q.x % 64 < 54), col('2a2650')[0]); q.paint((q.y > 13) & (q.y < 14.6) & (q.x % 64 > 11) & (q.x % 64 < 53), col('4fe8ff')[0]); q.paint((q.y > 25) & (q.y < 27), col('0f0d24')[0]); q.save(DST + 'street.png')
+q = Layer(48, 26); q.paint((q.y > 4) & (q.y < 20), ramp(np.clip(1 - (q.y - 4) / 17 + (q.x % 24 < 1) * -.4, 0, .99), '1b1740 2f2a60 4c4688 746eb0', .5)); q.paint((q.y > 4) & (q.y < 7), col('d8d4ff')[0]); q.paint((q.y > 11) & (q.y < 14), col('ff9a3c')[0]); q.paint((q.y > 11) & (q.y < 14) & (q.x % 12 < 5), col('1b1740')[0]); q.paint((q.y > 19) & (q.y < 21), col('0d0b20')[0]); q.paint((q.y >= 21) & (q.y < 24) & (abs(q.x - 24) < 14), col('4fe8ff')[0]); q.save(DST + 'steel.png')
+# 도시 대장: 머리와 두 포를 따로 떼어 게임에서 띄워 움직여요
+from PIL import ImageDraw
+src = Image.open(glob.glob(SRC + '0e4ce68d*')[0]).convert('RGBA'); parts = [
+    [(370, 225), (395, 232), (400, 252), (480, 212), (560, 210), (650, 214), (690, 245), (770, 222), (800, 235), (796, 262), (745, 300), (800, 350), (846, 400), (842, 480), (800, 532), (742, 548), (715, 578), (690, 622), (612, 655), (656, 690), (656, 740), (620, 782), (530, 792), (500, 812), (400, 762), (384, 690), (386, 652), (342, 662), (326, 632), (336, 580), (290, 530), (250, 470), (244, 410), (270, 360), (300, 312), (355, 268)],
+    [(30, 672), (60, 610), (200, 535), (275, 545), (298, 590), (295, 650), (250, 712), (184, 722), (172, 776), (120, 786), (60, 768), (72, 742), (34, 706)], [(684, 760), (700, 690), (712, 650), (780, 590), (860, 535), (880, 560), (940, 535), (978, 560), (990, 620), (960, 712), (922, 730), (910, 780), (870, 792), (830, 836), (755, 828), (748, 800), (700, 796)]]
+out = Image.new('RGBA', (260, 130)); boss, px = [], 0
+for pts in parts:
+    mk = Image.new('L', src.size); ImageDraw.Draw(mk).polygon(pts, fill=255); a = np.asarray(src).copy(); a[..., 3] = np.where((np.asarray(mk) > 0) & (a[..., 3] > 200), 255, 0)
+    lt = (a[..., :3].min(axis=2) > 95) & (a[..., 2] > 150); lt[330:560, 690:850] = False; gone = a[..., 3] == 0   # 가장자리에 묻은 밝은 고리 조각을 지워요
+    for _ in range(40): e9 = np.pad(gone, 1); gone |= lt & (e9[:-2, 1:-1] | e9[2:, 1:-1] | e9[1:-1, :-2] | e9[1:-1, 2:])
+    a[gone] = 0; im = Image.fromarray(a); im = im.crop(im.getbbox()); im = shrink(im, im.width * .208, im.height * .208, 60); a = np.asarray(im); on = np.pad(a[..., 3] > 0, 1); f5 = np.zeros((*on.shape, 4), np.uint8); f5[1:-1, 1:-1] = a; e5 = np.pad(on, 1); ring = (e5[:-2, 1:-1] | e5[2:, 1:-1] | e5[1:-1, :-2] | e5[1:-1, 2:]) & ~on; f5[ring] = (*OUT, 255); im = Image.fromarray(f5); out.paste(im, (px, 0)); boss.append([px, 0, im.width, im.height]); px += im.width + 2
+out.crop((0, 0, px, max(b[3] for b in boss))).save(DST + 'boss.png')
+open(DST + 'sheets.js', 'w').write('// tools/make_*.py 가 만든 파일이에요. 손으로 고치지 마세요.\nconst SHEETS = ' + json.dumps(dict(hero=json.load(open(DST + 'hero.json')), mon=mon, mills=mills, boss=boss, town=json.load(open(DST + 'town.json')))) + ';\n')
 os.remove(DST + 'hero.json'); os.remove(DST + 'town.json')

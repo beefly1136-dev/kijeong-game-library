@@ -1,4 +1,4 @@
-// 손으로 푸는 문제 세 가지: 신호 잇기(정보통신), 유전자 재조합(생명), 현수교 놓기(건설).
+// 손으로 푸는 문제: 신호 잇기와 등대 불빛(정보통신), 유전자 재조합(생명), 현수교 놓기(건설), 배달 길 찾기(수송).
 // 화면 가운데 판에서 풀고, 정해 둔 정답 자리 없이 계산한 결과로 되는지 안 되는지 갈려요.
 function makeLabs(E) {
   const { box, text, panel, shade, key, FX, SND } = E, INK = '#1b1220', W = 300, HH = 168, clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let L = null, X = 0, Y = 0;
@@ -112,12 +112,97 @@ function makeLabs(E) {
     },
   };
 
-  const ALL = { sig, gene, cable };
+  // ───── 등대 불빛: 약속한 부호로 말을 보내고, 잡음 섞인 답장을 기준선으로 읽어요 ─────
+  // 부호표와 잡음은 열 때마다 바뀌어요. 보낸 부호는 부호표로 그대로 풀어서 건너편이 읽은 말을 보여 줘요
+  const WORDS = ['전차', '배', '출발', '멈춤'], WX = 12, WY = 16, WH = 86, SLOT = 46, LX = i => 136 + i * 24 + (i > 2 ? 14 : 0), LY = 98;
+  const glyph = (k, x, y) => {
+    if (k === 0) { box(x - 11, y - 7, 23, 13, INK); box(x - 10, y - 6, 21, 11, '#e8794a'); box(x - 10, y - 6, 21, 3, '#ffb68a'); for (const q of [-7, -1, 5]) box(x + q, y - 2, 4, 4, '#d9ffff'); box(x - 8, y + 6, 5, 2, '#cfdcea'); box(x + 4, y + 6, 5, 2, '#cfdcea'); }
+    else if (k === 1) { box(x - 1, y - 9, 2, 10, '#cfdcea'); for (let i = 0; i < 8; i++) box(x + 1, y - 9 + i, i, 1, '#fff'); for (let i = 0; i < 6; i++) box(x - 11 + i, y + 1 + i, 23 - i * 2, 1, i < 2 ? '#8fd4ff' : '#3f8fd6'); }
+    else if (k === 2) { box(x - 9, y - 2, 10, 5, '#8cf07a'); for (let i = 0; i < 9; i++) box(x + 1 + i, y - 8 + i, 1, 17 - i * 2, '#8cf07a'); }
+    else if (k === 3) for (let i = -8; i <= 8; i++) { const w = 8 - Math.max(0, Math.abs(i) - 4); box(x - w, y + i, w * 2 + 1, 1, Math.abs(i) < 2 && 1 ? '#fff' : '#ff6a5a'); }
+    else text('?', x, y - 7, { a: 'c', b: 1, c: '#ff8a7a' });
+  };
+  const bulb = (x, y, on, r = 7) => { if (on) for (const [k, a] of [[r + 6, '#ffe06622'], [r + 3, '#ffe06644']]) disc(x, y, k, a); disc(x, y, r + 1, INK); disc(x, y, r, on ? '#ffe066' : '#3a3f63'); disc(x - 2, y - 2, Math.max(1, r / 3 | 0), on ? '#fff' : '#5c628c'); box(x - 3, y + r + 1, 7, 4, '#77859f'); };
+  const lamp = {
+    open() {
+      const all = [1, 2, 3, 4, 5, 6].sort(() => Math.random() - .5).slice(0, 4).map(n => [n >> 2 & 1, n >> 1 & 1, n & 1]), back = [...all[1], ...all[3]], r = (a, b) => a + Math.random() * (b - a); let one = 0, zero = 0; const lv = back.map(b => b ? (one++ ? r(.68, .88) : .6) : zero++ ? r(.12, .3) : .39);
+      return { st: 'send', code: all, bit: [0, 0, 0, 0, 0, 0], cur: 0, back, lv, wave: lv.map(v => Array.from({ length: SLOT }, () => clamp(v + (Math.random() - .5) * .26, .02, .98))), T: .2, tm: 0, ok: 0, note: '' };
+    },
+    read: (o, b) => [0, 3].map(i => o.code.findIndex(c => c.every((v, k) => v === b[i + k]))), bits: o => o.lv.map(v => v > o.T ? 1 : 0),
+    tog(o, i) { o.bit[i] ^= 1; o.cur = i; o.note = ''; SND.play(o.bit[i] ? 'pick' : 'pop'); },
+    go(o) { if (o.st !== 'send') return; o.st = 'flash'; o.tm = 0; o.n = -1; o.note = ''; SND.play('charge'); },
+    step(o, dt) {
+      if (o.end) return; o.tm += dt;
+      if (o.st === 'flash') { const n = Math.min(6, o.tm / .3 | 0); if (n !== o.n) { o.n = n; if (o.bit[n]) SND.play('orb', n * 2); } if (o.tm > 2 && !o.got) { o.got = lamp.read(o, o.bit); const ok = o.got[0] === 0 && o.got[1] === 2; SND.play(ok ? 'level' : 'no'); o.good = ok; o.note = ok ? '건너편이 우리 말을 알아들었어요' : o.got.includes(-1) ? '부호표에 없는 부호가 있어요' : `건너편에는 '${WORDS[o.got[0]]} ${WORDS[o.got[1]]}'으로 읽혔어요`; } if (o.tm > 3.9) { const ok = o.good; o.good = false; o.got = null; o.st = ok ? 'read' : 'send'; o.tm = 0; o.note = ''; } }
+      else if (o.st === 'read') { const d = (key.jump ? 1 : 0) - (key.d ? 1 : 0); if (d) o.T = clamp(o.T + d * .42 * dt, .04, .96); const b = lamp.bits(o), ok = b.every((v, i) => v === o.back[i]); if (d || o.drag) { o.ok = 0; o.note = ''; o.moved = true; } else if (ok) { o.note = ''; if ((o.ok += dt) > .8) win(); } else if (o.moved) o.note = b.some((v, i) => v && !o.back[i]) ? '잡음까지 켜짐으로 읽었어요' : '약한 빛을 꺼짐으로 읽었어요'; }
+    },
+    key(o, k) { if (o.st !== 'send') return; if (k === 'l' || k === 'r') { o.cur = (o.cur + (k === 'r' ? 1 : 5)) % 6; SND.play('pop'); } else if (k === 'atk') lamp.tog(o, o.cur); else if (k === 's0') lamp.go(o); },
+    ptr(o, x, y, s) { if (s === 2) { o.drag = false; return; } if (o.st === 'send' && s === 0) { if (y > Y + HH + 20) { if (Math.abs(x - E.vw / 2) < 60) lamp.go(o); return; } const i = [0, 1, 2, 3, 4, 5].find(i => Math.abs(x - X - LX(i)) < 12 && Math.abs(y - Y - LY) < 24); if (i !== undefined) lamp.tog(o, i); } else if (o.st === 'read') { if (s === 0 && y > Y - 6 && y < Y + HH) o.drag = true; if (o.drag) o.T = clamp((Y + WY + WH - y) / WH, .04, .96); } },
+    draw(o) {
+      box(X + 4, Y + 4, W - 8, HH - 8, '#15143a'); let a, b;
+      if (o.st !== 'read') {
+        a = '불빛으로 전차를 불러요'; b = o.st === 'flash' ? '' : E.touch ? '부호표를 보고 전구를 눌러 켜고 꺼요' : '부호표를 보고 전구를 누르거나, 좌우로 고르고 Z를 눌러요'; panel(X + 9, Y + 9, 98, HH - 18, '#241d4c', '#8a7ad8');
+        o.code.forEach((c, i) => { const y = Y + 30 + i * 36; glyph(i, X + 27, y); c.forEach((v, k) => bulb(X + 54 + k * 18, y - 1, v, 5)); });
+        [0, 2].forEach((k, i) => { const x = X + 160 + i * 86; glyph(k, x, Y + 26); text(WORDS[k], x, Y + 40, { a: 'c', b: 1 }); if (o.got) { const ok = o.got[i] === k; panel(x - 20, Y + 122, 40, 32, ok ? '#1e4a34' : '#4a1e2c', ok ? '#8cf07a' : '#ff8a7a'); glyph(o.got[i], x, Y + 138); } });
+        for (const x of [124, 210]) { box(X + x, Y + 74, 72, 1, '#6a60b4'); box(X + x, Y + 74, 1, 4, '#6a60b4'); box(X + x + 71, Y + 74, 1, 4, '#6a60b4'); }
+        o.bit.forEach((v, i) => { const on = o.st === 'flash' ? v && (o.tm > 1.8 || i === o.n) : v; bulb(X + LX(i), Y + LY, on); if (o.st === 'send' && i === o.cur) { const y = Y + LY + 18 + Math.round(Math.sin(E.now * 5)); for (let q = 0; q < 5; q++) box(X + LX(i) - q, y + q, q * 2 + 1, 1, '#ffe066'); } });
+        if (o.st === 'send') { const y = Y + HH + 24; panel(E.vw / 2 - 52, y, 104, 28, '#c2542e', '#ffe08a'); text(E.touch ? '불빛 보내기' : '불빛 보내기 X', E.vw / 2, y + 8, { a: 'c' }); }
+      } else {
+        a = '흔들리는 답장을 읽어요'; b = E.touch ? '기준선을 끌어 켜짐과 꺼짐을 갈라요' : '기준선을 끌거나 위아래로 옮겨 켜짐과 꺼짐을 갈라요'; const y = v => Y + WY + WH - v * WH, bits = lamp.bits(o), got = lamp.read(o, bits); box(X + WX, Y + WY, SLOT * 6, WH, '#0d0c26'); for (let i = 1; i < 6; i++) box(X + WX + i * SLOT, Y + WY, 1, WH, i === 3 ? '#6a60b4' : '#2c2860');
+        o.wave.forEach((w, i) => w.forEach((v, q) => { const j = (q + (E.now * 16 | 0)) % SLOT, h = w[j] * WH, x = X + WX + i * SLOT + q; if (q > 1) { box(x, Y + WY + WH - h, 1, h, bits[i] ? '#6a5414' : '#1f2550'); box(x, Y + WY + WH - h, 1, 3, bits[i] ? '#ffe066' : '#8fa4e0'); } }));
+        const ty = Math.round(y(o.T)); for (let q = 0; q < SLOT * 6; q += 8) box(X + WX + q, ty, 5, 2, '#fff'); for (const x of [X + WX - 5, X + WX + SLOT * 6 - 3]) panel(x, ty - 6, 10, 14, '#c2542e', '#ffe08a');
+        bits.forEach((v, i) => { bulb(X + WX + i * SLOT + 23, Y + 114, v, 5); }); got.forEach((k, i) => { const x = X + WX + SLOT * (1.5 + i * 3), ok = o.end; panel(x - 40, Y + 130, 80, 28, ok ? '#1e4a34' : '#241d4c', ok ? '#8cf07a' : '#6a60b4'); if (k >= 0) glyph(k, x - 20, Y + 144); text(k < 0 ? '없는 부호' : WORDS[k], k < 0 ? x : x + 12, Y + 138, { a: 'c', c: k < 0 ? '#c9bfe0' : '#fff' }); });
+      }
+      title(a, b, o.end ? '배가 멈췄대요. 이제 전차가 와요' : o.note);
+    },
+  };
+
+  // ───── 배달 길 찾기: 끊긴 길을 피해, 정해진 연료로 세 곳을 모두 들러요 ─────
+  // 지도는 열 때마다 바뀌어요. 가장 가까운 곳부터 가면 연료가 모자라는 지도만 골라요
+  const NC = 5, NR = 3, NX = i => 34 + (i % NC) * 50, NY = i => 32 + (i / NC | 0) * 52, NB = i => [i % NC > 0 && i - 1, i % NC < NC - 1 && i + 1, i >= NC && i - NC, i < NC * (NR - 1) && i + NC].filter(q => q !== false), EK = (a, b) => Math.min(a, b) * 100 + Math.max(a, b);
+  const far = (cut, s) => { const d = { [s]: 0 }, q = [s]; for (const a of q) for (const b of NB(a)) if (!cut.has(EK(a, b)) && d[b] === undefined) { d[b] = d[a] + 1; q.push(b); } return d; };
+  const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+  function cityMap() {
+    const E0 = []; for (let i = 0; i < NC * NR; i++) for (const b of NB(i)) if (b > i) E0.push(EK(i, b));
+    for (let t = 0; t < 4000; t++) {
+      const cut = new Set(E0.slice().sort(() => Math.random() - .5).slice(0, 7)), s = 10, ds = far(cut, s); if (Object.keys(ds).length < NC * NR) continue; const G = [...Array(15).keys()].filter(i => i !== s).sort(() => Math.random() - .5).slice(0, 3), D = G.map(q => far(cut, q)), len = o => ds[G[o[0]]] + D[o[0]][G[o[1]]] + D[o[1]][G[o[2]]], best = Math.min(...orders.map(len));
+      const near = Math.min(...orders.filter(o => ds[G[o[0]]] === Math.min(...G.map(g => ds[g])) && D[o[0]][G[o[1]]] <= D[o[0]][G[o[2]]]).map(len)); if (best >= 8 && best <= 11 && near > best) return { cut, s, G, fuel: best };
+    } return { cut: new Set(), s: 10, G: [2, 9, 14], fuel: 8 };
+  }
+  const box1 = (x, y, z = 5) => { box(x - z - 1, y - z - 1, z * 2 + 3, z * 2 + 3, INK); box(x - z, y - z, z * 2 + 1, z * 2 + 1, '#8cf07a'); box(x - z, y - z, z * 2 + 1, 3, '#d8ffc8'); box(x - 1, y - z + 4, 3, 4, '#1e4a34'); box(x - 2, y - z - 3, 5, 2, '#cfdcea'); };
+  const route = {
+    open: () => { const m = cityMap(); return { ...m, way: [m.s], x: NX(m.s), y: NY(m.s), out: 0, note: '' }; }, left: o => o.fuel - o.way.length + 1, need: o => o.G.filter(q => !o.way.includes(q)),
+    move(o, n) {
+      const a = o.way[o.way.length - 1]; if (n === a || !NB(a).includes(n)) return false; if (o.cut.has(EK(a, n))) { o.note = '길이 끊겨 지나갈 수 없어요'; o.bump = n; SND.play('no'); return false; } if (route.left(o) <= 0) { SND.play('no'); return false; } const was = route.need(o).length; o.way.push(n); o.note = ''; const now = route.need(o).length; SND.play(now < was ? 'level' : 'pop');
+      if (!now) { o.wait = .5; } else if (route.left(o) <= 0) { o.out++; SND.play('thud'); o.note = o.out > 1 ? '가까운 곳부터 가면 늘 짧을까요? 순서를 바꿔 봐요' : '연료가 떨어졌어요. 다른 길을 찾아봐요'; } return true;
+    },
+    undo(o) { if (o.way.length > 1 && !o.wait) { o.way.pop(); o.note = ''; SND.play('pop'); } }, clear(o) { if (!o.wait) { o.way = [o.s]; o.note = ''; SND.play('build'); } },
+    step(o, dt) { const n = o.way[o.way.length - 1], k = Math.min(1, dt * 14); o.x += (NX(n) - o.x) * k; o.y += (NY(n) - o.y) * k; if (o.wait && !o.end && (o.wait -= dt) <= 0) win(); },
+    key(o, k) { const a = o.way[o.way.length - 1], d = { l: a % NC > 0 ? -1 : 0, r: a % NC < NC - 1 ? 1 : 0, jump: a >= NC ? -NC : 0, d: a < NC * (NR - 1) ? NC : 0 }[k]; if (o.wait) return; if (d) route.move(o, a + d); else if (k === 'atk') route.undo(o); else if (k === 's0') route.clear(o); },
+    ptr(o, x, y, s) {
+      if (s === 2) { o.drag = false; return; } if (o.wait) return; if (s === 0 && y > Y + HH + 20) { if (x < E.vw / 2 && x > E.vw / 2 - 112) route.undo(o); else if (x < E.vw / 2 + 112) route.clear(o); return; } if (s === 0) o.drag = true; if (!o.drag) return;
+      for (let i = 0; i < NC * NR; i++) if (Math.hypot(x - X - NX(i), y - Y - NY(i)) < (s ? 14 : 22) && i !== o.way[o.way.length - 1]) { if (s && i === o.bump && o.note) return; route.move(o, i); return; }
+    },
+    draw(o) {
+      box(X + 4, Y + 4, W - 8, HH - 8, '#17163c'); for (let i = 0; i < NC - 1; i++) for (let j = 0; j < NR - 1; j++) for (let q = 0; q < 4; q++) { const x = X + 34 + i * 50 + 11 + (q % 2) * 15, y = Y + 32 + j * 52 + 11 + (q >> 1) * 16, h = FX.hash(i * 9 + j * 31 + q) * 5 | 0; box(x, y, 13, 13, '#0d0c26'); box(x + 1, y + 1, 11, 11, ['#2c2860', '#332e70', '#28245a', '#3a3480', '#2c2860'][h]); if (h % 2) box(x + 3, y + 3, 3, 3, '#ffb45a'); if (h > 2) box(x + 8, y + 7, 2, 3, '#4fe8ff'); }
+      for (let i = 0; i < NC * NR; i++) for (const b of NB(i)) if (b > i) { const x0 = X + NX(i), y0 = Y + NY(i), x1 = X + NX(b), y1 = Y + NY(b), h = y0 === y1, c = o.cut.has(EK(i, b)), Q = (a, z, k, t) => h ? box(x0 + a, y0 - t, z - a, t * 2 + 1, k) : box(x0 - t, y0 + a, t * 2 + 1, z - a, k), L = h ? 50 : 52; if (!c) { Q(0, L, '#6a64a0', 4); for (let q = 9; q < L - 8; q += 9) Q(q, q + 4, '#c8c4ec', 0); } else { Q(0, 15, '#6a64a0', 4); Q(L - 15, L, '#6a64a0', 4); const x = (x0 + x1) / 2, y = (y0 + y1) / 2; for (let q = -3; q <= 3; q++) { box(x + q, y + q, 2, 2, '#ff6a5a'); box(x + q, y - q, 2, 2, '#ff6a5a'); } } }
+      for (let i = 1; i < o.way.length; i++) { const a = o.way[i - 1], b = o.way[i]; line(X + NX(a) - 1, Y + NY(a) - 1, X + NX(b) - 1, Y + NY(b) - 1, '#ff9a4a', 3); }
+      for (let i = 0; i < NC * NR; i++) { disc(X + NX(i), Y + NY(i), 5, '#0d0c26'); disc(X + NX(i), Y + NY(i), 4, o.way.includes(i) ? '#ff9a4a' : '#8c86bc'); }
+      const a = o.way[o.way.length - 1]; if (!o.wait && !o.end && route.left(o) > 0) for (const b of NB(a)) if (!o.cut.has(EK(a, b)) && (E.now * 3 | 0) % 2) disc(X + NX(b), Y + NY(b), 2, '#fff');
+      for (const q of o.G) { const x = X + NX(q), y = Y + NY(q), ok = o.way.includes(q); box(x - 1, y - 20, 3, 18, '#cfdcea'); disc(x, y - 22, 6, INK); disc(x, y - 22, 5, ok ? '#8cf07a' : '#4a4470'); disc(x, y - 22, 2, ok ? '#fff' : '#1b1220'); if (!ok) { const Y1 = y - 11 + Math.round(Math.sin(E.now * 4 + q)); text('!', x + 11, Y1 - 16, { a: 'c', b: 1, c: '#ffe066' }); } }
+      { const x = Math.round(X + o.x), y = Math.round(Y + o.y); box(x - 12, y - 9, 25, 14, INK); box(x - 11, y - 8, 15, 12, '#e8794a'); box(x - 11, y - 8, 15, 3, '#ffb68a'); box(x + 5, y - 5, 7, 9, '#cfdcea'); box(x + 7, y - 3, 5, 3, '#3f7fd6'); for (const q of [-7, 6]) { disc(x + q, y + 5, 3, INK); disc(x + q, y + 5, 1, '#cfdcea'); } }
+      const n = route.left(o), gx = X + 262, st = Math.min(12, 124 / o.fuel); text('연료', gx + 8, Y + 9, { a: 'c' }); box(gx - 4, Y + 26, 24, o.fuel * st + 4, INK); for (let i = 0; i < o.fuel; i++) box(gx - 2, Y + 28 + (o.fuel - 1 - i) * st, 20, st - 2, i < n ? n < 3 ? '#ff8a5a' : '#ffc23c' : '#3a3560');
+      if (!o.end) { const y = Y + HH + 24; [['한 칸 되돌리기', 'Z', '#2f4668', '#8fb6e0'], ['처음부터', 'X', '#c2542e', '#ffe08a']].forEach(([t, k, c, e], i) => { panel(E.vw / 2 - 112 + i * 116, y, 108, 28, c, e); text(E.touch ? t : t + ' ' + k, E.vw / 2 - 58 + i * 116, y + 8, { a: 'c' }); }); }
+      title('신호 기둥 세 곳에 축전지를 배달해요', E.touch ? '옆 칸을 누르거나 길을 따라 끌어요' : '방향키로 가거나 길을 따라 끌어요', o.end ? '세 곳에 모두 도착했어요' : o.note);
+    },
+  };
+
+  const ALL = { sig, gene, cable, lamp, route };
   return {
     open(id, then) { L = { id, then, ...ALL[id].open() }; for (const k in key) key[k] = false; SND.play('build'); at(); }, get on() { return !!L; }, get s() { return L; },
     step(dt) { ALL[L.id].step(L, dt); if (L.end && (L.end += dt) > 1.7) { const f = L.then; L = null; for (const k in key) key[k] = false; f(); } },
     key(k) { if (!L.end) ALL[L.id].key(L, k); }, ptr(x, y, s) { if (L && (!L.end || s === 2)) ALL[L.id].ptr(L, x, y, s); },
-    draw() { at(); shade(.7); panel(X, Y, W, HH, '#241a2a', { sig: '#b48cff', gene: '#8cf07a', cable: '#4fdcff' }[L.id]); ALL[L.id].draw(L); },
-    chain, link, hill, pick: i => gene.use(L, i),
+    draw() { at(); shade(.7); panel(X, Y, W, HH, '#241a2a', { sig: '#b48cff', gene: '#8cf07a', cable: '#4fdcff', lamp: '#ffe066', route: '#ff9a4a' }[L.id]); ALL[L.id].draw(L); },
+    chain, link, hill, far, need: o => route.need(o), pick: i => gene.use(L, i),
   };
 }

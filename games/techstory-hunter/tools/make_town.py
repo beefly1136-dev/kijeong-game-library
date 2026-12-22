@@ -122,12 +122,61 @@ for d in (-1, 1): a.stones((abs(a.u - d * (17 - a.v * .025)) < 7) & (a.v < 176) 
 for y in (34, 96, 150): a.solid(a.rect(-24, y, 24, y + 9), .72 - a.u / 90, BRASS)
 a.solid(a.rect(-20, 174, 20, 184), .8 - a.u / 90, IRON); a.cog(0, 184, 9, 8); a.add('pylon')
 
+# ── 등대 도시 ── 네온은 불이 돌아온 뒤 게임에서 켜요 (glow: [x, y, 너비, 높이, 색])
+NIGHT, PLATE, SLAB = '120f28 1e1a42 2e2860 443c86 6a60b4', '1c1a3a 34305e 5a548c 8c86bc c8c4ec', '17142e 26224a 3a346a 565090 827cc0'
+NEON = dict(p='ff5ac8', c='4fe8ff', y='ffd23e', o='ff9a3c', g='7cf08a')
+class City(Art):
+    def __init__(s, w, h): super().__init__(w, h); s.glow = []
+    def wall(s, x0, x1, y0, y1, pal=NIGHT):
+        m = s.rect(x0, y0, x1, y1); a = (s.v - y0) % 22; b = (s.u - x0 + np.floor((s.v - y0) / 22) % 2 * 17) % 34; s.solid(m, .62 - (s.u - x0) / (x1 - x0) * .3 - np.where((a < 1) | (b < 1), .3, 0) + np.where((a > 20) | (b > 32.6), .12, 0) + s.grain * .02, pal, .5)
+    def slab(s, x0, x1, y, h=6): s.solid(s.rect(x0, y, x1, y + h), .5 + (s.v - y) / h * .45, PLATE, .3)
+    def pane(s, x, y, w, h):   # 불이 켜지는 유리창
+        s.solid(s.rect(x - w / 2 - 2, y - 2, x + w / 2 + 2, y + h + 2), .5, SLAB); m = s.rect(x - w / 2, y, x + w / 2, y + h); s.fill(m, .2 + (s.v - y) / h * .4 + np.where((s.u - x + s.v * .6) % 24 < 5, .25, 0), '15183a 212a58 33457e 5672a8'); s.lit.append([x - w / 2, y + h, w, h])
+    def tube(s, x, y, w, h, c): s.paint(s.rect(x - 1, y - 1, x + w + 1, y + h + 1), INK); s.paint(s.rect(x, y, x + w, y + h), col('4a4470')[0]); s.glow.append([x, y + h, w, h, '#' + NEON[c]])
+    def sign(s, x, y, w, h, c, dots):   # 글자 없는 그림 간판. dots: 5x5 도트 무늬
+        s.solid(s.rect(x - w / 2, y, x + w / 2, y + h), .2, NIGHT); [s.tube(*q, c) for q in ((x - w / 2 + 2, y + 2, w - 4, 2), (x - w / 2 + 2, y + h - 4, w - 4, 2), (x - w / 2 + 2, y + 5, 2, h - 10), (x + w / 2 - 4, y + 5, 2, h - 10))]; k = min((w - 12) / 5, (h - 12) / 5) // 1; x0, y0 = x - k * 2.5, y + h / 2 + k * 2.5
+        for j, r in enumerate(dots.split()):
+            for i, q in enumerate(r):
+                if q == '#': X, Y = round(x0 + i * k), round(y0 - (j + 1) * k); s.paint(s.rect(X, Y, X + k, Y + k), col('4a4470')[0]); s.glow.append([X, Y + k, k, k, '#' + NEON[c]])
+    def gate(s, x, w, h): s.solid(s.rect(x - w / 2 - 3, 0, x + w / 2 + 3, h + 3), .7, PLATE); s.solid(s.rect(x - w / 2, 0, x + w / 2, h), .5 - np.where(abs(s.u - x) < 1, .5, 0) + s.v / h * .2 - np.where(s.v % 9 < 1, .2, 0), SLAB); s.tube(x - w / 2, h + 5, w, 2, 'c')
+    def pipe(s, x0, y0, x1, y1, w=4): L = math.hypot(x1 - x0, y1 - y0); c, q = (x1 - x0) / L, (y1 - y0) / L; a = (s.u - x0) * c + (s.v - y0) * q; b = -(s.u - x0) * q + (s.v - y0) * c; s.solid((a > 0) & (a < L) & (abs(b) < w / 2), .6 + b / w * (.7 if c > .5 else -.7), PLATE, .4)
+BOWL, BOLT, NOTE, WAVE, BOX = '..#.. .#.#. ##### ##### .###.', '..##. .##.. ##### ..##. .##..', '..### ..#.# ..#.. ###.. ###..', '#...# .#.#. ..#.. .#.#. #...#', '##### #.#.# ##### #...# #####'
+def shop(name, w, h, c, d, sg, side=1):
+    a = City(w + 40, h + 60); q = w / 2; a.wall(-q, q, 0, h); a.slab(-q - 4, q + 4, h, 7); a.slab(-q - 3, q + 3, 52, 5); a.gate(-side * q * .52, 24, 38); a.pane(side * q * .34, 14, w * .42, 26)
+    y = 60
+    while y < h - 24: [a.pane(x, y + 4, 13, 14) for x in np.linspace(-q + 16, q - 16, max(2, int(w / 32))) if not (abs(x - side * q * .45) < 26 and sg and y > h - 62)]; y += 27
+    a.solid(a.rect(-q - 3, 41, q + 3, 52) & (a.v > 44 + (np.floor((a.u + 200) / 7) % 2) * -2), .5 + (np.floor((a.u + 200) / 7) % 2) * .3, '3a1440 7a2a72 c04a9c ff9ad0' if c == 'p' else '123a52 1f6a86 3aa8c0 a0f0f4', .4)
+    if sg: a.sign(side * q * .45, h - 44, 36, 34, c, sg)
+    a.pipe(-side * (q - 7), h + 6, -side * (q - 7), h + 34, 3); a.solid(a.rect(side * q * .4 - 14, h + 7, side * q * .4 + 14, h + 20), .6 - (a.v % 4 < 1) * .3, SLAB); a.tube(-q + 3, 56.5, w - 6, 2, d); sprites.append((name, a))
+shop('shopA', 130, 128, 'p', 'c', BOWL); shop('shopB', 112, 160, 'c', 'p', NOTE, -1); shop('shopC', 146, 104, 'y', 'g', BOLT)
+a = City(540, 200)   # 옥상으로 이어지는 큰 건물
+a.wall(-248, 248, 0, 198)
+for y in (56, 104, 150): a.slab(-251, 251, y, 5); [a.pane(x, y + 12, 22, 20) for x in range(-216, 230, 48) if y > 56 or abs(x) > 30]
+for x in (-246, -96, 96, 246): a.solid(a.rect(x - 5, 0, x + 5, 198), .66 - (a.u - x) / 16, SLAB)
+a.gate(0, 46, 44); a.sign(0, 58, 60, 40, 'c', WAVE); [a.pane(x, 14, 44, 28) for x in (-172, 172)]; [a.tube(x, 50, 118, 2, 'p') for x in (-230, 112)]; sprites.append(('hq', a))
+a = City(130, 270); w = lambda v: 31 - v * .07   # 꺼진 등대
+a.solid((abs(a.u) < w(a.v)) & (a.v < 186) & (a.v > 0), .64 - a.u / 76 - np.where((a.v % 12 < 1), .16, 0), PLATE, .5)
+for y in (30, 82, 134): a.solid((abs(a.u) < w(a.v)) & (a.v > y) & (a.v < y + 24), .6 - a.u / 70, '3a1240 74205e b83a80 f070ac', .5)
+a.solid(a.rect(-38, 0, 38, 12), .7 - a.u / 100, SLAB); a.gate(0, 20, 34); [a.pane(0, y, 9, 13) for y in (62, 114, 164)]; a.slab(-32, 32, 186, 8)
+for x in range(-28, 30, 8): a.pipe(x, 194, x, 206, 2)
+a.pipe(-30, 206, 30, 206, 2); a.solid(a.rect(-17, 194, 17, 226), .25 + a.v / 700, '15183a 212a58 33457e 7a9ac8'); [a.pipe(x, 194, x, 226, 2.4) for x in (-17, 0, 17)]; a.solid((a.v > 226) & (a.v < 244) & (abs(a.u) < 23 - (a.v - 226) * 1.05), .7 - a.u / 60 - (a.v - 226) / 60, '3a1240 74205e b83a80 f070ac'); a.pipe(0, 243, 0, 262, 2); sprites.append(('light', a))
+a = City(230, 140)   # 배달 센터
+a.wall(-100, 100, 0, 84, SLAB); a.slab(-106, 106, 84, 8); a.solid(a.rect(-84, 0, 14, 60), .3, NIGHT); m = a.rect(-80, 0, 10, 58); a.fill(m, .2 + a.v / 200, NIGHT); [a.solid(a.rect(-80, 58 - i * 5 - 5, 10, 58 - i * 5), .8 - i * .06, PLATE) for i in range(3)]
+for x, y, z in ((-66, 0, 20), (-44, 0, 16), (-64, 20, 15), (-24, 0, 18), (-6, 0, 13)): a.solid(a.rect(x - z / 2, y, x + z / 2, y + z), .72 - (a.u - x) / z * .4, WOOD); a.fill(a.rect(x - 1.5, y, x + 1.5, y + z), .9, '4fe8ff' + ' b8f8ff')
+a.gate(44, 24, 40); a.pane(80, 18, 20, 24); a.sign(0, 92, 74, 38, 'o', BOX); a.tube(-98, 87, 196, 2, 'c'); a.crate(112, 0) if 0 else None; sprites.append(('depot', a))
+a = City(44, 96); a.pipe(0, 0, 0, 84, 4); a.solid(a.rect(-7, 0, 7, 6), .6, PLATE); a.pipe(-1, 82, 17, 82, 3); a.solid(a.rect(5, 74, 19, 80), .7, SLAB); a.lit.append([6, 74, 12, 3]); a.tube(-1, 30, 2, 26, 'p'); sprites.append(('nlamp', a))
+a = City(42, 56); a.solid(a.rect(-15, 0, 15, 46), .62 - a.u / 60, '123a52 1f6a86 3aa8c0 a0f0f4'); a.pane(-3, 14, 16, 26); [a.paint(a.rect(-10 + i * 5, 17 + j * 8, -7 + i * 5, 22 + j * 8), col(['ff5ac8', 'ffd23e', '7cf08a'][(i + j) % 3])[0]) for i in range(3) for j in range(3)]; a.tube(-12, 42, 24, 2, 'y'); a.lit.clear(); a.paint(a.rect(8, 24, 12, 30), INK); sprites.append(('vend', a))
+a = City(130, 100)   # 전차 정류장
+[a.pipe(x, 0, x, 72, 4) for x in (-48, 48)]; a.solid((a.v > 72) & (a.v < 82 + (a.u + 58) * .06) & (abs(a.u) < 60), .8 - a.u / 200, PLATE); a.tube(-54, 68, 108, 2, 'c'); a.solid(a.rect(-34, 12, 20, 16), .7, SLAB); [a.pipe(x, 0, x, 12, 3) for x in (-28, 14)]; a.sign(34, 30, 24, 24, 'y', BOLT); sprites.append(('stop', a))
+a = City(60, 170)   # 신호 기둥: 배달한 전지를 꽂으면 켜져요
+a.solid(a.rect(-20, 0, 20, 22), .6 - a.u / 90, SLAB); a.solid(a.rect(-8, 5, 8, 18), .1, NIGHT); a.pipe(0, 22, 0, 140, 7); [a.pipe(-15 + i * 3, 50 + i * 28, 15 - i * 3, 50 + i * 28, 3) for i in range(4)]; d = np.hypot(a.u, a.v - 148); a.solid((d < 15) & (d > 9), .55 - a.u / 40, PLATE); [a.tube(-6, 30 + i * 8, 12, 3, 'g') for i in range(3)]; sprites.append(('post', a))
+
 tw = 640; x = y = rh = 0; pos = []
 for n, s in sprites:
     if x + s.w > tw: x = 0; y += rh; rh = 0
     pos.append((n, s, x, y)); x += s.w; rh = max(rh, s.h)
 A = np.zeros((y + rh, tw, 4), np.uint8)
-for n, s, x, y in pos: A[y:y + s.h, x:x + s.w] = s.a; meta[n] = dict(r=[x, y, s.w, s.h], lit=[[round(v, 1) for v in q] for q in s.lit])
+for n, s, x, y in pos: A[y:y + s.h, x:x + s.w] = s.a; meta[n] = dict(r=[x, y, s.w, s.h], lit=[[round(v, 1) for v in q] for q in s.lit], **(dict(glow=s.glow) if getattr(s, 'glow', None) else {}))
 Image.fromarray(A).save(DST + 'town.png')
 
 json.dump(dict(art=meta), open(DST + 'town.json', 'w')); print(A.shape)
