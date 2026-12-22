@@ -36,6 +36,13 @@
       if(P.z>0.){ float ck=cr(uv*.60+sd); vec3 hc=mix(A.rgb*.6,vec3(.80,.07,.08),cl); float vn=ss(.17,.02,ck)*m.a*ss(.10,.5,v+wn*.3); c=ov(c,hc,vn*P.z*.8); c=ov(c,mix(K.rgb,vec3(1.,.58,.44),cl),ss(.05,.0,ck)*m.a*P.z*.8*ss(.15,.5,v)); }
       c=mix(c,ov(c,I.rgb,m.a*(.18+.37*cl)*ss(.30,.95,uv.y+(st-.5)*.3)),1.); float e=(1.-ss(.6,1.,t+(st-.5)*.6))*ss(0.,.05,t+.01); o=c*I.a*e; if(o.a<.004)discard; }`;
 
+  const TIGER = `void main(){ float en=ss(0.,.14,t); vec2 w=vec2(n(uv*vec2(.9,.35)+vec2(sd,T*.002))-.5,n2(uv*vec2(.9,.35)+vec2(sd,-T*.002))-.5); float gl=sin(t*9.+uv.x*2.6)*.5; vec2 u=uv; u.y+=gl*.030*(1.-uv.x*.4); u.x=u.x*(1.+.05*gl*ss(.1,.9,abs(uv.x)))+.0; vec2 uw=u+w*vec2(.05,.12)*(.12+3.*ss(.66,1.,t)); float inb=step(max(abs(uw.x),abs(uw.y)),1.);
+      vec4 m=texture(X,uw*.5+.5)*inb; float ha=textureLod(X,(u+w*vec2(.10,.28))*.5+.5,5.).a*ss(1.,.80,abs(uv.x))*ss(1.,.72,abs(uv.y)); float sm=n2(uv*vec2(1.3,.5)+vec2(sd,-T*.004)),st=fine(uv*vec2(1.3,.5)+sd); vec4 c=vec4(0.);
+      c=ov(c,mix(I.rgb,A.rgb,.35*st),ss(.12,.80,ha+(sm-.5)*.8)*ss(.02,.25,ha)*.62);
+      vec3 px=m.rgb/max(m.a,.001); vec3 col=mix(mix(I.rgb*.6,K.rgb,px.g),px,ss(.12,.42,px.r-px.g)); c=ov(c,col,m.a);
+      float e1=length((u-vec2(.467,-.540))*vec2(2.61,1.)); c=ov(c,vec3(1.,.72,.16),(exp(-e1*60.)*.75+exp(-e1*16.)*.08)*P.y*(.85+.15*sin(t*70.))*m.a);
+      float e=1.-ss(.66,1.,t+(sm-.5)*.6); e*=ss(.0,.12,t+(st-.5)*.10+uv.x*.05); o=c*I.a*e; if(o.a<.004)discard; }`;
+
   const FS = {
     // 휘두른 획: P=(시작각, 휩쓴 각(부호=방향), 두께, 결 촘촘함) Q=(안개 번짐, 그려지는 속도, 밝은 날, 갈라짐)
     slash: `void main(){
@@ -187,13 +194,8 @@
     mount: `float hh(float x,float s,float f){ float v=0.,a=.5; for(int i=0;i<4;i++){ float q=n(vec2(x*f+s,s*1.7)); v+=a*(1.-abs(q*2.-1.)); f*=2.1; a*=.52; } return v; }
       void main(){ float x=uv.x,y=1.-(uv.y*.5+.5); vec4 c=vec4(0.); float en=exp(-x*x*2.2); for(int i=0;i<3;i++){ float fi=float(i); float H=(hh(x*.5+.5,sd+fi*.31,.22*P.y)*1.05-.12)*en*(1.-fi*.24)*P.x; float d=H-y; if(d>0.){ float st=n(vec2(x*1.8+d*.7+sd,d*.55+fi)),s2=fine(vec2(x*1.2-d*.4,d*.35+sd)); float al=ss(0.,.012,d); float ton=ss(.0,.42,d)*.9; vec3 b=mix(I.rgb,A.rgb,sat(ton+.18*(2.-fi)+(st-.55)*P.z*1.3)); b=mix(b,I.rgb,ss(.55,.75,s2)*.55*ss(.5,.05,d)); al*=1.-ss(.15,.62,d+(st-.5)*.3)*.95; c=ov(c,b,al*(.55+.2*fi)); c=ov(c,I.rgb,ss(.012,.0,d)*.8*al); } } float e=(1.-ss(.62,1.,t))*ss(0.,.06,t+.01); o=c*I.a*e*ss(1.,.75,abs(x)); if(o.a<.004)discard; }`,
 
-    // 호랑이 기백: 먹 번짐과 붓 줄무늬로 그린 얼굴(vfxart.js)이 먹안개를 뚫고 나온다. P=(-, 눈빛, -, -)
-    tiger: `void main(){ float en=ss(0.,.16,t); float sc=mix(1.16,1.,en)-.05*ss(.2,1.,t); vec2 w=vec2(n(uv*.35+vec2(sd,T*.002))-.5,n2(uv*.35+vec2(sd,-T*.002))-.5); vec2 u=uv*sc; vec2 uw=u+w*(.02+.22*ss(.62,1.,t)); float inb=step(max(abs(uw.x),abs(uw.y)),1.);
-      vec4 m=texture(X,uw*.5+.5)*inb; float ha=textureLod(X,(u+w*.30)*.5+.5,5.6).a*ss(1.,.78,length(uv)); float sm=n2(uv*.55+vec2(sd,-T*.004)),st=fine(uv*.5+sd); vec4 c=vec4(0.);
-      c=ov(c,mix(I.rgb,A.rgb,.35*st),ss(.12,.75,ha+(sm-.5)*.7)*ss(.02,.22,ha)*ss(1.,.80,max(abs(uv.x),abs(uv.y)))*.88);
-      vec3 col=m.rgb/max(m.a,.001); float lu=dot(col,vec3(.3,.59,.11)); col=mix(mix(I.rgb*.7,K.rgb,lu),col,ss(.06,.22,col.r-col.b)); c=ov(c,col,m.a);
-      vec2 e1=u-vec2(-.309,-.027),e2=u-vec2(.309,-.027); float fl=.82+.18*sin(t*70.); float g=exp(-length(e1*vec2(1.,1.7))*13.)+exp(-length(e2*vec2(1.,1.7))*13.); c=ov(c,vec3(1.,.80,.22),g*P.y*fl*.34); 
-      float e=1.-ss(.58,1.,t+(sm-.5)*.75); e*=ss(.0,.13,t+(st-.5)*.08); o=c*I.a*e; if(o.a<.004)discard; }`,
+    // 뛰어드는 호랑이: 하북팽가 필살 그림에서 옮긴 획(vfxart.js)이 먹안개를 뚫고 나온다. P=(-, 눈빛, -, -)
+    tiger: TIGER, tigers: TIGER,
 
     // 먹 자국 (바닥에 떨어진 얼룩)
     splat: `void main(){ float r=length(uv); float a=atan(uv.y,uv.x)/(2.*PI); float k=n(vec2(a*2.+sd,sd)),k2=fine(vec2(a*3.+sd,sd*2.)); float R=.36+.34*pow(k,1.5)+.30*pow(k2,4.); float d=R-r+(n(uv*.5+sd)-.5)*.2; float al=ss(0.,.05,d); for(int i=0;i<9;i++){ float fi=float(i)+sd*7.; float aa=fi*2.4,rr=.55+.35*fract(fi*.618); vec2 c=vec2(cos(aa),sin(aa))*rr; al=max(al,ss(.0,.02,.02+.06*fract(fi*.37)-length(uv-c))); } al*=.75+.35*n(uv*.7+sd); o=vec4(I.rgb,1.)*sat(al)*ss(1.,.9,r)*I.a; }`,
