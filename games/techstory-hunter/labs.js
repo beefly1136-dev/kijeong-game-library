@@ -197,12 +197,12 @@ function makeLabs(E) {
     },
   };
 
-  const ALL = { sig, gene, cable, lamp, route };
+  const ALL = { sig, gene, cable, lamp, route, ...makeLabs2({ box, text, panel, key, FX, SND, E, INK, clamp, line, disc, title, win, get X() { return X; }, get Y() { return Y; } }) };
   return {
     open(id, then) { L = { id, then, ...ALL[id].open() }; for (const k in key) key[k] = false; SND.play('build'); at(); }, get on() { return !!L; }, get s() { return L; },
     step(dt) { ALL[L.id].step(L, dt); if (L.end && (L.end += dt) > 1.7) { const f = L.then; L = null; for (const k in key) key[k] = false; f(); } },
     key(k) { if (!L.end) ALL[L.id].key(L, k); }, ptr(x, y, s) { if (L && (!L.end || s === 2)) ALL[L.id].ptr(L, x, y, s); },
-    draw() { at(); shade(.7); panel(X, Y, W, HH, '#241a2a', { sig: '#b48cff', gene: '#8cf07a', cable: '#4fdcff', lamp: '#ffe066', route: '#ff9a4a' }[L.id]); ALL[L.id].draw(L); },
+    draw() { at(); shade(.7); panel(X, Y, W, HH, '#241a2a', { sig: '#b48cff', gene: '#8cf07a', cable: '#4fdcff', lamp: '#ffe066', route: '#ff9a4a', clone: '#cda0ff', clean: '#7fe0c0' }[L.id]); ALL[L.id].draw(L); },
     chain, link, hill, far, need: o => route.need(o), pick: i => gene.use(L, i),
   };
 }
