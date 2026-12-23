@@ -138,7 +138,7 @@
           if (dirIn) {
             const f = dirIn === this.facing; this.vx = dirIn * (f ? S.walk : S.back) * (this.chillT > 0 ? 0.72 : 1);
             const st0 = Math.floor(this.walkPh / Math.PI);
-            this.walkPh += (f ? 1 : -1) * (this.meta[50] ? 0.1 : 0.16) * (Math.abs(this.vx) / 6); // 그려진 보폭만큼 나아가야 발이 미끄러지지 않는다
+            this.walkPh += (f ? 1 : -1) * (this.sect.sprite === 'heukmak' ? 0.17 : this.meta[50] ? 0.1 : 0.16) * (Math.abs(this.vx) / 6); // 그려진 보폭만큼 나아가야 발이 미끄러지지 않는다 (청허자는 좁은 보폭으로 미끄러지듯 걷는다)
             if (Math.floor(this.walkPh / Math.PI) !== st0) G.audio.play('step', { f: this }); // 발이 땅에 닿는 순간
             if (this.state !== 'walk') this.setState('walk');
           } else { this.vx *= 0.6; if (this.state !== 'idle') this.setState('idle'); }
