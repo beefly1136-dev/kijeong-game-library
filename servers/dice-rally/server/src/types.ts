@@ -77,6 +77,28 @@ export interface ChosungSubmission {
   word: string;
 }
 
+export type MinigameKind =
+  | 'nunchi'
+  | 'tap_relay'
+  | 'chosung'
+  | 'timing'
+  | 'number_guess'
+  | 'quick_math'
+  | 'balance'
+  | 'lucky_box'
+  | 'ox_quiz';
+
+export interface BalanceQuestion {
+  title: string;
+  a: string;
+  b: string;
+}
+
+export interface OxItem {
+  q: string;
+  a: boolean;
+}
+
 export type QuizLevel = 'easy' | 'hard';
 
 export interface QuizAnswer {
@@ -165,14 +187,37 @@ export type ActiveEvent =
       type: 'minigame';
       tileTitle: string;
       teamId: string;
-      gameKind: 'nunchi' | 'tap_relay' | 'chosung';
+      gameKind: MinigameKind;
       phase: 'ready' | 'playing' | 'result';
       timeLeft: number;
       nunchiChoices: Record<string, number>;
       tapCounts: Record<string, number>;
       chosung?: ChosungItem;
       chosungSubmissions: ChosungSubmission[];
+      /** 사전에 없어 보류된 단어(선생님이 인정할 수 있음) */
+      chosungRejected?: ChosungSubmission[];
       chosungLastNotice?: string;
+      /** 시간 감각: 목표 초, 모둠별로 멈춘 시각(ms) */
+      timingTarget?: number;
+      timingPresses?: Record<string, number>;
+      /** 숫자 맞히기: 모둠별 추측, 결과 때 공개되는 정답 */
+      guesses?: Record<string, number>;
+      secretNumber?: number | null;
+      /** 빠른 계산: 문제(정답은 호스트만 가짐), 모둠별 맞힌 개수 */
+      mathProblems?: string[];
+      mathProgress?: Record<string, number>;
+      mathDoneMs?: Record<string, number>;
+      /** 밸런스 게임: 질문, 모둠별 선택 */
+      balance?: BalanceQuestion;
+      balanceVotes?: Record<string, 'a' | 'b'>;
+      /** 행운의 상자: 상자 수, 모둠별 고른 상자, 결과 때 공개되는 점수 */
+      boxCount?: number;
+      boxPicks?: Record<string, number>;
+      boxValues?: number[] | null;
+      /** OX 퀴즈: 문장(정답은 결과 때 공개), 모둠별 답 */
+      oxQuestions?: string[];
+      oxAnswers?: Record<string, boolean[]>;
+      oxTruth?: boolean[] | null;
       resultMessage: string;
       rankings: { teamId: string; delta: number; detail: string }[];
     }

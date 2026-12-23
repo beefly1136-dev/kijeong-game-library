@@ -7,6 +7,7 @@ import { soundEngine } from '../soundEngine';
 import { Dice3D } from './Dice3D';
 import { viewUrl } from '../routes';
 import { EventPopup } from './EventPopup';
+import { TileIcon, INK } from './art';
 
 interface BoardViewProps {
   room: RoomState;
@@ -20,18 +21,6 @@ function getTileGridPos(index: number): { col: number; row: number } {
   if (index >= 13 && index <= 18) return { col: 19 - index, row: 7 };
   return { col: 1, row: 25 - index };
 }
-
-const TILE_ICON: Record<Tile['type'], string> = {
-  start: '🏁',
-  quiz: '❓',
-  rps: '✊',
-  steal: '😈',
-  bonus: '🎁',
-  minigame: '🔥',
-  offline: '🎤',
-  island: '🏝️',
-  roulette: '🎡',
-};
 
 export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatingEmojis }) => {
   const [muted, setMuted] = useState(soundEngine.isMuted());
@@ -58,7 +47,7 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
 
   return (
     <div
-      className={`h-screen w-screen overflow-hidden flex flex-col lg:flex-row bg-slate-950 text-white select-none relative ${
+      className={`h-screen w-screen overflow-hidden flex flex-col lg:flex-row table-wood text-white select-none relative ${
         room.feverTime ? 'fever-border' : ''
       }`}
     >
@@ -88,9 +77,10 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
       </div>
 
       {/* LEFT / MAIN: 7x7 GIANT STAGE BOARD */}
-      <div className="flex-1 p-2.5 md:p-4 flex items-center justify-center min-h-0">
+      <div className="flex-1 p-3 md:p-5 flex items-center justify-center min-h-0">
+        <div className={`board-rim rounded-[34px] p-[14px] w-full h-full max-w-[1260px] ${room.feverTime ? 'fever' : ''}`}>
         <div
-          className="w-full h-full max-w-[1260px] grid gap-1.5 md:gap-2"
+          className="board-paper rounded-[22px] p-2 w-full h-full grid gap-1.5 md:gap-2"
           style={{
             gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
             gridTemplateRows: 'repeat(7, minmax(0, 1fr))',
@@ -100,71 +90,59 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
             const { col, row } = getTileGridPos(tile.index);
             const teamsHere = room.teams.filter((t) => t.position === tile.index);
             const isCurrentTarget = currentTeam?.position === tile.index;
+            const isStart = tile.type === 'start';
 
             return (
               <div
                 key={tile.index}
-                style={{
-                  gridColumn: col,
-                  gridRow: row,
-                  borderColor: isCurrentTarget ? '#FACC15' : tile.color,
-                }}
-                className={`relative rounded-2xl border-2 overflow-hidden flex flex-col justify-between p-1.5 shadow-lg transition-all ${
-                  isCurrentTarget ? 'ring-4 ring-amber-300/70 scale-[1.02] z-10' : 'bg-slate-900'
+                style={{ gridColumn: col, gridRow: row }}
+                className={`tile-card relative rounded-xl overflow-hidden flex flex-col transition-all ${
+                  isCurrentTarget ? 'active z-10 scale-[1.03]' : ''
                 }`}
               >
-                {tile.image ? (
-                  <>
-                    <img
-                      src={tile.image}
-                      alt={tile.title}
-                      className="absolute inset-0 w-full h-full object-cover opacity-55"
-                    />
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background: `linear-gradient(180deg, ${tile.color}CC 0%, rgba(15,23,42,0.82) 100%)`,
-                      }}
-                    />
-                  </>
-                ) : (
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background: `linear-gradient(135deg, ${tile.color} 0%, #92400E 100%)`,
-                    }}
-                  />
-                )}
-
-                <div className="relative z-10 flex items-center justify-between gap-1">
-                  <span className="text-[10px] font-black bg-slate-950/60 text-white/90 px-1.5 py-0.2 rounded-md">
-                    {tile.index === 0 ? 'GO' : tile.index}
+                <div
+                  className="h-[26%] shrink-0 flex items-center justify-between px-1.5"
+                  style={{ background: isStart ? 'repeating-linear-gradient(90deg,#3b2440 0 10px,#fff 10px 20px)' : tile.color }}
+                >
+                  <span className="text-[10px] md:text-xs font-black bg-white text-[#3b2440] px-1.5 rounded-md leading-tight border border-[#3b2440]/20">
+                    {isStart ? 'GO' : tile.index}
                   </span>
-                  <span className="text-base md:text-lg leading-none drop-shadow">{TILE_ICON[tile.type]}</span>
                 </div>
-
-                <div className="relative z-10 font-display text-xs md:text-sm leading-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] text-center">
-                  {tile.shortTitle}
+                <div className="flex-1 min-h-0 flex items-center justify-center p-0.5">
+                  <TileIcon type={tile.type} size="100%" className="h-full w-auto max-w-full" />
+                </div>
+                <div
+                  className="font-display text-xs md:text-sm leading-tight text-center pb-1 px-1 truncate"
+                  style={{ color: INK }}
+                >
+                  {isStart ? '출발 →' : tile.shortTitle}
                 </div>
 
                 {teamsHere.length > 0 && (
-                  <div className="absolute inset-0 z-20 flex flex-wrap items-center justify-center gap-0.5 p-1 pointer-events-none">
-                    {teamsHere.map((team) => {
+                  <div className="absolute inset-0 z-20 flex flex-wrap items-center justify-center content-center gap-0.5 p-1 pointer-events-none">
+                    {teamsHere.map((team, i) => {
                       const isTurn = team.id === currentTeam?.id;
+                      const small = teamsHere.length > 2;
                       return (
                         <motion.div
                           key={team.id}
                           layoutId={`pawn-${team.id}`}
                           transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-                          className={`relative rounded-full overflow-hidden border-[3px] shadow-[0_4px_12px_rgba(0,0,0,0.75)] ${
-                            teamsHere.length > 2 ? 'w-8 h-8 md:w-10 md:h-10' : 'w-10 h-10 md:w-12 md:h-12'
-                          } ${isTurn ? 'ring-2 ring-amber-300 z-30 scale-110' : ''}`}
-                          style={{ borderColor: team.color }}
+                          className={`pawn ${
+                            teamsHere.length > 4 ? 'w-[30%]' : small ? 'w-[40%]' : teamsHere.length === 2 ? 'w-[46%]' : 'w-[64%]'
+                          } max-w-[64px] ${
+                            isTurn ? 'z-30' : ''
+                          }`}
+                          style={{ marginTop: small ? 0 : (i % 2) * -8 }}
+                          animate={isTurn ? { y: [0, -6, 0] } : { y: 0 }}
                         >
-                          <img src={team.avatar} alt={team.name} className="w-full h-full object-cover" />
-                          {team.islandTurns > 0 && (
-                            <span className="absolute -bottom-0.5 -right-0.5 text-xs">🏝️</span>
-                          )}
+                          <img
+                            src={team.avatar}
+                            alt={team.name}
+                            className="w-full aspect-square rounded-full object-cover border-[3px] bg-white"
+                            style={{ borderColor: team.color, boxShadow: isTurn ? '0 0 0 3px #fff, 0 0 14px #facc15' : '0 0 0 2px #fff' }}
+                          />
+                          {team.islandTurns > 0 && <span className="absolute -bottom-1 -right-1 text-sm">🏝️</span>}
                         </motion.div>
                       );
                     })}
@@ -176,21 +154,22 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
 
           {/* CENTER 5x5 TABLETOP STAGE */}
           <div
-            style={{ gridColumn: '2 / 7', gridRow: '2 / 7' }}
-            className="relative rounded-3xl overflow-hidden border-4 border-amber-400/50 shadow-2xl flex flex-col"
+            className="relative rounded-2xl overflow-hidden flex flex-col"
+            style={{
+              gridColumn: '2 / 7',
+              gridRow: '2 / 7',
+              background: room.feverTime
+                ? 'radial-gradient(circle at 50% 45%, #ffe0ea 0%, #ffb3c9 55%, #f58bb0 100%)'
+                : 'radial-gradient(circle at 50% 45%, #fffaf0 0%, #f6ecd2 60%, #ecdcb4 100%)',
+              boxShadow: 'inset 0 0 0 3px rgba(59,36,64,0.12)',
+            }}
           >
-            <img
-              src={room.feverTime ? 'images/fever-banner.jpg' : 'images/board-bg.jpg'}
-              alt="보드 중앙 배경"
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-            <div
-              className={`absolute inset-0 ${
-                room.feverTime
-                  ? 'bg-gradient-to-b from-fuchsia-950/65 via-purple-950/55 to-slate-950/80'
-                  : 'bg-gradient-to-b from-slate-950/55 via-slate-900/45 to-slate-950/75'
-              }`}
-            />
+            {/* 보드 가운데 인쇄 로고 */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
+              <div className="font-display text-[clamp(48px,9vw,140px)] text-[#3b2440]/[0.07] rotate-[-12deg] whitespace-nowrap">
+                주사위 랠리
+              </div>
+            </div>
 
             <AnimatePresence>
               {visibleBanner && (
@@ -198,12 +177,10 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
                   initial={{ y: -40, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: -30, opacity: 0 }}
-                  className="absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-slate-950 px-6 py-2 rounded-full shadow-2xl border-2 border-white text-center max-w-[92%]"
+                  className="ribbon absolute top-3 left-1/2 -translate-x-1/2 z-30 px-8 py-2 rounded-xl text-center max-w-[92%]"
                 >
-                  <div className="font-display text-lg md:text-xl leading-tight">{visibleBanner.text}</div>
-                  {visibleBanner.subtext && (
-                    <div className="text-xs font-bold text-slate-900/90">{visibleBanner.subtext}</div>
-                  )}
+                  <div className="font-display text-xl md:text-2xl leading-tight">{visibleBanner.text}</div>
+                  {visibleBanner.subtext && <div className="text-sm font-bold text-white/90">{visibleBanner.subtext}</div>}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -289,39 +266,40 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
                     className="w-full h-full flex flex-col items-center justify-center gap-4 text-center"
                   >
                     {room.feverTime && (
-                      <div className="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 via-amber-400 to-pink-500 text-slate-950 font-display text-xl px-5 py-1.5 rounded-full shadow-xl animate-bounce">
-                        <Flame className="w-6 h-6 fill-slate-950" />
+                      <div className="ribbon inline-flex items-center gap-2 font-display text-xl px-6 py-1.5 rounded-xl animate-bounce">
+                        <Flame className="w-6 h-6 fill-amber-300 text-amber-300" />
                         <span>피버 타임! 모든 점수 2배!</span>
-                        <Flame className="w-6 h-6 fill-slate-950" />
+                        <Flame className="w-6 h-6 fill-amber-300 text-amber-300" />
                       </div>
                     )}
 
                     {currentTeam && (
-                      <div
-                        className="bg-slate-950/75 backdrop-blur-md border-4 rounded-3xl px-8 py-6 shadow-2xl flex flex-col items-center gap-4 max-w-lg w-full"
-                        style={{ borderColor: currentTeam.color }}
-                      >
-                        <div className="flex items-center gap-4">
-                          <img
-                            src={currentTeam.avatar}
-                            alt={currentTeam.name}
-                            className="w-24 h-24 rounded-3xl object-cover border-4 shadow-xl"
-                            style={{ borderColor: currentTeam.color }}
-                          />
-                          <div className="text-left">
-                            <div className="text-xs font-bold uppercase tracking-widest text-amber-300">
-                              ROUND {room.currentRound} / {room.settings.maxRounds} · 현재 차례
+                      <div className="flex flex-col items-center gap-5 w-full max-w-xl">
+                        {/* 차례 명패 */}
+                        <div className="paper-card flex items-center gap-4 px-6 py-4 w-full" style={{ borderTop: `10px solid ${currentTeam.color}` }}>
+                          <div className="pawn w-24 shrink-0">
+                            <img
+                              src={currentTeam.avatar}
+                              alt={currentTeam.name}
+                              className="w-full aspect-square rounded-full object-cover border-4 bg-white"
+                              style={{ borderColor: currentTeam.color }}
+                            />
+                          </div>
+                          <div className="text-left min-w-0">
+                            <div className="text-sm font-bold text-[#7a5a3a]">
+                              라운드 {room.currentRound} / {room.settings.maxRounds} · 지금 차례
                             </div>
-                            <h2 className="font-display text-4xl text-white">{currentTeam.name}</h2>
-                            <div className="text-sm text-slate-200 mt-1">
+                            <h2 className="font-display text-4xl text-[#3b2440] truncate">{currentTeam.name}</h2>
+                            <div className="text-sm text-[#5a4a5e] mt-0.5">
                               {currentTeam.islandTurns > 0
                                 ? '🏝️ 무인도 표류 중! 탈출 퀴즈를 맞히면 바로 출발!'
-                                : '모둠 대표 스마트폰으로 주사위를 굴려주세요! 🎲'}
+                                : '모둠 대표 폰으로 주사위를 굴려 주세요!'}
                             </div>
                           </div>
                         </div>
 
-                        <div className="py-3 flex items-center justify-center gap-7">
+                        {/* 펠트 주사위 받침 */}
+                        <div className="felt rounded-full px-14 py-7 flex items-center justify-center gap-8 min-w-[260px]">
                           {room.dice.values.map((val, idx) => (
                             <Dice3D
                               key={idx}
@@ -334,8 +312,8 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
                         </div>
 
                         {room.turnPhase === 'moving' && (
-                          <div className="font-display text-3xl text-amber-300 animate-bounce">
-                            🚀 {room.dice.total}칸 이동 중!!
+                          <div className="ribbon font-display text-3xl px-6 py-1.5 rounded-xl animate-bounce">
+                            {room.dice.total}칸 이동!
                           </div>
                         )}
                       </div>
@@ -347,22 +325,24 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
           </div>
         </div>
       </div>
+      </div>
 
       {/* RIGHT SIDEBAR: PURE STAGE LEADERBOARD */}
-      <aside className="w-full lg:w-80 xl:w-96 bg-slate-900/95 border-t-2 lg:border-t-0 lg:border-l-2 border-white/15 p-4 flex flex-col gap-3 shrink-0">
+      <aside className="w-full lg:w-80 xl:w-96 p-3 md:p-4 lg:pl-0 flex flex-col shrink-0 min-h-0">
+        <div className="score-sheet rounded-2xl p-4 pl-12 flex flex-col gap-3 flex-1 min-h-0">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <div className="font-display text-2xl text-amber-300 flex items-center gap-1.5">
-              <Trophy className="w-6 h-6" /> 실시간 순위표
+            <div className="font-display text-2xl text-[#3b2440] flex items-center gap-1.5">
+              <Trophy className="w-6 h-6 text-amber-500" /> 점수 기록표
             </div>
-            <div className="text-xs text-slate-400">
-              라운드 {room.currentRound}/{room.settings.maxRounds} · 방 코드 <strong className="text-white">{room.roomCode}</strong>
+            <div className="text-xs text-[#7a5a3a]">
+              라운드 {room.currentRound}/{room.settings.maxRounds} · 방 코드 <strong className="text-[#3b2440]">{room.roomCode}</strong>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setShowQrModal(true)}
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300"
+              className="p-2 rounded-xl bg-[#3b2440]/10 hover:bg-[#3b2440]/20 text-[#3b2440]"
               title="재입장 QR코드 보기"
             >
               <QrCode className="w-5 h-5" />
@@ -372,20 +352,20 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
                 soundEngine.unlock();
                 setMuted(soundEngine.toggleMute());
               }}
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20"
+              className="p-2 rounded-xl bg-[#3b2440]/10 hover:bg-[#3b2440]/20"
               title="음소거"
             >
-              {muted ? <VolumeX className="w-5 h-5 text-rose-400" /> : <Volume2 className="w-5 h-5 text-emerald-400" />}
+              {muted ? <VolumeX className="w-5 h-5 text-rose-400" /> : <Volume2 className="w-5 h-5 text-emerald-600" />}
             </button>
             <button
               onClick={() => {
                 soundEngine.unlock();
                 setBgmOn(soundEngine.toggleBgm());
               }}
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20"
+              className="p-2 rounded-xl bg-[#3b2440]/10 hover:bg-[#3b2440]/20"
               title="BGM 토글"
             >
-              <Music className={`w-5 h-5 ${bgmOn && !muted ? 'text-amber-300' : 'text-slate-500'}`} />
+              <Music className={`w-5 h-5 ${bgmOn && !muted ? 'text-amber-600' : 'text-slate-400'}`} />
             </button>
           </div>
         </div>
@@ -399,9 +379,9 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
                 layout
                 transition={{ type: 'spring', stiffness: 320, damping: 28 }}
                 className={`rounded-2xl p-2.5 border-2 flex items-center gap-3 relative ${
-                  isTurn ? 'bg-amber-400/15 shadow-lg' : 'bg-white/5'
+                  isTurn ? 'bg-amber-100 shadow-md' : 'bg-white/70'
                 }`}
-                style={{ borderColor: isTurn ? '#FACC15' : 'rgba(255,255,255,0.12)' }}
+                style={{ borderColor: isTurn ? '#F59E0B' : '#eadcbc' }}
               >
                 <div
                   className={`w-8 h-8 rounded-xl flex items-center justify-center font-display text-lg shrink-0 ${
@@ -411,7 +391,7 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
                       ? 'bg-slate-300 text-slate-950'
                       : rankIdx === 2
                       ? 'bg-amber-700 text-white'
-                      : 'bg-slate-800 text-slate-300'
+                      : 'bg-[#efe3c6] text-[#7a5a3a]'
                   }`}
                 >
                   {rankIdx === 0 ? <Crown className="w-5 h-5 fill-slate-950" /> : rankIdx + 1}
@@ -421,11 +401,11 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
                   <img
                     src={team.avatar}
                     alt={team.name}
-                    className="w-12 h-12 rounded-xl object-cover border-2"
+                    className="w-12 h-12 rounded-full object-cover border-[3px] bg-white"
                     style={{ borderColor: team.color }}
                   />
                   <span
-                    className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-slate-900 ${
+                    className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white ${
                       team.connected ? 'bg-emerald-400' : 'bg-slate-500'
                     }`}
                   />
@@ -433,19 +413,19 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-display text-base truncate text-white">{team.name}</span>
+                    <span className="font-display text-base truncate text-[#3b2440]">{team.name}</span>
                     {isTurn && (
                       <span className="text-[10px] font-black bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-md shrink-0">
                         TURN
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-1.5 text-xs text-slate-300 mt-0.5 flex-wrap">
+                  <div className="flex items-center gap-1.5 text-xs text-[#7a5a3a] mt-0.5 flex-wrap">
                     <span>🏁 {team.laps}바퀴</span>
                     {team.items.map((it, idx) => (
                       <span
                         key={idx}
-                        className="bg-slate-800 border border-white/15 px-1.5 py-0.2 rounded-md text-[11px]"
+                        className="bg-white border border-[#eadcbc] px-1.5 py-0.2 rounded-md text-[11px]"
                         title={ITEM_LABELS[it].name}
                       >
                         {ITEM_LABELS[it].icon}
@@ -455,12 +435,13 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
                 </div>
 
                 <div className="text-right shrink-0">
-                  <div className="font-display text-2xl text-amber-300 leading-none">{team.score}</div>
-                  <div className="text-[10px] text-slate-400">점</div>
+                  <div className="font-display text-2xl text-[#c2410c] leading-none">{team.score}</div>
+                  <div className="text-[10px] text-[#7a5a3a]">점</div>
                 </div>
               </motion.div>
             );
           })}
+        </div>
         </div>
       </aside>
 

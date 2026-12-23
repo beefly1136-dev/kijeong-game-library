@@ -81,3 +81,147 @@
   background: rgba(255, 255, 255, 0.22);
   border-radius: 9999px;
 }
+
+/* ===================== 보드게임 테마 ===================== */
+/* 나무 탁자 */
+.table-wood {
+  background-color: #6b4226;
+  background-image:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 214, 150, 0.18), transparent 65%),
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.0) 0 22px, rgba(0, 0, 0, 0.07) 22px 24px, rgba(255, 255, 255, 0.03) 24px 46px),
+    repeating-linear-gradient(88deg, rgba(60, 30, 10, 0.25) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #7a4b2b 0%, #5d3820 55%, #4a2c19 100%);
+}
+.table-wood-dark {
+  background-color: #3f2616;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 200, 120, 0.14), transparent 60%),
+    repeating-linear-gradient(91deg, transparent 0 26px, rgba(0, 0, 0, 0.12) 26px 28px),
+    repeating-linear-gradient(89deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 11px),
+    linear-gradient(180deg, #4d2f1b 0%, #36210f 100%);
+}
+
+/* 보드판 테두리(두꺼운 판지) */
+.board-rim {
+  background: linear-gradient(145deg, #1f7a83 0%, #145a63 100%);
+  box-shadow:
+    inset 0 0 0 4px #f4d27a,
+    inset 0 0 0 8px #145a63,
+    0 26px 50px rgba(0, 0, 0, 0.55),
+    0 6px 0 #0d3e44;
+}
+.board-rim.fever {
+  background: linear-gradient(145deg, #e0457b 0%, #b8235a 100%);
+  box-shadow:
+    inset 0 0 0 4px #ffe08a,
+    inset 0 0 0 8px #b8235a,
+    0 0 50px rgba(255, 120, 160, 0.65),
+    0 6px 0 #7a1238;
+}
+
+/* 보드판 인쇄면 */
+.board-paper {
+  background-color: #f6ecd2;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.6), transparent 40%),
+    repeating-linear-gradient(45deg, rgba(160, 120, 60, 0.05) 0 2px, transparent 2px 10px);
+}
+
+/* 보드 칸 카드 */
+.tile-card {
+  background: #fffaf0;
+  border: 2px solid #e2d2ad;
+  box-shadow: 0 3px 0 #d8c59a, 0 6px 10px rgba(80, 50, 20, 0.18);
+  color: #3b2440;
+}
+.tile-card.active {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.85), 0 3px 0 #d8c59a, 0 10px 24px rgba(245, 158, 11, 0.55);
+}
+
+/* 캐릭터 말(토큰) */
+.pawn {
+  position: relative;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.35));
+}
+.pawn::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -9%;
+  height: 16%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.28);
+  z-index: -1;
+}
+
+/* 이벤트 카드(뽑은 카드 느낌) */
+.card-frame {
+  background: #fff7e3;
+  padding: 10px;
+  border-radius: 30px;
+  box-shadow: 0 0 0 3px #e9d29b, 0 24px 60px rgba(0, 0, 0, 0.55), 0 6px 0 #caa962;
+}
+.card-face {
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(255, 255, 255, 0.06), transparent 40%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 14px),
+    #22183d;
+}
+
+/* 펠트 주사위 받침 */
+.felt {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.12), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.04) 0 1px, transparent 1px 3px),
+    #1f7a4d;
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 0 8px #8b5a2b, 0 0 0 11px #5e3a1a, 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* 점수 기록지 */
+.score-sheet {
+  background-color: #fffbef;
+  background-image:
+    linear-gradient(90deg, transparent 38px, rgba(239, 68, 68, 0.35) 38px 40px, transparent 40px),
+    repeating-linear-gradient(180deg, transparent 0 33px, rgba(59, 130, 246, 0.16) 33px 34px);
+  color: #3b2440;
+  box-shadow: 0 2px 0 #e7d6ac, 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+/* 리본 배너 */
+.ribbon {
+  background: linear-gradient(180deg, #ef4444, #c81e1e);
+  color: #fff;
+  box-shadow: 0 6px 0 #8f1414, 0 12px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* 제목 도장 글씨 */
+.title-stamp {
+  color: #ffd23f;
+  -webkit-text-stroke: 3px #3b2440;
+  paint-order: stroke fill;
+  text-shadow: 0 6px 0 #3b2440, 0 12px 20px rgba(0, 0, 0, 0.4);
+  letter-spacing: 0.02em;
+}
+
+/* 종이 카드(폰·교사 화면 공용) */
+.paper-card {
+  background: #fff7e3;
+  color: #3b2440;
+  border-radius: 24px;
+  box-shadow: 0 0 0 3px #e9d29b, 0 4px 0 #caa962, 0 14px 28px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float, .animate-bounce, .animate-pulse { animation: none !important; }
+}
+
+/* 폰 화면 카드: 짙은 카드 면 + 크림색 테두리 */
+.phone-panel {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 14px),
+    #2a1d47;
+  box-shadow: 0 0 0 4px #fff7e3, 0 0 0 6px #d9bd7c, 0 10px 24px rgba(0, 0, 0, 0.45);
+}

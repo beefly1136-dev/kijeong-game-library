@@ -179,6 +179,10 @@ export function attachGameHandlers(socket: GameSocket, gameManager: GameManager)
     gameManager.removeChosungWord(roomCode, submissionId);
   });
 
+  socket.on('event:chosung_approve_word', ({ roomCode, submissionId }) => {
+    gameManager.approveChosungWord(roomCode, submissionId);
+  });
+
   socket.on('event:minigame_finish', ({ roomCode }) => {
     const room = gameManager.getRoom(roomCode);
     if (room) gameManager.finishMinigame(room);
