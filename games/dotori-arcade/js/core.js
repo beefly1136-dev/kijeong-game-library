@@ -284,6 +284,14 @@
 
   DA.qText = (q) => (q.type === '용어' ? `‘${q.text}’의 뜻은?` : q.text);
 
+  // 받침에 맞는 조사 (한글이 아니면 둘 다 적는다)
+  DA.josa = (word, a = '은', b = '는') => {
+    const c = String(word).replace(/[\s)\]’'"]+$/, '').slice(-1).charCodeAt(0) - 0xac00;
+    return c >= 0 && c < 11172 ? (c % 28 ? a : b) : `${a}(${b})`;
+  };
+  // 문제의 해설 (다시 보기에서 쓴다)
+  DA.explain = (text) => { const q = (DA.bank || []).find((x) => x.exp && DA.qText(x) === text); return q ? q.exp : ''; };
+
   // 화면에 보여 줄 보기 3개 (객관식은 순서를 섞고, OX는 왼쪽 O, 오른쪽 X)
   DA.view = (q) => {
     if (q.type === 'OX') {

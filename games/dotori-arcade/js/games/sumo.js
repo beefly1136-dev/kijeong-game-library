@@ -69,7 +69,7 @@
         const target = d > R * 0.72 ? Math.atan2(CY - p.y, CX - p.x) : Math.atan2(foe.y - p.y, foe.x - p.x);
         let diff = Math.atan2(Math.sin(target - p.a), Math.cos(target - p.a));
         p.spin = diff > 0 ? 1 : -1;
-        if (Math.abs(diff) < 0.28 && Math.random() < dt * 2.2) dash(p);
+        if (Math.abs(diff) < 0.24 && Math.random() < dt * 1.2) dash(p);
       }
       let lastT = DA.gameTime;
       DA.loopFn = () => {

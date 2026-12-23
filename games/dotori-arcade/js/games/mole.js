@@ -86,8 +86,9 @@
         drawLane(s); DA.sfx('hit');
         const h = lane.querySelectorAll('.hole')[c];
         DA.cheer(lane, pts, s.streak, h);
-        if (m.type === 'gold') { DA.fx.float(h, 'GOLD ×3!', '#ffd23f', 44); DA.sfx('coin'); }
-        if (s.moles.every((x) => x.hit || x.type === 'bomb') && s.moles.filter((x) => x.type !== 'bomb').length >= 2) DA.fx.float(lane.querySelector('.who'), '싹쓸이!', '#7bd389', 32);
+        const hp = DA.fx.pos(h);
+        if (m.type === 'gold') { DA.fx.float({ x: hp.x, y: hp.y + 46 }, 'GOLD ×3!', '#ffd23f', 40); DA.sfx('coin'); }
+        if (s.moles.every((x) => x.hit || x.type === 'bomb') && s.moles.filter((x) => x.type !== 'bomb').length >= 2) DA.fx.float({ x: hp.x, y: hp.y - 96 }, '싹쓸이!', '#7bd389', 32);
       };
       let sped = 0;
       DA.loopFn = () => {

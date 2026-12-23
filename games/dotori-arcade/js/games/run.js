@@ -105,6 +105,7 @@
         const now = DA.gameTime, dt = Math.min(60, now - last) / 1000; last = now;
         const left = Math.max(0, LIMIT - (now - t0));
         DA.setTime(left, LIMIT);
+        const arrived = [];
         st.forEach((s) => {
           if (!s.done) {
             const v = now < s.stop ? 0 : SPEED * (now < s.boost ? 1.7 : 1) * (1 + Math.min(0.25, (now - t0) / LIMIT * 0.3));
@@ -114,12 +115,7 @@
               if (k >= s.next && c.x <= nx) { s.next = k + 1; if (c.kind === 'gate') passGate(s, c); else hitHurdle(s, k); }
             });
             s.x = nx;
-            if (s.x >= FIN) {
-              s.done = true; s.place = ++finished; s.at = now;
-              DA.$('#rl' + s.i).insertAdjacentHTML('beforeend', `<div class="donebox">${DA.avatar(s.pl.char, 'win', Math.min(90, H - 30))} ${s.place}등 골인!</div>`);
-              DA.sfx('win'); DA.fx.confetti(30);
-              if (finished === 1) DA.after(900, () => end('FINISH!'));
-            }
+            if (s.x >= FIN) arrived.push(s);
           }
           DA.$('#rw' + s.i).style.transform = `translateX(${CX - s.x}px)`;
           DA.$('#rg' + s.i).style.backgroundPositionX = `${-s.x}px`;
@@ -133,13 +129,20 @@
           }
           DA.$('#rk' + s.i).dataset.bot = bot;
         });
+        // 같은 순간에 들어오면 점수가 높은 쪽이 앞선다
+        arrived.sort((a, b) => b.score - a.score).forEach((s) => {
+          s.done = true; s.place = ++finished;
+          DA.$('#rl' + s.i).insertAdjacentHTML('beforeend', `<div class="donebox">${DA.avatar(s.pl.char, 'win', Math.min(90, H - 30))} ${s.place}등 골인!</div>`);
+          DA.sfx('win'); DA.fx.confetti(30);
+          if (s.place === 1) DA.after(900, () => end('FINISH!'));
+        });
         if (left <= 0) end('TIME UP!');
       };
       function end(text) {
         if (ended) return;
         ended = true;
         DA.finish(text, () => ctx.end(st.map((s) => ({ score: s.score, correct: s.correct, wrong: s.wrong, misses: s.misses,
-          rank: s.done ? 1e9 - s.at : s.x, note: s.done ? `${s.place}등 골인 · 벽 ${s.crash}번` : `${Math.round((100 * s.x) / FIN)}% 달림` }))), text === 'TIME UP!' ? '#ff6b6b' : undefined);
+          rank: s.done ? 1e9 - s.place : s.x, note: s.done ? `${s.place}등 골인 · 벽 ${s.crash}번` : `${Math.round((100 * s.x) / FIN)}% 달림` }))), text === 'TIME UP!' ? '#ff6b6b' : undefined);
       }
       st.forEach(showQ);
     },

@@ -23,7 +23,7 @@
           <div class="acitems" id="ai${s.i}"></div>
           <div class="acbasket ctcart" id="ab${s.i}"></div>
           <div class="ackeys ctkeys">${(() => { const k = DA.keysOf(s.i); return `<span><b class="hk" style="--pc:${DA.PCOLORS[s.i]}">${k[0]}</b> ◀</span><span><b class="hk go" style="--pc:${DA.PCOLORS[s.i]}">${k[1]}</b> 담기</span><span>▶ <b class="hk" style="--pc:${DA.PCOLORS[s.i]}">${k[2]}</b></span>`; })()}</div>
-          <div class="acwho" id="aw${s.i}"></div></div>`).join('')}</div>`);
+          <div class="acwho" id="aw${s.i}"></div><div class="ctcond" id="ct${s.i}"></div></div>`).join('')}</div>`);
 
       function newPhase() {
         phase++;
@@ -33,6 +33,7 @@
         const k = Math.floor(Math.random() * cats.length);
         target = { set, cats, pairs, k, name: cats[k], left: 9 };
         DA.$('#hudq').innerHTML = `🛒 담을 것: <b>${DA.esc(target.name)}</b>`;
+        st.forEach((s) => { DA.$('#ct' + s.i).innerHTML = `<small>담을 것</small><b>${DA.esc(target.name)}</b>`; DA.fx.bump(DA.$('#ct' + s.i), 'bump'); });
         DA.fx.banner(`담을 것: ${target.name}`, { cls: 'small', color: '#ff9f1c', ms: 1300, sfx: 'warn' });
       }
       const colX = (c) => (W / 3) * (c + 0.5);
@@ -83,7 +84,7 @@
           drawWho(s);
         } else {
           s.wrong++;
-          s.misses.push({ text: `${it.text}은(는) ${it.tname}?`, answer: `아니요, ${it.catName}` });
+          s.misses.push({ text: `${it.text}${DA.josa(it.text)} ${it.tname}?`, answer: `아니요, ${it.catName}` });
           if (d) d.classList.add('bad');
           hurt(s, 50, `✖ ${it.catName}!`);
         }
@@ -99,7 +100,9 @@
         if (ended) return;
         const el = DA.gameTime - t0, left = Math.max(0, LIMIT - el);
         DA.setTime(left, LIMIT);
-        if (el >= nextSpawn && left > 2500) { spawn(el); nextSpawn = el + Math.max(800, 1500 - el * 0.012); }
+        // 담을 것은 이전 물건이 모두 지나간 뒤에 바꾼다
+        const waiting = target && target.left <= 0 && items.some((it) => it.done.some((d) => !d));
+        if (el >= nextSpawn && left > 2500 && !waiting) { spawn(el); nextSpawn = el + Math.max(800, 1500 - el * 0.012); }
         items = items.filter((it) => {
           const k = prog(it);
           st.forEach((s) => {

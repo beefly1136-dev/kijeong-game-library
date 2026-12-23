@@ -44,7 +44,10 @@
         DA.fx.banner(`🍳 ${cond.cat}만!`, { cls: 'small', color: '#ffd23f', ms: 900, sfx: 'warn' });
       }
       function spawn(beat) {
-        if (!cond || condN >= PER) nextCond();
+        if (!cond || condN >= PER) {
+          if (items.some((it) => !it.gone)) return; // 이전 조건의 재료가 다 떨어진 뒤에 바꾼다
+          nextCond();
+        }
         condN++;
         const busy = items.filter((it) => !it.gone && Math.abs(it.land - (beat + AIR)) < 1.5).map((it) => it.c);
         const free = [0, 1, 2].filter((c) => !busy.includes(c));
@@ -90,7 +93,7 @@
         const it = items.filter((x) => x.c === c && !x.res[s.i] && Math.abs(x.land - nb) * BEAT <= WIN[2]).sort((a, b) => a.land - b.land)[0];
         if (!it) { DA.sfx('tick'); return; }
         const d = Math.abs(it.land - nb) * BEAT;
-        if (!it.ok) { s.burnt++; s.misses.push({ text: `‘${it.text}’은(는) ${it.cat}?`, answer: `아니요, ${it.right}` }); judge(s, it, '탔다!', -50, '#333'); return; }
+        if (!it.ok) { s.burnt++; s.misses.push({ text: `‘${it.text}’${DA.josa(it.text)} ${it.cat}?`, answer: `아니요, ${it.right}` }); judge(s, it, '탔다!', -50, '#333'); return; }
         if (d <= WIN[0]) { s.perfect++; judge(s, it, 'PERFECT', 150, '#ffd23f'); }
         else if (d <= WIN[1]) { s.great++; judge(s, it, 'GREAT', 100, '#7bd389'); }
         else { s.good++; judge(s, it, 'GOOD', 50, '#8ecae6'); }
@@ -123,7 +126,7 @@
           if ((nb - it.land) * BEAT > WIN[2]) {
             st.forEach((s) => {
               if (!it.res[s.i]) {
-                if (it.ok) { s.miss++; s.misses.push({ text: `‘${it.text}’은(는) ${it.cat}?`, answer: `네, ${it.cat}` }); judge(s, it, 'MISS', 0, '#ff6b6b'); }
+                if (it.ok) { s.miss++; s.misses.push({ text: `‘${it.text}’${DA.josa(it.text)} ${it.cat}?`, answer: `네, ${it.cat}` }); judge(s, it, 'MISS', 0, '#ff6b6b'); }
                 else { it.res[s.i] = 'PASS'; const d = DA.$(`#ki${s.i}_${it.id}`); if (d) d.classList.add('away'); }
               }
               DA.$(`#rr${s.i}_${it.c}`).style.opacity = 0;
