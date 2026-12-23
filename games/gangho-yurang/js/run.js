@@ -42,6 +42,7 @@
     peng_l:    { name: '혼원벽력도', type: 'heritage', sect: 'peng', desc: '버팀 중 받는 피해 -50%', mod: { armorDef: 0.5 }, up: { desc: '버팀 중 받는 피해 -75%', mod: { armorDef: 0.25 } } },
     shaolin_l: { name: '금종조', type: 'heritage', sect: 'shaolin', desc: '백보신권 권풍이 2발 나간다' },
     tang_l:    { name: '칠보추혼', type: 'heritage', sect: 'tang', desc: '독무의 피해 2배' },
+    binggung_l: { name: '빙백심법', type: 'heritage', sect: 'binggung', desc: '막기에 성공하면 내공 +4 · 받는 피해 -10%', mod: { qiOnBlock: 4 }, mul: { def: 0.9 }, up: { desc: '받는 피해 -15% · 막기 성공 내공 +10', mod: { qiOnBlock: 10 }, mul: { def: 0.85 } } },
     emei_l:    { name: '금정심법', type: 'heritage', sect: 'emei', desc: '막기에 성공하면 내공 +6 · 받는 피해 -8%', mod: { qiOnBlock: 6 }, mul: { def: 0.92 }, up: { desc: '막기 성공 내공 +12 · 받는 피해 -15%', mod: { qiOnBlock: 12 }, mul: { def: 0.85 } } },
     jegal_l:   { name: '팔진천기도', type: 'heritage', sect: 'jegal', desc: '주는 피해 +6% · 막기에 성공하면 내공 +4', mod: { qiOnBlock: 4 }, mul: { atk: 1.06 }, up: { desc: '주는 피해 +12% · 막기 성공 내공 +8', mod: { qiOnBlock: 8 }, mul: { atk: 1.12 } } },
     gwisu_s:   { name: '귀수의 조법', type: 'stolen', desc: '적중하면 출혈 (3초간 지속 피해)', mod: { bleed: true } },
@@ -171,7 +172,7 @@
   G.BOSS_ORDER = [];
   for (const [b, hanja, lockNote, desc] of PLAYABLE) {
     const base = G.SECTS[b.base], bm = G.bossMoves(b.sprite);
-    const moves = Object.assign({}, base.moves, bm, { ULT: Object.assign({}, base.moves.ULT, { name: b.ultName }) });
+    const moves = Object.assign({}, base.moves, bm, { ULT: Object.assign({}, bm.ULT || base.moves.ULT, { name: b.ultName }) });
     const skills = base.skills.map((k) => Object.assign({}, k, { name: moves[k.key].name, img: null }));
     G.SECTS[b.sprite] = Object.assign({}, base, { key: b.sprite, baseKey: b.base, sprite: b.sprite, boss: true, name: b.name, title: b.title, hanja, seal: hanja,
       desc, img: b.img, face: b.face, ultFx: b.ultFx || base.ultFx, hp: base.hp, skills, moves, lockNote, needTrue: b === PLAYABLE[4][0], salFace: null, winLine: WIN_LINE[b.sprite] });
@@ -191,9 +192,10 @@
     shaolin: ['숭산의 종이 울리지 않은 밤이 있었다.', '방장 사부는 합장한 채 숨을 거두었다.', '살생을 금한 몸이나, 오늘만은 계율을 내려놓는다.'],
     emei:    ['아미산 금정에 달이 뜨지 않은 밤이었다.', '사태 스승은 불진을 쥔 채 앉은 자리에서 숨을 거두었다.', '자비는 거두지 않되, 검은 끝까지 겨눈다.'],
     jegal:   ['와룡 선조의 위패 앞에서 팔괘 등불이 하나씩 꺼졌다.', '숙부는 바둑판을 마주한 채 숨을 거두었다. 마지막 돌은 「無」 자 자리에 놓여 있었다.', '판을 짠 자가 있다면, 그보다 한 수 앞을 둔다.'],
+    binggung: ['북해의 얼음은 천 년을 녹지 않는다고 했다. 그날 밤, 빙궁의 문이 안에서부터 갈라졌다.', '궁주는 얼음 옥좌에 앉은 채였다. 가슴의 상처에서는 피 한 방울 얼지 않고 흘러내렸다.', '울지 않는다. 눈물은 얼면 칼이 되지 못하니까.'],
     tang:    ['사천의 독이 듣지 않는 자들이 왔다.', '가주는 독침 하나 쏘지 못하고 쓰러졌다.', '당가의 빚은 반드시 갚는다.'],
   };
-  const MASTER_IMG = { hwasan: 'npc_master_hwasan', jongnam: 'npc_master_jongnam', peng: 'npc_master_paeng', shaolin: 'npc_master_sorim', tang: 'npc_master_dang', emei: 'npc_master_emei', jegal: 'npc_master_jegal' };
+  const MASTER_IMG = { hwasan: 'npc_master_hwasan', jongnam: 'npc_master_jongnam', peng: 'npc_master_paeng', shaolin: 'npc_master_sorim', tang: 'npc_master_dang', emei: 'npc_master_emei', jegal: 'npc_master_jegal', binggung: 'npc_master_binggung' };
   const NODE_NAME = { duel: '결투', chase: '추격', inn: '객잔', encounter: '기연', grave: '사부의 묘', boss: '원수', treasure: '보물', train: '수련터', mystery: '풍문' };
   const NODE_DESC = { duel: '무영루에 매수된 무인과 1:1', chase: '강한 정예 · 이기면 단서 · 법보를 떨굴 때가 있다', inn: '회복 · 비급 · 법보 · 정보', encounter: '사람을 만난다 · 선택이 뒤에 돌아온다', grave: '사부의 유산 또는 회복', boss: '원수와의 결전 (3판 2선승) · 이기면 법보',
     treasure: '법보 3개 중 하나를 챙긴다', train: '비급을 오의로 끌어올리거나 몸을 단련한다', mystery: '기연 · 매복 · 은자 · 법보 중 무엇일지 모른다' };
@@ -348,7 +350,7 @@
       const r = this.r;
       if (kind === 'boss' || kind === 'hidden') {
         const b = kind === 'hidden' ? HIDDEN : BOSSES[r.ch], base = G.SECTS[b.base];
-        const moves = Object.assign({}, base.moves, G.bossMoves(b.sprite), { ULT: Object.assign({}, base.moves.ULT, { name: b.ultName }) });
+        const bm = G.bossMoves(b.sprite), moves = Object.assign({}, base.moves, bm, { ULT: Object.assign({}, bm.ULT || base.moves.ULT, { name: b.ultName }) });
         let sprite = b.sprite, img = b.img, ultFx = b.ultFx, face = b.face;
         if (kind === 'hidden') {
           // 흑막 그림이 아직 없으면: 전투는 무형검 자세, 초상·전신은 드러난 모습 그림

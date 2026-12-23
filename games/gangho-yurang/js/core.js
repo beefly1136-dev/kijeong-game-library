@@ -154,10 +154,12 @@ window.G = window.G || {};
     dark: { L: [['cut', 0.95, 0.9], ['fist', 0.3, 0.8]], H: [['cutH', 0.95, 0.9], ['burst', 0.4, 0.8]], sL: ['swL', 1.25, 0.9], sH: ['swH', 1.3, 0.9] },
   };
   KIT.peng = KIT.paeng = KIT.hyeoldo = KIT.heukdo = KIT.nokrim = KIT.saber; KIT.shaolin = KIT.sorim = KIT.fist; KIT.tang = KIT.dang = KIT.salsu = KIT.dagger;
+  KIT.ice = { L: [['cut', 0.8, 1.06], ['iceHit', 0.55, 1.1]], H: [['cutH', 0.85, 1], ['iceHit', 0.9, 0.95]], sL: ['swL', 1.2, 1.1], sH: ['swH', 1.15, 1.12] }; KIT.binggung = KIT.ice;
   KIT.jegal = KIT.fan; KIT.gwisu = KIT.claw; KIT.heukmak = KIT.rujoo = KIT.dark;
   const BASE_U = { hwasan: 'hwasan', jongnam: 'jongnam', peng: 'paeng', shaolin: 'sorim', tang: 'dang' };
   // 초식이 스스로 정한 맞는 소리 (판정의 hs)
   const HIT_AS = {
+    ice: [['iceHit', 1.05, 0.95], ['fistH', 0.5, 1]],
     burst: [['burst', 1, 1], ['fistH', 0.4, 0.95]], stab: [['stab', 1, 1]], fan: [['fan', 1, 1], ['swF', 0.6, 1.1]], trap: [['burst', 0.9, 0.85], ['gbreak', 0.35, 0.8]],
     flame: [['burst', 0.9, 0.92], ['flame', 0.7, 1.15]], needle: [['stab', 1.1, 0.9], ['cutH', 0.55, 1.15]], roar: [['burst', 1, 0.8], ['fistH', 0.6, 0.85]],
   };

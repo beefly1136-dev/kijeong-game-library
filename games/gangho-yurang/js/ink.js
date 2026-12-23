@@ -26,7 +26,7 @@
     'bg_ch2_far', 'bg_ch2_mid', 'bg_ch2_near', 'bg_ch2_front',
     'skill_hwasan_1', 'skill_hwasan_2', 'skill_hwasan_ult', 'skill_jongnam_1', 'skill_jongnam_2', 'skill_jongnam_ult',
   ];
-  for (const k of ['hwasan', 'jongnam', 'paeng', 'sorim', 'dang', 'gwisu', 'hyeoldo', 'muhyeong', 'rujoo', 'heukmak', 'salsu', 'heukdo', 'nokrim', 'elite', 'emei', 'jegal']) {
+  for (const k of ['hwasan', 'jongnam', 'paeng', 'sorim', 'dang', 'gwisu', 'hyeoldo', 'muhyeong', 'rujoo', 'heukmak', 'salsu', 'heukdo', 'nokrim', 'elite', 'emei', 'jegal', 'binggung']) {
     if ((G.SPRITE_META || {})[k]) G.IMAGES.push('atl/' + k); // 캐릭터 자세 그림은 한 장(아틀라스)에 모여 있다
   }
   G.IMAGES.push('enemy_salsu', 'enemy_heukdo', 'enemy_nokrim', 'enemy_elite');
@@ -37,7 +37,8 @@
   // 비급 두루마리 (비급마다)
   for (const id of ['cheolpo', 'ungi', 'seonsu', 'heup', 'yeonhwan', 'gyeonggong', 'geumgang', 'kwaegeom', 'hwasan_l', 'jongnam_l', 'peng_l', 'shaolin_l', 'tang_l', 'emei_l', 'jegal_l', 'gwisu_s', 'hyeoldo_s']) G.IMAGES.push('scroll_' + id);
   // 원수 전용 초식 · 흑막 (있으면 쓰고, 없으면 기존 그림으로 대신한다)
-  G.OPTIONAL_IMAGES = ['fx_muhyeong_needle', 'fx_muhyeong_slash', 'fx_rujoo_flame', 'fx_rujoo_slash', 'fx_heukmak_palm', 'fx_boss_heukmak', 'heukmak_full', 'heukmak_portrait', 'heukmak_cutin', 'scroll_muhyeong_s', 'scroll_rujoo_s', 'ko_boss_heukmak', 'ko_gwisu', 'ko_hyeoldo', 'ko_muhyeong', 'ko_rujoo', 'ko_heukmak'];
+  G.IMAGES.push('binggung_full', 'binggung_portrait', 'binggung_cutin');
+  G.OPTIONAL_IMAGES = ['npc_master_binggung', 'char_binggung_portrait_sal', 'skill_binggung_1', 'skill_binggung_2', 'skill_binggung_ult', 'ko_binggung', 'scroll_binggung_l', 'fx_muhyeong_needle', 'fx_muhyeong_slash', 'fx_rujoo_flame', 'fx_rujoo_slash', 'fx_heukmak_palm', 'fx_boss_heukmak', 'heukmak_full', 'heukmak_portrait', 'heukmak_cutin', 'scroll_muhyeong_s', 'scroll_rujoo_s', 'ko_boss_heukmak', 'ko_gwisu', 'ko_hyeoldo', 'ko_muhyeong', 'ko_rujoo', 'ko_heukmak'];
   G.IMAGES.push(...G.OPTIONAL_IMAGES);
   for (const pre of ['hwasan', 'jongnam', 'paeng', 'sorim', 'dang', 'emei', 'jegal']) {
     G.IMAGES.push('char_' + pre + '_portrait_sal');

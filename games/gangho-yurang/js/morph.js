@@ -6,6 +6,7 @@
 //  두 그림을 각자 움직임 방향으로 휘어 겹치므로 t=0.3 같은 중간 자세가 흐려지지 않고 나온다.
 // =====================================================================
 (function (G) {
+  const ICED = { c: [0.50, 0.80, 1.0], hi: 1.3, band: 1, cloth: 0.95 }, CHILL = { c: [0.56, 0.78, 0.94], hi: 1.1, band: 0.35, cloth: 0.34 }; // 얼음에 갇힌 몸 · 한기 든 몸
   const X0 = -640, Y0 = -960, WW = 1280, WH = 1024; // 월드 창 (발밑이 0,0 · 오른쪽을 봄)
   const VS = `#version 300 es
   precision highp float; layout(location=0) in vec2 c; uniform vec2 Y; out vec2 w; out vec2 u;
@@ -24,7 +25,7 @@
     vec4 c=mix(cb,ca,e); float al=smoothstep(.12,.82,c.a); float mx=max(ca.a,cb.a); al=mix(c.a,al,step(.001,c.a)*smoothstep(0.,.12,t)*smoothstep(1.,.88,t)); return c.a>.002?vec4(c.rgb/c.a*al,al):vec4(0.); }
   void main(){ vec2 p=w; float h=clamp(-p.y/440.,0.,1.6);
     // 옷자락 · 머리카락: 몸 중심에서 멀수록 바람에 살짝 흔들리고, 움직이면 늦게 따라온다
-    float far=smoothstep(26.,150.,abs(p.x)); float ph=p.y*.021+p.x*.012-T*.075; p.x+=lean*pow(h,1.35)*.32; p.x-=lean*far*max(0.,1.-abs(h-.55)); p.y+=sin(ph)*sway*far; p.x+=cos(ph*.8+1.7)*sway*.55*far;
+    float far=smoothstep(26.,150.,abs(p.x)); float ph=p.y*.021+p.x*.012-T*.075; p.x+=lean*pow(h,1.35)*.32; p.x-=lean*far*max(0.,1.-abs(h-.55)); far*=smoothstep(.02,.22,h); p.y+=sin(ph)*sway*.55*far; p.x+=cos(ph*.8+1.7)*sway*.8*far;
     vec4 c=vec4(0.); if(nb<=1)c=at(p,t); else { float n=0.; for(int i=0;i<5;i++){ if(i>=nb)break; float k=float(i)/float(nb-1); float wt=.35+.65*k; c+=at(p,clamp(t-blur*(1.-k),0.,1.))*wt; n+=wt; } c/=n; }
     if(tint.w>0.&&c.a>.003){ // 같은 문파 2P: 옷과 붉은 띠만 다른 색 옷감으로. 피부 · 흰 칼 · 검은 머리는 그대로
       vec3 r=c.rgb/c.a; float mx=max(r.r,max(r.g,r.b)),mn=min(r.r,min(r.g,r.b)),L=dot(r,vec3(.3,.59,.11)),s=(mx-mn)/max(mx,.02);
@@ -100,8 +101,8 @@
       const live = fi ? 1 : 0; gl.uniform1f(U.sc, live ? ty.s : 0); if (!live && a !== b) t = t < 0.5 ? 0 : 1;
       const bl = live && mo.pt !== t ? mo.blur || 0 : 0; // 멈춘 순간(타격 정지)에는 또렷하게
       gl.uniform1f(U.t, t); gl.uniform1f(U.blur, bl); gl.uniform1i(U.nb, bl > 0.05 ? (G.isTouch ? 3 : 5) : 1);
-      gl.uniform1f(U.T, f.clock + f.idx * 37); gl.uniform1f(U.sway, f.swayA || 0); gl.uniform1f(U.lean, f.leanX || 0);
-      const d = f.dye; if (d) { gl.uniform4f(U.tint, d.hi, d.band, d.cloth, 1); gl.uniform3fv(U.tc, d.c); } else gl.uniform4f(U.tint, 0, 0, 0, 0);
+      gl.uniform1f(U.T, f.swayT ?? f.clock); gl.uniform1f(U.sway, f.swayA || 0); gl.uniform1f(U.lean, f.leanX || 0);
+      const d = f.iceT > 0 ? ICED : f.chillT > 0 && !f.dye ? CHILL : f.dye; if (d) { gl.uniform4f(U.tint, d.hi, d.band, d.cloth, 1); gl.uniform3fv(U.tc, d.c); } else gl.uniform4f(U.tint, 0, 0, 0, 0);
       gl.enable(gl.SCISSOR_TEST); gl.scissor(0, this.cv.height - h, w, h); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.SCISSOR_TEST);
       this.warmStep(); this.vw = w; this.vh = h; return this.cv;
     },
@@ -115,15 +116,16 @@
     jongnam: { name: '먹청', c: [0.40, 0.52, 0.62], hi: 0.80, band: 1, cloth: 0.70 },
     paeng: { name: '솔빛', c: [0.36, 0.47, 0.36], hi: 0.60, band: 1, cloth: 0.70 },
     sorim: { name: '황토', c: [0.66, 0.46, 0.24], hi: 0.50, band: 1, cloth: 0.75 },
-    dang: { name: '자줏빛', c: [0.44, 0.34, 0.58], hi: 0.60, band: 1, cloth: 0.75 },
+    dang: { name: '보라빛', c: [0.44, 0.34, 0.58], hi: 0.60, band: 1, cloth: 0.75 },
     emei: { name: '매화빛', c: [0.80, 0.56, 0.62], hi: 0.97, band: 0.8, cloth: 0.42 },
+    binggung: { name: '보라빛', c: [0.62, 0.52, 0.80], hi: 0.97, band: 0.9, cloth: 0.45 },
     jegal: { name: '밤빛', c: [0.56, 0.32, 0.34], hi: 0.70, band: 0.9, cloth: 0.70 },
   };
   // 원수들
   D.gwisu = { name: '쪽빛', c: [0.30, 0.42, 0.56], hi: 0.60, band: 1, cloth: 0.62 };
   D.hyeoldo = { name: '먹청', c: [0.32, 0.46, 0.60], hi: 0.42, band: 1, cloth: 0.5 };
   D.muhyeong = { name: '쪽빛', c: [0.36, 0.50, 0.68], hi: 0.86, band: 1, cloth: 0.55 };
-  D.rujoo = { name: '자줏빛', c: [0.44, 0.34, 0.58], hi: 0.60, band: 1, cloth: 0.7 };
+  D.rujoo = { name: '보라빛', c: [0.44, 0.34, 0.58], hi: 0.60, band: 1, cloth: 0.7 };
   D.heukmak = { name: '쪽빛', c: [0.36, 0.50, 0.68], hi: 0.80, band: 1, cloth: 0.5 };
   // 큰 그림(대치 · 승리 화면)에도 똑같은 염색을 한 번만 입혀 둔다
   const done = new Map(), ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };

@@ -2,6 +2,7 @@
 // =====================================================================
 //  강호유랑 — fxsects: 문파 · 원수마다 다른 초식 · 필살 이펙트 구성
 //  화산=매화, 종남=산과 구름, 팽가=호랑이, 소림=불수와 법륜, 당가=암기와 독, 아미=달과 연꽃, 제갈=팔괘와 깃털
+//  북해빙궁=얼음 기둥과 눈꽃
 //  귀수=귀신 발톱, 혈도=핏빛 초승달, 무형검=보이지 않는 칼날, 루주=검은 불, 청허자=천마의 손
 // =====================================================================
 (function (G) {
@@ -187,16 +188,133 @@
   // ------------------------------------------------------------------ 무형검: 보이지 않는 칼날
   const glass = { ink: C('#26272b'), acc: C('#eef1f5'), core: C('#ffffff') }, thin = { ink: C('#aab0b8'), acc: C('#eef1f5'), core: C('#ffffff') };
   const hair = (X, x, y, len, a, o = {}) => { X.cut(x, y, len, 17, a, { c: thin, life: 26, bend: rand(-0.6, 0.6), ro: 0.1, hair: 0.1, ed: 1.6, keep: 0.5, sp: 0.08, ...o }); };
+  // 검기 초승달: 칼이 지나간 자리에서 먹빛 초승달이 떨어져 나와 앞으로 날아간다 (잔영이 두 겹 따라온다)
+  const QI = { ink: C('#0f1014'), acc: C('#c3c7ce'), core: C('#ffffff') }, QIR = { ink: C('#1a0507'), acc: C('#b3101c'), core: C('#ffe9e4') };
+  const moonAt = (X, f, x, y, h, o = {}) => X.add('moon', f.x + f.facing * x, f.y + y, h * (o.asp ?? 0.92), h, { c: QI, life: 20, P: [o.th ?? 0.62, o.fr ?? 1.3, o.tear ?? 0.9, o.ice ? 1 : 0], Q: [o.ed ?? 1, o.red ?? 0.85, o.in ?? 0.35, o.open ?? 0], vx: f.facing * Math.cos(o.rot || 0) * (o.v ?? 15), vy: Math.sin(o.rot || 0) * (o.v ?? 15), drag: 0.9, ...o, rot: (o.rot || 0) * f.facing, fx: f.facing < 0 });
+  const moons = (X, f, x, y, h, o = {}) => { const r = o.rot || 0, ux = Math.cos(r), uy = Math.sin(r); for (let i = o.n ?? 2; i > 0; i--) moonAt(X, f, x - ux * 54 * i, y - uy * 54 * i, h * (1 - i * 0.13), { ...o, a: 0.42 - i * 0.12, ed: 0.35, red: 0, in: 0.1, tear: 1.4, delay: (o.delay || 0) + i * 2, v: (o.v ?? 15) * (1 - i * 0.16), life: 20 }); return moonAt(X, f, x, y, h, o); };
+  // 칼끝에서 튀는 먹방울 · 칼바람 결
+  const inkSpray = (X, f, x, y, a, n = 9, v = 20) => { for (let i = 0; i < n * lite(); i++) { const q = a + rand(-0.5, 0.5), u = rand(0.35, 1) * v, s = rand(8, 20); X.add('part', f.x + f.facing * x, f.y + y, s * 2.4, s, { life: 46, P: [0, 0, 1, 0], ink: C(i % 5 ? '#14151a' : '#8a0c14'), vx: f.facing * Math.cos(q) * u, vy: Math.sin(q) * u, g: 0.55, drag: 0.96, stain: i % 5 ? 1 : 2, tick: orient }); } };
+  const gust = (X, f, x, y, len, a, n = 3) => { for (let i = 0; i < n; i++) X.cut(f.x + f.facing * (x + rand(-50, 50)), f.y + y + rand(-90, 90), len * rand(0.6, 1), rand(16, 30), f.facing > 0 ? a : PI - a, { c: { ink: C('#3a3c42'), acc: QI.acc, core: QI.core }, life: 18, delay: 1 + i * 2, bend: rand(-0.5, 0.5), ro: 1.2, hair: 1.2, ed: 0.5, a: 0.7, L: 1 }); };
+  const inkArc = (X, f, x, y, w, h, a0, sw, o = {}) => { X.arc(f, x, y, w * 1.08, h * 1.08, a0, sw, { c: QI, th: 0.20, fr: 2.6, ro: 1.1, ed: 0.2, mist: 0.6, life: 25, L: 1, a: 0.6, delay: 1, sp: 0.14, ...o }); return X.arc(f, x, y, w, h, a0, sw, { c: QI, th: 0.50, fr: 1.7, ro: 0.55, ed: 1.5, life: 20, sp: 0.13, ...o }); };
   ST.muhyeong = {
-    th: 0.34, fr: 3.4, ro: 0.1, ed: 1.7, mist: 0,
-    after(X, f, K) { const a = { L1: 0, L2: -0.12, HI: -1.1, LO: 0.1, A: 0.9 }[K] ?? rand(-0.8, 0.8); hair(X, f.x + f.facing * 260, f.y - 240, 900, f.facing > 0 ? a : PI - a, { delay: 2 }); },
-    S1(X, f) { for (let i = 0; i < 4; i++) hair(X, f.x + f.facing * 270, f.y - 210 + (i - 1.5) * 46, 1300, (f.facing > 0 ? 0 : PI) + (i - 1.5) * 0.05, { delay: i * 1.5 }); X.stab(f, 280, -230, 1200, 70, { ed: 1.8, life: 20 }); X.ringAt(f.x + f.facing * 280, f.y - 230, 330, { c: glass, th: 0.06, life: 18 }); },
-    frame(X, f, K, fr) { if (K === 'S2' && fr === 8) { X.stab(f, 300, -270, 900, 80, { ed: 1.8, heli: 0.6 }); X.ringAt(f.x + f.facing * 170, f.y - 270, 150, { c: glass, flat: 1.6, th: 0.1, life: 14 }); } },
-    hit(X, a, x, y, dir, heavy) { for (let i = 0; i < (heavy ? 4 : 2); i++) hair(X, x, y, rand(420, 760), rand(0, 3.1), { delay: i }); },
-    drop(X, me, x) { // 무형무적: 보이지 않던 칼금이 허공에 하나씩 드러난다
-      for (let i = 0; i < 18; i++) hair(X, x + rand(-260, 260), -rand(100, 700), rand(700, 1700), rand(-0.9, 0.9) + (i % 2 ? PI : 0), { delay: i * 1.2, life: 58 - i, keep: 0.8, L: i % 3 ? 0 : 1 }); for (let i = 0; i < 9; i++) { const p = X.add('sword', x + (i - 4) * 115, -1600, 80, 540, { c: glass, life: 74, delay: i % 3 * 2, P: [1, 1, 1, 0] }); fall(p, -1600, -235 + Math.abs(i - 4) * -18, 22); } },
-    land(X, me, x) { X.glow(x, -200, 940, 1, { c: glass, life: 18, pow: 1.6 }); for (let i = 0; i < 9; i++) X.cut(x, -230, rand(900, 1700), rand(30, 70), i / 9 * PI + rand(-0.1, 0.1), { c: glass, life: 30, ed: 1.7, keep: 0.3, sp: 0.08, ro: 0.3 }); for (let i = 0; i < 26; i++) { const a = rand(0, 6.28); X.bit(11, x + Math.cos(a) * 120, -230 + Math.sin(a) * 120, rand(16, 46), { ink: C('#aeb4bc'), vx: Math.cos(a) * rand(8, 26), vy: Math.sin(a) * rand(8, 26), drag: 0.95, g: 0.3, vr: rand(-0.4, 0.4), life: 44 }); } X.ringAt(x, -230, 760, { c: glass, th: 0.06, life: 26 }); },
+    noCut: true,
+    th: 0.8, fr: 1.7, ro: 0.5, ed: 1.4, mist: 0,
+    // 검화(劍花): 한 번 찌르는데 칼끝이 셋으로 갈라져 보인다
+    L1(X, f) { X.stab(f, 300, -284, 820, 210, { c: QI, th: 1, ed: 1.5, heli: 1, life: 18, fr: 1.6 }); for (const s of [-1, 1]) X.stab(f, 250, -284 + s * 46, 640, 110, { c: QI, rot: s * 0.13, th: 0.8, ed: 0.7, heli: 0.5, a: 0.75, life: 17 }); X.ringAt(f.x + f.facing * 420, f.y - 284, 125, { c: QI, flat: 1.9, th: 0.16, life: 15, delay: 1, rot: 0 }); X.ringAt(f.x + f.facing * 300, f.y - 284, 90, { c: QI, flat: 2, th: 0.14, life: 13, delay: 3, a: 0.7 }); moons(X, f, 470, -284, 250, { v: 17, n: 1, open: 0.6, life: 16 }); inkSpray(X, f, 400, -284, 0, 6, 22); },
+    L2(X, f) { inkArc(X, f, 60, -236, 860, 420, 3.0, -3.35, { rot: -0.10 }); moons(X, f, 210, -236, 470, { rot: -0.10, v: 16 }); gust(X, f, 280, -240, 620, -0.10); inkSpray(X, f, 340, -230, -0.2, 8); },
+    HI(X, f) { inkArc(X, f, 10, -270, 780, 900, 1.35, -2.95, { life: 22 }); moons(X, f, 150, -360, 520, { rot: -0.95, v: 17 }); gust(X, f, 150, -380, 640, -1.1); inkSpray(X, f, 190, -420, -1.1, 9, 22); },
+    LO(X, f) { inkArc(X, f, 70, -86, 860, 300, 3.05, -3.3, { rot: 0.03 }); moons(X, f, 250, -96, 260, { asp: 1.7, v: 19, open: 0.68 }); X.dust(f.x + f.facing * 200, 0, 5, f.facing); inkSpray(X, f, 330, -50, -0.35, 8); },
+    A(X, f) { inkArc(X, f, 14, -196, 720, 740, -2.2, 2.75); moons(X, f, 150, -120, 430, { rot: 0.85, v: 16 }); inkSpray(X, f, 210, -80, 0.7, 8); },
+    FIN(X, f) { X.arc(f, 40, -240, 940, 380, 0.1, -3.2, { c: QI, L: 1, a: 0.85, rot: -0.14, life: 22, th: 0.4, ed: 1 }); inkArc(X, f, 50, -236, 960, 480, 3.1, -3.55, { delay: 3, rot: -0.14, life: 24 }); moons(X, f, 230, -240, 620, { rot: -0.06, v: 21, delay: 4, life: 24, n: 3 }); moonAt(X, f, 190, -240, 470, { rot: 0.32, v: 17, delay: 7, a: 0.7, c: QI }); moonAt(X, f, 190, -260, 470, { rot: -0.46, v: 17, delay: 7, a: 0.7, c: QI }); gust(X, f, 300, -240, 900, -0.05, 5); inkSpray(X, f, 340, -240, -0.1, 14, 26); },
+    FINU(X, f) { inkArc(X, f, 10, -300, 860, 1060, 1.5, -3.15, { life: 26 }); moons(X, f, 110, -460, 640, { rot: -1.2, v: 23, life: 24, n: 3 }); gust(X, f, 110, -460, 860, -1.3, 5); X.dust(f.x + f.facing * 90, 0, 5, f.facing); inkSpray(X, f, 130, -480, -1.4, 14, 28); },
+    FIND(X, f) { inkArc(X, f, 70, -86, 1000, 340, 3.1, -3.5, { life: 25 }); moons(X, f, 280, -110, 300, { asp: 1.9, v: 23, open: 0.7, life: 24, n: 3 }); X.ringAt(f.x + f.facing * 160, -8, 380, { c: QI, flat: 0.22, life: 22, th: 0.2 }); X.dust(f.x + f.facing * 220, 0, 8, f.facing); inkSpray(X, f, 340, -60, -0.4, 14, 26); },
+    RIP(X, f) { inkArc(X, f, 60, -240, 1100, 1100, -2.35, 3.05, { life: 28 }); moons(X, f, 230, -230, 700, { rot: 0.5, v: 22, n: 3 }); inkSpray(X, f, 300, -200, 0.3, 14, 26); },
+    // 무영섬: 사라졌던 몸이 드러나는 순간 초승달 세 겹이 한꺼번에 터진다
+    S1(X, f) { inkArc(X, f, 160, -230, 1180, 560, 3.0, -3.4, { rot: -0.08, life: 26 }); moons(X, f, 330, -236, 700, { v: 24, delay: 1, life: 26, n: 3, rot: -0.04 }); for (const s of [-1, 1]) moonAt(X, f, 260, -236, 540, { rot: s * 0.42, v: 18, delay: 4, a: 0.8, life: 22 }); X.stab(f, 300, -240, 1300, 190, { c: QI, ed: 1.6, heli: 1, life: 22, delay: 1 }); X.ringAt(f.x + f.facing * 240, f.y - 236, 380, { c: glass, th: 0.08, life: 20 }); gust(X, f, 320, -230, 1000, -0.05, 6); inkSpray(X, f, 420, -230, -0.1, 16, 30); },
+    frame(X, f, K, fr) { if (K === 'S2' && fr === 8) { X.stab(f, 320, -270, 1000, 170, { c: QI, ed: 1.6, heli: 1 }); X.ringAt(f.x + f.facing * 190, f.y - 270, 170, { c: QI, flat: 1.8, th: 0.12, life: 16 }); X.ringAt(f.x + f.facing * 330, f.y - 270, 110, { c: QI, flat: 1.9, th: 0.12, life: 14 }); inkSpray(X, f, 330, -270, 0, 8, 24); } },
+    // 맞는 자리: 곧은 칼금 대신 살을 타고 휘어 흐르는 검기 두 줄 + 튀는 먹과 피
+    hit(X, a, x, y, dir, heavy) { const z = heavy ? 1.45 : 1, r = rand(-0.3, 0.3), fx = dir < 0; X.add('slash', x - dir * 40 * z, y + 10, 430 * z, 330 * z, { c: QIR, life: 22, fx, rot: r, P: [-1.5, 2.6, 0.30, 1.6], Q: [0, 0.12, 1.4, 0.6] }); X.add('slash', x - dir * 10, y - 10, 520 * z, 420 * z, { c: QI, life: 20, fx, rot: r - 0.5 * dir, P: [1.7, -3.0, 0.24, 1.8], Q: [0.1, 0.12, 1.2, 0.8] }); if (heavy) { X.add('moon', x, y, 420, 460, { c: QI, fx, life: 20, rot: r, P: [0.62, 1.3, 1, 0], Q: [1, 0.9, 0.35, 0], vx: dir * 18, drag: 0.9 }); X.ringAt(x, y, 280, { c: QI, th: 0.1, life: 18 }); } inkSpray(X, a, (x - a.x) * a.facing, y - a.y, -0.3, heavy ? 14 : 8, 24); },
+    // ---------- 무형무적(無形無跡): 베고 지나가 등 뒤에 착지한 다음에야 칼금이 터진다
+    dash(X, me, x0, x1) { // 화면을 가르는 일섬
+      const d = Math.sign(x1 - x0) || 1, L = Math.abs(x1 - x0) + 900, mx = (x0 + x1) / 2, an = d > 0 ? 0 : PI; X.cut(mx, -222, L, 150, an, { c: QI, life: 34, sp: 0.10, ed: 2, ro: 0.5, hair: 0.8, keep: 0.45 }); X.cut(mx, -214, L * 0.94, 46, an, { c: QIR, life: 46, delay: 1, sp: 0.10, ed: 1.6, ro: 0.3, hair: 0.4, keep: 0.6 }); X.add('thrust', mx, -222, L * 1.05, 330, { c: QI, fx: d < 0, life: 24, P: [0.16, 0.9, 1.4, 1], Q: [0, 1.8, 0, 0] });
+      for (let i = 0; i < 9; i++) X.cut(mx + rand(-300, 300), -222 + rand(-230, 200), rand(500, 1200), rand(10, 22), an, { c: thin, life: 22, delay: rand(0, 5) | 0, ro: 0.6, hair: 1, ed: 0.8, sp: 0.1, L: i % 2 }); for (let i = 1; i < 7; i++) { const px = x0 + (x1 - x0) * i / 7; X.ringAt(px, -222, 150 + 24 * (i % 3), { c: QI, flat: 2.1, th: 0.10, life: 18, delay: i }); X.dust(px, 0, 2, -d); } X.glow(x1, -222, 420, 1, { c: glass, life: 12, pow: 1.3, pa: 0 }); },
+    still(X, me, v) { // 멈춘 순간: 상대 몸에 가는 붉은 금이 먼저 하나 그어진다
+      X.cut(v.x, v.y - 226, 330, 9, -0.35, { c: QIR, life: 40, sp: 0.5, ro: 0.1, hair: 0, ed: 1.4, keep: 0.9 }); X.ringAt(me.x, -4, 420, { c: QI, flat: 0.2, life: 26, th: 0.12 }); X.dust(me.x + me.facing * 60, 0, 8, me.facing); X.dust(me.x - me.facing * 60, 0, 4, me.facing); },
+    slashOn(X, me, v, i, n) { // 뒤늦게 터지는 칼금 하나
+      const x = v.x + rand(-26, 26), y = v.y - 210 + rand(-90, 70), a = [-0.5, 0.75, -1.25, 0.18, 1.35, -0.85, 0.45, -0.1][i % 8] + rand(-0.12, 0.12), big = 900 + i * 60; X.cut(x, y, big, 104 + i * 6, a, { c: i % 3 === 1 ? QIR : QI, life: 30, sp: 0.12, ed: 1.7, ro: 0.5, keep: 0.45 }); X.cut(x, y, big * 1.5, 12, a, { c: glass, life: 16, sp: 0.08, ro: 0.1, hair: 0, ed: 2, keep: 0.4 }); X.add('moon', x, y, 460, 500, { c: QI, rot: a, life: 18, delay: 1, P: [0.6, 1.3, 1, 0], Q: [1, 0.9, 0.3, 0], vx: Math.cos(a) * 14, vy: Math.sin(a) * 14, drag: 0.9 }); X.glow(x, y, 210, 1, { c: glass, life: 8, pow: 1.1 });
+      for (let k = 0; k < 7 * lite(); k++) { const q = a + (k % 2 ? PI : 0) + rand(-0.35, 0.35), u = rand(12, 32), s = rand(8, 20); X.add('part', x, y, s * 2.6, s, { life: 50, P: [0, 0, 1, 0], ink: C(k % 3 ? '#8a0c14' : '#14151a'), vx: Math.cos(q) * u, vy: Math.sin(q) * u - 3, g: 0.6, drag: 0.97, stain: 2, tick: orient }); } },
+    finalBurst(X, me, v) { const x = v.x, y = v.y - 220; X.glow(x, y, 900, 1, { c: glass, life: 20, pow: 1.3, pa: 0.4 }); X.burst(x, y, 620, { c: { ...QI, acc: QIR.acc }, n: 14, star: 1.7, life: 28 }); for (let i = 0; i < 10; i++) { const a = i / 10 * PI + rand(-0.1, 0.1); X.cut(x, y, rand(1300, 2300), rand(60, 130), a, { c: i % 3 ? QI : QIR, life: 40, delay: i * 0.6, sp: 0.08, ed: 1.8, ro: 0.6, keep: 0.4, L: i % 2 }); } for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; X.add('moon', x + Math.cos(a) * 90, y + Math.sin(a) * 90, 560, 600, { c: QI, rot: a, life: 30, delay: 2, P: [0.62, 1.3, 1, 0], Q: [1, 0.9, 0.35, 0], vx: Math.cos(a) * 26, vy: Math.sin(a) * 20, drag: 0.93, L: i % 2 }); } X.ringAt(x, y, 900, { c: QI, th: 0.12, life: 30, ray: 0.8 }); X.ringAt(x, -6, 820, { c: QI, flat: 0.24, th: 0.2, life: 32, ray: 0.7 }); X.dust(x, 0, 10); },
   };
+
+  // ------------------------------------------------------------------ 북해빙궁: 얼음과 눈
+  //  얼음은 iceart.js 가 빛줄기를 따라가며 구운 3D 수정, 눈꽃은 실제로 키운 결정이다
+  const RIM = { ink: C('#a9d8f2'), acc: C('#e8f8ff'), core: C('#ffffff') }; // 고리 · 띠처럼 납작한 것은 옅은 빛으로만
+  const ICE = PAL.binggung, IC = G.ICECELL, ASP = { mount: 1, tallA: 0.667, tallB: 0.667, ridgeA: 2.667, ridgeB: 2.667, block: 0.833, spear: 0.1875, spike: 0.1875, chip: 1 };
+  const GRID = { mount: [7, 7], tallA: [5, 7], tallB: [5, 7], ridgeA: [9, 3], ridgeB: [9, 3], block: [5, 6], spear: [2, 9], spike: [2, 7] };
+  const few = () => G.vfx.soft || G.lv === 0;
+  // 얼음 하나. x: 가운데, h: 높이. 땅에 묻힌 것은 솟아오르고(at: 땅 높이), 깨질 때는 금대로 갈라져 흩어진다
+  const ice = (X, kind, x, h, o = {}) => {
+    const w = h * ASP[kind] * (o.wide ?? 1), rot = o.rot || 0, up = o.free ? 0 : h / 2, at = o.at ?? 12, sn = Math.sin(rot), cs = Math.cos(rot), crack = !few() && !o.whole && GRID[kind];
+    return X.add('ice', x + sn * up, at - cs * up, w, h, { c: ICE, life: 60, fx: Math.random() < 0.5, ...o, P: [IC[kind], o.gr ?? 0.12, crack ? 1 : o.br ?? 0.72, o.gl ?? 0.8], Q: [o.thin ?? 0, o.free ? 0 : 1, o.fl ?? 1, 0], tick: (p, r) => { if (o.tick) o.tick(p, r); if (crack && p.age >= p.life - 1.01 && !p.gone) { p.gone = 1; p.a = 0; split(X, p, kind, o); } } });
+  };
+  // 얼음 그림을 금대로 갈라 조각조각 날린다
+  const split = (X, p, kind, o = {}) => {
+    const [gw, gh] = GRID[kind], sn = Math.sin(p.rot), cs = Math.cos(p.rot), cw = p.w / gw, ch = p.h / gh, sd = Math.random(), F = o.force ?? 1, big = Math.min(1.6, p.h / 520), S = p.fx ? -1 : 1;
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const u = (i + 0.5) / gw - 0.5, v = (j + 0.5) / gh; if (kind !== 'block' && gw > 2 && gh > 3 && Math.abs(u) * 1.5 + v > 1.12) continue; const lx = u * p.w * S, ly = p.h / 2 - v * p.h, x = p.x + lx * cs - ly * sn, y = p.y + lx * sn + ly * cs;
+      const an = Math.atan2(y - (p.y + p.h * 0.18), x - p.x) + rand(-0.4, 0.4), sp = rand(3, 13) * F * (0.7 + big * 0.5); X.add('icefrag', x, y, cw * 2.5, ch * 2.5, { c: ICE, fx: p.fx, rot: p.rot, life: rand(30, 52) | 0, L: p.L, P: [IC[kind], i, j, 0], Q: [gw, gh, sd, 0], vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - rand(1, 7) * F, g: 0.62, drag: 0.985, vr: rand(-0.11, 0.11), floor: 14, tick: (q, r) => { q.tl = (q.tl ?? 0) + (q.ts ?? (q.ts = rand(-0.2, 0.2))) * r; q.P = [q.P[0], q.P[1], q.P[2], q.tl]; } }); }
+    dustIce(X, p.x, p.y + p.h * 0.1, Math.round(10 * big + 5), p.w * 0.4, p.h * 0.35, 12 * F);
+  };
+  // 튀는 얼음 파편 · 반짝이 가루 · 눈송이 · 안개
+  const chips = (X, x, y, n, v, o = {}) => { for (let i = 0; i < n * lite(); i++) { const a = (o.a ?? -PI / 2) + rand(-1, 1) * (o.fan ?? PI), u = rand(0.3, 1) * v, s = rand(0.35, 1) * (o.s ?? 60) * 1.9; X.add('ice', x + rand(-1, 1) * (o.r ?? 20), y + rand(-1, 1) * (o.r ?? 20), s, s, { c: ICE, rot: rand(0, 6.28), P: [IC.chip + (Math.random() * 10 | 0), 0.02, 0.72, 1.3], Q: [0, 0, 0.4, 0], vx: Math.cos(a) * u, vy: Math.sin(a) * u, g: o.g ?? 0.6, drag: 0.98, vr: rand(-0.26, 0.26), life: rand(34, 62) | 0, floor: o.floor ?? 8, L: i % 3 ? 0 : 1, delay: o.delay || 0 }); } };
+  const dustIce = (X, x, y, n, rx, ry, v = 6) => { for (let i = 0; i < n * lite(); i++) X.bit(0, x + rand(-rx, rx), y + rand(-ry, ry), rand(3, 9), { ink: i % 3 ? C('#eefaff') : C('#9fd8f5'), c: ICE, vx: rand(-v, v), vy: rand(-v, v * 0.4), g: rand(0.02, 0.2), drag: 0.95, life: rand(26, 60) | 0, fade: 0.35, L: i % 2 }); };
+  const flakes = (X, x, y, n, w, h, o = {}) => { for (let i = 0; i < n * lite(); i++) { const s = Math.random() < 0.2 ? rand(56, 80) : rand(20, 46); X.add('snow', x + rand(-w, w), y + rand(-h, h), s, s, { c: ICE, vx: rand(-2.4, 2.4) + (o.vx || 0), vy: rand(-2.6, 1.2), g: 0.035, drag: 0.972, life: rand(44, 86) | 0, L: i % 2, delay: rand(0, 8) | 0, P: [rand(0, 6), rand(0, 6), Math.random() < 0.75 ? 0 : 1, 0], tick: (p, r) => { p.P = [p.P[0] + p.vx * 0.012 * r, p.P[1] + (0.05 + p.sd * 0.07) * r, p.P[2], 0]; p.vx += Math.sin(p.age * 0.08 + p.sd * 9) * 0.09 * r; } }); } };
+  const fog = (X, x, y, w, h, o = {}) => X.add('fog', x, y, w, h, { c: ICE, life: 54, grow: 0.006, ...o, P: [o.den ?? 0.62, o.fr ?? 1, o.flow ?? 0.22, o.up ?? 0.16] });
+  const cold = (X, x, y, n, s, dir = 0) => { for (let i = 0; i < n; i++) fog(X, x + rand(-60, 60), y + rand(-24, 14), s * rand(1.7, 2.7), s * rand(0.8, 1.2), { vx: dir * rand(1, 6) + rand(-2, 2), vy: rand(-0.7, 0), drag: 0.95, life: rand(34, 58) | 0, L: i % 2, grow: 0.012 }); };
+  const roll = (X, x, r, n = 2) => { for (let i = 0; i < n; i++) for (const s of [-1, 1]) fog(X, x + s * r * (0.25 + i * 0.3), -36 - i * 8, r * rand(0.9, 1.2), r * 0.34, { vx: s * rand(4, 9), drag: 0.95, life: rand(50, 74) | 0, L: i % 2, den: 0.72, delay: i * 3 }); }; // 땅을 타고 양옆으로 밀려나는 냉기
+  const rime = (X, x, w, o = {}) => X.add('icefloor', x, 4, w, w * 0.17, { c: ICE, life: 80, L: 1, ...o, P: [o.sp ?? 0.2, o.li ?? 0.8, o.melt ?? 0.62, 0] });
+  const snowflake = (X, x, y, s, o = {}) => X.add('flake', x, y, s, s * (o.flat ?? 1), { c: ICE, life: 40, L: 1, ...o, P: [0, 0, o.gl ?? 1, o.v ?? 0], tick: (p) => { p.P = [(o.r0 || 0) + p.age * (o.spin ?? 0.02), Math.min(1.2, p.age / (o.open ?? 7)), o.gl ?? 1, o.v ?? 0]; } });
+  // 옆에서 본 눈꽃 진 (창이 뚫고 지나간다)
+  const gate = (X, x, y, s, o = {}) => { const p = snowflake(X, x, y, s, { L: 0, spin: 0.12, open: 5, ...o }); p.w = s * 0.32; return p; };
+  // 얼음 검기: 겉날 + 뒤따르는 수정 갈기. 뒤층의 한 겹이 두께를 만든다
+  const iceArc = (X, f, x, y, w, h, a0, sw, o = {}) => {
+    const add = (z, e) => X.add('icearc', f.x + f.facing * x, f.y + y, w * z, h * z, { c: ICE, life: 24, ...o, ...e, P: [a0, sw, e.th, o.fr ?? 1], Q: [e.mi, o.sp ?? 0.20, e.ed ?? 1, 0], rot: (o.rot || 0) * f.facing, fx: f.facing < 0 });
+    if (!o.thin) add(1.0, { L: 1, th: 0.60, mi: 1.2, ed: 0, delay: (o.delay || 0) + 1, life: (o.life || 24) + 4, a: 0.62, sd: Math.random() }); add(1.04, { th: o.th ?? 0.42, mi: o.mi ?? 1, L: o.L || 0 });
+    const n = Math.round((o.thin ? 5 : 10) * lite()), dl = o.delay || 0; for (let i = 0; i < n; i++) { const a = a0 + sw * (i + 0.5) / n, px = f.x + f.facing * (x + Math.cos(a) * w * 0.46), py = f.y + y + Math.sin(a) * h * 0.46, tx = f.facing * -Math.sin(a) * Math.sign(sw), ty = Math.cos(a) * Math.sign(sw), t = dl + 1 + i * 0.4; if (i % 3 === 2) flakes(X, px, py, 1 / lite(), 10, 10, { vx: tx * 4 }); else { chips(X, px, py, 1 / lite(), 10, { a: Math.atan2(ty, tx), fan: 0.5, s: 34, r: 6, delay: t, g: 0.35 }); } }
+  };
+  const jab = (X, f, x, y, len, o = {}) => { // 곧게 뻗는 얼음창 (손 앞 → 끝)
+    const d = f.facing, a = (o.ang || 0) * d; return ice(X, 'spear', f.x + d * x, len, { free: 1, at: f.y + y, rot: d * PI / 2 + a, wide: o.wide ?? 1, life: 20, whole: 1, br: 0.55, gl: 1.2, fx: false, vx: d * (o.v ?? 9), drag: 0.86, ...o.o });
+  };
+  const flash = (X, x, y, r, o = {}) => { X.glow(x, y, r, 3, { c: ICE, life: 26, pow: 0.75, L: 1, ...o }); X.glow(x, y, r * 0.7, 1, { c: ICE, life: 12, pow: 0.8, pa: 0, ...o }); };
+  // 앞으로 줄지어 솟는 얼음 (작은 것 → 큰 것)
+  const march = (X, f, x0, dx, n, h0, dh, o = {}) => { for (let i = 0; i < n; i++) ice(X, i % 2 ? 'tallA' : 'tallB', f.x + f.facing * (x0 + i * dx), h0 + dh * i, { delay: (o.delay || 0) + i * (o.gap ?? 1.4), rot: f.facing * (o.lean ?? 0.22), life: (o.life || 40) - i, L: i % 2, ...o.o }); };
+  ST.binggung = {
+    th: 0.8, fr: 1.2, ro: 0.3, ed: 1.5, mist: 0.3, noCut: true, noShock: true,
+    L1(X, f) { const d = f.facing; jab(X, f, 330, -246, 470); gate(X, f.x + d * 215, f.y - 246, 250, { life: 18 }); fog(X, f.x + d * 270, f.y - 246, 420, 130, { vx: d * 7, drag: 0.9, life: 26, den: 0.55 }); chips(X, f.x + d * 500, f.y - 246, 6, 15, { a: d > 0 ? 0 : PI, fan: 0.6, s: 36 }); flakes(X, f.x + d * 330, f.y - 246, 4, 130, 40, { vx: d * 3 }); dustIce(X, f.x + d * 400, f.y - 246, 9, 120, 20, 7); },
+    L2(X, f) { iceArc(X, f, 64, -236, 880, 450, 3.0, -3.45, { rot: -0.09, th: 0.46 }); cold(X, f.x + f.facing * 300, f.y - 200, 2, 150, f.facing); },
+    HI(X, f) { iceArc(X, f, 14, -266, 820, 900, 1.35, -3.0, { th: 0.45 }); flakes(X, f.x + f.facing * 170, f.y - 400, 7, 150, 130); },
+    LO(X, f) { iceArc(X, f, 70, -86, 840, 290, 3.05, -3.3, { rot: 0.03 }); ice(X, 'ridgeA', f.x + f.facing * 280, 150, { life: 36, fx: f.facing < 0, gr: 0.16 }); rime(X, f.x + f.facing * 250, 620, { life: 56 }); },
+    A(X, f) { iceArc(X, f, 14, -196, 720, 740, -2.2, 2.75); },
+    FIN(X, f) { const d = f.facing; iceArc(X, f, 40, -240, 920, 380, 0.1, -3.2, { L: 1, rot: -0.14, thin: 1 }); iceArc(X, f, 50, -236, 960, 500, 3.1, -3.6, { delay: 3, rot: -0.14, life: 30, th: 0.52 }); march(X, f, 200, 120, 3, 280, 50, { delay: 2, life: 42, lean: 0.1, o: { L: 1 } }); rime(X, f.x + d * 320, 760); snowflake(X, f.x + d * 260, f.y - 250, 520, { life: 32 }); roll(X, f.x + d * 300, 260, 1); },
+    FINU(X, f) { iceArc(X, f, 10, -300, 860, 1040, 1.5, -3.15, { life: 30, th: 0.50 }); ice(X, 'tallA', f.x + f.facing * 200, 640, { life: 44, L: 1 }); ice(X, 'ridgeB', f.x + f.facing * 200, 170, { life: 42, delay: 1 }); rime(X, f.x + f.facing * 190, 700); flakes(X, f.x + f.facing * 150, f.y - 450, 12, 200, 160); },
+    FIND(X, f) { iceArc(X, f, 70, -86, 980, 340, 3.1, -3.5, { life: 28 }); march(X, f, 130, 96, 5, 130, 34, { life: 42, gap: 1.6, lean: 0.24 }); ice(X, 'ridgeA', f.x + f.facing * 330, 190, { life: 44, fx: f.facing < 0, delay: 2 }); rime(X, f.x + f.facing * 310, 900); roll(X, f.x + f.facing * 300, 260, 1); },
+    frame(X, f, K, fr) {
+      const d = f.facing;
+      if (K === 'S1') { // 빙백신장: 서리가 먼저 달려가고 그 위로 기둥이 잇달아 솟는다
+        if (fr === 2) { snowflake(X, f.x + d * 60, f.y - 250, 360, { L: 0, life: 22, spin: 0.09, open: 5 }); cold(X, f.x + d * 60, f.y - 230, 2, 130); }
+        if (fr === 7) { rime(X, f.x + d * 340, 1050, { life: 96, li: 1 }); fog(X, f.x + d * 220, -46, 520, 150, { vx: d * 12, drag: 0.94, life: 40, den: 0.8 }); dustIce(X, f.x + d * 260, -20, 14, 220, 10, 9); }
+        if (fr === 9) { ice(X, 'tallB', f.x + d * 200, 440, { life: 42, rot: d * 0.06, L: 1 }); ice(X, 'ridgeA', f.x + d * 210, 150, { life: 46, fx: d < 0, delay: 1 }); ice(X, 'tallA', f.x + d * 120, 260, { delay: 1, life: 46, L: 1, rot: -d * 0.12 }); chips(X, f.x + d * 200, -60, 10, 22, { fan: 0.9 }); roll(X, f.x + d * 200, 240, 1); flash(X, f.x + d * 200, -160, 260); }
+        if (fr === 12) ice(X, 'tallA', f.x + d * 330, 380, { life: 42, L: 1, rot: d * 0.1 });
+        if (fr === 16) { ice(X, 'mount', f.x + d * 480, 760, { life: 48, gr: 0.10, force: 1.2, L: 1 }); ice(X, 'ridgeB', f.x + d * 480, 170, { life: 50, fx: d < 0, delay: 2 }); ice(X, 'tallB', f.x + d * 620, 400, { delay: 3, life: 44, L: 1, rot: d * 0.22 }); flash(X, f.x + d * 460, -260, 460); snowflake(X, f.x + d * 460, -340, 680, { life: 42 }); X.ringAt(f.x + d * 460, -6, 420, { c: RIM, flat: 0.24, th: 0.10, life: 24, ray: 0.5 }); chips(X, f.x + d * 460, -100, 18, 30, { fan: 0.9, s: 74 }); flakes(X, f.x + d * 440, -330, 16, 260, 230); roll(X, f.x + d * 460, 340, 2); dustIce(X, f.x + d * 460, -260, 22, 160, 240, 10); }
+      }
+      if (K === 'S2') { // 빙정창: 눈꽃 진에서 얼음창이 자라 튀어나간다
+        if (fr === 1) { snowflake(X, f.x + d * 150, f.y - 248, 360, { L: 0, life: 18, spin: 0.10, open: 6, gl: 1.2 }); X.glow(f.x + d * 150, f.y - 248, 210, 1, { c: ICE, life: 14, pow: 0.8, pa: 0 }); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; jab(X, f, 150 + Math.cos(a) * 130, -248 + Math.sin(a) * 130, 130, { v: 0, o: { life: 16, delay: i, vx: -d * Math.cos(a) * 9, vy: -Math.sin(a) * 9, drag: 0.98, L: i % 2 } }); } }
+        if (fr === 9) { gate(X, f.x + d * 260, f.y - 246, 400, { life: 24 }); flash(X, f.x + d * 200, f.y - 246, 260); chips(X, f.x + d * 200, f.y - 246, 10, 22, { a: d > 0 ? 0 : PI, fan: 0.8, s: 50 }); fog(X, f.x + d * 200, f.y - 246, 560, 190, { vx: d * 8, drag: 0.92, life: 36, den: 0.7 }); flakes(X, f.x + d * 200, f.y - 246, 8, 120, 70, { vx: d * 4 }); }
+      }
+    },
+    // 맞는 자리: 몸에서 얼음 가시가 돋았다가 깨진다
+    hit(X, a, x, y, dir, heavy) {
+      const z = heavy ? 1.45 : 1, n = heavy ? 7 : 4; snowflake(X, x, y, 300 * z, { life: 20, a: 0.9, open: 4, spin: 0.03, v: 1 }); flash(X, x, y, 190 * z, { life: 14 });
+      for (let i = 0; i < n; i++) { const q = i / n * PI * 2 + rand(-0.3, 0.3), h = rand(130, 215) * z * (Math.cos(q) * dir > 0 ? 1.2 : 0.85); ice(X, i % 2 ? 'spike' : 'spear', x + Math.cos(q) * h * 0.40, h, { free: 1, at: y + Math.sin(q) * h * 0.40, rot: q + PI / 2, wide: 1.3, life: 22, gr: 0.2, delay: i * 0.4, L: i % 2, force: 1.4, whole: !heavy, br: 0.5 }); }
+      chips(X, x, y, heavy ? 16 : 8, 26, { s: heavy ? 64 : 44 }); fog(X, x, y, 330 * z, 230 * z, { life: 30, den: 0.6, vx: dir * 3 }); dustIce(X, x, y, heavy ? 22 : 10, 30, 30, 15); if (heavy) flakes(X, x, y, 7, 60, 60); },
+    // ---------- 만년빙옥(萬年氷獄)
+    drop(X, me, x) { // 발밑에 눈꽃 진이 열리고 눈보라가 몰려든다
+      X.add('flake', x, 0, 1400, 330, { c: ICE, life: 92, L: 1, tick: (p) => { p.P = [p.age * 0.014, Math.min(1.2, p.age / 14), 1.2, 0]; } }); X.add('flake', x, -560, 820, 820, { c: ICE, life: 78, L: 1, a: 0.95, tick: (p) => { p.P = [-p.age * 0.03, Math.min(1.2, p.age / 16), 1.2, 0]; } }); X.add('flake', x, -560, 420, 420, { c: ICE, life: 72, L: 1, delay: 6, tick: (p) => { p.P = [p.age * 0.05, Math.min(1.2, p.age / 12), 1, 1]; } });
+      rime(X, x, 1900, { life: 170, delay: 4, sp: 0.16, li: 1.2 }); X.add('blizz', x, -420, 3000, 1500, { c: ICE, life: 130, L: 1, fx: me.facing < 0, P: [0.22, 1.7, 0.50, 1] }); X.glow(x, -560, 560, 3, { c: ICE, life: 60, pow: 0.9, L: 1 });
+      for (let i = 0; i < 8; i++) { const s = i % 2 ? 1 : -1, k = i >> 1; ice(X, k % 2 ? 'tallA' : 'tallB', x + s * (190 + k * 110), 130 + k * 46, { delay: 5 + i * 2, life: 46, rot: s * 0.18, L: i % 3 ? 1 : 0 }); }
+      roll(X, x, 420, 2); flakes(X, x, -300, 40, 700, 400); },
+    land(X, me, x) { // 얼음산이 솟는다
+      ice(X, 'mount', x, 1240, { life: 100, gr: 0.07, L: 1, whole: 1, br: 0.80, gl: 1 }); for (const s of [-1, 1]) for (let i = 1; i < 5; i++) ice(X, ['tallA', 'mount', 'tallB', 'tallA'][i - 1], x + s * (230 + i * 175), 880 - i * 130, { delay: i * 2, life: 84 - i * 3, L: 1, rot: s * i * 0.06, gr: 0.09, fx: s < 0 });
+      for (const s of [-1, 1]) ice(X, s > 0 ? 'ridgeA' : 'ridgeB', x + s * 430, 250, { delay: 4, life: 82, fx: s < 0, gr: 0.1 });
+      X.glow(x, -330, 900, 3, { c: ICE, life: 70, pow: 1, L: 1 }); X.ringAt(x, -6, 900, { c: RIM, flat: 0.24, life: 30, th: 0.09, ray: 0.5 }); rime(X, x, 2600, { life: 130, li: 1.4 }); chips(X, x, -120, 38, 46, { fan: 1, s: 100, r: 120 }); roll(X, x, 620, 3); flakes(X, x, -400, 40, 500, 360); dustIce(X, x, -420, 60, 420, 420, 16); },
+    encase(X, me, v, hold) { // 갇힌 몸을 앞에서 감싸는 투명한 얼음
+      const x = v.x, at = v.y + 18; ice(X, 'block', x - v.facing * 26, 640, { at, thin: 1, life: hold + 2, gr: 0.07, wide: 1.18, whole: 1, br: 2, fx: false, gl: 1.2 }); ice(X, 'ridgeA', x + 30, 190, { at: at + 4, life: hold + 2, gr: 0.10, whole: 1, br: 2, fx: false }); snowflake(X, x, v.y - 230, 560, { L: 0, life: 26, gl: 1.3 }); X.glow(x, v.y - 230, 420, 1, { c: ICE, life: 14, pow: 1, pa: 0 }); fog(X, x, -40, 900, 210, { life: hold, den: 0.75, flow: 0.4 }); },
+    shatter(X, me, v) { // 산산이 부서진다: 감싼 얼음과 뒤의 얼음산이 금대로 갈라져 날아간다
+      const x = v.x, y = v.y - 230, L = X.list.filter((p) => p.k === 'ice' && p.w > 200 && !p.gone && p.age >= 0); X.list = X.list.filter((p) => !L.includes(p)); const key = (p) => Object.keys(IC).find((k) => IC[k] === p.P[0]); if (!few()) for (const p of L.sort((p, q) => Math.abs(q.x - x) - Math.abs(p.x - x)).slice(-6)) split(X, p, key(p), { force: Math.abs(p.x - x) < 200 ? 2.5 : 1.5 }); else chips(X, x, y, 40, 50, { s: 130, r: 160 });
+      X.glow(x, y, 900, 1, { c: ICE, life: 20, pow: 1.3, pa: 0.3 }); X.glow(x, y, 1000, 3, { c: ICE, life: 44, pow: 0.9, L: 1 });
+      for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2 + rand(-0.1, 0.1), h = rand(420, 820), u = rand(12, 26); ice(X, i % 3 ? 'spear' : 'spike', x + Math.cos(a) * h * 0.36, h, { free: 1, at: y + Math.sin(a) * h * 0.36, rot: a + PI / 2, wide: rand(1, 1.5), life: rand(32, 48) | 0, gr: 0.12, whole: 1, br: 0.5, gl: 1.3, vx: Math.cos(a) * u, vy: Math.sin(a) * u, drag: 0.92, L: i % 2 }); }
+      snowflake(X, x, y, 1500, { life: 62, open: 9, gl: 1.3 }); snowflake(X, x, y, 760, { L: 0, life: 32, open: 6, spin: -0.04, v: 1 }); X.ringAt(x, -6, 1000, { c: RIM, flat: 0.24, th: 0.09, life: 30, ray: 0.5 }); chips(X, x, y, 56, 56, { s: 120, r: 90, g: 0.55 }); dustIce(X, x, y, 56, 160, 160, 34); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; fog(X, x + Math.cos(a) * 160, y + Math.sin(a) * 110, 760, 460, { vx: Math.cos(a) * 12, vy: Math.sin(a) * 7, drag: 0.93, life: 52, den: 0.6, L: i % 2 }); } roll(X, x, 640, 2); flakes(X, x, y, 44, 700, 420); X.add('blizz', x, -420, 3000, 1500, { c: ICE, life: 110, L: 0, fx: me.facing < 0, P: [0.18, 1.5, 0.35, 0.5], a: 0.8 }); },
+  };
+  G.iceKit = { ice, chips, flakes, fog, dustIce };
 
   // ------------------------------------------------------------------ 루주: 검은 불
   const bfire = (X, x, y, w, h, o = {}) => X.add('flame', x, y - h / 2 + 20, w, h, { c: PAL.rujoo, life: 34, P: [0.75, 0.06, 1.2, 1], ...o });
