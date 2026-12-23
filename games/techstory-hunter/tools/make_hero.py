@@ -37,16 +37,17 @@ DROP = {n: c[1] for n, c in heads.CUT.items()}   # 턱 아래로 내려오는 �
 own = lambda n: head(n, heads.make(n).getbbox(), heads.CUT[n][0], n == 'baekhan', None, True)   # 얼굴 크기가 주인공과 같아지는 너비로 줄여요
 
 
-HEADS = dict(hunter=head('661d50e9', (68, 73, 236, 224), 38, True), mech=head('94a5b973', (278, 0, 692, 362), 40, True), arch=head('65ac76e8', (150, 0, 402, 216), 40, False, (196, 160)), pilot=head('037bf1b4', (112, 0, 434, 352), 38, False),
+HEADS = dict(hunter=head('661d50e9', (68, 73, 236, 224), 37, True), mech=head('94a5b973', (278, 0, 692, 362), 38, True), arch=head('65ac76e8', (150, 0, 402, 216), 39, False, (196, 160)), pilot=head('037bf1b4', (112, 0, 434, 352), 35, False),
              sig=own('sig'), bio=own('bio'))
 # 옷차림: (소매, 장갑, 다리, 신발, 몸통, 덧옷). 덧옷은 치마·가운·앞치마예요
 OUTFIT = dict(hunter=('white', 'leather', 'pants', 'leather', 'leather', None), mech=('dark', 'copper', 'dark', 'copper', 'copper', None), arch=('khaki', 'dark', 'pants', 'leather', 'green', None), pilot=('orange', 'dark', 'pants', 'leather', 'orange', None),
               sig=('navy', 'skin', 'skin', 'white2', 'navy', ('skirt', 'navy')), bio=('mint', 'skin', 'khaki', 'leather', 'green', ('coat', 'mint')))
-ID = dict(x=0, y=0, lean=0, hd=(0, 0), fl=(14, 2), bl=(-16, -14), fa=(28, 40), ba=(-14, 18), w=20, two=False, scarf=0)
+Z = 1.18   # 몸을 키우는 배율. 턱에서 발끝까지가 folk.BODY(35칸)가 되게 맞춰요
+ID = dict(x=0, y=0, lean=0, hd=(0, 0), fl=(14, 2), bl=(-16, -14), fa=(28, 40), ba=(-14, 18), w=20, two=False, scarf=0, gap=0)
 
 
 def draw(job, **kw):
-    k = {**ID, **kw}; c = Cv(); lean = D(k['lean']); s0 = math.sin(lean)
+    k = {**ID, **kw}; c = Cv(); c.big(Z, (OX, OY)); lean = D(k['lean']); s0 = math.sin(lean)
     hip = (OX + k['x'], OY - 18 + k['y']); neck = (hip[0] + math.sin(lean) * 15, hip[1] - math.cos(lean) * 15)
     sh = (neck[0] + math.cos(lean) * -1, neck[1] + 3); shb = (neck[0] + 5, neck[1] + 3)
     slv, glv, legs, boots, body, over = OUTFIT[job]
@@ -64,7 +65,7 @@ def draw(job, **kw):
     fh = P(P(sh, D(k['fa'][0]), 7), D(k['fa'][1]), 7); wa = D(k['w'])
 
     def weapon():
-        d = (math.sin(wa), -math.cos(wa)); ang = math.atan2(d[1], d[0])   # w=0 위, 90 앞, 180 아래
+        c.big(1, fh, c.to(fh)); d = (math.sin(wa), -math.cos(wa)); ang = math.atan2(d[1], d[0])   # w=0 위, 90 앞, 180 아래
         if job == 'mech':
             a, b = (fh[0] - d[0] * 9, fh[1] - d[1] * 9), (fh[0] + d[0] * 25, fh[1] + d[1] * 25)
             c.limb(a, b, 1.5, 1.5, 'steel'); c.limb(a, a, 2.4, 2.4, 'brass')
@@ -127,7 +128,7 @@ def draw(job, **kw):
         c.limb(a, m, 2.6, 3, 'red'); c.limb(m, e, 3, 2, 'red')
     if k['two']: arm(shb, (k['fa'][0] + 6, k['fa'][1] - 10), False)
     else: arm(shb, k['ba'], False)
-    leg(2.5, k['bl'])
+    leg(2.5 - k['gap'], k['bl'])
     s, t = math.sin(lean), math.cos(lean); T = lambda u, v: (hip[0] + u * t + v * s, hip[1] + u * s - v * t)
     c.poly([T(-7.5, -3), T(8, -3), T(8.5, 6), T(7.5, 15), T(-5.5, 15), T(-7.5, 6)], body)
     if job == 'hunter':
@@ -141,21 +142,21 @@ def draw(job, **kw):
     if job == 'sig': c.poly([T(1, 15), T(4.6, 15), T(4.8, 4), T(1.4, 4)], 'white2', 2, False); c.poly([T(-7.4, 5), T(8.2, 5), T(8.2, 3), T(-7.4, 3)], 'violet', 2, False)
     if over and over[0] == 'coat': c.poly([T(-8, 15), T(-2.5, 15), T(-3.6, -7), T(-9.4, -7)], over[1]); c.poly([T(5.4, 15), T(8.2, 15), T(9.4, -7), T(6.2, -7)], over[1])
     c.poly([T(-7.6, -2), T(8.2, -2), T(8.3, .8), T(-7.6, .8)], 'dark', 1, False); c.poly([T(2.6, -2), T(6, -2), T(6, .8), T(2.6, .8)], 'brass', 3, False)
-    leg(-1.5, k['fl'])
+    leg(-1.5 + k['gap'], k['fl'])
     if job == 'hunter': c.limb((neck[0] - 4, neck[1] + 1), (neck[0] + 6, neck[1] + 1.5), 3.2, 3, 'red')
     def front():
-        weapon(); arm(sh, k['fa'], True)
+        weapon(); c.big(Z, (OX, OY)); arm(sh, k['fa'], True)
         if job == 'mech': c.limb((sh[0] - 1, sh[1] - 1), (sh[0] - 1, sh[1] - 1), 5, 5, 'copper'); c.limb((sh[0] - 1, sh[1] - 1), (sh[0] - 1, sh[1] - 1), 2.2, 2.2, 'brass')
     low = abs(k['fa'][0]) < 60   # 팔을 내린 자세는 얼굴 뒤로 보내 얼굴이 가려지지 않게 해요
     if low: front()
-    hd = HEADS[job]; c.stamp(hd, neck[0] - hd.width / 2 + 1 + k['hd'][0] + s * 5, neck[1] - hd.height + 5 + DROP.get(job, 0) + k['hd'][1])
+    hd = HEADS[job]; nk = c.to(neck); c.stamp(hd, nk[0] - hd.width / 2 + 1 + k['hd'][0] + s * 5, nk[1] - hd.height + 5 + DROP.get(job, 0) + k['hd'][1])
     if not low: front()
     return c.done()
 
 
 def frames(job):
     m = job == 'mech'; F = {}; rest = dict(mech=dict(fa=(20, 74), w=-62, two=True), arch=dict(fa=(24, 70), w=80), hunter=dict(fa=(14, 48), w=118), pilot=dict(fa=(20, 62), w=88), sig=dict(fa=(22, 70), w=52), bio=dict(fa=(22, 66), w=86))[job]
-    F['idle'] = [dict(rest, y=y, hd=(0, h), scarf=i * 1.57) for i, (y, h) in enumerate([(0, 0), (.6, 0), (1, 1), (.6, 1)])]
+    F['idle'] = [dict(rest, gap=4.4, fl=(16, 4), bl=(-14, -6), y=y, hd=(0, h), scarf=i * 1.57) for i, (y, h) in enumerate([(0, 0), (.6, 0), (1, 1), (.6, 1)])]
     run = []
     for i in range(8):
         a = i / 8 * 2 * math.pi; s, q = math.sin(a), math.cos(a)
@@ -166,7 +167,7 @@ def frames(job):
     for i in range(8):   # 걷기: 보폭이 작고 몸을 세워요
         a = i / 8 * 2 * math.pi; s, q = math.sin(a), math.cos(a)
         lg = lambda s, q: (s * 27 + 3, s * 27 + 3 - 30 * max(0, q))
-        r = dict(rest, lean=3, y=abs(q) * -1.3 + .8, fl=lg(s, q), bl=lg(-s, -q), scarf=a)
+        r = dict(rest, gap=2, lean=3, y=abs(q) * -1.3 + .8, fl=lg(s, q), bl=lg(-s, -q), scarf=a)
         if not m: r.update(ba=(s * 26, s * 26 + 22)); r['fa'] = (rest['fa'][0] - s * 9, rest['fa'][1] - s * 9)
         walk.append(r)
     F['walk'] = walk

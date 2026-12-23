@@ -15,7 +15,11 @@ R = dict(skin=hexs('8a4636 c97a56 f0b184 ffd9b0'), steel=hexs('3c4560 77859f b9c
 
 class Cv:
     def __init__(s):
-        s.rgb = np.zeros((H, W, 3), np.uint8); s.a = np.zeros((H, W), bool)
+        s.rgb = np.zeros((H, W, 3), np.uint8); s.a = np.zeros((H, W), bool); s.big(1, (0, 0))
+
+    def big(s, z, org, at=None): s.z, s.org, s.at = z, org, at or org   # org을 at에 놓고 그 둘레를 z배로 키워 그려요
+
+    def to(s, p): return s.at[0] + (p[0] - s.org[0]) * s.z, s.at[1] + (p[1] - s.org[1]) * s.z
 
     def put(s, m, tone, ramp, sep=True):
         ramp = np.array(R[ramp] if isinstance(ramp, str) else ramp)
@@ -25,20 +29,20 @@ class Cv:
         s.rgb[m] = ramp[np.clip(tone, 0, 3).astype(int)][m]; s.a |= m
 
     def limb(s, p, q, r0, r1, ramp):
-        d = np.subtract(q, p); L = max(1e-6, d @ d)
+        p, q, r0, r1 = s.to(p), s.to(q), r0 * s.z, r1 * s.z; d = np.subtract(q, p); L = max(1e-6, d @ d)
         t = np.clip(((XX - p[0]) * d[0] + (YY - p[1]) * d[1]) / L, 0, 1)
         dx, dy = XX - p[0] - t * d[0], YY - p[1] - t * d[1]; r = r0 + (r1 - r0) * t
         k = (-dx * .75 - dy * .66) / r
         s.put(np.hypot(dx, dy) <= r, np.where(k > .38, 3, np.where(k > -.2, 2, 1)), ramp)
 
     def poly(s, pts, ramp, light=None, sep=True):
-        im = Image.new('L', (W * 8, H * 8)); ImageDraw.Draw(im).polygon([(x * 8, y * 8) for x, y in pts], fill=255)
+        pts = [s.to(p) for p in pts]; im = Image.new('L', (W * 8, H * 8)); ImageDraw.Draw(im).polygon([(x * 8, y * 8) for x, y in pts], fill=255)
         m = np.asarray(im.resize((W, H), Image.BOX)) > 127
         xs = [p[0] for p in pts]; u = (XX - min(xs)) / max(1, max(xs) - min(xs))
         s.put(m, np.where(u < .3, 3, np.where(u < .72, 2, 1)) if light is None else np.full((H, W), light), ramp, sep)
 
     def box(s, c, ang, l, w, fn):   # 돌아간 상자: fn(u,v) -> (마스크, 밝기, 램프이름)
-        ca, sa = math.cos(ang), math.sin(ang); u = (XX - c[0]) * ca + (YY - c[1]) * sa; v = -(XX - c[0]) * sa + (YY - c[1]) * ca
+        c = s.to(c); ca, sa = math.cos(ang), math.sin(ang); u = ((XX - c[0]) * ca + (YY - c[1]) * sa) / s.z; v = (-(XX - c[0]) * sa + (YY - c[1]) * ca) / s.z
         up = 1 if ca >= 0 else -1
         for m, tone, ramp in fn(u, v, up):
             s.put(m & (abs(u) <= l) & (abs(v) <= w), tone, ramp, False)

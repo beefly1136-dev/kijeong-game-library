@@ -64,7 +64,10 @@ def make(src, bust=True, full=False):   # full이면 발끝까지, bust가 아�
     for q in (((49, 48), (52, 49), (55, 50), (57, 51)), ((84, 47), (80, 48.4), (76, 49.8), (73, 51))):   # 안쪽으로 내려온 눈썹
         for (x0, y0), (x1, y1) in zip(q, q[1:]):
             for t in np.linspace(0, 1, 8): [cell(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + d, '35315c') for d in (0, 1)]
-    o[..., 3] *= bust; put(out, head); c = cap(452); y, x = np.nonzero(c[..., 3]); o[y + OY - 6, x + OX + 26] = c[y, x]; front = o[..., 3] > 0; o[..., 3] = np.maximum(o[..., 3], behind)
+    o[..., 3] *= bust; put(out, head); c = cap(426); y, x = np.nonzero(c[..., 3]); o[y + OY - 3, x + OX + 27] = c[y, x]; front = o[..., 3] > 0; o[..., 3] = np.maximum(o[..., 3], behind)
+    for x in range(c.shape[1]):   # 모자 위로 비어져 나온 머리카락을 지워요
+        q = np.nonzero(c[:, x, 3])[0]
+        if len(q): o[:q[0] + OY - 3, x + OX + 27, 3] = 0
     y, x = np.nonzero(o[..., 3])[0].min(), np.nonzero(o[..., 3])[1]; o = o[y:, x.min():x.max() + 1]; front = front[y:, x.min():x.max() + 1][:, ::-1]
     if bust and not full: o = o[:round(o.shape[1] * 77 / 76)]
     im = Image.fromarray(o[:, ::-1].astype(np.uint8)); im = im.resize((im.width * 6, im.height * 6), 0); return im if bust else (im, Image.fromarray(np.uint8(front) * 255).resize(im.size, 0))   # 다른 인물처럼 오른쪽을 봐요
@@ -72,7 +75,7 @@ def make(src, bust=True, full=False):   # full이면 발끝까지, bust가 아�
 
 
 def whole(src):   # 전신 그림과 턱 높이, 발끝 높이, 몸 가운데
-    im = make(src, True, True); return im, 87 * 6, im.getbbox()[3], round(im.width * .5)
+    im = make(src, True, True); return im, 82 * 6, im.getbbox()[3], round(im.width * .5)
 
 
 if __name__ == '__main__':

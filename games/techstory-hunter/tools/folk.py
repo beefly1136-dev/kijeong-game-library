@@ -4,9 +4,11 @@ import numpy as np
 from PIL import Image, ImageDraw
 import chief
 HERE = os.path.dirname(os.path.abspath(__file__))
-# 이름: (그림, 턱 높이, 발끝 높이, 몸의 가운데 x, 줄이는 비율, 몸 높이(칸))
-WHO = dict(moru=('moru', 545, 1095, 466, .083, 37), daon=('fc24b858', 432, 949, 350, .094, 36), narae=('ff113a81', 365, 802, 408, .108, 36), keeper=('keeper', 555, 1098, 442, .083, 36),
-           sig=('sig', 528, 1078, 412, .083, 35), bio=('bio', 540, 1099, 452, .083, 36), baekhan=('baekhan', 484, 1099, 440, .083, 39), saebom=('fe8ce939', 312, 983, 508, .112, 41), seoyun=(None, 0, 0, 0, .0785, 36))
+# 모든 인물은 머리(정수리~턱) 32칸, 몸(턱~발끝) 35칸으로 고정해요. 모자를 쓰면 모자까지 36칸이에요
+HEAD, HAT, BODY = 32, 36, 35
+# 이름: (그림, 정수리나 모자 끝 높이, 턱 높이, 발끝 높이, 몸의 가운데 x, 머리 높이(칸), 몸의 가로 비율). 묶은 머리와 잎은 머리 높이에 넣지 않아요
+WHO = dict(moru=('moru', 86, 484, 1095, 466, HEAD, .083), daon=('fc24b858', 43, 433, 949, 350, HAT, .09), narae=('ff113a81', 80, 362, 802, 408, HEAD, .11), keeper=('keeper', 73, 547, 1098, 442, HAT + 1, .083),
+           sig=('sig', 130, 515, 1078, 412, HEAD, .083), bio=('bio', 125, 528, 1099, 452, HEAD, .083), baekhan=('baekhan', 86, 457, 1099, 440, HEAD, .083), saebom=('fe8ce939', 80, 302, 983, 508, HEAD, .108), seoyun=(None, 0, 488, 0, 0, HAT + 1, .08))
 
 
 def load(n, src):
@@ -24,15 +26,15 @@ def small(im, w, h):
 
 
 def person(n, src, W, H, OX, OY):   # 서 있는 모습 네 장. 숨 쉬듯 윗몸이 한 칸 내려갔다 올라와요
-    f, chin, foot, cx, s, bh = WHO[n]
-    if n == 'seoyun': im, chin, foot, cx = chief.whole(src)
+    f, crown, chin, foot, cx, hh, sb = WHO[n]; bh = BODY
+    if n == 'seoyun': im, chin, foot, cx = chief.whole(src); crown = 0
     else: im = load(n, src)
-    k = round(cx * s) / s; im = im.crop((0, 0, im.width, foot)); top = small(im.crop((0, 0, im.width, chin)), im.width * s, chin * s); bot = small(im.crop((0, chin, im.width, foot)), im.width * s, bh); a = np.vstack([top, bot]); al = a[..., 3]
+    s = hh / (chin - crown); im = im.crop((0, 0, im.width, foot)); top = small(im.crop((0, 0, im.width, chin)), im.width * s, chin * s); bot = small(im.crop((0, chin, im.width, foot)), im.width * sb, bh); w0 = round(cx * s); w1 = round(cx * sb); L = max(w0, w1); R = max(top.shape[1] - w0, bot.shape[1] - w1); a = np.vstack([np.pad(q, ((0, 0), (L - c, R - q.shape[1] + c), (0, 0))) for q, c in ((top, w0), (bot, w1))]); al = a[..., 3]
     c = np.clip(a[..., :3] * 255 / np.maximum(al, 1)[..., None], 0, 255); on = al > 138; q = np.pad(c * on[..., None], ((1, 1), (1, 1), (0, 0))); t = np.pad(on.astype(float), 1); hh, ww = on.shape
     mean = sum(q[1 + i:hh + 1 + i, 1 + j:ww + 1 + j] for i in (-1, 0, 1) for j in (-1, 0, 1)) / np.maximum(1, sum(t[1 + i:hh + 1 + i, 1 + j:ww + 1 + j] for i in (-1, 0, 1) for j in (-1, 0, 1)))[..., None]; m = c.mean(-1, keepdims=True)
     c = np.clip(c + (c - mean) * .35 + (c - 118) * .08 + (c - m) * .12, 0, 255); c[~on] = 0; c = np.asarray(Image.fromarray(c.astype(np.uint8)).quantize(72, dither=0, kmeans=3).convert('RGB')); out = []
     for d in (0, 0, 1, 1):
-        A = np.zeros((H, W, 3), np.uint8); M = np.zeros((H, W), bool); cut = hh - round(bh * .36); rows = [i for i in range(hh) if not (d and i == cut)]; y0 = OY - len(rows); x0 = OX + 1 - round(cx * s)
+        A = np.zeros((H, W, 3), np.uint8); M = np.zeros((H, W), bool); cut = hh - round(bh * .36); rows = [i for i in range(hh) if not (d and i == cut)]; y0 = OY - len(rows); x0 = OX + 1 - L
         for j, i in enumerate(rows):
             for x in np.nonzero(on[i])[0]:
                 if 0 <= y0 + j < H and 0 <= x0 + x < W: A[y0 + j, x0 + x] = c[i, x]; M[y0 + j, x0 + x] = True
