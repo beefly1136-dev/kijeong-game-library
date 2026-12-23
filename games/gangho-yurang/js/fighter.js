@@ -5,6 +5,7 @@
 //  회전 · 비틀기 · 크기 · 교차 페이드로 이어 붙여 동작을 만든다.
 // =====================================================================
 (function (G) {
+  const LEAD = { swingL: 3, swingH: 5, spin: 3 }; // 휘두르는 바람 소리는 판정보다 조금 먼저 나야 맞는 순간에 가장 커진다
   const { lerp, clamp, rand, D2R } = G;
 
   // ----- 동작 이름 -> 스프라이트 자세
@@ -133,7 +134,9 @@
           if (this.crouch) { this.vx *= 0.5; if (this.state !== 'crouch') this.setState('crouch'); break; }
           if (dirIn) {
             const f = dirIn === this.facing; this.vx = dirIn * (f ? S.walk : S.back);
+            const st0 = Math.floor(this.walkPh / Math.PI);
             this.walkPh += (f ? 1 : -1) * (this.meta[50] ? 0.1 : 0.16) * (Math.abs(this.vx) / 6); // 그려진 보폭만큼 나아가야 발이 미끄러지지 않는다
+            if (Math.floor(this.walkPh / Math.PI) !== st0) G.audio.play('step', { f: this }); // 발이 땅에 닿는 순간
             if (this.state !== 'walk') this.setState('walk');
           } else { this.vx *= 0.6; if (this.state !== 'idle') this.setState('idle'); }
           break;
@@ -144,7 +147,7 @@
           if (!this.airAtk && b.a) { b.a = 0; this.airAtk = true; this.startMove('A', opp, game); break; }
           if (b.up && this.airJumps > 0) {
             b.up = 0; this.airJumps--; this.vy = S.jump * 0.82; this.vx = dirIn * S.walk * 1.1;
-            game.fx.mist(this.x, this.y - 10, 4, 60); G.audio.play('jump');
+            game.fx.mist(this.x, this.y - 10, 4, 60); G.audio.play('jump', { f: this });
           }
           break;
         case 'dash':
@@ -176,7 +179,7 @@
           if (!this.wake && this.t >= 6) { if (back) this.wake = 'roll'; else if (inp.down) this.wake = 'late'; else if (inp.up || b.a || b.up) this.wake = 'quick'; }
           const at = this.wake === 'quick' ? 20 : this.wake === 'late' ? 62 : this.wake === 'roll' ? 16 : 34;
           if (this.t >= at) {
-            if (this.wake === 'roll') { this.wakeDir = -this.facing; this.setState('roll'); G.audio.play('dash'); game.fx.dust(this.x, 0, 4, this.facing); }
+            if (this.wake === 'roll') { this.wakeDir = -this.facing; this.setState('roll'); G.audio.play('roll', { f: this }); game.fx.dust(this.x, 0, 4, this.facing); }
             else this.setState('getup');
             if (this.wake && this.wake !== 'late' && game.fx) game.fx.text(this.x, this.y - 300, this.wake === 'roll' ? '구르기' : '낙법', '#5e554c', 44);
             this.wake = '';
@@ -209,12 +212,12 @@
       if (full && ((b.a > 4 && !b.s) || (b.s > 4 && !b.a))) return false; // 동시 누르기 여유
       if (b.s) { b.s = 0; if (this.trySkill(fwd, opp, game)) return true; }
       if (b.a) { b.a = 0; this.startMove(down ? 'LO' : this.inp.up ? 'HI' : 'L1', opp, game); return true; }
-      if (b.dashF) { b.dashF = 0; this.setState('dash'); G.audio.play('dash'); game.fx.dust(this.x, 0, 3, -this.facing); return true; }
-      if (b.dashB) { b.dashB = 0; this.setState('bdash'); G.audio.play('dash'); game.fx.dust(this.x, 0, 2, this.facing); return true; }
+      if (b.dashF) { b.dashF = 0; this.setState('dash'); G.audio.play('dash', { f: this }); game.fx.dust(this.x, 0, 3, -this.facing); return true; }
+      if (b.dashB) { b.dashB = 0; this.setState('bdash'); G.audio.play('bdash', { f: this }); game.fx.dust(this.x, 0, 2, this.facing); return true; }
       if (b.up) {
         b.up = 0; const dirIn = (this.inp.right ? 1 : 0) - (this.inp.left ? 1 : 0);
         this.vy = this.sect.jump; this.vx = dirIn * this.sect.walk * 1.15; this.y = -1; this.airJumps = 1; this.airAtk = false;
-        this.setState('jump'); G.audio.play('jump'); game.fx.dust(this.x, 0, 3); return true;
+        this.setState('jump'); G.audio.play('jump', { f: this }); game.fx.dust(this.x, 0, 3); return true;
       }
       return false;
     }
@@ -238,7 +241,7 @@
       else this.qi = Math.max(0, this.qi - G.skillCost(m)); // 보통 초식도 필살 게이지를 조금 쓴다
       this.startMove(key, opp, game);
       this.ex = ex;
-      if (ex) { game.fx.text(this.x, this.y - 520, '강화', '#a3241a', 60); G.audio.play('swingH'); game.flash = Math.max(game.flash, 0.3); }
+      if (ex) { game.fx.text(this.x, this.y - 520, '강화', '#a3241a', 60); G.audio.play('ex', { f: this }); game.flash = Math.max(game.flash, 0.3); }
       if (qcf || qcb) this.markCmd(game);
       return true;
     }
@@ -278,7 +281,7 @@
     frameEvents(opp, game) {
       const m = this.move, f = this.mf;
       if (m.vx) for (const [fr, v] of m.vx) if (fr === f) this.vx = this.facing * v;
-      if (m.sfx) for (const [fr, s] of m.sfx) if (fr === f) G.audio.play(s);
+      if (m.sfx) for (const [fr, s] of m.sfx) if (f === (LEAD[s] ? Math.max(0, fr - LEAD[s]) : fr)) G.audio.play(s, { f: this });
       if (m.onFrame) m.onFrame(f, this, opp, game);
       if (this.state !== 'move' || this.move !== m) return;
       // 휘두르기 먹선 (빗나가도 나옴)
@@ -297,13 +300,13 @@
     onLand(game) {
       const s = this.state;
       this.landT = 6;
-      if (s === 'jump' || (s === 'move' && this.move && this.move.air)) { this.setState('land'); G.audio.play('land'); game.fx.dust(this.x, 0, 3); this.airJumps = 1; }
+      if (s === 'jump' || (s === 'move' && this.move && this.move.air)) { this.setState('land'); G.audio.play('land', { f: this }); game.fx.dust(this.x, 0, 3); this.airJumps = 1; }
       else if (s === 'air') {
         this.juggle = 0;
-        if (this.knock || this.hp <= 0) { this.setState('down'); this.koRot = 0.9; G.audio.play('knock'); game.fx.dust(this.x, 0, 6); game.shake(5); }
+        if (this.knock || this.hp <= 0) { this.setState('down'); this.koRot = 0.9; G.audio.play(this.hp <= 0 ? 'knockKO' : 'knock', { f: this }); game.fx.dust(this.x, 0, 6); game.shake(5); }
         else this.setState('land');
         this.knock = false;
-      } else if (s === 'ko') { G.audio.play('knock'); game.fx.dust(this.x, 0, 8); game.shake(6); }
+      } else if (s === 'ko') { G.audio.play('knockKO', { f: this }); game.fx.dust(this.x, 0, 8); game.shake(6); }
     }
 
     // =========================================================== 자세 (스프라이트)

@@ -140,49 +140,54 @@ window.G = window.G || {};
     }
   };
 
-  // ------------------------------------------------------------- 사운드 (WebAudio 합성)
+  // ------------------------------------------------------------- 사운드 (WebAudio)
+  // 소리 = [묶음 속 이름, 크기, 높낮이, 늦추기]. 효과음은 모두 직접 만든 것이다 (방울 · 전자음 없음)
+  const MUS = { title: 0.58, fight: 0.5 };
+  // 무기별 바탕: L 약 · H 강 (맞는 소리) / sL · sH · sp (휘두르는 소리) / bare 맨손
+  const KIT = {
+    sword: { L: [['cut', 1, 1]], H: [['cutH', 1, 1]], sL: ['swL', 1.25, 1], sH: ['swH', 1.2, 1.06] },
+    saber: { L: [['cut', 1, 0.86], ['fist', 0.4, 0.85]], H: [['cutH', 1, 0.88], ['fistH', 0.35, 0.85]], sL: ['swH', 0.95, 1.12], sH: ['swH', 1.4, 0.82], sp: ['spin', 1.2, 0.84] },
+    fist: { L: [['fist', 1, 1]], H: [['fistH', 1, 1]], sL: ['swP', 1.25, 1], sH: ['swPH', 1.25, 1], sp: ['swPH', 1, 1.1], bare: true },
+    dagger: { L: [['cut', 0.9, 1.12], ['stab', 0.45, 1]], H: [['cutH', 1, 1.08], ['stab', 0.4, 0.9]], sL: ['swL', 1.2, 1.16], sH: ['swH', 1.15, 1.2] },
+    fan: { L: [['fan', 1, 1]], H: [['fan', 1, 0.86], ['fistH', 0.75, 1.08]], sL: ['swF', 1.25, 1], sH: ['swF', 1.5, 0.8], sp: ['swF', 1.4, 0.9] },
+    claw: { L: [['claw', 0.8, 1.1]], H: [['claw', 1.05, 0.9], ['cutH', 0.5, 0.95]], sL: ['swL', 1.25, 1.08], sH: ['swH', 1.25, 1.1] },
+    dark: { L: [['cut', 0.95, 0.9], ['fist', 0.3, 0.8]], H: [['cutH', 0.95, 0.9], ['burst', 0.4, 0.8]], sL: ['swL', 1.25, 0.9], sH: ['swH', 1.3, 0.9] },
+  };
+  KIT.peng = KIT.paeng = KIT.hyeoldo = KIT.heukdo = KIT.nokrim = KIT.saber; KIT.shaolin = KIT.sorim = KIT.fist; KIT.tang = KIT.dang = KIT.salsu = KIT.dagger;
+  KIT.jegal = KIT.fan; KIT.gwisu = KIT.claw; KIT.heukmak = KIT.rujoo = KIT.dark;
+  const BASE_U = { hwasan: 'hwasan', jongnam: 'jongnam', peng: 'paeng', shaolin: 'sorim', tang: 'dang' };
+  // 초식이 스스로 정한 맞는 소리 (판정의 hs)
+  const HIT_AS = {
+    burst: [['burst', 1, 1], ['fistH', 0.4, 0.95]], stab: [['stab', 1, 1]], fan: [['fan', 1, 1], ['swF', 0.6, 1.1]], trap: [['burst', 0.9, 0.85], ['gbreak', 0.35, 0.8]],
+    flame: [['burst', 0.9, 0.92], ['flame', 0.7, 1.15]], needle: [['stab', 1.1, 0.9], ['cutH', 0.55, 1.15]], roar: [['burst', 1, 0.8], ['fistH', 0.6, 0.85]],
+  };
+  const SFX = {
+    hitL: [['cut', 1, 1]], hitH: [['cutH', 1, 1]], hitP: [['fist', 1, 1]], parry: [['parry', 1, 1]], push: [['push', 1, 1]], reflect: [['reflect', 1, 1], ['swF', 0.6, 1]],
+    guardBreak: [['gbreak', 1.1, 1], ['fin', 0.6, 1.1]], knock: [['knock', 1, 1]], knockKO: [['knock', 1.3, 0.86], ['fin', 0.4, 1]], step: [['step', 1, 1]],
+    swingL: [['swL', 1.1, 1]], swingH: [['swH', 1.1, 1]], spin: [['spin', 1, 1]], wind: [['qi', 0.6, 0.8]], roar: [['u_paeng', 0.6, 1.16]], bdash: [['dash', 0.8, 0.9]], roll: [['dash', 0.7, 0.82], ['land', 0.6, 0.9, 0.06]],
+    ult: [['ult', 1.3, 1]], ultHit: [['ultHit', 1, 1]], koCut: [['cutH', 0.9, 0.8], ['ultHit', 0.75, 0.9]], ko: [['ko', 1, 1]], koUlt: [['ko', 0.6, 0.9]],
+    gong: [['drum', 0.8, 1]], win: [['win', 0.9, 1]], select: [['uiOk', 0.8, 1]], move: [['uiMove', 1, 1]], deny: [['uiNo', 0.8, 1]],
+  };
+  const DIP = { parry: [0.4, 0.3], guardBreak: [0.4, 0.3], ult: [0.3, 1.1], ultHit: [0.25, 0.7], ko: [0.15, 1.4], koUlt: [0.15, 1.2], koCut: [0.15, 1.2], win: [0.5, 1.6] };
   G.audio = {
-    ctx: null, out: null, nb: null, vol: 0.8,
+    ctx: null, out: null, vol: 0.8,
     unlock() {
       if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         this.ctx = new AC();
-        const comp = this.ctx.createDynamicsCompressor();
-        comp.threshold.value = -14; comp.ratio.value = 4;
+        // 음악과 효과음은 따로 모아 마지막에 한 번만 눌러 준다 (타격음이 음악에 묻히거나 찢어지지 않게)
+        const lim = this.ctx.createDynamicsCompressor();
+        lim.threshold.value = -4; lim.knee.value = 4; lim.ratio.value = 16; lim.attack.value = 0.002; lim.release.value = 0.12;
         this.out = this.ctx.createGain(); this.out.gain.value = this.muted ? 0 : this.vol;
-        this.out.connect(comp).connect(this.ctx.destination);
+        this.out.connect(lim).connect(this.ctx.destination);
         this.sfxBus = this.ctx.createGain(); this.sfxBus.gain.value = this.sfxVol; this.sfxBus.connect(this.out);
         this.musBus = this.ctx.createGain(); this.musBus.gain.value = this.musVol;
-        this.musLP = this.ctx.createBiquadFilter(); this.musLP.type = 'lowpass'; this.musLP.frequency.value = 20000; this.musBus.connect(this.musLP).connect(this.out);
-        // 필살용 울림 (짧은 잔향)
-        const rv = this.ctx.createConvolver(), rl = this.ctx.sampleRate * 2.2, ir = this.ctx.createBuffer(2, rl, this.ctx.sampleRate);
-        for (let ch = 0; ch < 2; ch++) { const d2 = ir.getChannelData(ch); for (let i = 0; i < rl; i++) d2[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rl, 3.2); }
-        rv.buffer = ir; this.verb = this.ctx.createGain(); this.verb.gain.value = 0.55; this.verb.connect(rv).connect(this.sfxBus);
-        const len = this.ctx.sampleRate * 2;
-        this.nb = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const d = this.nb.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        this.musLP = this.ctx.createBiquadFilter(); this.musLP.type = 'lowpass'; this.musLP.frequency.value = 20000;
+        this.musDip = this.ctx.createGain(); this.musBus.connect(this.musLP).connect(this.musDip).connect(this.out); // 큰 타격 때 음악을 잠깐 비켜 준다
         if (this.pendingMusic) { const k = this.pendingMusic; this.pendingMusic = null; this.startMusic(k); }
         this.loadSamples();
       } catch (e) { this.ctx = null; }
-    },
-    noise(t, dur, type, f0, f1, vol, q = 1) {
-      const c = this.ctx, s = c.createBufferSource(); s.buffer = this.nb;
-      const fl = c.createBiquadFilter(); fl.type = type; fl.Q.value = q;
-      fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.012, dur * 0.2));
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      s.connect(fl).connect(g).connect(this.dest || this.sfxBus); s.start(t, Math.random()); s.stop(t + dur + 0.05);
-      return g;
-    },
-    tone(t, dur, type, f0, f1, vol, attack = 0.004) {
-      const c = this.ctx, o = c.createOscillator(); o.type = type;
-      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(this.dest || this.sfxBus); o.start(t); o.stop(t + dur + 0.05);
-      return g;
     },
     // ------------------------------------------------------------- 배경 음악 (절차적 · 오음계 가야금/고쟁 느낌 + 북)
     music: { kind: null, gain: null, timer: null, next: 0, step: 0, drone: null },
@@ -279,142 +284,93 @@ window.G = window.G || {};
         if (pos === 8 && bar % 2 === 1) this.drum(t, 55, 0.25, 0.9);
       }
     },
-    // ------------------------------------------------------------- 음원 파일 (assets/sound, 없으면 합성음으로 대체)
-    // 게임 안 소리 이름 -> 파일 이름
-    SFX: {
-      swingL: 'sfx_swing_light', swingH: 'sfx_swing_heavy', spin: 'sfx_swing_spin', hitL: 'sfx_hit_light', hitH: 'sfx_hit_heavy', hitP: 'sfx_hit_punch',
-      block: 'sfx_block', parry: 'sfx_parry', jump: 'sfx_jump', land: 'sfx_land', dash: 'sfx_dash', vanish: 'sfx_vanish', throw: 'sfx_throw',
-      poison: 'sfx_poison', petal: 'sfx_petal', wind: 'sfx_wind', knock: 'sfx_knockdown', ko: 'sfx_ko', ult: 'sfx_ult_start', ultHit: 'sfx_ult_impact',
-      gong: 'sfx_round_gong', select: 'sfx_ui_select', move: 'sfx_ui_move', deny: 'sfx_ui_deny',
-    },
-    FALLBACK: { hitP: 'hitL', throw: 'swingL', poison: 'wind' },
-    bufs: {},
+    // ------------------------------------------------------------- 음원 파일 (assets/sound)
+    // 배경 음악은 낱개 파일, 효과음은 sfx.flac 한 파일에 모아 두고 G.SOUND_PACK 의 위치표로 꺼내 쓴다
+    bufs: {}, pack: null,
     loadSamples() {
-      const files = G.SOUND_FILES || [];
-      for (const f of files) {
-        const base = f.replace(/\.[a-z0-9]+$/i, ''), key = base.replace(/_\d+$/, '');
-        fetch('assets/sound/' + encodeURIComponent(f)).then((r) => (r.ok ? r.arrayBuffer() : null))
-          .then((ab) => ab && this.ctx.decodeAudioData(ab))
-          .then((b) => {
-            if (!b) return;
-            (this.bufs[key] = this.bufs[key] || []).push(b);
-            // 음악 파일이 늦게 도착하면 지금 틀던 합성 음악을 바꿈
-            if (key.startsWith('bgm_') && this.music.kind === key.slice(4) && !this.music.src) { const k = this.music.kind; this.music.kind = null; this.startMusic(k); }
-          }).catch(() => {});
+      const get = (f) => fetch('assets/sound/' + encodeURIComponent(f)).then((r) => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }).then((ab) => this.ctx.decodeAudioData(ab));
+      const P = G.SOUND_PACK, sfx = () => get(P.file).then((b) => { this.pack = b; });
+      if (P) sfx().catch(() => setTimeout(() => sfx().catch(() => {}), 3000));
+      for (const f of G.SOUND_FILES || []) {
+        const key = f.replace(/\.[a-z0-9]+$/i, '');
+        get(f).then((b) => {
+          this.bufs[key] = [b];
+          // 음악 파일이 늦게 도착하면 지금 틀던 합성 음악을 바꿈
+          if (key.startsWith('bgm_') && this.music.kind === key.slice(4) && !this.music.src) { const k = this.music.kind; this.music.kind = null; this.startMusic(k); }
+        }).catch(() => {});
       }
     },
-    pickBuf(name) { const a = this.bufs[name]; return a && a.length ? a[(Math.random() * a.length) | 0] : null; },
+    pickBuf(name) { const a = this.bufs[name]; return a && a.length ? a[0] : null; },
     playMusicFile(kind) {
       const c = this.ctx, m = this.music, b = this.pickBuf('bgm_' + kind);
       m.kind = kind; m.gain = c.createGain(); m.gain.gain.value = 0.0001; m.gain.connect(this.musBus);
-      m.gain.gain.linearRampToValueAtTime(kind === 'title' ? 0.55 : 0.45, c.currentTime + 1.2);
+      m.gain.gain.linearRampToValueAtTime(kind === 'title' ? MUS.title : MUS.fight, c.currentTime + 1.2);
       const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(m.gain); s.start(); m.src = s;
     },
-    // 소리 파일 하나를 속도·크기를 바꿔 재생 (필살 효과음 겹치기용)
-    sample(name, rate, vol, when = 0, dest) {
-      const b = this.pickBuf(name); if (!b) return;
-      const c = this.ctx, s = c.createBufferSource(), g = c.createGain();
-      s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol;
-      s.connect(g).connect(dest || this.sfxBus); s.start(c.currentTime + when);
+    // 큰 타격 순간 음악을 살짝 줄였다가 되돌린다
+    dip(to, hold) {
+      if (!this.musDip) return; const g = this.musDip.gain, t = this.now();
+      if (t < (this.dipEnd || 0) && to >= this.dipTo) return; // 더 깊이 줄여 둔 중이면 그대로
+      this.dipEnd = t + hold; this.dipTo = to;
+      g.cancelScheduledValues(t); g.setTargetAtTime(to, t, 0.012); g.setTargetAtTime(1, t + hold, 0.16);
     },
-    // 묵직한 북 (타고): 낮은 음이 빠르게 떨어지며 길게 울림
-    taiko(t, f, vol, dur) {
-      this.tone(t, dur, 'sine', f * 2.2, f, vol, 0.002);
-      this.tone(t, dur * 0.6, 'triangle', f * 3.1, f * 1.4, vol * 0.35, 0.002);
-      this.noise(t, 0.09, 'lowpass', 2400, 300, vol * 0.5);
+    now() { return this.at != null ? this.at : this.ctx.currentTime; },
+    last: {}, live: [],
+    // 소리 하나: v 크기 · r 높낮이 · d 늦추기(초) · x 월드 위치 · tag 나중에 줄이기 위한 주인
+    shot(name, o = {}) {
+      const P = G.SOUND_PACK, a = P && P.at[name]; if (!a || !this.pack) return;
+      const c = this.ctx, t = this.now() + (o.d || 0), L = this.last[name] || (this.last[name] = { t: -9, i: -1 });
+      if (t >= L.t && t - L.t < (o.gap ?? 0.035)) return; // 같은 소리가 한순간에 겹치면 하나만
+      let i = (Math.random() * a.length) | 0; if (i === L.i && a.length > 1) i = (i + 1 + ((Math.random() * (a.length - 1)) | 0)) % a.length; // 같은 소리를 잇달아 내지 않는다
+      L.t = t; L.i = i;
+      this.live = this.live.filter((q) => q.end > t);
+      if (this.live.length > 26) { const q = this.live.shift(); q.g.gain.setTargetAtTime(0, t, 0.01); }
+      const j = o.j ?? 0.05, r = (o.r || 1) * (1 + (Math.random() * 2 - 1) * j), s = c.createBufferSource(), g = c.createGain(), v = (o.v ?? 1) * (0.92 + Math.random() * 0.16);
+      s.buffer = this.pack; s.playbackRate.value = r; g.gain.setValueAtTime(v, t);
+      const cam = G.game && G.game.cam; let end = s.connect(g);
+      if (o.x != null && cam && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = G.clamp((o.x - cam.x) / 1100, -1, 1) * 0.5; g.gain.setValueAtTime(v * 1.41, t); end = g.connect(p); } // 가운데에서 3dB 줄어드는 만큼 되돌린다
+      end.connect(this.sfxBus); s.start(t, a[i][0], a[i][1]);
+      this.live.push({ g, end: t + a[i][1] / r, tag: o.tag });
     },
-    // 칼이 우는 쇳소리 (비정수배 배음)
-    blade(t, base, vol, dur) {
-      for (const [m, v] of [[1, 1], [1.53, 0.7], [2.27, 0.5], [3.11, 0.32], [4.08, 0.2]]) this.tone(t, dur * (1.1 - m * 0.12), 'sine', base * m * 1.004, base * m, vol * v, 0.002);
+    // 휘두른 바람 소리는 맞는 순간 비켜 준다 (타격음이 또렷해진다)
+    hush(tag) { if (!this.ctx) return; const t = this.now(); for (const q of this.live) if (q.tag === tag) q.g.gain.setTargetAtTime(0.15, t, 0.018); },
+    kit(f) { const S = (f && f.sect) || {}; return KIT[S.sprite] || KIT[S.key] || KIT[S.baseKey] || KIT.sword; },
+    skin(f) { const S = f.sect, A = G.SOUND_PACK ? G.SOUND_PACK.at : {}; return [S.sprite, S.key, S.baseKey].find((k) => A['u_' + k]) || BASE_U[S.baseKey || S.key] || 'jongnam'; },
+    // 때린 소리. 무기에 따라 바탕이 다르고, 강타 · 마무리 · 반격 · 연격 · 버팀에 따라 겹이 달라진다
+    hit(a, d, o) {
+      if (!this.ctx) return;
+      const K = this.kit(a), x = d.x, v = o.far ? 0.62 : o.armored ? 0.6 : 1, r = 1 + Math.min(o.combo || 0, 7) * 0.012;
+      this.hush(a);
+      const as = o.as && HIT_AS[o.as];
+      for (const [n, g, q] of as || (o.heavy ? K.H : K.L)) this.shot(n, { x, v: g * v * (as && !o.heavy ? 0.85 : 1), r: q * r });
+      if (o.armored) { this.shot('armor', { x, v: 1 }); return; }
+      if (o.counter) this.shot('crit', { x, v: 0.95 });
+      if (o.fin) this.shot('fin', { x, v: 0.85, d: 0.012 });
+      else if (o.ex && o.heavy) this.shot('fin', { x, v: 0.55, d: 0.012 });
+      if (o.heavy || o.counter) this.dip(o.fin || o.counter ? 0.45 : 0.62, 0.13);
     },
-    // 필살 발동: 북 두 번 + 빨려드는 바람 + 칼 울림 + 잔향
-    ultStart() {
-      const t = this.ctx.currentTime;
-      this.dest = this.sfxBus;
-      this.taiko(t, 46, 1.0, 1.4); this.taiko(t + 0.16, 58, 0.75, 1.0);
-      this.noise(t, 0.55, 'bandpass', 180, 2600, 0.42, 1.4);              // 빨려드는 바람
-      this.dest = this.verb;
-      this.blade(t + 0.05, 830, 0.11, 2.2); this.taiko(t, 46, 0.6, 1.6);
-      this.tone(t + 0.1, 2.4, 'sawtooth', 98, 92, 0.05, 0.25);            // 낮게 깔리는 기운
-      this.dest = null;
-      this.sample('sfx_wind', 0.75, 0.9); this.sample('sfx_swing_heavy', 0.62, 0.9, 0.42);
+    // 막은 소리: 쇠끼리는 짧은 쇳소리, 주먹이 끼면 둔탁한 소리. 강타는 낮고 무겁게
+    guard(a, d, o) {
+      if (!this.ctx) return;
+      const soft = this.kit(a).bare || this.kit(d).bare, x = d.x; this.hush(a);
+      this.shot(soft ? 'blockP' : 'block', { x, v: o.heavy ? 1.15 : 0.85, r: o.heavy ? 0.86 : 1.03 });
+      if (o.heavy) this.shot('armor', { x, v: 0.6, r: 1.1 });
     },
-    // 필살 적중: 땅이 갈라지는 굉음 + 쇳소리 + 긴 꼬리
-    ultImpact() {
-      const t = this.ctx.currentTime;
-      this.dest = this.sfxBus;
-      this.tone(t, 1.6, 'sine', 70, 24, 1.0, 0.002);                     // 서브 베이스
-      this.noise(t, 0.12, 'highpass', 2500, 9000, 0.55);                  // 베이는 날
-      this.noise(t, 1.3, 'lowpass', 5200, 70, 0.95, 0.7);                 // 굉음
-      this.taiko(t + 0.02, 40, 0.95, 1.5);
-      this.dest = this.verb;
-      this.blade(t, 1240, 0.09, 1.8); this.noise(t, 1.0, 'lowpass', 3000, 120, 0.5);
-      this.dest = null;
-      this.sample('sfx_swing_heavy', 0.55, 1.0); this.sample('sfx_land', 0.5, 1.0, 0.03);
-    },
-    coin() {
-      if (!this.ctx || this.MUTED_SFX.has('coin')) return; const t = this.ctx.currentTime;
-      for (const [i, f] of [[0, 2093], [1, 2637], [2, 3136]]) { this.tone(t + i * 0.07, 0.5, 'sine', f, f, 0.07, 0.002); this.tone(t + i * 0.07, 0.3, 'sine', f * 2.76, f * 2.76, 0.02, 0.002); }
-      this.noise(t, 0.05, 'highpass', 5000, 9000, 0.08);
-    },
-    // 타격음 겹치기: 칼끝 쇳소리 + 베는 소리 (+ 묵직한 쿵), 높낮이를 매번 조금씩 바꾼다
-    hitLayer(k) {
-      const t = this.ctx.currentTime, r = 0.9 + Math.random() * 0.2;
-      this.dest = this.sfxBus;
-      if (k === 'hitP') { this.tone(t, 0.16, 'sine', 150 * r, 55, 0.45, 0.002); this.noise(t, 0.08, 'lowpass', 1800, 300, 0.3); }
-      else {
-        this.noise(t, 0.05, 'highpass', 4200 * r, 9000, k === 'hitH' ? 0.24 : 0.16);
-        this.blade(t, (k === 'hitH' ? 640 : 980) * r, k === 'hitH' ? 0.035 : 0.022, k === 'hitH' ? 0.45 : 0.25);
-        if (k === 'hitH') this.tone(t, 0.22, 'sine', 120 * r, 42, 0.5, 0.002);
-      }
-      this.dest = null;
-    },
-    // 띠링 같은 방울·전자음(메뉴 고르기·옮기기·꽃잎·은자·안 됨·징)은 게임 전체에서 내지 않는다
-    MUTED_SFX: new Set(['select', 'move', 'petal', 'coin', 'deny', 'gong']),
-    play(k) {
+    // 이름으로 부르는 소리 (초식의 sfx 목록 · 메뉴 등). o.f 를 주면 그 인물의 무기에 맞춘다
+    play(k, o = {}) {
       if (!this.ctx || this.MUTED_SFX.has(k)) return;
-      if (k === 'ult' && !this.pickBuf('sfx_ult_start')) { this.ultStart(); return; }
-      if (k === 'ultHit' && !this.pickBuf('sfx_ult_impact')) { this.ultImpact(); return; }
-      if (k === 'coin') { this.coin(); return; }
-      const file = this.SFX[k], b = file && this.pickBuf(file);
-      if (b) {
-        const c = this.ctx, s = c.createBufferSource(), g = c.createGain();
-        const isHit = k === 'hitL' || k === 'hitH' || k === 'hitP';
-        s.buffer = b; s.playbackRate.value = isHit ? 0.86 + Math.random() * 0.26 : 0.94 + Math.random() * 0.12; g.gain.value = k.startsWith('hit') || k === 'ultHit' || k === 'ko' ? 1 : 0.8;
-        s.connect(g).connect(this.sfxBus); s.start(); if (isHit) this.hitLayer(k); return;
+      const f = o.f, x = f ? f.x : o.x;
+      if (f && (k === 'swingL' || k === 'swingH' || k === 'spin')) {
+        const K = this.kit(f), [n, g, r] = k === 'swingL' ? K.sL : k === 'swingH' ? K.sH : K.sp || ['spin', 1, 1];
+        this.shot(n, { x, v: g, r, tag: f }); return;
       }
-      if (k === 'hitL' || k === 'hitH' || k === 'hitP') this.hitLayer(k);
-      if (this.FALLBACK[k]) k = this.FALLBACK[k];
-      const t = this.ctx.currentTime;
-      switch (k) {
-        case 'swingL': this.noise(t, 0.12, 'bandpass', 1300, 4200, 0.22, 1.6); break;
-        case 'swingH': this.noise(t, 0.26, 'bandpass', 500, 2600, 0.34, 1.3); this.tone(t, 0.2, 'sine', 140, 70, 0.08); break;
-        case 'spin': this.noise(t, 0.32, 'bandpass', 900, 3800, 0.26, 2); this.noise(t + 0.1, 0.22, 'bandpass', 1200, 4200, 0.2, 2); break;
-        case 'hitL': this.noise(t, 0.05, 'highpass', 3000, 6000, 0.25); this.noise(t, 0.12, 'lowpass', 3200, 400, 0.5); this.tone(t, 0.12, 'sine', 190, 70, 0.4); break;
-        case 'hitH': this.noise(t, 0.07, 'highpass', 2500, 6000, 0.3); this.noise(t, 0.3, 'lowpass', 3500, 160, 0.75); this.tone(t, 0.3, 'sine', 130, 38, 0.75); break;
-        case 'block':
-          for (const [f, v] of [[1180, 0.08], [1770, 0.06], [2480, 0.05], [3130, 0.03]]) this.tone(t, 0.35, 'sine', f, f * 0.985, v, 0.002);
-          this.noise(t, 0.06, 'highpass', 3500, 7000, 0.22); break;
-        case 'parry':
-          for (const [f, v] of [[1568, 0.1], [2349, 0.07], [3136, 0.05]]) this.tone(t, 0.7, 'sine', f, f, v, 0.002);
-          this.noise(t, 0.08, 'highpass', 4000, 8000, 0.25); break;
-        case 'jump': this.noise(t, 0.1, 'bandpass', 500, 1500, 0.09); break;
-        case 'land': this.noise(t, 0.09, 'lowpass', 700, 150, 0.16); break;
-        case 'dash': this.noise(t, 0.18, 'bandpass', 700, 3000, 0.22, 1.2); break;
-        case 'vanish': this.noise(t, 0.2, 'highpass', 2000, 7000, 0.18); this.tone(t, 0.25, 'sine', 2093, 1568, 0.05); break;
-        case 'petal': [1568, 2093, 2637, 3136].forEach((f, i) => this.tone(t + i * 0.05, 0.6, 'sine', f, f, 0.045)); break;
-        case 'wind': this.noise(t, 0.7, 'bandpass', 250, 1100, 0.28, 0.8); break;
-        case 'knock': this.noise(t, 0.18, 'lowpass', 900, 120, 0.4); this.tone(t, 0.2, 'sine', 90, 45, 0.4); break;
-        case 'ult': this.tone(t, 0.9, 'sine', 72, 36, 0.9, 0.003); this.noise(t, 0.5, 'lowpass', 1800, 80, 0.6);
-          this.tone(t + 0.12, 2.2, 'sine', 196, 192, 0.25); this.tone(t + 0.12, 2.2, 'sine', 294, 289, 0.12); break;
-        case 'ultHit': this.noise(t, 0.6, 'lowpass', 4000, 90, 0.9); this.tone(t, 0.8, 'sine', 80, 30, 0.9); this.noise(t, 0.12, 'highpass', 3000, 8000, 0.4); break;
-        case 'ko': this.tone(t, 1.3, 'sine', 85, 28, 0.9); this.noise(t, 0.9, 'lowpass', 1600, 80, 0.6); break;
-        case 'gong': this.tone(t, 2.8, 'sine', 196, 191, 0.32, 0.01); this.tone(t, 2.8, 'sine', 293, 288, 0.15, 0.01); this.tone(t, 1.6, 'triangle', 392, 386, 0.05, 0.01); break;
-        case 'select': this.tone(t, 0.22, 'triangle', 660, 440, 0.13); this.tone(t, 0.3, 'sine', 990, 980, 0.05); break;
-        case 'move': this.tone(t, 0.07, 'triangle', 880, 760, 0.07); break;
-        case 'deny': this.tone(t, 0.18, 'square', 180, 140, 0.05); break;
-      }
+      if (k === 'ultCast') { const n = this.skin(f); this.shot('u_' + n, { x, j: 0, v: 1.05 }); this.dip(0.35, 1.3); return; }
+      const S = SFX[k] || [[k, 1, 1]];
+      for (const [n, g, r, d] of S) this.shot(n, { x, v: g * (o.v ?? 1), r: r * (o.r || 1), d, j: o.j });
+      if (DIP[k]) this.dip(...DIP[k]);
     },
+    // 여기 이름을 적으면 그 소리는 게임 전체에서 나지 않는다. 띠링 같은 방울 · 전자음은 아예 만들지 않았다
+    MUTED_SFX: new Set([]),
   };
   G.audio.loadSettings();
 })(window.G);

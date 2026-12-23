@@ -325,7 +325,7 @@
       if (has('shaolin_l')) {
         const s2 = base.moves.S2, p0 = s2.proj[0];
         moves.S2 = finalize(Object.assign({}, s2, { frames: [[8, 'L1w', 'out'], [4, 'L1h', 'snap'], [4, 'L1w', 'out'], [4, 'L1h', 'snap'], [12, 'idle', 'io']],
-          sfx: s2.sfx.concat([[16, 'swingH']]), proj: [p0, Object.assign({}, p0, { f: 16 })] }));
+          sfx: s2.sfx.concat([[16, 'qi']]), proj: [p0, Object.assign({}, p0, { f: 16 })] }));
       }
       if (has('tang_l')) {
         const s2 = base.moves.S2;

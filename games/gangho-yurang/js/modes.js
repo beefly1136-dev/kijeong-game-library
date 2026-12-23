@@ -283,7 +283,7 @@
     },
 
     // ============ 대치 화면 (첫 합 전)
-    startVersus() { this.fstate = 'versus'; this.vsT = 0; this.banner = null; G.audio.play('gong'); },
+    startVersus() { this.fstate = 'versus'; this.vsT = 0; this.banner = null; },
     stepVersus() {
       this.vsT++;
       if (this.vsT === 30) G.audio.play('swingH');
