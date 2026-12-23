@@ -95,7 +95,7 @@
     }
     // 고르는 중인 문파 그림을 미리 받아 둔다
     prefetchList(keys) { return keys.map((k) => { const s = G.SECTS[k]; return s ? ['atl/' + (s.sprite || s.key), 'mf/' + (s.sprite || s.key), s.img.cutin, 'ko_' + (s.sprite || s.key), s.ultFx] : []; }).flat(); }
-    prefetch(keys) { G.need(this.prefetchList(keys)); }
+    prefetch(keys) { G.need(this.prefetchList(keys)); if (keys.includes('binggung')) G.vfxart.need(G.SECTS.binggung); } // 얼음은 굽는 데 몇 초 걸려 고를 때부터 준비한다
     toTitle() {
       this.runFight = null; this.toast = null; this.tut = null; this.stage = this.stages.ch1; this.story = null; this.prac = null; this.trial = null; this.pracAI = null;
       const rec = G.Records.get();

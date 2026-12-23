@@ -133,7 +133,7 @@
     }
     plumBloom(x, y, me) { this.dimT = Math.max(this.dimT, 62); (STYLE[spr(me)].bloom || STYLE.hwasan.bloom)(this, me, x, y); }
     mountainSword(x, y, me) { this.dimT = 74; (STYLE[spr(me)].drop || STYLE.jongnam.drop)(this, me, x); }
-    ultLand(me, x) { this.dimT = Math.max(this.dimT, 46); (STYLE[spr(me)].land || STYLE.jongnam.land)(this, me, x); this.groundShock(x, PAL[spr(me)]); }
+    ultLand(me, x) { this.dimT = Math.max(this.dimT, 46); (STYLE[spr(me)].land || STYLE.jongnam.land)(this, me, x); if (!STYLE[spr(me)].noShock) this.groundShock(x, PAL[spr(me)]); }
     groundShock(x, c) {
       this.ringAt(x, -6, 620, { c, flat: 0.26, life: 30, th: 0.24, ray: 0.7, r0: 0.08, ed: 1.2 }); this.ringAt(x, -6, 400, { c, flat: 0.28, life: 22, delay: 4, th: 0.16, r0: 0.08 });
       for (let i = 0; i < 7; i++) { const s = i % 2 ? 1 : -1, a = rand(-0.05, 0.05); this.cut(x + s * rand(90, 200), rand(6, 46), rand(240, 460), rand(20, 40), a + (s < 0 ? PI : 0), { c: { ink: C('#0d0a09'), acc: c.acc, core: c.core }, life: 70, keep: 0.6, root: 1, ed: 0.5, sp: 0.1, bend: rand(-0.4, 0.4), L: 1 }); }
@@ -150,10 +150,10 @@
       else if (k === 'fan') { if (p.age2 % 2 === 0) this.add('slash', p.x, p.y, 260, 230, { c, life: 11, rot: p.rot * 1.4, P: [0, 2.6, 0.2, 1.4], Q: [0.4, 0.2, 0.9, 0.3], a: 0.6 }); if (p.age2 % 5 === 0) this.bit(4, p.x, p.y, rand(34, 56), { c: FEATHER, asp: 0.5, vx: rand(-3, 3), vy: rand(-3, 2), g: 0.06, vr: rand(-0.1, 0.1), life: 44, rot: rand(0, 6) }); }
       else if (k === 'bagua') { if (p.arm <= 0 && p.age2 % 7 === 0) this.bit(4, p.x + rand(-170, 170), -6, rand(26, 44), { c: FEATHER, asp: 0.5, vy: rand(-3.4, -1.6), vx: rand(-0.5, 0.5), life: 46, rot: -PI / 2 + rand(-0.4, 0.4), fade: 0.3 }); }
       else if (k === 'ice') { // 얼음창: 지나간 자리에 서리 고리와 눈가루가 남는다
-        if (p.age2 % 3 === 1) this.ringAt(p.x - dir * 90, p.y, 120, { c, life: 18, th: 0.10, flat: 1.8, r0: 0.4 });
-        if (p.age2 % 2 === 0) this.smoke(p.x - dir * 150, p.y + rand(-20, 20), 190, 110, { ink: C('#8fbcd8'), acc: C('#eaf8ff'), a: 0.6, life: 26, vx: dir * 4, drag: 0.92 });
-        for (let i = 0; i < 2; i++) this.bit(i ? 13 : 12, p.x - dir * rand(20, 220), p.y + rand(-30, 30), rand(14, i ? 26 : 34), { c, vx: dir * rand(2, 8), vy: rand(-4, 3), g: 0.16, vr: rand(-0.2, 0.2), life: 34 });
-        if (p.age2 % 5 === 0) this.add('crystal', p.x - dir * 60, -36, 130, 100, { c, life: 40, P: [0.12, 0.62, 4, 0.9], Q: [0.6, 0.5, 1, 0] });
+        const K = G.iceKit; if (p.age2 % 3 === 1) this.ringAt(p.x - dir * 90, p.y, 120, { c, ink: C('#a9d8f2'), life: 18, th: 0.10, flat: 1.8, r0: 0.4 });
+        if (p.age2 % 2 === 0) K.fog(this, p.x - dir * 170, p.y + rand(-16, 16), rand(260, 360), rand(120, 170), { life: 34, vx: dir * 4, drag: 0.92, den: 0.5 });
+        K.chips(this, p.x - dir * rand(20, 200), p.y, 1, 9, { a: dir > 0 ? 0 : PI, fan: 0.9, s: 34, r: 30, g: 0.2 }); if (p.age2 % 2) K.flakes(this, p.x - dir * rand(60, 220), p.y, 1, 20, 34, { vx: dir * 3 }); K.dustIce(this, p.x - dir * 120, p.y, 2, 60, 26, 3);
+        if (p.age2 % 4 === 0) K.ice(this, p.age2 % 8 ? 'tallA' : 'tallB', p.x - dir * 60, rand(110, 170), { life: 38, rot: dir * 0.25 });
       }
       else if (k === 'needle') { if (p.age2 % 2 === 0) this.cut(p.x - dir * 90, p.y, 260, 12, dir > 0 ? 0 : PI, { c, life: 12, ro: 0.2, a: 0.6 }); }
       else if (k === 'flame') { if (p.age2 % 2 === 0) this.add('flame', p.x - dir * 50 + rand(-20, 20), p.y - 20, rand(150, 230), rand(220, 330), { c, life: 26, P: [0.75, 0.055, 1.1, 1], a: 0.9 }); if (p.age2 % 3 === 0) this.bit(0, p.x + rand(-60, 60), p.y, rand(5, 11), { ink: c.acc, vy: rand(-6, -2), life: 26, fade: 0.2 }); }
@@ -166,7 +166,7 @@
       else if (k === 'fist') { add('vortex', 340, 340, { P: [3, 0.42, 2.6, 0.5], Q: [1.1, 0, 0, 0] }); add('palm', 130, 150, { P: [0.1, 0.8, 0, 0], rot: dir * 1.45, a: a * 0.9, x: p.x + dir * 12 }); }
       else if (k === 'fan') { add('glow', 260, 260, { P: [0, 0, 0.5, 0], t: 0.2 }); add('part', 190, 190, { P: [10, 0, 0, 0], rot: p.rot * 1.5 }); }
       else if (k === 'bagua') { const on = p.arm <= 0, rv = clamp(ag / 14, 0, 1.2); add('sigil', 470, 120, { P: [0, G.vfx.T * 0.012, rv, on ? 0.75 : 0.25], t: p.done ? 0.85 : 0.3, y: p.y + 6, fx: false }); if (on) add('beam', 420, 210, { P: [1, 0.95, 0.9, 0], a: a * 0.22, y: p.y - 96, fx: false }); }
-      else if (k === 'ice') { add('glow', 420, 260, { P: [0, 0, 0.5, 0], t: 0.2, a: a * 0.8 }); add('crystal', 260, 520, { P: [0.04, 0.99, 1, 0], Q: [1, 0, 1.7, 1], t: 0.3, rot: dir * PI / 2, fx: false }); add('crystal', 300, 330, { P: [0.04, 0.99, 5, 1.1], Q: [0.9, 0, 0.9, 0], t: 0.3, rot: dir * PI / 2, fx: false, x: p.x - dir * 110, sd: 0.62 }); add('flake', 250, 250, { P: [G.vfx.T * 0.06, 1.1, 0.8, 1], t: 0.3, x: p.x - dir * 190, a: a * 0.9 }); }
+      else if (k === 'ice') { const T = G.vfx.T, E = G.ICECELL; add('glow', 460, 280, { P: [0, 0, 0.5, 0], t: 0.2, a: a * 0.8 }); add('fog', 520, 190, { P: [0.7, 1.2, 0, 0], t: 0.3 + 0.05 * Math.sin(T * 0.2), x: p.x - dir * 190, sd: (T * 0.004) % 1, a: a * 0.9 }); for (let i = 0; i < 3; i++) { const q = T * 0.16 + i * 2.094; add('ice', 46, 250, { P: [E.spike, 0.02, 0.99, 1], Q: [0, 0, 0, 0], t: 0.4, rot: dir * PI / 2, fx: false, x: p.x - dir * 60, y: p.y + Math.sin(q) * 46, sd: 0.2 * i, a: a * (0.75 + 0.25 * Math.cos(q)) }); } add('ice', 128, 470, { P: [E.spear, 0.02, 0.99, 1.4], Q: [0, 0, 0, 0], t: 0.4, rot: dir * PI / 2, fx: false, sd: 0.5 }); add('flake', 250, 250, { P: [T * 0.06, 1.1, 0.8, 1], t: 0.3, x: p.x - dir * 190, a: a * 0.9 }); }
       else if (k === 'needle') add('part', 340, 30, { P: [3, 0, 0, 0] });
       else if (k === 'flame') { add('flame', 330, 420, { P: [0.8, 0.06, 1.2, 1], y: p.y - 70, t: 0.3 }); add('flame', 210, 280, { P: [0.7, 0.08, 1, 1], y: p.y - 30, x: p.x + dir * 80, t: 0.3, sd: 0.8 }); }
       else if (k !== 'poison') add('vortex', 220, 220, { P: [3, 0.4, 2, 0.6], Q: [0.8, 0, 0, 0] });
@@ -219,7 +219,7 @@
       if (!V.ok && V.soft) {
         cam.apply(ctx, k); V.left = 12; V.until = performance.now() + 9;
         for (const p of list) {
-          if (p.a < 0.02) continue; const im = V.tile(p); if (!im) continue;
+          if (p.a < 0.02) continue; if (p.k === 'ice' || p.k === 'icefrag') { if (!G.vfxart.tx.ice) G.vfxart.warm('ice'); flat2d(ctx, p); continue; } const im = V.tile(p); if (!im) continue;
           const fade = p.k === 'part' ? Math.min(1, (1 - p.t) * 3) : 1;
           ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); if (p.fx) ctx.scale(-1, 1); ctx.globalAlpha = Math.min(1, p.a) * fade; ctx.drawImage(im, -p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
         }
@@ -244,12 +244,17 @@
   }
   // WebGL2 가 없을 때: 모양만 간단히
   function flat2d(ctx, p) {
-    if (p.k === 'focus' || p.k === 'shard' || p.k === 'wave' || p.k === 'helix' || p.k === 'palm' || p.k === 'palmc' || p.k === 'blizz' || p.k === 'frost' || (p.k === 'part' && p.w > 400)) return; // 화면을 덮는 것은 간단히 그리면 답답하다
+    if (p.k === 'fog' || p.k === 'focus' || p.k === 'shard' || p.k === 'wave' || p.k === 'helix' || p.k === 'palm' || p.k === 'palmc' || p.k === 'blizz' || (p.k === 'part' && p.w > 400)) return; // 화면을 덮는 것은 간단히 그리면 답답하다
     const col = (c, a) => `rgba(${c[0] * 255 | 0},${c[1] * 255 | 0},${c[2] * 255 | 0},${a})`, a = p.a * (1 - p.t); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); if (p.fx) ctx.scale(-1, 1); ctx.fillStyle = col(p.I, a); ctx.strokeStyle = col(p.I, a);
     if (p.k === 'slash') { const pts = [], ws = [], n = 14; for (let i = 0; i <= n; i++) { const u = i / n, an = p.P[0] + p.P[1] * u; pts.push([Math.cos(an) * p.w * 0.43, Math.sin(an) * p.h * 0.43]); ws.push(p.w * 0.10 * Math.sin(PI * Math.pow(u, 1.5)) * (1 - p.t * 0.7)); } ctx.beginPath(); G.taperPath(ctx, pts, ws); ctx.fill(); }
-    else if (p.k === 'crystal') { const n = p.Q[3] ? 1 : 5, gr = Math.min(1, p.t / Math.max(0.02, p.P[0])); ctx.fillStyle = col(p.A, p.a * Math.min(1, (1 - p.t) * 3)); for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * p.w * 0.16, h = p.h * gr * (n === 1 ? 1 : 1 - Math.abs(i - 2) * 0.22), w = p.w * (n === 1 ? 0.18 : 0.08); ctx.beginPath(); ctx.moveTo(x - w, p.h / 2); ctx.lineTo(x - w * 0.8, p.h / 2 - h * 0.7); ctx.lineTo(x, p.h / 2 - h); ctx.lineTo(x + w * 0.8, p.h / 2 - h * 0.7); ctx.lineTo(x + w, p.h / 2); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
+    else if (p.k === 'ice' || p.k === 'icefrag') { // 구워 둔 수정 그림: 땅에서 솟고, 끝에 스러진다
+      const F = G.iceFlat, frag = p.k === 'icefrag', [sx, sy, sw, sh] = F.cell(frag ? 8 + ((p.sd * 97 + p.P[1] * 3 + p.P[2]) | 0) % 10 : p.P[0]), s = Math.min(1, p.t / Math.max(0.02, p.P[1])), q = s - 1, gr = frag ? 1 : Math.max(0.02, 1 + 2.2 * q * q * q + 1.2 * q * q), end = frag || p.P[2] >= 0.985 ? 1 : Math.min(1, (1 - p.t) * 4);
+      ctx.globalAlpha = Math.min(1, p.a) * end * (frag ? Math.min(1, (1 - p.t) * 2.6) : 1 - p.Q[0] * 0.62); if (!frag && p.Q[1]) { const v = Math.min(1, gr); ctx.drawImage(F.ice(), sx, sy, sw, sh * v, -p.w / 2, p.h / 2 - p.h * gr, p.w, p.h * gr); } else ctx.drawImage(F.ice(), sx, sy, sw, sh, -p.w / 2, -p.h / 2, p.w, p.h); }
+    else if (p.k === 'icearc') { // 궤적을 따라 얼어붙은 수정 갈기
+      const F = G.iceFlat, im = F.ice(), n = 20, sg = Math.sign(p.P[1]) || 1, on = Math.min(1, p.t * 5); for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; if (u > on) break; const an = p.P[0] + p.P[1] * u, e = Math.sin(PI * Math.pow(u, 1.3)), l = p.w * 0.25 * p.P[2] * (0.25 + e) * (0.8 + 0.4 * ((i * 0.618) % 1)), r = 0.44, [sx, sy, sw, sh] = F.cell(6 + i % 2); ctx.save(); ctx.translate(Math.cos(an) * p.w * r, Math.sin(an) * p.h * r); ctx.rotate(Math.atan2(Math.cos(an) * p.h * sg, -Math.sin(an) * p.w * sg) - PI / 2 + sg * 0.30); ctx.globalAlpha = p.a * Math.min(1, (1 - p.t) * 2.2) * Math.min(1, 0.25 + e); ctx.drawImage(im, sx, sy, sw, sh, -l * 0.13, -l * 0.15, l * 0.26, l); ctx.restore(); } }
+    else if (p.k === 'icefloor') { const g = ctx.createRadialGradient(0, 0, 0, 0, 0, p.w / 2); g.addColorStop(0, 'rgba(214,244,255,0.85)'); g.addColorStop(0.6, 'rgba(120,196,232,0.65)'); g.addColorStop(1, 'rgba(120,196,232,0)'); ctx.globalAlpha = p.a * Math.min(1, (1 - p.t) * 3) * Math.min(1, p.t * 8); ctx.fillStyle = g; ctx.scale(1, p.h / p.w); ctx.fillRect(-p.w / 2, -p.w / 2, p.w, p.w); }
     else if (p.k === 'moon') { ctx.beginPath(); ctx.arc(-p.w * 0.1, 0, p.h * 0.46, -1.1, 1.1); ctx.quadraticCurveTo(p.w * 0.12, 0, -p.w * 0.1 + Math.cos(1.1) * p.h * 0.46, -Math.sin(1.1) * p.h * 0.46); ctx.fill(); }
-    else if (p.k === 'flake') { ctx.lineWidth = 5; ctx.strokeStyle = col(p.K, a); ctx.beginPath(); for (let i = 0; i < 6; i++) { const q = i * PI / 3 + p.P[0]; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(q) * p.w * 0.42, Math.sin(q) * p.w * 0.42); } ctx.stroke(); }
+    else if (p.k === 'flake' || p.k === 'snow') { ctx.rotate(p.P[0]); ctx.globalAlpha = Math.min(p.w > 300 ? 0.55 : 1, p.a * (1 - p.t) * 1.6); ctx.drawImage(G.iceFlat.flake(), -p.w / 2, -p.h / 2, p.w, p.h); }
     else if (p.k === 'bolt') G.brushStroke(ctx, 0, -p.h / 2, rand(-20, 20), p.h / 2, p.w * 0.05, 1);
     else if (p.k === 'thrust' || p.k === 'gash') G.brushStroke(ctx, -p.w / 2, 0, p.w / 2, 0, p.h * 0.3 * (1 - p.t), p.h * 0.1);
     else if (p.k === 'burst') for (let i = 0; i < 9; i++) { const an = i * 0.7 + p.sd * 6, r = p.w * 0.5 * (0.5 + (i * 0.37 % 0.5)) * Math.min(1, p.t * 4); G.brushStroke(ctx, 0, 0, Math.cos(an) * r, Math.sin(an) * r, p.w * 0.05, 0); }

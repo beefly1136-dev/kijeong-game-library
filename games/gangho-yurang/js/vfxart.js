@@ -6,13 +6,14 @@
 // =====================================================================
 (function (G) {
   const V = G.vfx, H = () => G.HANDART;
-  const NEED = { peng: ['tiger', 'tigers'], shaolin: ['palm'], gwisu: ['palmc'], heukmak: ['palmc'] }; // 이 문파가 나오는 판에서만 만든다
+  const NEED = { peng: ['tiger', 'tigers'], shaolin: ['palm'], gwisu: ['palmc'], heukmak: ['palmc'], binggung: ['ice', 'flake', 'icefloor'] }; // 이 문파가 나오는 판에서만 만든다
   const RECT = { palm: [0, 0, 1275, 720], palmc: [125, -80, 1055, 750] }; // 손 그림에서 쓰는 부분
   // 손톱: [끝, 방향, 길이, 굵기]
   const CLAW = [[222, 338, -0.85, -0.52, 92, 25], [434, 104, -0.16, -0.99, 104, 30], [619, 40, 0.10, -0.99, 108, 31], [822, 77, 0.44, -0.90, 104, 30], [1066, 420, 0.93, -0.36, 100, 32]];
 
+  const ART = new Set(['tiger', 'tigers', 'palm', 'palmc', 'ice', 'icearc', 'icefrag', 'flake', 'snow', 'icefloor']), SRC = { icearc: 'ice', icefrag: 'ice', snow: 'flake' };
   const A = G.vfxart = {
-    tx: {}, job: {}, has: (k) => k === 'tiger' || k === 'tigers' || k === 'palm' || k === 'palmc',
+    tx: {}, ty: {}, job: {}, make: {}, has: (k) => ART.has(k), // tx: 그림, ty: 딸린 그림(면의 방향 따위), make: iceart.js 가 더하는 만드는 법
     put(k, src) { // 그림 하나를 이펙트 셰이더가 읽을 텍스처로 올린다
       const gl = V.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -49,15 +50,15 @@
     },
     // 조금씩 나눠 만든다 (한 번에 6밀리초쯤). 다 되기 전에 쓰이면 그 조각은 그리지 않는다
     warm(k) {
-      if (!V.gl || !V.vao || this.tx[k] || this.job[k]) return; const gen = V.tx0;
+      k = SRC[k] || k; if (!V.gl || !V.vao || this.tx[k] || this.job[k]) return; const gen = V.tx0;
       const step = () => {
         if (V.gl.isContextLost() || V.tx0 !== gen) { delete this.job[k]; return; }
-        try { const it = this.job[k].it || (this.job[k].it = this[k]()), end = performance.now() + 6; let d; do d = it.next().done; while (!d && performance.now() < end); if (d) delete this.job[k]; else setTimeout(step, 4); }
+        try { const it = this.job[k].it || (this.job[k].it = (this[k] || this.make[k]).call(this)), end = performance.now() + 6; let d, v; do { const q = it.next(); d = q.done; v = q.value; } while (!d && v !== 1 && performance.now() < end); if (d) delete this.job[k]; else setTimeout(step, 4); }
         catch (e) { console.warn('붓 그림을 만들지 못함', e); }
       };
       this.job[k] = {}; setTimeout(step, 0);
     },
     need(sect) { for (const k of NEED[sect.key] || NEED[{ paeng: 'peng', sorim: 'shaolin' }[sect.sprite] || sect.sprite] || []) this.warm(k); },
-    reset() { this.tx = {}; this.job = {}; },
+    reset() { this.tx = {}; this.ty = {}; this.job = {}; },
   };
 })(window.G);

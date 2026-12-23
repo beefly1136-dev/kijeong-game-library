@@ -29,6 +29,10 @@
     p.tick = (q, r, X2) => { const k = q.age, a = a0 + w * k, R = rx * (gr + (1 - gr) * Math.min(1, k / 22)) * (1 + (o.out ?? 0) * k * k * 0.0004), nx = x + Math.cos(a) * R, ny = y + h0 - up * k + Math.sin(a) * R * fl; if (q.spinP) q.P = [q.P[0], q.P[1] + 0.13 * r, q.P[2], q.P[3]]; if (o.face) q.rot = Math.atan2(ny - q.y, nx - q.x); q.x = nx; q.y = ny; q.L = Math.sin(a) > 0 ? 0 : 1; }; p.x = x + Math.cos(a0) * rx; p.y = y + h0; } };
   const petal1 = (X, o = {}) => X.bit(1, 0, 0, rand(22, 48), { c: PETAL, asp: 0.8, vr: rand(-0.12, 0.12), rot: rand(0, 6), life: rand(46, 84) | 0, ...o });
   const spin = (p) => { p.spinP = 1; return p; };
+  const RIM = { ink: C('#a9d8f2'), acc: C('#e8f8ff'), core: C('#ffffff') };
+  // 얼음 문파: 기울며 도는 눈송이 하나 · 수정 조각 하나
+  const snowOne = (X, s, life) => { const p = X.add('snow', 0, 0, s, s, { life, vr: 0.02, P: [rand(0, 6), rand(0, 6), Math.random() < 0.6 ? 0 : 1, 0], tick: (q, r) => { q.P = [q.P[0], q.P[1] + 0.09 * r, q.P[2], 0]; } }); p.spinP = 1; return p; };
+  const chipOne = (X, s, life) => X.add('ice', 0, 0, s, s, { life, vr: 0.1, rot: rand(0, 6), P: [G.ICECELL.chip + (Math.random() * 10 | 0), 0.02, 0.8, 1.3], Q: [0, 0, 0.3, 0] });
   // 하늘에서 천천히 내려오는 것들 (여운)
   const snow = (X, x, y, w, n, make) => { for (let i = 0; i < N(n); i++) { const p = make(i); p.x = p.px = x + rand(-w, w); p.y = p.py = y - rand(100, 800); p.vx = rand(-1.6, 1.6); p.vy = rand(1.5, 4); p.age = -rand(0, 44); } };
   // 바닥에 둥글게 번지는 충격 (겹겹이)
@@ -122,10 +126,10 @@
     // 무형검 · 무형무적: 허공이 유리처럼 갈라지고, 멈춘 검들이 한꺼번에 떨어진다
     // 북해빙궁 · 만년빙옥
     binggung: {
-      cast(X, f, fr) { const c = PAL.binggung; if (fr === 1) { focus(X, f.x, f.y - 240, c, { life: 16, w: 0.46 }); gather(X, f.x, f.y - 260, 30, 660, c); helix(X, f.x, 20, 620, 900, c, { life: 52, band: 0.30, n: 3, spin: 3.4 }); orbit(X, f.x, 0, 30, { rx: 250, up: 9, w: 0.2 }, () => X.bit(13, 0, 0, rand(20, 44), { c, vr: 0.05, life: rand(40, 74) | 0 })); X.glow(f.x, f.y - 250, 420, 3, { c, life: 34, pow: 0.9, L: 1 }); } },
-      drop(X, me, x) { const c = PAL.binggung; helix(X, x, 10, 1300, 1600, c, { life: 70, band: 0.20, n: 3, spin: 3.4, turn: 1.3, cone: 1, den: 0.8 }); orbit(X, x, 0, 60, { rx: 520, up: 8, w: 0.12, h0: 200 }, () => X.bit(rand(0, 1) < 0.5 ? 12 : 13, 0, 0, rand(18, 44), { c, vr: 0.1, life: rand(50, 80) | 0 })); },
-      land(X, me, x) { const c = PAL.binggung; focus(X, x, -240, c, { life: 24, w: 0.5 }); flashStar(X, x, -200, 900, c); quake(X, x, c, 4, 620); streaks(X, x, -120, 44, c, 24, 62, { a: -PI / 2, fan: 1.3 }); },
-      shatter(X, me, v) { const c = PAL.binggung, x = v.x, y = v.y - 230; focus(X, x, y, c, { life: 26, w: 0.5 }); shard(X, x, y, 1500, { ink: C('#2f6fa8'), acc: C('#dff4ff'), core: C('#ffffff') }, { life: 56, n: 7, sp: 0.16, face: 0.30, th: 0.06 }); flashStar(X, x, y, 1100, c); quake(X, x, c, 4, 640); streaks(X, x, y, 60, c, 26, 72); snow(X, x, y, 1200, 70, () => X.bit(13, 0, 0, rand(18, 46), { c, vr: rand(-0.04, 0.04), life: 150 })); },
+      cast(X, f, fr) { const c = PAL.binggung; if (fr === 1) { focus(X, f.x, f.y - 240, c, { life: 16, w: 0.46 }); gather(X, f.x, f.y - 260, 30, 660, c); helix(X, f.x, 20, 620, 900, RIM, { life: 52, band: 0.30, n: 3, spin: 3.4 }); orbit(X, f.x, 0, 30, { rx: 250, up: 9, w: 0.2 }, () => snowOne(X, rand(30, 60), rand(40, 74) | 0)); X.glow(f.x, f.y - 250, 420, 3, { c, life: 34, pow: 0.9, L: 1 }); } },
+      drop(X, me, x) { const c = PAL.binggung; helix(X, x, 10, 1300, 1600, RIM, { life: 70, band: 0.20, n: 3, spin: 3.4, turn: 1.3, cone: 1, den: 0.8 }); orbit(X, x, 0, 60, { rx: 520, up: 8, w: 0.12, h0: 200 }, (i) => i % 2 ? snowOne(X, rand(30, 60), rand(50, 80) | 0) : chipOne(X, rand(50, 100), rand(50, 80) | 0)); },
+      land(X, me, x) { const c = PAL.binggung; focus(X, x, -240, c, { life: 24, w: 0.5 }); flashStar(X, x, -200, 900, c); streaks(X, x, -120, 34, RIM, 24, 62, { a: -PI / 2, fan: 1.3 }); },
+      shatter(X, me, v) { const c = PAL.binggung, x = v.x, y = v.y - 230; focus(X, x, y, c, { life: 26, w: 0.5 }); shard(X, x, y, 1500, { ink: C('#9fd2ee'), acc: C('#e6f7ff'), core: C('#ffffff') }, { life: 56, n: 7, sp: 0.16, face: 0.22, th: 0.026 }); flashStar(X, x, y, 1100, c); streaks(X, x, y, 40, RIM, 26, 72); snow(X, x, y, 1200, 46, () => snowOne(X, rand(24, 58), 150)); },
     },
     muhyeong: {
       cast(X, f, fr) { const g = { ink: C('#26272b'), acc: C('#dfe3e8'), core: C('#ffffff') }; if (fr === 1) { focus(X, f.x, f.y - 200, PAL.muhyeong, { life: 16, w: 0.40 }); gather(X, f.x, f.y - 210, 30, 700, g); X.ringAt(f.x, -4, 520, { c: g, flat: 0.22, th: 0.08, life: 22, r0: 0.9 }); helix(X, f.x, 20, 560, 620, PAL.muhyeong, { life: 26, band: 0.34, n: 3, spin: 5, turn: 1.4 }); } if (fr === 10) X.glow(f.x + f.facing * 70, f.y - 210, 260, 1, { c: g, life: 9, pow: 1.2, pa: 0 }); },
