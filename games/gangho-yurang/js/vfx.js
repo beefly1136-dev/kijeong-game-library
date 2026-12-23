@@ -106,8 +106,8 @@
       vec4 c=vec4(0.); c=ov(c,A.rgb,exp(-r*4.2)*(1.-ss(.1,.6,t))*.26*A.a);
       c=ov(c,mix(I.rgb,I.rgb*1.8+.04,st*.6),a); c=ov(c,A.rgb,a*ss(.35,.75,cl+.12)*ss(.75,.2,d)*A.a);
       if(Q.y>0.){ float r0=.94*g,th=.05+.10*(1.-t); float ri=ss(th,0.,abs(r-r0+(k-.5)*.06)); c=ov(c,I.rgb,ri*Q.y*(1.-ss(.3,.9,t))*ss(.3,.65,st+.2)); }
-      float fa=(1.-ss(.0,.42,t))*Q.x; vec2 p=rot(sd*6.)*uv; float star=exp(-abs(p.x)*abs(p.y)*190.-r*4.2)+exp(-r*r*46.)*1.3; vec2 p2=rot(.7)*p; star+=.5*exp(-abs(p2.x)*abs(p2.y)*420.-r*6.5);
-      c=ov(c,A.rgb,star*fa*.32*A.a); c=ov(c,K.rgb,star*fa*1.25); o=c*I.a; }`,
+      float fa=(1.-ss(.0,.42,t))*Q.x; vec2 p=rot(sd*6.)*uv; float star=exp(-abs(p.x)*abs(p.y)*190.-r*4.2)+exp(-r*r*80.)*1.1; vec2 p2=rot(.7)*p; star+=.5*exp(-abs(p2.x)*abs(p2.y)*420.-r*6.5);
+      c=ov(c,A.rgb,star*fa*.32*A.a); c=ov(c,K.rgb,1.-exp(-star*fa*.95)); o=c*I.a; }`,
 
     // 충격 고리: P=(두께, 거칠기, 안쪽 빛살, 시작 반지름) Q=(밝은 앞선)
     ring: `void main(){
@@ -148,7 +148,7 @@
     // 빛: P=(종류 0 번짐 · 1 십자별 · 2 달 · 3 빛살 · 4 눈빛, 회전, 세기)
     glow: `void main(){ float r=length(uv); if(r>1.)discard; int k=int(P.x+.5); float a=0.; vec3 c=A.rgb; float f=ss(1.,.7,r);
       if(k==0){ a=exp(-r*r*4.5)*f; c=mix(A.rgb,K.rgb,exp(-r*r*16.)); }
-      else if(k==1){ vec2 p=rot(P.y)*uv; a=exp(-abs(p.x)*abs(p.y)*420.-r*4.2)*.62+exp(-r*r*60.)*.8+exp(-r*5.)*.25; c=mix(A.rgb,K.rgb,sat(a*1.1)); }
+      else if(k==1){ vec2 p=rot(P.y)*uv; a=exp(-abs(p.x)*abs(p.y)*420.-r*4.2)*.62+exp(-r*r*60.)*.8+exp(-r*5.)*.25; a=1.-exp(-a*1.25); c=mix(A.rgb,K.rgb,sat(a*1.2)); }
       else if(k==2){ float R=.62; float in_=ss(R+.008,R-.008,r); float cra=n(uv*.55+.31)*.6+cr(uv*.7+.2)*.4; vec3 mo=mix(K.rgb,A.rgb,ss(.42,.68,cra)*.75); mo*=1.-.25*ss(.2,.62,r)*ss(-.6,.8,uv.x+uv.y); a=max(in_,exp(-(r-R)*7.)*.55*(1.-in_)*f); c=mix(A.rgb*1.1,mo,in_); }
       else if(k==3){ float an=atan(uv.y,uv.x)+P.y; float ry=n(vec2(an/(2.*PI)*3.,sd))*.65+fine(vec2(an/(2.*PI)*2.,sd+.4))*.45; a=ss(.46,.86,ry)*exp(-r*2.)*f+exp(-r*r*9.)*.8; c=mix(A.rgb,K.rgb,sat(a)); }
       a*=P.z*ss(0.,.08,t+.0001)*(1.-ss(.45,1.,t)); if(a<.004)discard; o=vec4(c,1.)*sat(a)*I.a; }`,
@@ -196,6 +196,31 @@
 
     // 뛰어드는 호랑이: 하북팽가 필살 그림에서 옮긴 획(vfxart.js)이 먹안개를 뚫고 나온다. P=(-, 눈빛, -, -)
     tiger: TIGER, tigers: TIGER,
+
+    // 감아 오르는 기운: 원통을 도는 붓띠, 뒤로 돌아간 띠는 옅다. P=(감긴 바퀴, 도는 속도, 띠 굵기, 거칠기) Q=(0 위로 벌어짐 · 1 위로 모임, 띠 수, 밝은 날, 진하기)
+    helix: `void main(){ float y=1.-(uv.y*.5+.5),x=uv.x; float R=mix(.40+.52*pow(y,.8),.92-.62*y,Q.x)*(1.+(n(vec2(y*.55-T*.005+sd,sd))-.5)*.34); float q=x/R; if(abs(q)>1.)discard; float ph=asin(q),gr=1.-pow(1.-sat(t/.30),3.),e=ss(.55,1.,t); vec4 c=vec4(0.);
+      for(int i=0;i<2;i++){ float f=i==0?PI-ph:ph,fr=float(i); float s=f/(2.*PI); float v=(s+y*P.x-T*P.y*.01)*Q.y+sd; float id=floor(v),u=fract(v); float hs=fract(sin((id+1.)*12.98+sd*7.)*43.7); float w=P.z*(.55+.75*hs)*(.35+.65*gr)*(1.-.6*e); float st=fine(vec2(s*1.1+y*.20-T*.006,u*.55+hs)),st2=n(vec2(s*.9-T*.004,u*.8+hs)); float d=abs(u-.5)/max(w*.5,.01);
+        float a=ss(1.05,.45,d+(st-.5)*1.1*P.w+(st2-.5)*.5+e*1.1)*ss(gr*1.08,gr*1.08-.16,y+(st2-.5)*.12)*ss(0.,.10,y)*ss(1.,.80,y)*ss(1.,.93,abs(q))*Q.w; float sh=mix(.42,1.,fr);
+        c=ov(c,A.rgb,exp(-d*1.5)*.13*A.a*sh*(1.-e)*ss(gr,gr-.2,y)*ss(0.,.12,y)*ss(1.,.7,y)); c=ov(c,mix(I.rgb,I.rgb*1.7+.05,st*.7),a*sh); c=ov(c,A.rgb,a*sh*ss(.42,.72,st2+.18*(u-.5))*A.a*.9); float ed=ss(.16,.0,abs((u-.5)/max(w*.5,.01)+.72+(st-.5)*.4)); c=ov(c,K.rgb,ed*a*Q.z*mix(.35,1.,fr)*(1.-e)); }
+      o=c*I.a; if(o.a<.004)discard; }`,
+
+    // 집중선: 가장자리에서 가운데로 몰리는 먹선. P=(촘촘함, 빈 가운데, 떨림 속도, 굵기)
+    focus: `void main(){ float r=length(uv); float an=atan(uv.y,uv.x)/(2.*PI)+.5; float j=floor(T*P.z)*.37+sd; float k=n(vec2(an*P.x,j)),k2=fine(vec2(an*P.x*.7,j*1.3)); float r0=P.y+.42*n2(vec2(an*P.x*1.3,j+.4)); float en=ss(0.,.10,t)*(1.-ss(.45,1.,t)); float a=ss(1.-P.w,1.-P.w+.10,k*.62+k2*.45)*ss(r0,r0+.45,r)*en; if(a<.004)discard; vec3 c=mix(I.rgb,A.rgb,ss(.62,.80,k2)*A.a); c=mix(c,K.rgb,ss(.80,.90,k2)*.9); o=vec4(c,1.)*a*I.a; }`,
+
+    // 밀려오는 물결 (구름바다 · 피바다 · 독 · 검은 불): P=(높이, 물결 수, 거품, 흐름)
+    wave: `void main(){ float x=uv.x,y=1.-(uv.y*.5+.5); float en=ss(0.,.20,t)*(1.-ss(.55,1.,t)),env=ss(1.,.45,abs(x)); vec4 c=vec4(0.);
+      for(int i=0;i<3;i++){ float fi=float(i); float xx=x*P.y*(1.+fi*.18)+fi*.41+sd*3.-T*P.w*.01*(1.+fi*.45); float tr=fract(xx),id=floor(xx); float hs=fract(sin((id+fi*7.+1.)*12.98)*43.7); float cre=pow(tr,2.1)*(1.-ss(.80,1.,tr)); float wn=n(vec2(xx*.33,sd+fi*.3))-.5; float H=(.26+(.50+.35*hs)*cre+.34*wn)*P.x*en*env*(1.-fi*.24); float d=H-y; float fg=(cr(vec2(xx*1.5+sd,y*1.7-T*.004))-.42);
+        float al=ss(-.012,.012,d+fg*.06*P.z); if(al<=0.)continue; float ln=fine(vec2(xx*.35+d*.25,d*1.15+fi*.3)),ln2=n(vec2(xx*.7-d*.5,d*.9)); vec3 b=mix(I.rgb,A.rgb,sat(.10+.95*ss(.40,.74,ln*.6+ln2*.5)*A.a)); b=mix(b,I.rgb,ss(.05,.45,d)*.35); float fo=ss(.085,.0,d+fg*.12)*ss(.10,.5,cre+.25); al*=(1.-ss(.45,1.,t+(ln2-.5)*.5))*ss(.0,.16,y+(ln2-.5)*.08); c=ov(c,b,al*(.80+.08*fi)); c=ov(c,K.rgb,fo*al*P.z); c=ov(c,I.rgb,ss(.020,.004,abs(d-.004))*al*.7*(1.-P.z*.5)); }
+      o=c*I.a; if(o.a<.004)discard; }`,
+
+    // 먹번개: 밝은 심 · 물든 빛 · 바깥은 먹. P=(굵기, 꺾임, 떨림 속도, 곁가지)
+    bolt: `float px(float y,float j){ return ((n(vec2(y*.42+j,sd))-.5)*1.0+(fine(vec2(y*.23+j,sd+.3))-.5)*.42)*P.y*ss(-.05,.35,1.-abs(y*2.-1.)+.25); }
+      void main(){ float y=uv.y*.5+.5,x=uv.x; float j=floor(T*P.z)*.173+sd; float hd=sat(t/.10); if(y>hd)discard; float e=1.-ss(.35,1.,t); float fl=.65+.35*step(.35,fract(sin(floor(T*.5)*91.7+sd*50.)*43.7)); float w=P.x*(1.-.55*y); float d=abs(x-px(y,j)); for(int i=0;i<5;i++){ float fi=float(i); float y0=.10+.17*fi,dy=y-y0; if(dy<0.||dy>.42||P.w<=0.)continue; float s=mod(fi+floor(sd*9.),2.)<1.?1.:-1.; float bx=px(y0,j)+s*dy*(1.0+.5*fract(sd*7.+fi*.37))+(n(vec2(dy*.9+fi,j))-.5)*.34*ss(0.,.08,dy); d=min(d,abs(x-bx)+w*.9*ss(0.,.42,dy)+w*(1.-P.w)); }
+      vec4 c=vec4(0.); c=ov(c,A.rgb,exp(-d/w*.42)*.36*A.a*fl); c=ov(c,I.rgb,ss(w*1.9,w*1.0,d)*.85); c=ov(c,A.rgb,ss(w*1.05,w*.6,d)); c=ov(c,K.rgb,ss(w*.62,w*.18,d)); o=c*e*I.a*ss(1.,.94,y+.0); if(o.a<.004)discard; }`,
+
+    // 허공에 가는 금: 유리처럼 깨져 조각마다 따로 사라진다. P=(촘촘함, 번지는 속도, 면 밝기, 금 굵기)
+    shard: `vec2 h2(vec2 i){ return fract(sin(vec2(dot(i,vec2(127.1,311.7))+sd*31.,dot(i,vec2(269.5,183.3))+sd*57.))*43758.5); }
+      void main(){ float r=length(uv); if(r>1.)discard; float g=1.-pow(1.-sat(t/P.y),3.); vec2 p=uv/(.26+r)*P.x; vec2 b=floor(p),f=fract(p); float F1=9.,F2=9.; vec2 id=vec2(0.); for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 q=vec2(float(x),float(y)); vec2 h=h2(b+q); float d=length(q+h*.92-f); if(d<F1){F2=F1;F1=d;id=b+q;}else if(d<F2)F2=d; } vec2 hh=h2(id+3.); float lv=1.-ss(.42+.40*hh.x,.56+.40*hh.x,t); float on=ss(g+.02,g-.06,r+(hh.y-.5)*.16)*lv; float wl=P.w*(1.3-r); float ln=ss(wl,wl*.25,F2-F1); float fa=(hh.x>.62?1.:0.)*(.35+.65*ss(.0,.8,F1))+.12; vec4 c=vec4(0.); c=ov(c,A.rgb,fa*P.z*on*ss(1.,.4,r)); c=ov(c,I.rgb,ss(wl*2.6,wl*.9,F2-F1)*on*.75*ss(1.,.7,r)); c=ov(c,K.rgb,ln*on*ss(1.,.7,r)); o=c*I.a; if(o.a<.004)discard; }`,
 
     // 먹 자국 (바닥에 떨어진 얼룩)
     splat: `void main(){ float r=length(uv); float a=atan(uv.y,uv.x)/(2.*PI); float k=n(vec2(a*2.+sd,sd)),k2=fine(vec2(a*3.+sd,sd*2.)); float R=.36+.34*pow(k,1.5)+.30*pow(k2,4.); float d=R-r+(n(uv*.5+sd)-.5)*.2; float al=ss(0.,.05,d); for(int i=0;i<9;i++){ float fi=float(i)+sd*7.; float aa=fi*2.4,rr=.55+.35*fract(fi*.618); vec2 c=vec2(cos(aa),sin(aa))*rr; al=max(al,ss(.0,.02,.02+.06*fract(fi*.37)-length(uv-c))); } al*=.75+.35*n(uv*.7+sd); o=vec4(I.rgb,1.)*sat(al)*ss(1.,.9,r)*I.a; }`,
