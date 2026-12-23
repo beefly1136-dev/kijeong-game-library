@@ -34,7 +34,7 @@ export const AwardsView: React.FC<AwardsViewProps> = ({ room }) => {
   }, []);
 
   return (
-    <div className="min-h-screen w-full bg-slate-950 text-white flex flex-col relative overflow-hidden">
+    <div className="min-h-screen w-full table-wood text-white flex flex-col relative overflow-hidden">
       {/* Grand Ceremony Backdrop */}
       <div className="relative h-64 md:h-72 w-full overflow-hidden border-b-4 border-amber-400 shrink-0">
         <img
@@ -42,18 +42,16 @@ export const AwardsView: React.FC<AwardsViewProps> = ({ room }) => {
           alt="시상식 배경"
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#4a2c19] via-[#4a2c19]/30 to-transparent" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
           <motion.div
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="inline-flex items-center gap-2 bg-amber-400 text-slate-950 font-display text-lg px-5 py-1 rounded-full shadow-xl mb-2"
+            className="ribbon inline-flex items-center gap-2 font-display text-lg px-5 py-1 rounded-xl mb-3"
           >
             <Trophy className="w-5 h-5" /> 보드게임 동아리 마무리 시상식
           </motion.div>
-          <h1 className="font-display text-5xl md:text-6xl text-white drop-shadow-[0_6px_16px_rgba(0,0,0,0.9)]">
-            🎉 최종 우승 결과 발표! 🎉
-          </h1>
+          <h1 className="title-stamp font-display text-5xl md:text-7xl">최종 우승 발표!</h1>
         </div>
       </div>
 

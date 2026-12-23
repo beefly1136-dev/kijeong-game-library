@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HeroArt } from './components/art';
 import { Tv, ShieldCheck, Smartphone, Globe, Copy, Check } from 'lucide-react';
 import { NetworkInfo, RoomState } from './types';
 import { socket } from './socket';
@@ -108,15 +109,12 @@ const RoleLauncher: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 text-white flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen w-full table-wood text-white flex flex-col items-center justify-center p-6">
       <div className="max-w-4xl w-full space-y-5 text-center">
-        <div className="relative rounded-3xl overflow-hidden border-4 border-amber-400/70 shadow-2xl h-48 md:h-56">
-          <img src="images/lobby-hero.jpg" alt="주사위 랠리" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
-          <div className="absolute inset-0 flex flex-col items-center justify-end pb-5 px-4">
-            <h1 className="font-display text-5xl md:text-6xl text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">
-              🎲 주사위 랠리 <span className="text-amber-300">Dice Rally</span>
-            </h1>
+        <div className="relative rounded-[28px] overflow-hidden shadow-2xl border-[6px] border-[#fff7e3] h-52 md:h-64">
+          <HeroArt className="absolute inset-0" />
+          <div className="absolute inset-0 flex flex-col items-center justify-end pb-5 px-4 pointer-events-none">
+            <h1 className="sr-only">주사위 랠리</h1>
             <p className="text-sm md:text-lg text-amber-100 mt-1">
               교사 조작용 탭과 학생 무대용(TV) 탭을 각각 열어 진행하세요!
             </p>
@@ -214,7 +212,7 @@ const TeacherApp: React.FC = () => {
 
   if (!room) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center gap-3 p-6 text-center">
+      <div className="min-h-screen table-wood text-white flex flex-col items-center justify-center gap-3 p-6 text-center">
         <div className="text-5xl animate-bounce">🧑‍🏫</div>
         <div className="font-display text-3xl text-amber-300">교사 패널 불러오는 중...</div>
         {connError && <div className="text-sm text-rose-300">{connError}</div>}
@@ -277,7 +275,7 @@ const StageApp: React.FC = () => {
 
   if (!room) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center gap-4 p-6 text-center">
+      <div className="min-h-screen table-wood text-white flex flex-col items-center justify-center gap-4 p-6 text-center">
         <div className="text-6xl animate-bounce">🎲</div>
         <div className="font-display text-3xl text-amber-300">학생 무대 화면 준비 중...</div>
         {connError && <div className="text-sm text-rose-300">{connError}</div>}
@@ -304,21 +302,18 @@ const P2PLauncher: React.FC = () => {
     if (c) window.location.href = viewUrl(view, c);
   };
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 text-white flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen w-full table-wood text-white flex flex-col items-center justify-center p-6">
       <div className="max-w-3xl w-full space-y-5 text-center">
-        <div className="relative rounded-3xl overflow-hidden border-4 border-amber-400/70 shadow-2xl h-44 md:h-52">
-          <img src="images/lobby-hero.jpg" alt="주사위 랠리" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
-          <div className="absolute inset-0 flex flex-col items-center justify-end pb-5 px-4">
-            <h1 className="font-display text-5xl md:text-6xl text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">
-              🎲 주사위 랠리 <span className="text-amber-300">Dice Rally</span>
-            </h1>
+        <div className="relative rounded-[28px] overflow-hidden shadow-2xl border-[6px] border-[#fff7e3] h-52 md:h-64">
+          <HeroArt className="absolute inset-0" />
+          <div className="absolute inset-0 flex flex-col items-center justify-end pb-5 px-4 pointer-events-none">
+            <h1 className="sr-only">주사위 랠리</h1>
           </div>
         </div>
 
         <a
           href={viewUrl('teacher')}
-          className="btn-toy block bg-gradient-to-b from-violet-600 to-indigo-800 hover:from-violet-500 hover:to-indigo-700 border-4 border-violet-300/70 rounded-3xl p-6"
+          className="btn-toy block bg-gradient-to-b from-[#ef4444] to-[#c81e1e] hover:from-[#f05252] hover:to-[#d42020] border-4 border-[#fff7e3] rounded-3xl p-6"
         >
           <div className="font-display text-3xl text-white">🧑‍🏫 선생님 화면으로 시작하기</div>
           <p className="text-sm text-violet-100 mt-2 font-sans">
@@ -328,14 +323,14 @@ const P2PLauncher: React.FC = () => {
           </p>
         </a>
 
-        <div className="bg-white/10 border border-emerald-400/40 rounded-3xl p-4 space-y-2.5">
-          <div className="font-display text-lg text-emerald-300">다른 기기에서 방 코드로 들어가기</div>
+        <div className="paper-card p-5 space-y-3">
+          <div className="font-display text-xl text-[#3b2440]">다른 기기에서 방 코드로 들어가기</div>
           <input
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             maxLength={6}
             placeholder="방 코드 (예: AB3K)"
-            className="w-full max-w-xs bg-slate-900 border-2 border-amber-400 rounded-2xl px-4 py-3 text-center font-display text-2xl tracking-widest text-white"
+            className="w-full max-w-xs bg-white border-[3px] border-[#3b2440] rounded-2xl px-4 py-3 text-center font-display text-2xl tracking-widest text-[#3b2440] placeholder:text-[#b9a88f]"
           />
           <div className="flex flex-wrap justify-center gap-2">
             <button onClick={() => go('stage')} className="btn-toy bg-amber-400 text-slate-950 px-5 py-2.5 rounded-2xl">
@@ -361,7 +356,7 @@ const RoomCodeEntry: React.FC<{ view: 'stage' | 'play' }> = ({ view }) => {
         const c = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
         if (c) window.location.href = viewUrl(view, c);
       }}
-      className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-6 flex flex-col items-center justify-center gap-4 text-center"
+      className="min-h-screen table-wood text-white p-6 flex flex-col items-center justify-center gap-4 text-center"
     >
       <div className="text-6xl">{view === 'stage' ? '📺' : '📱'}</div>
       <h1 className="font-display text-3xl text-amber-300">방 코드를 입력하세요</h1>

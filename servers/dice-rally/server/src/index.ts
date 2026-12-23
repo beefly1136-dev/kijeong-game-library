@@ -81,6 +81,15 @@ const io = new Server(server, {
 const gameManager = new GameManager(io, loadCustomContent());
 gameManager.getOrCreateDefaultRoom();
 
+// 초성 게임용 표준국어대사전 2글자 낱말 목록
+for (const file of [path.join(CLIENT_DIST, 'data/words-2.txt'), path.resolve(__dirname, '../../client/public/data/words-2.txt')]) {
+  if (!fs.existsSync(file)) continue;
+  const words = new Set(fs.readFileSync(file, 'utf-8').split('\n').map((w) => w.trim()).filter(Boolean));
+  gameManager.setWordChecker((w) => words.has(w));
+  console.log(`[dict] ${words.size}개 낱말 사전 불러옴`);
+  break;
+}
+
 // ---- SELF-HEALING PUBLIC HTTPS TUNNEL (serveo.net primary, localhost.run fallback) ----
 
 let tunnelProc: ChildProcess | null = null;

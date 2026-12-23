@@ -29,6 +29,7 @@ import { restartTunnel } from '../api';
 import { P2P } from '../net/mode';
 import { getHost, HostStatus } from '../net/p2p';
 import { viewUrl } from '../routes';
+import { MINIGAME_INFO } from '../minigames';
 
 interface TeacherDashboardProps {
   room: RoomState;
@@ -59,6 +60,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     if (!P2P) return;
     const onStatus = (st: HostStatus) => setHostStatus(st);
     socket.on('p2p:status', onStatus);
+    // 구독하기 전에 바뀐 상태를 놓치지 않도록 한 번 더 읽습니다.
+    const now = getHost()?.status;
+    if (now) setHostStatus({ ...now });
     return () => {
       socket.off('p2p:status', onStatus);
     };
@@ -101,9 +105,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col">
+    <div className="min-h-screen table-wood-dark text-white flex flex-col">
       {/* Top Command Header */}
-      <header className="bg-slate-900 border-b-2 border-violet-500/40 px-5 py-3.5 flex items-center justify-between flex-wrap gap-3 sticky top-0 z-30 shadow-xl">
+      <header className="bg-[#2a170b]/95 border-b-4 border-[#d9bd7c] px-5 py-3.5 flex items-center justify-between flex-wrap gap-3 sticky top-0 z-30 shadow-xl">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-violet-600 flex items-center justify-center text-2xl shadow">
             🧑‍🏫
@@ -151,7 +155,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
         {/* LEFT COLUMN (5 cols): Team Management + QR Network */}
         <div className="lg:col-span-5 flex flex-col gap-5">
           {/* Team Roster & Unjoined Delete Controls */}
-          <section className="bg-slate-900 border border-white/15 rounded-3xl p-4 space-y-3 shadow-xl">
+          <section className="bg-[#1d1530]/95 border-2 border-[#d9bd7c]/50 rounded-3xl p-4 space-y-3 shadow-xl">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
                 <h2 className="font-display text-xl text-white flex items-center gap-2">
@@ -266,7 +270,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           </section>
 
           {/* QR Connection & Public Tunnel Status */}
-          <section className="bg-slate-900 border border-white/15 rounded-3xl p-4 space-y-3 shadow-xl">
+          <section className="bg-[#1d1530]/95 border-2 border-[#d9bd7c]/50 rounded-3xl p-4 space-y-3 shadow-xl">
             <div className="flex items-center justify-between gap-2">
               <div className="font-display text-lg text-sky-300 flex items-center gap-2">
                 <Globe className="w-5 h-5" />
@@ -379,7 +383,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
         <div className="lg:col-span-7 flex flex-col gap-5">
           {/* LOBBY MODE CONTROLS */}
           {room.status === 'lobby' && (
-            <section className="bg-slate-900 border-2 border-amber-400/50 rounded-3xl p-6 space-y-5 shadow-xl flex-1 flex flex-col justify-between">
+            <section className="bg-[#1d1530]/95 border-2 border-[#d9bd7c]/50 rounded-3xl p-6 space-y-5 shadow-xl flex-1 flex flex-col justify-between">
               <div className="space-y-4">
                 <h2 className="font-display text-3xl text-amber-300">🎮 게임 시작 준비</h2>
                 <p className="text-sm text-slate-300">
@@ -445,7 +449,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           {room.status === 'playing' && (
             <>
               {/* Current Turn & Global Controls */}
-              <section className="bg-slate-900 border-2 border-amber-400/40 rounded-3xl p-5 space-y-4 shadow-xl">
+              <section className="bg-[#1d1530]/95 border-2 border-[#d9bd7c]/50 rounded-3xl p-5 space-y-4 shadow-xl">
                 <div className="flex items-center justify-between flex-wrap gap-3">
                   <div className="flex items-center gap-3">
                     {currentTeam && (
@@ -746,6 +750,29 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     {/* 3. MINIGAME TEACHER CONTROLS (including Easy Chosung Word Moderation!) */}
                     {ev.type === 'minigame' && (
                       <div className="space-y-3">
+                        <div className="text-sm text-amber-200 font-bold">
+                          {MINIGAME_INFO[ev.gameKind].icon} {MINIGAME_INFO[ev.gameKind].title} — {MINIGAME_INFO[ev.gameKind].desc}
+                        </div>
+                        {ev.gameKind === 'chosung' && ev.phase !== 'ready' && (ev.chosungRejected ?? []).length > 0 && (
+                          <div className="bg-slate-950/70 rounded-xl p-3 space-y-2">
+                            <div className="text-xs text-slate-300">
+                              📕 사전에 없어 보류된 낱말 — 맞는 낱말이면 눌러서 인정하세요{ev.phase === 'result' ? ' (점수 다시 계산)' : ''}:
+                            </div>
+                            <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+                              {(ev.chosungRejected ?? []).map((r) => (
+                                <button
+                                  key={r.id}
+                                  onClick={() => socket.emit('event:chosung_approve_word', { roomCode: room.roomCode, submissionId: r.id })}
+                                  className="bg-white/10 hover:bg-emerald-500/40 border border-white/15 px-2.5 py-1 rounded-full text-xs flex items-center gap-1"
+                                >
+                                  <span>{r.word}</span>
+                                  <span className="text-slate-400">({room.teams.find((t) => t.id === r.teamId)?.name})</span>
+                                  <span className="text-emerald-300 font-bold">인정</span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                         {ev.phase === 'ready' && (
                           <button
                             onClick={() => socket.emit('event:minigame_start', { roomCode: room.roomCode })}
@@ -931,7 +958,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
           {/* FINISHED MODE CONTROLS */}
           {room.status === 'finished' && (
-            <section className="bg-slate-900 border-2 border-amber-400/50 rounded-3xl p-6 text-center space-y-4">
+            <section className="bg-[#1d1530]/95 border-2 border-[#d9bd7c]/50 rounded-3xl p-6 text-center space-y-4">
               <div className="text-6xl">🏆</div>
               <h2 className="font-display text-3xl text-amber-300">시상식 화면이 학생 무대 탭에 표시 중입니다!</h2>
               <button

@@ -2,6 +2,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, Timer } from 'lucide-react';
 import { ActiveEvent, RoomState, RpsChoice } from '../types';
+import { MINIGAME_INFO } from '../minigames';
+import { TileIcon } from './art';
 
 interface EventPopupProps {
   room: RoomState;
@@ -14,15 +16,16 @@ const RPS_EMOJI: Record<RpsChoice, { icon: string; label: string }> = {
   paper: { icon: '✋', label: '보' },
 };
 
-const EVENT_IMAGES: Record<ActiveEvent['type'], string> = {
-  quiz: 'images/event-quiz.jpg',
-  rps: 'images/event-rps.jpg',
-  steal: 'images/event-steal.jpg',
-  bonus: 'images/event-bonus.svg',
-  minigame: 'images/event-minigame.jpg',
-  offline: 'images/event-offline.jpg',
-  island: 'images/event-island.svg',
-  roulette: 'images/event-roulette.svg',
+/** 이벤트 카드 머리띠 색 */
+const EVENT_COLORS: Record<ActiveEvent['type'], [string, string]> = {
+  quiz: ['#3b82f6', '#1d4ed8'],
+  rps: ['#f87171', '#dc2626'],
+  steal: ['#8b5cf6', '#6d28d9'],
+  bonus: ['#facc15', '#ca8a04'],
+  minigame: ['#fb923c', '#ea580c'],
+  offline: ['#f472b6', '#db2777'],
+  island: ['#22d3ee', '#0891b2'],
+  roulette: ['#c084fc', '#9333ea'],
 };
 
 export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
@@ -34,6 +37,21 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
     event.phase !== 'ready' &&
     !(event.type === 'quiz' && event.phase === 'choose_level');
   const teamName = (id: string) => room.teams.find((t) => t.id === id)?.name ?? '';
+  const doneChips = (done: (id: string) => boolean, doneLabel = '✅ 완료', waitLabel = '⏳ 고민중') => (
+    <div className="flex flex-wrap justify-center gap-2">
+      {room.teams.map((t) => (
+        <div
+          key={t.id}
+          className={`px-3 py-1.5 rounded-2xl border-2 flex items-center gap-2 ${done(t.id) ? 'bg-emerald-500/25 border-emerald-400' : 'bg-slate-800 border-white/15'}`}
+        >
+          <img src={t.avatar} alt={t.name} className="w-8 h-8 rounded-full object-cover bg-white/80" />
+          <span className="font-display text-base">{t.name}</span>
+          <span className="text-xs font-bold">{done(t.id) ? doneLabel : waitLabel}</span>
+        </div>
+      ))}
+    </div>
+  );
+
   const BetLine = ({ count, winners }: { count: number; winners?: string[] }) =>
     count > 0 ? (
       <div className="text-base text-slate-200">
@@ -43,34 +61,41 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
         )}
       </div>
     ) : null;
-  const bannerImg = EVENT_IMAGES[event.type];
+  const [c1, c2] = EVENT_COLORS[event.type];
 
   return (
     <motion.div
       initial={{ scale: 0.86, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       exit={{ scale: 0.9, opacity: 0 }}
-      className="w-full h-full bg-slate-900/95 backdrop-blur-xl border-4 border-amber-400 rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.75)] flex flex-col"
+      className="w-full h-full card-frame flex flex-col"
     >
-      {/* Rich Visual Header */}
-      <div className="relative h-28 md:h-32 shrink-0 overflow-hidden border-b-2 border-white/15">
-        <img src={bannerImg} alt={event.tileTitle} className="w-full h-full object-cover object-center" />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/55 to-slate-950/30" />
-        <div className="absolute inset-0 px-5 flex items-center justify-between gap-4">
+      <div className="card-face flex-1 min-h-0 overflow-hidden flex flex-col">
+      {/* 카드 머리띠 */}
+      <div
+        className="relative h-28 md:h-32 shrink-0 overflow-hidden"
+        style={{
+          background: `radial-gradient(circle at 85% 50%, rgba(255,255,255,0.35), transparent 45%), repeating-linear-gradient(135deg, rgba(255,255,255,0.10) 0 14px, transparent 14px 28px), linear-gradient(135deg, ${c1}, ${c2})`,
+          boxShadow: 'inset 0 -4px 0 rgba(0,0,0,0.18)',
+        }}
+      >
+        <div className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 rotate-[8deg] opacity-95 drop-shadow-[0_6px_0_rgba(0,0,0,0.2)]">
+          <TileIcon type={event.type} size={110} />
+        </div>
+        <div className="absolute inset-0 px-5 pr-36 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             {actorTeam && (
               <img
                 src={actorTeam.avatar}
                 alt={actorTeam.name}
-                className="w-16 h-16 rounded-2xl object-cover border-4 shadow-xl"
-                style={{ borderColor: actorTeam.color }}
+                className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-xl bg-white"
+                style={{ outline: `3px solid ${actorTeam.color}` }}
               />
             )}
             <div>
               <div className="flex items-center gap-2">
                 <span
-                  className="text-xs font-bold px-2.5 py-0.5 rounded-full text-slate-950"
-                  style={{ backgroundColor: actorTeam?.color ?? '#FACC15' }}
+                  className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-[#3b2440]"
                 >
                   {actorTeam?.name}
                 </span>
@@ -80,7 +105,7 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
                   </span>
                 )}
               </div>
-              <h2 className="font-display text-2xl md:text-3xl text-white drop-shadow mt-0.5">{event.tileTitle}</h2>
+              <h2 className="font-display text-3xl md:text-4xl text-white mt-0.5 [text-shadow:0_3px_0_rgba(0,0,0,0.28)]">{event.tileTitle}</h2>
             </div>
           </div>
 
@@ -351,18 +376,9 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
                   🔥 전 모둠 동시 참여 미니게임!
                 </div>
                 <h3 className="font-display text-4xl text-amber-300">
-                  {event.gameKind === 'nunchi' && '🦊 모둠 눈치 게임 (1·2·3 소수결)'}
-                  {event.gameKind === 'tap_relay' && '⚡ 12초 릴레이 광클 배틀!'}
-                  {event.gameKind === 'chosung' && '💡 초성 단어 많이 쓰기 배틀!'}
+                  {MINIGAME_INFO[event.gameKind].icon} {MINIGAME_INFO[event.gameKind].title}
                 </h3>
-                <p className="text-base md:text-lg text-slate-200 max-w-2xl mx-auto">
-                  {event.gameKind === 'nunchi' &&
-                    '모든 모둠이 상의해 1, 2, 3번 중 하나를 선택합니다! 가장 적은 모둠이 고른 번호를 선택한 팀이 승리!'}
-                  {event.gameKind === 'tap_relay' &&
-                    '대표 폰을 책상 가운데 두고 12초 동안 모둠원들이 함께 신나게 연타하세요!'}
-                  {event.gameKind === 'chosung' &&
-                    '제시된 쉬운 2글자 초성에 맞는 단어를 25초 동안 최대한 많이 입력하세요! 중복 단어만 아니면 모두 인정!'}
-                </p>
+                <p className="text-base md:text-lg text-slate-200 max-w-2xl mx-auto">{MINIGAME_INFO[event.gameKind].desc}</p>
                 <div className="text-sm text-amber-200 animate-pulse">선생님이 곧 미니게임을 시작합니다... 준비하세요!</div>
               </div>
             )}
@@ -428,7 +444,7 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
                         {event.chosung.chosung}
                       </div>
                       <div className="text-left">
-                        <div className="font-display text-xl text-white">2글자 단어 많이 쓰기!</div>
+                        <div className="font-display text-xl text-white">국어사전에 있는 2글자 낱말 많이 쓰기!</div>
                         <div className="text-xs text-sky-300 mt-0.5">{event.chosung.hint}</div>
                         {event.chosungLastNotice && (
                           <div className="text-sm font-bold text-emerald-300 mt-1">{event.chosungLastNotice}</div>
@@ -473,6 +489,92 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
                     </div>
                   </div>
                 )}
+
+                {event.gameKind === 'timing' && (
+                  <div className="text-center space-y-4">
+                    <div className="font-display text-3xl text-amber-300">⏱️ 목표 시간: 정확히 {event.timingTarget}초!</div>
+                    <div className="font-display text-8xl text-white">?.??</div>
+                    <p className="text-lg text-slate-200">시계는 숨겼어요. 마음속으로 세다가 폰의 STOP을 누르세요!</p>
+                    {doneChips((id) => event.timingPresses?.[id] !== undefined, '✋ 멈춤', '⏳ 세는 중')}
+                  </div>
+                )}
+
+                {event.gameKind === 'number_guess' && (
+                  <div className="text-center space-y-4">
+                    <div className="font-display text-3xl text-amber-300">🔢 1부터 100 사이 비밀 숫자는?</div>
+                    <div className="font-display text-8xl text-white">❓</div>
+                    {doneChips((id) => event.guesses?.[id] !== undefined, '✅ 제출')}
+                  </div>
+                )}
+
+                {event.gameKind === 'quick_math' && (
+                  <div className="space-y-2.5">
+                    <div className="text-center font-display text-2xl text-amber-300">🧮 폰에 나오는 계산 문제 {event.mathProblems?.length ?? 5}개를 빨리 풀어요!</div>
+                    {room.teams.map((t) => {
+                      const n = event.mathProgress?.[t.id] ?? 0;
+                      const total = event.mathProblems?.length ?? 5;
+                      return (
+                        <div key={t.id} className="flex items-center gap-3">
+                          <img src={t.avatar} alt={t.name} className="w-10 h-10 rounded-full object-cover border-2 bg-white/80" style={{ borderColor: t.color }} />
+                          <div className="w-32 font-display text-base truncate">{t.name}</div>
+                          <div className="flex-1 flex gap-1.5">
+                            {Array.from({ length: total }, (_, i) => (
+                              <div key={i} className="flex-1 h-7 rounded-lg border border-white/20" style={{ background: i < n ? t.color : 'rgba(30,41,59,0.9)' }} />
+                            ))}
+                          </div>
+                          <div className="w-14 text-right font-display text-xl text-amber-300">{n}/{total}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {event.gameKind === 'balance' && event.balance && (
+                  <div className="text-center space-y-4">
+                    <div className="font-display text-3xl text-amber-300">⚖️ {event.balance.title}</div>
+                    <div className="grid grid-cols-2 gap-4 max-w-2xl mx-auto">
+                      <div className="bg-sky-600/80 rounded-3xl p-6 font-display text-3xl text-white border-4 border-white/30">{event.balance.a}</div>
+                      <div className="bg-rose-600/80 rounded-3xl p-6 font-display text-3xl text-white border-4 border-white/30">{event.balance.b}</div>
+                    </div>
+                    <p className="text-base text-slate-200">더 많은 모둠이 고를 쪽을 예상해서 골라요! (누가 뭘 골랐는지는 결과에서 공개)</p>
+                    {doneChips((id) => !!event.balanceVotes?.[id], '✅ 선택')}
+                  </div>
+                )}
+
+                {event.gameKind === 'lucky_box' && (
+                  <div className="text-center space-y-4">
+                    <div className="font-display text-3xl text-amber-300">🎁 먼저 찜한 모둠이 임자!</div>
+                    <div className="grid grid-cols-3 md:grid-cols-5 gap-3 max-w-3xl mx-auto">
+                      {Array.from({ length: event.boxCount ?? 6 }, (_, i) => {
+                        const ownerId = Object.entries(event.boxPicks ?? {}).find(([, b]) => b === i)?.[0];
+                        const owner = room.teams.find((t) => t.id === ownerId);
+                        return (
+                          <motion.div
+                            key={i}
+                            animate={owner ? { scale: [1, 1.12, 1] } : {}}
+                            className="aspect-square rounded-2xl flex flex-col items-center justify-center border-4 font-display text-white shadow-xl"
+                            style={{ background: owner ? owner.color : 'linear-gradient(180deg,#f59e0b,#b45309)', borderColor: 'rgba(255,255,255,0.5)' }}
+                          >
+                            <span className="text-5xl">🎁</span>
+                            <span className="text-base">{owner ? owner.name : `${i + 1}번`}</span>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {event.gameKind === 'ox_quiz' && event.oxQuestions && (
+                  <div className="space-y-2">
+                    {event.oxQuestions.map((q, i) => (
+                      <div key={i} className="bg-white/10 border border-white/15 rounded-2xl px-4 py-2.5 font-display text-xl text-white flex items-center gap-3">
+                        <span className="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center shrink-0">{i + 1}</span>
+                        <span>{q}</span>
+                      </div>
+                    ))}
+                    {doneChips((id) => !!event.oxAnswers?.[id], '✅ 제출')}
+                  </div>
+                )}
               </div>
             )}
 
@@ -481,6 +583,42 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
                 <div className="bg-orange-500/25 border-2 border-amber-400 rounded-2xl p-3.5 text-center font-display text-2xl text-amber-200">
                   {event.resultMessage}
                 </div>
+                {event.gameKind === 'number_guess' && typeof event.secretNumber === 'number' && (
+                  <div className="text-center font-display text-7xl text-emerald-300">{event.secretNumber}</div>
+                )}
+                {event.gameKind === 'lucky_box' && event.boxValues && (
+                  <div className="grid grid-cols-3 md:grid-cols-5 gap-2 max-w-3xl mx-auto w-full">
+                    {event.boxValues.map((v, i) => {
+                      const ownerId = Object.entries(event.boxPicks ?? {}).find(([, b]) => b === i)?.[0];
+                      const owner = room.teams.find((t) => t.id === ownerId);
+                      return (
+                        <motion.div
+                          key={i}
+                          initial={{ rotateY: 90 }}
+                          animate={{ rotateY: 0 }}
+                          transition={{ delay: i * 0.12 }}
+                          className={`rounded-2xl py-2 text-center border-4 ${v > 0 ? 'bg-amber-300 text-slate-950' : v < 0 ? 'bg-rose-500 text-white' : 'bg-slate-600 text-white'}`}
+                          style={{ borderColor: owner?.color ?? 'transparent' }}
+                        >
+                          <div className="font-display text-2xl">{v > 0 ? `+${v}` : v === 0 ? '꽝' : v}</div>
+                          <div className="text-xs font-bold">{owner ? owner.name : `${i + 1}번`}</div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                )}
+                {event.gameKind === 'ox_quiz' && event.oxQuestions && event.oxTruth && (
+                  <div className="space-y-1.5">
+                    {event.oxQuestions.map((q, i) => (
+                      <div key={i} className="bg-white/10 rounded-xl px-3 py-1.5 flex items-center gap-3 text-base">
+                        <span className={`font-display text-2xl w-8 text-center ${event.oxTruth![i] ? 'text-sky-300' : 'text-rose-300'}`}>
+                          {event.oxTruth![i] ? 'O' : 'X'}
+                        </span>
+                        <span className="text-white">{q}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {event.rankings.length > 0 && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {event.rankings.slice(0, 6).map((r) => {
@@ -633,6 +771,7 @@ export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
             </div>
           </div>
         )}
+      </div>
       </div>
     </motion.div>
   );
