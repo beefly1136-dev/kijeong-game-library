@@ -1,25 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
-import { Crown, Flame, Music, Volume2, VolumeX, Trophy, QrCode, X } from 'lucide-react';
-import { ITEM_LABELS, NetworkInfo, RoomState, Tile } from '../types';
+import { Flame, Music, Volume2, VolumeX, QrCode, X } from 'lucide-react';
+import { ITEM_LABELS, NetworkInfo, RoomState } from '../types';
 import { soundEngine } from '../soundEngine';
-import { Dice3D } from './Dice3D';
 import { viewUrl } from '../routes';
 import { EventPopup } from './EventPopup';
-import { TileIcon, INK } from './art';
+import { FlatBoard } from './FlatBoard';
+import { RollingNumber, SunBurst, Token } from './bits';
+import { Stage3D, hasWebGL } from '../stage3d/Stage3D';
 
 interface BoardViewProps {
   room: RoomState;
   networkInfo: NetworkInfo | null;
   floatingEmojis: { id: string; emoji: string; teamName: string; teamColor: string; left: number }[];
-}
-
-function getTileGridPos(index: number): { col: number; row: number } {
-  if (index >= 0 && index <= 6) return { col: index + 1, row: 1 };
-  if (index >= 7 && index <= 12) return { col: 7, row: index - 5 };
-  if (index >= 13 && index <= 18) return { col: 19 - index, row: 7 };
-  return { col: 1, row: 25 - index };
 }
 
 export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatingEmojis }) => {
@@ -45,12 +39,45 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
     return () => clearTimeout(t);
   }, [room.lastBanner?.ts]);
 
+  const [webgl, setWebgl] = useState(hasWebGL);
+  const [settledTurn, setSettledTurn] = useState(0);
+  const [sidePx, setSidePx] = useState(0);
+  // 모둠이 많거나 화면이 낮으면 점수 줄을 줄여 모두 한눈에 보이게 합니다.
+  const [winH, setWinH] = useState(window.innerHeight);
+  useEffect(() => {
+    const fit = () => setWinH(window.innerHeight);
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  const rowZoom = Math.max(0.6, Math.min(1.25, (winH - 175) / (room.teams.length * 80)));
+  const asideRef = useRef<HTMLElement>(null);
+  const covered = !!room.orderGame || !!room.activeEvent;
+
+  // 점수판이 가리는 폭을 재서 게임판을 남은 자리에 맞춥니다.
+  useEffect(() => {
+    const el = asideRef.current;
+    if (!el) return;
+    const fit = () => setSidePx(el.offsetLeft > 40 ? window.innerWidth - el.offsetLeft : 0);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    window.addEventListener('resize', fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, []);
+
+  // 평면 게임판은 물리 연출이 없으므로 서버의 멈춤 신호를 씁니다.
+  useEffect(() => {
+    if (!webgl && room.turnPhase === 'moving') setSettledTurn(room.turnNumber);
+  }, [webgl, room.turnPhase, room.turnNumber]);
+
+  const showTotal =
+    !covered && room.dice.total > 0 && settledTurn === room.turnNumber && (room.turnPhase === 'rolling' || room.turnPhase === 'moving');
+
   return (
-    <div
-      className={`h-screen w-screen overflow-hidden flex flex-col lg:flex-row table-wood text-white select-none relative ${
-        room.feverTime ? 'fever-border' : ''
-      }`}
-    >
+    <div className="h-screen w-screen overflow-hidden flex flex-col md:flex-row table-wood text-white select-none relative">
       {/* Floating Emoji Overlay */}
       <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
         <AnimatePresence>
@@ -76,395 +103,292 @@ export const BoardView: React.FC<BoardViewProps> = ({ room, networkInfo, floatin
         </AnimatePresence>
       </div>
 
-      {/* LEFT / MAIN: 7x7 GIANT STAGE BOARD */}
-      <div className="flex-1 p-3 md:p-5 flex items-center justify-center min-h-0">
-        <div className={`board-rim rounded-[34px] p-[14px] w-full h-full max-w-[1260px] ${room.feverTime ? 'fever' : ''}`}>
-        <div
-          className="board-paper rounded-[22px] p-2 w-full h-full grid gap-1.5 md:gap-2"
-          style={{
-            gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-            gridTemplateRows: 'repeat(7, minmax(0, 1fr))',
-          }}
-        >
-          {room.board.map((tile) => {
-            const { col, row } = getTileGridPos(tile.index);
-            const teamsHere = room.teams.filter((t) => t.position === tile.index);
-            const isCurrentTarget = currentTeam?.position === tile.index;
-            const isStart = tile.type === 'start';
-
-            return (
-              <div
-                key={tile.index}
-                style={{ gridColumn: col, gridRow: row }}
-                className={`tile-card relative rounded-xl overflow-hidden flex flex-col transition-all ${
-                  isCurrentTarget ? 'active z-10 scale-[1.03]' : ''
-                }`}
-              >
-                <div
-                  className="h-[26%] shrink-0 flex items-center justify-between px-1.5"
-                  style={{ background: isStart ? 'repeating-linear-gradient(90deg,#3b2440 0 10px,#fff 10px 20px)' : tile.color }}
-                >
-                  <span className="text-[10px] md:text-xs font-black bg-white text-[#3b2440] px-1.5 rounded-md leading-tight border border-[#3b2440]/20">
-                    {isStart ? 'GO' : tile.index}
-                  </span>
-                </div>
-                <div className="flex-1 min-h-0 flex items-center justify-center p-0.5">
-                  <TileIcon type={tile.type} size="100%" className="h-full w-auto max-w-full" />
-                </div>
-                <div
-                  className="font-display text-xs md:text-sm leading-tight text-center pb-1 px-1 truncate"
-                  style={{ color: INK }}
-                >
-                  {isStart ? '출발 →' : tile.shortTitle}
-                </div>
-
-                {teamsHere.length > 0 && (
-                  <div className="absolute inset-0 z-20 flex flex-wrap items-center justify-center content-center gap-0.5 p-1 pointer-events-none">
-                    {teamsHere.map((team, i) => {
-                      const isTurn = team.id === currentTeam?.id;
-                      const small = teamsHere.length > 2;
-                      return (
-                        <motion.div
-                          key={team.id}
-                          layoutId={`pawn-${team.id}`}
-                          transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-                          className={`pawn ${
-                            teamsHere.length > 4 ? 'w-[30%]' : small ? 'w-[40%]' : teamsHere.length === 2 ? 'w-[46%]' : 'w-[64%]'
-                          } max-w-[64px] ${
-                            isTurn ? 'z-30' : ''
-                          }`}
-                          style={{ marginTop: small ? 0 : (i % 2) * -8 }}
-                          animate={isTurn ? { y: [0, -6, 0] } : { y: 0 }}
-                        >
-                          <img
-                            src={team.avatar}
-                            alt={team.name}
-                            className="w-full aspect-square rounded-full object-cover border-[3px] bg-white"
-                            style={{ borderColor: team.color, boxShadow: isTurn ? '0 0 0 3px #fff, 0 0 14px #facc15' : '0 0 0 2px #fff' }}
-                          />
-                          {team.islandTurns > 0 && <span className="absolute -bottom-1 -right-1 text-sm">🏝️</span>}
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-
-          {/* CENTER 5x5 TABLETOP STAGE */}
-          <div
-            className="relative rounded-2xl overflow-hidden flex flex-col"
-            style={{
-              gridColumn: '2 / 7',
-              gridRow: '2 / 7',
-              background: room.feverTime
-                ? 'radial-gradient(circle at 50% 45%, #ffe0ea 0%, #ffb3c9 55%, #f58bb0 100%)'
-                : 'radial-gradient(circle at 50% 45%, #fffaf0 0%, #f6ecd2 60%, #ecdcb4 100%)',
-              boxShadow: 'inset 0 0 0 3px rgba(59,36,64,0.12)',
-            }}
-          >
-            {/* 보드 가운데 인쇄 로고 */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
-              <div className="font-display text-[clamp(48px,9vw,140px)] text-[#3b2440]/[0.07] rotate-[-12deg] whitespace-nowrap">
-                주사위 랠리
-              </div>
-            </div>
-
-            <AnimatePresence>
-              {visibleBanner && (
-                <motion.div
-                  initial={{ y: -40, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -30, opacity: 0 }}
-                  className="ribbon absolute top-3 left-1/2 -translate-x-1/2 z-30 px-8 py-2 rounded-xl text-center max-w-[92%]"
-                >
-                  <div className="font-display text-xl md:text-2xl leading-tight">{visibleBanner.text}</div>
-                  {visibleBanner.subtext && <div className="text-sm font-bold text-white/90">{visibleBanner.subtext}</div>}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {room.paused && (
-              <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 bg-slate-950/90 border-2 border-amber-400 text-amber-300 font-display text-2xl px-6 py-2 rounded-2xl shadow-2xl">
-                ⏸️ 잠깐 멈춤
-              </div>
-            )}
-            <div className="relative z-10 flex-1 p-3 md:p-5 flex items-center justify-center min-h-0">
-              <AnimatePresence mode="wait">
-                {room.orderGame ? (
-                  <motion.div
-                    key="order-game"
-                    initial={{ opacity: 0, scale: 0.92 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.92 }}
-                    className={`w-full h-full rounded-3xl border-4 flex flex-col items-center justify-center gap-5 text-center p-6 transition-colors ${
-                      room.orderGame.phase === 'go'
-                        ? 'bg-emerald-500/90 border-white'
-                        : room.orderGame.phase === 'result'
-                        ? 'bg-slate-900/95 border-amber-400'
-                        : 'bg-rose-700/90 border-rose-200'
-                    }`}
-                  >
-                    <div className="font-display text-3xl text-white">⚡ 출발 순서 정하기: 번개 반응 대결!</div>
-                    {room.orderGame.phase !== 'result' ? (
-                      <>
-                        <div className="font-display text-7xl text-white drop-shadow-lg">
-                          {room.orderGame.phase === 'go' ? '지금 눌러!!' : room.orderGame.phase === 'wait' ? '기다려...' : '준비!'}
-                        </div>
-                        <p className="text-xl text-white/90">
-                          신호가 <b>초록색</b>으로 바뀌면 폰 버튼을 누르세요! 미리 누르면 부정 출발로 맨 뒤예요.
-                        </p>
-                        <div className="flex flex-wrap justify-center gap-2">
-                          {room.teams.map((t) => {
-                            const og = room.orderGame!;
-                            const ms = og.presses[t.id];
-                            return (
-                              <span key={t.id} className="px-3 py-1.5 rounded-full bg-slate-950/70 border-2 text-base font-bold" style={{ borderColor: t.color }}>
-                                {t.name} {og.fouls.includes(t.id) ? '😵 부정 출발' : ms !== undefined ? `⚡ ${(ms / 1000).toFixed(2)}초` : ''}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </>
-                    ) : (
-                      <div className="flex flex-col gap-2 w-full max-w-md">
-                        {room.orderGame.order.map((id, i) => {
-                          const t = room.teams.find((x) => x.id === id);
-                          if (!t) return null;
-                          const og = room.orderGame!;
-                          const ms = og.presses[id];
-                          return (
-                            <motion.div
-                              key={id}
-                              initial={{ x: -30, opacity: 0 }}
-                              animate={{ x: 0, opacity: 1 }}
-                              transition={{ delay: i * 0.25 }}
-                              className="flex items-center gap-3 bg-slate-800/90 rounded-2xl px-4 py-2 border-2"
-                              style={{ borderColor: t.color }}
-                            >
-                              <span className="font-display text-3xl text-amber-300 w-10">{i + 1}</span>
-                              <img src={t.avatar} alt={t.name} className="w-10 h-10 rounded-xl object-cover" />
-                              <span className="font-display text-2xl text-white flex-1 text-left">{t.name}</span>
-                              <span className="text-sm text-slate-300">
-                                {og.fouls.includes(id) ? '부정 출발' : ms !== undefined ? `${(ms / 1000).toFixed(2)}초` : '추첨'}
-                              </span>
-                            </motion.div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </motion.div>
-                ) : room.activeEvent ? (
-                  <EventPopup key={`ev-${room.turnNumber}-${room.activeEvent.type}`} room={room} event={room.activeEvent} />
-                ) : (
-                  <motion.div
-                    key="dice-stage"
-                    initial={{ opacity: 0, scale: 0.92 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.92 }}
-                    className="w-full h-full flex flex-col items-center justify-center gap-4 text-center"
-                  >
-                    {room.feverTime && (
-                      <div className="ribbon inline-flex items-center gap-2 font-display text-xl px-6 py-1.5 rounded-xl animate-bounce">
-                        <Flame className="w-6 h-6 fill-amber-300 text-amber-300" />
-                        <span>피버 타임! 모든 점수 2배!</span>
-                        <Flame className="w-6 h-6 fill-amber-300 text-amber-300" />
-                      </div>
-                    )}
-
-                    {currentTeam && (
-                      <div className="flex flex-col items-center gap-5 w-full max-w-xl">
-                        {/* 차례 명패 */}
-                        <div className="paper-card flex items-center gap-4 px-6 py-4 w-full" style={{ borderTop: `10px solid ${currentTeam.color}` }}>
-                          <div className="pawn w-24 shrink-0">
-                            <img
-                              src={currentTeam.avatar}
-                              alt={currentTeam.name}
-                              className="w-full aspect-square rounded-full object-cover border-4 bg-white"
-                              style={{ borderColor: currentTeam.color }}
-                            />
-                          </div>
-                          <div className="text-left min-w-0">
-                            <div className="text-sm font-bold text-[#7a5a3a]">
-                              라운드 {room.currentRound} / {room.settings.maxRounds} · 지금 차례
-                            </div>
-                            <h2 className="font-display text-4xl text-[#3b2440] truncate">{currentTeam.name}</h2>
-                            <div className="text-sm text-[#5a4a5e] mt-0.5">
-                              {currentTeam.islandTurns > 0
-                                ? '🏝️ 무인도 표류 중! 탈출 퀴즈를 맞히면 바로 출발!'
-                                : '모둠 대표 폰으로 주사위를 굴려 주세요!'}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* 펠트 주사위 받침 */}
-                        <div className="felt rounded-full px-14 py-7 flex items-center justify-center gap-8 min-w-[260px]">
-                          {room.dice.values.map((val, idx) => (
-                            <Dice3D
-                              key={idx}
-                              value={val}
-                              rolling={room.dice.rolling}
-                              golden={room.dice.isDoubleItem}
-                              size={96}
-                            />
-                          ))}
-                        </div>
-
-                        {room.turnPhase === 'moving' && (
-                          <div className="ribbon font-display text-3xl px-6 py-1.5 rounded-xl animate-bounce">
-                            {room.dice.total}칸 이동!
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
+      {webgl ? (
+        <Stage3D
+          room={room}
+          covered={covered}
+          sidePx={sidePx}
+          onSettled={() => setSettledTurn(room.turnNumber)}
+          onFail={() => setWebgl(false)}
+        />
+      ) : (
+        <div className="absolute inset-y-0 left-0 isolate" style={{ right: sidePx }}>
+          <FlatBoard room={room} />
         </div>
-      </div>
-      </div>
+      )}
+      <div className="absolute inset-0 vignette pointer-events-none" />
+      {room.feverTime && <div className="absolute inset-0 fever-veil pointer-events-none" />}
 
-      {/* RIGHT SIDEBAR: PURE STAGE LEADERBOARD */}
-      <aside className="w-full lg:w-80 xl:w-96 p-3 md:p-4 lg:pl-0 flex flex-col shrink-0 min-h-0">
-        <div className="score-sheet rounded-2xl p-4 pl-12 flex flex-col gap-3 flex-1 min-h-0">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <div className="font-display text-2xl text-[#3b2440] flex items-center gap-1.5">
-              <Trophy className="w-6 h-6 text-amber-500" /> 점수 기록표
-            </div>
-            <div className="text-xs text-[#7a5a3a]">
-              라운드 {room.currentRound}/{room.settings.maxRounds} · 방 코드 <strong className="text-[#3b2440]">{room.roomCode}</strong>
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setShowQrModal(true)}
-              className="p-2 rounded-xl bg-[#3b2440]/10 hover:bg-[#3b2440]/20 text-[#3b2440]"
-              title="재입장 QR코드 보기"
-            >
-              <QrCode className="w-5 h-5" />
-            </button>
-            <button
-              onClick={() => {
-                soundEngine.unlock();
-                setMuted(soundEngine.toggleMute());
-              }}
-              className="p-2 rounded-xl bg-[#3b2440]/10 hover:bg-[#3b2440]/20"
-              title="음소거"
-            >
-              {muted ? <VolumeX className="w-5 h-5 text-rose-400" /> : <Volume2 className="w-5 h-5 text-emerald-600" />}
-            </button>
-            <button
-              onClick={() => {
-                soundEngine.unlock();
-                setBgmOn(soundEngine.toggleBgm());
-              }}
-              className="p-2 rounded-xl bg-[#3b2440]/10 hover:bg-[#3b2440]/20"
-              title="BGM 토글"
-            >
-              <Music className={`w-5 h-5 ${bgmOn && !muted ? 'text-amber-600' : 'text-slate-400'}`} />
-            </button>
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-          {sortedTeams.map((team, rankIdx) => {
-            const isTurn = team.id === currentTeam?.id;
-            return (
+      {/* 게임판 위 안내 */}
+      <main className="relative flex-1 min-w-0 min-h-0">
+        <div className="absolute inset-x-0 top-4 z-30 flex flex-col items-center gap-3 pointer-events-none px-4">
+          <AnimatePresence>
+            {visibleBanner && (
               <motion.div
-                key={team.id}
-                layout
-                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                className={`rounded-2xl p-2.5 border-2 flex items-center gap-3 relative ${
-                  isTurn ? 'bg-amber-100 shadow-md' : 'bg-white/70'
-                }`}
-                style={{ borderColor: isTurn ? '#F59E0B' : '#eadcbc' }}
+                key={visibleBanner.ts}
+                initial={{ y: -80, opacity: 0, rotate: -2 }}
+                animate={{ y: 0, opacity: 1, rotate: 0 }}
+                exit={{ y: -60, opacity: 0 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+                className="ribbon px-10 py-3 rounded-xl text-center max-w-[640px]"
               >
-                <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center font-display text-lg shrink-0 ${
-                    rankIdx === 0
-                      ? 'bg-amber-400 text-slate-950'
-                      : rankIdx === 1
-                      ? 'bg-slate-300 text-slate-950'
-                      : rankIdx === 2
-                      ? 'bg-amber-700 text-white'
-                      : 'bg-[#efe3c6] text-[#7a5a3a]'
-                  }`}
-                >
-                  {rankIdx === 0 ? <Crown className="w-5 h-5 fill-slate-950" /> : rankIdx + 1}
-                </div>
-
-                <div className="relative shrink-0">
-                  <img
-                    src={team.avatar}
-                    alt={team.name}
-                    className="w-12 h-12 rounded-full object-cover border-[3px] bg-white"
-                    style={{ borderColor: team.color }}
-                  />
-                  <span
-                    className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white ${
-                      team.connected ? 'bg-emerald-400' : 'bg-slate-500'
-                    }`}
-                  />
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-display text-base truncate text-[#3b2440]">{team.name}</span>
-                    {isTurn && (
-                      <span className="text-[10px] font-black bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-md shrink-0">
-                        TURN
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1.5 text-xs text-[#7a5a3a] mt-0.5 flex-wrap">
-                    <span>🏁 {team.laps}바퀴</span>
-                    {team.items.map((it, idx) => (
-                      <span
-                        key={idx}
-                        className="bg-white border border-[#eadcbc] px-1.5 py-0.2 rounded-md text-[11px]"
-                        title={ITEM_LABELS[it].name}
-                      >
-                        {ITEM_LABELS[it].icon}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="text-right shrink-0">
-                  <div className="font-display text-2xl text-[#c2410c] leading-none">{team.score}</div>
-                  <div className="text-[10px] text-[#7a5a3a]">점</div>
-                </div>
+                <div className="font-display text-3xl leading-tight">{visibleBanner.text}</div>
+                {visibleBanner.subtext && <div className="text-lg font-bold text-white/95">{visibleBanner.subtext}</div>}
               </motion.div>
-            );
-          })}
+            )}
+          </AnimatePresence>
+          {room.paused && (
+            <div className="wood-plate font-display text-3xl px-8 py-3 text-amber-200">⏸ 잠깐 멈춤</div>
+          )}
         </div>
+
+        {/* 눈의 수 */}
+        <AnimatePresence>
+          {showTotal && (
+            <motion.div
+              key={`total-${room.turnNumber}`}
+              initial={{ scale: 0.2, opacity: 0, y: 30 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.7, opacity: 0, y: -30 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 16 }}
+              className="absolute left-1/2 top-[60%] z-20 pointer-events-none"
+            >
+              <div className="relative -translate-x-1/2 flex items-center justify-center">
+                <SunBurst className="w-[420px] h-[420px]" />
+                <div className="relative title-stamp font-display text-[120px] leading-none whitespace-nowrap">{room.dice.total}칸!</div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* 아래 명패: 지금 차례와 안내 */}
+        {currentTeam && !covered && (
+          <div className={`absolute inset-x-0 z-10 flex justify-center pointer-events-none px-4 ${webgl ? 'bottom-3' : 'bottom-[24%]'}`}>
+            <motion.div
+              key={currentTeam.id}
+              initial={{ y: 90, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+              className="wood-plate flex items-center gap-4 pl-3 pr-8 py-2"
+            >
+              <Token src={currentTeam.avatar} alt={currentTeam.name} color={currentTeam.color} className="w-[72px] shrink-0 -mt-5" />
+              <div className="font-display text-[36px] leading-none truncate max-w-[280px] drop-shadow-[0_2px_0_rgba(0,0,0,0.6)]">{currentTeam.name}</div>
+              <div className="min-w-0">
+                <div className="brass inline-block rounded-md px-2 text-[14px] font-black">
+                  {room.currentRound} / {room.settings.maxRounds} 라운드 · 지금 차례
+                </div>
+                <div className="font-display text-[22px] leading-tight text-amber-100 whitespace-nowrap">
+                  {room.turnPhase === 'rolling' && settledTurn !== room.turnNumber
+                    ? '데굴데굴... 몇이 나올까요?'
+                    : room.turnPhase === 'rolling' || room.turnPhase === 'moving'
+                    ? `${room.dice.total}칸 앞으로!`
+                    : currentTeam.islandTurns > 0
+                    ? '무인도 표류 중! 탈출 퀴즈에 도전하세요'
+                    : '폰을 흔들거나 버튼을 눌러 주사위를 굴려요'}
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+        {room.feverTime && !covered && (
+          <div className="absolute right-6 top-5 z-10">
+            <div className="ribbon inline-flex items-center gap-2 font-display text-2xl px-6 py-2 rounded-xl animate-bounce">
+              <Flame className="w-7 h-7 fill-amber-300 text-amber-300" />
+              <span>피버 타임! 점수 2배</span>
+            </div>
+          </div>
+        )}
+
+        {/* 이벤트 카드 */}
+        <div className="absolute inset-0 z-20 p-4 md:p-6 flex items-center justify-center min-h-0 pointer-events-none">
+          <AnimatePresence mode="wait">
+            {room.orderGame ? (
+              <OrderGameCard key="order-game" room={room} />
+            ) : room.activeEvent ? (
+              <EventPopup key={`ev-${room.turnNumber}-${room.activeEvent.type}`} room={room} event={room.activeEvent} />
+            ) : null}
+          </AnimatePresence>
+        </div>
+      </main>
+
+      {/* 오른쪽: 집게판에 끼운 점수 기록지 */}
+      <aside ref={asideRef} className="relative z-10 w-full md:w-[270px] lg:w-[330px] xl:w-[380px] p-3 md:p-3 md:pl-0 lg:p-4 lg:pl-0 flex flex-col shrink-0 min-h-0 max-h-[34vh] md:max-h-none">
+        <div className="clipboard relative p-3 pt-9 flex flex-col flex-1 min-h-0">
+          <div className="clip absolute left-1/2 -translate-x-1/2 -top-1 w-36 h-9 rounded-b-xl rounded-t-md z-10 flex items-center justify-center">
+            <span className="w-4 h-4 rounded-full bg-[#4a2a10] shadow-inner" />
+          </div>
+          <div className="score-sheet rounded-md px-3.5 pt-3 pb-3 flex flex-col gap-3 flex-1 min-h-0">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="font-display text-[26px] leading-tight">점수 기록표</div>
+                <div className="text-sm font-bold text-[#7a5a3a]">
+                  방 코드 <strong className="text-[#3b2440] tracking-wider">{room.roomCode}</strong>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {[
+                  { title: '재입장 QR코드 보기', on: () => setShowQrModal(true), icon: <QrCode className="w-5 h-5" /> },
+                  {
+                    title: '음소거',
+                    on: () => {
+                      soundEngine.unlock();
+                      setMuted(soundEngine.toggleMute());
+                    },
+                    icon: muted ? <VolumeX className="w-5 h-5 text-rose-700" /> : <Volume2 className="w-5 h-5" />,
+                  },
+                  {
+                    title: '배경음악 켜기/끄기',
+                    on: () => {
+                      soundEngine.unlock();
+                      setBgmOn(soundEngine.toggleBgm());
+                    },
+                    icon: <Music className={`w-5 h-5 ${bgmOn && !muted ? '' : 'opacity-35'}`} />,
+                  },
+                ].map((b) => (
+                  <button key={b.title} title={b.title} onClick={b.on} className="brass w-9 h-9 rounded-full flex items-center justify-center active:translate-y-0.5">
+                    {b.icon}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-2.5 -mx-1 px-1 pb-1 [scrollbar-width:none]" style={{ zoom: rowZoom }}>
+              {sortedTeams.map((team, rankIdx) => {
+                const isTurn = team.id === currentTeam?.id;
+                return (
+                  <motion.div
+                    key={team.id}
+                    layout
+                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                    className={`slat p-2 pr-3 flex items-center gap-2.5 relative ${isTurn ? 'on' : ''}`}
+                    style={{ borderLeft: `7px solid ${team.color}` }}
+                  >
+                    <span className="font-display text-2xl w-6 text-center shrink-0" style={{ color: ['#c98a10', '#7d8596', '#a2592a'][rankIdx] ?? '#9b8262' }}>
+                      {rankIdx + 1}
+                    </span>
+                    <div className="relative shrink-0">
+                      <Token src={team.avatar} alt={team.name} color={team.color} className="w-[50px]" />
+                      <span
+                        className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white ${team.connected ? 'bg-emerald-500' : 'bg-slate-400'}`}
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-display text-xl leading-tight truncate">{team.name}</div>
+                      <div className="flex items-center gap-1 text-sm font-bold text-[#7a5a3a] flex-wrap">
+                        <span>{team.laps}바퀴</span>
+                        {team.islandTurns > 0 && <span>🏝️</span>}
+                        {team.items.map((it, idx) => (
+                          <span key={idx} title={ITEM_LABELS[it].name}>
+                            {ITEM_LABELS[it].icon}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <RollingNumber value={team.score} className="font-display text-[30px] text-[#b83a0a] leading-none shrink-0 tabular-nums" />
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </aside>
 
       {showQrModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border-4 border-amber-400 rounded-3xl p-6 max-w-sm w-full text-center relative shadow-2xl">
+          <div className="paper-card p-6 max-w-sm w-full text-center relative">
             <button
               onClick={() => setShowQrModal(false)}
-              className="absolute top-3 right-3 p-2 rounded-xl bg-white/10 hover:bg-white/20"
+              className="brass absolute top-3 right-3 p-2 rounded-full"
             >
               <X className="w-5 h-5" />
             </button>
-            <h3 className="font-display text-2xl text-amber-300 mb-1">📱 모둠 대표 폰 입장/재연결</h3>
-            <p className="text-xs text-slate-300 mb-4">
+            <h3 className="font-display text-2xl mb-1">📱 모둠 대표 폰 입장/재연결</h3>
+            <p className="text-sm text-[#7a5a3a] mb-4">
               스캔 후 본인 모둠을 선택하면 바로 이어서 플레이할 수 있어요!
             </p>
             <div className="bg-white p-4 rounded-2xl inline-block">
               <QRCodeSVG value={joinUrl} size={220} />
             </div>
-            <div className="mt-3 text-xs font-mono text-amber-200 break-all">{joinUrl}</div>
+            <div className="mt-3 text-xs font-mono text-[#7a5a3a] break-all">{joinUrl}</div>
           </div>
         </div>
       )}
     </div>
+  );
+};
+
+/** 출발 순서 정하기: 신호등을 보고 누르는 반응 대결 */
+const OrderGameCard: React.FC<{ room: RoomState }> = ({ room }) => {
+  const og = room.orderGame!;
+  const lamp = (on: boolean, color: string) => (
+    <div
+      className="w-24 h-24 md:w-28 md:h-28 rounded-full border-[6px] border-[#1a1410] transition-all duration-100"
+      style={{
+        background: on ? `radial-gradient(circle at 35% 30%, #fff 0%, ${color} 38%, ${color} 100%)` : 'radial-gradient(circle at 35% 30%, #5b524b, #26201c)',
+        boxShadow: on ? `0 0 60px 14px ${color}, inset 0 -8px 14px rgba(0,0,0,.25)` : 'inset 0 6px 12px rgba(0,0,0,.7)',
+      }}
+    />
+  );
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 80, rotateX: 40 }}
+      animate={{ opacity: 1, y: 0, rotateX: 0 }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+      className="card-frame w-full max-w-[900px] relative pointer-events-auto"
+    >
+      <div className="card-face p-7 flex flex-col items-center gap-5 text-center">
+        <div className="ribbon rounded-xl px-8 py-2 font-display text-3xl">출발 순서 정하기 · 번개 반응 대결</div>
+        {og.phase !== 'result' ? (
+          <>
+            <div className="wood-plate flex gap-5 px-7 py-5 !rounded-[40px]">
+              {lamp(og.phase === 'ready', '#ff3b30')}
+              {lamp(og.phase === 'wait', '#ffb300')}
+              {lamp(og.phase === 'go', '#22d35e')}
+            </div>
+            <div className={`font-display text-7xl ${og.phase === 'go' ? 'text-emerald-600' : 'text-[#3b2440]'}`}>
+              {og.phase === 'go' ? '지금 눌러!!' : og.phase === 'wait' ? '기다려...' : '준비!'}
+            </div>
+            <p className="text-2xl font-bold">
+              <b className="text-emerald-700">초록불</b>이 켜지면 폰 버튼을 누르세요. 미리 누르면 맨 뒤로 가요!
+            </p>
+            <div className="flex flex-wrap justify-center gap-2.5">
+              {room.teams.map((t) => {
+                const ms = og.presses[t.id];
+                const foul = og.fouls.includes(t.id);
+                return (
+                  <span key={t.id} className={`slat px-3 py-1.5 text-xl font-display ${ms !== undefined ? 'on' : ''}`} style={{ borderLeft: `7px solid ${t.color}` }}>
+                    {t.name} {foul ? '· 부정 출발' : ms !== undefined ? `· ${(ms / 1000).toFixed(2)}초` : ''}
+                  </span>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-col gap-2 w-full max-w-lg">
+            {og.order.map((id, i) => {
+              const t = room.teams.find((x) => x.id === id);
+              if (!t) return null;
+              const ms = og.presses[id];
+              return (
+                <motion.div
+                  key={id}
+                  initial={{ x: -60, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ delay: i * 0.2, type: 'spring', stiffness: 260, damping: 20 }}
+                  className={`slat flex items-center gap-4 px-4 py-1.5 ${i === 0 ? 'on' : ''}`}
+                  style={{ borderLeft: `8px solid ${t.color}` }}
+                >
+                  <span className="font-display text-3xl w-8">{i + 1}</span>
+                  <Token src={t.avatar} color={t.color} className="w-12" />
+                  <span className="font-display text-2xl flex-1 text-left truncate">{t.name}</span>
+                  <span className="text-lg font-bold text-[#7a5a3a]">{og.fouls.includes(id) ? '부정 출발' : ms !== undefined ? `${(ms / 1000).toFixed(2)}초` : '추첨'}</span>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </motion.div>
   );
 };

@@ -5,6 +5,7 @@ import { Smartphone, Volume2, VolumeX, Music, Globe, Loader2 } from 'lucide-reac
 import { NetworkInfo, RoomState } from '../types';
 import { soundEngine } from '../soundEngine';
 import { HeroArt } from './art';
+import { Token } from './bits';
 import { P2P } from '../net/mode';
 import { viewUrl } from '../routes';
 
@@ -28,20 +29,13 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
 
   return (
     <div className="min-h-screen w-full table-wood text-white flex flex-col overflow-hidden relative select-none">
-      {/* Hero Backdrop Banner */}
-      <div className="relative w-full h-44 md:h-52 overflow-hidden shrink-0 shadow-[0_8px_0_rgba(0,0,0,0.25)]">
-        <HeroArt className="absolute inset-0" title={false} />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#3b2440]/85 via-[#3b2440]/45 to-transparent" />
+      <div className="relative w-full h-[23vh] min-h-[140px] overflow-hidden shrink-0 border-b-[7px] border-[#3a1d09] shadow-[0_10px_24px_rgba(0,0,0,0.5)]">
+        <HeroArt className="absolute inset-0 [&>img]:object-[50%_72%]" title={false} />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#1c0d05]/90 via-[#1c0d05]/35 to-transparent" />
         <div className="absolute inset-0 flex items-center justify-between px-6 md:px-10">
-          <div className="flex flex-col">
-            <div className="ribbon inline-flex items-center gap-2 font-display text-sm md:text-base px-4 py-1 rounded-full w-fit shadow-lg mb-2">
-              <span>🎉 우리 반 보드게임 동아리 대축제</span>
-              <span className="font-sans font-black">방 코드 {room.roomCode}</span>
-            </div>
-            <h1 className="title-stamp text-5xl md:text-7xl font-display">주사위 랠리</h1>
-            <p className="text-sm md:text-lg text-amber-100/95 font-medium mt-1 drop-shadow">
-              모둠 대표 스마트폰 1대로 QR코드를 스캔하고, 우리 모둠 이름을 입력해 입장하세요!
-            </p>
+          <div className="flex flex-col items-start">
+            <h1 className="title-stamp text-5xl md:text-7xl font-display leading-none">주사위 랠리</h1>
+            <div className="ribbon mt-3 font-display text-xl md:text-2xl px-5 py-1.5 rounded-xl">방 코드 {room.roomCode}</div>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -50,7 +44,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
                 soundEngine.unlock();
                 setMuted(soundEngine.toggleMute());
               }}
-              className="btn-toy bg-[#3b2440]/85 hover:bg-[#3b2440] border-2 border-white/40 px-3.5 py-2.5 rounded-2xl flex items-center gap-2 text-sm"
+              className="btn-toy wood-plate px-3.5 py-2.5 rounded-2xl flex items-center gap-2 text-sm"
             >
               {muted ? <VolumeX className="w-5 h-5 text-rose-400" /> : <Volume2 className="w-5 h-5 text-emerald-400" />}
               <span>{muted ? '음소거' : '사운드 ON'}</span>
@@ -60,7 +54,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
                 soundEngine.unlock();
                 setBgmOn(soundEngine.toggleBgm());
               }}
-              className="btn-toy bg-[#3b2440]/85 hover:bg-[#3b2440] border-2 border-white/40 px-3.5 py-2.5 rounded-2xl flex items-center gap-2 text-sm"
+              className="btn-toy wood-plate px-3.5 py-2.5 rounded-2xl flex items-center gap-2 text-sm"
             >
               <Music className={`w-5 h-5 ${bgmOn && !muted ? 'text-amber-300' : 'text-slate-400'}`} />
               <span>BGM</span>
@@ -70,10 +64,10 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
       </div>
 
       {/* Main 2-Column Student Stage Lobby */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-5 md:p-8 max-w-[1680px] w-full mx-auto overflow-y-auto">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-4 md:p-6 max-w-[1680px] w-full mx-auto overflow-y-auto">
         {/* LEFT: Giant Scannable QR Station */}
         <div className="lg:col-span-4 flex flex-col justify-center">
-          <div className="paper-card p-6 flex flex-col items-center text-center">
+          <div className="paper-card p-4 flex flex-col items-center text-center">
             <div className="flex items-center gap-2 text-[#3b2440] font-display text-3xl mb-1">
               <Smartphone className="w-7 h-7" />
               <span>모둠 대표 QR 입장</span>
@@ -90,9 +84,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
                 <div className="text-xs text-slate-400">잠시만 기다려주세요 (약 3초)</div>
               </div>
             ) : (
-              <div className="bg-white p-4 rounded-3xl shadow-md border-4 border-[#3b2440]">
-                <QRCodeSVG value={joinUrl} size={240} level="M" includeMargin={false} />
-              </div>
+              <div className="brass p-3 rounded-3xl"><div className="bg-white p-4 rounded-2xl">
+                <QRCodeSVG value={joinUrl} size={212} level="M" includeMargin={false} />
+              </div></div>
             )}
 
             <div className="mt-4 w-full">
@@ -117,7 +111,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
         <div className="lg:col-span-8 flex flex-col gap-5 justify-center">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <h2 className="text-3xl md:text-4xl font-display flex items-center gap-3 [text-shadow:0_3px_0_rgba(0,0,0,0.35)]">
-              <span>🏆 참가 모둠 현황</span>
+              <span>참가 모둠</span>
               <span className="bg-[#fff7e3] text-[#3b2440] text-xl px-4 py-1 rounded-full [text-shadow:none] shadow-md">
                 {connectedCount} / {room.teams.length} 모둠 입장 완료!
               </span>
@@ -136,15 +130,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
                   className={`paper-card p-4 flex items-center gap-4 ${team.connected ? '' : 'opacity-70 grayscale-[35%]'}`}
                   style={{ borderLeft: `12px solid ${team.color}` }}
                 >
-                  <div
-                    className="pawn w-20 h-20 shrink-0"
-                  >
-                    <img src={team.avatar} alt={team.name} className="w-full h-full rounded-full object-cover border-4 bg-white" style={{ borderColor: team.color }} />
-                  </div>
+                  <Token src={team.avatar} alt={team.name} color={team.color} className="w-20 shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold uppercase tracking-wider opacity-80" style={{ color: team.color }}>
-                      TEAM {idx + 1}
-                    </div>
+                    <div className="text-sm font-bold text-[#7a5a3a]">{idx + 1}번 자리</div>
                     <div className="font-display text-2xl text-[#3b2440] truncate">{team.name}</div>
                     <div className="mt-1.5">
                       {team.connected ? (
@@ -155,7 +143,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
                       ) : (
                         <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-[#efe3c6] text-[#7a5a3a] border border-[#e2d2ad] px-2.5 py-0.5 rounded-full">
                           <span className="w-2 h-2 rounded-full bg-slate-400" />
-                          QR 입장 대기 중...
+                          대기 중
                         </span>
                       )}
                     </div>
@@ -166,7 +154,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
           </div>
 
           <div className="ribbon rounded-2xl p-4 text-center font-display text-xl">
-            ✨ 모든 모둠이 입장하면 선생님 화면에서 게임을 시작합니다!
+            모든 모둠이 들어오면 선생님이 게임을 시작합니다!
           </div>
         </div>
       </div>

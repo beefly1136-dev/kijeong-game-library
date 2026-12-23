@@ -1,778 +1,482 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Timer } from 'lucide-react';
-import { ActiveEvent, RoomState, RpsChoice } from '../types';
-import { MINIGAME_INFO } from '../minigames';
+import confetti from 'canvas-confetti';
+import { ActiveEvent, QUIZ_POINTS, RoomState, RpsChoice } from '../types';
 import { TileIcon } from './art';
+import { SunBurst, TimeBar, Token } from './bits';
+import { Chest, Hand } from './gameArt';
+import { TeamChips, TvMinigame } from './TvMinigame';
+import { MINIGAME_INFO } from '../minigames';
 
 interface EventPopupProps {
   room: RoomState;
   event: ActiveEvent;
 }
 
-const RPS_EMOJI: Record<RpsChoice, { icon: string; label: string }> = {
-  rock: { icon: '✊', label: '바위' },
-  scissors: { icon: '✌️', label: '가위' },
-  paper: { icon: '✋', label: '보' },
-};
+const HAND_LABEL: Record<RpsChoice, string> = { rock: '바위', scissors: '가위', paper: '보' };
 
 /** 이벤트 카드 머리띠 색 */
 const EVENT_COLORS: Record<ActiveEvent['type'], [string, string]> = {
-  quiz: ['#3b82f6', '#1d4ed8'],
-  rps: ['#f87171', '#dc2626'],
-  steal: ['#8b5cf6', '#6d28d9'],
-  bonus: ['#facc15', '#ca8a04'],
-  minigame: ['#fb923c', '#ea580c'],
-  offline: ['#f472b6', '#db2777'],
-  island: ['#22d3ee', '#0891b2'],
-  roulette: ['#c084fc', '#9333ea'],
+  quiz: ['#4b8df0', '#1b49b4'],
+  rps: ['#f47366', '#b62020'],
+  steal: ['#9a6cf0', '#5320a8'],
+  bonus: ['#f7c63a', '#b87405'],
+  minigame: ['#fb9a45', '#c64a08'],
+  offline: ['#f57ab8', '#b91c63'],
+  island: ['#3cc8dc', '#0a738c'],
+  roulette: ['#b678f5', '#6f1fb8'],
 };
 
-export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
-  const actorTeam = room.teams.find((t) => t.id === event.teamId);
-  const timeLeft = 'timeLeft' in event ? event.timeLeft ?? 0 : 0;
-  const showTimer =
-    timeLeft > 0 &&
-    event.phase !== 'result' &&
-    event.phase !== 'ready' &&
-    !(event.type === 'quiz' && event.phase === 'choose_level');
-  const teamName = (id: string) => room.teams.find((t) => t.id === id)?.name ?? '';
-  const doneChips = (done: (id: string) => boolean, doneLabel = '✅ 완료', waitLabel = '⏳ 고민중') => (
-    <div className="flex flex-wrap justify-center gap-2">
-      {room.teams.map((t) => (
-        <div
-          key={t.id}
-          className={`px-3 py-1.5 rounded-2xl border-2 flex items-center gap-2 ${done(t.id) ? 'bg-emerald-500/25 border-emerald-400' : 'bg-slate-800 border-white/15'}`}
-        >
-          <img src={t.avatar} alt={t.name} className="w-8 h-8 rounded-full object-cover bg-white/80" />
-          <span className="font-display text-base">{t.name}</span>
-          <span className="text-xs font-bold">{done(t.id) ? doneLabel : waitLabel}</span>
-        </div>
-      ))}
+const Msg: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <motion.div
+    initial={{ scale: 0.6, opacity: 0 }}
+    animate={{ scale: 1, opacity: 1 }}
+    transition={{ type: 'spring', stiffness: 260, damping: 15 }}
+    className="ribbon self-center rounded-2xl px-8 py-3 font-display text-3xl leading-snug text-center max-w-full"
+  >
+    {children}
+  </motion.div>
+);
+
+const Bets: React.FC<{ room: RoomState; bets: Record<string, unknown>; winners?: string[] }> = ({ room, bets, winners }) => {
+  const n = Object.keys(bets).length;
+  if (n === 0) return null;
+  return (
+    <div className="font-display text-xl text-[#7a5a3a] text-center">
+      🔮 예측한 모둠 {n}곳
+      {winners && winners.length > 0 && <b className="text-[#15803d]"> · 적중: {winners.map((id) => room.teams.find((t) => t.id === id)?.name).join(', ')}</b>}
     </div>
   );
+};
 
-  const BetLine = ({ count, winners }: { count: number; winners?: string[] }) =>
-    count > 0 ? (
-      <div className="text-base text-slate-200">
-        🔮 예측 참여 {count}개 모둠
-        {winners && winners.length > 0 && (
-          <span className="text-emerald-300 font-bold"> · 적중: {winners.map(teamName).join(', ')}</span>
-        )}
-      </div>
-    ) : null;
+const Options: React.FC<{ options: string[]; answer?: number }> = ({ options, answer }) => (
+  <div className="grid grid-cols-2 gap-3">
+    {options.map((opt, i) => {
+      const hit = answer === i;
+      return (
+        <motion.div
+          key={i}
+          initial={{ y: 24, opacity: 0 }}
+          animate={{ y: 0, opacity: answer !== undefined && !hit ? 0.5 : 1, scale: hit ? [1, 1.07, 1.03] : 1 }}
+          transition={{ delay: answer === undefined ? 0.1 + i * 0.08 : 0 }}
+          className="slat px-4 py-3.5 flex items-center gap-4"
+          style={hit ? { backgroundColor: '#bdf0c8', boxShadow: 'inset 0 0 0 4px #1f9d4d, 0 0 30px rgba(40,190,90,.6)' } : undefined}
+        >
+          <span className="brass w-12 h-12 rounded-full flex items-center justify-center font-display text-2xl shrink-0">{hit ? '✔' : i + 1}</span>
+          <span className="font-display text-[28px] leading-tight break-keep">{opt}</span>
+        </motion.div>
+      );
+    })}
+  </div>
+);
+
+export const EventPopup: React.FC<EventPopupProps> = ({ room, event }) => {
+  const actor = room.teams.find((t) => t.id === event.teamId);
+  const timeLeft = 'timeLeft' in event ? event.timeLeft ?? 0 : 0;
+  const running =
+    event.phase !== 'result' && event.phase !== 'ready' && event.phase !== 'countdown' && !(event.type === 'quiz' && event.phase === 'choose_level');
+  const showTimer = 'timeLeft' in event && running && timeLeft > 0;
+
+  // 막대 길이는 이 단계에서 본 가장 큰 남은 시간을 기준으로 합니다.
+  const stepKey = `${event.type}-${event.phase}-${event.type === 'minigame' ? `${event.oxRound ?? ''}${event.oxStep ?? ''}${event.caveRound ?? ''}${event.caveStep ?? ''}` : ''}`;
+  const total = useRef({ key: '', max: 0 });
+  if (total.current.key !== stepKey) total.current = { key: stepKey, max: timeLeft };
+  total.current.max = Math.max(total.current.max, timeLeft);
+
+  // 좋은 결과에는 색종이
+  const good =
+    event.phase === 'result' &&
+    ((event.type === 'quiz' && event.awards.length > 0) ||
+      (event.type === 'rps' && event.outcome === 'win') ||
+      event.type === 'bonus' ||
+      event.type === 'roulette' ||
+      (event.type === 'island' && event.escaped) ||
+      (event.type === 'offline' && event.resultMessage.length > 0) ||
+      (event.type === 'minigame' && event.rankings.some((r) => r.delta > 0)));
+  useEffect(() => {
+    if (!good) return;
+    const shoot = (x: number, angle: number) =>
+      void confetti({ particleCount: 70, spread: 62, startVelocity: 48, angle, origin: { x, y: 0.8 }, colors: ['#ffd24a', '#ff5f6d', '#3fc1a5', '#4b8df0', '#ffffff'], disableForReducedMotion: true });
+    shoot(0.05, 60);
+    shoot(0.72, 120);
+  }, [good]);
+
   const [c1, c2] = EVENT_COLORS[event.type];
+  const title = event.type === 'minigame' ? MINIGAME_INFO[event.gameKind].title : event.tileTitle;
+
+  // 화면 높이에 맞춰 카드 전체를 줄이거나 키웁니다(노트북 720p ~ TV 4K).
+  const [zoom, setZoom] = useState(1);
+  useEffect(() => {
+    const fit = () => setZoom(Math.max(0.6, Math.min(2.2, Math.min(window.innerHeight / 900, window.innerWidth / 1500))));
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
 
   return (
     <motion.div
-      initial={{ scale: 0.86, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      exit={{ scale: 0.9, opacity: 0 }}
-      className="w-full h-full card-frame flex flex-col"
+      initial={{ scale: 0.25, rotateY: 180, y: 220, opacity: 0 }}
+      animate={{ scale: 1, rotateY: 0, y: 0, opacity: 1 }}
+      exit={{ scale: 0.5, y: -160, rotate: 8, opacity: 0 }}
+      transition={{ type: 'spring', stiffness: 130, damping: 17 }}
+      style={{ transformPerspective: 1600, zoom }}
+      className="card-frame relative w-full max-w-[1120px] max-h-full flex flex-col pointer-events-auto"
     >
       <div className="card-face flex-1 min-h-0 overflow-hidden flex flex-col">
-      {/* 카드 머리띠 */}
-      <div
-        className="relative h-28 md:h-32 shrink-0 overflow-hidden"
-        style={{
-          background: `radial-gradient(circle at 85% 50%, rgba(255,255,255,0.35), transparent 45%), repeating-linear-gradient(135deg, rgba(255,255,255,0.10) 0 14px, transparent 14px 28px), linear-gradient(135deg, ${c1}, ${c2})`,
-          boxShadow: 'inset 0 -4px 0 rgba(0,0,0,0.18)',
-        }}
-      >
-        <div className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 rotate-[8deg] opacity-95 drop-shadow-[0_6px_0_rgba(0,0,0,0.2)]">
-          <TileIcon type={event.type} size={110} />
-        </div>
-        <div className="absolute inset-0 px-5 pr-36 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            {actorTeam && (
-              <img
-                src={actorTeam.avatar}
-                alt={actorTeam.name}
-                className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-xl bg-white"
-                style={{ outline: `3px solid ${actorTeam.color}` }}
-              />
-            )}
-            <div>
-              <div className="flex items-center gap-2">
-                <span
-                  className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-[#3b2440]"
-                >
-                  {actorTeam?.name}
-                </span>
-                {room.feverTime && (
-                  <span className="text-xs font-black bg-gradient-to-r from-pink-500 to-amber-400 text-white px-2.5 py-0.5 rounded-full animate-pulse">
-                    🔥 피버 2배!
-                  </span>
-                )}
-              </div>
-              <h2 className="font-display text-3xl md:text-4xl text-white mt-0.5 [text-shadow:0_3px_0_rgba(0,0,0,0.28)]">{event.tileTitle}</h2>
+        {/* 카드 머리띠 */}
+        <div
+          className="relative h-[104px] shrink-0 overflow-hidden m-[7px] mb-0 rounded-t-[14px] flex items-center gap-4 px-5"
+          style={{
+            background: `var(--grain-paper), radial-gradient(circle at 82% 40%, rgba(255,255,255,0.45), transparent 42%), repeating-linear-gradient(135deg, rgba(255,255,255,0.10) 0 14px, transparent 14px 28px), linear-gradient(180deg, ${c1}, ${c2})`,
+            boxShadow: 'inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -4px 0 rgba(0,0,0,0.25), 0 3px 0 #d9a441',
+          }}
+        >
+          {actor && <Token src={actor.avatar} alt={actor.name} color={actor.color} className="w-[78px] shrink-0" />}
+          <div className="flex-1 min-w-0 text-white">
+            <div className="font-display text-xl leading-tight text-white/95 truncate">
+              {actor?.name}
+              {room.feverTime && <span className="ml-2 brass rounded-md px-2 text-base">피버 2배</span>}
             </div>
+            <h2 className="font-display text-[42px] leading-tight truncate [text-shadow:0_3px_0_rgba(0,0,0,0.35)]">{title}</h2>
           </div>
-
-          {showTimer && (
-            <div className="flex items-center gap-2 bg-slate-950/85 border-2 border-amber-400 px-4 py-2 rounded-2xl">
-              <Timer className={`w-6 h-6 ${timeLeft <= 5 ? 'text-rose-400 animate-bounce' : 'text-amber-300'}`} />
-              <span className={`font-display text-3xl ${timeLeft <= 5 ? 'text-rose-400' : 'text-amber-300'}`}>{timeLeft}초</span>
-            </div>
-          )}
-          {event.phase === 'result' && typeof room.autoNextIn === 'number' && (
-            <div className="bg-slate-950/85 border-2 border-white/30 px-3 py-1.5 rounded-2xl font-display text-lg text-slate-200">
-              {room.paused ? '⏸️ 멈춤' : `⏭️ ${room.autoNextIn}초 뒤 다음 차례`}
+          {showTimer ? (
+            <motion.div
+              key={timeLeft <= 5 ? timeLeft : 'calm'}
+              animate={timeLeft <= 5 ? { scale: [1.25, 1] } : {}}
+              className="brass w-[84px] h-[84px] rounded-full p-1.5 shrink-0"
+            >
+              <div className={`w-full h-full rounded-full bg-[#fffaf0] shadow-[inset_0_3px_8px_rgba(0,0,0,0.4)] flex items-center justify-center font-display text-[40px] ${timeLeft <= 5 ? 'text-[#d62828]' : 'text-[#3b2440]'}`}>
+                {timeLeft}
+              </div>
+            </motion.div>
+          ) : event.phase === 'result' && typeof room.autoNextIn === 'number' ? (
+            <div className="wood-plate !rounded-xl px-4 py-2 font-display text-xl shrink-0">{room.paused ? '⏸ 멈춤' : `${room.autoNextIn}초 뒤 다음 차례`}</div>
+          ) : (
+            <div className="shrink-0 rotate-[8deg] drop-shadow-[0_6px_4px_rgba(0,0,0,0.35)]">
+              <TileIcon type={event.type} size={88} />
             </div>
           )}
         </div>
-      </div>
-
-      {/* Event Stage Body (Pure Student Display) */}
-      <div className="flex-1 p-4 md:p-5 overflow-y-auto flex flex-col justify-center gap-3">
-        {/* 1. SPEED / NONSENSE QUIZ */}
-        {event.type === 'quiz' && event.phase === 'choose_level' && (
-          <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
-            <div className="font-display text-3xl text-sky-200">📚 {actorTeam?.name} 퀴즈 난이도 고르는 중...</div>
-            <div className="grid grid-cols-2 gap-4 w-full max-w-2xl">
-              <div className="bg-emerald-500/20 border-2 border-emerald-400 rounded-2xl p-4">
-                <div className="font-display text-2xl text-emerald-200">😊 쉬움 · 객관식</div>
-                <div className="text-sm text-slate-200 mt-1">차례 모둠 +150 · 다른 모둠 +50</div>
-              </div>
-              <div className="bg-rose-500/20 border-2 border-rose-400 rounded-2xl p-4">
-                <div className="font-display text-2xl text-rose-200">🔥 어려움 · 넌센스</div>
-                <div className="text-sm text-slate-200 mt-1">차례 모둠 +300 · 다른 모둠 +100</div>
-              </div>
-            </div>
-            <p className="text-base text-amber-200">
-              모든 모둠이 함께 풀어요! 차례 모둠이 연속으로 맞히면 보너스
-              {(actorTeam?.quizStreak ?? 0) > 0 && ` (지금 🔥${actorTeam?.quizStreak}연속)`}
-            </p>
+        {showTimer && (
+          <div className="px-6 pt-3">
+            <TimeBar left={timeLeft} total={total.current.max} />
           </div>
         )}
-        {event.type === 'quiz' && event.quiz && (() => {
-          const quiz = event.quiz;
-          const submitted = Object.keys(event.answers);
-          return (
-            <div className="flex-1 flex flex-col justify-center gap-3">
-              <div className="bg-white/10 border border-sky-400/40 rounded-2xl p-5 text-center">
-                <span
-                  className={`inline-block text-xs font-bold px-3 py-0.5 rounded-full mb-2 ${
-                    quiz.inputType === 'text' ? 'bg-amber-400 text-slate-950' : 'bg-sky-400 text-slate-950'
-                  }`}
+
+        <div className="flex-1 min-h-[300px] px-7 py-5 overflow-y-auto overflow-x-hidden [scrollbar-width:none] flex flex-col justify-center gap-4">
+          {event.type === 'quiz' && <QuizBody room={room} event={event} />}
+          {event.type === 'rps' && <RpsBody room={room} event={event} />}
+          {event.type === 'steal' && <StealBody room={room} event={event} />}
+
+          {event.type === 'bonus' && (
+            <div className="flex flex-col items-center gap-3 text-center">
+              <div className="relative flex items-center justify-center">
+                {event.phase === 'result' && <SunBurst className="w-[400px] h-[400px]" />}
+                <motion.div
+                  className="relative"
+                  animate={event.phase === 'opening' ? { rotate: [0, -3, 3, -2, 0], y: [0, -8, 0] } : { scale: [1.25, 1] }}
+                  transition={event.phase === 'opening' ? { duration: 1.3, repeat: Infinity } : { type: 'spring' }}
                 >
-                  {quiz.inputType === 'text' ? '⌨️ 넌센스 주관식 · ' : '🔢 객관식 · '}
-                  {quiz.category}
-                </span>
-                <p className="font-display text-2xl md:text-3xl leading-snug text-white">{quiz.question}</p>
+                  <Chest open={event.phase === 'result'} className="w-72" />
+                </motion.div>
               </div>
-
-              {quiz.inputType === 'text' ? (
-                event.phase === 'result' && (
-                  <div className="bg-slate-800/80 border-2 border-amber-300/40 rounded-2xl p-4 text-center">
-                    <div className="text-sm text-slate-300">정답 공개</div>
-                    <div className="font-display text-4xl text-emerald-300">"{quiz.acceptedAnswers?.[0]}"</div>
-                  </div>
-                )
-              ) : (
-                <div className="grid grid-cols-2 gap-2.5">
-                  {(quiz.options ?? []).map((opt, idx) => {
-                    const isAnswer = event.phase === 'result' && idx === quiz.answerIndex;
-                    return (
-                      <div
-                        key={idx}
-                        className={`text-left px-4 py-3.5 rounded-2xl border-2 font-bold text-lg flex items-center gap-3 ${
-                          isAnswer
-                            ? 'bg-emerald-500 border-emerald-200 text-slate-950 scale-[1.02]'
-                            : 'bg-slate-800/90 border-white/15 text-white'
-                        }`}
-                      >
-                        <span className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center font-display shrink-0">
-                          {idx + 1}
-                        </span>
-                        <span className="leading-tight">{opt}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* 모둠별 제출 현황 / 결과 */}
-              <div className="flex flex-wrap justify-center gap-2">
-                {room.teams.map((t) => {
-                  const a = event.answers[t.id];
-                  const award = event.awards.filter((x) => x.teamId === t.id).reduce((sum, x) => sum + x.delta, 0);
-                  const label =
-                    event.phase === 'answering'
-                      ? a
-                        ? '✅ 제출'
-                        : '…'
-                      : a?.correct
-                      ? `⭕ +${award}`
-                      : a
-                      ? `❌${a.text ? ` ${a.text}` : ''}`
-                      : '—';
-                  return (
-                    <div
-                      key={t.id}
-                      className={`px-3 py-1.5 rounded-full border-2 text-sm font-bold flex items-center gap-1.5 ${
-                        event.phase === 'result' && a?.correct ? 'bg-emerald-500/30' : 'bg-slate-800/90'
-                      }`}
-                      style={{ borderColor: t.color }}
-                    >
-                      <span>{t.id === event.teamId ? '🎯 ' : ''}{t.name}</span>
-                      <span className="text-white/90">{label}</span>
-                    </div>
-                  );
-                })}
-              </div>
-              {event.phase === 'answering' && (
-                <div className="text-center text-base text-sky-200">
-                  📱 모든 모둠이 폰으로 한 번씩 답해요! ({submitted.length}/{room.teams.length} 제출)
-                </div>
-              )}
-
-              {event.phase === 'result' && (
-                <div className="p-3.5 rounded-2xl text-center font-display text-2xl bg-amber-500/20 text-amber-100 border border-amber-400">
-                  {event.resultMessage}
-                </div>
-              )}
-            </div>
-          );
-        })()}
-
-        {/* 2. TEACHER RPS */}
-        {event.type === 'rps' && (
-          <div className="flex-1 flex flex-col justify-center gap-4">
-            <div className="grid grid-cols-3 items-center gap-3 text-center">
-              <div className="bg-white/10 rounded-3xl p-4 border-2" style={{ borderColor: actorTeam?.color }}>
-                <div className="font-display text-xl mb-2" style={{ color: actorTeam?.color }}>
-                  {actorTeam?.name}
-                </div>
-                <div className="text-7xl my-2">
-                  {event.phase === 'result' && event.teamChoice
-                    ? RPS_EMOJI[event.teamChoice].icon
-                    : event.teamChoice
-                    ? '🔒'
-                    : '🤔'}
-                </div>
-                <div className="text-sm text-slate-300">
-                  {event.phase === 'result' && event.teamChoice
-                    ? RPS_EMOJI[event.teamChoice].label
-                    : event.teamChoice
-                    ? '선택 완료!'
-                    : '모둠 폰에서 선택 중...'}
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center">
-                <div className="font-display text-5xl text-amber-400 drop-shadow">VS</div>
-                {event.phase === 'reveal' && (
-                  <div className="mt-2 font-display text-2xl text-pink-300 animate-bounce">가위~ 바위~ 보!!</div>
-                )}
-                {event.phase === 'choosing' && (
-                  <div className="mt-3 text-xs text-slate-200 bg-slate-800/90 px-3 py-2 rounded-xl border border-white/10">
-                    🔮 관전 모둠 승패 베팅 중!
-                    <div className="text-amber-300 font-bold mt-0.5">{Object.keys(event.bets).length}모둠 참여</div>
-                  </div>
-                )}
-              </div>
-
-              <div className="bg-white/10 rounded-3xl p-4 border-2 border-amber-400">
-                <div className="font-display text-xl text-amber-300 mb-2">👨‍🏫 선생님</div>
-                <div className="text-7xl my-2">
-                  {event.phase === 'result' && event.teacherChoice
-                    ? RPS_EMOJI[event.teacherChoice].icon
-                    : event.teacherChoice
-                    ? '🔒'
-                    : '😎'}
-                </div>
-                <div className="text-sm text-slate-300">
-                  {event.phase === 'result' && event.teacherChoice
-                    ? RPS_EMOJI[event.teacherChoice].label
-                    : event.teacherChoice
-                    ? '비밀 선택 완료!'
-                    : '선생님 고민 중...'}
-                </div>
-              </div>
-            </div>
-
-            {event.phase === 'result' && (
-              <div className="bg-amber-400/20 border-2 border-amber-400 rounded-2xl p-4 text-center font-display text-2xl text-amber-200">
-                {event.resultMessage}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* 3. STEAL / CHANCE CARDS */}
-        {event.type === 'steal' && (
-          <div className="flex-1 flex flex-col justify-center gap-4">
-            {event.phase === 'pick_card' && (
-              <>
-                <p className="text-center font-display text-2xl text-purple-200">
-                  📱 모둠 대표 폰에서 3장의 찬스 카드 중 1장을 고르세요!
-                </p>
-                <div className="grid grid-cols-3 gap-4">
-                  {event.cards.map((c, idx) => (
-                    <div
-                      key={c.id}
-                      className="bg-gradient-to-b from-violet-500 to-purple-800 border-2 border-amber-300/70 rounded-3xl py-8 flex flex-col items-center gap-2 shadow-xl"
-                    >
-                      <span className="text-6xl">🃏</span>
-                      <span className="font-display text-2xl text-amber-200">카드 {idx + 1}</span>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {event.phase === 'pick_target' && (
-              <div className="bg-rose-500/20 border-2 border-rose-400 rounded-3xl p-6 text-center space-y-2">
-                <div className="text-6xl animate-bounce">😈</div>
-                <p className="font-display text-3xl text-rose-200">
-                  {actorTeam?.name}이(가) 점수를 빼앗을 모둠을 고르고 있어요!!
-                </p>
-                <p className="text-sm text-slate-200">방어막 아이템이 있는 모둠은 자동으로 막아냅니다!</p>
-              </div>
-            )}
-
-            {event.phase === 'result' && (
-              <div className="bg-purple-500/25 border-2 border-purple-300 rounded-3xl p-6 text-center font-display text-2xl md:text-3xl text-white">
-                {event.resultMessage}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* 4. BONUS CHEST */}
-        {event.type === 'bonus' && (
-          <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
-            {event.phase === 'opening' ? (
-              <div className="space-y-3">
-                <div className="text-7xl animate-bounce">🎁</div>
-                <p className="font-display text-3xl text-amber-200">
-                  ✨ {actorTeam?.name}, 대표 폰에서 보물 상자를 열어주세요!
-                </p>
-              </div>
-            ) : (
-              <motion.div
-                initial={{ scale: 0.7 }}
-                animate={{ scale: 1 }}
-                className="bg-gradient-to-br from-amber-400/25 to-yellow-500/20 border-2 border-amber-300 rounded-3xl p-6 max-w-lg w-full"
-              >
-                <Sparkles className="w-14 h-14 text-amber-300 mx-auto mb-2" />
-                <div className="font-display text-3xl text-amber-200">{event.rewardLabel}</div>
-              </motion.div>
-            )}
-            {event.phase === 'opening' && (
-              <p className="text-lg text-amber-100">다른 모둠은 폰에서 상자 속이 💰점수일지 🎒아이템일지 예측하세요! (적중 +60)</p>
-            )}
-            <BetLine count={Object.keys(event.bets ?? {}).length} winners={event.phase === 'result' ? event.betWinners : undefined} />
-          </div>
-        )}
-
-        {/* 5. ALL-TEAM MINIGAMES */}
-        {event.type === 'minigame' && (
-          <div className="flex-1 flex flex-col justify-center gap-3">
-            {event.phase === 'ready' && (
-              <div className="text-center space-y-3">
-                <div className="inline-block bg-orange-500 text-slate-950 font-display text-xl px-5 py-1 rounded-full">
-                  🔥 전 모둠 동시 참여 미니게임!
-                </div>
-                <h3 className="font-display text-4xl text-amber-300">
-                  {MINIGAME_INFO[event.gameKind].icon} {MINIGAME_INFO[event.gameKind].title}
-                </h3>
-                <p className="text-base md:text-lg text-slate-200 max-w-2xl mx-auto">{MINIGAME_INFO[event.gameKind].desc}</p>
-                <div className="text-sm text-amber-200 animate-pulse">선생님이 곧 미니게임을 시작합니다... 준비하세요!</div>
-              </div>
-            )}
-
-            {event.phase === 'playing' && (
-              <div className="space-y-3">
-                {event.gameKind === 'nunchi' && (
-                  <div className="text-center space-y-4">
-                    <div className="font-display text-3xl text-amber-300">
-                      📱 각 모둠 대표 폰에서 1 · 2 · 3번 중 하나를 선택하세요!
-                    </div>
-                    <div className="flex flex-wrap justify-center gap-3">
-                      {room.teams.map((t) => {
-                        const picked = Boolean(event.nunchiChoices[t.id]);
-                        return (
-                          <div
-                            key={t.id}
-                            className={`px-4 py-2.5 rounded-2xl border-2 flex items-center gap-2.5 ${
-                              picked ? 'bg-emerald-500/25 border-emerald-400' : 'bg-slate-800 border-white/15'
-                            }`}
-                          >
-                            <img src={t.avatar} alt={t.name} className="w-9 h-9 rounded-full object-cover" />
-                            <span className="font-display text-base">{t.name}</span>
-                            <span className="text-xs font-bold">{picked ? '✅ 완료' : '⏳ 고민중'}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {event.gameKind === 'tap_relay' && (
-                  <div className="space-y-2.5">
-                    <div className="text-center font-display text-2xl text-amber-300">
-                      📱 모둠 폰을 다 같이 연타하세요!!
-                    </div>
-                    {room.teams.map((t) => {
-                      const count = event.tapCounts[t.id] ?? 0;
-                      const pct = Math.min(100, (count / 120) * 100);
-                      return (
-                        <div key={t.id} className="flex items-center gap-3">
-                          <img src={t.avatar} alt={t.name} className="w-10 h-10 rounded-full object-cover border-2" style={{ borderColor: t.color }} />
-                          <div className="w-32 font-display text-base truncate">{t.name}</div>
-                          <div className="flex-1 h-8 bg-slate-800 rounded-full overflow-hidden border border-white/15">
-                            <motion.div
-                              className="h-full rounded-full"
-                              style={{ backgroundColor: t.color }}
-                              animate={{ width: `${Math.max(4, pct)}%` }}
-                              transition={{ duration: 0.12 }}
-                            />
-                          </div>
-                          <div className="w-16 text-right font-display text-xl text-amber-300">{count}</div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {event.gameKind === 'chosung' && event.chosung && (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-center gap-6 bg-slate-800/90 border-2 border-amber-400/60 rounded-3xl py-4 px-6">
-                      <div className="font-display text-6xl tracking-[0.25em] text-amber-300">
-                        {event.chosung.chosung}
-                      </div>
-                      <div className="text-left">
-                        <div className="font-display text-xl text-white">국어사전에 있는 2글자 낱말 많이 쓰기!</div>
-                        <div className="text-xs text-sky-300 mt-0.5">{event.chosung.hint}</div>
-                        {event.chosungLastNotice && (
-                          <div className="text-sm font-bold text-emerald-300 mt-1">{event.chosungLastNotice}</div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Live Word Count per Team */}
-                    <div className="flex flex-wrap justify-center gap-2">
-                      {room.teams.map((t) => {
-                        const cnt = event.chosungSubmissions.filter((s) => s.teamId === t.id).length;
-                        return (
-                          <div
-                            key={t.id}
-                            className="bg-white/10 border rounded-xl px-3 py-1.5 flex items-center gap-2"
-                            style={{ borderColor: t.color }}
-                          >
-                            <img src={t.avatar} alt={t.name} className="w-6 h-6 rounded-full object-cover" />
-                            <span className="font-display text-sm">{t.name}</span>
-                            <span className="font-display text-lg text-amber-300">{cnt}개</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Live Submitted Words Feed */}
-                    <div className="flex flex-wrap justify-center gap-2 max-h-28 overflow-y-auto p-1">
-                      {event.chosungSubmissions.slice(0, 18).map((sub) => {
-                        const t = room.teams.find((x) => x.id === sub.teamId);
-                        return (
-                          <motion.span
-                            key={sub.id}
-                            initial={{ scale: 0.5, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            className="px-3 py-1 rounded-full font-display text-base text-slate-950 shadow"
-                            style={{ backgroundColor: t?.color ?? '#FACC15' }}
-                          >
-                            {sub.word} <span className="text-xs opacity-75">({t?.name})</span>
-                          </motion.span>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {event.gameKind === 'timing' && (
-                  <div className="text-center space-y-4">
-                    <div className="font-display text-3xl text-amber-300">⏱️ 목표 시간: 정확히 {event.timingTarget}초!</div>
-                    <div className="font-display text-8xl text-white">?.??</div>
-                    <p className="text-lg text-slate-200">시계는 숨겼어요. 마음속으로 세다가 폰의 STOP을 누르세요!</p>
-                    {doneChips((id) => event.timingPresses?.[id] !== undefined, '✋ 멈춤', '⏳ 세는 중')}
-                  </div>
-                )}
-
-                {event.gameKind === 'number_guess' && (
-                  <div className="text-center space-y-4">
-                    <div className="font-display text-3xl text-amber-300">🔢 1부터 100 사이 비밀 숫자는?</div>
-                    <div className="font-display text-8xl text-white">❓</div>
-                    {doneChips((id) => event.guesses?.[id] !== undefined, '✅ 제출')}
-                  </div>
-                )}
-
-                {event.gameKind === 'quick_math' && (
-                  <div className="space-y-2.5">
-                    <div className="text-center font-display text-2xl text-amber-300">🧮 폰에 나오는 계산 문제 {event.mathProblems?.length ?? 5}개를 빨리 풀어요!</div>
-                    {room.teams.map((t) => {
-                      const n = event.mathProgress?.[t.id] ?? 0;
-                      const total = event.mathProblems?.length ?? 5;
-                      return (
-                        <div key={t.id} className="flex items-center gap-3">
-                          <img src={t.avatar} alt={t.name} className="w-10 h-10 rounded-full object-cover border-2 bg-white/80" style={{ borderColor: t.color }} />
-                          <div className="w-32 font-display text-base truncate">{t.name}</div>
-                          <div className="flex-1 flex gap-1.5">
-                            {Array.from({ length: total }, (_, i) => (
-                              <div key={i} className="flex-1 h-7 rounded-lg border border-white/20" style={{ background: i < n ? t.color : 'rgba(30,41,59,0.9)' }} />
-                            ))}
-                          </div>
-                          <div className="w-14 text-right font-display text-xl text-amber-300">{n}/{total}</div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {event.gameKind === 'balance' && event.balance && (
-                  <div className="text-center space-y-4">
-                    <div className="font-display text-3xl text-amber-300">⚖️ {event.balance.title}</div>
-                    <div className="grid grid-cols-2 gap-4 max-w-2xl mx-auto">
-                      <div className="bg-sky-600/80 rounded-3xl p-6 font-display text-3xl text-white border-4 border-white/30">{event.balance.a}</div>
-                      <div className="bg-rose-600/80 rounded-3xl p-6 font-display text-3xl text-white border-4 border-white/30">{event.balance.b}</div>
-                    </div>
-                    <p className="text-base text-slate-200">더 많은 모둠이 고를 쪽을 예상해서 골라요! (누가 뭘 골랐는지는 결과에서 공개)</p>
-                    {doneChips((id) => !!event.balanceVotes?.[id], '✅ 선택')}
-                  </div>
-                )}
-
-                {event.gameKind === 'lucky_box' && (
-                  <div className="text-center space-y-4">
-                    <div className="font-display text-3xl text-amber-300">🎁 먼저 찜한 모둠이 임자!</div>
-                    <div className="grid grid-cols-3 md:grid-cols-5 gap-3 max-w-3xl mx-auto">
-                      {Array.from({ length: event.boxCount ?? 6 }, (_, i) => {
-                        const ownerId = Object.entries(event.boxPicks ?? {}).find(([, b]) => b === i)?.[0];
-                        const owner = room.teams.find((t) => t.id === ownerId);
-                        return (
-                          <motion.div
-                            key={i}
-                            animate={owner ? { scale: [1, 1.12, 1] } : {}}
-                            className="aspect-square rounded-2xl flex flex-col items-center justify-center border-4 font-display text-white shadow-xl"
-                            style={{ background: owner ? owner.color : 'linear-gradient(180deg,#f59e0b,#b45309)', borderColor: 'rgba(255,255,255,0.5)' }}
-                          >
-                            <span className="text-5xl">🎁</span>
-                            <span className="text-base">{owner ? owner.name : `${i + 1}번`}</span>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {event.gameKind === 'ox_quiz' && event.oxQuestions && (
-                  <div className="space-y-2">
-                    {event.oxQuestions.map((q, i) => (
-                      <div key={i} className="bg-white/10 border border-white/15 rounded-2xl px-4 py-2.5 font-display text-xl text-white flex items-center gap-3">
-                        <span className="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center shrink-0">{i + 1}</span>
-                        <span>{q}</span>
-                      </div>
-                    ))}
-                    {doneChips((id) => !!event.oxAnswers?.[id], '✅ 제출')}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {event.phase === 'result' && (
-              <div className="space-y-3">
-                <div className="bg-orange-500/25 border-2 border-amber-400 rounded-2xl p-3.5 text-center font-display text-2xl text-amber-200">
-                  {event.resultMessage}
-                </div>
-                {event.gameKind === 'number_guess' && typeof event.secretNumber === 'number' && (
-                  <div className="text-center font-display text-7xl text-emerald-300">{event.secretNumber}</div>
-                )}
-                {event.gameKind === 'lucky_box' && event.boxValues && (
-                  <div className="grid grid-cols-3 md:grid-cols-5 gap-2 max-w-3xl mx-auto w-full">
-                    {event.boxValues.map((v, i) => {
-                      const ownerId = Object.entries(event.boxPicks ?? {}).find(([, b]) => b === i)?.[0];
-                      const owner = room.teams.find((t) => t.id === ownerId);
-                      return (
-                        <motion.div
-                          key={i}
-                          initial={{ rotateY: 90 }}
-                          animate={{ rotateY: 0 }}
-                          transition={{ delay: i * 0.12 }}
-                          className={`rounded-2xl py-2 text-center border-4 ${v > 0 ? 'bg-amber-300 text-slate-950' : v < 0 ? 'bg-rose-500 text-white' : 'bg-slate-600 text-white'}`}
-                          style={{ borderColor: owner?.color ?? 'transparent' }}
-                        >
-                          <div className="font-display text-2xl">{v > 0 ? `+${v}` : v === 0 ? '꽝' : v}</div>
-                          <div className="text-xs font-bold">{owner ? owner.name : `${i + 1}번`}</div>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                )}
-                {event.gameKind === 'ox_quiz' && event.oxQuestions && event.oxTruth && (
-                  <div className="space-y-1.5">
-                    {event.oxQuestions.map((q, i) => (
-                      <div key={i} className="bg-white/10 rounded-xl px-3 py-1.5 flex items-center gap-3 text-base">
-                        <span className={`font-display text-2xl w-8 text-center ${event.oxTruth![i] ? 'text-sky-300' : 'text-rose-300'}`}>
-                          {event.oxTruth![i] ? 'O' : 'X'}
-                        </span>
-                        <span className="text-white">{q}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {event.rankings.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {event.rankings.slice(0, 6).map((r) => {
-                      const t = room.teams.find((x) => x.id === r.teamId);
-                      if (!t) return null;
-                      return (
-                        <div key={r.teamId} className="bg-white/10 rounded-xl px-3 py-2 flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <img src={t.avatar} alt={t.name} className="w-9 h-9 rounded-full object-cover" />
-                            <div>
-                              <div className="font-display text-base">{t.name}</div>
-                              <div className="text-xs text-slate-300">{r.detail}</div>
-                            </div>
-                          </div>
-                          {r.delta > 0 && <span className="font-display text-lg text-emerald-300">+{r.delta}점</span>}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* 6. OFFLINE MISSION */}
-        {event.type === 'offline' && (
-          <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
-            <div className="bg-pink-500/20 border-2 border-pink-400/60 rounded-3xl p-6 max-w-xl w-full">
-              <div className="text-sm font-bold text-pink-300 uppercase tracking-wider mb-1">
-                🎤 모둠 전원 현장 미션 (성공 시 +{event.mission.reward * (room.feverTime ? 2 : 1)}점)
-              </div>
-              <h3 className="font-display text-3xl text-white mb-2">{event.mission.title}</h3>
-              <p className="text-base md:text-lg text-pink-100 leading-relaxed">{event.mission.description}</p>
-            </div>
-            {event.phase === 'result' ? (
-              <div className="font-display text-3xl text-amber-300">{event.resultMessage}</div>
-            ) : (
-              <div className="text-sm text-slate-300 animate-pulse">미션 수행 후 선생님이 성공 여부를 판정합니다!</div>
-            )}
-          </div>
-        )}
-
-        {/* 7. DESERTED ISLAND */}
-        {event.type === 'island' && event.phase === 'escape_quiz' && event.quiz && (
-          <div className="flex-1 flex flex-col justify-center gap-3">
-            <div className="text-center font-display text-2xl text-cyan-200">🏝️ 정답을 맞히면 바로 탈출해서 주사위를 굴려요!</div>
-            <div className="bg-white/10 border border-cyan-400/40 rounded-2xl p-5 text-center">
-              <p className="font-display text-2xl md:text-3xl leading-snug text-white">{event.quiz.question}</p>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              {(event.quiz.options ?? []).map((opt, idx) => (
-                <div key={idx} className="text-left px-4 py-3.5 rounded-2xl border-2 font-bold text-lg flex items-center gap-3 bg-slate-800/90 border-white/15 text-white">
-                  <span className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center font-display shrink-0">{idx + 1}</span>
-                  <span className="leading-tight">{opt}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        {event.type === 'island' && event.phase !== 'escape_quiz' && (
-          <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
-            <div className="text-7xl">{event.escaped ? '⛵🎉' : '🏝️🦀'}</div>
-            {event.dicePair && (
-              <div className="flex gap-3">
-                {event.dicePair.map((v, i) => (
-                  <div
-                    key={i}
-                    className="w-16 h-16 rounded-2xl bg-white text-slate-950 font-display text-4xl flex items-center justify-center shadow-xl border-4 border-amber-400"
-                  >
-                    {v}
-                  </div>
-                ))}
-              </div>
-            )}
-            <p className="font-display text-2xl text-cyan-200 max-w-lg">{event.resultMessage}</p>
-          </div>
-        )}
-
-        {/* 8. FORTUNE ROULETTE */}
-        {event.type === 'roulette' && (
-          <div className="flex-1 flex flex-col md:flex-row items-center justify-center gap-6">
-            <div className="relative w-56 h-56 md:w-64 md:h-64 shrink-0">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20 text-3xl drop-shadow">🔻</div>
-              <motion.svg
-                viewBox="0 0 200 200"
-                className="w-full h-full drop-shadow-2xl"
-                animate={{
-                  rotate:
-                    event.phase === 'spinning' || event.phase === 'result'
-                      ? 360 * 5 + (360 - ((event.winningIndex ?? 0) * 45 + 22.5))
-                      : 0,
-                }}
-                transition={{ duration: 3.4, ease: [0.14, 0.88, 0.22, 1] }}
-              >
-                <circle cx="100" cy="100" r="98" fill="#F59E0B" />
-                {event.segments.map((seg, i) => {
-                  const startAngle = (i * 45 - 90) * (Math.PI / 180);
-                  const endAngle = ((i + 1) * 45 - 90) * (Math.PI / 180);
-                  const x1 = 100 + 92 * Math.cos(startAngle);
-                  const y1 = 100 + 92 * Math.sin(startAngle);
-                  const x2 = 100 + 92 * Math.cos(endAngle);
-                  const y2 = 100 + 92 * Math.sin(endAngle);
-                  const midAngle = i * 45 + 22.5 - 90;
-                  return (
-                    <g key={seg.id}>
-                      <path
-                        d={`M100,100 L${x1},${y1} A92,92 0 0,1 ${x2},${y2} Z`}
-                        fill={seg.color}
-                        stroke="#FFF"
-                        strokeWidth="1.5"
-                      />
-                      <text
-                        x="100"
-                        y="100"
-                        fill="#FFFFFF"
-                        fontSize="7.5"
-                        fontWeight="bold"
-                        textAnchor="middle"
-                        transform={`rotate(${midAngle + 90}, 100, 100) translate(0, -60)`}
-                      >
-                        {seg.label.slice(0, 9)}
-                      </text>
-                    </g>
-                  );
-                })}
-                <circle cx="100" cy="100" r="18" fill="#FEF08A" stroke="#FFF" strokeWidth="3" />
-              </motion.svg>
-            </div>
-
-            <div className="flex flex-col items-center md:items-start gap-2 text-center md:text-left max-w-sm">
-              {event.phase === 'ready' && (
+              {event.phase === 'opening' ? (
                 <>
-                  <div className="font-display text-3xl text-purple-200">🎡 운명의 대역전 룰렛!</div>
-                  <p className="text-base text-slate-200">
-                    {actorTeam?.name} 대표 폰에서 룰렛 돌리기 버튼을 눌러주세요!
-                  </p>
-                  <p className="text-sm text-purple-200">다른 모둠은 폰에서 멈출 칸을 예측하세요! (적중 +150)</p>
+                  <p className="font-display text-4xl">{actor?.name}, 폰에서 보물 상자를 열어 주세요!</p>
+                  <p className="font-display text-2xl text-[#7a5a3a]">다른 모둠은 점수일지 아이템일지 예측! 적중하면 +60</p>
                 </>
+              ) : (
+                <Msg>{event.rewardLabel}</Msg>
               )}
-              <BetLine count={Object.keys(event.bets ?? {}).length} winners={event.phase === 'result' ? event.betWinners : undefined} />
-              {event.phase === 'spinning' && (
-                <div className="font-display text-4xl text-amber-300 animate-pulse">두구두구두구~!! 🥁</div>
-              )}
-              {event.phase === 'result' && (
-                <div className="bg-purple-500/25 border-2 border-amber-300 rounded-2xl p-4 font-display text-2xl text-amber-200">
-                  {event.resultMessage}
-                </div>
-              )}
+              <Bets room={room} bets={event.bets ?? {}} winners={event.phase === 'result' ? event.betWinners : undefined} />
             </div>
-          </div>
-        )}
+          )}
+
+          {event.type === 'minigame' && <TvMinigame room={room} ev={event} />}
+
+          {event.type === 'offline' && (
+            <div className="flex flex-col items-center gap-5 text-center">
+              <div className="slat p-7 w-full max-w-3xl rotate-[-1deg]">
+                <div className="brass inline-block rounded-lg px-4 py-1 font-display text-xl">성공하면 +{event.mission.reward * (room.feverTime ? 2 : 1)}점</div>
+                <h3 className="font-display text-5xl mt-3">{event.mission.title}</h3>
+                <p className="font-display text-[28px] leading-snug mt-3 text-[#5a4030] break-keep">{event.mission.description}</p>
+              </div>
+              {event.phase === 'result' ? <Msg>{event.resultMessage}</Msg> : <p className="font-display text-2xl text-[#7a5a3a]">미션을 마치면 선생님이 판정해요</p>}
+            </div>
+          )}
+
+          {event.type === 'island' && event.phase === 'escape_quiz' && event.quiz && (
+            <>
+              <div className="text-center font-display text-2xl text-[#0a738c]">🏝️ 정답을 맞히면 바로 탈출해서 주사위를 굴려요!</div>
+              <Question text={event.quiz.question} />
+              <Options options={event.quiz.options ?? []} />
+            </>
+          )}
+          {event.type === 'island' && event.phase !== 'escape_quiz' && (
+            <div className="flex flex-col items-center gap-5 text-center">
+              <div className="relative w-full max-w-2xl h-56 rounded-3xl overflow-hidden" style={{ background: 'linear-gradient(180deg,#a8e6ff 0%,#d8f5ff 55%,#2fb6d0 56%,#0b7f9e 100%)', boxShadow: 'inset 0 0 0 5px #fff6da' }}>
+                <motion.div className="absolute left-[16%] bottom-6" animate={{ rotate: [0, 1.5, 0, -1.5, 0] }} transition={{ duration: 5, repeat: Infinity }}>
+                  <TileIcon type="island" size={170} />
+                </motion.div>
+                <motion.div
+                  className="absolute bottom-10 w-24"
+                  initial={{ left: '34%' }}
+                  animate={event.escaped ? { left: '88%', y: [0, -8, 0, -8, 0] } : { left: '30%', y: [0, -5, 0] }}
+                  transition={event.escaped ? { duration: 3 } : { duration: 2.4, repeat: Infinity }}
+                >
+                  <Token src={actor?.avatar} color={actor?.color} />
+                </motion.div>
+              </div>
+              <Msg>{event.resultMessage}</Msg>
+            </div>
+          )}
+
+          {event.type === 'roulette' && <RouletteBody room={room} event={event} />}
+        </div>
       </div>
-      </div>
+      <div className="card-shine" />
     </motion.div>
+  );
+};
+
+const Question: React.FC<{ text: string; tag?: string }> = ({ text, tag }) => (
+  <div className="slat px-7 py-6 text-center">
+    {tag && <span className="brass inline-block rounded-lg px-3 py-0.5 font-display text-lg mb-2">{tag}</span>}
+    <p className="font-display text-[40px] leading-snug break-keep">{text}</p>
+  </div>
+);
+
+const QuizBody: React.FC<{ room: RoomState; event: Extract<ActiveEvent, { type: 'quiz' }> }> = ({ room, event }) => {
+  const actor = room.teams.find((t) => t.id === event.teamId);
+  if (event.phase === 'choose_level' || !event.quiz) {
+    return (
+      <div className="flex flex-col items-center gap-6 text-center">
+        <p className="font-display text-4xl">{actor?.name}, 문제 카드를 고르세요!</p>
+        <div className="flex gap-10">
+          {[
+            { t: '쉬움', s: '객관식', p: QUIZ_POINTS.easy, c: '#1f9d4d', r: -5 },
+            { t: '어려움', s: '넌센스 주관식', p: QUIZ_POINTS.hard, c: '#c62828', r: 5 },
+          ].map((x) => (
+            <motion.div key={x.t} initial={{ y: 80, rotate: 0, opacity: 0 }} animate={{ y: [0, -10, 0], rotate: x.r, opacity: 1 }} transition={{ y: { duration: 2.4, repeat: Infinity }, rotate: { type: 'spring' } }} className="card-frame !p-2.5 !rounded-3xl w-60">
+              <div className="rounded-2xl px-4 py-7 text-white" style={{ background: `repeating-linear-gradient(135deg, rgba(255,255,255,.12) 0 10px, transparent 10px 20px), ${x.c}` }}>
+                <div className="font-display text-5xl">{x.t}</div>
+                <div className="font-display text-2xl mt-1">{x.s}</div>
+                <div className="title-stamp font-display text-6xl mt-3">+{x.p.actor}</div>
+                <div className="font-display text-xl mt-1">다른 모둠 +{x.p.other}</div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+        {(actor?.quizStreak ?? 0) > 0 && <p className="font-display text-2xl text-[#c2410c]">🔥 {actor?.quizStreak}연속 정답 중! 또 맞히면 보너스</p>}
+      </div>
+    );
+  }
+  const quiz = event.quiz;
+  const done = event.phase === 'result';
+  return (
+    <>
+      <Question text={quiz.question} tag={quiz.inputType === 'text' ? `주관식 · ${quiz.category}` : quiz.category} />
+      {quiz.inputType === 'text'
+        ? done && (
+            <div className="text-center">
+              <div className="font-display text-2xl text-[#7a5a3a]">정답</div>
+              <motion.div initial={{ rotateX: 90 }} animate={{ rotateX: 0 }} className="title-stamp font-display text-7xl">
+                {quiz.acceptedAnswers?.[0]}
+              </motion.div>
+            </div>
+          )
+        : <Options options={quiz.options ?? []} answer={done ? quiz.answerIndex : undefined} />}
+      <TeamChips
+        teams={room.teams}
+        done={(id) => (done ? !!event.answers[id]?.correct : !!event.answers[id])}
+        label={(id) => {
+          const a = event.answers[id];
+          if (!done) return a ? '냈어요' : '…';
+          const sum = event.awards.filter((x) => x.teamId === id).reduce((n, x) => n + x.delta, 0);
+          return a?.correct ? `⭕ +${sum}` : a ? `❌ ${a.text ?? ''}` : '—';
+        }}
+      />
+      {done && <Msg>{event.resultMessage}</Msg>}
+    </>
+  );
+};
+
+const RpsBody: React.FC<{ room: RoomState; event: Extract<ActiveEvent, { type: 'rps' }> }> = ({ room, event }) => {
+  const actor = room.teams.find((t) => t.id === event.teamId);
+  const done = event.phase === 'result';
+  const [cycle, setCycle] = useState(0);
+  useEffect(() => {
+    if (event.phase !== 'reveal') return;
+    const iv = setInterval(() => setCycle((c) => c + 1), 130);
+    return () => clearInterval(iv);
+  }, [event.phase]);
+  const seq: RpsChoice[] = ['rock', 'scissors', 'paper'];
+  const side = (name: string, color: string, choice: RpsChoice | null, flip: boolean) => {
+    const won = done && (flip ? event.outcome === 'lose' : event.outcome === 'win');
+    return (
+      <div className="relative flex-1 flex flex-col items-center gap-2">
+        {won && <SunBurst className="w-[380px] h-[380px] top-0" />}
+        <div className="relative wood-plate !rounded-xl px-6 py-1.5 font-display text-2xl" style={{ borderBottom: `6px solid ${color}` }}>{name}</div>
+        <motion.div
+          className="relative"
+          animate={event.phase === 'reveal' ? { y: [0, -40, 0] } : done ? { x: flip ? [120, 0] : [-120, 0], scale: won ? 1.12 : 0.94 } : { y: [0, -6, 0] }}
+          transition={event.phase === 'reveal' ? { duration: 0.5, repeat: Infinity } : done ? { type: 'spring', stiffness: 300, damping: 14 } : { duration: 2, repeat: Infinity }}
+        >
+          <Hand choice={done && choice ? choice : event.phase === 'reveal' ? seq[(cycle + (flip ? 1 : 0)) % 3] : 'rock'} flip={flip} className={`w-48 ${!done && !choice ? 'opacity-50' : ''}`} />
+        </motion.div>
+        <div className="relative font-display text-2xl">{done && choice ? HAND_LABEL[choice] : choice ? '준비 완료!' : '고르는 중...'}</div>
+      </div>
+    );
+  };
+  return (
+    <>
+      <div className="flex items-center">
+        {side(actor?.name ?? '', actor?.color ?? '#f00', event.teamChoice, false)}
+        <div className="flex flex-col items-center gap-2 px-4">
+          <div className="title-stamp font-display text-7xl">{event.phase === 'reveal' ? '보!' : 'VS'}</div>
+          {event.phase === 'choosing' && <Bets room={room} bets={event.bets} />}
+        </div>
+        {side('선생님', '#d9a441', event.teacherChoice, true)}
+      </div>
+      {done && <Msg>{event.resultMessage}</Msg>}
+    </>
+  );
+};
+
+const StealBody: React.FC<{ room: RoomState; event: Extract<ActiveEvent, { type: 'steal' }> }> = ({ room, event }) => {
+  const actor = room.teams.find((t) => t.id === event.teamId);
+  return (
+    <>
+      <p className="text-center font-display text-4xl">
+        {event.phase === 'pick_card' ? '폰에서 찬스 카드 한 장을 고르세요!' : event.phase === 'pick_target' ? `${actor?.name}, 누구 점수를 가져올까요?` : '카드의 정체는...'}
+      </p>
+      {event.phase !== 'pick_target' && (
+        <div className="flex justify-center gap-8 py-2">
+          {event.cards.map((c, i) => {
+            const picked = event.phase === 'result' && event.pickedCardIndex === i;
+            return (
+              <motion.div
+                key={c.id}
+                initial={{ y: 160, rotate: 0, opacity: 0 }}
+                animate={{ y: picked ? -14 : 0, rotate: picked ? 0 : (i - 1) * 6, opacity: event.phase === 'result' && !picked ? 0.45 : 1, rotateY: picked ? 360 : 0, scale: picked ? 1.1 : 1 }}
+                transition={{ delay: i * 0.1, type: 'spring', stiffness: 150, damping: 15 }}
+                className="card-frame !p-2 !rounded-2xl w-44"
+              >
+                <div
+                  className="rounded-xl h-56 flex flex-col items-center justify-center gap-2 text-white p-2 text-center"
+                  style={{ background: picked ? '#fff6dc' : 'repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 8px, transparent 8px 16px), repeating-linear-gradient(-45deg, rgba(255,255,255,.14) 0 8px, transparent 8px 16px), linear-gradient(180deg,#8150dd,#4a1c99)' }}
+                >
+                  {picked ? (
+                    <span className="font-display text-2xl text-[#3b2440] break-keep">{c.label}</span>
+                  ) : (
+                    <>
+                      <TileIcon type="steal" size={84} />
+                      <span className="font-display text-3xl">{i + 1}</span>
+                    </>
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
+      {event.phase === 'pick_target' && (
+        <>
+          <div className="flex flex-wrap justify-center gap-5">
+            {room.teams
+              .filter((t) => t.id !== event.teamId)
+              .map((t, i) => (
+                <motion.div key={t.id} animate={{ x: [0, -4, 4, 0] }} transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.12 }} className="flex flex-col items-center w-32">
+                  <Token src={t.avatar} color={t.color} className="w-24" />
+                  <span className="font-display text-2xl truncate max-w-full">{t.name}</span>
+                  <span className="font-display text-xl text-[#b83a0a]">{t.score}점</span>
+                </motion.div>
+              ))}
+          </div>
+          <p className="text-center font-display text-xl text-[#7a5a3a]">🛡️ 방어막을 가진 모둠은 자동으로 막아 내요</p>
+        </>
+      )}
+      {event.phase === 'result' && <Msg>{event.resultMessage}</Msg>}
+    </>
+  );
+};
+
+const RouletteBody: React.FC<{ room: RoomState; event: Extract<ActiveEvent, { type: 'roulette' }> }> = ({ room, event }) => {
+  const actor = room.teams.find((t) => t.id === event.teamId);
+  const n = event.segments.length;
+  const step = 360 / n;
+  const spun = event.phase !== 'ready';
+  const pt = (r: number, deg: number) => {
+    const a = ((deg - 90) * Math.PI) / 180;
+    return [200 + r * Math.cos(a), 200 + r * Math.sin(a)];
+  };
+  return (
+    <div className="flex items-center justify-center gap-10">
+      <div className="relative w-[430px] h-[430px] shrink-0">
+        <div className="absolute inset-0 rounded-full brass shadow-2xl" />
+        <div className="absolute inset-[14px] rounded-full bg-[#4a2008] shadow-[inset_0_6px_16px_rgba(0,0,0,0.8)]" />
+        <motion.svg
+          viewBox="0 0 400 400"
+          className="absolute inset-[24px] w-[382px] h-[382px]"
+          initial={false}
+          animate={{ rotate: spun ? 360 * 6 - ((event.winningIndex ?? 0) * step + step / 2) : 0 }}
+          transition={{ duration: spun ? 3.4 : 0, ease: [0.12, 0.8, 0.16, 1] }}
+        >
+          {event.segments.map((seg, i) => {
+            const [x1, y1] = pt(196, i * step);
+            const [x2, y2] = pt(196, (i + 1) * step);
+            const words = seg.label.split(' ');
+            return (
+              <g key={seg.id}>
+                <path d={`M200 200 L${x1} ${y1} A196 196 0 0 1 ${x2} ${y2} Z`} fill={seg.color} stroke="#fff3c4" strokeWidth="3" />
+                <g transform={`rotate(${i * step + step / 2} 200 200)`} fill="#fff" fontFamily="Jua, sans-serif" fontSize="23" textAnchor="middle" stroke="rgba(0,0,0,.45)" strokeWidth="4" paintOrder="stroke">
+                  {words.map((w, k) => (
+                    <text key={k} x="200" y={46 + k * 25}>
+                      {w}
+                    </text>
+                  ))}
+                </g>
+              </g>
+            );
+          })}
+          <circle cx="200" cy="200" r="196" fill="url(#rshine)" />
+          <defs>
+            <radialGradient id="rshine" cx=".35" cy=".25" r=".9">
+              <stop offset="0" stopColor="#fff" stopOpacity=".35" />
+              <stop offset=".5" stopColor="#fff" stopOpacity="0" />
+              <stop offset="1" stopColor="#000" stopOpacity=".3" />
+            </radialGradient>
+          </defs>
+        </motion.svg>
+        {Array.from({ length: 16 }, (_, i) => (
+          <motion.span
+            key={i}
+            className="absolute left-1/2 top-1/2 w-3.5 h-3.5 -ml-[7px] -mt-[7px] rounded-full bg-yellow-100"
+            style={{ transform: `rotate(${i * 22.5}deg) translateY(-207px)`, boxShadow: '0 0 12px 3px #ffd23a' }}
+            animate={{ opacity: event.phase === 'spinning' ? [1, 0.2, 1] : [1, 0.55, 1] }}
+            transition={{ duration: event.phase === 'spinning' ? 0.35 : 1.6, repeat: Infinity, delay: (i % 2) * 0.17 }}
+          />
+        ))}
+        <div className="absolute left-1/2 top-1/2 w-24 h-24 -ml-12 -mt-12 brass rounded-full flex items-center justify-center">
+          <Token src={actor?.avatar} className="w-20" />
+        </div>
+        <motion.svg viewBox="0 0 60 70" className="absolute left-1/2 -top-5 w-14 -ml-7 drop-shadow-lg" animate={event.phase === 'spinning' ? { rotate: [0, -16, 0] } : { rotate: 0 }} transition={{ duration: 0.16, repeat: event.phase === 'spinning' ? 18 : 0 }}>
+          <path d="M30 66 L8 24 Q4 4 30 4 Q56 4 52 24 Z" fill="#d62828" stroke="#fff3c4" strokeWidth="4" strokeLinejoin="round" />
+          <circle cx="30" cy="22" r="8" fill="#fff3c4" />
+        </motion.svg>
+      </div>
+      <div className="flex-1 flex flex-col gap-4 text-center">
+        {event.phase === 'ready' && (
+          <>
+            <div className="font-display text-5xl leading-tight">운명의 룰렛!</div>
+            <p className="font-display text-3xl leading-snug">{actor?.name}, 폰에서 룰렛을 돌려 주세요</p>
+            <p className="font-display text-2xl text-[#7a5a3a]">다른 모둠은 멈출 칸을 예측! 적중 +150</p>
+          </>
+        )}
+        {event.phase === 'spinning' && <motion.div animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 0.4, repeat: Infinity }} className="title-stamp font-display text-6xl">두구두구두구!</motion.div>}
+        {event.phase === 'result' && <Msg>{event.resultMessage}</Msg>}
+        <Bets room={room} bets={event.bets ?? {}} winners={event.phase === 'result' ? event.betWinners : undefined} />
+      </div>
+    </div>
   );
 };

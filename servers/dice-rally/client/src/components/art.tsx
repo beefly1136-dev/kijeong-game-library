@@ -12,7 +12,7 @@ export const TileIcon: React.FC<{ type: Tile['type']; size?: number | string; cl
   size = 40,
   className,
 }) => (
-  <svg viewBox="0 0 64 64" width={size} height={size} className={className} aria-hidden="true">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width={size} height={size} className={className} aria-hidden="true">
     {type === 'start' && (
       <g {...S}>
         <path d="M16 58 V8" strokeWidth={4} fill="none" />
@@ -130,50 +130,13 @@ export const FlatDie: React.FC<{ value: number; size?: number; color?: string; r
   );
 };
 
-const HERO_CHARS = ['fox', 'penguin', 'rabbit', 'bear', 'frog', 'cat', 'panda', 'chick'];
-
-/**
- * 표지 그림: 나무 탁자 위 보드판 모서리, 주사위, 캐릭터 말.
- * 로비·런처·사이트 썸네일에 씁니다.
- */
+/** 첫 화면 큰 그림: 게임 안의 3D 게임판을 그대로 찍은 장면(images/hero.webp) */
 export const HeroArt: React.FC<{ className?: string; title?: boolean }> = ({ className = '', title = true }) => (
-  <div className={`${/\b(absolute|fixed)\b/.test(className) ? '' : 'relative'} overflow-hidden table-wood ${className}`}>
-    {/* 보드판 줄무늬 칸 */}
-    <div className="absolute -left-[6%] -bottom-[38%] w-[78%] h-[120%] rotate-[-8deg] rounded-[36px] board-rim shadow-2xl">
-      <div className="absolute inset-[18px] rounded-[24px] board-paper grid grid-cols-6 grid-rows-6 gap-[6px] p-[6px]">
-        {Array.from({ length: 36 }, (_, i) => {
-          const r = Math.floor(i / 6);
-          const c = i % 6;
-          const edge = r === 0 || c === 0 || r === 5 || c === 5;
-          const colors = ['#2563eb', '#ef4444', '#eab308', '#7c3aed', '#f97316', '#06b6d4', '#ec4899', '#9333ea'];
-          return edge ? (
-            <div key={i} className="rounded-lg bg-[#fffaf0] border border-[#e7d9b8] overflow-hidden">
-              <div className="h-1/3" style={{ background: colors[i % colors.length] }} />
-            </div>
-          ) : (
-            <div key={i} />
-          );
-        })}
-      </div>
-    </div>
-    {/* 주사위 */}
-    <div className="absolute right-[8%] top-[14%] animate-float">
-      <FlatDie value={5} size={110} rotate={-14} />
-    </div>
-    <div className="absolute right-[24%] top-[46%] animate-float" style={{ animationDelay: '0.6s' }}>
-      <FlatDie value={3} size={84} rotate={18} color="#fde68a" />
-    </div>
-    {/* 캐릭터 말 */}
-    <div className="absolute left-[34%] right-[2%] bottom-[6%] flex items-end justify-center gap-[1.5%]">
-      {HERO_CHARS.map((c, i) => (
-        <div key={c} className="pawn flex-1 max-w-[110px]" style={{ transform: `translateY(${(i % 2) * -14}px)` }}>
-          <img src={`images/char-${c}.svg`} alt="" className="w-full rounded-full border-[5px] border-white shadow-xl" />
-        </div>
-      ))}
-    </div>
+  <div className={`overflow-hidden ${className}`} aria-hidden={!title}>
+    <img src="images/hero.webp" alt="" className="w-full h-full object-cover" />
     {title && (
-      <div className="absolute left-[5%] top-[10%]">
-        <div className="title-stamp font-display text-[clamp(44px,7vw,96px)] leading-none">주사위 랠리</div>
+      <div className="absolute inset-0 flex items-start justify-center pt-3 bg-gradient-to-b from-[#1c0d05]/75 via-transparent to-transparent">
+        <span className="title-stamp font-display text-6xl md:text-7xl leading-none">주사위 랠리</span>
       </div>
     )}
   </div>

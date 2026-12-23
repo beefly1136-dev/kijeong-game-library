@@ -5,7 +5,8 @@
  * - 선생님 화면을 새로고침해도 방 코드와 진행 상황이 브라우저에 저장되어 이어집니다.
  */
 import Peer, { DataConnection, PeerOptions } from 'peerjs';
-import { GameManager, Broadcaster } from '../../../server/src/gameManager';
+import { GameManager, Broadcaster, setClock } from '../../../server/src/gameManager';
+import { createWorkerClock } from './workerClock';
 import { attachGameHandlers, GameSocket } from '../../../server/src/handlers';
 import { DEFAULT_OFFLINE_MISSIONS, DEFAULT_QUIZZES } from '../../../server/src/boardData';
 import type { CustomContent, RoomState } from '../../../server/src/types';
@@ -139,6 +140,8 @@ export class P2PHost {
   }
 
   constructor() {
+    const clock = createWorkerClock();
+    if (clock) setClock(clock);
     const broadcaster: Broadcaster = { to: () => ({ emit: (ev: string, data: unknown) => this.broadcast(ev, data) }) };
     const content = readJson<CustomContent>(STORE_CONTENT);
     this.gm = new GameManager(

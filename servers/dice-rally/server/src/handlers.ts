@@ -171,6 +171,10 @@ export function attachGameHandlers(socket: GameSocket, gameManager: GameManager)
     gameManager.startMinigame(roomCode);
   });
 
+  socket.on('event:minigame_pick', ({ roomCode, kind }) => {
+    gameManager.pickMinigame(roomCode, kind);
+  });
+
   socket.on('event:minigame_action', ({ roomCode, teamId, payload }) => {
     gameManager.submitMinigameAction(roomCode, teamId, payload);
   });
