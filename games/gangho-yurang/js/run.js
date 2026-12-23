@@ -181,7 +181,7 @@
   G.selectOrder = function (mode) {
     if (!['versus', 'solo', 'practice'].includes(mode)) return G.SECT_ORDER;
     const e = G.Records.get().endings || {}, cleared = Object.keys(e).length > 0;
-    for (const k of G.BOSS_ORDER) { const s = G.SECTS[k]; s.locked = !(s.needTrue ? e.true : cleared); }
+    for (const k of G.BOSS_ORDER) { const s = G.SECTS[k]; s.locked = !(G.Admin && G.Admin.all()) && !(s.needTrue ? e.true : cleared); }
     return G.SECT_ORDER.concat(G.BOSS_ORDER);
   };
   const INTRO = {
