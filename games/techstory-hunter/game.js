@@ -534,8 +534,14 @@
   }
 
   // ───── 한 걸음 ─────
+  // 지금 있는 곳에 맞는 곡. 싸우면 북이 늘고, 문제를 풀거나 대화할 때는 잔잔해져요
+  function tune() {
+    if (mode === 'title') return 'title'; if (intro) return 'intro'; if (outro || ended && menu && menu.type === 'end') return 'home'; const b = big(); if (b && fight) return fight.id === 'eater' ? 'last' : 'boss';
+    if (inTower()) return ended ? 'home' : p.y < -1200 ? 'intro' : 'tower'; if (inWood()) return 'wood'; if (inCity()) return 'city'; if (p.x > CANYON) return 'canyon';
+    const [a, z] = STAGE.mine, [l, m] = STAGE.lake; if (p.y > 60 && p.x > a - 40 && p.x < z + 40) return 'mine'; return p.x > l - 130 && p.x < m + 100 ? 'lake' : p.x > EAST ? 'field' : p.x > 1200 ? 'town' : 'hill';
+  }
   function step(dt) {
-    now += dt; millA += dt * millV * 1.1; if (coreT > 0 && coreT < 9) stepCore(dt); if (mode === 'title') { FX.step(dt); return; } if (outro) { stepOutro(dt); return; } if (trip) { stepTrip(dt); return; } if (intro) { intro.t += dt; return; } if (talk) { talk.t += dt; if (talk.L === STORY.talk.peak && talk.i > 1) { if (!loom) { SND.play('boom'); SND.play('charge'); } loom = Math.min(1, loom + dt * .5); shake = loom < .9 ? 3 : 0; } FX.step(dt); for (const n of nums) n.t += dt; nums = nums.filter(n => n.t < 1); return; }
+    now += dt; SND.bgm(tune(), !!fight && mobs.length > 0, !!(talk || build || smith || pour || labs.on || menu && mode !== 'title' && !ended), now); millA += dt * millV * 1.1; if (coreT > 0 && coreT < 9) stepCore(dt); if (mode === 'title') { FX.step(dt); return; } if (outro) { stepOutro(dt); return; } if (trip) { stepTrip(dt); return; } if (intro) { intro.t += dt; return; } if (talk) { talk.t += dt; if (talk.L === STORY.talk.peak && talk.i > 1) { if (!loom) { SND.play('boom'); SND.play('charge'); } loom = Math.min(1, loom + dt * .5); shake = loom < .9 ? 3 : 0; } FX.step(dt); for (const n of nums) n.t += dt; nums = nums.filter(n => n.t < 1); return; }
     if (menu) { menu.t += dt; if (menu.nt !== undefined) menu.nt += dt; FX.step(dt * .25); return; } if (scene) { stepScene(dt); FX.step(dt); return; }
     if (stop > 0) { stop -= dt; return; } if (toast && (toast.t += dt) > 4.6) toast = null; dark = Math.max(0, dark - dt); flash = Math.max(0, flash - dt); shake = Math.max(0, shake - dt * 26); if (loom) loom = Math.max(0, loom - dt * .4);
     if (build) { shake = Math.max(0, shake - dt * 26); FX.step(dt); for (const n of nums) n.t += dt; nums = nums.filter(n => n.t < 1); stepBuild(dt); return; }
