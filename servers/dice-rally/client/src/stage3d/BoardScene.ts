@@ -418,7 +418,7 @@ export class BoardScene {
       m.quaternion.slerpQuaternions(a.q, b.q, k);
       const golden = this.dice[i].golden;
       // 꼬리 빛
-      if (st.t < 1.1) {
+      if (st.t < 2.2) {
         this.light.spawn(m.position, new THREE.Color(golden ? '#ffc247' : '#ffe9b8'), { max: 0.35, size: 0.55, grow: -0.4, alpha: golden ? 0.5 : 0.22, drag: 0 });
       }
       while (st.hitIdx[i] < tr.hits.length && tr.hits[st.hitIdx[i]].t <= st.t) {

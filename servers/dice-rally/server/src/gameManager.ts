@@ -65,7 +65,7 @@ function randomRoomCode(): string {
 const AUTO_NEXT_SECONDS = 8;
 
 const MINIGAME_COUNTDOWN = 3;
-const DICE_ROLL_MS = 2300;
+const DICE_ROLL_MS = 3950;
 const HOP_MS = 430;
 const LAND_MS = 750;
 

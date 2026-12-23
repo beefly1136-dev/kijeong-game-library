@@ -144,6 +144,12 @@ export class P2PHost {
     if (clock) setClock(clock);
     const broadcaster: Broadcaster = { to: () => ({ emit: (ev: string, data: unknown) => this.broadcast(ev, data) }) };
     const content = readJson<CustomContent>(STORE_CONTENT);
+    // 예전에 저장해 둔 미션 문구에서도 지운 말을 뺍니다.
+    if (Array.isArray(content?.offlineMissions)) {
+      content.offlineMissions.forEach((m) => {
+        if (typeof m?.description === 'string') m.description = m.description.replace('보드게임 동아리를 함께한 ', '');
+      });
+    }
     this.gm = new GameManager(
       broadcaster,
       content && Array.isArray(content.quizzes) && Array.isArray(content.offlineMissions)
