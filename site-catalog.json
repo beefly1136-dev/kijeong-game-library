@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-22T14:44:35.000Z",
+  "updated_at": "2026-12-23T05:21:22.000Z",
   "site_name": "기정T의 기술가정 놀이터",
   "popularity_note": "이전 당시 누적 플레이 횟수 기준",
   "categories": [
@@ -162,6 +162,26 @@
       "play_count": 0,
       "thumbnail_url": "covers/dotori-arcade-714fffa208442deeb794aec1.webp",
       "play_url": "games/dotori-arcade/index.html",
+      "is_published": 1,
+      "is_featured": 0,
+      "sort_order": 0
+    },
+    {
+      "number": 38,
+      "kind": "channel",
+      "title": "발명과 발견 (실사풍 영상)",
+      "description": "숲길의 수레와 화성 탐사 로버, 목성의 위성, 도꼬마리와 붙임띠까지 ‘발명과 발견’ 이야기를 실제 풍경처럼 만든 3D 영상",
+      "how_to": "재생 버튼을 누르면 시작돼요. 소리는 없고 자막으로 봐요. 장면 카드나 숫자 1~9로 원하는 장면으로 가고, 속도 버튼이나 < > 키로 빠르게·천천히 볼 수 있어요. Space 재생·멈춤, ←→ 5초 이동, F 전체 화면.",
+      "tags": "발명,발견,바퀴,망원경,갈릴레이,목성의 위성,붙임띠,도꼬마리,발명의 가치",
+      "category_id": 9,
+      "category_name": "발명과 지식재산",
+      "game_type": "기타",
+      "duration": "short",
+      "people": "solo",
+      "length_label": "3분 20초 영상",
+      "play_count": 0,
+      "thumbnail_url": "covers/invention-discovery-real-885e9d41fc22260b08ab7103.webp",
+      "play_url": "games/invention-discovery-real/index.html",
       "is_published": 1,
       "is_featured": 0,
       "sort_order": 0

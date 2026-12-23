@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c1318">
+<title>발명과 발견 · 실사풍 영상 · 기정T의 지식 채널</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1318;--paper:#f5f2e8;--gold:#f1c991;--accent:#e5b673;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 70% 0%,#1d2c32 0,transparent 58%),var(--bg)}
+button,input,summary{font:inherit}button,summary{cursor:pointer}button{color:inherit}.url{color:#9aafb3;font-size:12px;overflow-wrap:anywhere}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1320px;margin:auto;padding:clamp(14px,2.6vw,36px) clamp(10px,3vw,40px) 48px}
+.head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:0 0 16px}
+.strap{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--gold);margin:0 0 6px}h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em}.format{color:#afbfc1;font-size:13px}
+.player{border:1px solid #34434a;border-radius:16px;overflow:hidden;background:#101b21}
+.player:fullscreen{border:0;border-radius:0;display:flex;flex-direction:column;background:#000}
+.stage{position:relative;aspect-ratio:16/9;background:#0f1a20;cursor:pointer}
+.player:fullscreen .stage{flex:1;aspect-ratio:auto;min-height:0}
+video{display:block;width:100%;height:100%;object-fit:contain}
+.start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:999px;background:var(--accent);color:#1b1309;font-weight:800;font-size:clamp(16px,2vw,24px);padding:.7em 1.5em;box-shadow:0 8px 24px #0008}
+.msg{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);padding:.5em 1em;border-radius:10px;background:#0d181ee6;font-size:14px;text-align:center}
+[hidden]{display:none!important}
+.controls{display:flex;gap:12px;align-items:center;padding:11px 14px;background:#152229;border-top:1px solid #37474e}
+.controls button{border:1px solid #43525a;border-radius:9px;background:#202f37;min-height:40px;min-width:44px;padding:0 11px;font-size:14px;font-weight:700}
+.controls .primary{min-width:86px;background:var(--accent);color:#1b1309;border:0}
+#seek{flex:1;min-width:60px;accent-color:var(--accent);height:24px;margin:0;cursor:pointer}
+.time{font:600 13px Consolas,monospace;color:#c7d3d4;min-width:98px;text-align:center}
+.sectionline{display:flex;align-items:center;gap:14px;margin:22px 0 10px}.sectionline h2{font-size:16px}.sectionline:after{content:"";flex:1;height:1px;background:#34434a}
+.chapters{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:7px}
+.chap{position:relative;min-height:70px;border:1px solid #35454e;border-radius:10px;background:#16232b;padding:9px 8px;text-align:left;overflow:hidden}
+.chap:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.chap:hover,.chap[aria-current="step"]{background:#23343d;border-color:var(--c)}
+.chap small{display:block;color:var(--c);font:600 11px Consolas,monospace;margin-bottom:5px}.chap b{font-size:13px;letter-spacing:-.04em;word-break:keep-all}
+.hint{color:#9aafb3;font-size:12px;margin:12px 0 0;line-height:1.7}
+.notes{margin-top:14px;background:#142128;border:1px solid #34434a;border-radius:12px;padding:0 17px}
+.notes summary{padding:14px 0;font-weight:700;font-size:15px}.notes ul,.notes dl{margin:0 0 16px;font-size:14px;line-height:1.7}.notes ul{padding-left:18px}.notes dt{font-weight:700;margin-top:10px}.notes dd{margin:0;color:#c7d3d4}
+@media(max-width:900px){.chapters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.format{display:none}.controls{flex-wrap:wrap}#seek{order:-1;flex-basis:100%}.time{margin-right:auto}}
+</style></head>
+<body><main class="wrap">
+<header class="head"><div><p class="strap">기정T의 지식 채널</p><h1>발명과 발견 · 실사풍 영상</h1></div><p class="format">3분 20초 · 소리 없음 · 9장</p></header>
+<section class="player" id="player" aria-label="영상 재생기">
+<div class="stage" id="stage"><video id="v" src="video-58272700528cfcf84b762908.mp4" poster="poster-be81aa5385b7954e0bd20ab4.webp" preload="metadata" playsinline muted></video><button class="start" id="start">▶ 재생하기</button><p class="msg" id="msg" role="status" hidden></p></div>
+<div class="controls"><button class="primary" id="play">재생</button><input id="seek" type="range" min="0" max="200" step="0.1" value="0" aria-label="재생 위치"><span class="time" id="time">0:00 / 3:20</span><button id="rate" aria-label="재생 속도">1×</button><button id="full">전체 화면</button></div>
+</section>
+<div class="sectionline"><h2>장면 고르기</h2></div><nav class="chapters" id="chapters" aria-label="장면"></nav>
+<p class="hint">Space 재생·멈춤 · ←→ 5초 이동 · 1~9 장면 이동 · &lt; &gt; 속도 · F 전체 화면</p>
+<details class="notes"><summary>장면별 내용 읽기</summary><dl id="script"></dl></details>
+<details class="notes"><summary>제작 정보와 출처</summary><ul>
+<li>실제로 촬영한 영상이 아니라, 모션 그래픽 ‘발명과 발견’의 장면을 3D로 다시 렌더한 영상입니다.</li>
+<li>말·개 모델: 0 A.D. <span class="url">play0ad.com</span>, Wildfire Games, CC BY-SA 3.0 <span class="url">creativecommons.org/licenses/by-sa/3.0/</span> (털과 색, 크기, 동작을 수정함)</li>
+<li>자동차 모델: Car Concept, Khronos glTF Sample Assets <span class="url">github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept</span>, CC BY 4.0 <span class="url">creativecommons.org/licenses/by/4.0/</span> (색을 수정함)</li>
+<li>화성 탐사 로버 모델, 목성과 위성 표면 이미지: NASA</li>
+<li>사람 기본 모델: MakeHuman(CC0) · 나무: EZ-Tree(MIT) · 텍스처 일부: three.js, Babylon.js</li>
+</ul></details>
+</main><script>
+const C=[{"s":0,"t":"바퀴의 발명","c":"#e5b673","b":[["발명과 발견","바퀴를 만든 일과 목성의 위성을 찾아낸 일. 두 일에서 ‘새롭다’는 말은 같은 뜻일까요?"],["기원전 3500년, 바퀴의 발명","바퀴 한가운데에 흙을 놓고 돌려 그릇을 빚고, 상자에 바퀴를 달아 짐을 나르는 수레로 썼습니다."],["더 가볍게, 더 튼튼하게","통나무 바퀴의 가운데를 잘라 내 바퀴를 가볍게 만들고, 재료를 바꾸어 더 튼튼하게 사용했습니다."],["공기를 채운 타이어","오랜 시간이 지난 뒤, 고무바퀴에 공기를 채운 타이어를 만들어 더 편안하게 달릴 수 있게 되었습니다."],["화성의 땅까지","지금은 온갖 바퀴가 지구를 굴러다니고 화성의 험한 땅도 누빕니다. 하나의 발명이 수많은 제품의 발전으로 이어졌습니다."]]},{"s":35,"t":"발명과 발견","c":"#f0c46e","b":[["발명: 새로 만들어 내다","발명은 지금까지 없던 새로운 물건이나 방법을 만들어 내는 것입니다."],["발견: 처음 찾아내다","발견은 자연에 이미 존재하지만 아직 알려지지 않은 현상이나 사실을 우연히, 또는 관찰과 연구로 찾아내는 것입니다."],["서로 영향을 주며 발전","발명의 결과가 발견을 돕기도 하고, 발견한 사실을 적용해 새로운 발명이 이루어지기도 합니다."]]},{"s":59,"t":"망원경의 발명","c":"#e9ad71","b":[["멀리 있는 것을 크게","렌즈를 조합하면 먼 물체를 크게 볼 수 있습니다. 망원경은 새로운 관측 도구의 발명이었습니다."],["목성을 향한 망원경","1610년, 갈릴레이는 스스로 개선한 망원경을 목성으로 향했습니다. 목성 곁에 맨눈으로는 보이지 않던 작은 빛들이 보였습니다."]]},{"s":73,"t":"목성 위성의 발견","c":"#8fc6ef","b":[["날마다 달라지는 위치","갈릴레이는 여러 날 밤 관찰하며 빛의 위치를 기록했습니다. 빛들은 목성 곁을 떠나지 않으면서 서로 자리를 바꾸었습니다."],["목성을 도는 네 위성","이 빛들이 목성을 도는 네 위성이라는 사실을 알아냈습니다. 망원경의 발명이 새로운 발견을 도운 것입니다."]]},{"s":89,"t":"도꼬마리의 갈고리","c":"#99c9a0","b":[["열매는 왜 잘 붙을까?","산책을 마친 드 메스트랄은 옷과 개의 털에 잔뜩 달라붙은 도꼬마리 열매를 살펴보았습니다."],["끝이 굽은 작은 갈고리","확대해 보니 열매 가시 끝의 작은 갈고리가 옷감과 털의 고리에 걸려 있었습니다. 잘 떨어지지 않는 까닭을 발견한 것입니다."]]},{"s":104,"t":"붙임띠의 발명","c":"#e9b487","b":[["갈고리와 고리, 두 띠","한쪽 띠에는 작은 갈고리를, 다른 쪽 띠에는 부드러운 고리를 촘촘히 만들었습니다. 두 띠를 맞대면 갈고리가 고리에 걸립니다."],["붙였다 떼는 잠금장치","자연에서 발견한 구조를 활용해, 신발과 가방, 옷 등에 쓰는 붙임띠를 발명했습니다."]]},{"s":118,"t":"역사 속 발명","c":"#d9b48a","b":[["기계식 시계 · 존 해리슨","1700년대 영국은 바다로 활동 영역을 넓혔습니다. 해리슨의 시계는 81일 동안 항해해도 오차가 5초뿐일 만큼 정밀했습니다."],["연필 · 니콜라 자크 콩테","콩테는 흑연을 점토와 섞어 막대로 만들고 가마에서 구운 뒤, 반으로 가른 나무 조각 사이에 끼워 최초의 현대식 연필을 만들었습니다."],["자전거 · 커크패트릭 맥밀런","1839년 맥밀런은 발판형 페달과 커넥팅 로드로 뒷바퀴를 굴리는 자전거를 만들었습니다. 앞바퀴로 방향도 조절했습니다."],["글라이더 · 오토 릴리엔탈","기계 공학을 공부하던 릴리엔탈은 새 날개의 구조를 꼼꼼히 연구했습니다."],["세계 최초의 무동력 비행","그 지식으로 글라이더를 만들고, 인공 언덕에서 몸을 실어 무동력 비행에 성공했습니다."]]},{"s":159,"t":"발명의 가치","c":"#9bd4c8","b":[["생활을 편리하게, 사회를 앞으로","뛰어난 발명은 생활의 불편을 해결하고, 기술 혁신과 사회 발전을 이끌며, 국가 경쟁력에도 이바지합니다."],["창의적으로 생각하는 힘","발명 활동은 창의적 사고력과 기술적 문제 해결 능력을 길러 줍니다. 그래서 세계 각국은 발명 활동을 권장하고 지원합니다."]]},{"s":175,"t":"발명일까, 발견일까?","c":"#d3beeb","b":[["어느 쪽이 발견일까요?","① 흑연을 종이에 문지르면 자국이 남는다는 사실을 알아냈다.　② 흑연과 점토로 심을 만들어 나무 사이에 넣은 연필을 만들었다."],["①은 발견, ②는 발명","흑연의 성질은 원래 있었고 사람이 그것을 알아냈습니다. 연필은 그 성질을 활용해 새로 만든 물건입니다."],["서로를 돕는 발명과 발견","망원경의 발명은 위성의 발견을 도왔고, 갈고리의 발견은 붙임띠의 발명을 도왔습니다. 주변을 관찰하고 탐구하는 일이 발명의 출발점입니다."]]}];
+const $=i=>document.getElementById(i),v=$('v'),R=[.5,.75,1,1.25,1.5,2];let r=2,drag=false,want=null;
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+$('chapters').append(...C.map((c,i)=>{const b=document.createElement('button');b.className='chap';b.style.setProperty('--c',c.c);const s=document.createElement('small');s.textContent=(i+1)+' · '+fmt(c.s);const t=document.createElement('b');t.textContent=c.t;b.append(s,t);b.onclick=()=>{go(c.s);play();};return b;}));
+C.forEach(c=>c.b.forEach(([t,x])=>{const a=document.createElement('dt'),d=document.createElement('dd');a.textContent=t;d.textContent=x;$('script').append(a,d);}));
+function go(t){t=Math.max(0,Math.min(199.9,t));if(v.readyState)v.currentTime=t;else{want=t;v.load();}draw(t);}
+v.addEventListener('loadedmetadata',()=>{if(want!==null){v.currentTime=want;want=null;}v.playbackRate=R[r];});
+function play(){$('start').hidden=true;v.play().catch(e=>{if(e.name!=='AbortError')$('start').hidden=false;});}
+function toggle(){v.paused?play():v.pause();}
+function draw(t=v.currentTime){if(!drag)$('seek').value=t;$('time').textContent=fmt(t)+' / 3:20';let k=0;C.forEach((c,i)=>{if(t>=c.s-.05)k=i;});[...$('chapters').children].forEach((b,i)=>i===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));}
+function speed(d,wrap){r=wrap?(r+1)%R.length:Math.max(0,Math.min(R.length-1,r+d));v.playbackRate=R[r];$('rate').textContent=R[r]+'×';}
+async function full(){const p=$('player');try{if(document.fullscreenElement)await document.exitFullscreen();else if(p.requestFullscreen)await p.requestFullscreen();else v.webkitEnterFullscreen();}catch{}}
+v.onplay=()=>{$('play').textContent='멈춤';$('start').hidden=true;};v.onpause=()=>{$('play').textContent='재생';};v.onended=()=>{$('start').textContent='↻ 다시 보기';$('start').hidden=false;};
+v.ontimeupdate=()=>draw();v.onwaiting=()=>{$('msg').textContent='불러오는 중…';$('msg').hidden=false;};v.onplaying=v.onseeked=()=>{$('msg').hidden=true;};
+v.onerror=()=>{$('msg').textContent='영상을 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고쳐 주세요.';$('msg').hidden=false;};
+$('stage').onclick=toggle;$('play').onclick=toggle;$('rate').onclick=()=>speed(0,true);$('full').onclick=full;
+$('seek').oninput=e=>{drag=true;go(+e.target.value);};$('seek').onchange=()=>{drag=false;};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,on=e.target.closest('button,summary,a');if(k===' '){if(on)return;e.preventDefault();toggle();}else if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();go(v.currentTime+(k==='ArrowLeft'?-5:5));}else if(/^[1-9]$/.test(k)){go(C[k-1].s);play();}else if(k==='<'||k===',')speed(-1);else if(k==='>'||k==='.')speed(1);else if(k==='f'||k==='F')full();});
+draw(0);
+</script></body></html>
