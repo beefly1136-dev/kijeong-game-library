@@ -4,10 +4,8 @@ export interface Broadcaster {
 }
 
 import {
-  BALANCE_BANK,
   BOARD_TILES,
   CHOSUNG_BANK,
-  OX_BANK,
   DEFAULT_OFFLINE_MISSIONS,
   DEFAULT_QUIZZES,
   ROULETTE_SEGMENTS,
@@ -19,6 +17,7 @@ import {
   CustomContent,
   ItemType,
   MinigameKind,
+  MinigamePayload,
   OfflineMission,
   QuizItem,
   QuizLevel,
@@ -30,6 +29,7 @@ import {
   RpsChoice,
   Team,
 } from './types.js';
+import { awardRanking, initialMinigame, MINIGAME_KINDS, MINIGAME_SECONDS, MinigameEngine } from './minigameEngine.js';
 
 const CHOSUNG_TABLE = [
   'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ',
@@ -64,65 +64,29 @@ function randomRoomCode(): string {
 
 const AUTO_NEXT_SECONDS = 8;
 
-const MINIGAME_KINDS: MinigameKind[] = [
-  'nunchi',
-  'tap_relay',
-  'chosung',
-  'timing',
-  'number_guess',
-  'quick_math',
-  'balance',
-  'lucky_box',
-  'ox_quiz',
-];
+const MINIGAME_COUNTDOWN = 3;
+const DICE_ROLL_MS = 2300;
+const HOP_MS = 430;
+const LAND_MS = 750;
 
-const MINIGAME_SECONDS: Record<MinigameKind, number> = {
-  nunchi: 18,
-  tap_relay: 12,
-  chosung: 25,
-  timing: 15,
-  number_guess: 20,
-  quick_math: 30,
-  balance: 15,
-  lucky_box: 20,
-  ox_quiz: 30,
+/**
+ * 브라우저 탭이 뒤에 있으면 setTimeout이 1초 단위로 느려집니다.
+ * P2P 호스트는 Web Worker 시계를 넣어 게임 진행 속도를 지킵니다.
+ */
+export interface Clock {
+  setTimeout(fn: () => void, ms: number): number;
+  clearTimeout(id: number): void;
+  setInterval(fn: () => void, ms: number): number;
+  clearInterval(id: number): void;
+}
+let clock: Clock = {
+  setTimeout: (fn, ms) => globalThis.setTimeout(fn, ms) as unknown as number,
+  clearTimeout: (id) => globalThis.clearTimeout(id),
+  setInterval: (fn, ms) => globalThis.setInterval(fn, ms) as unknown as number,
+  clearInterval: (id) => globalThis.clearInterval(id),
 };
-
-const MATH_COUNT = 5;
-const OX_COUNT = 5;
-
-/** 결과 전까지 학생 화면에 보내지 않는 정답들 */
-interface MinigameSecrets {
-  startedAt: number;
-  secretNumber?: number;
-  boxValues?: number[];
-  oxTruth?: boolean[];
-  mathAnswers?: number[];
-}
-
-function randInt(min: number, max: number): number {
-  return min + Math.floor(Math.random() * (max - min + 1));
-}
-
-function makeMathProblems(): { q: string; a: number }[] {
-  const list: { q: string; a: number }[] = [];
-  for (let i = 0; i < MATH_COUNT; i++) {
-    const kind = i % 3;
-    if (kind === 0) {
-      const a = randInt(12, 59);
-      const b = randInt(11, 39);
-      list.push({ q: `${a} + ${b}`, a: a + b });
-    } else if (kind === 1) {
-      const a = randInt(30, 99);
-      const b = randInt(11, a - 5);
-      list.push({ q: `${a} − ${b}`, a: a - b });
-    } else {
-      const a = randInt(3, 9);
-      const b = randInt(3, 9);
-      list.push({ q: `${a} × ${b}`, a: a * b });
-    }
-  }
-  return list;
+export function setClock(next: Clock): void {
+  clock = next;
 }
 
 /** 출발 칸은 그대로 두고 나머지 칸을 섞습니다. */
@@ -175,13 +139,15 @@ export class GameManager {
   private io: Broadcaster;
   private rooms = new Map<string, RoomState>();
   private defaultRoomCode: string | null = null;
-  private timers = new Map<string, ReturnType<typeof setInterval>>();
-  private timeouts = new Map<string, ReturnType<typeof setTimeout>[]>();
-  private autoTimers = new Map<string, ReturnType<typeof setInterval>>();
-  private orderTimeouts = new Map<string, ReturnType<typeof setTimeout>[]>();
+  private timers = new Map<string, number>();
+  private timeouts = new Map<string, number[]>();
+  private autoTimers = new Map<string, number>();
+  private orderTimeouts = new Map<string, number[]>();
   private orderGoAt = new Map<string, number>();
-  private mgSecrets = new Map<string, MinigameSecrets>();
-  private lastMinigame = new Map<string, MinigameKind>();
+  private engines = new Map<string, MinigameEngine>();
+  /** 아직 안 나온 미니게임(한 바퀴 다 나오면 다시 섞음) */
+  private minigameBag = new Map<string, MinigameKind[]>();
+  private pendingEmits = new Map<string, number>();
   /** 초성 게임 단어 사전 확인(없으면 선생님 확인으로 보류) */
   private wordChecker: ((word: string) => boolean) | null = null;
 
@@ -280,8 +246,10 @@ export class GameManager {
       room.turnPhase = 'waiting_roll';
     } else if (ev?.type === 'quiz' && ev.phase === 'answering') {
       this.startQuizTimer(room);
-    } else if (ev?.type === 'minigame' && ev.phase === 'playing') {
-      ev.phase = 'ready';
+    } else if (ev?.type === 'minigame' && (ev.phase !== 'result' || !MINIGAME_KINDS.includes(ev.gameKind))) {
+      // 진행 중이던 미니게임은 처음부터 다시 준비합니다.
+      const kind = MINIGAME_KINDS.includes(ev.gameKind) ? ev.gameKind : this.drawMinigame(room.roomCode);
+      this.setMinigame(room, ev.tileTitle, ev.teamId, kind);
     } else if (ev?.type === 'rps' && ev.phase === 'reveal') {
       this.checkRpsReady(room);
     } else if (ev?.type === 'roulette' && ev.phase === 'spinning') {
@@ -331,7 +299,7 @@ export class GameManager {
     }
     if (this.autoTimers.has(room.roomCode)) return;
     room.autoNextIn = AUTO_NEXT_SECONDS;
-    const iv = setInterval(() => {
+    const iv = clock.setInterval(() => {
       if (room.paused) return;
       const cur = room.activeEvent;
       if (room.status !== 'playing' || !cur || cur.phase !== 'result') {
@@ -352,7 +320,7 @@ export class GameManager {
   private stopAutoNext(room: RoomState): void {
     const iv = this.autoTimers.get(room.roomCode);
     if (iv) {
-      clearInterval(iv);
+      clock.clearInterval(iv);
       this.autoTimers.delete(room.roomCode);
     }
     room.autoNextIn = null;
@@ -362,12 +330,12 @@ export class GameManager {
 
   private addOrderTimeout(roomCode: string, fn: () => void, ms: number): void {
     const arr = this.orderTimeouts.get(roomCode) ?? [];
-    arr.push(setTimeout(fn, ms));
+    arr.push(clock.setTimeout(fn, ms));
     this.orderTimeouts.set(roomCode, arr);
   }
 
   private clearOrderTimeouts(roomCode: string): void {
-    (this.orderTimeouts.get(roomCode) ?? []).forEach((t) => clearTimeout(t));
+    (this.orderTimeouts.get(roomCode) ?? []).forEach((t) => clock.clearTimeout(t));
     this.orderTimeouts.set(roomCode, []);
   }
 
@@ -470,17 +438,17 @@ export class GameManager {
   private clearRoomTimers(roomCode: string): void {
     const iv = this.timers.get(roomCode);
     if (iv) {
-      clearInterval(iv);
+      clock.clearInterval(iv);
       this.timers.delete(roomCode);
     }
     const ts = this.timeouts.get(roomCode) ?? [];
-    ts.forEach((t) => clearTimeout(t));
+    ts.forEach((t) => clock.clearTimeout(t));
     this.timeouts.set(roomCode, []);
   }
 
   private addTimeout(roomCode: string, fn: () => void, ms: number): void {
     const arr = this.timeouts.get(roomCode) ?? [];
-    const t = setTimeout(fn, ms);
+    const t = clock.setTimeout(fn, ms);
     arr.push(t);
     this.timeouts.set(roomCode, arr);
   }
@@ -729,12 +697,13 @@ export class GameManager {
       room.turnPhase = 'moving';
       this.emitState(room);
       this.moveSteps(room, currentTeam, total);
-    }, 1250);
+    }, DICE_ROLL_MS);
   }
 
   private moveSteps(room: RoomState, team: Team, remaining: number): void {
     if (remaining <= 0) {
-      this.triggerTileEvent(room, team);
+      // 말이 착지하는 모습을 보여 주고 칸 이벤트를 엽니다.
+      this.addTimeout(room.roomCode, () => this.triggerTileEvent(room, team), LAND_MS);
       return;
     }
     this.addTimeout(room.roomCode, () => {
@@ -756,7 +725,7 @@ export class GameManager {
 
       this.emitState(room);
       this.moveSteps(room, team, remaining - 1);
-    }, 280);
+    }, HOP_MS);
   }
 
   // ---- TILE EVENT TRIGGERS ----
@@ -933,33 +902,7 @@ export class GameManager {
       }
 
       case 'minigame': {
-        const last = this.lastMinigame.get(room.roomCode);
-        const choices = MINIGAME_KINDS.filter((k) => k !== last);
-        const gameKind = choices[Math.floor(Math.random() * choices.length)];
-        this.lastMinigame.set(room.roomCode, gameKind);
-        const tapCounts: Record<string, number> = {};
-        room.teams.forEach((t) => {
-          tapCounts[t.id] = 0;
-        });
-        const chosung = CHOSUNG_BANK[Math.floor(Math.random() * CHOSUNG_BANK.length)];
-        room.activeEvent = {
-          type: 'minigame',
-          tileTitle: tile.title,
-          teamId: team.id,
-          gameKind,
-          phase: 'ready',
-          timeLeft: MINIGAME_SECONDS[gameKind],
-          nunchiChoices: {},
-          tapCounts,
-          chosung: gameKind === 'chosung' ? chosung : undefined,
-          chosungSubmissions: [],
-          chosungRejected: [],
-          chosungLastNotice: '',
-          resultMessage: '',
-          rankings: [],
-          ...(gameKind === 'balance' ? { balance: BALANCE_BANK[Math.floor(Math.random() * BALANCE_BANK.length)] } : {}),
-          ...(gameKind === 'lucky_box' ? { boxCount: Math.min(9, Math.max(6, room.teams.length + 2)) } : {}),
-        };
+        this.setMinigame(room, tile.title, team.id, this.drawMinigame(room.roomCode));
         this.emitState(room);
         break;
       }
@@ -1030,7 +973,7 @@ export class GameManager {
     onExpire: () => void
   ): void {
     this.clearRoomTimers(room.roomCode);
-    const iv = setInterval(() => {
+    const iv = clock.setInterval(() => {
       if (room.paused) return;
       const ev = current();
       if (!ev) {
@@ -1483,240 +1426,150 @@ export class GameManager {
 
   // ---- ALL-TEAM MINIGAMES (Easy Multi-Answer Chosung + Nunchi + Tap Relay!) ----
 
+  /** 14종이 한 번씩 다 나올 때까지 겹치지 않게 뽑습니다. */
+  private drawMinigame(roomCode: string): MinigameKind {
+    let bag = this.minigameBag.get(roomCode) ?? [];
+    if (bag.length === 0) bag = shuffle(MINIGAME_KINDS);
+    const kind = bag.pop() as MinigameKind;
+    this.minigameBag.set(roomCode, bag);
+    return kind;
+  }
+
+  private setMinigame(room: RoomState, tileTitle: string, teamId: string, gameKind: MinigameKind): void {
+    room.activeEvent = {
+      type: 'minigame',
+      tileTitle,
+      teamId,
+      gameKind,
+      phase: 'ready',
+      timeLeft: MINIGAME_SECONDS[gameKind],
+      nunchiChoices: {},
+      chosung: gameKind === 'chosung' ? CHOSUNG_BANK[Math.floor(Math.random() * CHOSUNG_BANK.length)] : undefined,
+      chosungSubmissions: [],
+      resultMessage: '',
+      rankings: [],
+      ...initialMinigame(gameKind, room),
+    };
+  }
+
+  /** 선생님: 시작 전에 다른 미니게임으로 바꾸기 */
+  public pickMinigame(roomCode: string, kind: MinigameKind | 'random'): void {
+    const room = this.getRoom(roomCode);
+    const ev = room?.activeEvent;
+    if (!room || !ev || ev.type !== 'minigame' || ev.phase !== 'ready') return;
+    const next = kind === 'random' ? this.drawMinigame(room.roomCode) : kind;
+    if (!MINIGAME_KINDS.includes(next)) return;
+    if (kind !== 'random') {
+      this.minigameBag.set(room.roomCode, (this.minigameBag.get(room.roomCode) ?? []).filter((k) => k !== next));
+    }
+    this.setMinigame(room, ev.tileTitle, ev.teamId, next);
+    this.emitSound(room.roomCode, 'popup');
+    this.emitState(room);
+  }
+
+  private emitSoon(room: RoomState): void {
+    if (this.pendingEmits.has(room.roomCode)) return;
+    this.pendingEmits.set(
+      room.roomCode,
+      clock.setTimeout(() => {
+        this.pendingEmits.delete(room.roomCode);
+        this.emitState(room);
+      }, 160)
+    );
+  }
+
   public startMinigame(roomCode: string): void {
     const room = this.getRoom(roomCode);
     if (!room || !room.activeEvent || room.activeEvent.type !== 'minigame') return;
     const ev = room.activeEvent;
     if (ev.phase !== 'ready') return;
-    ev.phase = 'playing';
-    ev.timeLeft = MINIGAME_SECONDS[ev.gameKind] ?? ev.timeLeft;
-    this.setupMinigameRound(room, ev);
-    this.emitSound(room.roomCode, 'buzzer');
+    ev.phase = 'countdown';
+    ev.countdown = MINIGAME_COUNTDOWN;
+    this.emitSound(room.roomCode, 'countdown');
     this.emitState(room);
 
+    const engine = new MinigameEngine(room, ev, {
+      emit: () => this.emitState(room),
+      emitSoon: () => this.emitSoon(room),
+      sound: (name) => this.emitSound(room.roomCode, name),
+      finish: () => this.finishMinigame(room),
+      multiplier: () => this.multiplier(room),
+    });
+    this.engines.set(room.roomCode, engine);
+
     this.clearRoomTimers(room.roomCode);
-    const iv = setInterval(() => {
+    let last = Date.now();
+    let waited = 0;
+    const iv = clock.setInterval(() => {
+      const now = Date.now();
+      const dt = Math.min(2000, now - last);
+      last = now;
       if (room.paused) return;
-      const cur = room.activeEvent;
-      if (!cur || cur.type !== 'minigame' || cur.phase !== 'playing') {
+      if (room.activeEvent !== ev || ev.phase === 'result' || ev.phase === 'ready') {
         this.clearRoomTimers(room.roomCode);
         return;
       }
-      cur.timeLeft -= 1;
-      if (cur.timeLeft <= 3 && cur.timeLeft > 0) {
-        this.emitSound(room.roomCode, 'countdown');
+      if (ev.phase === 'countdown') {
+        waited += dt;
+        const left = MINIGAME_COUNTDOWN - Math.floor(waited / 1000);
+        if (left <= 0) {
+          ev.countdown = 0;
+          ev.phase = 'playing';
+          engine.begin();
+          this.emitSound(room.roomCode, 'buzzer');
+          this.emitState(room);
+        } else if (left !== ev.countdown) {
+          ev.countdown = left;
+          this.emitSound(room.roomCode, 'countdown');
+          this.emitState(room);
+        }
+        return;
       }
-      if (cur.timeLeft <= 0) {
-        this.finishMinigame(room);
-      } else {
-        this.emitState(room);
-      }
-    }, 1000);
+      engine.tick(dt);
+    }, 100);
     this.timers.set(room.roomCode, iv);
   }
 
-  /** 미니게임을 시작할 때 문제와 숨은 정답을 새로 만듭니다. */
-  private setupMinigameRound(room: RoomState, ev: Extract<ActiveEvent, { type: 'minigame' }>): void {
-    const secrets: MinigameSecrets = { startedAt: Date.now() };
-    switch (ev.gameKind) {
-      case 'timing':
-        ev.timingTarget = randInt(5, 9);
-        ev.timingPresses = {};
-        break;
-      case 'number_guess':
-        secrets.secretNumber = randInt(1, 100);
-        ev.guesses = {};
-        ev.secretNumber = null;
-        break;
-      case 'quick_math': {
-        const problems = makeMathProblems();
-        ev.mathProblems = problems.map((p) => p.q);
-        secrets.mathAnswers = problems.map((p) => p.a);
-        ev.mathProgress = {};
-        ev.mathDoneMs = {};
-        break;
-      }
-      case 'balance':
-        ev.balance = ev.balance ?? BALANCE_BANK[Math.floor(Math.random() * BALANCE_BANK.length)];
-        ev.balanceVotes = {};
-        break;
-      case 'lucky_box': {
-        const count = ev.boxCount ?? 6;
-        const pool = [300, -50, 200, 150, 100, 100, 50, 0, 0];
-        const values = shuffle(pool.slice(0, count));
-        secrets.boxValues = values;
-        ev.boxCount = count;
-        ev.boxPicks = {};
-        ev.boxValues = null;
-        break;
-      }
-      case 'ox_quiz': {
-        const items = shuffle(OX_BANK).slice(0, OX_COUNT);
-        ev.oxQuestions = items.map((i) => i.q);
-        secrets.oxTruth = items.map((i) => i.a);
-        ev.oxAnswers = {};
-        ev.oxTruth = null;
-        break;
-      }
-      case 'chosung':
-        ev.chosungSubmissions = [];
-        ev.chosungRejected = [];
-        break;
-    }
-    this.mgSecrets.set(room.roomCode, secrets);
-  }
-
-  /** 접속한 모둠이 모두 끝냈는지(접속한 모둠이 없으면 전체 모둠 기준) */
-  private allTeamsDone(room: RoomState, done: (teamId: string) => boolean): boolean {
-    const connected = room.teams.filter((t) => t.connected);
-    const target = connected.length > 0 ? connected : room.teams;
-    return target.every((t) => done(t.id));
-  }
-
-  public submitMinigameAction(
-    roomCode: string,
-    teamId: string,
-    payload: {
-      choice?: number;
-      tap?: boolean;
-      answer?: string;
-      stop?: boolean;
-      guess?: number;
-      math?: number;
-      vote?: 'a' | 'b';
-      box?: number;
-      ox?: boolean[];
-    }
-  ): void {
+  public submitMinigameAction(roomCode: string, teamId: string, payload: MinigamePayload): void {
     const room = this.getRoom(roomCode);
-    if (!room || !room.activeEvent || room.activeEvent.type !== 'minigame') return;
+    if (!room || room.paused || !room.activeEvent || room.activeEvent.type !== 'minigame') return;
     const ev = room.activeEvent;
-    if (ev.phase !== 'playing') return;
+    if (ev.phase !== 'playing' || !payload) return;
     if (!room.teams.some((t) => t.id === teamId)) return;
-    const secrets = this.mgSecrets.get(room.roomCode);
+    if (this.engines.get(room.roomCode)?.action(teamId, payload)) return;
+    if (ev.gameKind === 'chosung' && typeof payload.answer === 'string') this.submitChosung(room, ev, teamId, payload.answer);
+  }
 
-    if (ev.gameKind === 'timing' && payload.stop && ev.timingPresses && secrets) {
-      if (ev.timingPresses[teamId] !== undefined) return;
-      ev.timingPresses[teamId] = Date.now() - secrets.startedAt;
-      this.emitSound(room.roomCode, 'step');
-      if (this.allTeamsDone(room, (id) => ev.timingPresses?.[id] !== undefined)) return this.finishMinigame(room);
+  private submitChosung(room: RoomState, ev: Extract<ActiveEvent, { type: 'minigame' }>, teamId: string, answer: string): void {
+    if (!ev.chosung) return;
+    const word = answer.replace(/\s+/g, '').trim().slice(0, 10);
+    const notices = (ev.chosungNotices = ev.chosungNotices ?? {});
+    const reply = (text: string, sound: 'correct' | 'wrong') => {
+      notices[teamId] = text;
+      this.emitSound(room.roomCode, sound);
       this.emitState(room);
-      return;
+    };
+    if (extractChosung(word) !== ev.chosung.chosung) return reply(`❌ "${word}" 초성이 '${ev.chosung.chosung}'이 아니에요`, 'wrong');
+    const dup = ev.chosungSubmissions.find((s) => s.word === word);
+    if (dup) return reply(`⚠️ "${word}" ${dup.teamId === teamId ? '우리가' : '다른 모둠이'} 이미 썼어요`, 'wrong');
+    // 표준국어대사전에 있는 낱말만 인정합니다.
+    if (!this.wordChecker || !this.wordChecker(word)) {
+      const rejected = (ev.chosungRejected = ev.chosungRejected ?? []);
+      if (!rejected.some((r) => r.word === word)) rejected.unshift({ id: `${Date.now()}-${Math.random()}`, teamId, word });
+      return reply(this.wordChecker ? `📕 "${word}" 사전에 없는 낱말이에요` : `⏳ "${word}" 선생님 확인을 기다려요`, 'wrong');
     }
-    if (ev.gameKind === 'number_guess' && typeof payload.guess === 'number' && ev.guesses) {
-      const g = Math.round(payload.guess);
-      if (g < 1 || g > 100 || ev.guesses[teamId] !== undefined) return;
-      ev.guesses[teamId] = g;
-      this.emitSound(room.roomCode, 'step');
-      if (this.allTeamsDone(room, (id) => ev.guesses?.[id] !== undefined)) return this.finishMinigame(room);
-      this.emitState(room);
-      return;
-    }
-    if (ev.gameKind === 'quick_math' && typeof payload.math === 'number' && ev.mathProgress && secrets?.mathAnswers) {
-      const idx = ev.mathProgress[teamId] ?? 0;
-      if (idx >= MATH_COUNT) return;
-      if (payload.math === secrets.mathAnswers[idx]) {
-        ev.mathProgress[teamId] = idx + 1;
-        if (idx + 1 >= MATH_COUNT) ev.mathDoneMs = { ...(ev.mathDoneMs ?? {}), [teamId]: Date.now() - secrets.startedAt };
-        this.emitSound(room.roomCode, 'correct');
-      } else {
-        this.emitSound(room.roomCode, 'wrong');
-      }
-      if (this.allTeamsDone(room, (id) => (ev.mathProgress?.[id] ?? 0) >= MATH_COUNT)) return this.finishMinigame(room);
-      this.emitState(room);
-      return;
-    }
-    if (ev.gameKind === 'balance' && (payload.vote === 'a' || payload.vote === 'b') && ev.balanceVotes) {
-      ev.balanceVotes[teamId] = payload.vote;
-      this.emitSound(room.roomCode, 'emoji');
-      if (this.allTeamsDone(room, (id) => !!ev.balanceVotes?.[id])) return this.finishMinigame(room);
-      this.emitState(room);
-      return;
-    }
-    if (ev.gameKind === 'lucky_box' && typeof payload.box === 'number' && ev.boxPicks) {
-      const box = payload.box;
-      if (!Number.isInteger(box) || box < 0 || box >= (ev.boxCount ?? 0)) return;
-      if (ev.boxPicks[teamId] !== undefined || Object.values(ev.boxPicks).includes(box)) return;
-      ev.boxPicks[teamId] = box;
-      this.emitSound(room.roomCode, 'popup');
-      if (this.allTeamsDone(room, (id) => ev.boxPicks?.[id] !== undefined)) return this.finishMinigame(room);
-      this.emitState(room);
-      return;
-    }
-    if (ev.gameKind === 'ox_quiz' && Array.isArray(payload.ox) && ev.oxAnswers) {
-      if (ev.oxAnswers[teamId] || payload.ox.length !== (ev.oxQuestions?.length ?? 0)) return;
-      ev.oxAnswers[teamId] = payload.ox.map(Boolean);
-      this.emitSound(room.roomCode, 'step');
-      if (this.allTeamsDone(room, (id) => !!ev.oxAnswers?.[id])) return this.finishMinigame(room);
-      this.emitState(room);
-      return;
-    }
-
-    if (ev.gameKind === 'nunchi' && typeof payload.choice === 'number') {
-      ev.nunchiChoices[teamId] = payload.choice;
-      this.emitSound(room.roomCode, 'emoji');
-      const connectedTeams = room.teams.filter((t) => t.connected);
-      const targetCount = connectedTeams.length >= 2 ? connectedTeams.length : room.teams.length;
-      if (Object.keys(ev.nunchiChoices).length >= targetCount) {
-        this.finishMinigame(room);
-        return;
-      }
-      this.emitState(room);
-    } else if (ev.gameKind === 'tap_relay' && payload.tap) {
-      ev.tapCounts[teamId] = (ev.tapCounts[teamId] ?? 0) + 1;
-      this.emitState(room);
-    } else if (ev.gameKind === 'chosung' && typeof payload.answer === 'string' && ev.chosung) {
-      const cleaned = payload.answer.replace(/\s+/g, '').trim();
-      const team = room.teams.find((t) => t.id === teamId);
-      const extracted = extractChosung(cleaned);
-
-      if (!extracted || extracted !== ev.chosung.chosung) {
-        ev.chosungLastNotice = `❌ "${cleaned}"은(는) 초성 '${ev.chosung.chosung}'과 맞지 않아요!`;
-        this.emitSound(room.roomCode, 'wrong');
-        this.emitState(room);
-        return;
-      }
-
-      // Check duplicate word
-      if (ev.chosungSubmissions.some((s) => s.word === cleaned)) {
-        ev.chosungLastNotice = `⚠️ "${cleaned}"은(는) 이미 나온 단어예요! 다른 단어를 써보세요!`;
-        this.emitSound(room.roomCode, 'wrong');
-        this.emitState(room);
-        return;
-      }
-
-      // 표준국어대사전에 있는 낱말만 인정합니다.
-      if (!this.wordChecker || !this.wordChecker(cleaned)) {
-        const rejected = ev.chosungRejected ?? (ev.chosungRejected = []);
-        if (!rejected.some((r) => r.word === cleaned)) {
-          rejected.unshift({ id: `${Date.now()}-${Math.random()}`, teamId, word: cleaned });
-        }
-        ev.chosungLastNotice = this.wordChecker
-          ? `📕 "${cleaned}"은(는) 사전에 없는 낱말이에요!`
-          : `⏳ "${cleaned}" 사전을 불러오지 못해 선생님 확인을 기다려요.`;
-        this.emitSound(room.roomCode, 'wrong');
-        this.emitState(room);
-        return;
-      }
-
-      // Accepted! Multiple answers allowed per team!
-      ev.chosungSubmissions.unshift({
-        id: `${Date.now()}-${Math.random()}`,
-        teamId,
-        word: cleaned,
-      });
-      ev.chosungLastNotice = `✅ ${team?.name ?? ''}: "${cleaned}" 인정! (+1개)`;
-      this.emitSound(room.roomCode, 'correct');
-      this.emitState(room);
-    }
+    ev.chosungSubmissions.unshift({ id: `${Date.now()}-${Math.random()}`, teamId, word });
+    reply(`✅ "${word}" 인정! +1`, 'correct');
   }
 
   public removeChosungWord(roomCode: string, submissionId: string): void {
     const room = this.getRoom(roomCode);
     if (!room || !room.activeEvent || room.activeEvent.type !== 'minigame') return;
     const ev = room.activeEvent;
+    const removed = ev.chosungSubmissions.find((s) => s.id === submissionId);
+    if (!removed) return;
     ev.chosungSubmissions = ev.chosungSubmissions.filter((s) => s.id !== submissionId);
-    ev.chosungLastNotice = '👩‍🏫 선생님이 단어를 취소했습니다.';
+    (ev.chosungNotices = ev.chosungNotices ?? {})[removed.teamId] = `👩‍🏫 선생님이 "${removed.word}"을(를) 취소했어요`;
     this.emitSound(room.roomCode, 'wrong');
     this.emitState(room);
   }
@@ -1731,13 +1584,14 @@ export class GameManager {
     ev.chosungRejected = (ev.chosungRejected ?? []).filter((r) => r.id !== submissionId);
     if (ev.chosungSubmissions.some((s) => s.word === item.word)) return this.emitState(room);
     ev.chosungSubmissions.unshift(item);
-    const team = room.teams.find((t) => t.id === item.teamId);
-    ev.chosungLastNotice = `👩‍🏫 선생님 인정: ${team?.name ?? ''} "${item.word}"`;
+    (ev.chosungNotices = ev.chosungNotices ?? {})[item.teamId] = `👩‍🏫 선생님이 "${item.word}"을(를) 인정했어요! +1`;
     if (ev.phase === 'result') {
       // 이미 나눠 준 점수를 되돌리고 다시 계산합니다.
       ev.rankings.forEach((r) => {
         const t = room.teams.find((x) => x.id === r.teamId);
-        if (t) t.score -= r.delta;
+        if (!t) return;
+        t.score -= r.delta;
+        if (r.detail.startsWith('1위')) t.stats.minigameWins -= 1;
       });
       ev.rankings = this.scoreChosung(room, ev);
     }
@@ -1750,228 +1604,39 @@ export class GameManager {
     room: RoomState,
     ev: Extract<ActiveEvent, { type: 'minigame' }>
   ): { teamId: string; delta: number; detail: string }[] {
-    const mult = this.multiplier(room);
-    const counts = new Map<string, string[]>();
-    room.teams.forEach((t) => counts.set(t.id, []));
-    ev.chosungSubmissions.forEach((s) => counts.get(s.teamId)?.push(s.word));
-    const sorted = [...room.teams].sort((a, b) => (counts.get(b.id)?.length ?? 0) - (counts.get(a.id)?.length ?? 0));
-    const prizes = [250, 150, 100];
-    const rankings = sorted.map((t, idx) => {
-      const words = counts.get(t.id) ?? [];
-      const delta = words.length > 0 ? (prizes[idx] ?? 50) * mult : 0;
-      if (delta > 0) t.score += delta;
-      if (idx === 0 && words.length > 0) t.stats.minigameWins += 1;
-      return {
-        teamId: t.id,
-        delta,
-        detail: words.length > 0 ? `${words.length}개 성공 (${words.slice(0, 4).join(', ')})` : '0개',
-      };
-    });
-    const total = ev.chosungSubmissions.length;
-    const top = sorted[0];
-    ev.resultMessage =
-      total > 0
-        ? `💡 초성 '${ev.chosung?.chosung}' 사전 낱말 ${total}개! 1위 ${top?.name} (${counts.get(top?.id ?? '')?.length ?? 0}개)!`
-        : `⏰ 시간 종료! 사전에 있는 낱말이 나오지 않았어요!`;
+    const wordsOf = (id: string) => ev.chosungSubmissions.filter((s) => s.teamId === id).map((s) => s.word);
+    const rankings = awardRanking(
+      room,
+      this.multiplier(room),
+      room.teams.map((t) => {
+        const words = wordsOf(t.id);
+        return {
+          teamId: t.id,
+          score: words.length || null,
+          detail: words.length ? `${words.length}개 (${words.slice(0, 4).join(', ')})` : '0개',
+        };
+      })
+    );
+    const best = rankings
+      .filter((r) => r.detail.startsWith('1위'))
+      .map((r) => room.teams.find((t) => t.id === r.teamId)?.name)
+      .join(', ');
+    ev.resultMessage = best
+      ? `'${ev.chosung?.chosung}' 낱말 ${ev.chosungSubmissions.length}개! 우승은 ${best}!`
+      : '사전에 있는 낱말이 나오지 않았어요!';
     return rankings;
   }
 
-  /** 순위대로 점수를 나눠 줍니다. score가 클수록 잘한 것, null이면 참여 안 함 */
-  private awardRanking(
-    room: RoomState,
-    entries: { teamId: string; score: number | null; detail: string }[],
-    prizes: number[] = [250, 150, 80]
-  ): { teamId: string; delta: number; detail: string }[] {
-    const mult = this.multiplier(room);
-    const played = entries.filter((e) => e.score !== null).sort((a, b) => (b.score as number) - (a.score as number));
-    const out: { teamId: string; delta: number; detail: string }[] = [];
-    let rank = 0;
-    played.forEach((e, i) => {
-      if (i > 0 && e.score !== played[i - 1].score) rank = i;
-      const delta = (prizes[rank] ?? 30) * mult;
-      const team = room.teams.find((t) => t.id === e.teamId);
-      if (team) {
-        team.score += delta;
-        if (rank === 0) team.stats.minigameWins += 1;
-      }
-      out.push({ teamId: e.teamId, delta, detail: `${rank + 1}위 · ${e.detail}` });
-    });
-    entries.filter((e) => e.score === null).forEach((e) => out.push({ teamId: e.teamId, delta: 0, detail: e.detail }));
-    return out;
-  }
-
   public finishMinigame(room: RoomState): void {
-    this.clearRoomTimers(room.roomCode);
     const ev = room.activeEvent;
     if (!ev || ev.type !== 'minigame' || ev.phase === 'result') return;
+    this.clearRoomTimers(room.roomCode);
+    const engine = this.engines.get(room.roomCode);
+    this.engines.delete(room.roomCode);
+    ev.rankings = ev.gameKind === 'chosung' ? this.scoreChosung(room, ev) : ev.phase === 'playing' && engine ? engine.score() : [];
+    if (!ev.resultMessage) ev.resultMessage = '미니게임을 건너뛰었어요.';
     ev.phase = 'result';
-    const mult = this.multiplier(room);
-    const rankings: { teamId: string; delta: number; detail: string }[] = [];
-
-    if (ev.gameKind === 'nunchi') {
-      const buckets: Record<number, string[]> = { 1: [], 2: [], 3: [] };
-      Object.entries(ev.nunchiChoices).forEach(([tid, ch]) => {
-        if (buckets[ch]) buckets[ch].push(tid);
-      });
-      const nonEmpty = Object.entries(buckets).filter(([, list]) => list.length > 0);
-      if (nonEmpty.length === 0) {
-        ev.resultMessage = '선택한 모둠이 없어 무승부로 종료되었습니다!';
-      } else {
-        const minSize = Math.min(...nonEmpty.map(([, list]) => list.length));
-        const winners = nonEmpty.filter(([, list]) => list.length === minSize).flatMap(([, list]) => list);
-        const reward = (minSize === 1 ? 280 : 180) * mult;
-        winners.forEach((tid) => {
-          const t = room.teams.find((x) => x.id === tid);
-          if (t) {
-            t.score += reward;
-            t.stats.minigameWins += 1;
-            rankings.push({
-              teamId: tid,
-              delta: reward,
-              detail: `${ev.nunchiChoices[tid]}번 선택 (최소 인원 ${minSize}팀!)`,
-            });
-          }
-        });
-        ev.resultMessage = `🦊 눈치 게임 결과! 최소 인원(${minSize}팀) 선택 모둠 +${reward}점 획득!`;
-      }
-    } else if (ev.gameKind === 'tap_relay') {
-      const sorted = [...room.teams].sort((a, b) => (ev.tapCounts[b.id] ?? 0) - (ev.tapCounts[a.id] ?? 0));
-      const prizes = [250, 150, 80];
-      sorted.forEach((t, idx) => {
-        const taps = ev.tapCounts[t.id] ?? 0;
-        const delta = taps > 0 ? (prizes[idx] ?? 30) * mult : 0;
-        if (delta > 0) t.score += delta;
-        if (idx === 0 && taps > 0) t.stats.minigameWins += 1;
-        rankings.push({ teamId: t.id, delta, detail: `${taps}회 터치!` });
-      });
-      ev.resultMessage = `🔥 릴레이 광클 종료! 1위 ${sorted[0]?.name} (${ev.tapCounts[sorted[0]?.id ?? ''] ?? 0}회)!`;
-    } else if (ev.gameKind === 'chosung') {
-      rankings.push(...this.scoreChosung(room, ev));
-    }
-
-    const secrets = this.mgSecrets.get(room.roomCode);
-    const name = (id: string) => room.teams.find((t) => t.id === id)?.name ?? '';
-
-    if (ev.gameKind === 'timing') {
-      const target = (ev.timingTarget ?? 7) * 1000;
-      const presses = ev.timingPresses ?? {};
-      rankings.push(
-        ...this.awardRanking(
-          room,
-          room.teams.map((t) => {
-            const ms = presses[t.id];
-            return ms === undefined
-              ? { teamId: t.id, score: null, detail: '멈추지 못함' }
-              : { teamId: t.id, score: -Math.abs(ms - target), detail: `${(ms / 1000).toFixed(2)}초에 멈춤` };
-          })
-        )
-      );
-      const best = rankings.find((r) => r.delta > 0);
-      ev.resultMessage = best
-        ? `⏱️ 목표 ${ev.timingTarget}초! 가장 가까운 모둠은 ${name(best.teamId)}!`
-        : `⏱️ 목표는 ${ev.timingTarget}초였어요. 멈춘 모둠이 없어요!`;
-    } else if (ev.gameKind === 'number_guess') {
-      const secret = secrets?.secretNumber ?? randInt(1, 100);
-      ev.secretNumber = secret;
-      const guesses = ev.guesses ?? {};
-      rankings.push(
-        ...this.awardRanking(
-          room,
-          room.teams.map((t) =>
-            guesses[t.id] === undefined
-              ? { teamId: t.id, score: null, detail: '추측 안 함' }
-              : { teamId: t.id, score: -Math.abs(guesses[t.id] - secret), detail: `${guesses[t.id]} (차이 ${Math.abs(guesses[t.id] - secret)})` }
-          )
-        )
-      );
-      ev.resultMessage = `🔢 비밀 숫자는 ${secret}! 가장 가까운 모둠이 이겨요!`;
-    } else if (ev.gameKind === 'quick_math') {
-      const progress = ev.mathProgress ?? {};
-      const done = ev.mathDoneMs ?? {};
-      rankings.push(
-        ...this.awardRanking(
-          room,
-          room.teams.map((t) => {
-            const n = progress[t.id] ?? 0;
-            if (n === 0) return { teamId: t.id, score: null, detail: '0문제' };
-            // 다 푼 모둠은 빨리 끝낸 순서로
-            const score = n * 100000 - (done[t.id] ?? 99999);
-            return { teamId: t.id, score, detail: n >= MATH_COUNT ? `${MATH_COUNT}문제 완료 (${((done[t.id] ?? 0) / 1000).toFixed(1)}초)` : `${n}문제` };
-          })
-        )
-      );
-      const best = rankings.find((r) => r.delta > 0);
-      ev.resultMessage = best ? `🧮 계산왕은 ${name(best.teamId)}!` : '🧮 맞힌 문제가 없어요!';
-    } else if (ev.gameKind === 'balance') {
-      const votes = ev.balanceVotes ?? {};
-      const aIds = Object.keys(votes).filter((id) => votes[id] === 'a');
-      const bIds = Object.keys(votes).filter((id) => votes[id] === 'b');
-      const mult = this.multiplier(room);
-      let winners: string[] = [];
-      let reward = 0;
-      if (aIds.length === 0 && bIds.length === 0) {
-        ev.resultMessage = '⚖️ 아무도 고르지 않았어요!';
-      } else if (aIds.length === bIds.length) {
-        winners = [...aIds, ...bIds];
-        reward = 60 * mult;
-        ev.resultMessage = `⚖️ 정확히 반반! 고른 모든 모둠 +${reward}점`;
-      } else {
-        const aWins = aIds.length > bIds.length;
-        winners = aWins ? aIds : bIds;
-        reward = 150 * mult;
-        ev.resultMessage = `⚖️ 더 많은 선택은 ${aWins ? ev.balance?.a : ev.balance?.b} (${Math.max(aIds.length, bIds.length)} : ${Math.min(aIds.length, bIds.length)})! 다수 쪽 모둠 +${reward}점`;
-      }
-      room.teams.forEach((t) => {
-        const v = votes[t.id];
-        const win = winners.includes(t.id);
-        if (win) {
-          t.score += reward;
-          t.stats.minigameWins += 1;
-        }
-        rankings.push({
-          teamId: t.id,
-          delta: win ? reward : 0,
-          detail: v ? (v === 'a' ? ev.balance?.a ?? 'A' : ev.balance?.b ?? 'B') : '선택 안 함',
-        });
-      });
-    } else if (ev.gameKind === 'lucky_box') {
-      const values = secrets?.boxValues ?? [];
-      ev.boxValues = values;
-      const picks = ev.boxPicks ?? {};
-      const mult = this.multiplier(room);
-      room.teams.forEach((t) => {
-        const box = picks[t.id];
-        if (box === undefined) {
-          rankings.push({ teamId: t.id, delta: 0, detail: '상자를 고르지 않음' });
-          return;
-        }
-        const v = (values[box] ?? 0) * mult;
-        t.score = Math.max(0, t.score + v);
-        if (v > 0 && (values[box] ?? 0) === Math.max(...values)) t.stats.minigameWins += 1;
-        rankings.push({ teamId: t.id, delta: v, detail: `${box + 1}번 상자: ${v > 0 ? `+${v}` : v === 0 ? '꽝!' : `${v} 😱`}` });
-      });
-      rankings.sort((a, b) => b.delta - a.delta);
-      ev.resultMessage = '🎁 행운의 상자 공개!';
-    } else if (ev.gameKind === 'ox_quiz') {
-      const truth = secrets?.oxTruth ?? [];
-      ev.oxTruth = truth;
-      const answers = ev.oxAnswers ?? {};
-      rankings.push(
-        ...this.awardRanking(
-          room,
-          room.teams.map((t) => {
-            const a = answers[t.id];
-            if (!a) return { teamId: t.id, score: null, detail: '제출 안 함' };
-            const correct = a.filter((v, i) => v === truth[i]).length;
-            return { teamId: t.id, score: correct, detail: `${correct}/${truth.length}개 정답` };
-          })
-        )
-      );
-      ev.resultMessage = '⭕❌ OX 퀴즈 정답 공개!';
-    }
-
-    ev.rankings = rankings;
-    this.emitSound(room.roomCode, rankings.some((r) => r.delta > 0) ? 'roulette-win' : 'wrong');
+    this.emitSound(room.roomCode, ev.rankings.some((r) => r.delta > 0) ? 'roulette-win' : 'wrong');
     this.emitState(room);
   }
 

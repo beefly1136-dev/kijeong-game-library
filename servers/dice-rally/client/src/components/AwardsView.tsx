@@ -1,132 +1,111 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { RotateCcw, Trophy } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { RoomState } from '../types';
 import { socket } from '../socket';
+import { soundEngine } from '../soundEngine';
+import { hasWebGL } from '../stage3d/Stage3D';
+import { Podium3D } from '../stage3d/Podium3D';
+import { Token } from './bits';
 
 interface AwardsViewProps {
   room: RoomState;
 }
 
-export const AwardsView: React.FC<AwardsViewProps> = ({ room }) => {
+const cheer = (big: boolean) => {
+  for (const [x, angle] of [[0, 60], [1, 120]]) {
+    void confetti({ particleCount: big ? 110 : 35, angle, spread: 70, startVelocity: big ? 62 : 42, origin: { x, y: 0.75 }, colors: ['#ffd24a', '#ff5f6d', '#3fc1a5', '#4b8df0', '#ffffff'], disableForReducedMotion: true });
+  }
+};
+
+/** 3D를 못 쓰는 기기용 평면 시상대 */
+const FlatPodium: React.FC<{ room: RoomState }> = ({ room }) => {
   const sorted = [...room.teams].sort((a, b) => b.score - a.score);
-  const top3 = [sorted[1], sorted[0], sorted[2]]; // 2nd, 1st, 3rd visual podium order
+  const look = { 1: ['h-44', '#ffe27a,#c98a14'], 2: ['h-32', '#f4f6fa,#8e99ab'], 3: ['h-24', '#f3bb84,#9c5522'] } as const;
+  return (
+    <div className="h-full flex items-end justify-center gap-4 px-6 pt-36">
+      {[2, 1, 3].map((rank) => {
+        const t = sorted[rank - 1];
+        if (!t) return null;
+        const [h, tone] = look[rank as 1 | 2 | 3];
+        return (
+          <motion.div key={t.id} initial={{ y: -300, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: (4 - rank) * 0.8, type: 'spring', bounce: 0.4 }} className="w-56 flex flex-col items-center">
+            {rank === 1 && <div className="text-5xl">👑</div>}
+            <Token src={t.avatar} color={t.color} className={rank === 1 ? 'w-36' : 'w-28'} />
+            <div className="font-display text-3xl mt-1 truncate max-w-full">{t.name}</div>
+            <div className={`w-full ${h} mt-2 rounded-t-2xl flex flex-col items-center justify-center font-display text-[#3a1f06] shadow-2xl`} style={{ background: `linear-gradient(160deg, ${tone})` }}>
+              <span className="text-4xl">{rank}위</span>
+              <span className="text-2xl">{t.score}점</span>
+            </div>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+};
+
+export const AwardsView: React.FC<AwardsViewProps> = ({ room }) => {
+  const [flat, setFlat] = useState(() => !hasWebGL());
+  const sorted = [...room.teams].sort((a, b) => b.score - a.score);
+  const [open, setOpen] = useState(flat);
 
   useEffect(() => {
-    const end = Date.now() + 4000;
-    const frame = () => {
-      confetti({
-        particleCount: 5,
-        angle: 60,
-        spread: 60,
-        origin: { x: 0, y: 0.7 },
-      });
-      confetti({
-        particleCount: 5,
-        angle: 120,
-        spread: 60,
-        origin: { x: 1, y: 0.7 },
-      });
-      if (Date.now() < end) requestAnimationFrame(frame);
-    };
-    frame();
-  }, []);
+    if (flat) cheer(true);
+    // 3D 연출이 느린 기기에서도 시상 결과는 반드시 보이게 합니다.
+    const t = setTimeout(() => setOpen(true), 6000);
+    return () => clearTimeout(t);
+  }, [flat]);
 
   return (
-    <div className="min-h-screen w-full table-wood text-white flex flex-col relative overflow-hidden">
-      {/* Grand Ceremony Backdrop */}
-      <div className="relative h-64 md:h-72 w-full overflow-hidden border-b-4 border-amber-400 shrink-0">
-        <img
-          src="images/podium-ceremony.svg"
-          alt="시상식 배경"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#4a2c19] via-[#4a2c19]/30 to-transparent" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
-          <motion.div
-            initial={{ scale: 0.5, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="ribbon inline-flex items-center gap-2 font-display text-lg px-5 py-1 rounded-xl mb-3"
-          >
-            <Trophy className="w-5 h-5" /> 보드게임 동아리 마무리 시상식
-          </motion.div>
-          <h1 className="title-stamp font-display text-5xl md:text-7xl">최종 우승 발표!</h1>
+    <div className="h-screen w-full table-wood-dark text-white flex flex-col relative overflow-hidden">
+      <div className="relative flex-1 min-h-0">
+        {flat ? (
+          <FlatPodium room={room} />
+        ) : (
+          <Podium3D
+            teams={sorted}
+            onFail={() => setFlat(true)}
+            onReveal={(rank) => {
+              soundEngine.clack(1);
+              cheer(rank === 1);
+              if (rank === 1) setOpen(true);
+            }}
+          />
+        )}
+        <div className="absolute inset-x-0 top-0 pt-5 flex flex-col items-center pointer-events-none">
+          <motion.h1 initial={{ y: -90, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="ribbon rounded-2xl px-10 py-2.5 font-display text-5xl">
+            {open && sorted[0] ? `우승 ${sorted[0].name}!` : '최종 우승은...?'}
+          </motion.h1>
         </div>
       </div>
 
-      {/* Podium + Special Awards */}
-      <div className="flex-1 max-w-6xl w-full mx-auto px-6 py-6 flex flex-col gap-6">
-        {/* Top 3 Podium */}
-        <div className="grid grid-cols-3 gap-4 items-end max-w-4xl w-full mx-auto">
-          {top3.map((team, idx) => {
-            if (!team) return <div key={idx} />;
-            const rank = idx === 1 ? 1 : idx === 0 ? 2 : 3;
-            const heights = { 1: 'h-40 bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950', 2: 'h-28 bg-gradient-to-b from-slate-200 to-slate-400 text-slate-950', 3: 'h-24 bg-gradient-to-b from-orange-300 to-amber-700 text-white' };
-            return (
-              <motion.div
-                key={team.id}
-                initial={{ y: 60, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: rank === 1 ? 0.5 : rank === 2 ? 0.25 : 0.1 }}
-                className="flex flex-col items-center"
-              >
-                {rank === 1 && <div className="text-4xl mb-1 animate-bounce">👑</div>}
-                <img
-                  src={team.avatar}
-                  alt={team.name}
-                  className={`rounded-3xl object-cover border-4 shadow-2xl mb-2 ${
-                    rank === 1 ? 'w-28 h-28 md:w-32 md:h-32' : 'w-20 h-20 md:w-24 md:h-24'
-                  }`}
-                  style={{ borderColor: team.color }}
-                />
-                <div className="font-display text-xl md:text-2xl text-center">{team.name}</div>
-                <div className="font-display text-2xl text-amber-300 mb-2">{team.score}점</div>
-                <div className={`w-full rounded-t-3xl flex items-center justify-center font-display text-4xl shadow-2xl ${heights[rank as 1 | 2 | 3]}`}>
-                  {rank}위
-                </div>
-              </motion.div>
-            );
-          })}
+      <div className="wood-plate !rounded-none px-5 py-4 flex items-stretch gap-4 min-h-[156px]">
+        <div className="flex-1 grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.max(1, room.awards.length)}, minmax(0, 1fr))` }}>
+          {room.awards.map((award, i) => (
+            <motion.div
+              key={award.id}
+              initial={{ y: 120, rotateY: 180, opacity: 0 }}
+              animate={open ? { y: 0, rotateY: 0, opacity: 1 } : {}}
+              transition={{ delay: 0.5 + i * 0.35, type: 'spring', stiffness: 130, damping: 15 }}
+              className="slat p-3 flex items-center gap-3 min-w-0"
+              style={{ borderTop: `7px solid ${award.teamColor}` }}
+            >
+              <div className="relative shrink-0">
+                <Token src={award.teamAvatar} color={award.teamColor} className="w-16" />
+                <span className="absolute -bottom-1 -right-2 text-3xl">{award.icon}</span>
+              </div>
+              <div className="min-w-0">
+                <div className="font-display text-lg text-[#b45309] leading-tight break-keep">{award.title}</div>
+                <div className="font-display text-xl text-[#3b2440] truncate">{award.teamName}</div>
+                <div className="text-sm font-bold text-[#7a5a3a] leading-tight break-keep">{award.detail}</div>
+              </div>
+            </motion.div>
+          ))}
         </div>
-
-        {/* Special Team Awards */}
-        <div>
-          <h2 className="font-display text-2xl text-amber-300 text-center mb-3">🎖️ 모둠 특별상 시상</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {room.awards.map((award, i) => (
-              <motion.div
-                key={award.id}
-                initial={{ scale: 0.85, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.6 + i * 0.12 }}
-                className="bg-white/10 backdrop-blur border-2 rounded-3xl p-4 flex flex-col items-center text-center gap-2 shadow-xl"
-                style={{ borderColor: award.teamColor }}
-              >
-                <div className="text-4xl">{award.icon}</div>
-                <div className="font-display text-base text-amber-200">{award.title}</div>
-                <img
-                  src={award.teamAvatar}
-                  alt={award.teamName}
-                  className="w-16 h-16 rounded-2xl object-cover border-2"
-                  style={{ borderColor: award.teamColor }}
-                />
-                <div className="font-display text-lg text-white">{award.teamName}</div>
-                <div className="text-xs text-slate-300 bg-slate-900/70 px-2.5 py-1 rounded-full">{award.detail}</div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex justify-center gap-4 pt-2">
-          <button
-            onClick={() => socket.emit('game:back_lobby', { roomCode: room.roomCode })}
-            className="btn-toy bg-gradient-to-b from-sky-400 to-blue-600 text-white text-xl px-8 py-3.5 rounded-2xl flex items-center gap-2"
-          >
-            <RotateCcw className="w-5 h-5" /> 로비로 돌아가기 (새 게임)
-          </button>
-        </div>
+        <button onClick={() => socket.emit('game:back_lobby', { roomCode: room.roomCode })} className="btn-toy brass rounded-2xl px-6 font-display text-xl flex flex-col items-center justify-center gap-1 shrink-0">
+          <RotateCcw className="w-6 h-6" /> 새 게임
+        </button>
       </div>
     </div>
   );

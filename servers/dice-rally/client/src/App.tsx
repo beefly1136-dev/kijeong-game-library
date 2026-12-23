@@ -111,7 +111,7 @@ const RoleLauncher: React.FC = () => {
   return (
     <div className="min-h-screen w-full table-wood text-white flex flex-col items-center justify-center p-6">
       <div className="max-w-4xl w-full space-y-5 text-center">
-        <div className="relative rounded-[28px] overflow-hidden shadow-2xl border-[6px] border-[#fff7e3] h-52 md:h-64">
+        <div className="relative rounded-[28px] overflow-hidden shadow-2xl border-[7px] border-[#d9a441] h-56 md:h-80">
           <HeroArt className="absolute inset-0" />
           <div className="absolute inset-0 flex flex-col items-center justify-end pb-5 px-4 pointer-events-none">
             <h1 className="sr-only">주사위 랠리</h1>
@@ -304,7 +304,7 @@ const P2PLauncher: React.FC = () => {
   return (
     <div className="min-h-screen w-full table-wood text-white flex flex-col items-center justify-center p-6">
       <div className="max-w-3xl w-full space-y-5 text-center">
-        <div className="relative rounded-[28px] overflow-hidden shadow-2xl border-[6px] border-[#fff7e3] h-52 md:h-64">
+        <div className="relative rounded-[28px] overflow-hidden shadow-2xl border-[7px] border-[#d9a441] h-56 md:h-80">
           <HeroArt className="absolute inset-0" />
           <div className="absolute inset-0 flex flex-col items-center justify-end pb-5 px-4 pointer-events-none">
             <h1 className="sr-only">주사위 랠리</h1>
