@@ -15,7 +15,7 @@ const save=()=>{S.x=P.x;S.y=P.y;S.dir=P.dir;store.set(S)};
 const F=k=>!!S.f[k];
 const setF=(k,v=1)=>{S.f[k]=v;save();hud()};
 /* ---------- 소리 ---------- */
-const SND={on:store.get('ur-snd')!=='off',vol:+(store.get('ur-vol')??.8),bgm:null,cur:'',cache:{},last:{}},SV={S2:.9,S9:.9};
+const SND={on:store.get('ur-snd')!=='off',vol:+(store.get('ur-vol')??.8),bgm:null,cur:'',cache:{},last:{}},SV={};
 function sfx(n){if(!SND.on)return null;const now=Date.now();if(now-(SND.last[n]||0)<140)return null;SND.last[n]=now;
   try{const a=(SND.cache[n]=SND.cache[n]||new Audio('assets/snd/'+n+'.mp3')).cloneNode();a.volume=Math.min(1,SND.vol*(SV[n]||1));a.play().catch(()=>{});return a}catch(e){return null}}
 function bgm(n){const g=SND.vol*.7;if(n===SND.cur&&SND.bgm){SND.bgm.volume=SND.on?g:0;if(SND.on)SND.bgm.play().catch(()=>{});else SND.bgm.pause();return}
@@ -23,6 +23,10 @@ function bgm(n){const g=SND.vol*.7;if(n===SND.cur&&SND.bgm){SND.bgm.volume=SND.o
   if(!n)return;let a;try{a=new Audio('assets/snd/'+n+'.mp3')}catch(e){return}a.loop=true;a.volume=0;SND.bgm=a;if(!SND.on)return;a.play().catch(()=>{});
   let v=0;const t=setInterval(()=>{if(SND.bgm!==a){clearInterval(t);return}const m=SND.on?SND.vol*.7:0;v+=.02;if(v>=m){a.volume=m;clearInterval(t)}else a.volume=v},60)}
 const sndApply=()=>bgm(SND.cur);
+/* 배경음악 — M1 타이틀·프롤로그, M2 집, M3 버스, M4 쇼핑몰 1층, M5 푸드코트, M6 긴장, M7 5장 집, M8 생신·엔딩 */
+const bgmFor=()=>S.stage==='play'?(S.ch===5&&S.map==='home'?'M7':{home:'M2',mall1:'M4',mall2:'M5'}[S.map]):S.stage==='ch2'?'M3':S.stage==='intro'?'M1':'M8';
+const bgmNow=()=>bgm(bgmFor()),tense=()=>bgm('M6');
+addEventListener('pointerdown',()=>{if(SND.on&&SND.bgm&&SND.bgm.paused)SND.bgm.play().catch(()=>{})},true);
 function sndWarm(){if(SND.warm)return;SND.warm=1;for(const i of[1,2,3,4,8,9,10,11,14,15]){try{const a=new Audio('assets/snd/S'+i+'.mp3');a.preload='auto';SND.cache['S'+i]=a}catch(e){}}}
 /* ---------- 이미지 ---------- */
 const IMG={};
@@ -421,7 +425,7 @@ function setTab(p){$$('.tabs2 button').forEach(b=>b.classList.toggle('on',b.data
 $$('.tabs2 button').forEach(b=>b.onclick=()=>setTab(b.dataset.p));
 $$('.ges2').forEach(b=>b.onclick=()=>home2(b.dataset.h));
 async function startCh2(at){S.ch=2;S.stage='ch2';save();Object.assign(G2,{step:0,cards:[],seen:{},adFound:false,marks:new Set(),harin:0,cmpDone:false,adOff:false,HM:[['h','슈킹 운동화 영상 봤어? ㅋㅋ','오전 11:02']]});
-  bgm('B5');$('#hud').hidden=true;
+  bgm('M3');$('#hud').hidden=true;
   if(!at){const p=mp(`<div style="position:relative;border-radius:14px;overflow:hidden"><img class="busimg" src="${A('bus_sisters.webp')}" alt="버스 안에서 언니가 윤슬에게 휴대전화를 보여 주는 장면">
     <div style="position:absolute;left:12px;top:12px;background:#1b2233d9;color:#ffd35a;font-weight:900;border-radius:10px;padding:6px 12px">🚌 2장 · 정보 탐색</div></div>
     <h2 style="margin:10px 4px 2px">쇼핑몰로 가는 버스 안</h2><p style="font-size:1.05em;margin:0 4px 10px">토요일 오후 1시. 윤슬과 언니는 버스에 나란히 앉았다.<br>쇼핑몰까지는 20분. 그동안 휴대전화로 운동화 정보를 찾아보기로 했다.</p><button class="btn" id="cok">휴대전화 같이 보기</button>`,{full:true});mb().querySelector('#cok').onclick=()=>mdone();await p}
@@ -700,8 +704,8 @@ SC.sisterH=async()=>{await talk([['y4','언니! 여기서 뭐 해?'],['s3','윤�
     <div>${Q.map((q,i)=>`<button class="chip ${asked.has(i)?'ok':''}" data-i="${i}" ${q[1]?'data-ok="1"':''}>${q[0]}</button>`).join('')}</div>${msg?`<div class="note2 ${msg[0]==='!'?'warn':''}">${msg.replace(/^!/,'')}</div>`:''}`;
     mb().querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.i,q=Q[i];if(!q[1]){sfx('S9');return drawH(i===1?'!서두르게 만드는 말은 충동구매를 부추겨요. 언니가 생각할 시간을 줘야 해요.':'!모른 척하는 말은 도움이 안 돼요. 1편처럼, 상대가 스스로 생각해 볼 질문을 건네요.')}
       if(asked.has(i))return;asked.add(i);sfx('S10');drawH('언니: "'+q[2]+'"');if(asked.size>=3){clearInterval(tm);setTimeout(()=>mdone(),1300)}})};
-  drawH();const tm=setInterval(()=>{left--;if(left<=0){left=600;sfx('S14');drawH('!타이머가 끝났는데… "타임세일 연장! 10분 더!"가 떴다. 시간 압박은 서두르게 만드는 판매 방법이었어.')}const e=mb().querySelector('#tmr');if(e)e.textContent=`${String(left/60|0).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`},1000);
-  await p;clearInterval(tm);
+  drawH();tense();const tm=setInterval(()=>{left--;if(left<=0){left=600;sfx('S14');drawH('!타이머가 끝났는데… "타임세일 연장! 10분 더!"가 떴다. 시간 압박은 서두르게 만드는 판매 방법이었어.')}const e=mb().querySelector('#tmr');if(e)e.textContent=`${String(left/60|0).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`},1000);
+  await p;clearInterval(tm);bgmNow();
   await talk([['s4','…일단 오늘은 안 살래. 내일도 생각나면 그때 다시 볼게.'],['y3','잘 생각했어. 아까 그것도 광고였잖아.'],['s4','그러게. "다시는 없을 가격"이라더니 맨날 하더라.'],['n','"한정", "타임세일", "오늘만"은 서두르게 해서 충동구매를 부르는 판매 방법이에요. 사고 싶을 때 바로 사지 말고 필요·예산·대안을 질문해 봐요.'],['s3','배고프다! 2층 푸드코트 가자.']]);
   setF('hood');P.trail=[];P.sis.x=P.x;P.sis.y=P.y+60};
 SC.esc1=async()=>{if(!F('hood'))return talk([['y0',!F('shoe')?'운동화부터 사고 올라가자.':!F('cream')?'할머니 선물도 사야 해.':'언니부터 찾아야 해!']]);S.ch=4;await travel('mall2',560*1.5,800*1.5);
@@ -752,7 +756,7 @@ async function tradeFlow(){const seq=[['me','안녕하세요! 응원봉 아직 �
     else if(mode==='result')scr.append(el('div',null,`<div style="padding:16px"><b>조회 결과</b><div style="background:#fdecea;border:2px solid #e53935;border-radius:12px;padding:12px;margin-top:10px;line-height:1.6"><b style="color:#e53935">⚠ 사기 의심 신고 3건</b><br>모아은행 302-1188-104577<br>최근 3개월 동안 이 계좌로 사기 피해 신고가 접수되었습니다.</div></div>`))};
   const step=()=>new Promise(r=>resolveStep=r);
   phoneCustom('이웃장터 · 언니 폰',render);await step();
-  for(const m of seq){if(m[0]!=='me'){typing=true;renderPhone();await wait(2200);typing=false}shown.push(m);sfx('S1');renderPhone();await wait(m[0]==='me'?600:300)}
+  for(const m of seq){if(m[0]!=='me'){typing=true;renderPhone();await wait(2200);typing=false}shown.push(m);sfx('S1');if(m[2])tense();renderPhone();await wait(m[0]==='me'?600:300)}
   await talk([['s3','4만 원 가까이 하는 게 1만 5천 원이야! 얼른 입금해야겠다.'],['y4','언니, 잠깐만. 뭔가 이상한데?'],['n','위험 신호를 세 개 이상 찾아 눌러 보세요. (교과서 101쪽 「중고 거래 유의점」)']]);
   setM('flag');
   for(;;){await step();const wrong=[...picked].filter(k=>!flags[k]),right=[...picked].filter(k=>flags[k]);
@@ -762,7 +766,7 @@ async function tradeFlow(){const seq=[['me','안녕하세요! 응원봉 아직 �
   await talk([['y0','값도 너무 싸고, 이상한 링크를 보내고, 수수료부터 내라고 하고, 10분 안에 정하래. 수상하지 않아?'],['n','시세보다 싸면 미끼 상품, 대화 중 외부 링크는 피싱, 판매 수수료를 요구하면 사기를 의심해요. 의심되면 경찰청 누리집에서 사기 의심 계좌·전화번호를 조회해 볼 수 있어요.'],['s4','…듣고 보니 그러네. 계좌 번호 한번 조회해 볼까?']]);
   addClue('account');G2.num='';G2.err='';setM('look');await step();sfx('S14');setM('result');await wait(600);
   await quiz('s4','신고가 세 건이나 있어! 어떡하지?',[{t:'그래도 싸니까 일단 입금해 본다.',why:'사기 신고가 있는 계좌로 돈을 보내면 돌려받기 어려워요. 바로 거래를 멈춰요.'},{t:'거래를 멈추고, 앱에 판매자를 신고한다.',ok:1}]);
-  phLock=false;$('#phone').hidden=true;
+  phLock=false;$('#phone').hidden=true;bgmNow();
   await talk([['x','(언니가 이웃장터에 판매자를 신고했다.)'],['s0','다른 사람이랑 직접 만나서 사는 건 괜찮겠지? 언제, 어디서 만나는 게 좋을까?']]);
   await quiz('y0','(어떻게 만나야 안전할까?)',[{t:'밤 9시, 사람 없는 공원에서 혼자 만난다.',why:'직접 거래할 때는 사람이 많은 공공장소에서, 보호자와 함께 만나는 것이 안전해요.'},{t:'토요일 낮, 주민센터 앞에서 엄마랑 같이 만난다.',ok:1}]);
   await talk([['n','오프라인에서 직접 거래할 때는 보호자와 동행하고, 공공 기관이나 사람이 많은 큰 건물 앞에서 만나요. (교과서 101쪽)']])}
@@ -792,10 +796,10 @@ SC.sister5=async()=>{if(!F('read5'))return talk([['y0','(아까 휴대전화가 
   if(!F('step4')){
   await talk([['s4','진짜 화난다. "사기꾼아, 당장 환불해!" 이렇게 보낼래.'],['y4','잠깐만. 그렇게 보내면 싸움만 나. 같이 다시 써 보자.']]);
   await composeMsg(false);
-  await talk([['r','세일 상품은 교환·환불이 안 된다고 공지해 두었습니다. 환불은 어렵습니다.'],['s4','거봐… 안 된대.'],['y0','진짜 안 되는 건지 전문가한테 물어보자. 소비자상담센터가 1372지? 내가 걸어 볼게.'],['n','휴대전화에서 [전화] 앱을 열고 소비자상담센터(1372)에 전화해 보세요.']]);setF('step4')}
+  tense();await talk([['r','세일 상품은 교환·환불이 안 된다고 공지해 두었습니다. 환불은 어렵습니다.'],['s4','거봐… 안 된대.'],['y0','진짜 안 되는 건지 전문가한테 물어보자. 소비자상담센터가 1372지? 내가 걸어 볼게.'],['n','휴대전화에서 [전화] 앱을 열고 소비자상담센터(1372)에 전화해 보세요.']]);setF('step4')}
   if(!F('called')){
   phLock=true;openPhone('home');await new Promise(r=>phWait=r);
-  await talk([['v','소비자상담센터입니다. 무엇을 도와드릴까요?'],['y0','언니가 인터넷에서 패딩을 샀는데, 사진이랑 색이 다르고 어깨가 터져 있었어요. 그런데 세일 상품이라 환불이 안 된대요.'],['v','인터넷으로 산 물건은 받은 날부터 7일 안에 청약 철회를 할 수 있어요. 계약을 취소하고 환불받는 거예요.'],['v','그리고 받은 물건이 광고나 계약 내용과 다르면, 받은 날부터 3개월, 그 사실을 안 날부터 30일 안에 청약 철회를 할 수 있어요. 판매자가 "환불 불가"라고 공지했어도 마찬가지예요.'],['v','판매자에게 이 내용을 근거로 다시 요청해 보세요. 그래도 거부하면 한국소비자원에 피해 구제를 신청할 수 있어요.'],['y3','아, 그렇군요. 알려 주셔서 감사합니다!']]);
+  bgmNow();await talk([['v','소비자상담센터입니다. 무엇을 도와드릴까요?'],['y0','언니가 인터넷에서 패딩을 샀는데, 사진이랑 색이 다르고 어깨가 터져 있었어요. 그런데 세일 상품이라 환불이 안 된대요.'],['v','인터넷으로 산 물건은 받은 날부터 7일 안에 청약 철회를 할 수 있어요. 계약을 취소하고 환불받는 거예요.'],['v','그리고 받은 물건이 광고나 계약 내용과 다르면, 받은 날부터 3개월, 그 사실을 안 날부터 30일 안에 청약 철회를 할 수 있어요. 판매자가 "환불 불가"라고 공지했어도 마찬가지예요.'],['v','판매자에게 이 내용을 근거로 다시 요청해 보세요. 그래도 거부하면 한국소비자원에 피해 구제를 신청할 수 있어요.'],['y3','아, 그렇군요. 알려 주셔서 감사합니다!']]);
   const steps=['판매자·제조업자에게 수리·교환·환불 요구','1372 소비자상담센터·소비자 단체에 상담','한국소비자원 분쟁조정위원회의 조정','법원에 소송'],shuf=[2,0,3,1];let order=[];
   {const p=mp('');const dr=msg=>{mb().innerHTML=`<h2>소비자 문제 해결 과정 (교과서 107쪽)</h2><p>해결이 안 될 때 다음 단계로 넘어가요. <b>순서대로</b> 누르세요.</p><div>${shuf.map(i=>`<button class="chip ${order.includes(i)?'ok':''}" data-i="${i}" data-ok="${i===order.length?1:0}">${order.includes(i)?(order.indexOf(i)+1)+'. ':''}${steps[i]}</button>`).join('')}</div>${msg?`<div class="note2 warn">${msg}</div>`:''}`;
     mb().querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(order.includes(i))return;if(i!==order.length){sfx('S9');order=[];return dr('처음부터 다시! 가장 먼저 할 일은 판매한 쪽에 직접 요구하는 거예요.')}order.push(i);sfx('S10');dr();if(order.length===4)setTimeout(()=>mdone(),700)})};dr();await p}
@@ -872,7 +876,7 @@ SC.grandma5=async()=>{if(!F('refund'))return talk([['g0','언니가 거실에서
     if(!ok)return talk([['y0','권리 카드를 다시 보고 오자.']]);
     await talk([['y3','1, 5, 7, 8! 열렸다!'],['s3','오~ 권리 카드 다 외웠네?']]);setF('box')}
 
-  await talk([['x','할머니 생신 저녁.','birthday.webp'],['y3','할머니, 생신 축하드려요!'],['g0','아이고, 이게 다 뭐냐?'],['y0','핸드크림이에요. 겨울마다 손이 트신다고 하셨잖아요.'],['g1','비싼 거 아니냐? 돈 아껴 쓰라니까.']]);
+  bgm('M8');await talk([['x','할머니 생신 저녁.','birthday.webp'],['y3','할머니, 생신 축하드려요!'],['g0','아이고, 이게 다 뭐냐?'],['y0','핸드크림이에요. 겨울마다 손이 트신다고 하셨잖아요.'],['g1','비싼 거 아니냐? 돈 아껴 쓰라니까.']]);
   await quiz('y0','(할머니가 걱정하시네. 뭐라고 말씀드리지?)',[{t:'걱정 마세요, 제일 비싼 거예요!',r:['g1','…그러니까 걱정이지.'],why:'할머니는 아껴 쓰기를 중요하게 여기세요. 어떻게 골랐는지 설명하면 서로의 소비 가치를 이해할 수 있어요.'},{t:'양이랑 가격을 다 따져서 제일 알뜰한 걸로 골랐어요. 오래 쓰시라고 큰 걸로요.',ok:1}]);
   await talk([['g2','그걸 다 따져 보고 샀어? 우리 윤슬이 다 컸네.'],['s3','포장은 제가 했어요!'],['g2','그래그래, 둘 다 고맙다.']]);
   S.stage='ending';S.end=0;save();setTimeout(ending,50)};
@@ -907,7 +911,7 @@ function interact(){if(overlayOpen())return;const e=near();if(e)scene(e.act)}
 function goTo(x,y,then){const p=findPath(MAP[S.map],P.x,P.y,x,y);if(p&&p.length){P.path=p;P.then=then||null}else if(then&&Math.hypot(P.x-x,P.y-y)<RNG)then()}
 async function travel(map,x,y){sfx('S15');await fade(async()=>{setMap(map,x,y)},map);save()}
 const following=()=>S.map!=='home'&&(S.ch===4||S.ch===3&&(!F('lost')||F('hood')));
-function setMap(map,x,y){S.map=map;bgm(S.stage==='play'?{home:'B2',mall1:'B3',mall2:'B3'}[map]:'B5');const m=MAP[map];P.x=x??m.start[0];P.y=y??m.start[1];P.dir=2;P.path=null;P.trail=[];P.sis.x=P.x;P.sis.y=P.y+60;hud()}
+function setMap(map,x,y){S.map=map;bgmNow();const m=MAP[map];P.x=x??m.start[0];P.y=y??m.start[1];P.dir=2;P.path=null;P.trail=[];P.sis.x=P.x;P.sis.y=P.y+60;hud()}
 
 /* ---------- 입력 ---------- */
 const keys=new Set(),KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
@@ -1005,13 +1009,13 @@ function settings(){const big=store.get('ur-fs')==='big',b=modal(`<h2>설정</h2
 
 /* ---------- 엔딩 · 보고서 ---------- */
 const END=[['end_1','수행평가 날','발이 편하니 줄넘기도 가볍다.'],['end_2','그날 밤','언니는 장바구니의 절반을 지웠다.\n"하루 미루니까 반은 필요 없더라. 다음 쇼핑도 같이 가자."'],['end_3','할머니의 손','할머니의 손은 이제 덜 따갑다.'],['end_4','읽지 못한 영수증','읽지 못했던 영수증을,\n이제는 읽을 수 있게 되었다.']];
-function ending(j=0){S.stage='ending';hud();bgm('B5');$('#ch2').hidden=true;
+function ending(j=0){S.stage='ending';hud();bgm('M8');$('#ch2').hidden=true;
   if(j<END.length){const e=END[j],b=modal(`<img src="assets/${e[0]}.webp" style="width:100%;border-radius:12px;display:block"><h2 style="margin-top:12px">${e[1]}</h2><p style="white-space:pre-line;font-size:1.05em">${e[2]}</p><div class="dots">${END.map((_,k)=>`<i class="${k<=j?'on':''}"></i>`).join('')}</div><button class="btn" id="nx">다음</button>`);b.classList.add('wide');b.querySelector('#nx').onclick=()=>ending(j+1);return}
   const b=modal(`<h2>배운 것 정리</h2><table class="t"><tr><th>의사 결정 단계</th><th>게임에서 한 일</th></tr><tr><td>문제 인식</td><td>발 길이 재기, 필요와 욕구 나누기, 예산 정하기</td></tr><tr><td>정보 탐색</td><td>원고료 문구·광고 게시물 찾기, 정보 원천 나누기</td></tr><tr><td>대안 평가</td><td>라벨·보증서·비교 시험으로 운동화 비교, 단위 가격 계산</td></tr><tr><td>구매</td><td>구매 시기·장소·지불 방법 정하기, 영수증 받기</td></tr><tr><td>구매 후 평가</td><td>패딩 환불(청약 철회), 정직한 후기, 운동화 만족</td></tr></table><h3>모은 소비자 권리 카드 (${S.rights.length}/8)</h3>${rightsView()}<button class="btn" id="nx">나의 소비 돌아보기</button>`);
   b.classList.add('wide');b.querySelector('#nx').onclick=report}
 const RT={item:'산 물건 또는 사고 싶은 물건',a:'① 문제 인식 — 왜 사려고 했나요?',b:'② 정보 탐색 — 어떤 정보를 어디에서 찾았나요? (개인적·상업적·중립적)',c:'③ 대안 평가 — 무엇과 비교했고, 기준은 무엇이었나요?',d:'④ 구매 — 언제, 어디서, 어떻게 결제했나요? (할 건가요?)',e:'⑤ 구매 후 평가 — 만족했나요? 다음엔 무엇을 다르게 할까요?',f:'⑥ 앞으로 지킬 나의 소비 약속 한 가지'};
 const MIN={item:2,a:15,b:15,c:15,d:15,e:15,f:10};
-function report(){S.stage='report';hud();S.rep=S.rep||{kind:'',item:'',a:'',b:'',c:'',d:'',e:'',f:''};const R=S.rep;save();
+function report(){S.stage='report';hud();bgm('M8');S.rep=S.rep||{kind:'',item:'',a:'',b:'',c:'',d:'',e:'',f:''};const R=S.rep;save();
   const b=modal(`<h2>나의 소비 돌아보기</h2><div class="note2">게임에서 배운 <b>소비자 의사 결정 과정</b>으로 나의 실제 소비를 따져 봐요.<br>가족의 수입이나 정확한 금액, 다른 사람의 이름은 적지 않아도 됩니다. 떠오르는 경험이 없다면 앞으로 사고 싶은 물건으로 적어도 됩니다.</div>
    <p style="font-weight:800">${esc(S.sid)} ${esc(S.name)}</p><label class="l">이 물건은…</label><div><button class="chip ${R.kind==='need'?'on':''}" data-k="need">다 썼거나 못 쓰게 되어서 필요했다</button><button class="chip ${R.kind==='want'?'on':''}" data-k="want">꼭 필요하진 않지만 갖고 싶었다</button></div>
    ${Object.entries(RT).map(([k,t])=>`<label class="l">${t} <small>(${MIN[k]}자 이상)</small></label>${k==='item'?`<input class="f" id="r_${k}" maxlength="40" value="${esc(R[k])}">`:`<textarea class="f" id="r_${k}" maxlength="300">${esc(R[k])}</textarea>`}<div class="cnt" id="c_${k}"></div>`).join('')}
@@ -1105,11 +1109,11 @@ window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.c
 
 /* ---------- 시작 ---------- */
 function resume(){sndWarm();S=Object.assign(fresh(),store.get());S.camK=null;$('#title').hidden=true;
-  if(S.stage==='intro'){bgm('B1');$('#phone').classList.add('intro');openPhone('talk');return}
+  if(S.stage==='intro'){bgm('M1');$('#phone').classList.add('intro');openPhone('talk');return}
   if(S.stage==='ch2'||S.ch===2)return startCh2();
   if(S.stage==='ending')return ending();if(S.stage==='report')return report();
   setMap(S.map,S.x||undefined,S.y||undefined);P.dir=S.dir||0;if(!boxFree(MAP[S.map],P.x,P.y))setMap(S.map);hud()}
-$('#tNew').onclick=()=>{sndWarm();bgm('B1');newGame(0)};$('#app').addEventListener('click',e=>{if(e.target.closest('.kp button,.ch,.app,.rm,.ic2'))sfx('S3')},true);$('#tCont').onclick=resume;$('#tSet').onclick=settings;
+$('#tNew').onclick=()=>{sndWarm();bgm('M1');newGame(0)};$('#app').addEventListener('click',e=>{if(e.target.closest('.kp button,.ch,.app,.rm,.ic2'))sfx('S3')},true);$('#tCont').onclick=resume;$('#tSet').onclick=settings;
 applyFs();resize();$('#title').style.backgroundImage='url(assets/title.jpg)';
 const sv=store.get();$('#tNew').disabled=true;
 loadImgs().then(()=>{$('#tLoad').hidden=true;$('#tNew').disabled=false;if(sv&&sv.v===1&&sv.sid)$('#tCont').hidden=false;requestAnimationFrame(loop);if(sv&&sv.jump)admStart()});
