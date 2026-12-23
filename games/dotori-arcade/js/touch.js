@@ -82,7 +82,7 @@
   }
   function stageTap(e) {
     if (!(DA.handler || DA.inGame) || DA.paused || DA.asking) return;
-    if (e.target.closest('button, .btn, [data-home], #overlay')) return;
+    if (e.target.closest('button, .btn, [data-home], #overlay, #volpanel')) return;
     const b = badgeAt(e.target);
     const code = b && codeOfLabel(b.textContent.trim());
     if (!code) return;

@@ -10,7 +10,7 @@
   const enabled = () => { const off = DA.store.get('disabledGames', []); return DA.GAMES.map((g) => g.id).filter((id) => !off.includes(id)); };
   const playable = () => DA.GAMES.filter((g) => enabled().includes(g.id) && g.eligible(S.area));
   const saveS = () => { DA.store.set('nPlayers', S.n); DA.store.set('area', S.area); DA.store.set('rounds', S.rounds); DA.store.set('scope', S.scope); };
-  const gear = (id = 'gear') => `<div class="topbtns">${DA.muteBtn()}<button class="gear" id="fsbtn" title="전체화면 (F)">⛶<span>전체화면</span></button><button class="gear" id="${id}" title="설정">⚙<span>설정</span></button></div>`;
+  const gear = (id = 'gear') => `<div class="topbtns"><button class="gear" id="fsbtn" title="전체화면 (F)">⛶<span>전체화면</span></button><button class="gear" id="${id}" title="설정">⚙<span>설정</span></button>${DA.volSlot()}</div>`;
   const bindTop = () => { const f = DA.$('#fsbtn'); if (f) f.onclick = (e) => { e.stopPropagation(); DA.fullscreen(); }; };
   S.mode = 'random'; S.fixed = null;
   const R = () => (S.mode === 'pick' ? 1 : S.rounds);
@@ -113,8 +113,8 @@
         DA.store.set('disabledGames', off); DA.sfx('pick'); draw();
       }));
       DA.$('#sclose').onclick = close;
-      DA.$('#snd').onclick = () => { DA.settings.sound = !DA.settings.sound; DA.store.set('sound', DA.settings.sound); draw(); };
-      DA.$('#mus').onclick = () => { DA.settings.music = !DA.settings.music; DA.store.set('music', DA.settings.music); DA.bgmRefresh(); draw(); };
+      DA.$('#snd').onclick = () => { DA.settings.sound = !DA.settings.sound; DA.soundChanged(); draw(); };
+      DA.$('#mus').onclick = () => { DA.settings.music = !DA.settings.music; DA.soundChanged(true); draw(); };
       DA.$('#lowfx').onclick = () => { DA.settings.lowfx = !DA.settings.lowfx; DA.store.set('lowfx', DA.settings.lowfx); draw(); };
       DA.$('#reset').onclick = () => { DA.store.del('customCSV'); DA.loadBank(); DA.toast('기본 문제로 되돌렸어요.'); draw(); };
       DA.$('#csv').onchange = (e) => {
@@ -133,6 +133,8 @@
       };
     }
     draw();
+    // 음량 버튼이나 M 키로 바꿔도 여기 ON/OFF 글자가 맞게
+    DA.onSoundChange = () => { if (!ov.classList.contains('hidden') && ov.querySelector('.settings')) draw(); };
     ov.classList.remove('hidden');
     DA.sfx('pop');
   }

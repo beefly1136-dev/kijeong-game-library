@@ -41,7 +41,7 @@
   DA.shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   DA.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   DA.$ = (sel) => document.querySelector(sel);
-  DA.show = (html, bg) => { DA.onTitle = false; const sc = DA.$('#screen'); sc.innerHTML = html; if (bg) DA.setBg(bg); sc.classList.remove('scr-in'); void sc.offsetWidth; sc.classList.add('scr-in'); };
+  DA.show = (html, bg) => { DA.onTitle = false; const sc = DA.$('#screen'); sc.innerHTML = html; DA.$('#stage').classList.toggle('hudon', !!sc.querySelector('.hud')); if (bg) DA.setBg(bg); sc.classList.remove('scr-in'); void sc.offsetWidth; sc.classList.add('scr-in'); };
   DA.setBg = (name) => { DA.$('#stage').style.backgroundImage = `url("assets/bg/${name}.webp")`; };
   DA.HALL_BG = { 기술: 'hall-tech', 가정: 'hall-home', 흥미: 'hall-fun' };
   DA.sp = (name, size, cls = '') => `<img class="sp ${cls}" src="assets/sp/${name}.webp" alt="" style="width:${size}px;height:${size}px">`;
@@ -130,6 +130,7 @@
     if (!e.preventDefault) e.preventDefault = () => {};
     if (!e.target || !e.target.closest) e.target = document.body;
     if (DA.asking) { e.preventDefault(); if (e.code === 'Enter' || e.code === 'Space') DA.asking(true); else if (e.code === 'Escape') DA.asking(false); return; }
+    if (e.code === 'Escape' && DA.volumeOpen && DA.volumeOpen()) { e.preventDefault(); DA.closeVolume(); return; }
     // "아무 키나" 화면(룰렛·판 결과): 단축키까지 어떤 키든 받는다. Ctrl·⌘ 조합과 F5 같은 브라우저 키는 그대로 둔다.
     if (DA.onAny && !DA.paused && !/^F\d+$/.test(e.code) && !((e.ctrlKey || e.metaKey) && !/^(Control|Meta)/.test(e.code))) {
       e.preventDefault(); if (!e.repeat) DA.onAny(e.code); return;
@@ -164,7 +165,7 @@
   let timers = []; let last = 0;
   DA.after = (ms, fn) => { const t = { at: DA.gameTime + ms, fn }; timers.push(t); return t; };
   DA.cancel = (t) => { timers = timers.filter((x) => x !== t); };
-  DA.stopGame = () => { const sg = DA.$('#stage'); if (sg) sg.classList.remove('hurry', 'fever2'); DA.feverGame = false; DA.freeze = 0; DA.loopFn = null; timers = []; DA.handler = null; DA.inGame = false; DA.paused = false; DA.onRaw = null; DA.onAny = null; };
+  DA.stopGame = () => { if (DA.closeVolume && DA.inGame) DA.closeVolume(false); const sg = DA.$('#stage'); if (sg) sg.classList.remove('hurry', 'fever2'); DA.feverGame = false; DA.freeze = 0; DA.loopFn = null; timers = []; DA.handler = null; DA.inGame = false; DA.paused = false; DA.onRaw = null; DA.onAny = null; };
   function frame(t) {
     const dt = Math.min(100, t - (last || t)); last = t;
     if (!DA.paused && DA.freeze > 0) DA.freeze -= dt;
@@ -185,6 +186,7 @@
   DA.asking = null;
   DA.askHome = () => {
     if (DA.asking || DA.onTitle) return;
+    if (DA.closeVolume) DA.closeVolume();
     const wasPaused = DA.paused;
     if (!wasPaused) { DA.paused = true; DA.pauseBgm && DA.pauseBgm(true); }
     const box = document.createElement('div');
@@ -216,11 +218,13 @@
         <button class="btn" id="tohome">처음 화면으로</button>
         <div class="note">처음 화면으로 가면 이번 게임 기록은 사라집니다.</div></div>`;
         DA.$('#resume').onclick = () => DA.togglePause();
-        DA.$('#psnd').onclick = () => { DA.settings.sound = !DA.settings.sound; DA.store.set('sound', DA.settings.sound); draw(); };
-        DA.$('#pmus').onclick = () => { DA.settings.music = !DA.settings.music; DA.store.set('music', DA.settings.music); draw(); };
+        DA.$('#psnd').onclick = () => { DA.settings.sound = !DA.settings.sound; DA.soundChanged(); };
+        DA.$('#pmus').onclick = () => { DA.settings.music = !DA.settings.music; DA.soundChanged(true); };
         DA.$('#tohome').onclick = () => { DA.paused = false; ov.classList.add('hidden'); DA.stopGame(); DA.goHome(); };
       };
       draw();
+      // 음량 버튼이나 M 키로 바꿔도 여기 ON/OFF 글자가 맞게
+      DA.onSoundChange = () => { if (DA.paused && ov.querySelector('.pausebox')) draw(); };
       ov.classList.remove('hidden');
     } else ov.classList.add('hidden');
   };

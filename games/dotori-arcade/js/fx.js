@@ -184,22 +184,95 @@
     return `<div class="hud hud-${game.hall}">
       <div class="hud-l"><span class="hud-hall">${game.hallName}</span><span class="hud-name${game.name.length > 9 ? ' xlong' : game.name.length > 6 ? ' long' : ''}"><span class="hud-ico">${game.icon}</span> ${game.name}</span></div>
       <div class="hud-c">${right !== undefined ? `<span class="hud-q" id="hudq">${right}</span>` : `<div class="tbar"><i id="tfill"></i></div><b class="tnum" id="timer">--</b>`}</div>
-      <div class="hud-r"><span class="hud-rt">${r.pick ? '<b>골라 하기</b>' : `ROUND <b>${r.round}</b>/${r.rounds}`}${r.double ? '<span class="x2">×2</span>' : ''}</span>${DA.homeBtn('hud')}${DA.muteBtn()}</div></div>`;
+      <div class="hud-r"><span class="hud-rt">${r.pick ? '<b>골라 하기</b>' : `ROUND <b>${r.round}</b>/${r.rounds}`}${r.double ? '<span class="x2">×2</span>' : ''}</span>${DA.homeBtn('hud')}${DA.volSlot()}</div></div>`;
   };
-  // 음소거: 효과음과 음악을 한 번에 끄고 켠다. (M 키도 같음)
+  // ---------- 음량 (어느 화면에서나 오른쪽 위 🔊 버튼) ----------
+  // 효과음·음악을 0~10칸으로 따로 조절한다. 7칸이 기본 크기, 0칸은 끔. M 키는 전체 끄기/켜기.
+  const VOL_DEF = 7, VOL_MAX = 10;
+  const CH = { sfx: { on: 'sound', vol: 'sfxVol', label: '효과음' }, music: { on: 'music', vol: 'musicVol', label: '배경 음악' } };
+  Object.values(CH).forEach((c) => { DA.settings[c.vol] = Math.min(VOL_MAX, Math.max(1, Number(DA.store.get(c.vol, VOL_DEF)) || VOL_DEF)); });
   DA.isMuted = () => !DA.settings.sound && !DA.settings.music;
-  DA.muteBtn = () => `<button class="mutebtn ${DA.isMuted() ? 'off' : ''}" data-mute title="소리 끄기/켜기 (M)"><i>${DA.isMuted() ? '🔇' : '🔊'}</i><span>${DA.isMuted() ? '소리 꺼짐' : '소리'}</span></button>`;
+  // 계기판·메뉴에서 음량 버튼이 들어갈 빈자리
+  DA.volSlot = () => '<span class="volslot"></span>';
+  DA.volLevel = (k) => (DA.settings[CH[k].on] ? DA.settings[CH[k].vol] : 0);
+  let volBtn = null, volPanel = null, volPaused = false;
+  function saveSound() { Object.values(CH).forEach((c) => { DA.store.set(c.on, DA.settings[c.on]); DA.store.set(c.vol, DA.settings[c.vol]); }); }
+  // 설정·음량이 바뀐 뒤: 소리 크기 적용, 음악 켜고 끄기, 버튼 다시 그리기
+  DA.soundChanged = (musicToggled) => {
+    saveSound(); applyVolume();
+    if (musicToggled) {
+      // 일시정지(Esc) 중에는 음악을 틀지 않는다. 계속하기를 누르면 다시 나온다.
+      if (!DA.settings.music || !DA.paused || volPaused) DA.bgmRefresh();
+    }
+    renderVol();
+    if (DA.onSoundChange) DA.onSoundChange();
+  };
+  DA.stepVolume = (k, d) => {
+    const c = CH[k], wasMusic = DA.settings.music;
+    const v = Math.min(VOL_MAX, Math.max(0, DA.volLevel(k) + d));
+    DA.settings[c.on] = v > 0;
+    if (v > 0) DA.settings[c.vol] = v;
+    DA.soundChanged(wasMusic !== DA.settings.music);
+    if (k === 'sfx') DA.sfx('coin');
+  };
   let beforeMute = null;
   DA.toggleMute = () => {
+    const wasMusic = DA.settings.music;
     if (DA.isMuted()) { const b = beforeMute || { sound: true, music: true }; DA.settings.sound = b.sound || !b.music; DA.settings.music = b.music; if (!b.sound && !b.music) DA.settings.sound = DA.settings.music = true; }
     else { beforeMute = { sound: DA.settings.sound, music: DA.settings.music }; DA.settings.sound = false; DA.settings.music = false; }
-    DA.store.set('sound', DA.settings.sound); DA.store.set('music', DA.settings.music);
-    DA.bgmRefresh();
-    document.querySelectorAll('[data-mute]').forEach((b) => (b.outerHTML = DA.muteBtn()));
+    DA.soundChanged(wasMusic !== DA.settings.music);
     if (DA.settings.sound) DA.sfx('pick');
     DA.toast(DA.isMuted() ? '🔇 소리를 껐어요 (M 키로 다시 켜기)' : '🔊 소리를 켰어요');
   };
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-mute]'); if (b) { e.stopPropagation(); e.preventDefault(); DA.toggleMute(); } }, true);
+  function renderVol() {
+    if (!volBtn) return;
+    const quiet = !DA.volLevel('sfx') && !DA.volLevel('music');
+    volBtn.classList.toggle('off', quiet);
+    volBtn.innerHTML = `<i>${quiet ? '🔇' : '🔊'}</i><span>음량</span>`;
+    if (volPanel.classList.contains('hidden')) return;
+    const row = (k) => { const v = DA.volLevel(k); return `<div class="vrow"><b>${CH[k].label}</b>
+      <button data-vk="${k}" data-d="-1" aria-label="${CH[k].label} 작게">−</button>
+      <span class="vbar" data-v="${v}">${Array.from({ length: VOL_MAX }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</span>
+      <button data-vk="${k}" data-d="1" aria-label="${CH[k].label} 크게">+</button></div>`; };
+    volPanel.innerHTML = `<div class="vhead">🔊 음량 조절${volPaused ? '<small>게임 잠깐 멈춤</small>' : ''}<button data-vclose aria-label="닫기">✕</button></div>
+      ${row('music')}${row('sfx')}
+      <button class="vmute" data-vmute>${DA.isMuted() ? '🔊 소리 다시 켜기' : '🔇 모두 끄기'} (M)</button>`;
+  }
+  DA.volumeOpen = () => !!volPanel && !volPanel.classList.contains('hidden');
+  DA.openVolume = () => {
+    if (!volPanel || DA.volumeOpen()) return;
+    // 게임 중에 열면 닫을 때까지 게임만 멈춘다 (음악은 들으면서 맞출 수 있게 계속)
+    volPaused = DA.inGame && !DA.paused;
+    if (volPaused) DA.paused = true;
+    volPanel.classList.remove('hidden'); renderVol();
+  };
+  // resume=false: 게임을 그만두고 나갈 때
+  DA.closeVolume = (resume = true) => {
+    if (!DA.volumeOpen()) return;
+    volPanel.classList.add('hidden');
+    if (volPaused && resume && !DA.asking) DA.paused = false;
+    volPaused = false;
+  };
+  window.addEventListener('DOMContentLoaded', () => {
+    const stage = DA.$('#stage');
+    volBtn = document.createElement('button'); volBtn.id = 'volbtn'; volBtn.title = '음량 조절';
+    volPanel = document.createElement('div'); volPanel.id = 'volpanel'; volPanel.className = 'hidden';
+    stage.append(volBtn, volPanel);
+    // 눌러도 키보드 초점을 가져가지 않아야 Enter·Space가 버튼을 다시 누르지 않는다
+    [volBtn, volPanel].forEach((el) => el.addEventListener('mousedown', (e) => e.preventDefault()));
+    volBtn.addEventListener('click', (e) => { e.stopPropagation(); DA.audioOn(); if (DA.volumeOpen()) DA.closeVolume(); else DA.openVolume(); });
+    volPanel.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.vk) DA.stepVolume(t.dataset.vk, Number(t.dataset.d));
+      else if ('vmute' in t.dataset) DA.toggleMute();
+      else if ('vclose' in t.dataset) DA.closeVolume();
+    });
+    // 바깥을 누르면 닫힌다
+    // (닫는 그 터치가 게임 입력으로 새지 않게 여기서 멈춘다)
+    document.addEventListener('pointerdown', (e) => { if (DA.volumeOpen() && !e.target.closest('#volpanel, #volbtn')) { e.stopPropagation(); DA.closeVolume(); } }, true);
+    renderVol();
+  });
   document.addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !DA.onAny && !e.target.closest('input,textarea')) DA.toggleMute(); });
   let lastSec = -1;
   DA.setTime = (left, total) => {
@@ -238,12 +311,22 @@
   };
 
   // ---------- 효과음 ----------
-  let actx = null, master = null, noiseBuf = null;
+  let actx = null, master = null, noiseBuf = null, sfxGain = null, musicGain = null;
+  // 7칸(기본)이 원래 크기
+  function applyVolume() {
+    const s = DA.settings.sfxVol / VOL_DEF, m = DA.settings.musicVol / VOL_DEF;
+    if (sfxGain) sfxGain.gain.value = s;
+    if (musicGain) musicGain.gain.value = m;
+    if (audioEl && !audioEl.viaGain) audioEl.volume = Math.min(1, 0.45 * m);
+  }
   DA.audioOn = () => {
     if (!actx) {
       try {
         actx = new (window.AudioContext || window.webkitAudioContext)();
         master = actx.createGain(); master.gain.value = 0.9; master.connect(actx.destination);
+        sfxGain = actx.createGain(); sfxGain.connect(master);
+        musicGain = actx.createGain(); musicGain.connect(master);
+        applyVolume();
         noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.5, actx.sampleRate);
         const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         loadSfx();
@@ -262,7 +345,7 @@
     if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
     const v = o.vol || 0.06;
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-    osc.connect(g).connect(o.dest || master); osc.start(t); osc.stop(t + dur + 0.02);
+    osc.connect(g).connect(o.dest || sfxGain); osc.start(t); osc.stop(t + dur + 0.02);
   }
   function noise(dur, o = {}) {
     if (!actx) return;
@@ -270,7 +353,7 @@
     const s = actx.createBufferSource(), g = actx.createGain(), fl = actx.createBiquadFilter();
     s.buffer = noiseBuf; fl.type = o.ftype || 'highpass'; fl.frequency.value = o.freq || 3000;
     g.gain.setValueAtTime(o.vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-    s.connect(fl).connect(g).connect(o.dest || master); s.start(t); s.stop(t + dur + 0.02);
+    s.connect(fl).connect(g).connect(o.dest || sfxGain); s.start(t); s.stop(t + dur + 0.02);
   }
   const SFX = {
     ok: () => { tone(784, 0.07); tone(1175, 0.14, { at: 0.07 }); },
@@ -320,7 +403,7 @@
   function playBuf(buf) {
     const s = actx.createBufferSource(), g = actx.createGain();
     s.buffer = buf; g.gain.value = 0.7;
-    s.connect(g).connect(master); s.start();
+    s.connect(g).connect(sfxGain); s.start();
   }
   DA.sfx = (kind, arg) => {
     if (!DA.settings.sound || !actx) return;
@@ -350,15 +433,20 @@
     if (FILES[wantBgm]) {
       bgmOn = wantBgm;
       audioEl = new Audio(FILES[wantBgm]); audioEl.loop = true; audioEl.volume = 0.45; audioEl.playbackRate = tempo;
+      // 아이폰은 audio 볼륨을 못 바꾸므로 웹 오디오를 거친다 (파일로 직접 연 경우엔 소리가 안 나서 제외)
+      if (/^https?:$/.test(location.protocol)) {
+        try { const src = actx.createMediaElementSource(audioEl); src.connect(musicGain); audioEl.viaGain = src; } catch (e) {}
+      }
+      applyVolume();
       audioEl.play().catch(() => {});
       return;
     }
     bgmOn = wantBgm; step = 0; nextAt = actx.currentTime + 0.08;
-    bgmGain = actx.createGain(); bgmGain.gain.value = 0.55; bgmGain.connect(master);
+    bgmGain = actx.createGain(); bgmGain.gain.value = 0.55; bgmGain.connect(musicGain);
     timer = setInterval(schedule, 40);
   }
   function stopBgm() {
-    if (audioEl) { audioEl.pause(); audioEl = null; }
+    if (audioEl) { audioEl.pause(); if (audioEl.viaGain) audioEl.viaGain.disconnect(); audioEl = null; }
     if (timer) clearInterval(timer);
     timer = null; bgmOn = null;
     if (bgmGain) { const g = bgmGain; try { g.gain.setTargetAtTime(0, actx.currentTime, 0.05); } catch (e) {} setTimeout(() => g.disconnect(), 300); bgmGain = null; }
