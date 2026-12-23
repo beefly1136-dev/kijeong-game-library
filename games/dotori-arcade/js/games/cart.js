@@ -5,7 +5,7 @@
   const game = {
     id: 'cart', name: '장보기 카트', hall: '가정', hallName: '가정관', icon: '🛒',
     desc: '조건에 맞는 물건만 카트에 담아요.',
-    howto: ['위에 “담을 것”이 나와요. 왼쪽·오른쪽 키로 카트를 한 칸씩 옮겨요.', '맞는 물건이 카트 앞 노란 선에 오면 가운데 키로 담기! +100', '틀린 물건을 담거나 그냥 부딪히면 -50, 잠깐 멈춰요. 담을 것은 중간중간 바뀌어요.'],
+    howto: ['위에 “담을 것”이 나와요. 왼쪽·오른쪽 키로 카트를 한 칸씩 옮겨요.', '맞는 물건이 카트 앞 노란 선에 오면 가운데 키로 담기! +100', '틀린 물건은 -50, 잠깐 멈춰요. 담을 것은 중간에 바뀌고, 마지막 10초는 점수 2배!'],
     eligible: (area) => (area === '가정' || area === '섞기') && DA.count('가정', ['분류']) >= 2,
     play(ctx) {
       const P = ctx.players.length;
@@ -23,7 +23,7 @@
           <div class="acitems" id="ai${s.i}"></div>
           <div class="acbasket ctcart" id="ab${s.i}"></div>
           <div class="ackeys ctkeys">${(() => { const k = DA.keysOf(s.i); return `<span><b class="hk" style="--pc:${DA.PCOLORS[s.i]}">${k[0]}</b> ◀</span><span><b class="hk go" style="--pc:${DA.PCOLORS[s.i]}">${k[1]}</b> 담기</span><span>▶ <b class="hk" style="--pc:${DA.PCOLORS[s.i]}">${k[2]}</b></span>`; })()}</div>
-          <div class="acwho" id="aw${s.i}"></div></div>`).join('')}</div>`);
+          <div class="acwho" id="aw${s.i}"></div><div class="ctcond" id="ct${s.i}"></div></div>`).join('')}</div>`);
 
       function newPhase() {
         phase++;
@@ -33,6 +33,7 @@
         const k = Math.floor(Math.random() * cats.length);
         target = { set, cats, pairs, k, name: cats[k], left: 9 };
         DA.$('#hudq').innerHTML = `🛒 담을 것: <b>${DA.esc(target.name)}</b>`;
+        st.forEach((s) => { DA.$('#ct' + s.i).innerHTML = `<small>담을 것</small><b>${DA.esc(target.name)}</b>`; DA.fx.bump(DA.$('#ct' + s.i), 'bump'); });
         DA.fx.banner(`담을 것: ${target.name}`, { cls: 'small', color: '#ff9f1c', ms: 1300, sfx: 'warn' });
       }
       const colX = (c) => (W / 3) * (c + 0.5);
@@ -63,7 +64,8 @@
       function hurt(s, pts, label) {
         s.score = Math.max(0, s.score - pts); s.streak = 0; s.lock = true;
         const b = DA.$('#ab' + s.i);
-        DA.fx.float(b, label, '#ff4d6d', 34); DA.fx.bump(DA.$('#as' + s.i), 'hitbad'); DA.sfx('bad');
+        DA.fx.float(b, label, '#ff4d6d', 34); DA.fx.bump(DA.$('#as' + s.i), 'hitbad'); DA.sfx('bad'); DA.sfx('slam');
+        DA.fx.explode(b); DA.fx.burst(b, { emoji: ['💥', '💫'], n: 7, spread: 90 }); DA.fx.shake();
         drawCart(s); drawWho(s);
         DA.after(800, () => { s.lock = false; if (!ended) { drawCart(s); drawWho(s); } });
       }
@@ -76,14 +78,16 @@
         const d = DA.$(`#it${s.i}_${it.id}`);
         if (it.good) {
           s.correct++; s.streak++;
-          const pts = 100 + (s.streak >= 3 ? 20 : 0);
+          const pts = (100 + (s.streak >= 3 ? 20 : 0)) * DA.mult();
           s.score += pts;
           if (d) d.classList.add('into');
           DA.sfx(s.streak >= 3 ? 'combo' : 'ok'); DA.fx.float(b, '+' + pts, '#ffe14d', 36); DA.fx.burst(b, { n: 10, spread: 80 });
+          if (d) DA.fx.fly(d, b, `<div class="flycard">${DA.esc(it.text)}</div>`, { arc: 50, end: 0.2, ms: 320 });
+          DA.fx.chain(s.streak); DA.fx.ring(b, '#ffd23f', 160, 380); DA.fx.jolt(b);
           drawWho(s);
         } else {
           s.wrong++;
-          s.misses.push({ text: `${it.text}은(는) ${it.tname}?`, answer: `아니요, ${it.catName}` });
+          s.misses.push({ text: `${it.text}${DA.josa(it.text)} ${it.tname}?`, answer: `아니요, ${it.catName}` });
           if (d) d.classList.add('bad');
           hurt(s, 50, `✖ ${it.catName}!`);
         }
@@ -99,7 +103,9 @@
         if (ended) return;
         const el = DA.gameTime - t0, left = Math.max(0, LIMIT - el);
         DA.setTime(left, LIMIT);
-        if (el >= nextSpawn && left > 2500) { spawn(el); nextSpawn = el + Math.max(800, 1500 - el * 0.012); }
+        // 담을 것은 이전 물건이 모두 지나간 뒤에 바꾼다
+        const waiting = target && target.left <= 0 && items.some((it) => it.done.some((d) => !d));
+        if (el >= nextSpawn && left > 2500 && !waiting) { spawn(el); nextSpawn = el + Math.max(800, 1500 - el * 0.012); }
         items = items.filter((it) => {
           const k = prog(it);
           st.forEach((s) => {
@@ -131,6 +137,7 @@
         DA.finish('TIME UP!', () => ctx.end(st.map((s) => ({ score: s.score, correct: s.correct, wrong: s.wrong, misses: s.misses, rank: s.score,
           note: `알맞게 담은 물건 ${s.correct}개` }))), '#ff6b6b');
       }
+      DA.feverGame = true;
       st.forEach((s) => { drawCart(s); drawWho(s); });
     },
   };

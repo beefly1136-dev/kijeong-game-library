@@ -47,14 +47,17 @@
           const el = DA.$('#sp' + p.i);
           el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
           DA.$('#sa' + p.i).style.transform = `rotate(${p.a}rad)`;
-          el.classList.toggle('dash', DA.gameTime - p.dashAt < 260);
+          const dashing = DA.gameTime - p.dashAt < 260;
+          el.classList.toggle('dash', dashing);
+          el.classList.toggle('ready', live && !p.out && DA.gameTime - p.dashAt >= CD);
+          if (dashing && !p.out && DA.gameTime - (p.ghostAt || 0) > 40) { p.ghostAt = DA.gameTime; DA.fx.ghost(el); }
         });
         const ring = DA.$('#ring'); ring.style.width = ring.style.height = R * 2 + 'px';
       }
       function dash(p) {
         if (!live || p.out || DA.gameTime - p.dashAt < CD) return;
         p.dashAt = DA.gameTime; p.vx += Math.cos(p.a) * DASH; p.vy += Math.sin(p.a) * DASH;
-        DA.sfx('whoosh');
+        DA.sfx('whoosh'); DA.fx.smoke(DA.$('#sp' + p.i), { n: 6, spread: 60, size: 26, color: 'rgba(235,215,170,.95)' });
       }
       DA.handler = (pi, c) => {
         const p = ps[pi];
@@ -69,16 +72,19 @@
         const target = d > R * 0.72 ? Math.atan2(CY - p.y, CX - p.x) : Math.atan2(foe.y - p.y, foe.x - p.x);
         let diff = Math.atan2(Math.sin(target - p.a), Math.cos(target - p.a));
         p.spin = diff > 0 ? 1 : -1;
-        if (Math.abs(diff) < 0.28 && Math.random() < dt * 2.2) dash(p);
+        if (Math.abs(diff) < 0.24 && Math.random() < dt * 1.2) dash(p);
       }
-      let lastT = DA.gameTime;
+      let lastT = DA.gameTime, warned = 0;
       DA.loopFn = () => {
         if (ended) return;
         const now = DA.gameTime, dt = Math.min(50, now - lastT) / 1000; lastT = now;
         const el = live ? now - boutT : 0;
         DA.setTime(Math.max(0, BOUT - el), BOUT);
         if (live) {
-          if (el > 12000) R = Math.max(R0 * 0.62, R0 - (el - 12000) * 0.009);
+          if (el > 12000) {
+            R = Math.max(R0 * 0.62, R0 - (el - 12000) * 0.009);
+            if (warned !== bout) { warned = bout; DA.fx.banner('판이 좁아져요!', { cls: 'small', color: '#ff6b6b', ms: 800, sfx: 'warn' }); DA.fx.edge('#ff4d6d', 500); }
+          }
           ps.forEach((p) => {
             if (p.out) return;
             if (p.cpu) cpuThink(p, dt);
@@ -101,7 +107,12 @@
                 const kp = qd && !pd ? 1.6 : pd && !qd ? 0.5 : 1, kq = pd && !qd ? 1.6 : qd && !pd ? 0.5 : 1;
                 p.vx -= nx * j * kp; p.vy -= ny * j * kp; q.vx += nx * j * kq; q.vy += ny * j * kq;
                 p.last = q.i; q.last = p.i;
-                if (Math.abs(rv) > 250) { DA.sfx('hit'); DA.fx.burst(DA.$('#sp' + (pd ? q.i : p.i)), { emoji: ['💥', '💨'], n: 6, spread: 70 }); if (Math.abs(rv) > 600) DA.fx.shake(); }
+                if (Math.abs(rv) > 250) {
+                  DA.sfx('hit'); DA.fx.burst(DA.$('#sp' + (pd ? q.i : p.i)), { emoji: ['💥', '💨'], n: 6, spread: 70 });
+                  const a1 = DA.fx.pos(DA.$('#sp' + p.i)), a2 = DA.fx.pos(DA.$('#sp' + q.i)), mid = { x: (a1.x + a2.x) / 2, y: (a1.y + a2.y) / 2 };
+                  DA.fx.ring(mid, '#fff', 150, 320);
+                  if (Math.abs(rv) > 600) { DA.fx.shake(true); DA.sfx('slam'); DA.fx.rays(mid, '#ffd23f', 300, 450); DA.fx.float(mid, '쾅!', '#ffd23f', 52); DA.hitStop(110); }
+                }
               }
             }
           }
@@ -112,6 +123,8 @@
               if (p.last >= 0) ps[p.last].pushes++;
               const e = DA.$('#sp' + p.i); e.classList.add('fall');
               DA.sfx('slam'); DA.fx.float(e, '으악!', '#ff6b6b', 34);
+              DA.sfx('boom'); DA.fx.explode(e, true); DA.fx.shake(true); DA.fx.edge(p.color, 600); DA.hitStop(160);
+              if (p.last >= 0) DA.fx.banner('KO!', { cls: 'small', color: ps[p.last].color, ms: 700, sfx: false });
             }
           });
           const alive = ps.filter((p) => !p.out);

@@ -1813,3 +1813,82 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   body.touch #trotate small { display: block; font-family: var(--fb); font-size: 16px; margin-top: 10px; opacity: .8; }
   body.touch .trail { display: none; }
 }
+/* 터치 버튼 2차: 좌우 버튼을 동그랗게, 화면 직접 누르기 반응 */
+.trow { justify-content: center; }
+.trow .tb { flex: none; width: calc(50% - 4px); height: auto; aspect-ratio: 1; max-width: 72px; border-radius: 50%; font-size: 24px; }
+.tb.mid { border-radius: 18px; height: 62px; }
+.tpad.small .trow .tb { height: auto; max-width: 52px; }
+.tcol .tb { height: auto; aspect-ratio: 1; max-width: 96px; border-radius: 50%; align-self: center; }
+.tb.big { height: auto; aspect-ratio: 1; max-width: 120px; border-radius: 50%; }
+body.touch #screen .opt, body.touch #screen .hole, body.touch #screen .rkpan { cursor: pointer; }
+.thit { animation: thit .18s; }
+@keyframes thit { 0% { filter: brightness(1.3); transform: scale(.96); } }
+
+/* ===== 업그레이드: 다시 보기, 읽기 쉬운 안내, 카트 ===== */
+.rrev { width: 100%; background: #fffaf0; border: 5px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink); padding: 6px 18px 8px; font-size: 19px; line-height: 1.45; animation: slidein .45s cubic-bezier(.2,1.4,.4,1) 1.2s backwards; }
+.rrev > b { font-family: var(--fd); font-weight: 400; font-size: 22px; color: #c0392b; }
+.rrev.ok { width: auto; } .rrev.ok > b { color: #1f7a2f; }
+.rrev ul { list-style: none; margin: 0; padding: 0; }
+.rrev li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rrev li i { display: inline-block; font-style: normal; font-size: 14px; color: #fff; background: var(--pc); border-radius: 6px; padding: 0 6px; margin-right: 5px; vertical-align: 2px; }
+.rrev em { font-style: normal; color: #1f7a2f; }
+.rrev .ex, .missed .ex { font-size: .82em; color: #6b5a80; margin-left: 10px; }
+.missed .ex::before, .rrev .ex::before { content: "· "; }
+
+.final { padding-top: 28px; }
+.newrec { color: #fff; background: #e63946; border: 3px solid var(--ink); border-radius: 10px; padding: 0 10px; margin-left: 4px; animation: none; }
+
+.title .insert { background: rgba(42,24,64,.82); border-radius: 30px; padding: 3px 20px; -webkit-text-stroke-width: 0; animation: none; font-size: 22px; }
+.roul .cside.l { background: rgba(42,24,64,.8); border: 5px solid var(--ink); border-radius: 22px; padding: 16px 10px; width: 270px; left: 14px; }
+
+.ctit, .cartfield .ctit { font-size: 23px; padding: 8px 14px; }
+.solo .ctit { font-size: 28px; }
+.ctcond { position: absolute; right: 12px; top: 12px; z-index: 3; background: var(--ink); color: #fff; border: 3px solid var(--gold); border-radius: 14px; padding: 3px 14px 5px; text-align: center; line-height: 1.15; }
+.ctcond:empty { display: none; }
+.ctcond small { display: block; font-size: 13px; color: var(--gold); }
+.ctcond b { font-family: var(--fd); font-weight: 400; font-size: 22px; }
+
+.lntgt b { font-size: 19px; }
+.lnstrip[style*="width:404px"] .lntgt b { font-size: 16px; }
+
+/* ===== 타격감 ===== */
+.fx-ring { position: absolute; transform: translate(-50%, -50%) scale(.15); border: 10px solid; border-radius: 50%; box-sizing: border-box; animation: fxring .45s cubic-bezier(.1,.7,.3,1) forwards; }
+@keyframes fxring { 0% { transform: translate(-50%, -50%) scale(.15); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; border-width: 1px; } }
+.fx-rays { position: absolute; border-radius: 50%; transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, var(--c) 0 5deg, transparent 5deg 22deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 18%, #000 30%, transparent 70%); mask: radial-gradient(circle, transparent 0 18%, #000 30%, transparent 70%);
+  animation: fxrays .6s ease-out forwards; }
+@keyframes fxrays { 0% { transform: translate(-50%, -50%) scale(.3) rotate(0deg); opacity: .95; } 100% { transform: translate(-50%, -50%) scale(1.15) rotate(40deg); opacity: 0; } }
+.fx-edge { position: absolute; inset: 0; box-shadow: inset 0 0 90px 22px var(--c); animation: fxedge .42s ease-out forwards; }
+@keyframes fxedge { 0% { opacity: .9; } 100% { opacity: 0; } }
+.fx-smoke { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); animation: fxsmoke .8s ease-out forwards; }
+@keyframes fxsmoke { 0% { transform: translate(-50%, -50%) scale(.3); opacity: .95; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.5); opacity: 0; } }
+.fx-fly { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; z-index: 3; }
+.fx-fly .flycard { background: #fff; border: 4px solid var(--ink); border-radius: 12px; padding: 6px 16px; font-size: 22px; box-shadow: 0 5px 0 var(--ink); }
+.fx-fly .emo { font-size: 46px; }
+.fx-ghost { position: absolute; transform: translate(-50%, -50%); animation: fxghost .26s linear forwards; }
+@keyframes fxghost { 0% { opacity: .45; } 100% { opacity: 0; } }
+.jolt { animation: jolt .28s; }
+@keyframes jolt { 20% { translate: 0 9px; } 45% { translate: 0 -5px; } 70% { translate: 0 3px; } }
+.game .hk.pressed, .game .tkey.pressed { animation: keypress .22s ease-out; }
+@keyframes keypress { 0% { translate: 0 5px; scale: .82; filter: brightness(1.7); } 100% { translate: 0 0; scale: 1; filter: none; } }
+.matchpoint { outline: 7px solid var(--gold); outline-offset: 2px; }
+#stage.fever2::before { content: "점수 ×2"; position: absolute; z-index: 46; left: 50%; top: 66px; transform: translateX(-50%); font-family: var(--fd); font-size: 26px; color: var(--gold); background: var(--ink); border-radius: 30px; padding: 0 18px; pointer-events: none; animation: pulse .5s infinite; }
+#stage.fever2.hurry::after { box-shadow: inset 0 0 130px 34px rgba(255,190,30,.7); }
+
+.ghosting { animation: fxghost .24s linear forwards !important; transition: none !important; pointer-events: none; filter: brightness(1.3); }
+.rkstrip.onfire { box-shadow: 0 0 0 5px #ff9f1c, 0 0 34px 10px rgba(255,120,30,.75); animation: onfire .4s ease-in-out infinite alternate; }
+@keyframes onfire { to { box-shadow: 0 0 0 5px #ffd23f, 0 0 46px 16px rgba(255,80,30,.8); } }
+.rnlane.boost::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .75;
+  background: repeating-linear-gradient(180deg, transparent 0 22px, rgba(255,255,255,.9) 22px 25px, transparent 25px 47px);
+  -webkit-mask: repeating-linear-gradient(90deg, transparent 0 60px, #000 60px 190px, transparent 190px 260px);
+  mask: repeating-linear-gradient(90deg, transparent 0 60px, #000 60px 190px, transparent 190px 260px); animation: speedl .18s linear infinite; }
+@keyframes speedl { to { -webkit-mask-position: -260px 0; mask-position: -260px 0; } }
+.tugfield #knot.yank { animation: yank .16s; }
+@keyframes yank { 40% { scale: 1.35; rotate: -14deg; } }
+.tugfield .flagzone.danger { animation: danger .4s ease-in-out infinite alternate; }
+@keyframes danger { from { box-shadow: 0 0 0 0 rgba(255,60,60,.2); } to { box-shadow: 0 0 34px 18px rgba(255,60,60,.8); scale: 1.12; } }
+.smp.ready .smarrow i { filter: drop-shadow(0 0 8px #ffd23f) brightness(1.35); }
+.smp.ready .smbody { box-shadow: 0 0 0 4px rgba(255,210,63,.9); border-radius: 50%; }
+.jrfield.ropefast .jrrope path { stroke: #ff4d6d; filter: drop-shadow(0 0 8px #ff4d6d); }
+.jrfield.ropeslow .jrrope path { stroke: #8a5bd6; filter: drop-shadow(0 0 8px #b48cff); }

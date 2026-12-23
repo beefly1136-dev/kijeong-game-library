@@ -193,7 +193,7 @@
       [1300, () => { obj.className = 'dobj card'; pop(box, '', `${goodT} → ${tname}! ${keys[1]} 키로 담기 +100`, '#7bd389'); }],
       [800, () => drop(0, badT)],
       [700, () => move(1)],
-      [1500, () => { pop(box, '', `${badT}은(는) 아니니까 피해요!`, '#ff4d6d'); }],
+      [1500, () => { pop(box, '', `${badT}${DA.josa(badT)} 아니니까 피해요!`, '#ff4d6d'); }],
     ]);
   }
 

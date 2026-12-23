@@ -68,10 +68,14 @@
           const el = DA.$('#jp' + s.i);
           if (air && !trick) {
             s.jumps++; s.combo++; s.score += 100 + Math.min(10, s.combo) * 10; s.face = 'happy';
+            DA.fx.ring({ x: s.x, y: GROUND - 6 }, DA.PCOLORS[s.i], 130, 320); DA.fx.chain(s.combo);
+            // 줄이 오기 직전에 뛰면 보너스
+            if (now - s.jumpAt < 130) { s.score += 30; DA.sfx('sparkle'); DA.fx.float(el, '아슬아슬! +30', '#8ee7ff', 30); DA.fx.hit({ x: s.x, y: GROUND - 60 }, '#8ee7ff', 2); }
+            if (s.combo % 5 === 0) { DA.fx.rays({ x: s.x, y: GROUND - 90 }, '#ffd23f', 300, 600); }
             if (s.combo % 10 === 0) { DA.fx.float(el, `${s.combo}연속!`, '#ffd23f', 30); DA.sfx('combo'); }
           } else {
             s.hearts--; s.combo = 0; s.face = 'oops'; s.tripUntil = now + 700;
-            DA.sfx('bad'); DA.fx.float(el, trick ? '묘기하다 걸렸어요!' : '걸렸다!', '#ff6b6b', 28);
+            DA.sfx('bad'); DA.fx.float(el, trick ? '묘기하다 걸렸어요!' : '걸렸다!', '#ff6b6b', 28); DA.fx.shake(); DA.fx.edge('#ff4d6d', 300); DA.fx.burst({ x: s.x, y: GROUND - 110 }, { emoji: ['💫', '⭐'], n: 8, spread: 80 });
             el.classList.remove('trip'); void el.offsetWidth; el.classList.add('trip');
             if (s.hearts <= 0) { s.out = place--; el.classList.add('out'); DA.fx.stamp(el, '탈락', '#ff6b6b', 34); }
           }
@@ -87,7 +91,7 @@
         const air = now - s.jumpAt < AIR;
         if (c === 1) {
           if (air) return;
-          s.jumpAt = now; DA.sfx('whoosh');
+          s.jumpAt = now; DA.sfx('jump'); DA.fx.smoke({ x: s.x, y: GROUND - 4 }, { n: 5, ground: true, spread: 70, size: 22, color: 'rgba(225,200,160,.95)' });
         } else if (air && now - s.trickAt > 300) {
           s.trickAt = now; s.tricks++; s.score += 50;
           const el = DA.$('#jp' + s.i);
@@ -108,6 +112,8 @@
         const d = `M${RX0} ${HY} Q640 ${ctrl} ${RX1} ${HY}`;
         DA.$('#jrf path').setAttribute('d', front ? d : '');
         DA.$('#jrb path').setAttribute('d', front ? '' : d);
+        DA.$('.jrfield').classList.toggle('ropefast', mode === 'fast1' || mode === 'fast2');
+        DA.$('.jrfield').classList.toggle('ropeslow', mode === 'slow');
         st.forEach((s) => {
           const el = DA.$('#jp' + s.i), t = (now - s.jumpAt) / AIR;
           const h = t >= 0 && t < 1 ? Math.sin(Math.PI * t) * (solo ? 150 : 125) : 0;
@@ -116,6 +122,8 @@
           const sq = t >= 0 && t < 1 ? (t < 0.12 ? 1 - t * 0.6 : t > 0.88 ? 1 - (1 - t) * 0.6 : 1.04) : t >= 1 && t < 1.25 ? 0.92 + (t - 1) * 0.32 : 1;
           el.querySelector('.jrsq').style.transform = `scale(${2 - sq}, ${sq})`;
           const face = s.out || now < (s.tripUntil || 0) ? 'trip' : t >= 0 && t < 0.1 ? 'ready' : t >= 0 && t < 1 ? 'jump' : t >= 1 && t < 1.15 ? 'ready' : 'idle';
+          if (s.wasAir && t >= 1) { s.wasAir = false; DA.sfx('land'); DA.fx.smoke({ x: s.x, y: GROUND - 4 }, { n: 4, ground: true, spread: 80, size: 20, color: 'rgba(225,200,160,.9)' }); }
+          if (t >= 0 && t < 1) s.wasAir = true;
           if (face !== s.drawn) { s.drawn = face; const im = el.querySelector('img.body'); const src = poseSrc(s.pl.char, face); if (im && src) im.src = src; }
           el.querySelector('.jrshadow').style.transform = `translateX(-50%) scale(${1 - h / 300})`;
           const dt = next - now;

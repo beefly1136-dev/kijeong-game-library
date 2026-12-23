@@ -57,10 +57,15 @@
           const pts = 100 + (s.streak >= 3 ? 20 : 0);
           s.score += pts; el.className = 'brblk gone'; drawSlots(s);
           DA.cheer(lane, pts, s.streak, DA.$('#bs' + s.i).children[b.ord]); DA.sfx('slam');
+          { const slot = DA.fx.pos(DA.$('#bs' + s.i).children[b.ord]), foot = { x: slot.x, y: slot.y + slot.h / 2 };
+            DA.fx.smoke(foot, { n: 9, ground: true, spread: 110, size: 28, color: 'rgba(214,190,150,.9)' }); DA.fx.jolt(DA.$('#bf' + s.i)); }
           if (s.placed.every(Boolean)) {
             s.built++; s.score += 150; drawSide(s);
             DA.$('#bf' + s.i).insertAdjacentHTML('beforeend', '<div class="brdeck"></div><div class="car"><img src="assets/sp/bridge-car.webp" alt=""></div>');
             DA.fx.float(DA.$('#bf' + s.i), '다리 완성! +150', '#7bd389', 40);
+            DA.sfx('fever'); DA.fx.rays(DA.$('#bf' + s.i), '#ffd23f', 460, 900);
+            [0, 260, 520].forEach((d, k) => DA.after(d, () => { const f = DA.$('#bf' + s.i); if (!f) return; const q = DA.fx.pos(f); DA.fx.hit({ x: q.x + (k - 1) * q.w * 0.3, y: q.y - q.h * 0.2 }, ['#ff6b6b', '#4ecdc4', '#ffd23f'][k], 2); }));
+            if (s.built === GOAL - 1) DA.matchPoint(s.i, lane);
             if (s.built >= GOAL) {
               s.done = true; s.place = ++finished; s.finishAt = DA.gameTime; drawWho(s);
               lane.insertAdjacentHTML('beforeend', `<div class="donebox">${DA.avatar(s.pl.char, 'win', 80)} ${s.place}등 완성!</div>`);
@@ -76,7 +81,8 @@
         } else {
           s.wrong++; s.streak = 0; s.face = 'oops'; s.queue.push(b.ord);
           if (!s.missedQ) { s.missedQ = true; s.misses.push({ text: s.q.text, answer: s.q.opts.join(' → ') }); }
-          el.className = 'brblk splash'; DA.boo(lane); DA.sfx('pop');
+          el.className = 'brblk splash'; DA.boo(lane); DA.sfx('splash');
+          DA.fx.ring(el, '#4ecdc4', 200); DA.fx.burst(el, { emoji: ['💧', '💦'], n: 14, spread: 150 });
           const sp = document.createElement('img'); sp.src = 'assets/sp/splash.webp'; sp.className = 'brsplash'; sp.style.left = `calc(${(b.col * 100) / 3}% + 16.66%)`;
           DA.$('#bf' + s.i).appendChild(sp); DA.after(700, () => sp.remove());
           DA.fx.float(DA.$('#bs' + s.i).children[b.col], '첨벙!', '#4ecdc4', 36);
@@ -103,6 +109,7 @@
           const k = prog(s), b = DA.$('#bb' + s.i);
           b.style.left = `calc(${(s.blk.col * 100) / 3}% + 6px)`;
           b.style.top = `calc(${k} * (100% - 74px))`;
+          if (s.blk.fast && DA.gameTime - (s.ghostAt || 0) > 40) { s.ghostAt = DA.gameTime; DA.fx.ghost(b); }
           lane.dataset.bot = s.busy ? -1 : s.blk.col < s.blk.ord ? 2 : s.blk.col > s.blk.ord ? 0 : 1;
           if (k >= 1) land(s);
         });

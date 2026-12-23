@@ -61,15 +61,15 @@
       function answer(s, c) {
         if (c === v.correct) {
           s.correct++; s.passes++;
-          DA.sfx('ok'); DA.fx.float(DA.$('#bs' + s.i), '정답! 넘겨!', '#7bd389', 34);
+          DA.sfx('ok'); DA.fx.float(DA.$('#bs' + s.i), '정답! 넘겨!', '#7bd389', 34); DA.fx.hit(DA.$('#bs' + s.i), '#7bd389', 2); DA.fx.chain(s.passes);
           const list = seats.map((_, k) => (holder + 1 + k) % N).filter((k) => !seats[k].out && k !== holder);
           holder = list[0];
-          moveBomb(holder, true); DA.sfx('whoosh');
+          DA.fx.ghost(DA.$('#bomb')); moveBomb(holder, true); DA.sfx('whoosh');
           seats.forEach((x) => drawSeat(x, x === s ? 'happy' : undefined));
           ask(true);
         } else {
           s.wrong++; s.misses.push({ text: q.text, answer: v.answer });
-          DA.sfx('bad'); DA.fx.stamp(DA.$('#bmq'), '✖ 땡!', '#e63946', 56); DA.fx.shake();
+          DA.sfx('bad'); DA.fx.stamp(DA.$('#bmq'), '✖ 땡!', '#e63946', 56); DA.fx.shake(); DA.fx.edge('#ff4d6d');
           lock = DA.gameTime + 1000;
           DA.after(1000, () => { if (!ended && !paused && holder === s.i) ask(); });
         }
@@ -80,7 +80,8 @@
         s.lives--; s.booms++;
         DA.$('#bomb').classList.add('boom');
         DA.$('#bomb').insertAdjacentHTML('beforeend', `<div class="bmboom">${DA.art('bomb-boom', 260, '💥')}</div>`);
-        DA.sfx('slam'); DA.fx.flash('#fff6c0', 300); DA.fx.shake(true);
+        DA.sfx('boom'); DA.fx.flash('#fff6c0', 300); DA.fx.shake(true);
+        DA.fx.explode(DA.$('#bomb'), true); DA.fx.edge('#ff7a3d', 700); DA.hitStop(160);
         DA.fx.banner(`💥 펑! ${s.cpu ? '🐢' : `${s.i + 1}P`} -1`, { color: '#ff6b6b', ms: 1200, sfx: false });
         DA.$('#bmq').innerHTML = '';
         if (s.lives <= 0) { s.out = true; s.outAt = DA.gameTime; outN++; }
@@ -110,7 +111,10 @@
           b.style.setProperty('--shake', (1 - r) * 8 + 'px');
           b.classList.toggle('hot', r < 0.35);
           const gap = 200 + r * 700;
-          if (DA.gameTime - lastTick > gap) { lastTick = DA.gameTime; DA.sfx('tick'); }
+          if (DA.gameTime - lastTick > gap) {
+            lastTick = DA.gameTime; DA.sfx('tick');
+            if (r < 0.3) { DA.sfx('heart'); DA.fx.edge('#ff4d6d', 260); DA.fx.burst(b, { colors: ['#ffd23f', '#ff9f1c', '#fff'], n: 5, spread: 45, size: 8 }); }
+          }
           const tr = Math.max(0, (turnEnd - DA.gameTime) / turnLen), tb = DA.$('#bturn');
           if (tb) { tb.style.width = tr * 100 + '%'; tb.parentNode.classList.toggle('hot', tr < 0.35); }
           if (DA.gameTime >= fuseEnd) boom();

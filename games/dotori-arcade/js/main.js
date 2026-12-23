@@ -148,6 +148,7 @@
     let cur = Math.max(0, list.findIndex((g) => g.id === (S.fixed && S.fixed.id)));
     const HALLS = [['기술', '기술관'], ['가정', '가정관'], ['흥미', '흥미관']];
     const ok = (g) => g.eligible(S.area);
+    const bestText = (g) => { const v = S.n === 1 && DA.store.get('best', {})[g.id]; return v ? ` · 내 최고 ${v}점` : ''; };
     function draw() {
       if (keepChars && keepChars.length !== S.n) keepChars = null;
       DA.show(`<div class="gpick">${gear()}
@@ -156,12 +157,12 @@
           ${keepChars ? `<span class="keepc">${keepChars.map((c) => DA.avatar(c, 'idle', 40)).join('')} 같은 캐릭터로 계속 <button class="btn small" id="rechar">캐릭터 다시 고르기</button></span>` : ''}</div>
         <div class="gpcols">${HALLS.map(([h, hn]) => `<div class="gpcol" style="--hc:${HALLCOLOR[h]}"><div class="gphall">${hn}<small>${list.filter((g) => g.hall === h).length}개</small></div><div class="gplist" data-h="${h}">${list.map((g, i) => g.hall !== h ? '' :
           `<button class="gcard ${i === cur ? 'cur' : ''} ${ok(g) ? '' : 'na'}" data-i="${i}"><span class="gi">${g.icon}</span><span class="gt"><b>${g.name}</b></span></button>`).join('')}</div></div>`).join('')}</div>
-        <div class="gpinfo" style="--hc:${HALLCOLOR[list[cur].hall]}"><span class="gi">${list[cur].icon}</span><b>${list[cur].name}</b><span>${ok(list[cur]) ? DA.esc(list[cur].desc) : '이 문제 영역에서는 문제가 부족해요'}</span></div>
+        <div class="gpinfo" style="--hc:${HALLCOLOR[list[cur].hall]}"><span class="gi">${list[cur].icon}</span><b>${list[cur].name}</b><span>${ok(list[cur]) ? DA.esc(list[cur].desc) + bestText(list[cur]) : '이 문제 영역에서는 문제가 부족해요'}</span></div>
         <div class="shint">방향키로 고르고 Enter 또는 클릭! · 문제 영역: ${AREANAME[S.area]} (⚙에서 바꾸기) <button class="btn small" id="back">◀ 처음으로</button></div></div>`);
       document.querySelectorAll('[data-n]').forEach((b) => (b.onclick = () => { S.n = Number(b.dataset.n); saveS(); DA.sfx('pick'); draw(); }));
       document.querySelectorAll('[data-i]').forEach((b) => {
         b.onclick = () => choose(Number(b.dataset.i));
-        b.onmouseenter = () => { cur = Number(b.dataset.i); document.querySelectorAll('.gcard').forEach((x) => x.classList.toggle('cur', x === b)); const g = list[cur], f = DA.$('.gpinfo'); f.style.setProperty('--hc', HALLCOLOR[g.hall]); f.innerHTML = `<span class="gi">${g.icon}</span><b>${g.name}</b><span>${ok(g) ? DA.esc(g.desc) : '이 문제 영역에서는 문제가 부족해요'}</span>`; };
+        b.onmouseenter = () => { cur = Number(b.dataset.i); document.querySelectorAll('.gcard').forEach((x) => x.classList.toggle('cur', x === b)); const g = list[cur], f = DA.$('.gpinfo'); f.style.setProperty('--hc', HALLCOLOR[g.hall]); f.innerHTML = `<span class="gi">${g.icon}</span><b>${g.name}</b><span>${ok(g) ? DA.esc(g.desc) + bestText(g) : '이 문제 영역에서는 문제가 부족해요'}</span>`; };
       });
       DA.$('#back').onclick = () => { S.mode = 'random'; keepChars = null; title(); };
       DA.$('#gear').onclick = () => openSettings(draw);
@@ -259,7 +260,7 @@
         DA.fx.burst('#pk' + p + ' .spot', { n: 18 }); DA.fx.burst('#rc' + s.cur, { n: 14 });
         if (ps.every((x) => x.ready)) {
           DA.handler = null; DA.onEsc = null;
-          DA.fx.banner(S.n === 1 ? 'START!' : 'FIGHT!', { color: '#ff6b6b' });
+          DA.fx.banner(S.n === 1 ? 'START!' : 'FIGHT!', { color: '#ff6b6b', ms: 760 });
           DA.after(750, () => startMatch(ps.map((x) => L[x.cur])));
         }
         return;
@@ -272,7 +273,7 @@
 
   // ---------- 경기 ----------
   function startMatch(chars) {
-    match = { players: chars.map((char, i) => ({ char, i, coins: 0, score: 0, correct: 0, wrong: 0 })), round: 0, last: null, misses: {} };
+    match = { players: chars.map((char, i) => ({ char, i, coins: 0, score: 0, correct: 0, wrong: 0 })), round: 0, last: null, played: [], misses: {} };
     nextRound();
   }
   function nextRound() {
@@ -284,6 +285,8 @@
     if (match.round > S.rounds) return final();
     const comeback = S.n > 1 && match.round === S.rounds && S.rounds >= 3;
     let list = playable();
+    const fresh = list.filter((g) => !match.played.includes(g.id));
+    if (fresh.length) list = fresh; else match.played = [];
     if (list.length > 1 && match.last) list = list.filter((g) => g.id !== match.last);
     let stopper = -1;
     if (comeback) {
@@ -392,7 +395,7 @@
     DA.stopGame();
     DA.setBg(DA.HALL_BG[game.hall]);
     DA.bgm('title');
-    match.last = game.id; match.double = double;
+    match.last = game.id; match.double = double; match.played.push(game.id);
     DA.round = { round: match.round, rounds: R(), double, pick: S.mode === 'pick' };
     const ready = match.players.map(() => false);
     DA.show(`<div class="intro2" style="--hc:${HALLCOLOR[game.hall]}">
@@ -443,6 +446,23 @@
   }
 
   // ---------- 판 결과 ----------
+  // 답과 해설 (해설이 이미 답에 들어 있으면 다시 적지 않는다)
+  const answerHTML = (m) => {
+    const ex = DA.explain(m.text);
+    return `<em>${DA.esc(m.answer)}</em>${ex && !String(m.answer).includes(ex) ? `<span class="ex">${DA.esc(ex)}</span>` : ''}`;
+  };
+  // 이번 판에서 틀린 문제 (여럿이 틀린 것부터 3개)
+  function reviewHTML(order) {
+    if (!order.some((r) => r.correct + r.wrong > 0)) return '';
+    const map = new Map();
+    order.forEach((r) => r.misses.forEach((m) => {
+      const e = map.get(m.text) || { ...m, by: new Set() };
+      e.by.add(r.i); map.set(m.text, e);
+    }));
+    const list = [...map.values()].sort((a, b) => b.by.size - a.by.size).slice(0, 3);
+    if (!list.length) return '<div class="rrev ok"><b>👏 이번 판은 틀린 문제가 없어요!</b></div>';
+    return `<div class="rrev"><b>📝 이번 판 다시 보기</b><ul>${list.map((m) => `<li>${[...m.by].sort().map((i) => `<i style="--pc:${DA.PCOLORS[i]}">${i + 1}P</i>`).join('')}<span class="q">${DA.esc(m.text)}</span> → ${answerHTML(m)}</li>`).join('')}</ul></div>`;
+  }
   function countUp(el, from, to, ms) {
     if (!el) return;
     const t0 = performance.now();
@@ -469,15 +489,23 @@
       r.misses.forEach((m) => { const e = (match.misses[m.text] = match.misses[m.text] || { ...m, n: 0 }); e.n++; });
     });
     const PL = ['1ST', '2ND', '3RD'];
+    let record = false;
+    if (S.n === 1 && order[0].score > 0) {
+      const best = DA.store.get('best', {});
+      record = best[game.id] > 0 && order[0].score > best[game.id];
+      if (!(best[game.id] >= order[0].score)) { best[game.id] = order[0].score; DA.store.set('best', best); }
+    }
+    const review = reviewHTML(order);
     DA.show(`<div class="rres">${DA.homeBtn('corner')}<div class="rrtitle">${S.mode === 'pick' ? 'GAME' : `ROUND ${match.round}`} CLEAR!<small>${game.icon} ${game.name}</small></div>
       <div class="rrows">${order.map((r, k) => { const p = match.players[r.i]; return `<div class="rrow p${r.place}" id="rr${r.i}" style="--pc:${DA.PCOLORS[r.i]};animation-delay:${0.3 + k * 0.25}s">
         <span class="rplace">${S.n === 1 ? '🌰' : PL[r.place - 1]}</span>
         <span class="ravatar ${r.place === 1 ? 'jumping' : ''}">${DA.avatar(p.char, r.place === 1 ? 'happy' : 'oops', 76)}</span>
-        <span class="rwho"><b>${r.i + 1}P ${p.char.name}</b><small>${DA.esc(r.note)}</small></span>
+        <span class="rwho"><b>${r.i + 1}P ${p.char.name}${record ? ' <span class="newrec">최고 기록!</span>' : ''}</b><small>${DA.esc(r.note)}</small></span>
         <span class="rscore"><b class="cu" data-to="${r.score}">0</b><small>점</small></span>
         <span class="rgain">+${r.coins}${DA.sp('coin', 34)}</span>
         <span class="rtotal">${DA.sp('coin', 30)}<b class="ct" data-from="${r.before}" data-to="${p.coins}">${r.before}</b></span>
       </div>`; }).join('')}</div>
+      ${review}
       <div class="rcont" id="cont">&nbsp;</div></div>`);
     DA.after(150, () => DA.fx.banner(S.n === 1 ? 'CLEAR!' : `${order[0].i + 1}P WIN!`, { color: DA.PCOLORS[order[0].i], ms: 1200 }));
     order.forEach((r, k) => DA.after(500 + k * 250, () => {
@@ -493,7 +521,7 @@
       DA.sfx('coin');
     });
     let ready = false;
-    DA.after(2300, () => { ready = true; const c = DA.$('#cont'); if (c) c.innerHTML = `<span class="blink">${S.mode === 'pick' ? '아무 키나 누르면 오락기 고르기로!' : match.round >= S.rounds ? '아무 키나 누르면 최종 시상식!' : '아무 키나 누르면 다음 판 룰렛!'}</span>`; });
+    DA.after(review.includes('<li>') ? 3400 : 2300, () => { ready = true; const c = DA.$('#cont'); if (c) c.innerHTML = `<span class="blink">${S.mode === 'pick' ? '아무 키나 누르면 오락기 고르기로!' : match.round >= S.rounds ? '아무 키나 누르면 최종 시상식!' : '아무 키나 누르면 다음 판 룰렛!'}</span>`; });
     const go = () => { if (!ready) return; DA.handler = null; DA.onEnter = null; DA.$('#screen').onclick = null; DA.sfx('pick'); nextRound(); };
     DA.handler = go; DA.onEnter = go;
     DA.$('#screen').onclick = go;
@@ -507,15 +535,19 @@
     DA.$('#screen').onclick = null;
     const order = match.players.slice().sort((a, b) => b.coins - a.coins || b.score - a.score);
     const missed = Object.values(match.misses).sort((a, b) => b.n - a.n).slice(0, 3);
-    const acc = (p) => (p.correct + p.wrong ? Math.round((100 * p.correct) / (p.correct + p.wrong)) : 100);
+    const acc = (p) => (p.correct + p.wrong ? Math.round((100 * p.correct) / (p.correct + p.wrong)) : null);
+    const accText = (a) => (a === null ? '-' : a + '%');
+    const quizzed = match.players.some((p) => acc(p) !== null);
     let stage;
     if (S.n === 1) {
       const p = order[0], prev = DA.store.get('best1p', 0);
       if (p.score > prev) DA.store.set('best1p', p.score);
-      const a = acc(p), stars = a >= 90 ? 3 : a >= 70 ? 2 : a >= 40 ? 1 : 0;
+      const a = acc(p), avg = p.coins / S.rounds;
+      // 퀴즈가 한 번도 안 나온 경기는 판마다 모은 코인으로 별을 준다
+      const stars = a === null ? (avg >= 5 ? 3 : avg >= 3 ? 2 : avg > 0 ? 1 : 0) : a >= 90 ? 3 : a >= 70 ? 2 : a >= 40 ? 1 : 0;
       stage = `<div class="solo"><div class="ravatar jumping">${DA.avatar(p.char, 'win', 190)}</div>
         <div class="solo-r"><div class="stars">${[0, 1, 2].map((k) => `<span class="${k < stars ? 'on' : ''}" style="animation-delay:${0.6 + k * 0.3}s">★</span>`).join('')}</div>
-        <div class="sline">정답률 <b>${a}%</b> · 점수 <b>${p.score}</b> · ${DA.sp('coin', 30)} <b>${p.coins}</b></div>
+        <div class="sline">정답률 <b>${accText(a)}</b> · 점수 <b>${p.score}</b> · ${DA.sp('coin', 30)} <b>${p.coins}</b></div>
         <div class="sline small">내 최고 기록 ${Math.max(prev, p.score)}점${p.score > prev ? ' <b class="newrec">NEW RECORD!</b>' : ''}</div></div></div>`;
     } else {
       // 시상대: 2등 왼쪽, 1등 가운데, 3등 오른쪽
@@ -530,12 +562,12 @@
           ${pl === 0 ? '<div class="crown">👑</div>' : ''}
           <div class="ravatar ${pl === 0 ? 'jumping' : ''}">${DA.avatar(p.char, pl === 0 ? 'win' : 'idle', pl === 0 ? 140 : 108)}</div>
           <div class="pname">${p.i + 1}P ${p.char.name}</div>
-          <div class="pblock" style="height:${H[pl]}px"><span class="pnum">${pl + 1}</span><span class="pcoin">${DA.sp('coin', 30)} ${p.coins}</span><small>정답률 ${acc(p)}%</small></div>
+          <div class="pblock" style="height:${H[pl]}px"><span class="pnum">${pl + 1}</span><span class="pcoin">${DA.sp('coin', 30)} ${p.coins}</span><small>정답률 ${accText(acc(p))}</small></div>
         </div>`;
       }).join('')}</div>`;
     }
     DA.show(`<div class="final"><div class="ftitle">${S.n === 1 ? 'GAME CLEAR!' : 'CHAMPION!'}</div>${stage}
-      <div class="fbottom"><div class="missed">${missed.length ? '<b>다시 보기! 많이 틀린 문제</b><br>' + missed.map((m) => `· ${DA.esc(m.text)} → <em>${DA.esc(m.answer)}</em> (${m.n}번)`).join('<br>') : '<b>틀린 문제가 없어요! 모두 대단해요.</b>'}</div>
+      <div class="fbottom"><div class="missed">${missed.length ? '<b>다시 보기! 많이 틀린 문제</b><br>' + missed.map((m) => `· ${DA.esc(m.text)} → ${answerHTML(m)} (${m.n}번)`).join('<br>') : `<b>${!quizzed ? '이번에는 퀴즈 문제가 없었어요. 다음에는 퀴즈 오락기에도 도전!' : S.n === 1 ? '틀린 문제가 없어요! 완벽해요.' : '틀린 문제가 없어요! 모두 대단해요.'}</b>`}</div>
       <div class="fbtns"><button class="btn go" id="again">한 판 더!</button><button class="btn" id="home">처음으로</button></div></div></div>`);
     DA.sfx('fanfare');
     const w = order[0];
