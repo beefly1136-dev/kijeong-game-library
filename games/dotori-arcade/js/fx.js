@@ -89,13 +89,89 @@
   };
   FX.shake = (big) => { if (!DA.settings.lowfx) FX.bump(DA.$('#shake'), big ? 'shake2' : 'shake1'); };
 
+  // ---------- 타격감 ----------
+  const low = () => DA.settings.lowfx;
+  // 퍼져 나가는 충격파 고리
+  FX.ring = (t, color = '#ffd23f', size = 180, ms = 450) => {
+    const p = FX.pos(t);
+    add('fx-ring', '', p.x, p.y, ms, `width:${size}px;height:${size}px;border-color:${color};animation-duration:${ms}ms`);
+  };
+  // 방사형 빛살
+  FX.rays = (t, color = '#ffd23f', size = 260, ms = 600) => {
+    if (low()) return;
+    const p = FX.pos(t);
+    add('fx-rays', '', p.x, p.y, ms, `width:${size}px;height:${size}px;--c:${color};animation-duration:${ms}ms`);
+  };
+  // 화면 가장자리가 번쩍 (정답·위험 알림)
+  FX.edge = (color = '#ff4d6d', ms = 420) => {
+    if (low()) return;
+    add('fx-edge', '', 0, 0, ms, `--c:${color};animation-duration:${ms}ms`);
+  };
+  // 뭉게뭉게 연기·먼지
+  FX.smoke = (t, o = {}) => {
+    const p = FX.pos(t), n = low() ? 2 : o.n || 7;
+    for (let i = 0; i < n; i++) {
+      const sz = rnd(0.6, 1.2) * (o.size || 34);
+      add('fx-smoke', '', p.x + rnd(-14, 14), p.y + rnd(-8, 8), 800,
+        `width:${sz}px;height:${sz}px;background:${o.color || 'rgba(255,255,255,.85)'};--dx:${rnd(-1, 1) * (o.spread || 70)}px;--dy:${o.ground ? -rnd(4, 26) : -rnd(20, 80)}px`);
+    }
+  };
+  // 물건이 포물선을 그리며 날아간다
+  FX.fly = (from, to, html, o = {}) => {
+    const a = FX.pos(from), b = FX.pos(to), ms = o.ms || 480;
+    const d = add('fx-fly', html, a.x, a.y, ms);
+    if (!d.animate) return;
+    const dx = b.x - a.x, dy = b.y - a.y, arc = o.arc === undefined ? 110 : o.arc;
+    d.animate([
+      { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)' },
+      { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${dy * 0.5 - arc}px)) scale(1.15) rotate(${(o.spin || 0) / 2}deg)` },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${o.end || 0.5}) rotate(${o.spin || 0}deg)` },
+    ], { duration: ms, easing: 'cubic-bezier(.4,.1,.6,1)', fill: 'forwards' });
+  };
+  // 잔상: 지금 모습을 흐릿하게 남긴다
+  FX.ghost = (el) => {
+    if (low() || !el || !el.parentNode) return;
+    const c = el.cloneNode(true);
+    c.removeAttribute('id'); c.removeAttribute('data-bot'); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+    c.classList.add('ghosting');
+    el.parentNode.insertBefore(c, el);
+    setTimeout(() => c.remove(), 240);
+  };
+  // 성공 한 방: 고리 + 빛살 + 별
+  FX.hit = (t, color = '#ffd23f', power = 1) => {
+    const p = FX.pos(t);
+    FX.ring(p, color, 120 + 70 * power);
+    if (power > 1) FX.rays(p, color, 200 + 80 * power);
+    FX.burst(p, { emoji: ['⭐', '✨'], n: 3 + 3 * power, spread: 60 + 30 * power, size: 11 });
+  };
+  // 조금 더 화려한 폭발
+  FX.explode = (t, big) => {
+    const p = FX.pos(t);
+    FX.ring(p, '#fff6c0', big ? 420 : 220); FX.ring(p, '#ff7a3d', big ? 300 : 150, 560);
+    FX.burst(p, { colors: ['#ff4d6d', '#ff9f1c', '#ffd23f', '#3a2b4f'], n: big ? 34 : 16, spread: big ? 280 : 130 });
+    FX.smoke(p, { n: big ? 12 : 6, size: big ? 70 : 40, spread: big ? 160 : 80, color: 'rgba(70,55,80,.75)' });
+  };
+  // 잠깐 멈칫 (강한 충돌의 무게감)
+  DA.hitStop = (ms) => { if (!low()) DA.freeze = Math.max(DA.freeze || 0, ms); };
+  // 화면 전체 흔들림 없이 한 칸만 흔들기
+  FX.jolt = (el) => FX.bump(el, 'jolt');
+
+  // 연속 정답: 음이 점점 높아진다
+  FX.chain = (n) => { if (n >= 2) DA.sfx('chain', Math.min(n, 14)); };
+
+  // 목표까지 하나 남았을 때 (경주형)
+  DA.matchPoint = (i, el) => {
+    DA.fx.banner(`${i + 1}P 마지막 1개!`, { cls: 'small', color: DA.PCOLORS[i], ms: 900, sfx: 'fever' });
+    if (el) el.classList.add('matchpoint');
+  };
+
   // 3, 2, 1, GO!
   FX.countdown = (done) => {
     const seq = ['3', '2', '1'];
     let k = 0;
     const step = () => {
-      if (k < seq.length) { FX.banner(seq[k], { cls: 'num', ms: 760, sfx: 'cnt', color: ['#4ecdc4', '#ffd23f', '#ff6b6b'][k] }); FX.flash(['#4ecdc4', '#ffd23f', '#ff6b6b'][k], 220); k++; DA.after(780, step); }
-      else { FX.banner('GO!', { cls: 'go', ms: 800, sfx: 'go', color: '#7bd389' }); FX.flash('#fff', 200); DA.after(450, done); }
+      if (k < seq.length) { FX.banner(seq[k], { cls: 'num', ms: 760, sfx: 'cnt', color: ['#4ecdc4', '#ffd23f', '#ff6b6b'][k] }); FX.flash(['#4ecdc4', '#ffd23f', '#ff6b6b'][k], 220); FX.ring({ x: 640, y: 330 }, ['#4ecdc4', '#ffd23f', '#ff6b6b'][k], 620, 600); k++; DA.after(780, step); }
+      else { FX.banner('GO!', { cls: 'go', ms: 800, sfx: 'go', color: '#7bd389' }); FX.flash('#fff', 200); FX.ring({ x: 640, y: 330 }, '#7bd389', 900, 600); FX.confetti(24); DA.after(450, done); }
     };
     step();
   };
@@ -135,18 +211,29 @@
       if (hud) hud.classList.toggle('hurry', sec <= 10);
       DA.$('#stage').classList.toggle('hurry', sec <= 10 && sec > 0);
       if (sec <= 5 && sec > 0 && sec !== lastSec) { DA.sfx('tick'); FX.bump(t, 'pulse'); }
-      if (sec === 10 && lastSec !== 10) { FX.banner('10초 남았다!', { cls: 'small warn', ms: 1100, color: '#ff6b6b', sfx: 'warn' }); DA.bgmTempo(1.25); }
+      if (sec === 10 && lastSec !== 10) {
+        if (DA.feverGame) {
+          FX.banner('막판 점수 2배!', { cls: 'small warn', ms: 1300, color: '#ffd23f', sfx: 'fever' });
+          DA.$('#stage').classList.add('fever2'); FX.confetti(30);
+        } else FX.banner('10초 남았다!', { cls: 'small warn', ms: 1100, color: '#ff6b6b', sfx: 'warn' });
+        DA.bgmTempo(1.25);
+      }
       lastSec = sec;
     }
     if (f) f.style.width = Math.max(0, (100 * left) / total) + '%';
   };
+  // 점수 배수 (막판 10초 2배를 쓰는 오락기에서)
+  DA.mult = () => (DA.feverGame && lastSec > 0 && lastSec <= 10 ? 2 : 1);
   // 게임 끝: 큰 글자를 보여 준 뒤 결과로
   DA.finish = (text, cb, color) => {
     DA.handler = null;
-    DA.$('#stage').classList.remove('hurry');
+    DA.$('#stage').classList.remove('hurry', 'fever2');
     DA.bgm(null);
     FX.banner(text, { ms: 1500, color: color || '#ffd23f', sfx: 'whistle' });
-    FX.shake();
+    FX.shake(true);
+    FX.rays({ x: 640, y: 330 }, color || '#ffd23f', 1100, 1400);
+    FX.ring({ x: 640, y: 330 }, '#fff', 800, 600);
+    if (text !== 'TIME UP!') FX.confetti(70);
     DA.after(1500, cb);
   };
 
@@ -208,6 +295,19 @@
     whistle: () => { tone(1568, 0.5, { type: 'triangle', vol: 0.08 }); tone(1600, 0.5, { type: 'triangle', vol: 0.05 }); },
     fanfare: () => { [[523, 0], [523, 0.12], [523, 0.24], [784, 0.36], [659, 0.6], [784, 0.72], [1047, 0.84]].forEach(([f, a], i) => tone(f, i === 6 ? 0.6 : 0.11, { at: a, vol: 0.07 })); },
     freeze: () => { tone(2000, 0.3, { type: 'triangle', to: 600, vol: 0.04 }); },
+    chain: (n) => { const f = 523 * Math.pow(2, n / 12); tone(f, 0.09, { type: 'triangle', vol: 0.09 }); tone(f * 1.5, 0.12, { type: 'triangle', vol: 0.07, at: 0.06 }); },
+    boom: () => { tone(130, 0.7, { type: 'sine', to: 28, vol: 0.32 }); noise(0.5, { ftype: 'lowpass', freq: 900, vol: 0.22 }); noise(0.15, { freq: 2500, vol: 0.08 }); },
+    splash: () => { noise(0.35, { ftype: 'bandpass', freq: 900, vol: 0.14 }); noise(0.2, { at: 0.08, ftype: 'bandpass', freq: 2200, vol: 0.07 }); },
+    ding: () => { tone(1568, 0.5, { type: 'sine', vol: 0.09 }); tone(2093, 0.6, { type: 'sine', vol: 0.06, at: 0.09 }); },
+    shutter: () => { noise(0.04, { freq: 4000, vol: 0.14 }); noise(0.06, { at: 0.08, freq: 2500, vol: 0.12 }); },
+    sparkle: () => { [1568, 2093, 2637].forEach((f, i) => tone(f, 0.1, { at: i * 0.045, type: 'sine', vol: 0.06 })); },
+    fever: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.09, { at: i * 0.05, vol: 0.06 })); },
+    jump: () => tone(320, 0.14, { type: 'triangle', to: 720, vol: 0.07 }),
+    land: () => { noise(0.07, { ftype: 'lowpass', freq: 500, vol: 0.09 }); },
+    heart: () => { tone(90, 0.12, { type: 'sine', to: 55, vol: 0.22 }); tone(80, 0.12, { at: 0.17, type: 'sine', to: 50, vol: 0.18 }); },
+    pump: () => { noise(0.12, { ftype: 'bandpass', freq: 700, vol: 0.08 }); },
+    sizzle: () => { noise(0.28, { freq: 5000, vol: 0.05 }); },
+    water: () => { tone(900, 0.07, { type: 'sine', to: 400, vol: 0.06 }); tone(1100, 0.07, { at: 0.08, type: 'sine', to: 500, vol: 0.05 }); },
   };
   // assets/sfx/list.json 에 적힌 효과음 파일이 있으면 그 소리를, 없으면 합성음을 쓴다
   const SBUF = {};
@@ -222,9 +322,9 @@
     s.buffer = buf; g.gain.value = 0.7;
     s.connect(g).connect(master); s.start();
   }
-  DA.sfx = (kind) => {
+  DA.sfx = (kind, arg) => {
     if (!DA.settings.sound || !actx) return;
-    try { if (SBUF[kind]) playBuf(SBUF[kind]); else (SFX[kind] || SFX.pick)(); } catch (e) {}
+    try { if (SBUF[kind]) playBuf(SBUF[kind]); else (SFX[kind] || SFX.pick)(arg); } catch (e) {}
   };
 
   // ---------- 배경 음악 (직접 만든 짧은 8비트 반복 곡) ----------

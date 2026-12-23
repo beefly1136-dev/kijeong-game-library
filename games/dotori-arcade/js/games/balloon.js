@@ -5,7 +5,7 @@
   const game = {
     id: 'balloon', name: '풍선 펌프', hall: '흥미', hallName: '흥미관', icon: '🎈',
     desc: '번갈아 펌프질! 터지기 직전에 묶어서 날려요.',
-    howto: ['왼쪽·오른쪽 키를 번갈아 누르면 펌프질! 같은 키를 두 번 누르면 헛발질이에요.', '풍선이 클수록 점수가 커요. 가운데 키로 묶어서 하늘로 날려 보내요. 반짝 황금 풍선은 점수 2배!', '풍선이 떨리고 빨개지면 곧 터져요. 터지면 0점! 45초 동안 점수를 가장 많이 모아요.'],
+    howto: ['왼쪽·오른쪽 키를 번갈아 누르면 펌프질! 같은 키를 두 번 누르면 헛발질이에요.', '풍선이 클수록 점수가 커요. 가운데 키로 묶어서 하늘로 날려 보내요. 반짝 황금 풍선은 점수 2배!', '풍선이 떨리고 빨개지면 곧 터져요. 터지면 0점! 마지막 10초는 점수 2배!'],
     eligible: () => true,
     play(ctx) {
       const solo = ctx.players.length === 1;
@@ -49,7 +49,11 @@
         if (c === s.last) { DA.sfx('buzz'); DA.fx.float(DA.$('#bp' + s.i), '헛발질!', '#ff6b6b', 22); s.last = -1; return; }
         s.last = c;
         s.air += 4 + Math.random() * 2;
-        DA.sfx('tick');
+        DA.sfx('tick'); DA.sfx('pump');
+        DA.fx.smoke(DA.$('#bp' + s.i), { n: 2, size: 18, spread: 50, ground: true });
+        const skin = DA.$('#bb' + s.i).querySelector('.blskin');
+        if (skin.animate) skin.animate([{ scale: '1' }, { scale: '1.14 .9' }, { scale: '.95 1.07' }, { scale: '1' }], { duration: 200 });
+        if (s.limit - s.air < 14) { DA.sfx('heart'); if (!s.cpu) DA.fx.jolt(DA.$('#ks' + s.i)); }
         const p = DA.$('#bp' + s.i); p.classList.remove('push'); void p.offsetWidth; p.classList.add('push');
         if (s.air >= s.limit) return pop(s);
         draw(s);
@@ -57,8 +61,9 @@
       function pop(s) {
         s.pops++; s.face = 'oops'; s.lock = DA.gameTime + 1000;
         const b = DA.$('#bb' + s.i);
-        DA.sfx('slam');
+        DA.sfx('slam'); DA.sfx('boom');
         DA.fx.burst(b, { emoji: ['💥', '🎈'], n: 10, spread: 90 });
+        DA.fx.explode(b); DA.fx.burst(b, { colors: s.gold ? ['#ffd23f', '#ffb020'] : ['#ff4d6d', '#e63946'], n: 22, spread: 190 }); DA.fx.shake(); DA.fx.edge('#ff4d6d', 300);
         DA.fx.float(b, '빵! 0점', '#ff6b6b', 34);
         b.classList.add('popped');
         DA.after(1000, () => { if (ended) return; b.classList.remove('popped'); s.face = 'idle'; fresh(s); });
@@ -66,7 +71,7 @@
       }
       function tie(s) {
         if (s.air < 8) { DA.sfx('buzz'); return; }
-        const pts = Math.round(s.air * (s.gold ? 2 : 1));
+        const pts = Math.round(s.air * (s.gold ? 2 : 1)) * DA.mult();
         s.score += pts; s.tied++; s.best = Math.max(s.best, pts); s.face = 'happy';
         DA.sfx(s.gold ? 'coin' : 'whoosh');
         const b = DA.$('#bb' + s.i), fly = document.createElement('div');
@@ -75,7 +80,9 @@
         fly.innerHTML = b.querySelector('.blskin').innerHTML;
         DA.$('#bk' + s.i).appendChild(fly);
         DA.after(1600, () => fly.remove());
-        DA.fx.float(b, `+${pts}`, s.gold ? '#ffd23f' : '#fff', 34);
+        DA.fx.float(b, `+${pts}`, s.gold ? '#ffd23f' : '#fff', pts >= 100 ? 52 : 34);
+        DA.sfx('sparkle'); DA.fx.hit(b, s.gold ? '#ffd23f' : '#8ee7ff', s.gold || pts >= 70 ? 2 : 1);
+        if (s.limit - s.air < 8) DA.fx.float(DA.$('#bm' + s.i), '아슬아슬!', '#ff9f1c', 30);
         s.lock = DA.gameTime + 350;
         DA.after(350, () => { if (ended) return; s.face = 'idle'; fresh(s); });
         s.air = 0; draw(s);
@@ -112,6 +119,7 @@
           note: `풍선 ${s.tied}개 날림 · 최고 ${s.best}점 · 터짐 ${s.pops}번`,
         }))), '#ff6b6b');
       }
+      DA.feverGame = true;
       st.forEach(fresh);
     },
   };

@@ -5,7 +5,7 @@
   const game = {
     id: 'acorn', name: '도토리 받기', hall: '흥미', hallName: '흥미관', icon: '🌰',
     desc: '떨어지는 도토리를 받고 돌은 피해요.',
-    howto: ['왼쪽·오른쪽 키를 누를 때마다 바구니가 한 칸씩 움직여요.', '도토리 +100, 반짝 황금 도토리 +300! 모두 같은 도토리가 떨어져요.', '🪨 돌을 받으면 -100점, 1초 동안 못 움직여요. 갈수록 빨라져요!'],
+    howto: ['왼쪽·오른쪽 키를 누를 때마다 바구니가 한 칸씩 움직여요.', '도토리 +100, 반짝 황금 도토리 +300! 모두 같은 도토리가 떨어져요.', '🪨 돌을 받으면 -100점, 1초 멈춰요. 마지막 10초는 점수 2배!'],
     eligible: () => true,
     play(ctx) {
       const P = ctx.players.length;
@@ -42,7 +42,7 @@
         st.forEach((s) => {
           const d = document.createElement('div');
           d.className = 'acit ' + type; d.id = `it${s.i}_${it.id}`;
-          d.innerHTML = type === 'rock' ? '🪨' : DA.sp('acorn', 64);
+          d.innerHTML = type === 'rock' ? '🪨' : DA.sp('acorn', type === 'gold' ? 84 : 64);
           d.style.left = colX(it.col) + 'px'; d.style.top = TOPY + 'px';
           DA.$('#ai' + s.i).appendChild(d);
         });
@@ -55,15 +55,18 @@
         const strip = DA.$('#as' + s.i), b = DA.$('#ab' + s.i);
         if (it.type === 'rock') {
           s.rocks++; s.streak = 0; s.score = Math.max(0, s.score - 100); s.lock = true;
-          DA.sfx('slam'); DA.fx.bump(strip, 'hitbad'); DA.fx.float(b, '-100', '#ff4d6d', 40); DA.fx.burst(b, { emoji: ['💥'], n: 6, spread: 80 });
+          DA.sfx('slam'); DA.fx.bump(strip, 'hitbad'); DA.fx.float(b, '-100', '#ff4d6d', 40); DA.fx.burst(b, { emoji: ['💥', '🪨'], n: 9, spread: 110 }); DA.fx.explode(b); DA.fx.shake();
           DA.after(1000, () => { s.lock = false; if (!ended) { drawBasket(s); drawWho(s); } });
         } else {
-          const pts = (it.type === 'gold' ? 300 : 100) + (s.streak >= 5 ? 20 : 0);
+          const pts = ((it.type === 'gold' ? 300 : 100) + (s.streak >= 5 ? 20 : 0)) * DA.mult();
           s.got++; s.streak++; s.score += pts;
           DA.sfx(it.type === 'gold' ? 'coin' : s.streak >= 3 ? 'combo' : 'ok');
           DA.fx.float(b, '+' + pts, it.type === 'gold' ? '#ffd23f' : '#fff', it.type === 'gold' ? 44 : 34);
           DA.fx.burst(b, { emoji: it.type === 'gold' ? ['⭐', '✨'] : ['✨'], n: it.type === 'gold' ? 12 : 5, spread: 90 });
-          if (s.streak % 10 === 0) DA.fx.praise(strip, 0);
+          DA.fx.chain(s.streak); DA.fx.jolt(b);
+          DA.fx.ring(b, it.type === 'gold' ? '#ffd23f' : '#fff', it.type === 'gold' ? 220 : 110, 350);
+          if (it.type === 'gold') DA.fx.rays(b, '#ffd23f', 360, 700);
+          if (s.streak % 10 === 0) { DA.fx.praise(strip, 0); DA.sfx('fever'); }
         }
         drawBasket(s); drawWho(s);
       }
@@ -102,6 +105,7 @@
         DA.finish('TIME UP!', () => ctx.end(st.map((s) => ({ score: s.score, correct: 0, wrong: 0, misses: [], rank: s.score, coins1: Math.min(8, Math.floor(s.score / 500)),
           note: `도토리 ${s.got}개 · 돌 ${s.rocks}번` }))), '#ff6b6b');
       }
+      DA.feverGame = true;
       st.forEach((s) => { drawBasket(s); drawWho(s); });
     },
   };

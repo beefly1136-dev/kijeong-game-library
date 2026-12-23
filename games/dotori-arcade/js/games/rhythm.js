@@ -5,7 +5,7 @@
   const game = {
     id: 'rhythm', name: '리듬 키친', hall: '가정', hallName: '가정관', icon: '🍳',
     desc: '박자에 맞춰 팬을 쳐서 조건에 맞는 재료만 뒤집어요.',
-    howto: ['프라이팬 3개에서 재료가 퐁! 튀어 올라요. 키 3개가 곧 팬 3개예요.', '위에 나온 조건에 맞는 재료만, 팬에 떨어지는 순간 그 팬의 키를 탁! PERFECT·GREAT·GOOD 판정!', '조건에 안 맞는 재료를 치면 새까맣게 타요(-50). 맞는 재료를 놓치면 MISS! 콤보를 이어 가세요.'],
+    howto: ['프라이팬 3개에서 재료가 퐁! 튀어 올라요. 키 3개가 곧 팬 3개예요.', '위에 나온 조건에 맞는 재료만, 팬에 떨어지는 순간 그 팬의 키를 탁! PERFECT·GREAT·GOOD 판정!', '안 맞는 재료를 치면 타요(-50). 콤보를 이어 가세요. 마지막 10초는 점수 2배!'],
     eligible: (area) => (area === '가정' || area === '섞기') && DA.count(area === '섞기' ? '섞기' : '가정', ['분류']) >= 3,
     play(ctx) {
       const P = ctx.players.length;
@@ -74,14 +74,21 @@
         j.textContent = label; j.style.color = color; j.style.left = Math.max(80, Math.min(W - 80, panX(it.c))) + 'px'; j.classList.remove('go'); void j.offsetWidth; j.classList.add('go');
         if (pts > 0) {
           s.combo++; s.best = Math.max(s.best, s.combo);
-          const total = pts + Math.min(10, s.combo) * 5;
+          const total = (pts + Math.min(10, s.combo) * 5) * DA.mult();
           s.score += total;
           if (el) { el.classList.add('flip'); DA.fx.burst(el, { emoji: label === 'PERFECT' ? ['✨', '⭐', '🔥'] : ['✨'], n: label === 'PERFECT' ? 14 : 7, spread: 100 }); }
-          DA.sfx(s.combo % 10 === 0 ? 'combo' : 'ok');
+          DA.sfx(s.combo % 10 === 0 ? 'combo' : 'ok'); DA.sfx('sizzle'); DA.fx.chain(s.combo);
+          const pan = DA.$(`#rp${s.i}_${it.c}`);
+          DA.fx.ring(pan, color, label === 'PERFECT' ? 230 : 140, 380);
+          if (label === 'PERFECT') { DA.fx.rays(pan, '#ffd23f', 280, 500); DA.fx.jolt(strip); }
+          DA.fx.smoke(pan, { n: 4, size: 24, spread: 50 });
+          strip.classList.toggle('onfire', s.combo >= 8);
+          if (s.combo === 8) { DA.sfx('fever'); DA.fx.float(strip.querySelector('.rkwho'), '🔥 불꽃 셰프!', '#ff9f1c', 34); }
           if (s.combo % 10 === 0) DA.fx.float(strip.querySelector('.rkwho'), `${s.combo} COMBO!`, '#ff6b6b', 34);
         } else {
-          s.combo = 0;
-          if (pts < 0) { s.score = Math.max(0, s.score + pts); if (el) el.classList.add('burnt'); DA.sfx('bad'); DA.fx.bump(strip, 'hitbad'); DA.fx.shake(); }
+          s.combo = 0; strip.classList.remove('onfire');
+          if (pts < 0) { s.score = Math.max(0, s.score + pts); if (el) el.classList.add('burnt'); DA.sfx('bad'); DA.fx.bump(strip, 'hitbad'); DA.fx.shake();
+            DA.fx.smoke(DA.$(`#rp${s.i}_${it.c}`), { n: 10, size: 40, color: 'rgba(50,40,45,.75)' }); DA.fx.edge('#ff4d6d', 300); }
         }
         drawWho(s);
       }
@@ -149,6 +156,7 @@
         DA.finish('TIME UP!', () => ctx.end(st.map((s) => ({ score: s.score, correct: s.perfect + s.great + s.good, wrong: s.burnt + s.miss,
           misses: s.misses.slice(0, 6), rank: s.score, note: `PERFECT ${s.perfect} · 최고 ${s.best}콤보 · 탐 ${s.burnt}` }))));
       }
+      DA.feverGame = true;
       st.forEach(drawWho);
     },
   };

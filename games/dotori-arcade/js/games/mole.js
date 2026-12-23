@@ -5,7 +5,7 @@
   const game = {
     id: 'mole', name: '두더지 잡기', hall: '흥미', hallName: '흥미관', icon: '🔨',
     desc: '튀어나온 두더지를 재빨리 잡아요. 폭탄은 조심!',
-    howto: ['내 줄의 구멍 3개(2인은 1P 윗줄 · 2P 아랫줄)에서 두더지가 튀어나와요. 그 구멍의 키를 재빨리 눌러요!', '갈수록 빨라지고 여러 마리가 한꺼번에 나와요. 황금 두더지는 3배!', '💣 폭탄 두더지를 치면 점수가 깎이고 1초 멈춰요. 40초 동안 최고 점수에 도전!'],
+    howto: ['내 줄의 구멍 3개(2인은 1P 윗줄 · 2P 아랫줄)에서 두더지가 튀어나와요. 그 구멍의 키를 재빨리 눌러요!', '갈수록 빨라지고 여러 마리가 한꺼번에 나와요. 황금 두더지는 3배!', '💣 폭탄 두더지를 치면 점수가 깎이고 1초 멈춰요. 마지막 10초는 점수 2배!'],
     eligible: () => true,
     play(ctx) {
       const P = ctx.players.length;
@@ -73,19 +73,23 @@
         const lane = DA.$('#ml' + s.i);
         if (m.type === 'bomb') {
           s.bombs++; s.streak = 0; s.score = Math.max(0, s.score - 100); s.lock = true; s.face = 'oops';
-          drawLane(s); DA.sfx('slam'); DA.fx.shake(); DA.fx.flash('#ff4d6d', 200);
+          drawLane(s); DA.sfx('boom'); DA.fx.shake(true); DA.fx.flash('#ff4d6d', 200);
           const h = lane.querySelectorAll('.hole')[c];
+          DA.fx.explode(h);
           DA.fx.burst(h, { emoji: ['💥', '🔥'], n: 10, spread: 120 }); DA.fx.float(h, '-100', '#ff4d6d', 44);
           DA.after(1000, () => { s.lock = false; s.face = 'idle'; if (!ended) drawLane(s); });
           return;
         }
         const ms = DA.gameTime - m.at;
         s.hits++; s.streak++; s.face = 'happy';
-        const pts = Math.round((60 + 90 * Math.max(0, 1 - ms / up)) * (m.type === 'gold' ? 3 : 1) + (s.streak >= 5 ? 30 : 0));
+        const pts = Math.round((60 + 90 * Math.max(0, 1 - ms / up)) * (m.type === 'gold' ? 3 : 1) + (s.streak >= 5 ? 30 : 0)) * DA.mult();
         s.score += pts;
         drawLane(s); DA.sfx('hit');
         const h = lane.querySelectorAll('.hole')[c];
         DA.cheer(lane, pts, s.streak, h);
+        DA.fx.smoke(h, { n: 6, ground: true, spread: 90, size: 24, color: 'rgba(160,115,75,.85)' }); DA.fx.jolt(h);
+        if (ms < up * 0.3) DA.fx.float({ x: DA.fx.pos(h).x - 90, y: DA.fx.pos(h).y }, '번개!', '#8ee7ff', 30);
+        if (m.type === 'gold') { DA.fx.rays(h, '#ffd23f', 340, 700); DA.sfx('sparkle'); }
         const hp = DA.fx.pos(h);
         if (m.type === 'gold') { DA.fx.float({ x: hp.x, y: hp.y + 46 }, 'GOLD ×3!', '#ffd23f', 40); DA.sfx('coin'); }
         if (s.moles.every((x) => x.hit || x.type === 'bomb') && s.moles.filter((x) => x.type !== 'bomb').length >= 2) DA.fx.float({ x: hp.x, y: hp.y - 96 }, '싹쓸이!', '#7bd389', 32);
@@ -106,6 +110,7 @@
         DA.finish('TIME UP!', () => ctx.end(st.map((s) => ({ score: s.score, correct: 0, wrong: 0, misses: [], rank: s.score, coins1: Math.min(8, Math.floor(s.score / 400)),
           note: `두더지 ${s.hits}마리 · 폭탄 ${s.bombs}번` }))), '#ff6b6b');
       }
+      DA.feverGame = true;
       drawAll();
       DA.after(500, nextWave);
     },

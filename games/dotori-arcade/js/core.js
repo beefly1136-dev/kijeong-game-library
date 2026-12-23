@@ -140,7 +140,7 @@
       if (c >= 0) {
         e.preventDefault();
         if (e.repeat || DA.paused) return;
-        if (DA.handler) DA.handler(p, c);
+        if (DA.handler) { DA.handler(p, c); if (DA.inGame) DA.pressKey(DA.keyLabel(e.code)); }
         return;
       }
     }
@@ -148,15 +148,23 @@
     if ((e.code === 'Enter' || e.code === 'Space') && DA.onEnter && !DA.paused) DA.onEnter();
   };
 
+  DA.pressKey = (label) => {
+    document.querySelectorAll('.game .hk, .game .tkey').forEach((k) => {
+      if (k.textContent !== label) return;
+      k.classList.remove('pressed'); void k.offsetWidth; k.classList.add('pressed');
+    });
+  };
+
   // ---------- 게임 시간 (일시정지 가능) ----------
   DA.gameTime = 0; DA.loopFn = null; DA.paused = false; DA.inGame = false;
   let timers = []; let last = 0;
   DA.after = (ms, fn) => { const t = { at: DA.gameTime + ms, fn }; timers.push(t); return t; };
   DA.cancel = (t) => { timers = timers.filter((x) => x !== t); };
-  DA.stopGame = () => { const sg = DA.$('#stage'); if (sg) sg.classList.remove('hurry'); DA.loopFn = null; timers = []; DA.handler = null; DA.inGame = false; DA.paused = false; DA.onRaw = null; };
+  DA.stopGame = () => { const sg = DA.$('#stage'); if (sg) sg.classList.remove('hurry', 'fever2'); DA.feverGame = false; DA.freeze = 0; DA.loopFn = null; timers = []; DA.handler = null; DA.inGame = false; DA.paused = false; DA.onRaw = null; };
   function frame(t) {
     const dt = Math.min(100, t - (last || t)); last = t;
-    if (!DA.paused) {
+    if (!DA.paused && DA.freeze > 0) DA.freeze -= dt;
+    else if (!DA.paused) {
       DA.gameTime += dt;
       if (timers.length) {
         const due = timers.filter((x) => x.at <= DA.gameTime);

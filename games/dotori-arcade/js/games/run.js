@@ -66,12 +66,12 @@
           s.correct++; s.streak++;
           const pts = 100 + (s.streak >= 3 ? 30 : 0); s.score += pts;
           s.boost = DA.gameTime + 1300; gate.classList.add(ans === 1 ? 'okO' : 'okX');
-          DA.cheer(lane, pts, s.streak, DA.$('#rm' + s.i)); DA.fx.float(DA.$('#rm' + s.i), '부스터!', '#ffd23f', 30);
+          DA.cheer(lane, pts, s.streak, DA.$('#rm' + s.i)); DA.fx.float(DA.$('#rm' + s.i), '부스터!', '#ffd23f', 30); DA.sfx('whoosh');
         } else {
           s.wrong++; s.streak = 0; s.crash++;
           s.misses.push({ text: s.q.text, answer: s.q.ans + (s.q.exp ? ` (${s.q.exp})` : '') });
           s.stop = DA.gameTime + 1400; gate.classList.add(ans === 1 ? 'wallX' : 'wallO');
-          DA.boo(lane); DA.fx.burst(DA.$('#rm' + s.i), { emoji: ['💥', '💫'], n: 8, spread: 80 });
+          DA.boo(lane); DA.fx.burst(DA.$('#rm' + s.i), { emoji: ['💥', '💫'], n: 8, spread: 80 }); DA.fx.explode(DA.$('#rm' + s.i)); DA.sfx('slam'); DA.fx.jolt(lane);
           DA.$('#rm' + s.i).classList.add('hurt'); DA.after(1400, () => { const m = DA.$('#rm' + s.i); if (m) m.classList.remove('hurt'); });
         }
         const me = DA.$('#rm' + s.i), dir = s.choice === 1 ? 'up' : s.choice === 2 ? 'down' : '';
@@ -82,9 +82,10 @@
       }
       function hitHurdle(s, k) {
         const el = DA.$(`#hd${s.i}_${k}`);
-        if (DA.gameTime - s.air < JUMP) { s.score += 20; DA.$('#rsc' + s.i).textContent = s.score; return; }
+        if (DA.gameTime - s.air < JUMP) { s.score += 20; DA.$('#rsc' + s.i).textContent = s.score; DA.sfx('sparkle'); DA.fx.float(DA.$('#rm' + s.i), '휙! +20', '#8ee7ff', 26); return; }
         s.stop = DA.gameTime + 800; el.classList.add('down');
         DA.sfx('slam'); DA.fx.float(DA.$('#rm' + s.i), '꽈당!', '#ff6b6b', 28);
+        DA.fx.smoke(el, { n: 9, ground: true, spread: 90, color: 'rgba(225,200,160,.95)' }); DA.fx.burst(el, { emoji: ['💫'], n: 5, spread: 60 }); DA.fx.shake();
         DA.$('#rm' + s.i).classList.add('hurt'); DA.after(800, () => { const m = DA.$('#rm' + s.i); if (m) m.classList.remove('hurt'); });
       }
       DA.handler = (p, c) => {
@@ -92,7 +93,7 @@
         if (!s || ended || s.done) return;
         if (c === 1) {
           if (DA.gameTime - s.air < JUMP || DA.gameTime < s.stop) return;
-          s.air = DA.gameTime; DA.sfx('whoosh');
+          s.air = DA.gameTime; DA.sfx('jump'); DA.fx.smoke(DA.$('#rm' + s.i), { n: 4, ground: true, spread: 60, size: 20, color: 'rgba(225,200,160,.9)' });
           const av = DA.$('#rm' + s.i + ' .rnav'); av.classList.remove('jump'); void av.offsetWidth; av.classList.add('jump');
           return;
         }
@@ -118,6 +119,13 @@
             if (s.x >= FIN) arrived.push(s);
           }
           DA.$('#rw' + s.i).style.transform = `translateX(${CX - s.x}px)`;
+          const boosting = !s.done && now < s.boost && now >= s.stop;
+          DA.$('#rl' + s.i).classList.toggle('boost', boosting);
+          if (boosting && now - (s.ghostAt || 0) > 70) { s.ghostAt = now; DA.fx.ghost(DA.$('#rm' + s.i)); }
+          if (!s.done && now >= s.stop && now - s.air > JUMP && now - (s.dustAt || 0) > (boosting ? 90 : 220)) {
+            s.dustAt = now; const q = DA.fx.pos(DA.$('#rm' + s.i));
+            DA.fx.smoke({ x: q.x - q.w / 2, y: q.y + q.h / 2 - 8 }, { n: 1, ground: true, spread: 40, size: 18, color: 'rgba(235,215,180,.95)' });
+          }
           DA.$('#rg' + s.i).style.backgroundPositionX = `${-s.x}px`;
           DA.$('#rbar' + s.i).style.width = Math.min(100, (100 * s.x) / FIN) + '%';
           // 자동 시험용: 장애물 앞이면 점프, 문 앞이면 정답 길

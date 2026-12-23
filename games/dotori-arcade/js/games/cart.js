@@ -5,7 +5,7 @@
   const game = {
     id: 'cart', name: '장보기 카트', hall: '가정', hallName: '가정관', icon: '🛒',
     desc: '조건에 맞는 물건만 카트에 담아요.',
-    howto: ['위에 “담을 것”이 나와요. 왼쪽·오른쪽 키로 카트를 한 칸씩 옮겨요.', '맞는 물건이 카트 앞 노란 선에 오면 가운데 키로 담기! +100', '틀린 물건을 담거나 그냥 부딪히면 -50, 잠깐 멈춰요. 담을 것은 중간중간 바뀌어요.'],
+    howto: ['위에 “담을 것”이 나와요. 왼쪽·오른쪽 키로 카트를 한 칸씩 옮겨요.', '맞는 물건이 카트 앞 노란 선에 오면 가운데 키로 담기! +100', '틀린 물건은 -50, 잠깐 멈춰요. 담을 것은 중간에 바뀌고, 마지막 10초는 점수 2배!'],
     eligible: (area) => (area === '가정' || area === '섞기') && DA.count('가정', ['분류']) >= 2,
     play(ctx) {
       const P = ctx.players.length;
@@ -64,7 +64,8 @@
       function hurt(s, pts, label) {
         s.score = Math.max(0, s.score - pts); s.streak = 0; s.lock = true;
         const b = DA.$('#ab' + s.i);
-        DA.fx.float(b, label, '#ff4d6d', 34); DA.fx.bump(DA.$('#as' + s.i), 'hitbad'); DA.sfx('bad');
+        DA.fx.float(b, label, '#ff4d6d', 34); DA.fx.bump(DA.$('#as' + s.i), 'hitbad'); DA.sfx('bad'); DA.sfx('slam');
+        DA.fx.explode(b); DA.fx.burst(b, { emoji: ['💥', '💫'], n: 7, spread: 90 }); DA.fx.shake();
         drawCart(s); drawWho(s);
         DA.after(800, () => { s.lock = false; if (!ended) { drawCart(s); drawWho(s); } });
       }
@@ -77,10 +78,12 @@
         const d = DA.$(`#it${s.i}_${it.id}`);
         if (it.good) {
           s.correct++; s.streak++;
-          const pts = 100 + (s.streak >= 3 ? 20 : 0);
+          const pts = (100 + (s.streak >= 3 ? 20 : 0)) * DA.mult();
           s.score += pts;
           if (d) d.classList.add('into');
           DA.sfx(s.streak >= 3 ? 'combo' : 'ok'); DA.fx.float(b, '+' + pts, '#ffe14d', 36); DA.fx.burst(b, { n: 10, spread: 80 });
+          if (d) DA.fx.fly(d, b, `<div class="flycard">${DA.esc(it.text)}</div>`, { arc: 50, end: 0.2, ms: 320 });
+          DA.fx.chain(s.streak); DA.fx.ring(b, '#ffd23f', 160, 380); DA.fx.jolt(b);
           drawWho(s);
         } else {
           s.wrong++;
@@ -134,6 +137,7 @@
         DA.finish('TIME UP!', () => ctx.end(st.map((s) => ({ score: s.score, correct: s.correct, wrong: s.wrong, misses: s.misses, rank: s.score,
           note: `알맞게 담은 물건 ${s.correct}개` }))), '#ff6b6b');
       }
+      DA.feverGame = true;
       st.forEach((s) => { drawCart(s); drawWho(s); });
     },
   };
