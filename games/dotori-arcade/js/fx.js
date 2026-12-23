@@ -200,7 +200,7 @@
     DA.toast(DA.isMuted() ? '🔇 소리를 껐어요 (M 키로 다시 켜기)' : '🔊 소리를 켰어요');
   };
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-mute]'); if (b) { e.stopPropagation(); e.preventDefault(); DA.toggleMute(); } }, true);
-  document.addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.target.closest('input,textarea')) DA.toggleMute(); });
+  document.addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !DA.onAny && !e.target.closest('input,textarea')) DA.toggleMute(); });
   let lastSec = -1;
   DA.setTime = (left, total) => {
     const sec = Math.ceil(left / 1000);

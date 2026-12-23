@@ -203,7 +203,8 @@
     DA.setBg('lobby');
     DA.bgm('title');
     DA.nPlayers = S.n;
-    let L = DA.store.get('hiddenOn', false) ? [...DA.CHARS, ...DA.HIDDEN] : DA.CHARS;
+    // 히든 캐릭터는 이 화면에 들어올 때마다 숨어 있고, T를 눌러야 나온다
+    let L = DA.CHARS;
     const ps = Array.from({ length: S.n }, (_, i) => ({ cur: (i * 3) % 8, ready: false }));
     const rosterHTML = () => L.map((c, k) => `<div class="rc${c.hidden ? ' hid' : ''}" id="rc${k}" style="--cc:${c.color}"><div class="rtags"></div>
         ${DA.avatar(c, 'idle', 98)}<b>${c.name}</b><small>${c.animal}</small></div>`).join('');
@@ -242,7 +243,7 @@
     DA.onRaw = (code) => {
       if (code !== 'KeyT') return false;
       const on = L.length <= 8;
-      L = on ? [...DA.CHARS, ...DA.HIDDEN] : DA.CHARS; DA.store.set('hiddenOn', on);
+      L = on ? [...DA.CHARS, ...DA.HIDDEN] : DA.CHARS;
       ps.forEach((p) => { if (p.cur >= L.length) { p.cur = 0; p.ready = false; } });
       const r = DA.$('.roster'); r.className = 'roster' + (on ? ' n10' : ''); r.innerHTML = rosterHTML();
       ps.forEach((_, i) => draw(i));
@@ -342,7 +343,7 @@
     };
     const stop = () => {
       if (phase !== 'spin') return;
-      phase = 'slow'; stopT = t; from = pos;
+      phase = 'slow'; stopT = t; from = pos; DA.onAny = null;
       win = Math.floor(Math.random() * N);
       let extra = idx(win - Math.floor(pos)) + N - (pos - Math.floor(pos));
       while (extra < 6) extra += N;
@@ -357,6 +358,11 @@
       press(p);
       if (t < 900) return;
       stop();
+    };
+    // '아무 키나'는 정말 아무 키나 (역전 판은 꼴찌의 키만)
+    if (stopper < 0) DA.onAny = (code) => {
+      press((DA.KEYMAPS[DA.nPlayers] || []).findIndex((m) => m.includes(code)));
+      if (t >= 900) stop();
     };
     DA.loopFn = (dt) => {
       t += dt;
@@ -521,8 +527,8 @@
       DA.sfx('coin');
     });
     let ready = false;
-    DA.after(review.includes('<li>') ? 3400 : 2300, () => { ready = true; const c = DA.$('#cont'); if (c) c.innerHTML = `<span class="blink">${S.mode === 'pick' ? '아무 키나 누르면 오락기 고르기로!' : match.round >= S.rounds ? '아무 키나 누르면 최종 시상식!' : '아무 키나 누르면 다음 판 룰렛!'}</span>`; });
-    const go = () => { if (!ready) return; DA.handler = null; DA.onEnter = null; DA.$('#screen').onclick = null; DA.sfx('pick'); nextRound(); };
+    DA.after(review.includes('<li>') ? 3400 : 2300, () => { ready = true; DA.onAny = go; const c = DA.$('#cont'); if (c) c.innerHTML = `<span class="blink">${S.mode === 'pick' ? '아무 키나 누르면 오락기 고르기로!' : match.round >= S.rounds ? '아무 키나 누르면 최종 시상식!' : '아무 키나 누르면 다음 판 룰렛!'}</span>`; });
+    const go = () => { if (!ready) return; DA.handler = null; DA.onAny = null; DA.onEnter = null; DA.$('#screen').onclick = null; DA.sfx('pick'); nextRound(); };
     DA.handler = go; DA.onEnter = go;
     DA.$('#screen').onclick = go;
   }

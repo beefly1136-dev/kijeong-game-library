@@ -130,6 +130,10 @@
     if (!e.preventDefault) e.preventDefault = () => {};
     if (!e.target || !e.target.closest) e.target = document.body;
     if (DA.asking) { e.preventDefault(); if (e.code === 'Enter' || e.code === 'Space') DA.asking(true); else if (e.code === 'Escape') DA.asking(false); return; }
+    // "아무 키나" 화면(룰렛·판 결과): 단축키까지 어떤 키든 받는다. Ctrl·⌘ 조합과 F5 같은 브라우저 키는 그대로 둔다.
+    if (DA.onAny && !DA.paused && !/^F\d+$/.test(e.code) && !((e.ctrlKey || e.metaKey) && !/^(Control|Meta)/.test(e.code))) {
+      e.preventDefault(); if (!e.repeat) DA.onAny(e.code); return;
+    }
     if (e.code === 'KeyH' && !e.repeat && !e.target.closest('input,textarea')) { e.preventDefault(); DA.askHome(); return; }
     if (e.code === 'KeyF' && !e.repeat) { e.preventDefault(); DA.fullscreen(); return; }
     if (e.code === 'Escape') { e.preventDefault(); if (DA.inGame) DA.togglePause(); else if (DA.onEsc) DA.onEsc(); return; }
@@ -160,7 +164,7 @@
   let timers = []; let last = 0;
   DA.after = (ms, fn) => { const t = { at: DA.gameTime + ms, fn }; timers.push(t); return t; };
   DA.cancel = (t) => { timers = timers.filter((x) => x !== t); };
-  DA.stopGame = () => { const sg = DA.$('#stage'); if (sg) sg.classList.remove('hurry', 'fever2'); DA.feverGame = false; DA.freeze = 0; DA.loopFn = null; timers = []; DA.handler = null; DA.inGame = false; DA.paused = false; DA.onRaw = null; };
+  DA.stopGame = () => { const sg = DA.$('#stage'); if (sg) sg.classList.remove('hurry', 'fever2'); DA.feverGame = false; DA.freeze = 0; DA.loopFn = null; timers = []; DA.handler = null; DA.inGame = false; DA.paused = false; DA.onRaw = null; DA.onAny = null; };
   function frame(t) {
     const dt = Math.min(100, t - (last || t)); last = t;
     if (!DA.paused && DA.freeze > 0) DA.freeze -= dt;
