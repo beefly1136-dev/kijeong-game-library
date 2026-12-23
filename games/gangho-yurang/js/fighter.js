@@ -55,9 +55,9 @@
   //   38~41 서서 숨쉬기 ← _sil_idle
   //   42~45 휘두르는 중간: 찌르기·가로베기·올려베기·쓸어베기 ← _sil_mid
   //   46~49 친 뒤 되돌아오는 중간: 같은 순서 ← _sil_follow
-  //   50~53 걷기 사이 컷 (20·50·21·51·22·52·23·53 차례) ← _sil_walk2
+  //   50~53 걷기 사이 컷 (50·20·51·21·52·22·53·23 차례. 20~23 은 50~53 두 컷 사이를 다리까지 맞춰 만든 그림) ← _sil_walk2
   const MID = { L1h: 42, L2h: 43, L3h: 44, LOh: 45 }, FOLLOW = { L1h: 46, L2h: 47, L3h: 48, LOh: 49 };
-  const WALK8 = [20, 50, 21, 51, 22, 52, 23, 53];
+  const WALK8 = [50, 20, 51, 21, 52, 22, 53, 23];
   const SPRITE_H = 440; // 화면 기준 서 있는 키 (월드 픽셀)
 
   G.Fighter = class {
@@ -133,7 +133,7 @@
           if (this.crouch) { this.vx *= 0.5; if (this.state !== 'crouch') this.setState('crouch'); break; }
           if (dirIn) {
             const f = dirIn === this.facing; this.vx = dirIn * (f ? S.walk : S.back);
-            this.walkPh += (f ? 1 : -1) * 0.16 * (Math.abs(this.vx) / 6);
+            this.walkPh += (f ? 1 : -1) * (this.meta[50] ? 0.1 : 0.16) * (Math.abs(this.vx) / 6); // 그려진 보폭만큼 나아가야 발이 미끄러지지 않는다
             if (this.state !== 'walk') this.setState('walk');
           } else { this.vx *= 0.6; if (this.state !== 'idle') this.setState('idle'); }
           break;
@@ -307,7 +307,7 @@
     }
 
     // =========================================================== 자세 (스프라이트)
-    poseOf(name) { const a = ALT[name]; if (a && this.meta[a.s]) return a; return SP[name] || SP.idle; }
+    poseOf(name) { const a = ALT[name]; if (a && this.meta[a.s]) return a; const p = SP[name] || SP.idle; return p.flip && this.meta[p.s] && this.meta[p.s].nf ? { ...p, flip: false } : p; } // nf: 이미 뒤로 날아가는 모습으로 그려진 그림은 뒤집지 않는다
     idleS() { return 38 + (Math.floor(this.idlePh) % 4); } // 숨쉬기 4컷
     realS(s) { for (let n = 0; !this.meta[s] && n < 4; n++) s = FB[s] ?? 0; return s; }
     // 자세 바꾸기: 지금 보이는 그림에서 새 그림으로 dur 프레임에 걸쳐 몸이 움직인다 (morph.js)
@@ -354,8 +354,8 @@
         const map = { guard: this.crouch ? 'cguard' : 'guard', block: this.crouch ? 'cblock' : 'block', walk: 'idle', jump: this.t < 4 ? 'jump0' : this.vy < -9 ? 'jump' : this.vy < 4 ? 'jumpTop' : 'fall', hit: this.hitHeavy ? 'hitH' : 'hit', locked: 'hit', roll: 'getup', ko: this.y < -20 ? 'air' : 'ko' };
         tg = { ...this.poseOf(map[s] || s) };
         const DUR = { hit: 2, block: 2, guard: 4, crouch: 4, jump: this.t < 4 ? 2 : 6, fall: 5, land: 2, dash: 3, bdash: 3, air: 3, down: 4, ko: 4, getup: 7, roll: 4, win: 11, stagger: 4, locked: 2, idle: 7, walk: 4 };
-        tg.dur = DUR[s] || 4; tg.ez2 = s === 'idle' || s === 'win' || s === 'getup' ? 'io' : 'out'; tg.blur = s === 'hit' || s === 'dash' ? 0.5 : 0;
-        if (s === 'idle' && this.meta[38]) { // 숨쉬기 그림 4컷: 자세가 다 돌아온 뒤부터 천천히 이어서 돈다
+        tg.dur = DUR[s] || 4; tg.ez2 = s === 'idle' || s === 'win' || s === 'getup' ? 'io' : 'out'; tg.blur = s === 'hit' ? 0.5 : s === 'dash' ? 0.32 : 0;
+        if ((s === 'idle' || s === 'intro') && this.meta[38]) { // 숨쉬기 그림 4컷: 자세가 다 돌아온 뒤부터 천천히 이어서 돈다
           if (this.mo.isLoop || (this.mo.t >= 1 && this.mo.b === 38)) { this.idlePh = (this.idlePh + 1 / 15) % 4; const i = Math.floor(this.idlePh), q = this.idlePh - i; tg.loop = [38 + i, 38 + (i + 1) % 4, q]; } else this.idlePh = 0;
           tg.s = this.idleS();
         }
@@ -373,7 +373,7 @@
               if (this.t <= 1 && !this.mo.isLoop) this.walkIn = true;
               if (this.walkIn) { tg.s = at(fw ? 1 : -1); if (this.mo.t >= 1 && this.mo.b === tg.s) { this.walkIn = false; this.walkPh = (fw ? 1 : -1) * 2 * Math.PI / n8; } }
               if (!this.walkIn) { const c2 = (((this.walkPh / (2 * Math.PI)) % 1) + 1) % 1 * n8, i = Math.floor(c2), q = c2 - i; tg.loop = [at(i), at(i + 1), q]; tg.s = at(q < 0.5 ? i : i + 1); }
-            } else tg.s = at(Math.floor(wc * n8)); tg.dy -= Math.abs(Math.sin(ph * 2)) * 4; tg.rot += Math.sin(ph * 2) * 0.8; } // 걷기 그림이 있으면 한 바퀴 4컷 (한 걸음마다 몸이 살짝 뜬다)
+            } else tg.s = at(Math.floor(wc * n8)); if (n8 === 8) tg.rot += Math.sin(ph * 2) * 0.5; else { tg.dy -= Math.abs(Math.sin(ph * 2)) * 4; tg.rot += Math.sin(ph * 2) * 0.8; } } // 걷기 그림이 있으면 한 바퀴 4컷 (한 걸음마다 몸이 살짝 뜬다)
           else { tg.dy -= Math.abs(Math.sin(ph)) * 7; tg.rot += Math.sin(ph) * 2.5 + 3; tg.sy *= 1 - Math.abs(Math.cos(ph)) * 0.015; }
         }
         k = s === 'ko' || s === 'down' ? 0.2 : 0.4;

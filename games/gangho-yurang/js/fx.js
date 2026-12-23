@@ -53,7 +53,7 @@
       const c = o.c || PAL.jongnam;
       const p = { k, x, y, w, h, px: x, py: y, rot: o.rot || 0, pr: o.rot || 0, fx: !!o.fx, life: o.life || 20, age: -(o.delay || 0), P: o.P || [0, 0, 0, 0], Q: o.Q || [0, 0, 0, 0], I: o.ink || c.ink, A: o.acc || c.acc, K: o.core || c.core,
         a: o.a ?? 1, aa: o.aa ?? 1, ka: o.ka || 0, sd: o.sd ?? Math.random(), vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, vr: o.vr || 0, drag: o.drag || 1, grow: o.grow || 0, w0: w, h0: h, L: o.L || 0, tick: o.tick, floor: o.floor, stain: o.stain, hold: o.hold };
-      if (this.list.length > 700) this.list.splice(0, 60);
+      if (this.list.length > 900) this.list.splice(0, 60);
       this.list.push(p); return p;
     }
     // 바라보는 쪽 기준으로 놓는 획 (o.L: 0 앞 · 1 뒤)
@@ -233,8 +233,10 @@
   }
   // WebGL2 가 없을 때: 모양만 간단히
   function flat2d(ctx, p) {
+    if (p.k === 'focus' || p.k === 'shard' || p.k === 'wave' || p.k === 'helix' || p.k === 'palm' || p.k === 'palmc' || (p.k === 'part' && p.w > 400)) return; // 화면을 덮는 것은 간단히 그리면 답답하다
     const col = (c, a) => `rgba(${c[0] * 255 | 0},${c[1] * 255 | 0},${c[2] * 255 | 0},${a})`, a = p.a * (1 - p.t); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); if (p.fx) ctx.scale(-1, 1); ctx.fillStyle = col(p.I, a); ctx.strokeStyle = col(p.I, a);
     if (p.k === 'slash') { const pts = [], ws = [], n = 14; for (let i = 0; i <= n; i++) { const u = i / n, an = p.P[0] + p.P[1] * u; pts.push([Math.cos(an) * p.w * 0.43, Math.sin(an) * p.h * 0.43]); ws.push(p.w * 0.10 * Math.sin(PI * Math.pow(u, 1.5)) * (1 - p.t * 0.7)); } ctx.beginPath(); G.taperPath(ctx, pts, ws); ctx.fill(); }
+    else if (p.k === 'bolt') G.brushStroke(ctx, 0, -p.h / 2, rand(-20, 20), p.h / 2, p.w * 0.05, 1);
     else if (p.k === 'thrust' || p.k === 'gash') G.brushStroke(ctx, -p.w / 2, 0, p.w / 2, 0, p.h * 0.3 * (1 - p.t), p.h * 0.1);
     else if (p.k === 'burst') for (let i = 0; i < 9; i++) { const an = i * 0.7 + p.sd * 6, r = p.w * 0.5 * (0.5 + (i * 0.37 % 0.5)) * Math.min(1, p.t * 4); G.brushStroke(ctx, 0, 0, Math.cos(an) * r, Math.sin(an) * r, p.w * 0.05, 0); }
     else if (p.k === 'ring') { ctx.lineWidth = 10 * (1 - p.t) + 1; ctx.beginPath(); ctx.ellipse(0, 0, p.w * 0.45 * Math.min(1, 0.2 + p.t * 1.4), p.h * 0.45 * Math.min(1, 0.2 + p.t * 1.4), 0, 0, PI * 2); ctx.stroke(); }
