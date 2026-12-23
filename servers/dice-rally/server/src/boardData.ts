@@ -619,7 +619,7 @@ export const DEFAULT_OFFLINE_MISSIONS: OfflineMission[] = [
   {
     id: 'm8',
     title: '선생님께 감사 한마디!',
-    description: '올 한 해 보드게임 동아리를 함께한 선생님과 친구들에게 따뜻한 한마디를 전해요!',
+    description: '올 한 해 선생님과 친구들에게 따뜻한 한마디를 전해요!',
     reward: 200,
   },
 ];
