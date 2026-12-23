@@ -60,6 +60,9 @@
   //   50~53 걷기 사이 컷 (50·20·51·21·52·22·53·23 차례. 20~23 은 50~53 두 컷 사이를 다리까지 맞춰 만든 그림) ← _sil_walk2
   const MID = { L1h: 42, L2h: 43, L3h: 44, LOh: 45 }, FOLLOW = { L1h: 46, L2h: 47, L3h: 48, LOh: 49 };
   const WALK8 = [50, 20, 51, 21, 52, 22, 53, 23];
+  // 그림마다 발이 나아간 거리가 다르면 그 거리만큼 시간을 나눠 준다 (한 걸음 = 네 컷, 0~1). 없으면 고르게 나눈다
+  const WSTEP = { binggung: [0, 0.395, 0.52, 0.94, 1] };
+  const walkIdx = (w, sp) => { const T = WSTEP[sp]; if (!T) return w * 8; const h = Math.floor(w * 2), r = w * 2 - h; let j = 0; while (j < 3 && r >= T[j + 1]) j++; return h * 4 + j + (r - T[j]) / (T[j + 1] - T[j]); };
   const SPRITE_H = 440; // 화면 기준 서 있는 키 (월드 픽셀)
 
   G.Fighter = class {
@@ -138,7 +141,7 @@
           if (dirIn) {
             const f = dirIn === this.facing; this.vx = dirIn * (f ? S.walk : S.back) * (this.chillT > 0 ? 0.72 : 1);
             const st0 = Math.floor(this.walkPh / Math.PI);
-            this.walkPh += (f ? 1 : -1) * (this.sect.sprite === 'heukmak' ? 0.17 : this.meta[50] ? 0.1 : 0.16) * (Math.abs(this.vx) / 6); // 그려진 보폭만큼 나아가야 발이 미끄러지지 않는다 (청허자는 좁은 보폭으로 미끄러지듯 걷는다)
+            this.walkPh += (f ? 1 : -1) * (this.sect.sprite === 'heukmak' ? 0.17 : this.sect.sprite === 'binggung' ? 0.108 : this.meta[50] ? 0.1 : 0.16) * (Math.abs(this.vx) / 6); // 그려진 보폭만큼 나아가야 발이 미끄러지지 않는다 (청허자는 좁은 보폭으로 미끄러지듯 걷는다)
             if (Math.floor(this.walkPh / Math.PI) !== st0) G.audio.play('step', { f: this }); // 발이 땅에 닿는 순간
             if (this.state !== 'walk') this.setState('walk');
           } else { this.vx *= 0.6; if (this.state !== 'idle') this.setState('idle'); }
@@ -367,13 +370,13 @@
           const ph = this.walkPh;
           const wc = (((ph / (2 * Math.PI)) % 1) + 1) % 1;
           if (this.meta[20]) {
-            const n8 = this.meta[50] ? 8 : 4, at = (i) => { i = ((i % n8) + n8) % n8; return n8 === 8 ? WALK8[i] : 20 + i; };
+            const n8 = this.meta[50] ? 8 : 4, WT = n8 === 8 && WSTEP[this.sect.sprite], wi = (w) => (n8 === 8 ? walkIdx(w, this.sect.sprite) : w * n8), at = (i) => { i = ((i % n8) + n8) % n8; return n8 === 8 ? WALK8[i] : 20 + i; };
             if (G.morph.ok) {
-              const fw = this.vx * this.facing >= 0, w8 = wc * n8;
+              const fw = this.vx * this.facing >= 0;
               if (this.t <= 1 && !this.mo.isLoop) this.walkIn = true;
-              if (this.walkIn) { tg.s = at(fw ? 1 : -1); if (this.mo.t >= 1 && this.mo.b === tg.s) { this.walkIn = false; this.walkPh = (fw ? 1 : -1) * 2 * Math.PI / n8; } }
-              if (!this.walkIn) { const c2 = (((this.walkPh / (2 * Math.PI)) % 1) + 1) % 1 * n8, i = Math.floor(c2), q = c2 - i; tg.loop = [at(i), at(i + 1), q]; tg.s = at(q < 0.5 ? i : i + 1); }
-            } else tg.s = at(Math.floor(wc * n8)); if (n8 === 8) tg.rot += Math.sin(ph * 2) * 0.5; else { tg.dy -= Math.abs(Math.sin(ph * 2)) * 4; tg.rot += Math.sin(ph * 2) * 0.8; } } // 걷기 그림이 있으면 한 바퀴 4컷 (한 걸음마다 몸이 살짝 뜬다)
+              if (this.walkIn) { tg.s = at(fw ? 1 : -1); if (this.mo.t >= 1 && this.mo.b === tg.s) { this.walkIn = false; this.walkPh = WT ? Math.PI * (fw ? WT[1] + 1e-4 : WT[3] - 1) : (fw ? 1 : -1) * 2 * Math.PI / n8; } }
+              if (!this.walkIn) { const c2 = wi((((this.walkPh / (2 * Math.PI)) % 1) + 1) % 1), i = Math.floor(c2), q = c2 - i; tg.loop = [at(i), at(i + 1), q]; tg.s = at(q < 0.5 ? i : i + 1); }
+            } else tg.s = at(Math.floor(wi(wc))); if (n8 === 8) tg.rot += Math.sin(ph * 2) * 0.5; else { tg.dy -= Math.abs(Math.sin(ph * 2)) * 4; tg.rot += Math.sin(ph * 2) * 0.8; } } // 걷기 그림이 있으면 한 바퀴 4컷 (한 걸음마다 몸이 살짝 뜬다)
           else { tg.dy -= Math.abs(Math.sin(ph)) * 7; tg.rot += Math.sin(ph) * 2.5 + 3; tg.sy *= 1 - Math.abs(Math.cos(ph)) * 0.015; }
         }
         k = s === 'ko' || s === 'down' ? 0.2 : 0.4;

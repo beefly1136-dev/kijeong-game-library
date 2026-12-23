@@ -116,16 +116,16 @@
     jongnam: { name: '먹청', c: [0.40, 0.52, 0.62], hi: 0.80, band: 1, cloth: 0.70 },
     paeng: { name: '솔빛', c: [0.36, 0.47, 0.36], hi: 0.60, band: 1, cloth: 0.70 },
     sorim: { name: '황토', c: [0.66, 0.46, 0.24], hi: 0.50, band: 1, cloth: 0.75 },
-    dang: { name: '자줏빛', c: [0.44, 0.34, 0.58], hi: 0.60, band: 1, cloth: 0.75 },
+    dang: { name: '보라빛', c: [0.44, 0.34, 0.58], hi: 0.60, band: 1, cloth: 0.75 },
     emei: { name: '매화빛', c: [0.80, 0.56, 0.62], hi: 0.97, band: 0.8, cloth: 0.42 },
-    binggung: { name: '자줏빛', c: [0.62, 0.52, 0.80], hi: 0.97, band: 0.9, cloth: 0.45 },
+    binggung: { name: '보라빛', c: [0.62, 0.52, 0.80], hi: 0.97, band: 0.9, cloth: 0.45 },
     jegal: { name: '밤빛', c: [0.56, 0.32, 0.34], hi: 0.70, band: 0.9, cloth: 0.70 },
   };
   // 원수들
   D.gwisu = { name: '쪽빛', c: [0.30, 0.42, 0.56], hi: 0.60, band: 1, cloth: 0.62 };
   D.hyeoldo = { name: '먹청', c: [0.32, 0.46, 0.60], hi: 0.42, band: 1, cloth: 0.5 };
   D.muhyeong = { name: '쪽빛', c: [0.36, 0.50, 0.68], hi: 0.86, band: 1, cloth: 0.55 };
-  D.rujoo = { name: '자줏빛', c: [0.44, 0.34, 0.58], hi: 0.60, band: 1, cloth: 0.7 };
+  D.rujoo = { name: '보라빛', c: [0.44, 0.34, 0.58], hi: 0.60, band: 1, cloth: 0.7 };
   D.heukmak = { name: '쪽빛', c: [0.36, 0.50, 0.68], hi: 0.80, band: 1, cloth: 0.5 };
   // 큰 그림(대치 · 승리 화면)에도 똑같은 염색을 한 번만 입혀 둔다
   const done = new Map(), ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };

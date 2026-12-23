@@ -309,7 +309,7 @@
     desc: '빙백신공을 쓴다. 솟는 얼음 기둥과 얼음창에 맞으면 한기가 들어 걸음이 느려진다.',
     hp: 96, walk: 7.8, back: 6.6, dash: 24, jump: -26, chipMul: 0.7, scale: 1.12, size: 1,
     img: { full: 'binggung_full', portrait: 'binggung_portrait', cutin: 'binggung_cutin' }, ultFx: 'fx_ult_binggung',
-    face: { cx: 0.61, cy: 0.28, r: 0.16 },
+    face: { cx: 0.59, cy: 0.32, r: 0.165 },
     skills: [
       { key: 'S1', name: '빙백신장', input: '초식', desc: '땅을 타고 얼음 기둥이 잇달아 솟는다 (2타 · 한기)' },
       { key: 'S2', name: '빙정창', input: '앞 + 초식', desc: '얼음창을 던진다. 맞으면 한기가 들어 느려진다' },
@@ -321,7 +321,7 @@
                { from: 16, to: 21, box: [120, -380, 560, 10], dmg: 6, stun: 26, kb: 12, lvl: 'H', lv: 'mid', ang: -1.1, chill: 130, hs: 'ice' }],
         chain: { after: 24, onHit: true, to: ['ULT'] } },
       S2: { name: '빙정창', frames: [[8, 'L1w', 'out'], [4, 'L1h', 'snap'], [18, 'idle', 'io']], sfx: [[3, 'wind'], [8, 'iceThrow']],
-        proj: [{ f: 9, x: 210, y: -262, vx: 25, life: 56, w: 190, h: 90, img: 'ice_spear', imgW: 300,
+        proj: [{ f: 9, x: 210, y: -246, vx: 25, life: 56, w: 190, h: 90, img: 'ice_spear', imgW: 300,
           hit: { dmg: 10, stun: 22, kb: 11, lvl: 'H', lv: 'mid', ang: 0, chill: 130, hs: 'ice' } }],
         chain: { after: 14, onHit: true, to: ['ULT'] } },
       ULT: iceUlt('만년빙옥'),
@@ -330,7 +330,7 @@
   G.SECT_ORDER = ['hwasan', 'jongnam', 'peng', 'shaolin', 'tang', 'emei', 'jegal', 'binggung'];
   // 살기 얼굴 (복수행에서 살기 50 이상) · 기술 카드 그림 (선택 화면)
   // 살기 얼굴 그림에서 얼굴 자리
-  const SAL = { hwasan: { cx: 0.6, cy: 0.455, r: 0.155 }, jongnam: { cx: 0.58, cy: 0.39, r: 0.15 }, peng: { cx: 0.637, cy: 0.42, r: 0.155 }, shaolin: { cx: 0.557, cy: 0.36, r: 0.195 }, tang: { cx: 0.59, cy: 0.45, r: 0.15 }, emei: { cx: 0.595, cy: 0.28, r: 0.155 }, jegal: { cx: 0.61, cy: 0.355, r: 0.16 }, binggung: { cx: 0.595, cy: 0.28, r: 0.155 } };
+  const SAL = { hwasan: { cx: 0.6, cy: 0.455, r: 0.155 }, jongnam: { cx: 0.58, cy: 0.39, r: 0.15 }, peng: { cx: 0.637, cy: 0.42, r: 0.155 }, shaolin: { cx: 0.557, cy: 0.36, r: 0.195 }, tang: { cx: 0.59, cy: 0.45, r: 0.15 }, emei: { cx: 0.595, cy: 0.28, r: 0.155 }, jegal: { cx: 0.61, cy: 0.355, r: 0.16 }, binggung: { cx: 0.59, cy: 0.32, r: 0.165 } };
   for (const [k, pre] of [['hwasan', 'hwasan'], ['jongnam', 'jongnam'], ['peng', 'paeng'], ['shaolin', 'sorim'], ['tang', 'dang'], ['emei', 'emei'], ['jegal', 'jegal'], ['binggung', 'binggung']]) {
     const sc = G.SECTS[k]; sc.img.sal = 'char_' + pre + '_portrait_sal'; sc.salFace = SAL[k];
     sc.skills.forEach((sk, i) => { sk.img = 'skill_' + pre + '_' + ['1', '2', 'ult'][i]; });
