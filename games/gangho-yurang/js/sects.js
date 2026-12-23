@@ -79,6 +79,30 @@
       } };
   }
 
+  // ----- 필살 틀 ③: 한 호흡에 베고 지나가 등 뒤에 착지한다. 한 박자 고요 → 칼을 거두는 순간 칼금이 잇달아 터진다 (무형검)
+  function flashUlt(name) {
+    const N = 8, F0 = 50, GAP = 4, END = F0 + N * GAP + 5; // 첫 칼금 · 간격 · 마지막 큰 칼금
+    return { name, cost: 100, ult: true, invuln: [0, END + 6],
+      frames: [[14, 'iaiW', 'out'], [5, 'dash', 'snap'], [END - 15, 'iaiLand', 'out'], [18, 'iaiEnd', 'io'], [14, 'idle', 'io']],
+      onFrame(f, me, opp, game) {
+        const S = game.fx.styleOf(me);
+        if (f === 14) {
+          const dx = (opp.x - me.x) * me.facing; me.ultLink = dx > -60 && dx < 760 && opp.y > -210 && opp.invuln <= 0 && !['ko', 'down', 'getup'].includes(opp.state);
+          me.ultX0 = me.x; me.ultX = G.clamp(me.ultLink ? opp.x + me.facing * 430 : me.x + me.facing * 760, 150, G.WORLD_W - 150);
+          if (me.ultLink) { game.lockVictim(opp, 200); if (Math.abs(me.ultX - opp.x) < 260) opp.x = me.ultX - me.facing * 300; } // 벽에 몰린 상대는 조금 당겨 등 뒤에 설 자리를 만든다
+          G.audio.play('ultCast', { f: me }); S.dash(game.fx, me, me.x, me.ultX); game.shake(14); game.flash = 0.7; game.fx.dimT = Math.max(game.fx.dimT, 110);
+        }
+        if (f >= 14 && f < 18) { me.x = me.ultX0 + (me.ultX - me.ultX0) * (f - 13) / 4; me.vx = 0; game.afterimage(me); }
+        if (f === 19) { me.vx = me.facing * 9; G.audio.play('land', { f: me }); if (me.ultLink) S.still(game.fx, me, opp); else game.fx.dust(me.x, 0, 6, me.facing); }
+        if (f > 19 && f < 30 && f % 3 === 0) game.fx.dust(me.x - me.facing * 40, 0, 1, me.facing);
+        if (f === 44) G.audio.play('sheath', { f: me }); // 착
+        if (!me.ultLink) return;
+        const i = (f - F0) / GAP;
+        if (i >= 0 && i < N && Number.isInteger(i)) game.ultTick(me, opp, 2, i, N);
+        if (f === END) { game.fx.dimT = Math.max(game.fx.dimT, 40); S.finalBurst(game.fx, me, opp); game.hitDirect(me, opp, 19, { launch: -17, kb: 9, red: true, ult: true }); }
+      } };
+  }
+
   // 모든 문파의 힘은 같다: 체력 100 · 일반 공격 같은 수치 · 초식1 합 11 · 초식2 합 10 (보통 초식은 내공 없이 · 강화는 1칸) · 필살 35 · 막기 깎임 0.7
   G.QS = 100 / 3; // 내공 한 칸 (모두 세 칸)
   // 초식을 쓰면 필살 게이지가 줄어든다: 날리는 초식(암기·장풍·부채·독안개·진) 20, 몸으로 쓰는 초식 15
@@ -267,11 +291,47 @@
       ULT: dropUlt('천기신산', 35),
     }),
   };
-  G.SECT_ORDER = ['hwasan', 'jongnam', 'peng', 'shaolin', 'tang', 'emei', 'jegal'];
+  // ----- 필살 틀 ④: 상대 발밑에서 얼음산이 솟아 통째로 얼리고, 한 호흡 뒤 산산이 부순다 (북해빙궁)
+  function iceUlt(name) {
+    const UP = 34, BREAK = 84;
+    return { name, cost: 100, ult: true, invuln: [0, 40],
+      frames: [[10, 'ultRaise', 'out'], [24, 'ultRaise', 'lin'], [6, 'ultDown', 'snap'], [34, 'ultDown', 'lin'], [6, 'spinW', 'out'], [18, 'ultEnd', 'snap'], [12, 'idle', 'io']],
+      onFrame(f, me, opp, game) {
+        if (f === 10) { me.ultX = opp.x; me.ultLink = false; game.fx.mountainSword(me.ultX, 0, me); G.audio.play('ultCast', { f: me }); }
+        if (f === UP) me.ultLink = game.iceRise(me, opp, 12, BREAK - UP + 20);
+        if (f === BREAK && me.ultLink) { game.fx.styleOf(me).shatter(game.fx, me, opp); opp.iceT = 0; G.audio.play('iceBreak', { f: opp }); game.hitDirect(me, opp, 23, { launch: -18, kb: 10, ult: true }); }
+      } };
+  }
+
+  // 북해빙궁: 빙백신공 · 땅에서 얼음 기둥을 세우고 얼음창을 던져 상대의 발을 무겁게 만든다
+  G.SECTS.binggung = {
+    key: 'binggung', sprite: 'binggung', name: '북해빙궁', title: '빙백신녀', hanja: '北海', seal: '氷',
+    desc: '빙백신공을 쓴다. 솟는 얼음 기둥과 얼음창에 맞으면 한기가 들어 걸음이 느려진다.',
+    hp: 96, walk: 7.8, back: 6.6, dash: 24, jump: -26, chipMul: 0.7, scale: 1.12, size: 1,
+    img: { full: 'binggung_full', portrait: 'binggung_portrait', cutin: 'binggung_cutin' }, ultFx: 'fx_ult_binggung',
+    face: { cx: 0.61, cy: 0.28, r: 0.16 },
+    skills: [
+      { key: 'S1', name: '빙백신장', input: '초식', desc: '땅을 타고 얼음 기둥이 잇달아 솟는다 (2타 · 한기)' },
+      { key: 'S2', name: '빙정창', input: '앞 + 초식', desc: '얼음창을 던진다. 맞으면 한기가 들어 느려진다' },
+      { key: 'ULT', name: '만년빙옥', input: '공격 + 초식', desc: '필살 · 얼음산에 가두었다가 산산이 부순다' },
+    ],
+    moves: Object.assign(normals({ sp: 0 }), {
+      S1: { name: '빙백신장', frames: [[7, 'Hw', 'out'], [4, 'LOh', 'snap'], [15, 'LOh', 'lin'], [9, 'idle', 'io']], sfx: [[2, 'wind'], [9, 'iceRise'], [16, 'iceRise']],
+        hits: [{ from: 9, to: 13, box: [60, -290, 330, 10], dmg: 5, stun: 22, kb: 5, lvl: 'L', lv: 'mid', ang: -0.9, chill: 100, hs: 'ice' },
+               { from: 16, to: 21, box: [120, -380, 560, 10], dmg: 6, stun: 26, kb: 12, lvl: 'H', lv: 'mid', ang: -1.1, chill: 130, hs: 'ice' }],
+        chain: { after: 24, onHit: true, to: ['ULT'] } },
+      S2: { name: '빙정창', frames: [[8, 'L1w', 'out'], [4, 'L1h', 'snap'], [18, 'idle', 'io']], sfx: [[3, 'wind'], [8, 'iceThrow']],
+        proj: [{ f: 9, x: 210, y: -262, vx: 25, life: 56, w: 190, h: 90, img: 'ice_spear', imgW: 300,
+          hit: { dmg: 10, stun: 22, kb: 11, lvl: 'H', lv: 'mid', ang: 0, chill: 130, hs: 'ice' } }],
+        chain: { after: 14, onHit: true, to: ['ULT'] } },
+      ULT: iceUlt('만년빙옥'),
+    }),
+  };
+  G.SECT_ORDER = ['hwasan', 'jongnam', 'peng', 'shaolin', 'tang', 'emei', 'jegal', 'binggung'];
   // 살기 얼굴 (복수행에서 살기 50 이상) · 기술 카드 그림 (선택 화면)
   // 살기 얼굴 그림에서 얼굴 자리
-  const SAL = { hwasan: { cx: 0.6, cy: 0.455, r: 0.155 }, jongnam: { cx: 0.58, cy: 0.39, r: 0.15 }, peng: { cx: 0.637, cy: 0.42, r: 0.155 }, shaolin: { cx: 0.557, cy: 0.36, r: 0.195 }, tang: { cx: 0.59, cy: 0.45, r: 0.15 }, emei: { cx: 0.595, cy: 0.28, r: 0.155 }, jegal: { cx: 0.61, cy: 0.355, r: 0.16 } };
-  for (const [k, pre] of [['hwasan', 'hwasan'], ['jongnam', 'jongnam'], ['peng', 'paeng'], ['shaolin', 'sorim'], ['tang', 'dang'], ['emei', 'emei'], ['jegal', 'jegal']]) {
+  const SAL = { hwasan: { cx: 0.6, cy: 0.455, r: 0.155 }, jongnam: { cx: 0.58, cy: 0.39, r: 0.15 }, peng: { cx: 0.637, cy: 0.42, r: 0.155 }, shaolin: { cx: 0.557, cy: 0.36, r: 0.195 }, tang: { cx: 0.59, cy: 0.45, r: 0.15 }, emei: { cx: 0.595, cy: 0.28, r: 0.155 }, jegal: { cx: 0.61, cy: 0.355, r: 0.16 }, binggung: { cx: 0.595, cy: 0.28, r: 0.155 } };
+  for (const [k, pre] of [['hwasan', 'hwasan'], ['jongnam', 'jongnam'], ['peng', 'paeng'], ['shaolin', 'sorim'], ['tang', 'dang'], ['emei', 'emei'], ['jegal', 'jegal'], ['binggung', 'binggung']]) {
     const sc = G.SECTS[k]; sc.img.sal = 'char_' + pre + '_portrait_sal'; sc.salFace = SAL[k];
     sc.skills.forEach((sk, i) => { sk.img = 'skill_' + pre + '_' + ['1', '2', 'ult'][i]; });
   }
@@ -297,6 +357,7 @@
         hits: [{ from: 14, to: 17, box: [20, -320, 520, -80], dmg: 11, stun: 24, kb: 12, lvl: 'H', lv: 'mid', ang: 0.1,
           sw: { img: I('fx_muhyeong_slash', 'fx_thrust_01'), x: 300, y: -250, w: 900, a: G.img.fx_muhyeong_slash ? 1 : 0.4 } }],
         chain: { after: 18, onHit: true, to: ['ULT'] } };
+      out.ULT = flashUlt('무형무적');
     }
     if (key === 'rujoo') {
       // 흑염파: 땅을 기는 검은 불길 (앉아서 막아야 한다)

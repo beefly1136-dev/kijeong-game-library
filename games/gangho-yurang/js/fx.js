@@ -17,6 +17,7 @@
     dang: { ink: C('#0d0c0f'), acc: C('#8e1022'), core: C('#f3f1f4') },
     emei: { ink: C('#34406b'), acc: C('#8fb0f0'), core: C('#ffffff') },
     jegal: { ink: C('#0d2f31'), acc: C('#c9a24a'), core: C('#fff3cf') },
+    binggung: { ink: C('#2f6fa8'), acc: C('#9fdcf5'), core: C('#ffffff') },
     gwisu: { ink: C('#0e0e11'), acc: C('#6d6b74'), core: C('#f2eef0') },
     hyeoldo: { ink: C('#24060a'), acc: C('#c60f16'), core: C('#ffd9cf') },
     muhyeong: { ink: C('#3b3c40'), acc: C('#c9ccd2'), core: C('#ffffff') },
@@ -102,6 +103,9 @@
       const own = S[K] || (f.sect.boss && BOSS[sp] && BOSS[sp][K]); if (own && own(this, f, i, sw) !== false) return;
       (NORMAL[K] || NORMAL.L2)(this, f, S, i, sw); if (S.after) S.after(this, f, K);
     }
+    // 한기 든 몸에서 떨어지는 서리
+    frostBite(f) { const c = PAL.binggung, y = f.y - rand(30, 340); this.bit(13, f.x + rand(-70, 70), y, rand(16, 28), { c, vx: rand(-1, 1), vy: rand(0.4, 2), vr: rand(-0.06, 0.06), life: 44, L: Math.random() < 0.5 ? 1 : 0 }); if (Math.random() < 0.5) this.smoke(f.x + rand(-50, 50), f.y - 24, 170, 70, { ink: C('#8fbcd8'), acc: C('#eaf8ff'), a: 0.5, life: 34, vx: rand(-1, 1) }); }
+    styleOf(f) { return STYLE[spr(f)] || STYLE.jongnam; }
     castFrame(f, fr) { const S = STYLE[spr(f)]; if (S && S.frame) S.frame(this, f, f.moveKey, fr); }
     // 맞은 순간
     hit(a, d, x, y, dir, ang, heavy, counter, o = {}) {
@@ -109,7 +113,7 @@
       if (isFist(sp)) { this.ringAt(x, y, r * 0.95, { c, life: 17, th: 0.3, ray: 1, r0: 0.1 }); this.burst(x, y, r * 0.95, { c, n: 14, vary: 0.5, star: 1.2, hole: 0.95, rot: ang }); }
       else {
         this.burst(x, y, r, { c: { ink: c.ink, acc: heavy || counter ? RED.acc : c.acc, core: c.core }, rot: ang, bias: 0.75, n: heavy ? 10 : 7, star: heavy ? 1.15 : 0.95 });
-        this.cut(x, y, heavy ? 560 : 380, heavy ? 120 : 76, ang + rand(-0.2, 0.2), { c: counter ? RED : c, life: heavy ? 24 : 18, bend: rand(-0.3, 0.3), ed: 1.2 });
+        if (!S.noCut) this.cut(x, y, heavy ? 560 : 380, heavy ? 120 : 76, ang + rand(-0.2, 0.2), { c: counter ? RED : c, life: heavy ? 24 : 18, bend: rand(-0.3, 0.3), ed: 1.2 });
       }
       this.glow(x, y, heavy ? 210 : 120, 0, { c: { ink: c.ink, acc: c.core, core: c.core }, life: heavy ? 9 : 7, pow: 0.55 });
       for (let i = 0; i < (heavy ? 13 : 7); i++) { const q = ang + rand(-0.75, 0.75), v = rand(9, heavy ? 30 : 20); this.add('part', x, y, rand(50, heavy ? 150 : 95), rand(4, 9), { life: rand(9, 17) | 0, P: [2, 0, 0, 0], ink: c.ink, acc: c.acc, core: c.core, rot: q, vx: Math.cos(q) * v, vy: Math.sin(q) * v, drag: 0.88, g: 0.25, tick: orient }); }
@@ -145,6 +149,12 @@
       else if (k === 'poison') { if (p.age2 % 6 === 1 && p.life > 34) this.smoke(p.x + rand(-130, 130), p.y + rand(-60, 110), rand(300, 430), rand(210, 300), { ink: C('#0b0a0c'), acc: C('#54434b'), core: C('#7b1024'), ka: 0.5, den: 0.8, a: 0.72, life: 62, vx: rand(-0.6, 0.6), vy: rand(-0.7, 0), flow: 0.5, fr: 1.3 }); if (p.age2 % 4 === 0) this.bit(0, p.x + rand(-150, 150), p.y + rand(-20, 130), rand(6, 13), { ink: C('#7b1024'), life: 40, vy: rand(-2, -0.6), vx: rand(-0.5, 0.5), v: 0, fade: 0.3 }); }
       else if (k === 'fan') { if (p.age2 % 2 === 0) this.add('slash', p.x, p.y, 260, 230, { c, life: 11, rot: p.rot * 1.4, P: [0, 2.6, 0.2, 1.4], Q: [0.4, 0.2, 0.9, 0.3], a: 0.6 }); if (p.age2 % 5 === 0) this.bit(4, p.x, p.y, rand(34, 56), { c: FEATHER, asp: 0.5, vx: rand(-3, 3), vy: rand(-3, 2), g: 0.06, vr: rand(-0.1, 0.1), life: 44, rot: rand(0, 6) }); }
       else if (k === 'bagua') { if (p.arm <= 0 && p.age2 % 7 === 0) this.bit(4, p.x + rand(-170, 170), -6, rand(26, 44), { c: FEATHER, asp: 0.5, vy: rand(-3.4, -1.6), vx: rand(-0.5, 0.5), life: 46, rot: -PI / 2 + rand(-0.4, 0.4), fade: 0.3 }); }
+      else if (k === 'ice') { // 얼음창: 지나간 자리에 서리 고리와 눈가루가 남는다
+        if (p.age2 % 3 === 1) this.ringAt(p.x - dir * 90, p.y, 120, { c, life: 18, th: 0.10, flat: 1.8, r0: 0.4 });
+        if (p.age2 % 2 === 0) this.smoke(p.x - dir * 150, p.y + rand(-20, 20), 190, 110, { ink: C('#8fbcd8'), acc: C('#eaf8ff'), a: 0.6, life: 26, vx: dir * 4, drag: 0.92 });
+        for (let i = 0; i < 2; i++) this.bit(i ? 13 : 12, p.x - dir * rand(20, 220), p.y + rand(-30, 30), rand(14, i ? 26 : 34), { c, vx: dir * rand(2, 8), vy: rand(-4, 3), g: 0.16, vr: rand(-0.2, 0.2), life: 34 });
+        if (p.age2 % 5 === 0) this.add('crystal', p.x - dir * 60, -36, 130, 100, { c, life: 40, P: [0.12, 0.62, 4, 0.9], Q: [0.6, 0.5, 1, 0] });
+      }
       else if (k === 'needle') { if (p.age2 % 2 === 0) this.cut(p.x - dir * 90, p.y, 260, 12, dir > 0 ? 0 : PI, { c, life: 12, ro: 0.2, a: 0.6 }); }
       else if (k === 'flame') { if (p.age2 % 2 === 0) this.add('flame', p.x - dir * 50 + rand(-20, 20), p.y - 20, rand(150, 230), rand(220, 330), { c, life: 26, P: [0.75, 0.055, 1.1, 1], a: 0.9 }); if (p.age2 % 3 === 0) this.bit(0, p.x + rand(-60, 60), p.y, rand(5, 11), { ink: c.acc, vy: rand(-6, -2), life: 26, fade: 0.2 }); }
       else if (p.age2 % 2 === 0) this.smoke(p.x, p.y, 150, 110, { c, a: 0.5, life: 18 });
@@ -156,6 +166,7 @@
       else if (k === 'fist') { add('vortex', 340, 340, { P: [3, 0.42, 2.6, 0.5], Q: [1.1, 0, 0, 0] }); add('palm', 130, 150, { P: [0.1, 0.8, 0, 0], rot: dir * 1.45, a: a * 0.9, x: p.x + dir * 12 }); }
       else if (k === 'fan') { add('glow', 260, 260, { P: [0, 0, 0.5, 0], t: 0.2 }); add('part', 190, 190, { P: [10, 0, 0, 0], rot: p.rot * 1.5 }); }
       else if (k === 'bagua') { const on = p.arm <= 0, rv = clamp(ag / 14, 0, 1.2); add('sigil', 470, 120, { P: [0, G.vfx.T * 0.012, rv, on ? 0.75 : 0.25], t: p.done ? 0.85 : 0.3, y: p.y + 6, fx: false }); if (on) add('beam', 420, 210, { P: [1, 0.95, 0.9, 0], a: a * 0.22, y: p.y - 96, fx: false }); }
+      else if (k === 'ice') { add('glow', 420, 260, { P: [0, 0, 0.5, 0], t: 0.2, a: a * 0.8 }); add('crystal', 260, 520, { P: [0.04, 0.99, 1, 0], Q: [1, 0, 1.7, 1], t: 0.3, rot: dir * PI / 2, fx: false }); add('crystal', 300, 330, { P: [0.04, 0.99, 5, 1.1], Q: [0.9, 0, 0.9, 0], t: 0.3, rot: dir * PI / 2, fx: false, x: p.x - dir * 110, sd: 0.62 }); add('flake', 250, 250, { P: [G.vfx.T * 0.06, 1.1, 0.8, 1], t: 0.3, x: p.x - dir * 190, a: a * 0.9 }); }
       else if (k === 'needle') add('part', 340, 30, { P: [3, 0, 0, 0] });
       else if (k === 'flame') { add('flame', 330, 420, { P: [0.8, 0.06, 1.2, 1], y: p.y - 70, t: 0.3 }); add('flame', 210, 280, { P: [0.7, 0.08, 1, 1], y: p.y - 30, x: p.x + dir * 80, t: 0.3, sd: 0.8 }); }
       else if (k !== 'poison') add('vortex', 220, 220, { P: [3, 0.4, 2, 0.6], Q: [0.8, 0, 0, 0] });
@@ -229,13 +240,16 @@
   function orient(p) { if (p.vx || p.vy) p.rot = Math.atan2(p.vy, p.vx); }
   function flutter(p, r) { p.P = [p.P[0], p.P[1] + 0.13 * r, p.P[2], p.P[3]]; p.vx += Math.sin(p.age * 0.09 + p.sd * 9) * 0.10 * r; if (p.vy > 2.2) p.vy = 2.2; }
   function projKind(p) {
-    const n = p.img || ''; if (p.trap) return 'bagua'; if (p.zone) return 'poison'; if (p.boomer) return 'fan'; if (/dang_knife/.test(n)) return 'knife'; if (/needle|muhyeong/.test(n)) return 'needle'; if (/flame|rujoo/.test(n)) return 'flame'; if (/impact/.test(n)) return 'fist'; return 'etc';
+    const n = p.img || ''; if (/ice/.test(n)) return 'ice'; if (p.trap) return 'bagua'; if (p.zone) return 'poison'; if (p.boomer) return 'fan'; if (/dang_knife/.test(n)) return 'knife'; if (/needle|muhyeong/.test(n)) return 'needle'; if (/flame|rujoo/.test(n)) return 'flame'; if (/impact/.test(n)) return 'fist'; return 'etc';
   }
   // WebGL2 가 없을 때: 모양만 간단히
   function flat2d(ctx, p) {
-    if (p.k === 'focus' || p.k === 'shard' || p.k === 'wave' || p.k === 'helix' || p.k === 'palm' || p.k === 'palmc' || (p.k === 'part' && p.w > 400)) return; // 화면을 덮는 것은 간단히 그리면 답답하다
+    if (p.k === 'focus' || p.k === 'shard' || p.k === 'wave' || p.k === 'helix' || p.k === 'palm' || p.k === 'palmc' || p.k === 'blizz' || p.k === 'frost' || (p.k === 'part' && p.w > 400)) return; // 화면을 덮는 것은 간단히 그리면 답답하다
     const col = (c, a) => `rgba(${c[0] * 255 | 0},${c[1] * 255 | 0},${c[2] * 255 | 0},${a})`, a = p.a * (1 - p.t); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); if (p.fx) ctx.scale(-1, 1); ctx.fillStyle = col(p.I, a); ctx.strokeStyle = col(p.I, a);
     if (p.k === 'slash') { const pts = [], ws = [], n = 14; for (let i = 0; i <= n; i++) { const u = i / n, an = p.P[0] + p.P[1] * u; pts.push([Math.cos(an) * p.w * 0.43, Math.sin(an) * p.h * 0.43]); ws.push(p.w * 0.10 * Math.sin(PI * Math.pow(u, 1.5)) * (1 - p.t * 0.7)); } ctx.beginPath(); G.taperPath(ctx, pts, ws); ctx.fill(); }
+    else if (p.k === 'crystal') { const n = p.Q[3] ? 1 : 5, gr = Math.min(1, p.t / Math.max(0.02, p.P[0])); ctx.fillStyle = col(p.A, p.a * Math.min(1, (1 - p.t) * 3)); for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * p.w * 0.16, h = p.h * gr * (n === 1 ? 1 : 1 - Math.abs(i - 2) * 0.22), w = p.w * (n === 1 ? 0.18 : 0.08); ctx.beginPath(); ctx.moveTo(x - w, p.h / 2); ctx.lineTo(x - w * 0.8, p.h / 2 - h * 0.7); ctx.lineTo(x, p.h / 2 - h); ctx.lineTo(x + w * 0.8, p.h / 2 - h * 0.7); ctx.lineTo(x + w, p.h / 2); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
+    else if (p.k === 'moon') { ctx.beginPath(); ctx.arc(-p.w * 0.1, 0, p.h * 0.46, -1.1, 1.1); ctx.quadraticCurveTo(p.w * 0.12, 0, -p.w * 0.1 + Math.cos(1.1) * p.h * 0.46, -Math.sin(1.1) * p.h * 0.46); ctx.fill(); }
+    else if (p.k === 'flake') { ctx.lineWidth = 5; ctx.strokeStyle = col(p.K, a); ctx.beginPath(); for (let i = 0; i < 6; i++) { const q = i * PI / 3 + p.P[0]; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(q) * p.w * 0.42, Math.sin(q) * p.w * 0.42); } ctx.stroke(); }
     else if (p.k === 'bolt') G.brushStroke(ctx, 0, -p.h / 2, rand(-20, 20), p.h / 2, p.w * 0.05, 1);
     else if (p.k === 'thrust' || p.k === 'gash') G.brushStroke(ctx, -p.w / 2, 0, p.w / 2, 0, p.h * 0.3 * (1 - p.t), p.h * 0.1);
     else if (p.k === 'burst') for (let i = 0; i < 9; i++) { const an = i * 0.7 + p.sd * 6, r = p.w * 0.5 * (0.5 + (i * 0.37 % 0.5)) * Math.min(1, p.t * 4); G.brushStroke(ctx, 0, 0, Math.cos(an) * r, Math.sin(an) * r, p.w * 0.05, 0); }

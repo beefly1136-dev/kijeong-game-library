@@ -68,7 +68,7 @@
     async boot() {
       G.buildTextures();
       await G.loadImages((p) => (this.loadP = p * 0.9));
-      try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]); await document.fonts.load(`900 70px 'Noto Serif KR'`, '酒'); } catch (e) { /* 글꼴 없이 진행 */ }
+      try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]); await Promise.race([Promise.all([document.fonts.load(`900 70px 'Noto Serif KR'`, '酒氷'), document.fonts.load(`70px 'Nanum Brush Script'`, Object.values(G.SECTS).map((s) => s.name + s.title + s.skills.map((k) => k.name).join('')).join(''))]), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* 글꼴 없이 진행 */ }
       this.stages = { ch1: new G.Stage('ch1', '저잣거리') }; this.stage = this.stages.ch1; this.loadP = 1;
       this.run = new G.Run(this);
       this.toTitle();
@@ -373,6 +373,24 @@
       this.damage(v, dmg); if (v.hp <= 0) v.hp = 0.5; this.trialHit(me, 'ULT'); this.pracHit(me, dmg);
       this.fx.ultSlash(me, v, last); this.hitstop = 6; this.shake(9); G.audio.hit(me, v, { heavy: last, fin: last });
     }
+    // 얼음산이 솟는 순간 (북해빙궁): 맞으면 갇힌다. 막으면 다른 하늘 필살과 똑같이 깎인다
+    iceRise(me, v, dmg, hold) {
+      const x = me.ultX; this.fx.ultLand(me, x); this.shake(20); this.flash = 0.7; G.audio.play('iceRise', { x, v: 1.5, r: 0.8 }); G.audio.play('ultHit');
+      if (Math.abs(v.x - x) >= 200 || v.invuln > 0 || ['down', 'getup', 'ko'].includes(v.state)) return false;
+      const dir = Math.sign(v.x - x) || -me.facing;
+      if ((v.state === 'guard' || v.state === 'block') && v.y >= 0) {
+        v.setState('block'); v.stun = 30; v.vx = dir * 14; this.damage(v, 9 * v.sect.chipMul + 3); this.fx.block(v, v.x, -200, dir); G.audio.guard(me, v, { heavy: true });
+        if (v.hp <= 0) this.ko(me, v, dir, true); return false;
+      }
+      this.damage(v, dmg); if (v.hp <= 0) v.hp = 0.5; this.trialHit(me, 'ULT'); this.pracHit(me, dmg);
+      this.lockVictim(v, hold); v.iceT = hold; v.vx = 0; this.hitstop = 9; this.fx.styleOf(me).encase(this.fx, me, v, hold); return true;
+    }
+    // 뒤늦게 터지는 칼금 하나 (무형검): 짧은 멈춤을 빠르게 이어 '촤좌좍' 으로 들리고 보이게
+    ultTick(me, v, dmg, i, n) {
+      this.damage(v, dmg); if (v.hp <= 0) v.hp = 0.5; this.trialHit(me, 'ULT'); this.pracHit(me, dmg);
+      const S = this.fx.styleOf(me); this.fx.dimT = Math.max(this.fx.dimT, 50); S.slashOn(this.fx, me, v, i, n); v.vis.dx += (i % 2 ? -1 : 1) * 26; v.vis.rot += (i % 2 ? -1 : 1) * 7; v.flashT = 4;
+      this.hitstop = 1; this.shake(7 + i); G.audio.hit(me, v, { heavy: i % 3 === 2 });
+    }
     // ----- 투사체 · 장판 (권풍 · 비도 · 독안개)
     spawnProj(owner, s) {
       const dir = owner.facing;
@@ -519,6 +537,7 @@
       const ai0 = a === this.f1 ? 0 : 1; this.combo[ai0]++; if (this.runFight && !ai0) this.runFight.stat.maxCombo = Math.max(this.runFight.stat.maxCombo, this.combo[0]); this.pracHit(a, Math.round(dmg * 10) / 10); this.trialHit(a, a.moveKey);
       if (am.lifesteal) a.hp = Math.min(a.hpMax, a.hp + am.lifesteal);
       if (am.bleed) d.bleed = 180;
+      if (h.chill) d.chillT = Math.max(d.chillT, h.chill);
       a.qi = Math.min(100, a.qi + (proj ? G.PROJ_QI : 7)); d.qi = Math.min(100, d.qi + 5); // 날리는 초식으로 맞히면 게이지가 덜 찬다
       const ai = ai0;
       const heavy = h.lvl === 'H';

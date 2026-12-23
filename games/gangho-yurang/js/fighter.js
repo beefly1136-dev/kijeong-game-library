@@ -32,6 +32,7 @@
     glideW: V(0, -6, -10), glide: V(12, 4, 16, 6),
     ultRaise: V(14, 0, 0, -10, 1, 1.03), ultDown: V(5, 6, 24),
     formation: V(12, 6, 10, 0, 1, 0.94),
+    iaiW: V(28, 3, -18, 4, 1.02, 0.96), iaiLand: V(19), iaiEnd: V(38), // 발도 준비 · 베고 착지 · 칼을 거둔 뒷모습
   };
   // 새 자세 그림 (16~35). 그림이 들어오면 ALT 자세를 쓰고, 없으면 위 SP 자세로 흉내 낸다.
   //   16 앉기 · 17 앉아 막기 · 18 앉아 쓸기 · 19 착지(웅크림)        ← _sil_crouch
@@ -50,7 +51,7 @@
   SP.jump0 = V(2, 4, 0, 8, 1.03, 0.9); SP.jumpTop = SP.jump; SP.hitH = SP.hit; // 세게 맞으면 원래 맞는 그림, 가볍게 맞으면 32번
   // 그림이 없을 때 대신 쓸 자세 번호 (차례로 따라간다)
   const FB = { 12: 6, 13: 3, 14: 2, 15: 0, 16: 12, 17: 12, 18: 5, 19: 2, 20: 0, 21: 0, 22: 0, 23: 0, 24: 2, 25: 3, 26: 3, 27: 3,
-    28: 2, 29: 0, 30: 3, 31: 0, 32: 8, 33: 2, 34: 2, 35: 8, 36: 2, 37: 12 };
+    28: 2, 29: 0, 30: 3, 31: 0, 32: 8, 33: 2, 34: 2, 35: 8, 36: 2, 37: 12, 38: 0 };
   const LYING = 10;
   // 사이 그림 번호 (그림이 들어오면 자동으로 쓴다)
   //   38~41 서서 숨쉬기 ← _sil_idle
@@ -76,7 +77,7 @@
         state: 'intro', t: 0, move: null, moveKey: '', mf: 0, hitDone: [], contact: false, connected: false, stun: 0,
         airJumps: 1, airAtk: false, juggle: 0, comboScale: 1, koRot: 0, alpha: 1, lock: 0, ghost: false, invuln: 0, knock: false,
         buf: { a: 0, s: 0, up: 0, dashF: 0, dashB: 0, ult: 0 }, inp: G.EMPTY_PAD, walkPh: 0, curKey: 'intro', ultLink: false,
-        holdBack: false, flashT: 0, landT: 0, turnT: 0, prevS: -1, fadeT: 0, fadeN: 3, swooshDone: {}, bleed: 0,
+        holdBack: false, flashT: 0, landT: 0, turnT: 0, prevS: -1, fadeT: 0, fadeN: 3, swooshDone: {}, bleed: 0, chillT: 0, iceT: 0,
         gb: 0, gbT: 0, ex: false, cmd: false, wake: '', hist: [], clock: 0, projCD: 0, lastDir: 5,
       });
       this.vis = { ...SP.intro }; this.target = SP.intro;
@@ -122,6 +123,8 @@
       if (this.lagT > 0) this.lagT--; else this.lagHp = Math.max(this.hp, this.lagHp - 0.45);
       if (this.state !== 'ko') this.qi = Math.min(100, this.qi + 0.03);
       if (this.bleed > 0) { this.bleed--; if (this.state !== 'ko' && this.hp > 1) this.hp = Math.max(1, this.hp - 0.035); if (this.bleed % 20 === 0 && game.fx) game.fx.ink(this.x, this.y - 200, -this.facing, 2, { red: 1, power: 4 }); }
+      if (this.iceT > 0) this.iceT--;
+      if (this.chillT > 0) { this.chillT--; if (this.chillT % 9 === 0 && game.fx && this.state !== 'ko') game.fx.frostBite(this); } // 한기: 걸음이 무거워지고 몸에서 서리가 떨어진다
       this.alpha = 1; this.ghost = false;
       const threat = opp.state === 'move' && Math.abs(opp.x - this.x) < 700;
 
@@ -133,7 +136,7 @@
           // ↓ : 그 자리에 앉는다 (하단 막기는 ↓ + 뒤 / 막기)
           if (this.crouch) { this.vx *= 0.5; if (this.state !== 'crouch') this.setState('crouch'); break; }
           if (dirIn) {
-            const f = dirIn === this.facing; this.vx = dirIn * (f ? S.walk : S.back);
+            const f = dirIn === this.facing; this.vx = dirIn * (f ? S.walk : S.back) * (this.chillT > 0 ? 0.72 : 1);
             const st0 = Math.floor(this.walkPh / Math.PI);
             this.walkPh += (f ? 1 : -1) * (this.meta[50] ? 0.1 : 0.16) * (Math.abs(this.vx) / 6); // 그려진 보폭만큼 나아가야 발이 미끄러지지 않는다
             if (Math.floor(this.walkPh / Math.PI) !== st0) G.audio.play('step', { f: this }); // 발이 땅에 닿는 순간
@@ -311,7 +314,7 @@
 
     // =========================================================== 자세 (스프라이트)
     poseOf(name) { const a = ALT[name]; if (a && this.meta[a.s]) return a; const p = SP[name] || SP.idle; return p.flip && this.meta[p.s] && this.meta[p.s].nf ? { ...p, flip: false } : p; } // nf: 이미 뒤로 날아가는 모습으로 그려진 그림은 뒤집지 않는다
-    idleS() { return 38 + (Math.floor(this.idlePh) % 4); } // 숨쉬기 4컷
+    idleS() { return 38; } // 서 있는 그림은 한 장으로 고정 (네 장을 돌리면 키가 달라 몸이 들썩인다)
     realS(s) { for (let n = 0; !this.meta[s] && n < 4; n++) s = FB[s] ?? 0; return s; }
     // 자세 바꾸기: 지금 보이는 그림에서 새 그림으로 dur 프레임에 걸쳐 몸이 움직인다 (morph.js)
     poseTo(s, flip, dur, ez = 'out', blur = 0) {
@@ -358,14 +361,8 @@
         tg = { ...this.poseOf(map[s] || s) };
         const DUR = { hit: 2, block: 2, guard: 4, crouch: 4, jump: this.t < 4 ? 2 : 6, fall: 5, land: 2, dash: 3, bdash: 3, air: 3, down: 4, ko: 4, getup: 7, roll: 4, win: 11, stagger: 4, locked: 2, idle: 7, walk: 4 };
         tg.dur = DUR[s] || 4; tg.ez2 = s === 'idle' || s === 'win' || s === 'getup' ? 'io' : 'out'; tg.blur = s === 'hit' ? 0.5 : s === 'dash' ? 0.32 : 0;
-        if ((s === 'idle' || s === 'intro') && this.meta[38]) { // 숨쉬기 그림 4컷: 자세가 다 돌아온 뒤부터 천천히 이어서 돈다
-          if (this.mo.isLoop || (this.mo.t >= 1 && this.mo.b === 38)) { this.idlePh = (this.idlePh + 1 / 15) % 4; const i = Math.floor(this.idlePh), q = this.idlePh - i; tg.loop = [38 + i, 38 + (i + 1) % 4, q]; } else this.idlePh = 0;
-          tg.s = this.idleS();
-        }
-        if (s === 'idle' || s === 'intro' || s === 'win') { // 숨쉬기: 들숨·날숨에 어깨가 살짝 오르내리고 몸이 앞뒤로 흔들린다
-          const ph = this.t * 0.055 + this.idx * 2, br = Math.sin(ph), sw = Math.sin(ph * 0.5 + 1);
-          tg.sy *= 1 + br * 0.011; tg.sx *= 1 - br * 0.005; tg.rot += br * 0.7 + sw * 0.5; tg.dx += sw * 2.5; tg.dy -= (br + 1) * 1.2;
-        }
+        // 가만히 서 있을 때: 그림 한 장으로 굳게 서고, 살아 있는 느낌은 옷자락 · 머리카락의 느린 흔들림(morph.js)으로만 낸다
+        if ((s === 'idle' || s === 'intro') && this.meta[38]) tg.s = 38;
         if (s === 'walk') {
           const ph = this.walkPh;
           const wc = (((ph / (2 * Math.PI)) % 1) + 1) % 1;
@@ -391,7 +388,8 @@
       } else if (tg.s !== v.s) { const soft = !(s === 'move' || s === 'walk' || (s === 'idle' && tg.s >= 38 && tg.s <= 41 && v.s >= 38 && v.s <= 41)); this.prevS = v.s; this.prevFlip = v.flip; this.fadeN = soft ? 2 : 0; this.fadeT = this.fadeN; v.s = tg.s; }
       // 옷자락 · 머리카락: 움직임보다 늦게 따라오다가 멈추면 앞으로 한 번 쏠린다
       { const vr = this.vx * this.facing, want = clamp(-vr * 1.5, -30, 30); this.leanV = (this.leanV + (want - this.leanX) * 0.13) * 0.80; this.leanX = clamp(this.leanX + this.leanV, -44, 44);
-        this.swayA = lerp(this.swayA, s === 'ko' || s === 'down' ? 0.3 : 1.7 + Math.min(3.2, Math.abs(this.vx) * 0.22 + Math.abs(this.vy) * 0.1), 0.15); }
+        const still = s === 'idle' || s === 'intro' || s === 'win' || s === 'ko' || s === 'down'; this.swayT = (this.swayT ?? this.idx * 37) + (still ? 0.42 : 1);
+        this.swayA = lerp(this.swayA, s === 'ko' || s === 'down' ? 0.3 : (still ? 1.1 : 1.7) + Math.min(3.2, Math.abs(this.vx) * 0.22 + Math.abs(this.vy) * 0.1), 0.15); }
       v.flip = tg.flip;
       for (const key of ['rot', 'dx', 'dy', 'sx', 'sy']) v[key] = lerp(v[key], tg[key], k);
       if (this.fadeT > 0) this.fadeT--;

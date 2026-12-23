@@ -57,7 +57,7 @@
       this.retreat = false; this.approach = false;
 
       // 필살
-      const ultRange = (me.sect.baseKey || me.sect.key) === 'hwasan' ? 600 : 1000;
+      const ultRange = (me.sect.baseKey || me.sect.key) === 'hwasan' ? 600 : me.sect.sprite === 'muhyeong' ? 700 : 1000;
       if (me.qi >= 100 && dist < ultRange && op.state !== 'down' && R() < p.ult * 0.5) { o.ultP = true; this.cool = 50; return o; }
 
       if (dist > 380) {

@@ -321,7 +321,7 @@
         const s = G.SECTS[k], x = rx + 40 + i * Math.min(165, 820 / G.SECT_ORDER.length), n = R.sects[k] || 0;
         this.portrait(s, x + 40, 820, 40, !n);
         c.fillStyle = 'rgba(22,17,13,0.15)'; c.fillRect(x, 880, 80, 14); c.fillStyle = RED; c.fillRect(x, 880, 80 * n / mx, 14);
-        G.text(c, `${s.name} ${n}`, x + 40, 920, 24, INK, { serif: true, weight: 700 });
+        G.text(c, s.name, x + 40, 920, G.SECT_ORDER.length > 7 ? 19 : 22, INK, { serif: true, weight: 700 }); G.text(c, `${n}`, x + 40, 950, 26, n ? RED : 'rgba(22,17,13,0.5)', { serif: true, weight: 700 });
       });
       G.text(c, G.touchUI ? '화면을 눌러 돌아가기' : 'Esc · Enter 로 돌아가기', G.W / 2, 1030, 28, 'rgba(22,17,13,0.6)', { serif: true });
       this.region(0, 0, G.W, G.H, () => g.back());
