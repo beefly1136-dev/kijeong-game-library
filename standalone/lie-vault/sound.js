@@ -25,6 +25,18 @@
     rank: () => { [0, .12, .24, .36, .48].forEach(t => { noise(t, .06, .12, 900); tone(82, t, .16, .14); }); },
     win: () => { tone(65, 0, 2.6, .24); tone(196, .1, 2.4, .08); tone(294, .3, 2.4, .07); tone(392, .5, 2.6, .06); }
   };
+  /* 더빙: RECORDED가 true면 audio 폴더의 녹음 파일을 튼다. 아니면(또는 파일을 못 읽으면) 기기의 한국어 음성으로 읽는다. */
+  const RECORDED = false;
+  let dub = true, clip = null, timer = 0; try { dub = localStorage.getItem('lv.nodub') !== '1'; } catch (_) {}
+  const cache = {}, load = id => cache[id] || (cache[id] = Object.assign(new Audio(`audio/${id}.mp3`), { preload: 'auto' }));
+  function hush() { clearTimeout(timer); if (clip) { clip.pause(); clip = null; } try { speechSynthesis.cancel(); } catch (_) {} }
+  function read(t) { try { const k = speechSynthesis.getVoices().filter(x => x.lang.startsWith('ko')), v = ['InJoon', 'Natural', 'Google'].map(n => k.find(x => x.name.includes(n))).find(Boolean) || k[0]; if (!v) return; const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.voice = v; u.rate = .95; u.pitch = .85; speechSynthesis.speak(u); } catch (_) {} }
+  try { speechSynthesis.getVoices(); } catch (_) {}              /* 브라우저가 음성 목록을 미리 준비하게 한다 */
+  window.Dub = {
+    isOn: () => dub, stop: hush, ready(ids) { if (dub && RECORDED) ids.forEach(load); },
+    say(id, text, wait) { hush(); if (!dub || !on) return; timer = setTimeout(() => { if (!RECORDED) return read(text); const a = clip = load(id); a.currentTime = 0; if (a.error) return read(text); a.play().catch(e => { if (clip === a && e.name !== 'AbortError' && e.name !== 'NotAllowedError') read(text); }); }, wait || 350); },
+    toggle() { dub = !dub; try { localStorage.setItem('lv.nodub', dub ? '0' : '1'); } catch (_) {} if (!dub) hush(); return dub; }
+  };
   addEventListener('pointerdown', () => { if (on) ac(); }, { passive: true });
-  window.Sound = { play(k) { if (on && FX[k]) try { FX[k](); } catch (_) {} }, isOn: () => on, toggle() { on = !on; try { localStorage.setItem('lv.mute', on ? '0' : '1'); } catch (_) {} if (on) ac(); return on; } };
+  window.Sound = { play(k) { if (on && FX[k]) try { FX[k](); } catch (_) {} }, isOn: () => on, toggle() { on = !on; try { localStorage.setItem('lv.mute', on ? '0' : '1'); } catch (_) {} if (on) ac(); else hush(); return on; } };
 })();

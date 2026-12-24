@@ -7,7 +7,7 @@
   const NAMES = ['가온', '나래', '다온', '라온', '마루', '바다', '새벽', '아라', '자람', '찬솔', '하늘', '해솔', '보람', '이든', '윤슬', '도담', '슬기', '한결', '가람', '누리', '은별', '소담', '예솔', '태오', '시우', '채운', '하람', '미르', '단비', '초롱'];
   const BG = { lobby: 'hero', pdone: 'hero', seat: 'four', claim: 'claim', doubt: 'doubt', reveal: 'hero', rank: 'hero', final: 'podium' };
   const KEY = { lobby: '게임 설명 시작', brief: '다음', pdone: '1라운드 시작', seat: '모두 앉았습니다', claim: '선언 마감', doubt: '의심 마감', reveal: '건너뛰기', rank: '다음 라운드', final: '다음' };
-  let G, net, room = '', solo = false, dirty = false, saveAt = 0, tab = 0, voice = false, last = {}, moments = [], shown = -1, cur = '';
+  let G, net, room = '', solo = false, dirty = false, saveAt = 0, tab = 0, last = {}, moments = [], shown = -1, cur = '';
   const conns = new Map(), sent = new Map(), tok = {}, bots = {};
   const link = () => { const u = new URL(location.href); u.search = u.hash = ''; const h = params.get('peerhost'); return `${u.href}?room=${room}${h ? '&peerhost=' + encodeURIComponent(h) : ''}`; };
 
@@ -66,14 +66,16 @@
   function round(practice) { E.reset(G); if (E.startRound(G, practice)) arm(); else toast('3명부터 시작할 수 있습니다.'); push(); }
   function next() {
     const p = G.phase;
-    if (p === 'lobby') { if (E.active(G).length < 3) return toast('3명부터 시작할 수 있습니다.'); G.phase = 'brief'; G.beat = 0; G.quiz = {}; }
-    else if (p === 'brief') { if (G.beat < briefing(E.plan(G)).length - 1) G.beat++; else return round(true); }
+    if (p === 'lobby') { if (E.active(G).length < 3) return toast('3명부터 시작할 수 있습니다.'); G.phase = 'brief'; G.beat = 0; Dub.ready([...briefing().map(b => b.dub), ...Object.keys(PRACTICE)]); G.quiz = {}; }
+    else if (p === 'brief') { if (G.beat < briefing().length - 1) G.beat++; else return round(true); }
     else if (p === 'pdone') return round(false);
     else if (p === 'final') { if (G.step < 2) { G.step++; } else return again(); }
     else return step();
     push();
   }
   function back() { if (G.phase === 'brief' && G.beat) G.beat--; else if (G.phase === 'final' && G.step) G.step--; push(); }
+  /* 연습 한 판을 멈추고 설명으로 돌아간다(연습은 원래 점수를 세지 않는다) */
+  function review() { if (!G.practice && G.phase !== 'pdone') return; for (const k in bots) delete bots[k]; E.reset(G); Object.assign(G, { phase: 'brief', practice: false, beat: briefing().length - 1, hand: {}, res: null, endAt: 0, left: 0, paused: false, step: 0 }); push(); }
   function again() { for (const p of E.list(G)) if (!p.on && !p.bot) E.removePlayer(G, p.id); E.reset(G); Object.assign(G, { phase: 'lobby', practice: false, tables: [], hand: {}, reseat: true, endAt: 0, left: 0, paused: false, step: 0 }); if (G.set.rounds < 3) G.set.rounds = E.DEFAULTS.rounds; push(); }
   function pause() { if (G.paused) { G.paused = false; G.endAt = now() + G.left; G.left = 0; } else if (G.endAt) { G.left = Math.max(1000, G.endAt - now()); G.endAt = 0; G.paused = true; } push(); }
 
@@ -99,7 +101,7 @@
   /* ---------- 학생에게 보낼 것: 자기 금고와 공개된 선언만 ---------- */
   function forPlayer(id) {
     const p = G.players[id], s = { phase: G.phase, round: G.round, prac: G.practice, last: G.last, name: p.name, coins: p.coins, rest: p.rest, M: G.M, paused: G.paused }, h = G.hand[id];
-    if (G.phase === 'brief') { const b = briefing(E.plan(G))[G.beat]; s.beat = G.beat; if (b.ask) { s.ask = b.ask; s.mine = (G.quiz[G.beat] || {})[id]; if (s.mine != null) s.ok = b.ok; } }
+    if (G.phase === 'brief') { const b = briefing()[G.beat]; s.beat = G.beat; if (b.ask) { s.ask = b.ask; s.mine = (G.quiz[G.beat] || {})[id]; if (s.mine != null) s.ok = b.ok; } }
     const t = G.tables.find(x => x.ids.includes(id)); s.in = !!(t && h);
     if (s.in && ['seat', 'claim', 'doubt', 'reveal'].includes(G.phase)) {
       const nm = i => G.players[i] ? G.players[i].name : ''; s.room = RN(t.n); s.fill = p.fill; s.gem = h.gem; s.say = h.say;
@@ -138,14 +140,14 @@
     else if (P === 'seat') { bg('four'); h = line('방으로 모이세요', '내 기기에 나온 글자를 찾아가세요.'); }
     else if (P === 'claim') { bg('claim'); h = line('보석이 몇 개라고 말할까요?', '거짓말해도 됩니다.'); }
     else if (P === 'doubt') { bg('doubt'); h = line('거짓말쟁이를 찾으세요', '서로 묻고, 수상한 한 사람에게 코인을 거세요.'); }
-    else if (P === 'reveal' || P === 'rank' || P === 'final') { if (last.key !== key) { last.key = key; last.sub = ''; } return frame(); }
-    if (last.key !== key) { last.key = key; S.play(P === 'lobby' ? '' : 'beat'); $('#scene').className = ''; void $('#scene').offsetWidth; $('#scene').className = 'in'; }
+    else if (P === 'reveal' || P === 'rank' || P === 'final') { if (last.key !== key) { last.key = key; last.sub = ''; speak(); } return frame(); }
+    if (last.key !== key) { last.key = key; S.play(P === 'lobby' ? '' : 'beat'); speak(); $('#scene').className = ''; void $('#scene').offsetWidth; $('#scene').className = 'in'; }
     put('#scene', h); frame();
   }
   function brief(key) {
-    const all = briefing(E.plan(G)), b = all[G.beat], prev = all[G.beat - 1], pq = G.quiz[G.beat - 1];
+    const all = briefing(), b = all[G.beat], prev = all[G.beat - 1], pq = G.quiz[G.beat - 1];
     if (last.key !== key) {
-      last.key = key; document.body.classList.toggle('dim', !!b.recap); S.play(b.fx || (b.ask ? 'ask' : 'beat')); speak(b.say);
+      last.key = key; document.body.classList.toggle('dim', !!b.recap); S.play(b.fx || (b.ask ? 'ask' : 'beat')); speak();
       if (b.safe != null) { bg(''); const el = $('.bsafe'); if (!el) { $('#scene')._h = null; $('#scene').className = 'in'; $('#scene').innerHTML = `<div class="bsafe safe"></div><div class="cap"></div>`; } const s = safe($('.bsafe')); if (b.safe) setTimeout(() => { S.play('open'); s.open(b.safe); }, 500); else s.shut(); $('.cap').innerHTML = `<p>${b.say}</p>`; }
       else if (b.recap) { bg('hero'); $('#scene')._h = null; $('#scene').className = 'in'; $('#scene').innerHTML = `${rules()}<div class="cap"><p>${b.say}</p></div>`; }
       else {
@@ -179,13 +181,17 @@
     else if (G.step === 1) { const a = E.awards(G); swap('f1', `<div class="aw">${a.map(x => `<div><span>${x[0]}</span><b>${esc(x[1])}</b><small>${x[2]}</small></div>`).join('')}</div>`, 'rank'); }
     else swap('f2', line('무엇을 보고 믿었나요?', '말의 내용이었나요, 말하는 태도였나요?'), 'ask');
   }
-  function speak(t) { try { speechSynthesis.cancel(); if (!voice || !t) return; const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 1; const v = speechSynthesis.getVoices().find(x => x.lang.startsWith('ko')); if (v) u.voice = v; speechSynthesis.speak(u); } catch (_) {} }
+  /* 설명과 연습 한 판에서 지금 나올 더빙 */
+  function speak() {
+    if (G.phase === 'brief') { const b = briefing()[G.beat]; Dub.say(b.dub, b.say, b.safe || b.fx === 'open' ? 900 : 350); }
+    else if ((G.practice || G.phase === 'pdone') && PRACTICE[G.phase]) Dub.say(G.phase, PRACTICE[G.phase]); else Dub.stop();
+  }
 
   /* ---------- 아래쪽 조작 줄 ---------- */
   function bar() {
     const P = G.phase, few = P === 'lobby' && E.active(G).length < 3, b = (a, t, c) => `<button data-a="${a}"${c || ''}>${t}</button>`;
-    const end = P === 'brief' && G.beat === briefing(E.plan(G)).length - 1, nx = end ? '연습 시작' : P === 'final' && G.step === 2 ? '처음으로' : P === 'reveal' && !G.practice && G.last ? '최종 결과' : KEY[P];
-    put('#bar', `${b('set', '설정')}${solo ? b('leave', '나가기') : ''}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${P === 'brief' ? b('voice', voice ? '음성 끄기' : '음성으로 듣기') : ''}<span></span>${P === 'lobby' ? b('skip', '설명 없이 시작', few ? ' disabled' : '') : ''}${P === 'brief' ? b('back', '이전', G.beat ? '' : ' disabled') + b('skip', '설명 건너뛰기') : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${few ? ' disabled' : ''}`)}`);
+    const end = P === 'brief' && G.beat === briefing().length - 1, nx = end ? '연습 시작' : P === 'final' && G.step === 2 ? '처음으로' : P === 'reveal' && !G.practice && G.last ? '최종 결과' : KEY[P];
+    put('#bar', `${b('set', '설정')}${solo ? b('leave', '나가기') : ''}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${P === 'brief' || G.practice ? b('voice', Dub.isOn() ? '더빙 끄기' : '더빙 켜기') : ''}<span></span>${P === 'lobby' ? b('skip', '설명 없이 시작', few ? ' disabled' : '') : ''}${P === 'brief' ? b('skip', '설명 건너뛰기') + b('back', '이전 설명', ` class="prev"${G.beat ? '' : ' disabled'}`) : ''}${G.practice || P === 'pdone' ? b('review', '설명 다시 보기', ' class="prev"') : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${few ? ' disabled' : ''}`)}`);
   }
   function idle() { let t; const f = () => { document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => document.body.classList.add('idle'), 4000); }; ['pointermove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, f)); f(); }
   addEventListener('keydown', e => { if (!G || /INPUT|BUTTON/.test(e.target.tagName)) return; if (!$('#sheet').hidden) { if (e.key === 'Escape') sheet(''); return; } if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') back(); });
@@ -199,8 +205,8 @@
   }
   const chg = f => (v, b) => { if (!G) return; f(v, b); push(); settings(); };
   Object.assign(acts, {
-    next: () => G && next(), back: () => back(), pause: () => pause(), leave: () => { if (window.LV_PREVIEW) location.reload(); else location.href = location.pathname; }, set: () => settings(), tab: v => { tab = +v; settings(); },
-    skip: () => round(false), mute: () => { S.toggle(); bar(); }, voice: () => { voice = !voice; speak(voice ? briefing(E.plan(G))[G.beat].say : ''); bar(); },
+    next: () => G && next(), back: () => back(), review: () => review(), pause: () => pause(), leave: () => { if (window.LV_PREVIEW) location.reload(); else location.href = location.pathname; }, set: () => settings(), tab: v => { tab = +v; settings(); },
+    skip: () => round(false), mute: () => { S.toggle(); bar(); }, voice: () => { if (Dub.toggle()) speak(); bar(); },
     bot: chg(v => addBots(Math.min(+v, E.MAX - G.order.length))), nobot: chg(() => E.list(G).filter(p => p.bot).forEach(p => E.removePlayer(G, p.id))),
     rest: chg(v => { const p = G.players[v]; if (p) p.rest = !p.rest; }), kick: chg(v => E.removePlayer(G, v)), tog: chg(k => { G.set[k] = !G.set[k]; keep(); }),
     adj: chg(v => {
