@@ -1,0 +1,12 @@
+const E=require('../engine.js'),A=require('assert'),r=Math.random;
+for(let n=3;n<=60;n++)for(const z of[3,4,5,6]){const p=E.partition(n,z,0);A(p.reduce((a,b)=>a+b)===n&&Math.min(...p)>=3)}
+let games=0;for(let g=0;g<700;g++){const G=E.create({shuffle:g%2>0,size:3+g%4,rounds:2+g%5});const n=3+(r()*36|0);for(let i=0;i<n;i++)E.addPlayer(G,'가'+i,true);E.reset(G);A(E.startRound(G,g%3===0));let guard=0;
+while(G.phase!=='final'&&guard++<200){if(G.phase==='pdone'){for(const p of E.list(G))A(p.coins===20);E.startRound(G,false);continue}
+ const ids=E.inRound(G);A(new Set(ids).size===ids.length);for(const t of G.tables){A(t.ids.length>=3||E.active(G).length<3||G.dirty);const v=t.ids.map(i=>G.hand[i].gem);A(new Set(v).size===v.length&&Math.max(...v)<=G.M&&Math.min(...v)>=1)}
+ if(G.phase==='claim'){ids.forEach(i=>r()<.9&&E.botSay(G,i,r));}if(G.phase==='doubt')ids.forEach(i=>r()<.9&&E.botDoubt(G,i,r));
+ if(r()<.12&&E.list(G).length>5){E.removePlayer(G,G.order[r()*G.order.length|0]);G.dirty=1}if(r()<.12)E.addPlayer(G,'새',true);if(r()<.05)G.set.rooms=r()*5|0;
+ const b={};E.list(G).forEach(p=>b[p.id]=p.coins);const was=G.phase;A(E.next(G,r));if(was==='rank')G.dirty=0;if(G.phase==='reveal')for(const id in G.res){const x=G.res[id];const m=G.last?2:1;A(G.players[id].coins>=0);A(x.lie===(x.say!==x.gem));let e=(x.lie&&x.by.length?0:x.say)*m;for(const o of x.by)e+=(x.lie?-1:1)*G.res[o].stake*m;if(G.res[x.to])e+=(G.res[x.to].lie?1:-1)*x.stake*m;A.equal(G.players[id].coins,Math.max(0,b[id]+e))}}
+A(G.phase==='final');games++}
+console.log('규칙 점검 통과',games);
+for(const n of[7,24,30]){const s={거짓:0,거짓성공:0,선두우승:0,운상관:0,일등:0,중간:0,꼴등:0};const K=400;for(let k=0;k<K;k++){const G=E.create();for(let i=0;i<n;i++)E.addPlayer(G,'가'+i,true);E.reset(G);E.startRound(G,false);let L=0,O=0,C=0,lead,sum={};while(G.phase!=='final'){const ids=E.inRound(G);if(G.phase==='claim')ids.forEach(i=>{E.botSay(G,i,r);sum[i]=(sum[i]||0)+G.hand[i].gem*(G.last?2:1)});if(G.phase==='doubt')ids.forEach(i=>E.botDoubt(G,i,r));if(G.phase==='rank'&&G.round===4)lead=G.ranks[0].id;E.next(G,r);if(G.phase==='reveal')for(const i in G.res){C++;if(G.res[i].lie){L++;if(!G.res[i].caught)O++}}}
+const f=G.ranks,xs=f.map(q=>sum[q.id]),ys=f.map(q=>q.coins),mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;let a=0,b=0,c=0;xs.forEach((v,i)=>{a+=(v-mx)*(ys[i]-my);b+=(v-mx)**2;c+=(ys[i]-my)**2});s.운상관+=b&&c?a/Math.sqrt(b*c)/K:0;s.거짓+=L/C/K;s.거짓성공+=O/L/K;s.선두우승+=(f[0].id===lead)/K;s.일등+=ys[0]/K;s.중간+=ys[n>>1]/K;s.꼴등+=ys[n-1]/K}for(const k in s)s[k]=+s[k].toFixed(2);console.log(n+'명',JSON.stringify(s))}
