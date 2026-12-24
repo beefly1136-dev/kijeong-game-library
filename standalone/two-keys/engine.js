@@ -3,7 +3,8 @@
    2. 짝마다 코인 상자를 하나 받고, 함께 돌릴지 빼돌릴지 몰래 고른다.
       모두 돌리면 똑같이 나눈다. 한 명만 빼돌리면 그 사람이 전부 가진다. 둘 이상 빼돌리면 사라진다.
    3. 함께 돌린 사람 수만큼 모두의 문이 열린다. 문이 많이 열려 있을수록 마지막 라운드에 필요한 사람이 적다.
-      마지막 라운드에 필요한 수를 못 채우면 빼돌린 코인은 전부, 나머지 코인은 절반을 잃는다. */
+      마지막 라운드에 필요한 수를 못 채우면 빼돌린 코인은 전부, 나머지 코인은 절반을 잃는다.
+   4. 문이 열려도, 라운드의 절반 이상(5라운드면 세 번) 빼돌린 사람은 빼돌린 코인의 절반을 두고 나간다. */
 (function (root, make) {
   if (typeof module === 'object' && module.exports) module.exports = make(); else root.Engine = make();
 })(typeof self !== 'undefined' ? self : this, function () {
@@ -41,6 +42,10 @@
   /* ---------- 모두의 문 ---------- */
   const open = G => Math.min(1, G.rates.reduce((a, b) => a + b, 0) / Math.max(1, G.set.rounds - 1));
   function need(G, n) { const [a, b] = LEVEL[G.set.level] || LEVEL[1]; return Math.max(1, Math.min(n, Math.ceil(n * (a - b * open(G)) - 1e-9))); }
+
+  const TOLL = .5, limit = G => Math.max(2, Math.ceil(G.set.rounds / 2));   /* 문이 열려도 이만큼 빼돌린 사람은 빼돌린 코인의 절반을 두고 나간다 */
+
+  const count = n => (['', '한', '두', '세', '네', '다섯'][n] || n) + ' 번';
 
   /* ---------- 라운드 ---------- */
   function startRound(G, practice) {
@@ -107,8 +112,8 @@
     }
     G.res = R; const n = turns + takes, o = { n, turns, takes, from: open(G), need: G.last ? need(G, n) : 0 };
     if (!G.practice && !G.last) G.rates.push(n ? turns / n : 0);
-    o.to = G.last ? (turns >= o.need ? 1 : Math.min(.92, turns / o.need)) : G.practice ? turns / Math.max(1, n) / Math.max(1, G.set.rounds - 1) : open(G); o.ok = G.last && turns >= o.need; G.out = o;
-    if (G.last && !G.practice && !o.ok) for (const p of list(G)) { p.lost = p.coins; p.coins = Math.ceil((p.coins - p.loot) / 2); p.lost -= p.coins; } else for (const p of list(G)) p.lost = 0;
+    o.to = G.last ? (turns >= o.need ? 1 : Math.min(.92, turns / o.need)) : G.practice ? turns / Math.max(1, n) / Math.max(1, G.set.rounds - 1) : open(G); o.ok = G.last && turns >= o.need; o.limit = limit(G); o.toll = 0; G.out = o;
+    if (G.last && !G.practice && !o.ok) for (const p of list(G)) { p.lost = p.coins; p.coins = Math.ceil((p.coins - p.loot) / 2); p.lost -= p.coins; } else for (const p of list(G)) { p.lost = o.ok && !G.practice && p.steals >= o.limit ? Math.ceil(p.loot * TOLL) : 0; p.coins -= p.lost; if (p.lost) o.toll++; }
     if (!G.practice) rank(G);
   }
   /* 동점은 같은 순위. 마지막에만 덜 빼돌린 사람이 앞선다 */
@@ -153,8 +158,8 @@
     const p = G.players[id], m = mind(p), g = group(G, id), big = g.share >= 5 * G.set.box * (G.last ? G.set.final : 1);
     const sour = Math.max(0, ...mates(G, id).map(x => (m.bad[x] || 0) + (G.last && G.set.record ? G.players[x].steals * .3 : 0))) >= .5;   /* 당했거나 소문을 들었다 */
     const t = sour ? { 함께: .3, 앙갚음: .9, 눈치: .75, 욕심: .85 }[m.k] : { 함께: .03, 앙갚음: .08, 눈치: big ? .5 : .2, 욕심: .6 }[m.k];
-    return act(G, id, rnd() < t ? 'take' : 'turn');
+    return act(G, id, rnd() < t * (p.steals >= limit(G) - 1 ? .9 : 1) ? 'take' : 'turn');   /* 대가를 치를 횟수가 가까우면 조심한다 */
   }
   function botLearn(G, rnd) { if (G.practice) return; for (const id in G.res) for (const x of G.res[id].by) for (const o of inRound(G)) if (G.players[o].bot && (o === id || rnd() < .3)) { const b = mind(G.players[o]).bad; b[x] = (b[x] || 0) + (o === id ? 1 : .5); } }
-  return { DEFAULTS, MIN, MAX, SHARES, LEVEL, create, list, active, inRound, open, need, addPlayer, removePlayer, reset, startRound, joinRound, choices, pick, mutual, settled, match, group, mates, talked, act, settle, awards, next, progress, botPick, botAct, botLearn };
+  return { DEFAULTS, MIN, MAX, SHARES, LEVEL, create, list, active, inRound, open, need, limit, count, addPlayer, removePlayer, reset, startRound, joinRound, choices, pick, mutual, settled, match, group, mates, talked, act, settle, awards, next, progress, botPick, botAct, botLearn };
 });

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const { $, params, esc, LS, SS, toast, sheet, acts, put, gate, rules } = App, E = Engine, S = Sound;
-  const OPEN = 7000, DOOR = 8500, COUNT = 6500, LAST = 15500;   /* 학생 기기에서 열리는 시간, 문 장면, 마지막 세기, 마지막 문 장면(ms) */
+  const OPEN = 7000, DOOR = 8500, COUNT = 6500, LAST = 15500, TOLL = 5500;   /* 학생 기기에서 열리는 시간, 문 장면, 마지막 세기, 마지막 문 장면, 대가를 치르는 장면(ms) */
   const NAMES = ['가온', '나래', '다온', '라온', '마루', '바다', '새벽', '아라', '자람', '찬솔', '하늘', '해솔', '보람', '이든', '윤슬', '도담', '슬기', '한결', '가람', '누리', '은별', '소담', '예솔', '태오', '시우', '채운', '하람', '미르', '단비', '초롱'];
   const KEY = { lobby: '게임 설명 시작', brief: '다음', pdone: '1라운드 시작', pick: '짝 정하기', talk: '이야기 마감', choose: '선택 마감', reveal: '건너뛰기', rank: '다음 라운드', final: '다음' };
   let G, net, room = '', solo = false, dirty = false, saveAt = 0, tab = 0, voice = LS.get('voice') !== 0, last = {}, okAt = 0;
@@ -38,7 +38,7 @@
   /* ---------- 시간 ---------- */
   const now = () => Date.now(), leftMs = () => G.paused ? G.left : G.endAt ? Math.max(0, G.endAt - now()) : 0;
   const pages = () => G.set.all ? Math.ceil(G.ranks.length / 10) : 1;
-  const dur = () => ({ reveal: OPEN + (G.last ? LAST : DOOR), rank: G.set.all ? pages() * 4500 + 6000 : 12000 }[G.phase] || (G.set.times[G.phase] || 0) * 1000);
+  const dur = () => ({ reveal: OPEN + (G.last ? LAST + (G.out && G.out.toll ? TOLL : 0) : DOOR), rank: G.set.all ? pages() * 4500 + 6000 : 12000 }[G.phase] || (G.set.times[G.phase] || 0) * 1000);
   function arm() { const d = dur(); G.paused = false; G.left = 0; G.span = d; G.endAt = d ? now() + d : 0; G.step = 0; G.hold = false; okAt = 0; }
   const TIMED = ['pick', 'talk', 'choose'], STEP = 10000, LOW = 5000, HIGH = 600000;
   /* 선생님이 남은 시간을 늘리고 줄인다. 늘린 뒤에는 모두 골라도 저절로 마감하지 않는다(G.hold) */
@@ -112,7 +112,8 @@
   function forPlayer(id) {
     const P = G.phase, p = G.players[id], s = { phase: P, round: G.round, prac: G.practice, last: G.last, name: p.name, rest: p.rest, paused: G.paused }, h = G.hand[id], nm = i => G.players[i] ? G.players[i].name : '';
     if (P === 'brief') { const b = briefing(G.set)[G.beat]; s.beat = G.beat; if (b.ask) { s.ask = b.ask; s.mine = (G.quiz[G.beat] || {})[id]; } return s; }
-    if (P !== 'reveal') { s.coins = p.coins; s.loot = p.loot; }     /* 공개 중에는 점수를 미리 보내지 않는다 */
+    if (P !== 'reveal') { s.coins = p.coins; s.loot = p.loot; s.steals = p.steals; }     /* 공개 중에는 점수를 미리 보내지 않는다 */
+    s.limit = E.limit(G);
     s.in = !!h;
     if (h && P === 'pick') {
       const rec = G.last && G.set.record; s.to = h.to; s.toName = h.to ? nm(h.to) : ''; s.any = h.any; s.both = E.mutual(G, id);
@@ -168,7 +169,7 @@
     S.play(b.fx || (b.ask ? 'ask' : 'beat')); dub();
     const cap = `<div class="cap${b.ask ? ' ask' : ''}">${res}<p>${b.say}</p></div>`;
     bg(b.gate ? 'gate' : b.img); if (b.gate) { const g = gate($('#gate')); g.set(b.gate[0]); setTimeout(() => g.go(b.gate[1], 3200), 500); }
-    enter(`${b.recap ? rules() : ''}${b.keys ? '<div class="duo"><figure><img src="img/ktrue.webp" alt=""><figcaption>함께 돌린다</figcaption></figure><figure><img src="img/kfalse.webp" alt=""><figcaption>빼돌린다</figcaption></figure></div>' : ''}${(b.on || []).map(([t, x, y, k]) => `<b class="ov ${k}" style="left:${x}%;top:${y}%">${t}</b>`).join('')}${cap}`);
+    enter(`${b.recap ? rules(E.count(E.limit(G))) : ''}${b.keys ? '<div class="duo"><figure><img src="img/ktrue.webp" alt=""><figcaption>함께 돌린다</figcaption></figure><figure><img src="img/kfalse.webp" alt=""><figcaption>빼돌린다</figcaption></figure></div>' : ''}${(b.on || []).map(([t, x, y, k]) => `<b class="ov ${k}" style="left:${x}%;top:${y}%">${t}</b>`).join('')}${cap}`);
     $('.stage').classList.toggle('dark', !!(b.recap || b.keys));
   }
   /* 시간에 따라 바뀌는 장면 */
@@ -189,6 +190,7 @@
     }
     const x = t - OPEN, k = Math.min(1, x / COUNT), n = Math.floor(o.turns * (1 - (1 - k) ** 1.6) + 1e-6);
     if (x < COUNT + 800) { bg('gate'); if (swap('count', line('', ''), 'ask')) g.set(o.from * PART); if (last.n !== n) { last.n = n; if (n) S.play('tick'); } const s = $('#scene .msg'); if (s) put(s, `<h1 class="num">${k < 1 ? n : o.turns}<i>명이 돌렸습니다</i></h1><p>${o.need}명이면 문이 열립니다.</p>`); return; }
+    if (o.toll && x > LAST - 1500) { bg('toll'); return swap('toll', line('대가를 두고 나갑니다', `${E.count(o.limit)} 이상 빼돌린 ${o.toll}명은 빼돌린 코인의 절반을 잃습니다.`), 'bad'); }
     if (o.ok) { bg('gate'); if (swap('win', line('문이 열렸습니다', `함께 돌린 ${o.turns}명이 모두를 살렸습니다.`), 'door')) g.go(1, 4200); }
     else { bg('shut'); swap('shut', line('문은 열리지 않았습니다', '빼돌린 코인은 전부, 나머지는 절반을 잃습니다.'), 'ice'); }
   }
@@ -222,7 +224,7 @@
   function settings() {
     const s = G.set, n = E.active(G).length, st = (k, t, v) => `<div class="st"><span>${t}</span><button data-a="adj" data-v="${k}|-1" aria-label="${t} 줄이기">−</button><b>${v}</b><button data-a="adj" data-v="${k}|1" aria-label="${t} 늘리기">+</button></div>`, tg = (k, t, a, b) => `<div class="st"><span>${t}</span><button class="w" data-a="tog" data-v="${k}">${s[k] ? a : b}</button></div>`;
     const need = v => { const [a, b] = E.LEVEL[s.level]; return Math.ceil(n * (a - b * v) - 1e-9); }, tri = n % 2 ? `두 명씩 ${(n - 3) / 2}조와 세 명 1조` : `두 명씩 ${n / 2}조`;
-    const body = tab === 0 ? `<p class="now">지금 ${n}명${n >= E.MIN ? `, ${tri}. 마지막에 ${need(1)}~${need(0)}명이 함께 돌리면 문이 열립니다.` : ''}</p>${st('rounds', '라운드 수', s.rounds)}${st('level', '문 난이도', LV[s.level])}${st('box', '상자 속 코인', s.box === 1 ? '보통' : s.box + '배')}${st('pick', '짝 찾는 시간', s.times.pick + '초')}${st('talk', '이야기 시간', s.times.talk + '초')}${tg('record', '마지막 기록 공개', '공개', '숨김')}${tg('all', '순위 공개', '전체', '5위까지')}<p class="fine">인원이 바뀌면 조와 문은 저절로 맞춰집니다. 바꾼 값은 다음 라운드부터 적용됩니다.</p>`
+    const body = tab === 0 ? `<p class="now">지금 ${n}명${n >= E.MIN ? `, ${tri}. 마지막에 ${need(1)}~${need(0)}명이 함께 돌리면 문이 열립니다.` : ''}</p>${st('rounds', '라운드 수', s.rounds)}${st('level', '문 난이도', LV[s.level])}${st('box', '상자 속 코인', s.box === 1 ? '보통' : s.box + '배')}${st('pick', '짝 찾는 시간', s.times.pick + '초')}${st('talk', '이야기 시간', s.times.talk + '초')}${tg('record', '마지막 기록 공개', '공개', '숨김')}${tg('all', '순위 공개', '전체', '5위까지')}<p class="fine">인원이 바뀌면 조와 문은 저절로 맞춰집니다. 바꾼 값은 다음 라운드부터 적용됩니다. 지금은 ${E.count(E.limit(G))} 이상 빼돌리면 문이 열려도 빼돌린 코인의 절반을 잃습니다.</p>`
       : `<div class="bots"><button data-a="bot" data-v="1">가상 학생 1명 추가</button><button data-a="bot" data-v="5">5명 추가</button><button data-a="nobot">모두 빼기</button></div><ul class="ros">${E.list(G).map(x => `<li class="${x.rest || !(x.on || x.bot) ? 'off' : ''}"><b>${esc(x.name)}</b><small>${x.rest ? '쉬는 중' : x.bot ? '가상' : x.on ? '' : '끊김'}</small><button data-a="rest" data-v="${x.id}">${x.rest ? '참가' : '쉬기'}</button><button data-a="kick" data-v="${x.id}">내보내기</button></li>`).join('') || '<li>아직 아무도 없습니다</li>'}</ul>`;
     sheet(`<div class="tabs"><button data-a="tab" data-v="0" class="${tab ? '' : 'on'}">인원과 규칙</button><button data-a="tab" data-v="1" class="${tab ? 'on' : ''}">참가자</button><button data-a="close" class="x">닫기</button></div>${body}`);
   }

@@ -1,0 +1,15 @@
+/* 문이 열려도 여러 번 빼돌린 사람이 대가를 치르는지 화면으로 확인. SHOTS=폴더 node toll.js */
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),root=path.join(__dirname,'..'),mt={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.mp3':'audio/mpeg'};
+http.createServer((q,r)=>{let p=path.join(root,q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{r.writeHead(e?404:200,{'content-type':mt[path.extname(p)]||'x/x'});r.end(d)})}).listen(0,async function(){
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:1440,height:810}}),bad=[];p.on('pageerror',e=>bad.push(e.message));
+const ok=(c,m)=>{if(!c)bad.push(m)},w=t=>p.waitForTimeout(t),btn=a=>p.click(`#bar [data-a=${a}]`),ph=()=>p.evaluate(()=>Host.state().phase),shot=async n=>process.env.SHOTS&&p.screenshot({path:`${process.env.SHOTS}/toll-${n}.png`}),skip=ms=>p.evaluate(ms=>{Host.state().endAt-=ms},ms),me=()=>p.evaluate(()=>{const x=Object.values(Host.state().players).find(x=>!x.bot);return{coins:x.coins,loot:x.loot,steals:x.steals,lost:x.lost}});
+await p.goto(`http://localhost:${this.address().port}/`);await w(800);await p.click('[data-a=solo]');await w(1200);const f=p.frames().find(x=>x!==p.mainFrame()),txt=async()=>(await f.locator('#pm').innerText()).replace(/\s+/g,' ');
+await btn('next');await w(300);const n=await p.evaluate(()=>briefing(Host.state().set).findIndex(x=>x.v.startsWith('toll')));for(let i=0;i<n;i++)await btn('next');await w(1800);ok((await p.innerText('#scene')).includes('세 번 이상'),'설명 장면');await shot('brief');
+await btn('next');await btn('next');await w(1500);ok(await p.locator('#scene .rules li').count()===4,'규칙 네 줄');ok(await p.evaluate(()=>document.querySelector('#scene .rules').getBoundingClientRect().bottom<document.querySelector('#scene .cap').getBoundingClientRect().top),'요약이 문장과 겹침');await shot('recap');await btn('skip');await w(400);
+for(let r=1;r<=5;r++){await btn('next');await w(150);await btn('next');await w(300);const t=await txt(),st=(await me()).steals;ok(/절반을 잃습니다/.test(t)===(st>=2),`${r}라운드 경고: ${t}`);if(r===3)await shot('choose');
+ await p.evaluate(()=>{const G=Host.state();for(const i of Engine.inRound(G))if(G.players[i].bot)Engine.act(G,i,'turn')});await f.click('[data-a=act][data-v=take]');await w(300);await btn('next');await w(300);ok(await ph()==='reveal','공개');
+ if(r<5){await btn('next');await w(700);if(r===3){ok(/3번 빼돌려 얻은 코인/.test(await txt()),'순위 화면 '+await txt());await shot('rank')}await btn('next');await w(250)}}
+const m=await me();ok(m.steals===5&&m.lost===Math.ceil(m.loot/2)&&m.coins===m.loot-m.lost,'점수 '+JSON.stringify(m));ok(!(await txt()).includes('두고'),'공개 전에 대가가 보임');
+await skip(7000+7500);await w(1500);ok(/문이 열렸습니다/.test(await p.innerText('#scene')),'문 열림');await skip(5500);await w(2200);ok(/1명은 빼돌린 코인의 절반/.test(await p.innerText('#scene')),'대가 장면 '+await p.innerText('#scene'));await shot('tv');
+await btn('next');await w(1200);ok(new RegExp(`세 번 이상 빼돌려 ${m.lost}코인을 두고 나왔습니다. ${m.coins}코인`).test(await txt()),'마지막 '+await txt());await shot('final');
+console.log('문제',bad);await b.close();process.exit(bad.length?1:0)});

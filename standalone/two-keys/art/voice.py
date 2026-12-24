@@ -15,8 +15,8 @@ import numpy as np, sherpa_onnx as s
 here=os.path.dirname(os.path.abspath(__file__)); out=os.path.join(here,'..','voice'); os.makedirs(out,exist_ok=True)
 VOICE,SPEED,STEPS=9,.95,24
 READ=[('16코인','열여섯 코인'),('8코인','여덟 코인')]   # 화면 글자와 다르게 읽는 말
-js="global.window={};require(process.argv[1]);const o={};for(const record of[true,false])for(const b of window.briefing({record}))o[b.v]=b.say;console.log(JSON.stringify(o))"
-lines=json.loads(subprocess.check_output(['node','-e',js,os.path.join(here,'..','brief.js')]))
+js="global.window={};global.Engine=require(process.argv[2]);require(process.argv[1]);const o={};for(const rounds of[5,4,8,10])for(const record of[true,false])for(const b of window.briefing({record,rounds}))o[b.v]=b.say;console.log(JSON.stringify(o))"
+lines=json.loads(subprocess.check_output(['node','-e',js,os.path.join(here,'..','brief.js'),os.path.join(here,'..','engine.js')]))
 m=lambda f:os.path.join(sys.argv[1],f)
 tts=s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(num_threads=os.cpu_count(),supertonic=s.OfflineTtsSupertonicModelConfig(duration_predictor=m('duration_predictor.onnx'),text_encoder=m('text_encoder.onnx'),vector_estimator=m('vector_estimator.onnx'),vocoder=m('vocoder.onnx'),tts_json=m('tts.json'),unicode_indexer=m('unicode_indexer.bin'),voice_style=m('voice.bin')))))
 def trim(x,r):
@@ -30,5 +30,5 @@ for k in sys.argv[2:] or lines:
         g=s.GenerationConfig(); g.sid=VOICE; g.speed=SPEED; g.num_steps=STEPS; g.extra['lang']='ko'
         a=tts.generate(x,g); parts+=[trim(np.array(a.samples,dtype=np.float32),a.sample_rate),np.zeros(int(.5*a.sample_rate),np.float32)]
     x=np.concatenate(parts[:-1])
-    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(a.sample_rate),'-ac','1','-i','-','-af','loudnorm=I=-16:TP=-1.5,adelay=450,apad=pad_dur=0.2','-ar','44100','-ac','1','-b:a','96k',os.path.join(out,k+'.mp3')],input=x.tobytes(),check=True)
+    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(a.sample_rate),'-ac','1','-i','-','-af','loudnorm=I=-16:TP=-1.5,adelay=450,apad=pad_dur=0.2,asetpts=N/SR/TB','-ar','44100','-ac','1','-b:a','96k',os.path.join(out,k+'.mp3')],input=x.tobytes(),check=True)
     print(k,round(len(x)/a.sample_rate,1),'초',t,flush=True)

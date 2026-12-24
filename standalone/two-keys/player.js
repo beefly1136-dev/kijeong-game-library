@@ -32,7 +32,7 @@
   function tick() { if (!s) return; if (!s.paused) L.past = 0; if (s.phase === 'reveal' && s.in) reveal(); const t = $('#ph time'); if (t) { const x = Math.ceil((L.end - Date.now()) / 1000); t.textContent = L.left && !s.paused && ['pick', 'talk', 'choose'].includes(s.phase) && x <= 10 && x > 0 ? x : ''; } }
   const show = (key, h) => { const m = $('#pm'); if (!m || L.view2 === L.key + key) return false; L.view2 = L.key + key; m.className = ''; void m.offsetWidth; m.className = 'in'; m._h = h; m.innerHTML = h; return true; };
   const mid = (h, p, c) => `<div class="mid ${c || ''}"><h1>${h}</h1>${p ? `<p>${p}</p>` : ''}</div>`;
-  const loot = () => s.loot ? `그중 빼돌린 코인 ${s.loot}` : '';
+  const loot = () => s.steals ? `${s.steals}번 빼돌려 얻은 코인 ${s.loot}` : '', cnt = () => Engine.count(s.limit);
   const mates = () => s.mates.length ? s.mates.map(esc).join(', ') : '짝이 나갔습니다';
   function draw() {
     const P = s.phase;
@@ -45,8 +45,8 @@
       return show('ask', `<div class="quiz"><h1>골라 보세요</h1>${s.ask.map((a, i) => `<button data-a="quiz" data-v="${i}">${a}</button>`).join('')}</div>`);
     }
     if (P === 'pdone') return show('pd', mid('연습이 끝났습니다', '이제 진짜 승부입니다.', 'hero'));
-    if (P === 'final') return show('fin', s.rank ? mid(s.rank === 1 ? '우승' : `${s.rank}위`, s.lost ? `문이 열리지 않아 ${s.lost}코인을 잃고 ${s.coins}코인이 남았습니다.` : `${s.coins}코인`, s.rank === 1 ? 'huge win' : 'huge') : mid('게임이 끝났습니다'));
-    if (P === 'rank') return s.rank ? show('rank', `<div class="mid huge"><h1>${s.rank}위</h1><p>${s.coins}코인</p>${s.loot ? `<p>${loot()}</p>` : ''}</div>`) : show('new', mid('다음 라운드부터', '함께합니다.'));
+    if (P === 'final') return show('fin', s.rank ? mid(s.rank === 1 ? '우승' : `${s.rank}위`, s.lost && s.ok ? `${cnt()} 이상 빼돌려 ${s.lost}코인을 두고 나왔습니다. ${s.coins}코인이 남았습니다.` : s.lost ? `문이 열리지 않아 ${s.lost}코인을 잃고 ${s.coins}코인이 남았습니다.` : `${s.coins}코인`, s.rank === 1 ? 'huge win' : 'huge') : mid('게임이 끝났습니다'));
+    if (P === 'rank') return s.rank ? show('rank', `<div class="mid huge"><h1>${s.rank}위</h1><p>${s.coins}코인</p>${s.steals ? `<p>${loot()}</p>` : ''}</div>`) : show('new', mid('다음 라운드부터', '함께합니다.'));
     if (!s.in) return show('out', mid('다음 라운드부터', '함께합니다. 앞 화면을 보세요.'));
     if (P === 'pick') return pick(); if (P === 'talk') return talk(); if (P === 'choose') return choose();
   }
@@ -65,7 +65,7 @@
   /* 3. 몰래 고른다. 고른 것은 화면에 남기지 않는다 */
   function choose() {
     if (s.act && L.view !== 'again') return show('chosen', `<div class="mid"><h1>골랐습니다</h1><p>짝에게 화면을 보여 주지 마세요.</p><button class="txt" data-a="again">다시 고르기</button></div>`);
-    show('choose', `<div class="acts"><button data-a="act" data-v="turn"><img src="img/ktrue.webp" alt=""><b>함께 돌린다</b><small>모두 돌리면 ${s.share}코인씩</small></button><button data-a="act" data-v="take" class="hot"><img src="img/kfalse.webp" alt=""><b>빼돌린다</b><small>나만 빼돌리면 ${s.box}코인</small></button></div>`);
+    show('choose', `<div class="acts"><button data-a="act" data-v="turn"><img src="img/ktrue.webp" alt=""><b>함께 돌린다</b><small>모두 돌리면 ${s.share}코인씩</small></button><button data-a="act" data-v="take" class="hot"><img src="img/kfalse.webp" alt=""><b>빼돌린다</b><small>나만 빼돌리면 ${s.box}코인</small>${!s.prac && s.steals >= s.limit - 1 ? `<small>${cnt()}째부터는 문이 열려도 절반을 잃습니다</small>` : ''}</button></div>`);
   }
   /* 4. 짝의 선택이 열린다 */
   function reveal() {
@@ -77,7 +77,7 @@
   }
   const send = m => N.net.send(m);
   Object.assign(acts, {
-    rules: () => sheet(`${rules()}<button class="go" data-a="close">닫기</button>`),
+    rules: () => sheet(`${rules(s && s.limit && cnt())}<button class="go" data-a="close">닫기</button>`),
     quiz: v => { s.mine = +v; send({ k: 'quiz', b: s.beat, a: +v }); draw(); },
     who: v => { const w = s.who.find(x => x.id === v); if (!w) return; s.to = v; s.toName = w.name; s.any = false; s.both = false; L.view = ''; send({ k: 'pick', to: v }); draw(); },
     any: () => { s.to = null; s.toName = ''; s.any = true; s.both = false; L.view = ''; send({ k: 'pick', to: null }); draw(); }, list: () => { L.view = 'list'; draw(); },

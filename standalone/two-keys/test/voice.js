@@ -14,5 +14,5 @@ await btn('voice');await w(700);ok(!(await st()).play,'더빙 끄기');await btn
 await btn('mute');await w(700);ok(!(await st()).play,'소리 끄기');await btn('mute');await w(700);same(await st(),'소리 켜기');
 await btn('next');await w(700);s=await st();ok(s.phase==='pick'&&!s.play,'연습에서는 더빙 없음');
 /* 기록 숨김일 때 쓰는 문장 */
-const h=await p.evaluate(async()=>{const v=briefing({record:false}).map(x=>x.v);return Promise.all(v.map(k=>fetch(`voice/${k}.mp3`).then(r=>r.ok?0:k)))});ok(!h.some(Boolean),'없는 파일 '+h.filter(Boolean));
+const h=await p.evaluate(async()=>{const v=[];for(let rounds=2;rounds<=10;rounds++)for(const record of[true,false])v.push(...briefing({record,rounds}).map(x=>x.v));return Promise.all(v.map(k=>fetch(`voice/${k}.mp3`).then(r=>r.ok?0:k)))});ok(!h.some(Boolean),'없는 파일 '+h.filter(Boolean));
 console.log('장면',n,'문제',bad);await b.close();process.exit(bad.length?1:0)});

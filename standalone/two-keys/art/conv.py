@@ -1,7 +1,7 @@
 """out/hi_*.png(없으면 lo_*.png)를 img/*.webp로 바꾼다. python conv.py out폴더"""
 from PIL import Image; import os,sys
 src=sys.argv[1]; out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','img',''); low=[]
-for n in ['hero','pair','crowd','box','both','take','lost','wall','shut','exit','ktrue','kfalse','coin']+[f'gate{i}' for i in range(13)]:
+for n in ['hero','pair','crowd','box','both','take','lost','wall','shut','exit','toll','ktrue','kfalse','coin']+[f'gate{i}' for i in range(13)]:
     p=f'{src}/hi_{n}.png'
     if not os.path.exists(p): low.append(n); p=f'{src}/lo_{n}.png'
     if not os.path.exists(p): continue

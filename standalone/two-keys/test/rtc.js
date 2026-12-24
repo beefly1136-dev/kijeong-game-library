@@ -12,7 +12,7 @@ let t=Date.now();for(let i=0;i<N;i+=6)await Promise.all(Array.from({length:Math.
 const w=x=>T.waitForTimeout(x),shot=(p,n)=>p.screenshot({path:`${out}/w${N}-${n}.png`}),next=()=>T.click('#bar [data-a=next]'),ph=()=>T.evaluate(()=>Host.state().phase),live=()=>st.filter(Boolean),all=f=>Promise.all(live().map(f)),until=async(x,ms=12000)=>{const e=Date.now()+ms;while(!x.includes(await ph())){if(Date.now()>e)throw Error('기다리던 단계 '+x+' 대신 '+await ph());await w(100)}};
 const people=()=>T.evaluate(()=>Object.values(Host.state().players).map(p=>[p.name,p.coins,p.steals,p.on]));
 let bad=0;const flag=m=>{bad++;console.log('문제:',m)};
-await w(400);await shot(T,'lobby');await next();for(let i=0;i<6;i++){await w(80);await next()}await all(p=>p.click('.quiz button',{timeout:5000}));await w(300);await next();await w(400);console.log('설명 문답:',await T.innerText('.cap small'));for(let i=0;i<10;i++){await w(60);await next()}
+await w(400);await shot(T,'lobby');await next();for(let i=0;i<6;i++){await w(80);await next()}await all(p=>p.click('.quiz button',{timeout:5000}));await w(300);await next();await w(400);console.log('설명 문답:',await T.innerText('.cap small'));for(let n=await T.evaluate(()=>briefing(Host.state().set).length)-7;n>0;n--){await w(60);await next()}
 const play=async(r,o={})=>{await until(['pick']);await all(p=>p.waitForSelector('.names button'));if(r===1){await shot(T,'pick');await shot(st[0],'p-pick')}if(r===9)await shot(st[0],'p-record');
  // 대부분은 서로 고르고, 몇 명은 고르지 않거나 누구든 좋다고 한다
  const names=(await people()).filter(p=>p[3]).map(p=>p[0]),pages={};for(const p of live())pages[(await p.innerText('#ph span')).replace(', 연습','')]=p;

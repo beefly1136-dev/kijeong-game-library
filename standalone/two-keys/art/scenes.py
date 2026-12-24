@@ -52,6 +52,12 @@ if name=='exit':        # 문이 열리고 빛 속에 선 사람
     top(); gate(.95); snow_edges(); icicles(-2.6,2.6,-.72,6.25,24,2); coldlights(1)
     for x,h,m in((0,.95,M.coat2),(-2.05,.6,M.coat),(2.05,.35,M.coat)): box('pd',(1.35,1.1,h),(x,-2.6,h/2),M.fheavy,None,.05); person((x,-2.6,h),-x*.08,m,1.12)
     fog(.009,40); area((0,-9,3),(0,-2.6,1.9),2.6,260,(.8,.93,1)); spot((0,-7,9),(0,-2.6,1.8),1300,22,.6,TEAL,.2); cam((0,-10.4,1.75),(0,-1,2.35),35,8,(0,-2.6,2))
+if name=='toll':        # 문은 열렸지만 코인을 두고 나가는 사람
+    top(); gate(.95); snow_edges(); icicles(-2.6,2.6,-.72,6.25,24,2); coldlights(1)
+    person((-.7,-1.2,0),math.pi+.12,M.coat,1.12,step=.16); chest((1.5,-2.9,0),-.35,.8,58,(M.rust,None),90,150,(M.red,M.cold))
+    for i in range(46):
+        z=random.Random(i+3); coin((.95+z.gauss(0,.45),-4.0+z.gauss(0,.18),.01+(i%4)*.03),.13,.032,rot=(z.uniform(-.3,.3)*(i%4>0),z.uniform(-.2,.2)*(i%4>0),z.random()*6))
+    fog(.009,40); area((-1,-9.5,3.2),(1.2,-3.5,.4),1.6,420,(.8,.93,1)); area((4,-5.5,1.8),(1.4,-3,.5),1,160,RED); spot((0,-7,9),(1,-3.4,.4),1100,24,.6,TEAL,.2); cam((0,-10.4,1.9),(0,-1,1.75),35,8,(1.2,-3.6,.5))
 if name in('ktrue','kfalse'):   # 학생 기기 단추: 꽂아 돌린 열쇠, 뽑아 든 열쇠
     reset(720,540,64 if HI else 16,(.01,.02,.022)); mats(); bpy.context.scene.render.film_transparent=True; k=key((0,0,0),(0,math.radians(0),math.radians(-62 if name=='ktrue' else -118)),1.6,M.brass if name=='ktrue' else M.rust); k.location=(-.42 if name=='ktrue' else .42,-.2,0)
     area((-2,-2,3),(0,0,0),1.6,240,(.8,.95,1)); area((2.4,1.8,1.4),(0,0,0),1.2,220,WARM if name=='ktrue' else RED); area((0,-3,1),(0,0,0),2,40); cam((0,-1.2,3.6),(0,0,0),40)

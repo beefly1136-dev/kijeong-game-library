@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   window.briefing = function (set) {
+    const k = Engine.limit({ set }), c = Engine.count(k);      /* 대가를 치르는 횟수는 라운드 수에 따라 달라진다 */
     const a = [
       { v: 'trapped', img: 'hero', say: '얼어붙은 시설에 갇혔습니다. 같은 편은 없습니다.' },
       { v: 'winner', img: 'exit', say: '마지막에 코인이 가장 많은 한 사람이 이깁니다.' },
@@ -19,6 +20,7 @@
       { v: 'door', gate: [0, .55], say: '함께 돌린 사람이 많을수록 모두의 문이 더 열립니다.', fx: 'door' },
       { v: 'ask-shut', img: 'shut', say: '끝내 문이 열리지 않으면, 누가 가장 많이 잃을까요?', ask: ['코인을 빼돌린 사람', '함께 돌린 사람'], ok: 0 },
       { v: 'shut', img: 'shut', say: '빼돌린 코인은 전부 사라집니다. 나머지 코인도 모두 절반이 됩니다.', fx: 'ice' },
+      { v: 'toll-' + k, img: 'toll', say: `문이 열려도, ${c} 이상 빼돌린 사람은 빼돌린 코인의 절반을 두고 나갑니다.`, fx: 'bad' },
       { v: set.record ? 'last' : 'last-hidden', img: 'wall', say: set.record ? '마지막 라운드에는 상자가 두 배가 되고, 모두의 기록이 공개됩니다.' : '마지막 라운드에는 상자가 두 배가 됩니다.' },
       { v: 'practice', recap: true, img: 'hero', say: '이제 점수 없는 연습 한 판을 해 봅니다.' }
     ];
