@@ -6,7 +6,7 @@
   const OPEN = 7000, DOOR = 8500, COUNT = 6500, LAST = 15500, TOLL = 5500;   /* 학생 기기에서 열리는 시간, 문 장면, 마지막 세기, 마지막 문 장면, 대가를 치르는 장면(ms) */
   const NAMES = ['가온', '나래', '다온', '라온', '마루', '바다', '새벽', '아라', '자람', '찬솔', '하늘', '해솔', '보람', '이든', '윤슬', '도담', '슬기', '한결', '가람', '누리', '은별', '소담', '예솔', '태오', '시우', '채운', '하람', '미르', '단비', '초롱'];
   const KEY = { lobby: '게임 설명 시작', brief: '다음', pdone: '1라운드 시작', pick: '짝 정하기', talk: '이야기 마감', choose: '선택 마감', reveal: '건너뛰기', rank: '다음 라운드', final: '다음' };
-  let G, net, room = '', solo = false, dirty = false, saveAt = 0, tab = 0, voice = LS.get('voice') !== 0, last = {}, okAt = 0;
+  let G, net, room = '', solo = false, dirty = false, saveAt = 0, savedAs = '', tab = 0, voice = LS.get('voice') !== 0, last = {}, okAt = 0;
   const conns = new Map(), sent = new Map(), tok = {}, bots = {};
   const link = () => { const u = new URL(location.href); u.search = u.hash = ''; const h = params.get('peerhost'); return `${u.href}?room=${room}${h ? '&peerhost=' + encodeURIComponent(h) : ''}`; };
 
@@ -31,7 +31,8 @@
     try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),200)'], { type: 'text/javascript' }))); w.onmessage = beat; w.onerror = () => setInterval(beat, 200); } catch (_) { setInterval(beat, 200); }
     addEventListener('beforeunload', e => { if (solo) return; save(true); if (!['lobby', 'final'].includes(G.phase)) { e.preventDefault(); e.returnValue = ''; } });
   }
-  function save(now) { if (solo || !G || (!now && Date.now() - saveAt < 1500)) return; saveAt = Date.now(); LS.set('host', { room, G, tok, at: saveAt }); }
+  /* 단계가 바뀌면 바로, 그 밖에는 1.5초마다 저장한다. 바뀐 직후 나가도 그 단계에서 이어진다 */
+  function save(now) { if (solo || !G) return; const k = [G.phase, G.round, G.practice, G.beat, G.step].join(); if (!now && k === savedAs && Date.now() - saveAt < 1500) return; savedAs = k; saveAt = Date.now(); LS.set('host', { room, G, tok, at: saveAt }); }
   function away(pid) { const p = G.players[pid]; if (p && ![...conns.values()].some(c => c.pid === pid)) p.on = false; }
   const addBots = n => { for (let i = 0; i < n; i++) { const used = E.list(G).map(p => p.name), f = NAMES.filter(x => !used.includes(x)); const p = E.addPlayer(G, (f.length ? f : NAMES)[Math.floor(Math.random() * (f.length || NAMES.length))], true); E.joinRound(G, p.id); } };
 
