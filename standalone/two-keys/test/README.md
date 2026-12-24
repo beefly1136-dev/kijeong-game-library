@@ -3,6 +3,7 @@
 - `node engine.js`: 규칙 점검
 - `node sim.js [난이도 0~2] [라운드] [마지막 상자 배수]`: 전략을 섞은 모의 대결 수치
 - `SHOTS=폴더 node solo.js [가로] [세로] [turn|take]`: 혼자 해 보기로 처음부터 끝까지 진행하며 화면을 저장
+- `node time.js`: 남은 시간 조절 단추 확인
 - `node voice.js`: 설명 더빙이 장면마다 맞게 나오는지, 이전 단추와 방향키로 돌아가는지 확인
 - `SHOTS=폴더 NODE_PATH=peer가_설치된_node_modules:$NODE_PATH node rtc.js 30 [마지막 배신 비율]`: 학생 30명을 실제 연결(WebRTC)로 접속시켜 이탈, 늦은 입장, 새로고침까지 확인
 
