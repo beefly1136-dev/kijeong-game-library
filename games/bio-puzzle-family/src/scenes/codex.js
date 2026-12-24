@@ -2,22 +2,23 @@
 (function () {
   'use strict';
   const BPF = window.BPF, ui = BPF.ui, I = BPF.Input;
-  const TABS = ['개념 카드', '품종 개량 vs GMO', '융합 기술 도감', '기록·배지'];
+  const TABS = ['개념 카드', '품종 개량과 GMO', '발달사', '융합 기술', '오답 노트', '기록·배지'];
   const GC = { 'S': '#ff5fa0', 'A': '#ff9a00', 'B': '#3f8cff', 'C': '#47c46b', 'D': '#9a90b0' };
   BPF.scenes.codex = {
     enter(p) { this.back = p.back || 'village'; this.tab = p.tab || 0; this.sel = 0; BPF.audio.bgm('codex'); },
     update() {
       if (I.key('Escape')) BPF.go(this.back, { from: 'codex' });
-      if (I.key('Tab')) this.tab = (this.tab + 1) % 4;
+      if (I.key('Tab')) this.tab = (this.tab + 1) % TABS.length;
+      if (I.any('ArrowLeft', 'ArrowRight')) this.page = Math.max(0, (this.page || 0) + (I.key('ArrowRight') ? 1 : -1));
     },
     draw(ctx) {
       const d = BPF.save.data;
       ui.bg(ctx, '#d8f5e0', '#cfe0ff');
       ui.topBar(ctx, '도서관 · 생명기술 도감', 150);
       if (ui.button(ctx, 1120, 14, 140, 44, '돌아가기', { color: '#8a7dff', size: 18 })) BPF.go(this.back, { from: 'codex' });
-      TABS.forEach((t, i) => { if (ui.button(ctx, 20 + i * 210, 76, 200, 46, t, { color: i === this.tab ? '#ff5fa0' : '#b8a8e8', size: 18, focus: i === this.tab })) this.tab = i; });
-      if (ui.button(ctx, 1060, 76, 200, 46, '📖 엔딩 앨범', { color: '#ffb648', size: 18 })) BPF.go('album', { back: 'codex' });
-      [this.lessons, this.compare, this.alchemy, this.records][this.tab].call(this, ctx, d);
+      TABS.forEach((t, i) => { if (ui.button(ctx, 20 + i * 172, 76, 164, 46, t, { color: i === this.tab ? '#ff5fa0' : '#b8a8e8', size: 19, focus: i === this.tab })) { this.tab = i; this.page = 0; } });
+      if (ui.button(ctx, 1060, 76, 200, 46, '엔딩 앨범', { color: '#ffb648', size: 18 })) BPF.go('album', { back: 'codex' });
+      [this.lessons, this.compare, this.history, this.alchemy, this.notes, this.records][this.tab].call(this, ctx, d);
     },
     lessons(ctx, d) {
       BPF_DATA.games.forEach((G, i) => {
@@ -41,7 +42,7 @@
     },
     compare(ctx) {
       const C = BPF_DATA.compare;
-      ui.panel(ctx, 20, 140, 1240, 470, { title: C.title, titleColor: '#7b5cff' });
+      ui.panel(ctx, 20, 150, 1240, 462, { title: C.title, titleColor: '#7b5cff' });
       const cols = [40, 260, 760], ws = [210, 490, 480];
       ui.round(ctx, 260, 170, 490, 50, 12, '#5fbf3f', '#3a2a6b', 3); ui.text(ctx, '🌾 교배·선발 품종 개량', 505, 196, { size: 21, color: '#fff', outline: '#3a2a6b' });
       ui.round(ctx, 760, 170, 480, 50, 12, '#7b5cff', '#3a2a6b', 3); ui.text(ctx, '🧬 유전자 변형 생물체(GMO)', 1000, 196, { size: 21, color: '#fff', outline: '#3a2a6b' });
@@ -49,11 +50,44 @@
         const y = 232 + i * 74;
         row.forEach((c, k) => {
           ui.round(ctx, cols[k], y, ws[k], 66, 10, k === 0 ? '#ffe9a8' : '#fffaf0', '#c9b8ff', 2);
-          ui.wrap(ctx, c, cols[k] + ws[k] / 2, y + (c.length > 26 ? 10 : 22), ws[k] - 20, { size: k === 0 ? 19 : 17, align: 'center', weight: k === 0 ? 'bold' : 'normal', lh: 23 });
+          ui.fitWrap(ctx, c, cols[k] + ws[k] / 2, y + 4, ws[k] - 20, 58, { size: k === 0 ? 20 : 18, align: 'center', valign: 'middle', weight: 'bold', lh: 24 });
         });
       });
       ui.round(ctx, 20, 622, 1240, 80, 14, '#fff3f6', '#ff8fb8', 3);
       ui.wrap(ctx, '⚖ 기억해요: 유전자 변형 생물체는 안전성 문제와 생태계 교란 우려가 있어요. 무조건 찬성·반대하기보다 작물과 형질마다 안전성과 환경 영향을 꼼꼼히 확인해요. (교과서 215쪽·222쪽)', 40, 634, 1200, { size: 17, lh: 26, weight: 'bold', color: '#7a2a4a' });
+    },
+    /* 생명 기술의 발달 과정 (교과서 216~217쪽) */
+    history(ctx) {
+      const H = BPF_DATA.history;
+      ui.text(ctx, '생명 기술의 발달 과정', 640, 148, { size: 26, color: '#7b3fd6' });
+      const pos = i => { const r = Math.floor(i / 4), c = r % 2 ? 3 - i % 4 : i % 4; return { x: 26 + c * 312, y: 172 + r * 180 }; };
+      // 카드 사이를 잇는 길
+      ctx.save(); ctx.strokeStyle = '#b69cf0'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+      H.forEach((h, i) => { const p = pos(i); ctx[i ? 'lineTo' : 'moveTo'](p.x + 146, p.y + 80); }); ctx.stroke(); ctx.restore();
+      H.forEach((h, i) => {
+        const p = pos(i);
+        ui.round(ctx, p.x, p.y, 292, 162, 16, '#fffaf0', '#3a2a6b', 3);
+        ctx.beginPath(); ctx.arc(p.x + 28, p.y + 28, 18, 0, 7); ctx.fillStyle = ['#ff8fb8', '#ffb648', '#47c46b'][Math.floor(i / 4)]; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#3a2a6b'; ctx.stroke();
+        ui.text(ctx, String(i + 1), p.x + 28, p.y + 29, { size: 18, color: '#fff', outline: '#3a2a6b', ow: 3 });
+        ui.text(ctx, h.t, p.x + 54, p.y + 29, { size: 19, align: 'left', maxW: 228 });
+        ui.fitWrap(ctx, h.d, p.x + 16, p.y + 56, 262, 100, { size: 16, lh: 22, color: '#5a4a8b' });
+      });
+    },
+    /* 게임에서 틀린 문제 모음 */
+    notes(ctx, d) {
+      const N = d.notes || [], per = 4, pages = Math.max(1, Math.ceil(N.length / per));
+      this.page = Math.min(this.page || 0, pages - 1);
+      if (!N.length) { ui.panel(ctx, 240, 260, 800, 200, {}); ui.text(ctx, '아직 틀린 문제가 없어요!', 640, 336, { size: 28 }); ui.text(ctx, '미니게임에서 틀린 문제가 여기에 모여요.', 640, 386, { size: 19, color: '#7a6a99' }); return; }
+      N.slice(this.page * per, this.page * per + per).forEach((n, i) => {
+        const y = 136 + i * 128, G = BPF_DATA.games.find(g => g.id === n.g);
+        ui.round(ctx, 30, y, 1220, 118, 16, '#fffaf0', '#3a2a6b', 3);
+        if (G) BPF.drawImg(ctx, G.icon, 42, y + 14, 88, 88, { noFallback: true });
+        ui.fitWrap(ctx, 'Q. ' + n.q, 148, y + 10, 1086, 50, { size: 19, lh: 25, weight: 'bold', color: '#5a4a8b' });
+        ui.fitWrap(ctx, 'A. ' + n.a + (n.why ? '  —  ' + n.why : ''), 148, y + 62, 1086, 50, { size: 18, lh: 24, weight: 'bold', color: '#2e8a3a' });
+      });
+      if (ui.button(ctx, 500, 658, 70, 48, '◀', { color: '#8a7dff', size: 22, disabled: this.page <= 0 })) this.page--;
+      ui.text(ctx, `${this.page + 1} / ${pages}`, 640, 682, { size: 22 });
+      if (ui.button(ctx, 710, 658, 70, 48, '▶', { color: '#8a7dff', size: 22, disabled: this.page >= pages - 1 })) this.page++;
     },
     alchemy(ctx, d) {
       const R = BPF_DATA.alchemy.recipes;
@@ -69,7 +103,7 @@
           const C = BPF_DATA.alchemy.cards;
           const nm = (list, id) => list.find(c => c.id === id).name;
           ui.text(ctx, `${nm(C.field, r.field)} + ${r.tech.map(t => nm(C.tech, t)).join(' + ')}` + (r.pool && r.pool.length > 2 ? ' 등' : ''), x + 134, y + 58, { size: 13, align: 'left', color: '#c2185b' });
-          ui.fitWrap(ctx, r.hint + (r.pool && r.pool.length > 2 ? ` (함께 쓸 수 있는 기술: ${r.pool.map(t => nm(C.tech, t)).join('·')})` : ''), x + 134, y + 74, 254, 84, { size: 14, lh: 19 });
+          ui.fitWrap(ctx, r.hint + (r.pool && r.pool.length > 2 ? ` (함께 쓸 수 있는 기술: ${r.pool.map(t => nm(C.tech, t)).join('·')})` : ''), x + 134, y + 74, 254, 84, { size: 15, lh: 20 });
           ui.star(ctx, x + 375, y + 24, 14, '#ffd84d');
         } else ui.wrap(ctx, '단서: ' + r.clue, x + 134, y + 60, 254, { size: 15, color: '#7a6a99' });
       });
@@ -88,7 +122,7 @@
         if (b.grade) { ui.text(ctx, b.grade, x + 160, y + 82, { size: 40, color: GC[b.grade], outline: '#3a2a6b' }); }
         else ui.text(ctx, '-', x + 160, y + 82, { size: 34, color: '#b8b0c8' });
         ui.text(ctx, `${b.points.toLocaleString()}점`, x + 117, y + 136, { size: 16, color: '#c2185b' });
-        ui.text(ctx, `플레이 ${b.plays} · 클리어 ${b.clears}`, x + 117, y + 162, { size: 13, color: '#7a6a99', weight: 'normal' });
+        ui.text(ctx, `플레이 ${b.plays} · 클리어 ${b.clears}`, x + 117, y + 164, { size: 15, color: '#7a6a99', weight: 'normal' });
       });
       // 마스터 배지 & 랭크
       const cleared = BPF.save.clearedCount();

@@ -18,11 +18,11 @@
   BPF.defineGame('g07', {
     timeLimit: 0, bg: ['#f3dcff', '#d6ecff'], bgKey: 'bg_lab2',
     init(g) {
-      g.chances = 12; g.found = []; g.goal = 5; g.slot = { field: null, tech: [] };
+      g.chances = 12; g.found = []; g.goal = g.goalOf(5); g.slot = { field: null, tech: [] };
       g.msg = '분야 카드 1장 + 기술 카드 2장을 넣고 [조합하기]!'; g.anim = 0; g.result = null;
     },
     hud(g) { return `발견 ${g.found.length}/${g.goal}`; },
-    hudRight(g) { return g.mode === 'real' ? `⚗ 남은 기회 ${g.chances}/12` : '⚗ 연습: 기회 무제한'; },
+    hudRight(g) { return g.mode === 'real' ? `⚗ 남은 기회 ${g.chances}/12` : '⚗ 기회 무제한'; },
     add(g, cat, card) {
       if (cat === 'field') g.slot.field = g.slot.field === card.id ? null : card.id;
       else {
@@ -46,7 +46,7 @@
           g.success(200 + (g.combo >= 1 ? 50 * g.combo : 0), POT.x + POT.w / 2, POT.y + 60);
           if (first && g.mode === 'real') ui.floatText(POT.x + POT.w / 2, POT.y + 20, '도감 첫 발견! 🏷', '#ffd84d', 26);
           g.msg = `✨ ${rec.name} 발견! ${rec.hint}` + (same(rec.tech, sel.tech) ? '' : ` (교과서 대표 조합: ${rec.tech.map(t => techName(t)).join('+')})`);
-          if (g.found.length >= g.goal) { g.finish(true, { achieve: 1, accuracy: g.good / g.actions, bonus: g.chances / 7 }, '', { alchemy: g.found.slice() }); return; }
+          if (g.found.length >= g.goal) { g.finish(true, { achieve: 1, accuracy: g.good / g.actions, bonus: Math.min(1, g.chances / 6) }, '', { alchemy: g.found.slice() }); return; }
         }
       } else {
         let best = null, bs = -1;
@@ -57,7 +57,8 @@
         g.result = { ok: false };
         g.mistake(POT.x + POT.w / 2, POT.y + 60, '펑! 실패');
         const fieldOk = best && best.field === sel.field, techOk = best ? sel.tech.filter(t => poolOf(best).includes(t)).length : 0;
-        g.msg = `실패… 힌트: 분야 ${fieldOk ? '✔ 맞는 조합이 있어요' : '✖'} · 기술 ${techOk}장이 어떤 제품과 맞아요. 단서 목록을 참고해요!`;
+        g.msg = fieldOk ? `아쉬워요! 분야는 좋아요. 기술 카드 ${techOk}장이 「${best.clue}」과(와) 어울려요. 나머지를 바꿔 봐요.` : '이 분야에서 찾을 수 있는 기술은 이미 다 찾았어요. 다른 분야 단서를 봐요!';
+        if (best) g.note(`단서 「${best.clue}」에 맞는 융합 기술은?`, `${best.name} (${best.tech.map(techName).join(' + ')})`, best.hint);
       }
       g.slot = { field: null, tech: [] };
       if (g.mode === 'real' && g.chances <= 0) g.finish(false, { achieve: g.found.length / g.goal, accuracy: g.good / Math.max(1, g.actions) }, '연구 기회 소진', { alchemy: g.found.slice() });
@@ -79,7 +80,7 @@
         { x: at('field', 'agri').x, y: at('field', 'agri').y, say: '분야 카드: 농업!', act: () => this.add(g, 'field', C.field[0]), wait: 0.6 },
         { x: at('tech', 'iot').x, y: at('tech', 'iot').y, say: '기술 카드: 사물 인터넷(센서로 원격 관찰)', act: () => this.add(g, 'tech', C.tech.find(c => c.id === 'iot')), wait: 0.6 },
         { x: at('tech', 'drone').x, y: at('tech', 'drone').y, say: '기술 카드: 드론(병충해 탐색·농약 살포)', act: () => this.add(g, 'tech', C.tech.find(c => c.id === 'drone')), wait: 0.6 },
-        { x: POT.x + 80, y: POT.y + 410, say: '조합하기! 스마트 팜 발견!', act: () => this.combine(g), wait: 1.8 }
+        { x: POT.x + 80, y: POT.y + 366, say: '조합하기! 스마트 팜 발견!', act: () => this.combine(g), wait: 1.8 }
       ];
     },
     drawCard(ctx, card, cat, x, y, w, h, on) {
@@ -109,7 +110,7 @@
       const bob = Math.sin(BPF.time * 3) * 4;
       ui.round(ctx, POT.x - 10, POT.y - 50, POT.w + 20, 46, 14, '#7b3fd6', '#3a2a6b', 3);
       ui.text(ctx, '⚗ 융합 기술 조합 장치', POT.x + POT.w / 2, POT.y - 27, { size: 19, color: '#fff' });
-      BPF.drawImg(ctx, 'alchemy_pot', POT.x + shake, POT.y + bob, POT.w, POT.h * 0.8);
+      BPF.drawImg(ctx, 'alchemy_pot', POT.x + 20 + shake, POT.y - 4 + bob, POT.w - 40, 176);
       if (g.anim > 0 && g.result) {
         if (g.result.ok) {
           ctx.save(); ctx.globalAlpha = Math.min(1, g.anim * 2);
@@ -125,16 +126,16 @@
       const nm = (cat, id) => (C[cat].find(c => c.id === id) || {}).name || '';
       const slots = [['field', '분야', g.slot.field ? nm('field', g.slot.field) : ''], ['tech', '기술 ①', g.slot.tech[0] ? nm('tech', g.slot.tech[0]) : ''], ['tech', '기술 ②', g.slot.tech[1] ? nm('tech', g.slot.tech[1]) : '']];
       slots.forEach(([cat, label, val], i) => {
-        const yy = POT.y + 220 + i * 52;
+        const yy = POT.y + 180 + i * 50;
         ui.round(ctx, POT.x - 10, yy, POT.w + 20, 44, 12, val ? ui.lighten(CAT[cat].color, 0.6) : 'rgba(255,255,255,.85)', '#3a2a6b', 3);
         ui.text(ctx, label, POT.x + 30, yy + 23, { size: 16, color: '#3a2a6b' });
         ui.text(ctx, val || '(비어 있음)', POT.x + POT.w / 2 + 30, yy + 23, { size: 16, color: val ? '#3a2a6b' : '#9a90b0', weight: val ? 'bold' : 'normal' });
       });
-      if (ui.button(ctx, POT.x - 10, POT.y + 380, 180, 60, '조합하기! (Space)', { color: '#ff5fa0', size: 19 })) this.combine(g);
-      if (ui.button(ctx, POT.x + 180, POT.y + 380, 90, 60, '비우기', { color: '#8a7dff', size: 17 })) g.slot = { field: null, tech: [] };
+      if (ui.button(ctx, POT.x - 10, POT.y + 336, 180, 60, '조합하기!', { color: '#ff5fa0', size: 24, focus: !!g.slot.field && g.slot.tech.length === 2 })) this.combine(g);
+      if (ui.button(ctx, POT.x + 180, POT.y + 336, 90, 60, '비우기', { color: '#8a7dff', size: 17 })) g.slot = { field: null, tech: [] };
       // 단서 목록
       ui.round(ctx, 690, 86, 310, 624, 18, 'rgba(255,250,240,.93)', '#3a2a6b', 4);
-      ui.text(ctx, '🔎 찾아낼 융합 기술 (5개 이상)', 845, 108, { size: 16, color: '#3a2a6b' });
+      ui.text(ctx, `찾아낼 융합 기술 (${g.goal}개 이상)`, 845, 108, { size: 16, color: '#3a2a6b' });
       A().recipes.forEach((r, i) => {
         const yy = 128 + i * 64, got = g.found.includes(r.id);
         ui.round(ctx, 700, yy, 290, 58, 12, got ? '#e3ffd8' : '#f3edff', got ? '#47c46b' : '#c9b8ff', 2);
@@ -142,8 +143,8 @@
         ui.text(ctx, got ? r.name : '???', 764, yy + 18, { size: 15, align: 'left', color: got ? '#2e6a2a' : '#7a6a99' });
         ui.wrap(ctx, r.clue, 764, yy + 30, 220, { size: 13, color: '#6a5a89' });
       });
-      ui.round(ctx, 390, 646, 294, 64, 12, '#fffaf0', '#3a2a6b', 2);
-      ui.wrap(ctx, g.msg, 400, 652, 278, { size: 13, lh: 17, weight: 'bold', color: g.result && !g.result.ok ? '#b03040' : '#3a2a6b' });
+      ui.round(ctx, 390, 562, 294, 148, 14, '#fffaf0', '#3a2a6b', 3);
+      ui.fitWrap(ctx, g.msg, 402, 572, 270, 130, { size: 17, lh: 24, weight: 'bold', valign: 'middle', color: g.result && !g.result.ok ? '#b03040' : '#3a2a6b' });
     }
   });
 })();

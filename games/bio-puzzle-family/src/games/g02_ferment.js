@@ -12,13 +12,14 @@
     timeLimit: 120, bg: ['#ffe6c7', '#ffc9a8'], bgKey: 'bg_ferment',
         init(g) {
       g.orders = []; g.vats = [0, 1, 2, 3].map(() => ({ state: 'empty' }));
-      g.sel = 0; g.delivered = 0; g.bad = 0; g.goal = 8; g.spawnT = 0.5; g.missed = 0; g.sweet = 0;
-      this.spawnOrder(g); this.spawnOrder(g);
+      g.sel = 0; g.delivered = 0; g.bad = 0; g.goal = g.goalOf(8); g.maxBad = g.tries(4); g.obag = []; g.spawnT = 0.5; g.missed = 0; g.sweet = 0;
+      this.spawnOrder(g); this.spawnOrder(g); this.spawnOrder(g);
     },
     spawnOrder(g) {
       if (g.orders.length >= 4) return;
-      const o = BPF.pick(F().orders);
-      g.orders.push({ o, patience: 34, max: 34, id: BPF.uid() });
+      if (!g.obag.length) g.obag = BPF.shuffle(F().orders.slice()); // 다섯 가지 주문이 골고루 나온다
+      const o = g.obag.pop();
+      g.orders.push({ o, patience: 40, max: 40, id: BPF.uid() });
     },
     demoSetup(g) {
       const k = F().orders[0];
@@ -36,7 +37,7 @@
         { x: 142, y: 340, say: '지금! 발효조를 눌러 수거하면 납품 완료!', act: () => this.collect(g, 0), wait: 1.4 }
       ];
     },
-    hud(g) { return `납품 ${g.delivered}/${g.goal} · 불량 ${g.bad}/4`; },
+    hud(g) { return `납품 ${g.delivered}/${g.goal} · 불량 ${g.bad}/${g.maxBad}`; },
     update(g, dt) {
       if (g.mode !== 'real') g.orders.forEach(o => o.patience = Math.max(o.patience, 20)); // 연습: 주문이 취소되지 않음
       g.spawnT -= dt;
@@ -65,7 +66,7 @@
       g.mistake(vatX(i) + VAT_W / 2, VAT_Y + 80, '불량!');
       BPF.toast(why, '#b03040');
       g.vats[i] = { state: 'empty' };
-      if (g.bad >= 4) g.finish(false, { achieve: g.delivered / g.goal, accuracy: g.good / Math.max(1, g.actions) }, '불량 4개…');
+      if (g.bad >= g.maxBad) g.finish(false, { achieve: g.delivered / g.goal, accuracy: g.good / Math.max(1, g.actions) }, `불량 ${g.maxBad}개…`);
     },
     assign(g, idx) {
       let vi = g.vats[g.sel].state === 'empty' ? g.sel : g.vats.findIndex(v => v.state === 'empty');
@@ -84,28 +85,28 @@
         if (v.raw !== o.raw) wrong.push(`원료 「${nameOf(F().raws, o.raw)}」`);
         if (v.starter !== o.starter) wrong.push(`균 「${nameOf(F().starters, o.starter)}」`);
         if (v.cond !== o.cond) wrong.push(`조건 「${nameOf(F().conds, o.cond)}」`);
-        if (wrong.length) { this.spoil(g, g.sel, `불량! ${o.name}에는 ${wrong.join(', ')} 필요`); return; }
-        v.state = 'ferment'; v.p = 0;
+        if (wrong.length) { g.note(`${o.name}을(를) 만들 때 필요한 원료·미생물·조건은?`, `${nameOf(F().raws, o.raw)} + ${nameOf(F().starters, o.starter)} + ${nameOf(F().conds, o.cond)}`, `${o.kind}이에요.`); this.spoil(g, g.sel, `불량! ${o.name}에는 ${wrong.join(', ')} 필요`); return; }
+        v.state = 'ferment'; v.p = 0; BPF.audio.sfx('bubble');
         ui.floatText(vatX(g.sel) + VAT_W / 2, VAT_Y + 40, '발효 시작!', '#9dff8a');
       }
     },
     collect(g, i) {
       const v = g.vats[i];
       if (v.state !== 'ferment') return;
+      if (v.p < ZONE.done) { ui.floatText(vatX(i) + VAT_W / 2, VAT_Y + 60, '아직이에요!', '#fff59d', 22); BPF.audio.sfx('warn'); return; } // 덜 익은 통을 눌러도 벌점 없이 알려 주기만 한다
       g.actions++;
-      if (v.p < ZONE.done) { this.spoil(g, i, '아직 덜 발효됐어요! 초록 구간을 기다려요.'); return; }
       const sweet = v.p >= ZONE.sweetA && v.p <= ZONE.sweetB;
       let pts = 150 + (sweet ? 100 : 0);
       g.delivered++; if (sweet) g.sweet++;
       g.success(pts, vatX(i) + VAT_W / 2, VAT_Y + 60);
       if (sweet) ui.floatText(vatX(i) + VAT_W / 2, VAT_Y + 20, '적정 숙성!', '#ffd84d', 28);
       g.vats[i] = { state: 'empty' };
-      if (g.delivered >= g.goal) g.finish(true, { achieve: 1, accuracy: g.good / g.actions, bonus: 0.6 * (g.sweet / g.delivered) + 0.4 * g.timeLeft / 60 });
+      if (g.delivered >= g.goal) g.finish(true, { achieve: 1, accuracy: g.good / g.actions, bonus: 0.6 * (g.sweet / g.delivered) + 0.4 * Math.min(1, g.timeLeft / 40) });
     },
     onTimeUp(g) { g.finish(false, { achieve: g.delivered / g.goal, accuracy: g.good / Math.max(1, g.actions) }, '시간 종료!'); },
     draw(g, ctx) {
       // 주문 카드
-      ui.text(ctx, '📋 주문 (클릭하면 선택한 발효조에 배정)', 32, 92, { size: 17, align: 'left', color: '#7a3a10' });
+      ui.text(ctx, '📋 주문 카드를 눌러 빈 발효조에 넣어요', 32, 92, { size: 17, align: 'left', color: '#7a3a10' });
       g.orders.forEach((od, i) => {
         const x = 32 + i * 244, y = 106, w = 220, h = 104;
         const r = { x, y, w, h };
@@ -162,13 +163,18 @@
           ctx.beginPath(); ctx.moveTo(px, gy - 6); ctx.lineTo(px - 7, gy - 14); ctx.lineTo(px + 7, gy - 14); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillRect(px - 2, gy, 4, gh);
         }
+        if (v.state === 'ferment' && v.p >= ZONE.done && v.p <= ZONE.over) { // 지금 수거!
+          const k = Math.abs(Math.sin(BPF.time * 6)), sw = v.p >= ZONE.sweetA && v.p <= ZONE.sweetB;
+          ui.round(ctx, x - 3, y - 3, VAT_W + 6, VAT_H + 6, 23, null, sw ? `rgba(255,190,40,${0.5 + k * 0.5})` : `rgba(71,196,107,${0.4 + k * 0.5})`, 7);
+          ui.pill(ctx, x + VAT_W / 2, y + 4 - k * 5, sw ? '지금이 딱! 수거' : '수거 가능', sw ? '#ff9a00' : '#47c46b', { size: 18, h: 34, lw: 3 });
+        }
         if (ui.hit(r)) { I.consume(); g.sel = i; BPF.audio.sfx('move'); if (v.state === 'ferment') this.collect(g, i); }
       });
       // 재료 트레이
       const v = g.vats[g.sel];
       ui.round(ctx, 20, 488, 972, 222, 20, 'rgba(255,250,240,.95)', '#3a2a6b', 4);
       ui.text(ctx, `▶ ${g.sel + 1}번 발효조에 넣기`, 36, 506, { size: 17, align: 'left', color: '#c2185b' });
-      if (ui.button(ctx, 820, 494, 160, 30, g.book ? '노트 닫기' : '📖 발효 노트', { color: '#8a7dff', size: 15, r: 10 }) || I.key('KeyN')) g.book = !g.book;
+      if (ui.button(ctx, 830, 660, 160, 44, g.book ? '노트 닫기' : '발효 노트', { color: '#8a7dff', size: 19, r: 13 }) || I.key('KeyN')) g.book = !g.book;
       const rowsDef = [['원료', 'raw', F().raws, '#ffb648'], ['미생물', 'starter', F().starters, '#47c46b'], ['조건', 'cond', F().conds, '#3fb6d6']];
       rowsDef.forEach((rd, k) => {
         const y = 526 + k * 60;
@@ -177,7 +183,8 @@
           const chosen = v.state === 'setup' && v[rd[1]] === it.id;
           const ic = rd[1] === 'raw' ? 'fm_raw_' + it.id : rd[1] === 'starter' ? 'fm_mic_' + it.id : null;
           const lb = it.short || it.name, room = ic ? 98 : 140;
-          if (ui.button(ctx, 150 + j * 166, y, 156, 48, lb, { icon: ic, isz: 40, color: chosen ? '#ff5fa0' : rd[3], size: Math.min(18, Math.floor(room / lb.length * 1.05)), disabled: v.state !== 'setup', focus: chosen })) this.setPart(g, rd[1], it.id);
+          const tip = g.mode === 'practice' && v.state === 'setup' && v.order[rd[1]] === it.id && !v[rd[1]]; // 연습에서는 정답에 별표
+          if (ui.button(ctx, 150 + j * 166, y, 156, 48, (tip ? '★' : '') + lb, { icon: ic, isz: 40, color: chosen ? '#ff5fa0' : rd[3], size: Math.min(18, Math.floor(room / lb.length * 1.05)), disabled: v.state !== 'setup', focus: chosen })) this.setPart(g, rd[1], it.id);
         });
       });
       if (g.book) {

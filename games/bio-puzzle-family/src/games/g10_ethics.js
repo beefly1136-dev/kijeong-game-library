@@ -22,17 +22,22 @@
     { t: '질병을 옮기는 모기를 줄이려고 유전자를 바꾼 모기를 야생에 풀려 한다.', k: ['eco', 'safe'], why: '야생 생태계에 퍼지는 영향과 예상하지 못한 위험을 신중히 평가해야 해요.' },
     { t: '학교가 학생들의 유전자 정보를 보호자 동의 없이 수집하려 한다.', k: ['privacy'], why: '민감한 유전 정보는 반드시 동의를 받고 철저히 보호해야 해요.' },
     { t: '실험에 쓴 유전자 변형 미생물을 아무 처리 없이 하수구에 버렸다.', k: ['safe', 'eco'], why: '안전 기준에 따른 처리 없이 버리면 사람과 생태계 모두에 위험할 수 있어요.' },
+    { t: '병을 고치는 유전자 치료 비용이 수억 원이라 형편이 어려운 환자는 치료를 포기한다.', k: ['fair'], why: '경제적 여건에 따라 치료 기회가 달라지는 「생명의 빈익빈 부익부」 문제예요.' },
+    { t: '강한 번식력을 가진 유전자 변형 물고기가 양식장에서 강으로 빠져나갔다.', k: ['eco'], why: '유전자 변형 생물체가 자연에 퍼지면 토종 생물이 줄어드는 등 생태계가 교란될 수 있어요.' },
+    { t: '보험 회사가 가입자의 유전자 검사 결과를 몰래 조사해 가입을 거절했다.', k: ['privacy', 'fair'], why: '동의 없이 유전 정보를 보는 것은 개인정보 침해이고, 그 결과로 차별하는 것은 공정하지 않아요.' },
+    { t: '알레르기를 일으키는지 확인하지 않은 유전자 변형 식품을 바로 팔려 한다.', k: ['safe'], why: '유전자 변형 식품은 알레르기·독성 등 안전성을 먼저 확인해야 해요.' },
     { t: '실험실에서 만든 인공 생명체를 마음대로 사고팔 수 있게 하자는 주장이 나왔다.', k: ['life'], why: '생명을 물건처럼 다루면 생명의 가치를 가볍게 여기게 될 수 있어요.' }
   ];
-  const PER = 13;
+  const PER = 16;
 
   BPF.defineGame('g10', {
-    timeLimit: 120, bg: ['#fff3d6', '#e6d8ff'], bgKey: 'bg_lab2',
+    timeLimit: 150, bg: ['#fff3d6', '#e6d8ff'], bgKey: 'bg_lab2',
     init(g) {
-      g.deck = BPF.shuffle(CASES).slice(0, 10); g.i = 0; g.pick = {}; g.right = 0; g.wrongN = 0; g.goal = 8;
+      g.goal = g.goalOf(8); g.miss = g.tries(5); g.deck = BPF.shuffle(CASES).slice(0, g.goal + g.miss - 1); // 틀릴 수 있는 횟수만큼 사례를 넉넉히 둔다(중간에 이길 수 없게 되는 일이 없도록)
+      g.i = 0; g.pick = {}; g.right = 0; g.wrongN = 0;
       g.caseT = PER; g.reveal = 0; g.last = null; g.streak = 0; g.cur = 0;
     },
-    demoSetup(g) { g.deck = [CASES[2], CASES[3]].concat(BPF.shuffle(CASES.slice(4)).slice(0, 8)); },
+    demoSetup(g) { g.deck = [CASES[2], CASES[3]].concat(BPF.shuffle(CASES.slice(4)).slice(0, 9)); },
     demo(g) {
       const ib = k => ({ x: 30 + k * 196 + 90, y: 496 });
       return [
@@ -45,28 +50,37 @@
         { x: 505, y: 653, act: () => this.submit(g), wait: 2.0 }
       ];
     },
-    hud(g) { return `정확 ${g.right}/${g.goal} · 오분류 ${g.wrongN}/4 · 사례 ${Math.min(g.i + 1, 10)}/10`; },
+    hud(g) { return `정확 ${g.right}/${g.goal} · 오분류 ${g.wrongN}/${g.miss}`; },
+    // 정답 개수보다 많이 고르면 먼저 고른 것을 자동으로 바꿔 준다
+    toggle(g, id) {
+      const c = g.deck[g.i]; if (!c) return;
+      if (g.pick[id]) delete g.pick[id];
+      else { const on = Object.keys(g.pick); if (on.length >= c.k.length) delete g.pick[on[0]]; g.pick[id] = true; }
+      g.avatar.setState('acting'); BPF.audio.sfx('pop');
+    },
     submit(g, timeout) {
-      if (g.reveal > 0) return;
+      if (g.reveal > 0 || g.over) return;
+      if (!timeout && !Object.keys(g.pick).length) { ui.floatText(500, 560, '쟁점을 먼저 골라요!', '#fff59d', 24); BPF.audio.sfx('warn'); return; } // 빈 채로 제출하는 실수 방지
       const c = g.deck[g.i];
       const chosen = ISSUES.filter(s => g.pick[s.id]).map(s => s.id);
       const ok = !timeout && chosen.length === c.k.length && c.k.every(k => chosen.includes(k));
       g.actions++;
       if (ok) { g.right++; g.streak++; g.success(100 + (g.streak >= 2 ? 30 * (g.streak - 1) : 0), 500, 300); }
-      else { g.wrongN++; g.streak = 0; g.mistake(500, 300, timeout ? '시간 초과!' : '쟁점이 달라요'); }
+      else { g.wrongN++; g.streak = 0; g.mistake(500, 300, timeout ? '시간 초과!' : '쟁점이 달라요'); g.note(c.t, c.k.map(k => ISSUES.find(x => x.id === k).name).join(' + '), c.why); }
+      BPF.audio.sfx('stamp'); g.stamp = { ok, t: 0.7 };
       // 버튼 없이 바로 다음 사례로 — 결과·해설은 왼쪽 아래 상자에 잠시 남겨 둔다
       g.prev = { ok, c, chosen, timeout }; g.prevT = 6;
       this.next(g);
     },
     next(g) {
       g.i++; g.pick = {}; g.caseT = PER; g.last = null;
-      if (g.right >= g.goal) { g.finish(true, { achieve: 1, accuracy: g.right / g.actions, bonus: 0.5 * g.timeLeft / 60 + 0.5 * Math.min(1, g.maxCombo / 6) }); return; }
-      if (g.wrongN >= 4) { g.finish(false, { achieve: g.right / g.goal, accuracy: g.right / Math.max(1, g.actions) }, '오분류 4회…'); return; }
+      if (g.right >= g.goal) { g.finish(true, { achieve: 1, accuracy: g.right / g.actions, bonus: 0.5 * Math.min(1, g.timeLeft / 90) + 0.5 * Math.min(1, g.maxCombo / 7) }); return; }
+      if (g.wrongN >= g.miss) { g.finish(false, { achieve: g.right / g.goal, accuracy: g.right / Math.max(1, g.actions) }, `오분류 ${g.miss}회…`); return; }
       if (g.i >= g.deck.length) { g.finish(g.right >= g.goal, { achieve: g.right / g.goal, accuracy: g.right / Math.max(1, g.actions) }, '사례를 모두 봤어요'); return; }
       g.avatar.setState('thinking');
     },
     update(g, dt) {
-      if (g.prevT > 0) g.prevT -= dt;
+      if (g.prevT > 0) g.prevT -= dt; if (g.stamp) { g.stamp.t -= dt; if (g.stamp.t <= 0) g.stamp = null; }
       if (g.reveal > 0) {
         g.reveal -= dt;
         if (g.reveal <= 0 || (g.reveal < 2.2 && (I.key('Space') || I.key('Enter')))) { g.reveal = 0; this.next(g); }
@@ -74,7 +88,7 @@
       }
       if (g.mode === 'real') g.caseT -= dt;
       if (g.caseT <= 0) { this.submit(g, true); return; }
-      for (let k = 0; k < 5; k++) if (I.key('Digit' + (k + 1)) || I.key('Numpad' + (k + 1))) { const id = ISSUES[k].id; g.pick[id] = !g.pick[id]; g.avatar.setState('acting'); BPF.audio.sfx('move'); }
+      for (let k = 0; k < 5; k++) if (I.key('Digit' + (k + 1)) || I.key('Numpad' + (k + 1))) { const id = ISSUES[k].id; this.toggle(g, id); }
       if (I.key('Space')) this.submit(g);
     },
     onTimeUp(g) { g.finish(g.right >= g.goal, { achieve: g.right / g.goal, accuracy: g.right / Math.max(1, g.actions) }, '시간 종료!'); },
@@ -107,7 +121,7 @@
         const x = 30 + k * 196, y = 450;
         const on = !!g.pick[s.id] || (flip && c.k.includes(s.id));
         if (ui.button(ctx, x, y, 180, 92, `${k + 1}. ${s.name}`, { color: on ? s.color : '#c8bfe0', size: s.name.length > 4 ? 18 : 24, focus: !!g.pick[s.id], disabled: flip && !c.k.includes(s.id) && !g.pick[s.id] }) && !flip) {
-          g.pick[s.id] = !g.pick[s.id]; g.avatar.setState('acting');
+          this.toggle(g, s.id);
         }
         BPF.drawImg(ctx, 'et_issue_' + s.id, x - 10, y - 18, 46, 46, { noFallback: true });
         ui.wrap(ctx, s.desc, x + 90, y + 104, 176, { size: 14, align: 'center', color: '#5a4a8b' });
@@ -117,18 +131,23 @@
       if (g.prev && g.prevT > 0) {
         const P = g.prev, ans = P.c.k.map(k => ISSUES.find(s => s.id === k).name).join(' + ');
         ctx.save(); ctx.globalAlpha = Math.min(1, g.prevT);
-        ui.round(ctx, 16, 596, 372, 86, 14, P.ok ? '#eaffe4' : '#ffecec', P.ok ? '#47c46b' : '#ff7a7a', 3);
-        ui.fitWrap(ctx, (P.ok ? '⭕ 정확해요! ' : P.timeout ? '⏱ 시간 초과! ' : '❌ 아쉬워요! ') + '앞 사례 쟁점: ' + ans, 28, 602, 350, 26, { size: 16, weight: 'bold', color: P.ok ? '#2e6a2a' : '#b03040' });
-        ui.fitWrap(ctx, P.c.why, 28, 630, 350, 48, { size: 14, lh: 18, color: '#3a2a6b' });
+        ui.round(ctx, 16, 592, 372, 118, 14, P.ok ? '#eaffe4' : '#ffecec', P.ok ? '#47c46b' : '#ff7a7a', 3);
+        ui.fitWrap(ctx, (P.ok ? '⭕ 정확해요! ' : P.timeout ? '⏱ 시간 초과! ' : '❌ 아쉬워요! ') + '앞 사례 쟁점: ' + ans, 28, 599, 350, 26, { size: 16, weight: 'bold', color: P.ok ? '#2e6a2a' : '#b03040' });
+        ui.fitWrap(ctx, P.c.why, 28, 626, 350, 80, { size: 15, lh: 20, color: '#3a2a6b' });
         ctx.restore();
       }
-      // 진행
-      for (let k = 0; k < 10; k++) {
-        const done = k < g.i || (k === g.i && flip);
-        ctx.fillStyle = k < g.i ? '#9a8acc' : k === g.i ? '#ffb648' : '#e0d8f0';
-        ctx.beginPath(); ctx.arc(700 + k * 30, 652, 10, 0, 7); ctx.fill(); ctx.strokeStyle = '#3a2a6b'; ctx.lineWidth = 2; ctx.stroke();
+      // 진행: 정확히 판정한 사례 수
+      ui.text(ctx, `정확한 판정 ${g.right} / ${g.goal}`, 835, 626, { size: 19, color: '#7a4a00' });
+      const gp = Math.min(32, 290 / g.goal);
+      for (let k = 0; k < g.goal; k++) {
+        ctx.fillStyle = k < g.right ? '#47c46b' : '#efe8f8'; ctx.beginPath(); ctx.arc(835 - (g.goal - 1) * gp / 2 + k * gp, 656, 11, 0, 7); ctx.fill(); ctx.strokeStyle = '#3a2a6b'; ctx.lineWidth = 2.5; ctx.stroke();
+        if (k < g.right) ui.text(ctx, '✔', 835 - (g.goal - 1) * gp / 2 + k * gp, 657, { size: 13, color: '#fff' });
       }
-      ui.text(ctx, `연속 ${g.streak}`, 850, 682, { size: 16, color: '#c2185b' });
+      if (g.streak >= 2) ui.text(ctx, `${g.streak}번 연속 정확!`, 835, 690, { size: 18, color: '#c2185b' });
+      if (g.stamp) { // 판정 도장
+        const k = 1 - g.stamp.t / 0.7, sc = k < 0.25 ? 2.2 - k * 4.8 : 1; ctx.save(); ctx.globalAlpha = Math.min(1, g.stamp.t * 3); ctx.translate(800, 300); ctx.rotate(-0.22); ctx.scale(sc, sc);
+        ctx.lineWidth = 8; ctx.strokeStyle = g.stamp.ok ? '#2e9e4a' : '#d23c55'; ctx.beginPath(); ctx.arc(0, 0, 56, 0, 7); ctx.stroke(); ui.text(ctx, g.stamp.ok ? '정확' : '다시', 0, 2, { size: 38, color: g.stamp.ok ? '#2e9e4a' : '#d23c55' }); ctx.restore();
+      }
     }
   });
 })();

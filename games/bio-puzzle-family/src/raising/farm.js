@@ -14,7 +14,7 @@
     enter(p) {
       this.back = p.back || 'village';
       const d = BPF.save.data;
-      this.cur = d.companionId || BPF.save.adoptedPets()[0];
+      this.cur = (p.pet && d.pets[p.pet] && d.pets[p.pet].adopted) ? p.pet : d.companionId || BPF.save.adoptedPets()[0];
       this.hop = 0; this.say = null; this.evo = null; this.pickTab = !!p.pickTab; this.pose = null; this.idle = 0; this.edit = false; this.drag = null;
       BPF.audio.bgm('farm');
       if (!this.cur) { BPF.go('adopt', { back: 'farm' }); }
@@ -37,9 +37,15 @@
         else BPF.toast(r.msg, '#7a5a2a');
         return;
       }
-      BPF.toast(r.msg, r.soft ? '#7a5a8a' : '#2e8a3a');
+      if (r.soft) BPF.toast(r.msg, '#7a5a8a');
+      else { // 오른 수치를 동물 위에 띄운다
+        const A = BPF.progress.ACTIONS[a], nm = { love: '애정', health: '건강', charm: '매력', know: '지식' };
+        ui.floatText(330, 260, `${nm[A.stat]} +${A.amt}`, '#fff59d', 30);
+        if (A.extra) ui.floatText(430, 310, `애정 +${A.extra.love}`, '#ffc0dc', 24);
+        if (A.xp) ui.floatText(430, 310, `XP +${A.xp}`, '#d9c6ff', 24);
+      }
       this.hop = 0.6; this.say = { text: BPF.pick(SAY[a]), t: 1.6 }; this.pose = { k: ACT_POSE[a], t: 1.8 }; this.idle = 0;
-      BPF.audio.sfx(a === 'pet' ? 'pop' : 'ok');
+      BPF.audio.sfx(a === 'pet' ? 'pet' : 'ok');
       ui.burst(320, 380, a === 'pet' ? '#ff8fd0' : a === 'feed' ? '#9dff8a' : a === 'study' ? '#7be0ff' : '#ffd84d', 16, { star: a !== 'feed' });
     },
     /* 장식 배치 모드: 상점에서 산 장식을 끌어다 방에 놓기 */
@@ -98,7 +104,7 @@
       const D = BPF_DATA.pets[e.id], pet = BPF.save.data.pets[e.id];
       if (e.to === 5) {
         ui.alert(`${pet.name}의 엔딩`, D.ending + '\n\n(도서관에서 엔딩 앨범을 다시 볼 수 있어요)', () => BPF.go('album', { back: 'farm', pet: e.id, ending: true }));
-      } else BPF.toast(`${pet.name}이(가) ${e.to}단계 「${D.stages[e.to - 1]}」(으)로 성장했어요!`, '#c2185b');
+      } else BPF.toast(`${BPF.progress.josa(pet.name, '이', '가')} ${e.to}단계 「${D.stages[e.to - 1]}」(으)로 성장했어요!`, '#c2185b');
       // 다음 진화에 필요한 전용 의뢰 게임이 잠겨 있으면 바로 열어 준다
       const opened = BPF.save.ensureUnlocks();
       if (opened.length) setTimeout(() => BPF.toast('🔓 새 미니게임이 열렸어요: ' + opened.map(g => BPF_DATA.games.find(G => G.id === g).short).join(', '), '#2e7d32'), 1800);
@@ -121,7 +127,7 @@
         const can = adopted.length < slots;
         if (ui.button(ctx, x, 78, 180, 48, can ? '+ 새 입양' : `🔒 입양 슬롯 ${slots}`, { color: '#ff5fa0', size: 17, disabled: !can })) BPF.go('adopt', { back: 'farm' });
       }
-      if (this.pickTab) ui.text(ctx, '◀ 탭을 눌러 고른 뒤 [동행하기]', 20 + Math.min(4, adopted.length + 1) * 190 + 10, 102, { size: 15, align: 'left', color: '#c2185b' });
+      if (this.pickTab) ui.text(ctx, '◀ 이름을 눌러 고른 뒤 [동행하기]', 20 + Math.min(4, adopted.length + 1) * 190 + 10, 102, { size: 15, align: 'left', color: '#c2185b' });
       // 방
       const RX = 20, RY = 136, RW = 620, RH = 430;
       const rg = ctx.createLinearGradient(0, RY, 0, RY + RH);
@@ -164,7 +170,7 @@
       const petRect = { x: RX + RW / 2 - 140, y: RY + RH - 40 - size, w: 280, h: size };
       if (this.edit) this.drawEdit(ctx, d, list, RX, RY, RW, RH);
       else if (ui.hit(petRect) && !this.evo) { I.consume(); this.act('pet'); }
-      if (!this.evo && ui.button(ctx, RX + 12, RY + 12, 158, 40, this.edit ? '✔ 배치 끝' : '🪑 장식 배치', { color: this.edit ? '#47c46b' : '#ff9a4d', size: 16, focus: this.edit })) {
+      if (!this.evo && ui.button(ctx, RX + 12, RY + 12, 158, 40, this.edit ? '✔ 배치 끝' : '장식 배치', { color: this.edit ? '#47c46b' : '#ff9a4d', size: 16, focus: this.edit })) {
         this.edit = !this.edit; this.drag = null; BPF.save.write('decor');
         if (this.edit) BPF.toast('아래 상자에서 장식을 끌어 방에 놓아요. 놓은 장식을 상자로 끌면 치워요.');
       }
@@ -178,9 +184,9 @@
       ui.text(ctx, pet.name, PX + 24, PY + 32, { size: 30, align: 'left', color: D.color, outline: '#3a2a6b', ow: 4 });
       ui.text(ctx, `${D.kind} · ${pet.stage}단계 「${D.stages[pet.stage - 1]}」`, PX + 24, PY + 66, { size: 17, align: 'left', color: '#5a4a8b' });
       BPF.drawImg(ctx, `pet_${id}_${pet.stage}`, PX + PW - 90, PY + 10, 76, 76);
-      const nextXp = pet.stage < 5 ? BPF_DATA.growth[pet.stage + 1].xp : 1100;
+      const nextXp = pet.stage < 5 ? BPF_DATA.growth[pet.stage + 1].xp : BPF.progress.MAX_XP;
       ui.text(ctx, 'XP', PX + 24, PY + 99, { size: 16, align: 'left' });
-      ui.gauge(ctx, PX + 60, PY + 88, PW - 90, 22, pet.xp, nextXp, '#a07bff', `${pet.xp} / ${nextXp}`);
+      ui.gauge(ctx, PX + 60, PY + 88, PW - 90, 22, Math.min(pet.xp, nextXp), nextXp, '#a07bff', `${pet.xp} / ${nextXp}`);
       STAT.forEach(([k, nm, c], i) => {
         const y = PY + 118 + i * 30;
         ui.text(ctx, nm, PX + 24, y + 11, { size: 16, align: 'left' });
@@ -190,23 +196,21 @@
       const ev = BPF.progress.evolveCheck(id);
       if (pet.stage < 5) {
         ui.text(ctx, `▶ ${pet.stage + 1}단계 성장 조건`, PX + 24, PY + 252, { size: 16, align: 'left', color: '#7b3fd6' });
-        // 짧은 조건은 2칸씩, 긴 임무 조건은 한 줄 전체 (글자가 겹치지 않게)
-        const shortI = ev.items.filter(it => it.text.length <= 14), longI = ev.items.filter(it => it.text.length > 14);
-        const rowsN = Math.ceil(shortI.length / 2);
-        const line = (it, x, y, w) => {
-          ctx.save(); ui.path(ctx, x, y - 10, w, 22, 4); ctx.clip();
-          ui.text(ctx, (it.done ? '✅ ' : '⬜ ') + it.text, x, y, { size: 14, align: 'left', color: it.done ? '#2e6a2a' : '#5a4a8b', weight: it.done ? 'bold' : 'normal' });
-          ctx.restore();
-        };
-        shortI.forEach((it, i) => line(it, PX + 24 + (i % 2) * 280, PY + 274 + Math.floor(i / 2) * 22, 276));
-        longI.forEach((it, i) => line(it, PX + 24, PY + 274 + (rowsN + i) * 22, PW - 48));
-        if (ui.button(ctx, PX + PW - 214, PY + 356, 196, 56, ev.ok ? '✨ 성장하기!' : '조건 미달', { color: '#ff5fa0', size: 20, disabled: !ev.ok, focus: ev.ok })) this.startEvo();
+        const shortI = ev.items.filter(it => it.k !== 'mission'), longI = ev.items.filter(it => it.k === 'mission');
+        const line = (it, x, y, w) => ui.text(ctx, (it.done ? '✅ ' : '⬜ ') + it.text, x, y, { size: 16, maxW: w, align: 'left', color: it.done ? '#2e6a2a' : '#5a4a8b' });
+        shortI.forEach((it, i) => line(it, PX + 24 + (i % 3) * 188, PY + 278 + Math.floor(i / 3) * 24, 182));
+        longI.forEach(it => {
+          line(it, PX + 24, PY + 330, it.done ? PW - 48 : PW - 150);
+          // 임무 게임으로 바로 가기
+          if (!it.done && BPF.save.isUnlocked(it.game) && ui.button(ctx, PX + PW - 116, PY + 312, 98, 36, '도전 ▶', { color: '#ff9a4d', size: 17, r: 12 })) BPF.go('play', { id: it.game });
+        });
+        if (ui.button(ctx, PX + PW - 214, PY + 356, 196, 56, ev.ok ? '성장하기!' : '아직 준비 중', { color: '#ff5fa0', size: 20, disabled: !ev.ok, focus: ev.ok })) this.startEvo();
       } else {
         ui.text(ctx, '🌟 최종 단계 달성! 엔딩 앨범이 열렸어요.', PX + 24, PY + 320, { size: 18, align: 'left', color: '#c2185b' });
         if (ui.button(ctx, PX + PW - 214, PY + 356, 196, 56, '엔딩 보기', { color: '#ffb648', size: 20 })) BPF.go('album', { back: 'farm', pet: id, ending: true });
       }
-      if (d.companionId !== id) { if (ui.button(ctx, PX + 24, PY + 366, 180, 48, '동행하기 ★', { color: '#3f8cff', size: 18, focus: this.pickTab })) { d.companionId = id; BPF.save.write('companion'); BPF.toast(`이제 ${pet.name}이(가) 함께 다녀요! 미니게임 경험치도 ${pet.name}에게 가요.`); this.pickTab = false; } }
-      else ui.text(ctx, '★ 함께 다니는 중', PX + 30, PY + 390, { size: 17, align: 'left', color: '#3f8cff' });
+      if (d.companionId !== id) { if (ui.button(ctx, PX + 24, PY + 366, 180, 48, '동행하기 ★', { color: '#3f8cff', size: 18, focus: this.pickTab })) { d.companionId = id; BPF.save.write('companion'); BPF.toast(`이제 ${BPF.progress.josa(pet.name, '이', '가')} 함께 다녀요! 미니게임 경험치도 가장 많이 받아요.`); this.pickTab = false; } }
+      else ui.text(ctx, pet.stage >= 5 ? '★ 다 자랐어요! 다른 친구와 동행하면 경험치를 더 받아요' : '★ 함께 다니는 중 (경험치 100%)', PX + 24, PY + 390, { size: 17, maxW: 350, align: 'left', color: '#3f8cff' });
       // 행동 버튼 — 미니게임에서 얻은 재료를 써서 돌봄
       ACT.forEach((a, i) => {
         const A = BPF.progress.ACTIONS[a];
@@ -214,12 +218,12 @@
         const have = A.res ? (d.res[A.res] || 0) : null;
         if (ui.button(ctx, x, y, 236, 72, `${i + 1}. ${ACT_LABEL[a]}`, { color: have === 0 ? '#b8b0c8' : ACT_COLOR[a], size: 22, icon: ACT_ICON[a] })) this.act(a);
         const nm = { love: '애정', health: '건강', charm: '매력', know: '지식' };
-        ui.text(ctx, A.res ? `${A.resName} ${have}개 보유 · 1개 사용` : '무료 (애정 20까지)', x + 118, y + 90, { size: 14, color: have === 0 ? '#b03040' : '#2e6a2a' });
-        ui.text(ctx, `${nm[A.stat]} +${A.amt}${A.xp ? ' · XP +' + A.xp : ''}${A.extra ? ' · 애정 +' + A.extra.love : ''}`, x + 118, y + 108, { size: 13, color: '#7a6a99', weight: 'normal' });
+        ui.text(ctx, A.res ? `${A.resName} ${have}개 보유 · 1개 사용` : '무료 (애정 20까지)', x + 118, y + 90, { size: 16, color: have === 0 ? '#b03040' : '#2e6a2a' });
+        ui.text(ctx, `${nm[A.stat]} +${A.amt}${A.xp ? ' · XP +' + A.xp : ''}${A.extra ? ' · 애정 +' + A.extra.love : ''}`, x + 118, y + 111, { size: 15, color: '#7a6a99', weight: 'normal' });
       });
       ui.round(ctx, 1020, 584, 240, 128, 16, '#fff6c8', '#3a2a6b', 3);
-      ui.wrap(ctx, '재료는 미니게임을 클리어하면 얻어요!', 1140, 594, 220, { size: 15, align: 'center', weight: 'bold', color: '#7a4a00' });
-      if (ui.button(ctx, 1040, 646, 200, 52, '미니게임 하러 가기', { color: '#ff5fa0', size: 16 })) BPF.go('gamecenter');
+      ui.wrap(ctx, '재료는 미니게임을 클리어하면 얻어요!', 1140, 592, 220, { size: 16, lh: 21, align: 'center', weight: 'bold', color: '#7a4a00' });
+      if (ui.button(ctx, 1040, 646, 200, 52, '미니게임 하러 가기', { color: '#ff5fa0', size: 18 })) BPF.go('gamecenter');
       if (this.evo) this.drawEvo(ctx);
       ui.drawParticles(ctx, 1 / 60);
       ui.drawModal(ctx, 1 / 60);
@@ -235,7 +239,7 @@
       if (bimg) { ctx.save(); ctx.translate(640, 400); ctx.rotate(-t * 0.6); const bs = 360 + Math.min(1, t) * 260; ctx.globalAlpha = Math.min(1, t * 1.5) * 0.9; ctx.drawImage(bimg, -bs / 2, -bs / 2, bs, bs); ctx.restore(); }
       const morph = BPF.clamp((t - 0.6) / 1.8, 0, 1);
       // 깜빡이며 교대
-      const showNew = morph > 0.5 ? Math.random() < morph : Math.random() < morph * 0.6;
+      const showNew = Math.sin(t * (3 + morph * 9)) > 0.4 - morph; // 점점 빨라지며 모습이 바뀐다(심한 깜빡임은 피함)
       const size = 300 + morph * 80;
       if (t < 2.6) BPF.drawPet(ctx, e.id, showNew ? e.to : e.from, 640, 560, size, { silhouette: true, silColor: '#ffffff' });
       else {

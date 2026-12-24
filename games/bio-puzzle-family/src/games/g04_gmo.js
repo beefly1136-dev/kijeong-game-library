@@ -23,7 +23,7 @@
       reviews: ['알레르기·독성 검사 (사람 건강)', '기존 옥수수와 성분 비교', '재배 지역 생태계 교란 영향 평가'] },
     { id: 'tomato', who: 'shop', crop: '토마토', img: 'gm_crop_tomato_trouble', done: 'gm_crop_tomato',
       req: '토마토가 유통 중에 너무 빨리 물러져서 버려지는 양이 많아요.',
-      traits: ['소비 기한을 늘리는 성질(천천히 물러짐)', '잎이 커지는 성질', '씨앗이 없어지는 성질'], trait: 0,
+      traits: ['소비 기한을 늘리는 성질', '잎이 커지는 성질', '씨앗이 없어지는 성질'], trait: 0,
       gene: '열매를 무르게 하는 효소의 작용을 줄이는 유전자',
       results: ['토마토가 영원히 썩지 않는다', '토마토가 이전보다 천천히 물러진다', '토마토 맛이 반드시 좋아진다'], result: 1,
       reviews: ['기존 토마토와 성분 비교 (예상하지 못한 변화 확인)', '알레르기·독성 검사', '표시 기준과 규제 심사 확인'] },
@@ -48,7 +48,7 @@
   BPF.defineGame('g04', {
     timeLimit: 150, bg: ['#e6dcff', '#bfe0ff'], bgKey: 'bg_lab2',
     init(g) {
-      g.queue = BPF.shuffle(CASES).slice(0, 3); g.ci = 0; g.done = 0; g.errors = 0; g.feedback = '';
+      g.goal = g.goalOf(3); g.queue = BPF.shuffle(CASES).slice(0, 3); g.ci = 0; g.done = 0; g.errors = 0; g.maxErr = g.tries(6); g.feedback = '';
       this.loadCase(g);
     },
     loadCase(g) {
@@ -61,7 +61,7 @@
       g.reviews = BPF.shuffle(rv); g.sel = {}; g.drag = null;
       g.feedback = '의뢰를 읽고 목표 형질을 골라요.'; g.avatar.setState('thinking');
     },
-    hud(g) { return `연구 ${g.done}/3 · 오답 ${g.errors}/4`; },
+    hud(g) { return `연구 ${g.done}/${g.goal} · 오답 ${g.errors}/${g.maxErr}`; },
     demoSetup(g) { g.queue = [CASES[0], CASES[2], CASES[1]]; g.ci = 0; this.loadCase(g); },
     demo(g) {
       const X = 370, Y = 100, W = 630, H = 500;
@@ -79,15 +79,16 @@
     },
     wrong(g, why, x, y) {
       g.errors++; g.actions++; g.feedback = '❌ ' + why;
+      const c = g.c; g.note([`${c.crop}: "${c.req}" 어떤 형질이 필요할까?`, `${c.crop}의 목표 형질을 만드는 유전자는?`, `${c.crop} 연구에서 실제로 기대할 수 있는 효과는?`, 'GMO를 이용하기 전에 해야 할 검토는?'][g.step], [c.traits[c.trait], c.gene, c.results[c.result], c.reviews[0]][g.step], why);
       g.mistake(x || 600, y || 300, '다시 생각해 봐요');
-      if (g.errors >= 4) g.finish(false, { achieve: (g.done + g.step / 4) / 3, accuracy: g.good / Math.max(1, g.actions) }, '오답 4회…');
+      if (g.errors >= g.maxErr) g.finish(false, { achieve: Math.min(0.95, (g.done + g.step / 4) / g.goal), accuracy: g.good / Math.max(1, g.actions) }, `오답 ${g.maxErr}회…`);
     },
     right(g, msg, x, y) {
       g.actions++; g.success(STEP_PTS[g.step], x || 600, y || 300);
       g.feedback = '✅ ' + msg; g.step++;
       if (g.step === 4) {
-        g.done++; g.flash = 0.25;
-        if (g.done >= 3) { g.finish(true, { achieve: 1, accuracy: g.good / g.actions, bonus: 0.5 * g.timeLeft / 100 + 0.5 * (g.errors === 0 ? 1 : 0.4) }); return; }
+        g.done++; g.flash = 0.25; BPF.audio.sfx('unlock'); ui.confetti(24, 380, 990);
+        if (g.done >= g.goal) { g.finish(true, { achieve: 1, accuracy: g.good / g.actions, bonus: 0.5 * Math.min(1, g.timeLeft / 90) + 0.5 * (g.errors === 0 ? 1 : 0.4) }); return; }
         g.nextT = 1.6;
       } else g.avatar.setState('thinking');
     },
@@ -102,11 +103,11 @@
       if (picked.length < 2) { this.wrong(g, '안전성 검토가 부족해요! 알맞은 검토를 2가지 이상 골라야 연구를 완료할 수 있어요.', 600, 400); return; }
       this.right(g, `${g.c.crop} 연구 완료! 독성·알레르기·성분·환경 영향을 따로 검토했어요.`, 600, 400);
     },
-    onTimeUp(g) { g.finish(false, { achieve: (g.done + g.step / 4) / 3, accuracy: g.good / Math.max(1, g.actions) }, '시간 종료!'); },
+    onTimeUp(g) { g.finish(false, { achieve: Math.min(0.95, (g.done + g.step / 4) / g.goal), accuracy: g.good / Math.max(1, g.actions) }, '시간 종료!'); },
     draw(g, ctx) {
       const c = g.c;
       // 왼쪽: 의뢰·작물
-      ui.panel(ctx, 20, 100, 330, 600, { title: `의뢰 ${g.ci + 1} / 3` });
+      ui.panel(ctx, 20, 100, 330, 600, { title: `의뢰 ${g.ci + 1} / ${g.goal}` });
       // 의뢰인: 마을 사람이 말풍선으로 부탁한다
       const N = BPF_DATA.npcs.find(n => n.id === c.who) || BPF_DATA.npcs[0];
       const bob = Math.sin(BPF.time * 2.4) * 2;
@@ -126,7 +127,8 @@
       ui.round(ctx, slot.x, slot.y, slot.w, slot.h, 14, g.step >= 2 ? '#d7ffd2' : (g.drag ? '#fff3a8' : '#efe6ff'), '#3a2a6b', 3);
       ctx.save(); ctx.setLineDash([6, 5]); ui.round(ctx, slot.x + 6, slot.y + 6, slot.w - 12, slot.h - 12, 10, null, '#7b5cff', 2); ctx.restore();
       if (g.step >= 2) ui.wrap(ctx, '🧬 ' + c.gene, slot.x + slot.w / 2, slot.y + 12, slot.w - 24, { size: 14, align: 'center', weight: 'bold', color: '#2e6a2a' });
-      else ui.text(ctx, '🧬 유전자 카드를 여기로', slot.x + slot.w / 2, slot.y + slot.h / 2, { size: 16, color: '#7b5cff' });
+      else if (g.step === 1) { const k = Math.abs(Math.sin(BPF.time * 4)); ui.round(ctx, slot.x - 3, slot.y - 3, slot.w + 6, slot.h + 6, 17, null, `rgba(255,122,0,${0.3 + k * 0.6})`, 5); ui.text(ctx, '여기로 끌어 놓기 (또는 카드 클릭)', slot.x + slot.w / 2, slot.y + slot.h / 2, { size: 16, color: '#c25a00', maxW: slot.w - 20 }); }
+      else ui.text(ctx, '🧬 유전자 카드 자리', slot.x + slot.w / 2, slot.y + slot.h / 2, { size: 16, color: '#7b5cff' });
       // 단계 표시
       STEPS.forEach((s, i) => {
         const x = 29 + i * 80, y = 590;
@@ -147,7 +149,7 @@
           }
         });
       } else if (g.step === 1) {
-        ui.text(ctx, `목표 형질 「${c.traits[c.trait]}」을 만드는 카드를 왼쪽 슬롯으로 끌어 놓아요`, X + W / 2, Y + 40, { size: 17 });
+        ui.text(ctx, `목표 형질 「${c.traits[c.trait]}」에 맞는 유전자 카드를 골라요`, X + W / 2, Y + 42, { size: 20, maxW: W - 50 });
         g.genes.forEach((gn, i) => {
           const cx = X + 20 + (i % 3) * 200, cy = Y + 70 + Math.floor(i / 3) * 200;
           const r = { x: cx, y: cy, w: 190, h: 186 };
@@ -203,7 +205,7 @@
     drawGene(ctx, gn, r, hov) {
       ui.round(ctx, r.x, r.y + (hov ? -4 : 0), r.w, r.h, 16, hov ? '#fff8d0' : '#ffffff', '#3a2a6b', 3);
       BPF.drawImg(ctx, 'gm_gene_card', r.x + r.w / 2 - 26, r.y + 8 + (hov ? -4 : 0), 52, 64, { noFallback: true });
-      ui.wrap(ctx, gn.t, r.x + r.w / 2, r.y + 80 + (hov ? -4 : 0), r.w - 20, { size: 15, align: 'center', weight: 'bold', lh: 21 });
+      ui.fitWrap(ctx, gn.t, r.x + r.w / 2, r.y + 78 + (hov ? -4 : 0), r.w - 22, 100, { size: 17, align: 'center', weight: 'bold', lh: 23, valign: 'middle' });
     }
   });
 })();

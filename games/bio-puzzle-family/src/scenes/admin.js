@@ -5,7 +5,7 @@
   const BPF = window.BPF, ui = BPF.ui, I = BPF.Input;
   BPF.ADMIN_PW = 'tech30';
   const PETS = ['lulu', 'coco', 'tani', 'bibi'];
-  const PET_NAME = { lulu: '루루', coco: '코코', tani: '타니', bibi: '비비' };
+  const PET_NAME = { lulu: '루루', coco: '코코', tani: '탄이', bibi: '비비' };
 
   BPF.scenes.admin = {
     enter(p) {
