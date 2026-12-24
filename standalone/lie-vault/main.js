@@ -12,6 +12,8 @@
   }
   acts.host = () => Host.open(null); acts.resume = () => Host.open(Host.saved()); acts.solo = () => Host.open(null, true);
   window.Main = { home };
-  if (params.has('local') && parent !== window) Player.join('', '나', true);
+  /* LV_PREVIEW, LV_STUDENT: 기기 없이 보는 미리보기에서만 쓴다 */
+  if (window.LV_PREVIEW) Host.open(null, true);
+  else if ((params.has('local') || window.LV_STUDENT) && parent !== window) Player.join('', '나', true);
   else { const sv = Host.saved(), st = SS.get('stu'); if (!room && sv && SS.get('host') === sv.room) Host.open(sv); else if (st && (!room || room === st.room)) Player.join(st.room, st.name); else home(); }
 })();

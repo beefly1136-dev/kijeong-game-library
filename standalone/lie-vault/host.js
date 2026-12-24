@@ -24,7 +24,7 @@
     else G = E.create(solo ? {} : LS.get('set'));
     if (!solo) SS.set('host', room);
     document.body.className = 'is-host' + (solo ? ' solo' : '');
-    $('#app').innerHTML = `<div class="stage"><div id="bg"></div><div class="veil"></div><header id="top"></header><main id="scene"></main></div>${solo ? '<aside><p>학생 기기</p><iframe name="s1" title="학생 기기 화면" src="?local"></iframe></aside>' : ''}<nav id="bar"></nav>`;
+    $('#app').innerHTML = `<div class="stage"><div id="bg"></div><div class="veil"></div><header id="top"></header><main id="scene"></main></div>${solo ? '<aside><p>학생 기기</p><iframe name="s1" title="학생 기기 화면" src="' + (window.LV_PREVIEW ? 'student.html' : '?local') + '"></iframe></aside>' : ''}<nav id="bar"></nav>`;
     if (solo) addBots(11);
     clock(); idle(); push(); if (sv) toast('이어서 열었습니다. 학생들이 다시 연결되면 계속을 누르세요.');
   }
@@ -199,7 +199,7 @@
   }
   const chg = f => (v, b) => { if (!G) return; f(v, b); push(); settings(); };
   Object.assign(acts, {
-    next: () => G && next(), back: () => back(), pause: () => pause(), leave: () => { location.href = location.pathname; }, set: () => settings(), tab: v => { tab = +v; settings(); },
+    next: () => G && next(), back: () => back(), pause: () => pause(), leave: () => { if (window.LV_PREVIEW) location.reload(); else location.href = location.pathname; }, set: () => settings(), tab: v => { tab = +v; settings(); },
     skip: () => round(false), mute: () => { S.toggle(); bar(); }, voice: () => { voice = !voice; speak(voice ? briefing(E.plan(G))[G.beat].say : ''); bar(); },
     bot: chg(v => addBots(Math.min(+v, E.MAX - G.order.length))), nobot: chg(() => E.list(G).filter(p => p.bot).forEach(p => E.removePlayer(G, p.id))),
     rest: chg(v => { const p = G.players[v]; if (p) p.rest = !p.rest; }), kick: chg(v => E.removePlayer(G, v)), tog: chg(k => { G.set[k] = !G.set[k]; keep(); }),
