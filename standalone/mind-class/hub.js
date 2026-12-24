@@ -29,7 +29,7 @@
   const saved = () => { const s = LS.get('host'); return s && now() - s.at < 8 * 3600e3 ? s : null; };
   function home(msg, r) {
     closeGame(); sheet(''); document.body.className = 'is-home'; const sv = !qroom && saved();
-    view(`${slabs()}<main class="home"><h1>심리전 교실</h1><p class="lead">반 전체가 함께하는 심리전 게임 세 가지</p>
+    view(`${slabs()}<main class="home"><h1>더 딜레마</h1><p class="lead">지킬까, 어길까. 믿을까, 의심할까</p>
       ${only ? '' : `<form id="f"><h2>${qroom ? '이름을 적고 들어오세요' : '학생'}</h2><div class="row">${qroom ? '' : `<label>방 번호<input id="fr" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(r || '')}"></label>`}<label>이름<input id="fn" maxlength="8" autocomplete="off" value="${esc(LS.get('name') || '')}"></label><button class="go">입장</button></div></form>`}
       <p class="err" role="alert">${esc(msg || '')}</p>
       ${qroom ? '' : `<section><h2>${only ? '미리보기' : '선생님'}</h2><div class="row">${sv && !only ? `<button data-a="resume">방 ${sv.room} 이어서 열기</button>` : ''}${only ? '' : '<button data-a="setup">방 만들기</button>'}<button data-a="solo">혼자 해 보기</button></div></section>`}</main>`);
