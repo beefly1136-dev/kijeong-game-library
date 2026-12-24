@@ -7,6 +7,6 @@ const n=await p.evaluate(()=>briefing().length);for(let i=0;i<n;i++){await p.wai
 // 이전 설명: 연습 도중 설명으로 돌아가고, 한 장면씩 되돌아가며 더빙이 다시 나온다
 await p.waitForTimeout(500);await take();await p.click('[data-a=review]');for(let i=n-1;i>=0;i--){await p.waitForTimeout(1050);const s=await take(),t=await p.innerText('.cap p'),g=await p.evaluate(()=>[Host.state().phase,Host.state().beat]);if(g[0]!=='brief'||g[1]!==i||s.length!==1||(s[0]!==`b${i}.mp3`&&s[0].replace(/\s/g,'')!==t.replace(/\s/g,'')))bad.push(['뒤로',i,g,s]);if(i)await p.click('[data-a=back]')}
 if(!await p.locator('[data-a=back]').isDisabled())bad.push('첫 장면에서 이전이 눌린다');for(let i=0;i<n;i++)await next();
-const first=await p.evaluate(()=>Host.state().phase);for(const k of ['seat','claim','doubt','reveal','pdone'].slice(first==='claim'?1:0)){await p.waitForTimeout(600);const s=await take(),w=await p.evaluate(k=>[Host.state().phase,PRACTICE[k]],k);if(w[0]!==k||s.length!==1||(s[0]!==k+'.mp3'&&s[0]!==w[1]))bad.push([k,w,s]);await next()}
+for(const k of ['claim','doubt','reveal','pdone']){await p.waitForTimeout(600);const s=await take(),w=await p.evaluate(k=>[Host.state().phase,PRACTICE[k]],k);if(w[0]!==k||s.length!==1||(s[0]!==k+'.mp3'&&s[0]!==w[1]))bad.push([k,w,s]);await next()}
 await p.waitForTimeout(700);await next();await p.waitForTimeout(700);const real=await take();if(real.length)bad.push(['실제 라운드',real]);
-console.log('설명',n,'장면 + 연습 5장면 | 어긋남',JSON.stringify(bad),'| 오류',err);await b.close();process.exit()});
+console.log('설명',n,'장면 + 연습 4장면 | 어긋남',JSON.stringify(bad),'| 오류',err);await b.close();process.exit()});

@@ -29,25 +29,26 @@ if name=='doubt':   # 의심: 한 사람에게 조명이 쏟아지고 코인이 
     for sx,n in((-1.15,5),(1.15,3)):
         for i in range(n): coin((sx+rnd.uniform(-.02,.02),-.75+rnd.uniform(-.02,.02),i*.075),.34,.07,rot=(0,0,rnd.random()*3))
     coin((0,-1.35,0),.34,.07); fog(.018,34); spot((0,.2,8),(0,.5,.5),4200,20,.35,radius=.12); area((-6.5,2.5,4),(0,.5,1),2,420,(.35,.6,1)); area((6.5,2.5,4),(0,.5,1),2,420,(.35,.6,1)); area((0,-5,3),(0,-.8,0),2.5,60); cam((0,-6,1.7),(0,.1,.95),42,2.8,(0,-.6,.6))
-if name in('lie','truth'):
-    top(); surf(); room(True,0); L=name=='lie'; pawn((1.45,.5,0),M.bone if not L else M.black,1.7); safe((-.75,.3,0),1.25,104,math.radians(10),gems=3 if L else 9)
-    if L: spot((1.4,-1.5,7),(1.4,.4,.9),1900,26,.4,(1,.05,.06),.15); area((7,2,3.6),(1.4,.4,1),1.6,520,(1,.08,.1)); area((-3.5,-3,3),(-.7,0,.7),1.3,110)
-    else:
-        spot((1.4,-1.5,7),(1.4,.4,.9),1500,26,.4,radius=.15); area((7,2,3.6),(1.4,.4,1),1.6,520,(.4,.7,1)); area((-3.5,-3,3),(-.7,0,.7),1.3,130); rnd=random.Random(3)
-        for sx,sy,n in((2.6,-.4,7),(3.2,.1,4),(2.2,-1.1,2)):
-            for i in range(n): coin((sx+rnd.uniform(-.02,.02),sy,i*.075),.32,.07,rot=(0,0,rnd.random()*3))
-    p=D.lights.new('in','POINT'); p.energy=26; p.color=(.5,.82,1); p.shadow_soft_size=.1; o=D.objects.new('in',p); bpy.context.collection.objects.link(o); o.location=(-.72,0,1.25)
-    fog(.015,34); area((0,7,4),(0,0,.8),4,300,(.3,.5,1)); cam((0,-6.6,1.75),(.35,.2,.95),42,3.2,(0,0,.8))
-if name=='twin':
-    top(); surf(); room(True,0); safe((-1.15,.2,0),1.3,0,math.radians(8)); safe((1.15,.2,0),1.3,0,math.radians(-8)); fog(.016,34); spot((-1.1,-2.4,6),(-1.1,0,.8),1500,26,.4,radius=.15); spot((1.1,-2.4,6),(1.1,0,.8),1500,26,.4,radius=.15); area((0,6,4),(0,0,.8),4,420,(.3,.55,1)); cam((0,-6.4,1.7),(0,.1,.85),42,4)
 if name=='podium':
     top(); room(True,0); surf()
     for x,h,m in((0,1.25,M.bone),(-1.7,.8,M.black),(1.7,.5,M.black)): lathe('pd',[(0,0),(.72,0),(.72,h-.05),(.67,h),(0,h)],M.stone,(x,0,0),128); lathe('pt',[(.725,h-.12),(.735,h-.11),(.735,h-.08),(.725,h-.07)],M.chrome,(x,0,0),128); pawn((x,0,h),m,1.25)
     ring(5.2,1.3); fog(.035,34); spot((0,-1,9),(0,0,1.6),4200,18,.5,radius=.15); spot((-1.7,-2,8),(-1.7,0,1),1200,16,.5); spot((1.7,-2,8),(1.7,0,1),1200,16,.5); area((0,7,4),(0,0,1.5),5,520,(.3,.55,1)); cam((0,-8.2,1.7),(0,0,1.75),40,5,(0,0,1.8))
+if name=='duel':   # 마주 선 두 사람과 각자의 금고
+    top(); surf(); room(True,0)
+    for sx,m in((-1,M.bone),(1,M.black)): pawn((sx*2.35,.55,0),m,1.9); safe((sx*1.02,-.35,0),.92,0,math.radians(-sx*24))
+    fog(.02,34); spot((-2.4,-2.2,7.5),(-2.1,.3,.9),1900,24,.4,radius=.14); spot((2.4,-2.2,7.5),(2.1,.3,.9),2300,24,.4,(.6,.8,1),.14); area((-7,3,4),(-2,.4,1),2,330,(.35,.6,1)); area((7,3,4),(2,.4,1),2,430,(.35,.6,1)); area((0,8,4),(0,0,1),3,300,(.3,.55,1)); area((0,-5,2.6),(0,0,.6),2,60); cam((0,-7.6,1.6),(0,.1,1.05),38,3.5,(0,-.2,.8))
 if name.startswith('coins'):
     n=int(name[5:]); reset(560,560,64 if HI else 20); mats(); bpy.context.scene.render.film_transparent=True; rnd=random.Random(n)
     for i in range(n): coin((rnd.uniform(-.03,.03)*(i>0),rnd.uniform(-.03,.03)*(i>0),i*.135),.6,.125,rot=(0,0,rnd.random()*3))
     area((-2,-1,3),(0,0,.2),1.8,330); area((2.4,1.5,1.6),(0,0,.2),1.2,330,(.35,.65,1)); area((0,-3,1),(0,0,.2),2,30); cam((0,-3.1,2.3),(0,0,.28),60)
+if name.startswith('trap'):   # 함정: 문이 열리면 붉은 빛 속에 쇠창이 솟아 있다
+    k=int(name[4:]); t=k/16; e=t*t*(3-2*t); reset(720,720,36 if HI else 16); mats(); surf(); R,_=safe((0,0,0),1,112*e,0,gems=0,seed=5); rnd=random.Random(2)
+    for i in range(12):
+        r=i//4; h=(.4,.6,.52,.44)[(i+r)%4]+rnd.uniform(-.05,.05); lathe('sp',[(0,0),(.085,0),(.07,.05),(.008,h),(0,h+.012)],M.steel,(-.33+(i%4)*.22+rnd.uniform(-.03,.03),-.32+r*.24,.17),32,R)
+    if k:
+        p=D.lights.new('in','POINT'); p.energy=30*min(1,t*3); p.color=(1,.05,.06); p.shadow_soft_size=.12; o=D.objects.new('in',p); bpy.context.collection.objects.link(o); o.location=(0,.05,1.12)
+        if k>5: area((.25,-1.7,1.0),(0,0,.45),.5,16*min(1,(k-5)/6),(1,.12,.1))
+    spot((-1.5,-4,5),(0,0,.7),700,28,.5,radius=.3); area((-3,-2.5,2.5),(0,-.5,.7),1.6,210); area((3.2,-1.2,2.2),(0,-.4,.7),.7,120,(.35,.62,1),2.5); area((0,3.4,3),(0,0,1),2.5,170,(.45,.7,1)); cam((.05,-4.9,1.35),(-.2,-.1,.66),80)
 if name.startswith('safe'):   # 문이 열리는 연속 그림
     k=int(name[4:]); N=17; t=k/(N-1); e=t*t*(3-2*t); reset(720,720,56 if HI else 16); mats(); surf(); safe((0,0,0),1,112*e,0,gems=9,seed=5)
     if k:

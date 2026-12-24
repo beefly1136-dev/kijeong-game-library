@@ -4,7 +4,7 @@
   const { $, params, esc, LS, SS, acts } = App, room = (params.get('room') || '').replace(/\D/g, '').slice(0, 4);
   function home(msg, r) {
     document.body.className = 'is-home'; const code = r || room, sv = !room && Host.saved();
-    $('#app').innerHTML = `<main class="home"><div class="hb"></div><div class="hc"><h1>거짓말 금고</h1><p class="lead">속이고, 의심하고, 빼앗아라</p>
+    $('#app').innerHTML = `<main class="home"><div class="hb"></div><div class="hc"><h1>거짓말 금고</h1><p class="lead">보석일까, 함정일까</p>
       <form id="f">${room ? '' : `<label>방 번호<input id="fr" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(code)}"></label>`}<label>이름<input id="fn" maxlength="8" autocomplete="off" value="${esc(LS.get('name') || '')}"></label><button class="go">입장</button></form>
       <p class="err" role="alert">${esc(msg || '')}</p>
       ${room ? '' : `<div class="t">${sv ? `<button data-a="resume">방 ${sv.room} 이어서 열기</button>` : ''}<button data-a="host">선생님: 새 방 열기</button><button data-a="solo">혼자 해 보기</button></div>`}</div></main>`;

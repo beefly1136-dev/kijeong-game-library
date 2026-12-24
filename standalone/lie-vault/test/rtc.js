@@ -8,22 +8,23 @@ const T=await mk(1280,720);await T.goto(U+'?'+K);await T.click('[data-a=host]');
 const st=[],join=async(i,n)=>{const p=await mk(i%3?390:360,i%3?844:640);await p.goto(U+`?room=${room}&`+K);await p.fill('#fn',n||nm[i]);await p.click('#f .go');await p.waitForSelector('#pm .hero',{timeout:20000});st[i]=p;return p};
 let t=Date.now();for(let i=0;i<N;i+=6)await Promise.all(Array.from({length:Math.min(6,N-i)},(_,k)=>join(i+k)));console.log(N+'명 입장',(Date.now()-t)/1000+'초');
 const w=x=>T.waitForTimeout(x),shot=(p,n)=>p.screenshot({path:`${out}/w${N}-${n}.png`}),next=()=>T.click('#bar [data-a=next]'),ph=()=>T.evaluate(()=>Host.state().phase),all=f=>Promise.all(st.filter(Boolean).map(f)),until=async(x,ms=9000)=>{const e=Date.now()+ms;while(!x.includes(await ph())){if(Date.now()>e)throw Error('기다리던 단계 '+x+' 대신 '+await ph());await w(100)}};
-await w(400);await shot(T,'lobby');await next();for(let i=0;i<13;i++){await w(120);if(i===5){await all(p=>p.click('.big',{timeout:4000}));await w(300);await next();await w(500);console.log('설명 문답:',(await T.innerText('.cap small')));continue}await next()}
-await next();let bad=0;
-const play=async r=>{if(await ph()==='seat'){await w(300);if(r===0){await shot(T,'seat');await shot(st[0],'p-seat')}await next()}await until(['claim']);await w(300);
- const leak=await T.evaluate(()=>/\d+개/.test(document.querySelector('#scene').innerText));if(leak)bad++;
- await all(async(p,i)=>{const h=p.locator('.hold');await h.dispatchEvent('pointerdown');if(i===0&&r===1){await p.waitForTimeout(900);await shot(p,'p-safe')}await p.evaluate(()=>dispatchEvent(new Event('pointerup')));await p.click('[data-a=pick]');const n=p.locator('.nums button'),c=await n.count();await n.nth(Math.floor(Math.random()*c)).click();if(i===0&&r===1)await shot(p,'p-pick');await p.click('[data-a=say]')});
- await until(['doubt']);await w(300);if(r===1){await shot(T,'doubt');await shot(st[0],'p-who')}
- await all(async(p,i)=>{if(Math.random()<.2)return p.click('[data-a=pass]');const o=p.locator('[data-a=pickWho]');await o.nth(Math.floor(Math.random()*await o.count())).click();if(i===0&&r===1){await w(400);await shot(p,'p-stake')}await p.locator('[data-a=bet]').nth(i%3).click()});
- await until(['reveal']);if(r===1){await w(2300);await shot(st[0],'p-open')}
- const same=await T.evaluate(()=>{const G=Host.state();return Object.values(G.res).every(x=>x.lie===(x.gem!==x.say))});if(!same)bad++;
- await next();await until(['rank','pdone','final']);await w(500)};
+await w(400);await shot(T,'lobby');await next();for(let i=0;i<12;i++){await w(120);if(i===7){await all(p=>p.click('.big',{timeout:4000}));await w(300);console.log('설명 문답:',await T.evaluate(()=>{const v=Object.values(Object.values(Host.state().quiz)[0]);return v.length}),'명 응답')}await next()}
+let bad=[];
+/* 학생 기기에는 상대의 금고가 공개 전에 오지 않아야 한다 */
+const play=async r=>{await until(['claim']);await w(300);if(/보석입니다|함정입니다/.test(await T.innerText('#scene')))bad.push('TV 유출');
+ await all(async(p,i)=>{const h=p.locator('.hold');if(!await h.count())return;await h.dispatchEvent('pointerdown');if(i===0&&r===1){await w(900);await shot(p,'p-safe')}await p.evaluate(()=>dispatchEvent(new Event('pointerup')));if(i===0&&r===1){await w(400);await shot(p,'p-say')}await p.locator('.words button').nth(Math.random()<.5?0:1).click()});
+ const t0=Date.now();await until(['doubt'],5000);if(r===1)console.log('모두 고른 뒤 넘어가기까지',(Date.now()-t0)/1000+'초');await w(300);if(r===1){await shot(T,'doubt');await shot(st[0],'p-judge')}
+ const told=await T.evaluate(()=>{const G=Host.state();return Object.fromEntries(Object.entries(G.hand).filter(([i,h])=>G.players[i]&&G.hand[h.of]).map(([i,h])=>[G.players[i].name,[G.players[h.of].name,G.hand[h.of].say]]))});
+ await all(async(p,i)=>{const o=p.locator('[data-a=judge]');if(!await o.count())return;const name=(await p.innerText('#ph span')).split(' · ')[0],tx=await p.innerText('.stake'),q=told[name];if(!q||!tx.includes(q[0])||!tx.includes(q[1]?'보석입니다':'함정입니다'))bad.push(['전달',name,q,tx]);await o.nth(Math.floor(Math.random()*4)).click()});
+ await until(['reveal'],5000);if(r===1){await w(2100);await shot(st[0],'p-open');await w(1700);await shot(st[0],'p-res');await shot(T,'sum')}else await w(3700);
+ await all(async p=>{const name=(await p.innerText('#ph span')).split(' · ')[0],v=await T.evaluate(n=>{const G=Host.state(),x=Object.values(G.res).find(r=>G.players[r.id].name===n);return x&&x.total},name),h=p.locator('.res h1');if(v==null||!await h.count())return;const g=(await h.innerText()).replace('−','-');if(+g!==v)bad.push(['결과',name,g,v])});
+ await next();await until(['rank','pdone','final']);await w(400)};
 t=Date.now();await play(0);await next();await play(1);await w(700);await shot(T,'rank');await shot(st[0],'p-rank');
 // 두 명이 나가고 한 명은 새로고침, 한 명은 새로 온다
 await st[1].close();await st[2].close();st[1]=st[2]=null;await st[3].reload();await w(800);const late=await mk(390,844);await late.goto(U+`?room=${room}&`+K);await late.fill('#fn','늦은이');await late.click('#f .go');await w(900);console.log('늦게 온 학생:',(await late.innerText('#pm')).replace(/\s+/g,' '));st.push(late);
-await next();await w(300);console.log('2라운드 방:',await T.evaluate(()=>{const G=Host.state();return JSON.stringify([G.tables.map(t=>t.ids.length),G.M,Object.values(G.players).filter(p=>p.on).length])}));await T.evaluate(()=>{Host.state().set.all=true});await play(2);await w(600);await shot(T,'rankall');
+await next();await w(300);console.log('2라운드 짝:',await T.evaluate(()=>{const G=Host.state();return JSON.stringify([G.pairs.map(t=>t.length),Object.values(G.players).filter(p=>p.on).length])}));await T.evaluate(()=>{Host.state().set.all=true});await play(2);await w(600);await shot(T,'rankall');
 // 진행 화면 새로고침
 T.on('dialog',d=>d.accept());const before=await T.evaluate(()=>JSON.stringify(Object.values(Host.state().players).map(p=>[p.name,p.coins])));await T.reload();await T.waitForSelector('#bar',{timeout:20000});for(let i=0;i<40&&await T.evaluate(()=>Object.values(Host.state().players).filter(p=>p.on).length)<N-1;i++)await w(300);
 console.log('새로고침 뒤 점수 유지',before===await T.evaluate(()=>JSON.stringify(Object.values(Host.state().players).map(p=>[p.name,p.coins]))),'다시 연결',await T.evaluate(()=>Object.values(Host.state().players).filter(p=>p.on).length),await ph());
 await T.evaluate(()=>{const G=Host.state();G.set.rounds=G.round+1});if(await T.locator('[data-a=pause]').innerText()==='계속')await T.click('[data-a=pause]');await next();await play(3);await until(['final']);await w(1500);await shot(T,'final');await shot(st[0],'p-final');await next();await w(1200);await shot(T,'award');
-console.log('진행',(Date.now()-t)/1000+'초 | 문제',bad,'| 오류',[...new Set(errs)]);await b.close();process.exit()})().catch(e=>{console.error(String(e).slice(0,400));process.exit(1)});
+console.log('진행',(Date.now()-t)/1000+'초 | 문제',JSON.stringify(bad),'| 오류',[...new Set(errs)]);await b.close();process.exit()})().catch(e=>{console.error(String(e).slice(0,400));process.exit(1)});

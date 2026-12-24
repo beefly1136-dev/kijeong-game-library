@@ -1,6 +1,6 @@
 from PIL import Image; import os
 out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','img',''); miss=[]
-for n in ['hero','four','claim','doubt','lie','truth','twin','podium','coins1','coins3','coins5']+[f'safe{i}' for i in range(17)]:
+for n in ['hero','duel','claim','doubt','podium','coins1','coins3','coins5']+[f'safe{i}' for i in range(17)]+[f'trap{i}' for i in range(1,17)]:
     p=f'hi_{n}.png'
     if not os.path.exists(p):
         miss.append(n); continue
