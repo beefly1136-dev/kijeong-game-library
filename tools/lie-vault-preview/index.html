@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>거짓말 금고 미리보기</title>
+<meta name="claude:search" content="거짓말 금고 게임을 공개하기 전에 확인하는 미리보기. 교실 TV, 학생 기기 두 대, 선생님 화면이 한 페이지에서 서로 연결되어 움직인다. 안내, 선언, 코인 걸기, 금고 공개, 라운드 순위, 최종 결과로 바로 이동하고 인원을 바꿔 볼 수 있다. 거짓말과 블러핑, 배팅이 있는 개인전 교실 게임.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0B2A30;--deep:#0E3B43;--deep2:#17505A;--pale:#DCE9E7;--gold:#FFC83D;--mut:#46646B}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-padding-top:12px}
+body{background:var(--pale);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:var(--deep2);color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.in{max-width:1480px;margin:auto;padding:0 16px}
+header{background:var(--deep);color:#fff;padding:18px 0 16px}
+h1{font:400 36px/1.05 "Do Hyeon","IBM Plex Sans KR",sans-serif;color:var(--gold)}
+#now{margin-top:6px;font-size:17px;font-variant-numeric:tabular-nums;min-height:1.5em}
+.row{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:4px 3px;margin:0 -3px}
+.row>*{flex:none}
+.row>span{font-weight:600;width:5.2em}
+.ctl{margin-top:12px;display:grid;gap:6px}
+.on{background:#fff;color:var(--ink)}
+#next{background:var(--gold);color:var(--ink)}
+main.in{display:grid;gap:18px;padding-top:18px;padding-bottom:14px;grid-template-columns:minmax(0,1fr) 392px;grid-template-areas:"tv st" "te st";align-items:start}
+section{border-radius:16px;overflow:hidden;background:#fff}
+section>div:first-child{display:flex;align-items:center;gap:8px;background:var(--deep2);color:#fff;padding:6px 8px 6px 16px}
+h2{font:400 22px/1.1 "Do Hyeon","IBM Plex Sans KR",sans-serif;margin-right:auto}
+section button{background:transparent;border:1px solid #ffffff66;padding:6px 12px}
+section button.on{background:#fff;border-color:#fff}
+#tv{grid-area:tv}#te{grid-area:te}#st{grid-area:st;position:sticky;top:12px}
+.box{position:relative;background:var(--deep)}
+#tv .box{aspect-ratio:16/9}#te .box{height:660px}#st .box{height:min(780px,calc(100vh - 84px));min-height:600px}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+iframe.show{visibility:visible}
+section.big{position:fixed;inset:0;z-index:9;border-radius:0;display:grid;grid-template-rows:auto 1fr}
+section.big .box{aspect-ratio:auto;height:auto;min-height:0}
+#st.big .box{width:min(480px,100%);margin:auto;height:100%}
+footer.in{color:var(--mut);font-size:15px;padding-bottom:28px}
+footer p{max-width:62ch}
+@media(max-width:1179px){main.in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"tv tv" "st te"}#st{position:static}#st .box,#te .box{height:700px}}
+@media(max-width:639px){main.in{grid-template-columns:minmax(0,1fr);grid-template-areas:"tv" "st" "te"}.row>span{width:auto}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>거짓말 금고</h1>
+  <p id="now" aria-live="polite">화면을 연결하는 중이에요</p>
+  <div class="ctl">
+    <div class="row" id="run"><span>진행</span><button id="next">다음 단계</button><button id="pause">시간 멈추기</button><button id="reset">처음부터 다시</button></div>
+    <div class="row" id="jump"><span>장면 보기</span></div>
+    <div class="row" id="num"><span>전체 인원</span></div>
+  </div>
+</div></header>
+<main class="in">
+  <section id="tv"><div><h2>교실 TV</h2><button data-big="tv">크게 보기</button></div><div class="box"></div></section>
+  <section id="st"><div><h2>학생 기기</h2><button data-stu="0" class="on">학생 1</button><button data-stu="1">학생 2</button><button data-big="st">크게</button></div><div class="box"></div></section>
+  <section id="te"><div><h2>선생님 화면</h2><button data-big="te">크게 보기</button></div><div class="box"></div></section>
+</main>
+<footer class="in"><p>장면을 고르면 지나온 선택은 모두 자동으로 채워지고 시간은 멈춰 있습니다. 학생 2에는 이름을 넣고 입장하는 첫 화면이 나옵니다. 나머지 학생은 가상 학생이며, 이 페이지에서는 다른 기기로 들어올 수 없습니다.</p></footer>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const SCENES = [['lobby', '입장'], ['tut', '게임 안내'], ['seat', '방 배정'], ['talk', '카드와 대화'], ['claim', '선언'], ['bet', '코인 걸기'], ['reveal', '금고 공개'], ['rank', '라운드 순위'], ['last', '마지막 라운드'], ['final', '최종 결과']];
+  const NAMES = { lobby: '입장 대기', tut: '게임 안내', pdone: '연습 끝', seat: '방으로 이동', talk: '작전과 대화', claim: '선언 고르기', bet: '설득하고 코인 걸기', reveal: '금고 공개', rank: '지금까지의 순위', final: '최종 결과' };
+  const COUNTS = [7, 16, 24, 30, 36];
+  $('#jump').insertAdjacentHTML('beforeend', SCENES.map(([k, n]) => `<button data-jump="${k}">${n}</button>`).join(''));
+  $('#num').insertAdjacentHTML('beforeend', COUNTS.map(n => `<button data-n="${n}">${n}명</button>`).join(''));
+  let frames = {}, S = null, first = true;
+  const add = (id, box, name, show) => {
+    const f = document.createElement('iframe'); f.name = name; f.title = { te: '선생님 화면', tv: '교실 TV 화면', s0: '학생 1 화면', s1: '학생 2 화면' }[id];
+    f.allow = 'fullscreen; autoplay'; f.src = 'frame.html'; if (show) f.className = 'show'; frames[id] = f; $(box).append(f);
+  };
+  const cmd = (c, v) => { if (frames.te) frames.te.contentWindow.postMessage({ lv: 'cmd', c, v }, '*'); };
+  function boot() { for (const k in frames) frames[k].remove(); frames = {}; S = null; first = true; $('#now').textContent = '화면을 연결하는 중이에요'; add('te', '#te .box', 'teacher&demo', true); lock(true); }
+  const lock = x => document.querySelectorAll('#jump button,#num button,#next,#pause').forEach(b => { b.disabled = x; });
+  const stu = () => $('[data-stu].on').dataset.stu;
+  addEventListener('message', e => {
+    const m = e.data, from = Object.values(frames).find(f => f.contentWindow === e.source); if (!from || !m) return;
+    if (m.lv === 'relay') { for (const f of Object.values(frames)) if (f !== from) f.contentWindow.postMessage(m, '*'); return; }
+    if (m.lv !== 'state' || from !== frames.te) return;
+    if (m.focus) { $('#tv').scrollIntoView({ block: 'start' }); return; }
+    S = m;
+    if (first) { first = false; const q = `demo&new&room=${m.room}`; add('tv', '#tv .box', q + '&stage', true); add('s0', '#st .box', q + '&who=' + encodeURIComponent('학생 1'), stu() === '0'); add('s1', '#st .box', q, stu() === '1'); setTimeout(() => cmd('n', 24), 900); lock(false); }
+    paint();
+  });
+  function paint() {
+    const inRound = !['lobby', 'tut', 'pdone', 'final'].includes(S.phase), last = inRound && S.round >= S.rounds, by = {};
+    S.sizes.forEach(x => { by[x] = (by[x] || 0) + 1; });
+    const rooms = Object.keys(by).sort((a, b) => b - a).map(k => `${k}명 방 ${by[k]}개`).join(', ');
+    $('#now').textContent = `${inRound && S.round ? `${S.round}/${S.rounds}라운드 · ` : ''}${NAMES[S.phase]} · ${S.n}명${S.n >= 3 ? ` · ${rooms} · 보석 1~${S.M}` : ''}`;
+    const cur = last && S.phase === 'seat' ? 'last' : S.phase;
+    document.querySelectorAll('[data-jump]').forEach(b => b.classList.toggle('on', b.dataset.jump === cur));
+    document.querySelectorAll('[data-n]').forEach(b => b.classList.toggle('on', +b.dataset.n === S.n));
+    $('#pause').textContent = S.paused ? '시간 흐르게 하기' : '시간 멈추기'; $('#pause').disabled = !S.timed;
+  }
+  const big = id => { document.querySelectorAll('section').forEach(s => { const x = s.id === id && !s.classList.contains('big'); s.classList.toggle('big', x); s.querySelector('[data-big]').textContent = x ? '작게 보기' : s.id === 'st' ? '크게' : '크게 보기'; }); };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.jump) cmd('jump', d.jump);
+    else if (d.n) cmd('n', d.n);
+    else if (d.big) big(d.big);
+    else if (d.stu) { document.querySelectorAll('[data-stu]').forEach(x => x.classList.toggle('on', x === b)); ['0', '1'].forEach(i => frames['s' + i] && frames['s' + i].classList.toggle('show', i === d.stu)); }
+    else if (b.id === 'next') cmd('next'); else if (b.id === 'pause') cmd('pause'); else if (b.id === 'reset') boot();
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') big(''); });
+  boot();
+}
+</script>
+</body>
+</html>

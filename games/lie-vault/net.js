@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const PREFIX = 'kjgl-lievault-';
-  const params = new URLSearchParams(location.search);
+  const params = window.LV ? LV.params : new URLSearchParams(location.search);
   const DEMO = params.has('demo');
 
   function peerOpts() {

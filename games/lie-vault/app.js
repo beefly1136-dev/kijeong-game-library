@@ -5,11 +5,12 @@
   'use strict';
   const E = LVEngine, SC = LVScenes, SND = LVSound, C = SC.COLORS;
   const $ = s => document.querySelector(s);
-  const params = new URLSearchParams(location.search);
+  /* window.LV는 한 화면 미리보기(tools/lie-vault-preview)에서만 있다 */
+  const params = window.LV ? LV.params : new URLSearchParams(location.search);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const sg = v => v < 0 ? '−' + -v : '+' + v;
   const store = (S) => ({ get(k) { try { return JSON.parse(S.getItem('kjlv.' + k)); } catch (_) { return null; } }, set(k, v) { try { S.setItem('kjlv.' + k, JSON.stringify(v)); } catch (_) {} }, del(k) { try { S.removeItem('kjlv.' + k); } catch (_) {} } });
-  const LS = store(localStorage), SS = store(sessionStorage);
+  const LS = store(window.LV ? LV.ls : localStorage), SS = store(window.LV ? LV.ss : sessionStorage);
   const PH = { lobby: '입장', tut: '게임 안내', pdone: '연습 끝', seat: '내 방으로 이동', talk: '작전과 대화', claim: '선언 고르기', bet: '설득하고 코인 걸기', reveal: '금고 공개', rank: '지금까지의 순위', final: '최종 결과' };
   const AW = { liar: ['최고의 거짓말쟁이', v => `안 들킨 거짓말 ${v}번`], eye: ['명탐정', v => `맞힌 걸기 ${v}번`], poker: ['포커페이스', v => `진실인데 의심받기 ${v}번`], climb: ['역전왕', v => `${v}계단 상승`] };
   const roomName = n => n < 16 ? E.ROOMS[n] : E.ROOMS[n % 16] + ' ' + (Math.floor(n / 16) + 1);
@@ -330,7 +331,7 @@
     setTimeout(() => els.forEach(([e, , b]) => { e.textContent = b; }), 1600);
   }
   acts.mute = () => { SND.toggle(); if (N.stage) renderStage(N.S); };
-  acts.full = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+  acts.full = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => toast('이 화면에서는 전체 화면을 쓸 수 없어요.')); };
 
   /* ==================== 학생 화면 ==================== */
   const peekCard = (n, big) => `<div class="pk${big ? ' big' : ''}" data-peek tabindex="0" role="button" aria-label="꾹 눌러 내 카드 보기"><div class="cd back"><i></i><span>꾹 누르면 보여요</span></div><div class="cd hot">${n}</div></div>`;
@@ -413,6 +414,7 @@
 
   /* ==================== 시작 ==================== */
   L.tr = {};
+  if (window.LV) LV.app = { H, N, E, acts, step, arm, push, toast };
   const room = params.get('room');
   if (typeof Peer !== 'function' && !LVNet.DEMO) landing('연결 기능을 불러오지 못했어요. 새로고침해 주세요.');
   else if (params.has('stage') && /^\d{4}$/.test(room || '')) { N.stage = true; N.room = room; $('#app').innerHTML = '<main class="wait"><div class="spin"></div><p>선생님 방에 연결하는 중이에요</p></main>'; dial(); }

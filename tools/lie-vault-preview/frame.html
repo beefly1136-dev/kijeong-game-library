@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>거짓말 금고 화면</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* 미리보기에서는 QR로 들어올 수 없다 */
+.qr img{opacity:.12}.qr p{font-size:0}.qr p::after{content:"미리보기에서는 QR 입장이 되지 않아요";font-size:1.1rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="shim.js"></script>
+<script src="qrcode.js"></script>
+<script src="net.js"></script>
+<script src="engine.js"></script>
+<script src="sound.js"></script>
+<script src="scenes.js"></script>
+<script src="app.js"></script>
+<script src="drive.js"></script>
+</body>
+</html>
