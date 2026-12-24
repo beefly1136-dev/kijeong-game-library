@@ -15,7 +15,7 @@ def coldlights(k=1):
     area((-5,-7,6),(0,0,2),4,420*k,TEAL); area((6,-4,7),(0,0,3),3,300*k,(.5,.8,1))
 if name=='hero':        # 얼어붙은 큰 문 앞의 두 사람
     top(); gate(.07); snow_edges(); icicles(-2.6,2.6,-.72,6.25,34,2); coldlights(1.7)
-    person((-1.35,-4.7,0),math.pi-.12,M.coat2,1.08); person((1.4,-4.8,0),math.pi+.1,M.coat,1.03,step=-.1); area((0,-1.4,5.5),(0,-4,0),3,500,TEAL)
+    person((-2.1,-4.7,0),math.pi-.12,M.coat2,1.08); person((.12,-4.8,0),math.pi+.1,M.coat,1.03,step=-.1); area((0,-1.4,5.5),(0,-4,0),3,500,TEAL)
     fog(.012,40); spot((0,-7,11),(0,-1,1.8),3200,44,.7,TEAL,.4); cam((-2.9,-12.9,1.75),(-2.7,0,2.75),31)
 if name.startswith('gate'):   # 문이 열리는 연속 그림
     k=int(name[4:]); t=k/12; reset(1280 if HI else 480,720 if HI else 270,28 if HI else 14,(.003,.0075,.0085)); mats(); ground(); gate(t*.98 if k else 0); snow_edges(); icicles(-2.6,2.6,-.72,6.25,34,2); coldlights(1)

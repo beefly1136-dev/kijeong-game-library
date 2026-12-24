@@ -42,7 +42,7 @@
     if (P === 'brief') {
       if (!s.ask) return show('look', mid('앞 화면을 보세요', '', 'hero'));
       if (s.mine != null) return show('ans', mid('골랐습니다', '답은 앞 화면에 나옵니다.'));
-      return show('ask', `<div class="quiz"><h1>어떻게 될까요?</h1>${s.ask.map((a, i) => `<button data-a="quiz" data-v="${i}">${a}</button>`).join('')}</div>`);
+      return show('ask', `<div class="quiz"><h1>골라 보세요</h1>${s.ask.map((a, i) => `<button data-a="quiz" data-v="${i}">${a}</button>`).join('')}</div>`);
     }
     if (P === 'pdone') return show('pd', mid('연습이 끝났습니다', '이제 진짜 승부입니다.', 'hero'));
     if (P === 'final') return show('fin', s.rank ? mid(s.rank === 1 ? '우승' : `${s.rank}위`, s.lost ? `문이 열리지 않아 ${s.lost}코인을 잃고 ${s.coins}코인이 남았습니다.` : `${s.coins}코인`, s.rank === 1 ? 'huge win' : 'huge') : mid('게임이 끝났습니다'));
