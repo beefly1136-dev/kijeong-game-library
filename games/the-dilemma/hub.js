@@ -13,6 +13,13 @@
   function banner(t) { const e = $('#link'); e.textContent = t; e.hidden = !t; }
   document.addEventListener('click', e => { if (e.target.id === 'sheet') return sheet(''); const b = e.target.closest('[data-a]'); if (b && !b.disabled && acts[b.dataset.a]) acts[b.dataset.a](b.dataset.v, b); });
 
+  /* 전체 화면은 로비가 맡는다. 그래야 게임이 바뀌어도 풀리지 않는다. 게임 안의 단추도 이 함수를 부른다. */
+  const D = document, DE = D.documentElement, FULL = !!(D.fullscreenEnabled || D.webkitFullscreenEnabled);
+  function full() {
+    if (!FULL) return; const p = D.fullscreenElement || D.webkitFullscreenElement ? (D.exitFullscreen || D.webkitExitFullscreen).call(D) : (DE.requestFullscreen || DE.webkitRequestFullscreen).call(DE);
+    if (p && p.catch) p.catch(() => toast('이 기기에서는 전체 화면을 쓸 수 없습니다.'));
+  }
+
   /* ---------- 게임 화면(iframe) ---------- */
   let frame = null, onGame = () => {};
   function openGame(id, cfg) {
@@ -98,15 +105,21 @@
     sheet(''); R.game = id; R.run++; ready = false; onGame = hostGame; if (!R.solo) { push(); save(); }
     openGame(id, R.solo ? { role: 'solo', dub: R.set.dub } : { role: 'host', room: R.room, link: link(), site: site(), dub: R.set.dub, resume: !!resume });
   }
-  let qr = '';
+  let qr = '', seen = new Set(), rt = 0;
+  /* 대기실에 있는 학생에게 지금 모인 이름을 알린다. 여럿이 한꺼번에 들어와도 한 번에 묶어 보낸다. */
+  function roster() { if (!R || R.solo || rt) return; rt = setTimeout(() => { rt = 0; if (!R || R.game || !net) return; const n = on().map(p => p.name); for (const k of conns.keys()) net.send(k, { h: 'all', n }); }, 250); }
   function room() {
-    if (!R || !$('#room')) return; const n = R.solo ? 0 : on().length;
+    if (!R || !$('#room')) return; const n = R.solo ? 0 : on().length; roster();
+    if (!$('#rh')) $('#room').innerHTML = `${R.solo ? '' : '<aside></aside>'}<section><div id="rh"></div>${R.solo ? '' : '<div class="names" aria-live="polite" aria-label="들어온 학생"></div>'}<div class="cards"></div></section>`;
     if (!R.solo && !qr) { const q = qrcode(0, 'M'); q.addData(link()); q.make(); qr = q.createDataURL(8, 0); }
-    put($('#room'), `${R.solo ? '' : `<aside><img src="${qr}" alt="입장 QR 코드"><p>방 번호</p><b class="num">${R.room}</b><p class="cnt"><b>${n}</b> / ${R.set.cap}명</p></aside>`}
-      <section><h1>${R.solo || n ? '게임을 고르세요' : '기기로 QR을 비추세요'}</h1><p class="lead">${R.solo ? '가상 학생 11명과 함께 해 봅니다.' : n ? '모두 들어왔으면 시작할 게임을 누르세요.' : `카메라가 안 되면 <b>${esc(site())}</b>에서 방 번호를 입력하세요.`}</p>
-      <div class="cards">${GAMES.map(g => `<button data-a="pick" data-v="${g.id}" style="--t:${g.tone}"><i style="background-image:url(games/${g.id}/img/hero.webp)"></i><strong>${g.name}</strong><span>${g.line}</span><small>${R.mid[g.id] && !R.solo ? '하던 게임이 있습니다' : `${g.min}명부터`}</small></button>`).join('')}</div>
-      <p class="names">${R.solo ? '' : on().map(p => `<span>${esc(p.name)}</span>`).join('')}</p></section>`);
-    put($('#bar'), `${R.solo ? '<button data-a="leave">나가기</button>' : '<button data-a="people">설정과 참가자</button><button data-a="quit">방 닫기</button>'}<span></span><button data-a="full">전체 화면</button>`);
+    if (!R.solo) {
+      put($('#room aside'), `<img src="${qr}" alt="입장 QR 코드"><p>방 번호</p><b class="num">${R.room}</b><p class="cnt"><b>${n}</b> / ${R.set.cap}명</p>`);
+      put($('.names'), on().map(p => `<span class="${seen.has(p.id) ? '' : 'new'}">${esc(p.name)}</span>`).join('') || '<em>들어온 학생의 이름이 여기에 나옵니다.</em>');
+      $('.names').classList.toggle('many', n > 24); seen = new Set(on().map(p => p.id));
+    }
+    put($('#rh'), `<h1>${R.solo ? '게임을 고르세요' : n ? `${n}명이 대기실에 있습니다` : '기기로 QR을 비추세요'}</h1><p class="lead">${R.solo ? '가상 학생 11명과 함께 해 봅니다.' : n ? '모두 들어왔으면 시작할 게임을 누르세요.' : `카메라가 안 되면 <b>${esc(site())}</b>에서 방 번호를 입력하세요.`}</p>`);
+    put($('.cards'), GAMES.map(g => `<button data-a="pick" data-v="${g.id}" style="--t:${g.tone}"><i style="background-image:url(games/${g.id}/img/hero.webp)"></i><strong>${g.name}</strong><span>${g.line}</span><small>${R.mid[g.id] && !R.solo ? '하던 게임이 있습니다' : `${g.min}명부터`}</small></button>`).join(''));
+    put($('#bar'), `${R.solo ? '<button data-a="leave">나가기</button>' : '<button data-a="people">설정과 참가자</button><button data-a="quit">방 닫기</button>'}<span></span>${FULL ? '<button data-a="full">전체 화면</button>' : ''}`);
   }
   function people() {
     if ($('#sheet').hidden && !people.open) return; people.open = false;
@@ -119,7 +132,7 @@
     again: v => start(v, true), fresh: v => start(v), people: () => { people.open = true; people(); },
     kick: v => { for (const t in R.ros) if (R.ros[t].id === v) { const k = R.ros[t].k; delete R.ros[t]; if (k) { net.send(k, { h: 'no', r: '선생님이 방에서 내보냈습니다.' }); conns.delete(k); net.drop(k); } } room(); save(); people(); },
     quit: () => sheet('<h1>방을 닫을까요?</h1><p>학생들의 연결이 모두 끊어집니다.</p><button class="go" data-a="close">그대로 두기</button><button data-a="shut">방 닫기</button>'), shut: () => { for (const k of conns.keys()) net.send(k, { h: 'no', r: '선생님이 방을 닫았습니다.' }); setTimeout(shut, 300); },
-    full: () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {}); }
+    full
   });
   addEventListener('beforeunload', e => { if (R && !R.solo) { save(); if (conns.size) { e.preventDefault(); e.returnValue = ''; } } });
 
@@ -129,20 +142,28 @@
   const hello = () => U.net.send({ h: 'join', name: U.name, tok: U.tok });
   function join(r, name) {
     Object.assign(U, { room: r, name, tok: token(), dead: false, tries: 0, st: null, run: 0 }); LS.set('name', name); SS.set('stu', { room: r, name }); onGame = stuGame;
-    document.body.className = 'is-stu'; view('<main class="wait"><p>들어가는 중입니다</p></main>'); dial();
+    document.body.className = 'is-stu'; U.all = []; stay('방에 연결하는 중입니다.'); dial();
   }
+  /* 학생 대기실: 연결되기 전에도 이름과 지금 상태가 바로 보인다. */
+  function stay(t) {
+    if (!$('.stay')) view(`${slabs()}<main class="stay">${FULL ? '<button data-a="full">전체 화면</button>' : ''}<h1></h1><p id="say" role="status"></p><h2 id="cn"></h2><div class="names"></div></main>`);
+    put($('.stay h1'), esc(U.name)); put($('#say'), esc(t)); put($('#cn'), U.all.length ? `대기실 ${U.all.length}명` : '');
+    put($('.stay .names'), U.all.map(n => `<span class="${n === U.name ? 'me' : ''}">${esc(n)}</span>`).join(''));
+  }
+  const READY = '들어왔습니다. 선생님이 게임을 고르면 저절로 시작됩니다.';
   async function dial() {
     if (U.busy || U.dead) return; U.busy = true; if (U.net) U.net.dispose(); const n = U.net = Peerlink.client(); n.onMessage(got); n.onClose(lost);
     try { await n.connect(U.room); U.busy = false; U.tries = 0; U.last = now(); hello(); banner(''); }
     catch (e) { U.busy = false; U.tries++; if (!U.st && (e === 'noroom' || U.tries >= 3)) return out(e === 'noroom' ? '그 번호의 방이 없습니다. 번호를 다시 확인하세요.' : '연결하지 못했습니다. 와이파이를 확인하고 다시 눌러 보세요.'); lost(); }
   }
-  function lost() { if (U.dead || U.wait) return; U.up = false; tell({ t: 'down' }); banner('다시 연결하는 중입니다'); U.wait = setTimeout(() => { U.wait = 0; dial(); }, Math.min(6000, 1000 + U.tries * 1000)); }
+  function lost() { if (U.dead || U.wait) return; U.up = false; tell({ t: 'down' }); if (!U.st) stay('연결이 늦어지고 있습니다. 잠시만 기다리세요.'); banner('다시 연결하는 중입니다'); U.wait = setTimeout(() => { U.wait = 0; dial(); }, Math.min(6000, 1000 + U.tries * 1000)); }
   function out(msg) { U.dead = true; U.up = false; clearTimeout(U.wait); U.wait = 0; if (U.net) { const n = U.net; setTimeout(() => n.dispose(), 300); } U.net = null; SS.del('stu'); banner(''); home(msg, U.room); }
   function got(m) {
     if (U.dead) return; U.last = now(); if (m.h === 'who') return hello(); if (m.h === 'no') return out(m.r);
-    if (m.g) { if (m.g === U.run) tell({ t: 'msg', d: m.d }); return; } if (m.h !== 'st') return;
-    U.st = m; const g = m.game;
-    if (!g) { U.run = 0; U.up = false; closeGame(); view(`${slabs()}<main class="stay"><h1>${esc(m.name)}</h1><p>들어왔습니다. 선생님이 게임을 고르면 저절로 시작됩니다.</p></main>`); return; }
+    if (m.g) { if (m.g === U.run) tell({ t: 'msg', d: m.d }); return; }
+    if (m.h === 'all') { U.all = m.n || []; if (U.st && !U.st.game) stay(READY); return; } if (m.h !== 'st') return;
+    U.st = m; U.name = m.name; const g = m.game;
+    if (!g) { U.run = 0; U.up = false; closeGame(); stay(READY); return; }
     if (U.run !== g.run) { U.run = g.run; U.up = false; openGame(g.id, { role: 'student', room: U.room, name: m.name, tok: m.id }); }
     U.up = g.ready; if (U.up) tell({ t: 'up' });
   }
@@ -152,7 +173,7 @@
   addEventListener('pageshow', e => { if (e.persisted && !U.dead && U.net && U.net.connected()) hello(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !U.dead && !U.busy && U.net && !U.net.connected()) { clearTimeout(U.wait); U.wait = 0; dial(); } });
 
-  window.Hub = { room: () => R };
+  window.Hub = { room: () => R, full, canFull: FULL };
   const sv = saved(), st = SS.get('stu');
   if (!qroom && sv && SS.get('host') === sv.room) host(sv); else if (st && (!qroom || qroom === st.room)) join(st.room, st.name); else home();
 })();

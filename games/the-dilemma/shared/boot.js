@@ -2,6 +2,9 @@
 (function () {
   'use strict';
   const up = m => parent.postMessage(Object.assign({ mc: 1 }, m), '*'), H = window.HUB;
+  /* 전체 화면은 로비가 켠다. 지원하지 않는 기기와 혼자 해 보기 속 학생 화면에는 단추를 숨긴다. */
+  const hub = H && parent.Hub; App.acts.full = () => hub && hub.full();
+  if (!hub || !hub.canFull) document.head.appendChild(document.createElement('style')).textContent = '[data-a=full]{display:none!important}';
   window.Main = { home: msg => { if (H) up({ t: 'home', msg: msg || '' }); } };
   if (!H) { if (parent !== window) Player.join('', '나', true); return; }
   App.acts.leave = () => {
