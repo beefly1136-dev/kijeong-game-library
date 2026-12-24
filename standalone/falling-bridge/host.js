@@ -5,7 +5,7 @@
   const { $, params, esc, LS, SS, toast, sheet, acts, put, sched, gap, rules } = App, E = Engine, S = Sound;
   const NAMES = ['가온', '나래', '다온', '라온', '마루', '바다', '새벽', '아라', '자람', '찬솔', '하늘', '해솔', '보람', '이든', '윤슬', '도담', '슬기', '한결', '가람', '누리', '은별', '소담', '예솔', '태오', '시우', '채운', '하람', '미르', '단비', '초롱'];
   const KEY = { lobby: '게임 설명 시작', brief: '다음', pdone: '1라운드 시작', talk: '약속 마감', pick: '선택 마감', cross: '건너뛰기', rank: '다음 라운드', final: '다음' };
-  let G, net, room = '', solo = false, dirty = false, saveAt = 0, tab = 0, voice = false, last = {};
+  let G, net, room = '', solo = false, dirty = false, saveAt = 0, tab = 0, last = {};
   const conns = new Map(), sent = new Map(), tok = {}, bots = {};
   const link = () => { const u = new URL(location.href); u.search = u.hash = ''; const h = params.get('peerhost'); return `${u.href}?room=${room}${h ? '&peerhost=' + encodeURIComponent(h) : ''}`; };
 
@@ -77,6 +77,8 @@
     push();
   }
   function back() { if (G.phase === 'brief' && G.beat) G.beat--; else if (G.phase === 'final' && G.step) G.step--; push(); }
+  /* 연습 중에 설명 마지막 장면으로 돌아간다. 거기서 '이전 설명'으로 더 앞까지 갈 수 있고, 연습은 처음부터 다시 한다 */
+  function rebrief() { if (!G.practice && G.phase !== 'pdone') return; for (const k in bots) delete bots[k]; E.reset(G); Object.assign(G, { phase: 'brief', beat: briefing(G.set).length - 1, practice: false, endAt: 0, left: 0, paused: false }); push(); }
   function again() { for (const p of E.list(G)) if (!p.on && !p.bot) E.removePlayer(G, p.id); E.reset(G); Object.assign(G, { phase: 'lobby', practice: false, endAt: 0, left: 0, paused: false, step: 0 }); push(); }
   function pause() { if (G.paused) { G.paused = false; G.endAt = now() + G.left; G.left = 0; } else if (G.endAt) { G.left = Math.max(1000, G.endAt - now()); G.endAt = 0; G.paused = true; } push(); }
 
@@ -136,6 +138,7 @@
     const P = G.phase, inR = ['talk', 'pick', 'cross', 'rank'].includes(P), pr = E.progress(G);
     document.body.dataset.p = P;
     put('#top', `<span>${inR ? (G.practice ? '연습' : G.last ? '마지막 라운드' : `${G.round} / ${G.set.rounds} 라운드`) : ''}</span>${pr ? `<span class="cnt">${P === 'talk' ? '말한 사람' : '고른 사람'} ${pr[0]} / ${pr[1]}명</span>` : ''}<time></time>`);
+    if (P !== 'brief') Voice.stop();
     bar(); const key = P + G.round + G.practice + G.beat + G.step; if (last.key !== key) { last.key = key; last.sub = ''; last.fresh = true; }
     const say = (img, h, snd) => { if (img) bg(img); if (last.fresh || last.h !== h) { const f = last.fresh; last.fresh = false; last.h = h; if (f) enter(h, snd); else put('#scene', h); } };
     if (P === 'lobby') {
@@ -154,7 +157,8 @@
   function brief() {
     const all = briefing(G.set), b = all[G.beat], prev = all[G.beat - 1], pq = G.quiz[G.beat - 1]; let res = '';
     if (prev && prev.ask && pq) { const v = Object.values(pq); if (v.length) res = `<small>${v.length}명 중 ${v.filter(x => x === prev.ok).length}명이 맞혔습니다</small>`; }
-    S.play(b.fx || (b.ask ? 'ask' : 'beat')); speak(b.say); let over = '';
+    if (!G.beat && Voice.isOn() && S.isOn()) res = '<small>설명 음성은 AI로 만들었습니다</small>';
+    S.play(b.fx || (b.ask ? 'ask' : 'beat')); speak(); let over = '';
     if (b.board) { const d = b.board, bs = d.b.map(x => Object.assign({}, x, { cut: x.k === d.cut })); span().board(Object.assign({ low: true, fresh: !(prev && prev.board && prev.board.said), cutAt: d.cut ? performance.now() + 900 : 0 }, d)); if (d.cut) setTimeout(() => S.play('crash'), 900); over = board(bs, '', '', x => x.k === d.bar ? '방금 건넌 다리' : seat(d.said)(x), pot, true); }
     else if (b.cross) { const c = b.cross, a = sched({ list: [c] }).a[0], t0 = performance.now(); span().cross(Object.assign({}, c, { at: c.stay ? 1e9 : a.at }), () => c.stay ? 1e6 : performance.now() - t0); if (b.tag) over = `<div class="tg">${b.tag.map(x => `<b>${x}</b>`).join('')}</div>`; if (!c.stay) setTimeout(() => { if (G.phase === 'brief' && all[G.beat].say === b.say) S.play(c.ok ? 'good' : 'crash'); }, a.at); }
     else bg(b.img);
@@ -193,13 +197,13 @@
     if (G.step === 2) { bg('broken'); return swap('f2', line('말한 대로 하기 어려웠던 순간은 언제였나요?', '그때 무엇이 마음을 움직였나요?'), 'ask'); }
     bg('far'); swap('f0', `<div class="pod">${[1, 0, 2].map(i => T[i] ? `<div class="s${i}"><b>${nm(T[i])}</b><span>${T[i].coins}코인</span></div>` : '').join('')}</div>`, 'win');
   }
-  function speak(t) { try { speechSynthesis.cancel(); if (!voice || !t) return; const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; const v = speechSynthesis.getVoices().find(x => x.lang.startsWith('ko')); if (v) u.voice = v; speechSynthesis.speak(u); } catch (_) {} }
+  function speak() { const all = briefing(G.set), b = all[G.beat]; Voice.play(G.beat, b.vo || b.say, all.length); }
 
   /* ---------- 아래쪽 조작 줄 ---------- */
   function bar() {
     const P = G.phase, few = P === 'lobby' && E.active(G).length < E.MIN, b = (a, t, c) => `<button data-a="${a}"${c || ''}>${t}</button>`;
     const end = P === 'brief' && G.beat === briefing(G.set).length - 1, nx = end ? '연습 시작' : P === 'final' && G.step === 2 ? '처음으로' : P === 'cross' && G.last ? '최종 결과' : KEY[P];
-    put('#bar', `${b('set', '설정')}${solo ? b('leave', '나가기') : ''}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${P === 'brief' ? b('voice', voice ? '음성 끄기' : '음성으로 듣기') : ''}<span></span>${P === 'lobby' ? b('skip', '설명 없이 시작', few ? ' disabled' : '') : ''}${P === 'brief' ? b('back', '이전', G.beat ? '' : ' disabled') + b('skip', '설명 건너뛰기') : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${few ? ' disabled' : ''}`)}`);
+    put('#bar', `${b('set', '설정')}${solo ? b('leave', '나가기') : ''}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${P === 'brief' && S.isOn() ? b('voice', Voice.isOn() ? '더빙 끄기' : '더빙 켜기') : ''}<span></span>${P === 'lobby' ? b('skip', '설명 없이 시작', few ? ' disabled' : '') : ''}${P === 'brief' ? b('skip', '설명 건너뛰기') + b('back', '이전 설명', ` class="prev"${G.beat ? '' : ' disabled'}`) : ''}${P === 'pdone' || (G.practice && P !== 'brief' && P !== 'lobby') ? b('rebrief', '설명 다시 보기') : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${few ? ' disabled' : ''}`)}`);
   }
   function idle() { let t; const f = () => { document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => document.body.classList.add('idle'), 4000); }; ['pointermove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, f)); f(); }
   addEventListener('keydown', e => { if (!G || /INPUT|BUTTON/.test(e.target.tagName)) return; if (!$('#sheet').hidden) { if (e.key === 'Escape') sheet(''); return; } if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') back(); });
@@ -215,8 +219,8 @@
   const chg = f => (v, b) => { if (!G) return; f(v, b); push(); settings(); };
   const keep = () => { if (!solo) LS.set('set', JSON.parse(JSON.stringify(G.set))); };
   Object.assign(acts, {
-    next: () => G && next(), back: () => back(), pause: () => pause(), leave: () => { if (window.FB_PREVIEW) location.reload(); else location.href = location.pathname; }, set: () => settings(), tab: v => { tab = +v; settings(); },
-    skip: () => round(false), mute: () => { S.toggle(); bar(); }, voice: () => { voice = !voice; speak(voice ? briefing(G.set)[G.beat].say : ''); bar(); },
+    next: () => G && next(), back: () => back(), rebrief: () => rebrief(), pause: () => pause(), leave: () => { if (window.FB_PREVIEW) location.reload(); else location.href = location.pathname; }, set: () => settings(), tab: v => { tab = +v; settings(); },
+    skip: () => round(false), mute: () => { if (!S.toggle()) Voice.stop(); else if (G.phase === 'brief') speak(); bar(); }, voice: () => { if (Voice.toggle()) speak(); bar(); },
     bot: chg(v => addBots(Math.min(+v, E.MAX - G.order.length))), nobot: chg(() => E.list(G).filter(p => p.bot).forEach(p => E.removePlayer(G, p.id))),
     rest: chg(v => { const p = G.players[v]; if (p) { p.rest = !p.rest; E.joinRound(G, v); } }), kick: chg(v => E.removePlayer(G, v)), tog: chg(k => { G.set[k] = !G.set[k]; keep(); }),
     adj: chg(v => {
