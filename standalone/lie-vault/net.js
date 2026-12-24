@@ -1,12 +1,10 @@
-/* 네트워크: 선생님 브라우저가 방(호스트)이 되고 학생 기기가 연결해요.
-   - 기본: PeerJS(WebRTC). 별도 서버 계정·설정이 필요 없어요.
-   - ?demo : 같은 브라우저의 탭끼리만 연결(BroadcastChannel) — 연습·시험용
-   - ?peerhost=host:port : 직접 띄운 PeerJS 서버 사용(시험용) */
+/* 연결: 진행 화면(교사 브라우저)이 방이 되고 학생 기기가 직접 연결한다(PeerJS, WebRTC).
+   따로 만든 서버나 데이터베이스가 없고, 게임 내용은 어디에도 저장하지 않는다.
+   ?peerhost=host:port 는 시험용 신호 서버를 쓸 때만 붙인다. */
 (function () {
   'use strict';
-  const PREFIX = 'kjgl-lievault-';
-  const params = window.LV ? LV.params : new URLSearchParams(location.search);
-  const DEMO = params.has('demo');
+  const PREFIX = 'lie-vault-game-';
+  const params = new URLSearchParams(location.search);
 
   function peerOpts() {
     const h = params.get('peerhost');
@@ -97,74 +95,41 @@
     reset() { this.gone = false; }
   }
 
-  /* ---------------- 데모(같은 브라우저 탭끼리) ---------------- */
-  class DemoHost {
-    constructor() { this.conns = new Set(); this.mcb = () => {}; this.lcb = () => {}; this.scb = () => {}; }
+  /* ---------------- 혼자 해 보기: 같은 페이지 안의 학생 화면(iframe)과 직접 주고받는다 ---------------- */
+  class LocalHost {
+    constructor() { this.conns = new Map(); this.mcb = this.lcb = () => {}; }
     onMessage(cb) { this.mcb = cb; }
     onLeave(cb) { this.lcb = cb; }
-    onStatus(cb) { this.scb = cb; }
-    open(room) {
-      return new Promise((resolve, reject) => {
-        const bc = new BroadcastChannel(PREFIX + room);
-        let taken = false;
-        bc.onmessage = e => {
-          const m = e.data;
-          if (m.k === 'host-here') { taken = true; return; }
-          if (m.to !== 'host') return;
-          if (m.k === 'ping-host') { if (this.ready) bc.postMessage({ k: 'host-here' }); return; }
-          if (m.k === 'join') { this.conns.add(m.from); bc.postMessage({ to: m.from, k: 'welcome' }); return; }
-          if (!this.conns.has(m.from)) return;
-          if (m.k === 'msg') this.mcb(m.from, m.d);
-          if (m.k === 'bye') { this.conns.delete(m.from); this.lcb(m.from); }
-        };
-        this.bc = bc;
-        bc.postMessage({ to: 'host', k: 'ping-host' });
-        setTimeout(() => {
-          if (taken) { bc.close(); reject('unavailable-id'); return; }
-          this.ready = true;
-          addEventListener('pagehide', () => this.close());
-          resolve();
-        }, 350);
+    onStatus() {}
+    open() {
+      addEventListener('message', e => {
+        const f = [...document.querySelectorAll('iframe')].find(x => x.contentWindow === e.source); if (!f || !e.data || !e.data.lv) return;
+        if (e.data.lv === 'join') { this.conns.set(f.name, e.source); e.source.postMessage({ lv: 'ok' }, '*'); }
+        if (e.data.lv === 'msg' && this.conns.has(f.name)) this.mcb(f.name, e.data.d);
       });
+      return Promise.resolve();
     }
-    send(k, m) { if (this.conns.has(k)) this.bc.postMessage({ to: k, k: 'msg', d: m }); }
-    broadcast(m, except) { for (const k of this.conns) if (k !== except) this.bc.postMessage({ to: k, k: 'msg', d: m }); }
-    drop(k) { if (this.conns.delete(k)) this.bc.postMessage({ to: k, k: 'gone' }); }
-    close() { if (!this.bc || this.closed) return; this.closed = true; for (const k of this.conns) this.bc.postMessage({ to: k, k: 'gone' }); this.bc.close(); }
+    send(k, d) { const w = this.conns.get(k); if (w) w.postMessage({ lv: 'msg', d }, '*'); }
+    drop(k) { this.conns.delete(k); }
   }
-
-  class DemoClient {
-    constructor() { this.mcb = () => {}; this.ccb = () => {}; this.id = 'd' + Math.random().toString(36).slice(2, 10); }
+  class LocalClient {
+    constructor() { this.mcb = () => {}; }
     onMessage(cb) { this.mcb = cb; }
-    onClose(cb) { this.ccb = cb; }
-    connect(room) {
-      this.dispose();
-      return new Promise((resolve, reject) => {
-        const bc = new BroadcastChannel(PREFIX + room);
-        this.bc = bc; this.gone = false; this.ok = false;
-        bc.onmessage = e => {
-          const m = e.data;
-          if (m.to !== this.id) return;
-          if (m.k === 'welcome') { this.ok = true; resolve(); }
-          else if (m.k === 'msg') this.mcb(m.d);
-          else if (m.k === 'gone') this._closed();
-        };
-        bc.postMessage({ to: 'host', k: 'join', from: this.id });
-        setTimeout(() => { if (!this.ok) { this.dispose(); reject('noroom'); } }, 1500);
-        if (!this.hooked) { this.hooked = true; addEventListener('pagehide', () => this.dispose()); }
+    onClose() {}
+    connect() {
+      return new Promise(res => {
+        addEventListener('message', e => { if (e.source !== parent || !e.data) return; if (e.data.lv === 'ok') { this.ok = true; res(); } if (e.data.lv === 'msg') this.mcb(e.data.d); });
+        parent.postMessage({ lv: 'join' }, '*');
       });
     }
-    _closed() { if (this.gone) return; this.gone = true; this.ok = false; this.ccb(); }
-    send(m) { if (this.ok) this.bc.postMessage({ to: 'host', k: 'msg', from: this.id, d: m }); }
-    dispose() { if (this.bc) { if (this.ok) this.bc.postMessage({ to: 'host', k: 'bye', from: this.id }); try { this.bc.close(); } catch (_) {} } this.bc = null; this.ok = false; this.gone = true; }
-    connected() { return this.ok; }
-    reset() { this.gone = false; }
+    send(d) { parent.postMessage({ lv: 'msg', d }, '*'); }
+    dispose() {}
+    connected() { return !!this.ok; }
   }
 
-  window.LVNet = {
-    DEMO,
-    available: () => DEMO || typeof Peer === 'function',
-    host: () => DEMO ? new DemoHost() : new PeerHost(),
-    client: () => DEMO ? new DemoClient() : new PeerClient()
+  window.Net = {
+    available: () => typeof Peer === 'function',
+    host: solo => solo ? new LocalHost() : new PeerHost(),
+    client: solo => solo ? new LocalClient() : new PeerClient()
   };
 })();
