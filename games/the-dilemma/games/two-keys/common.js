@@ -26,6 +26,6 @@
     const step = t => { if (!el.isConnected) { run = false; return; } const x = Math.min(1, Math.max(0, t - t0) / ms), e = x * x * (3 - 2 * x); at = from + (to - from) * e; draw(); if (x < 1) requestAnimationFrame(step); else run = false; };
     draw(); return el._gate = { set(v) { at = to = from = v; draw(); }, go(v, d) { if (v === to) return; from = at; to = v; ms = d || 2600; t0 = performance.now(); if (!run) { run = true; requestAnimationFrame(step); } } };
   }
-  const RULES = [['함께 돌린다', '둘 다 돌리면 코인을 똑같이 나눈다'], ['빼돌린다', '혼자면 전부 갖고, 둘 다면 코인이 사라진다'], ['모두의 문', '끝내 안 열리면 빼돌린 코인은 전부, 나머지는 절반을 잃는다']];
-  window.App = { $, params, esc, LS, SS, toast, sheet, acts, put, gate, loadGate: load, RULES, rules: () => `<ol class="rules">${RULES.map(r => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ol>` };
+  const RULES = c => [['함께 돌린다', '둘 다 돌리면 코인을 똑같이 나눈다'], ['빼돌린다', '혼자면 전부 갖고, 둘 다면 코인이 사라진다'], ['모두의 문', '끝내 안 열리면 빼돌린 코인은 전부, 나머지는 절반을 잃는다'], ['문 앞의 대가', `${c} 이상 빼돌리면, 문이 열려도 빼돌린 코인의 절반을 잃는다`]];
+  window.App = { $, params, esc, LS, SS, toast, sheet, acts, put, gate, loadGate: load, rules: c => `<ol class="rules">${RULES(c || '세 번').map(r => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ol>` };
 })();
