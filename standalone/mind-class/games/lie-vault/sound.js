@@ -26,7 +26,7 @@
     win: () => { tone(65, 0, 2.6, .24); tone(196, .1, 2.4, .08); tone(294, .3, 2.4, .07); tone(392, .5, 2.6, .06); }
   };
   /* 더빙: RECORDED가 true면 audio 폴더의 녹음 파일을 튼다. 아니면(또는 파일을 못 읽으면) 기기의 한국어 음성으로 읽는다. */
-  const RECORDED = false;
+  const RECORDED = true;
   let dub = true, clip = null, timer = 0; try { dub = localStorage.getItem('lv.nodub') !== '1'; } catch (_) {}
   const cache = {}, load = id => cache[id] || (cache[id] = Object.assign(new Audio(`audio/${id}.mp3`), { preload: 'auto' }));
   function hush() { clearTimeout(timer); if (clip) { clip.pause(); clip = null; } try { speechSynthesis.cancel(); } catch (_) {} }
