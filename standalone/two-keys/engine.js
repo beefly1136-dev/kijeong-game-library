@@ -36,7 +36,7 @@
     G.groups.forEach(g => { g.ids = g.ids.filter(x => x !== id); }); G.groups = G.groups.filter(g => g.ids.length); G.ranks = G.ranks.filter(r => r.id !== id);
     for (const k in G.hand) if (G.hand[k].to === id) { G.hand[k].to = null; G.hand[k].ok = false; }
   }
-  function reset(G) { for (const p of list(G)) Object.assign(p, fresh()); Object.assign(G, { round: 0, res: null, ranks: [], prev: {}, met: {}, rates: [], out: null, last: false, groups: [], hand: {} }); }
+  function reset(G) { for (const p of list(G)) { Object.assign(p, fresh()); delete p.mind; } Object.assign(G, { round: 0, res: null, ranks: [], prev: {}, met: {}, rates: [], out: null, last: false, groups: [], hand: {} }); }
 
   /* ---------- 모두의 문 ---------- */
   const open = G => Math.min(1, G.rates.reduce((a, b) => a + b, 0) / Math.max(1, G.set.rounds - 1));
@@ -150,9 +150,11 @@
     const s = c.map(x => [x, rnd() - (m.bad[x] || 0) - (G.last && G.set.record ? G.players[x].steals * .5 : 0) - (G.players[x].bot ? 0 : .1)]).sort((a, b) => b[1] - a[1]); return pick(G, id, rnd() < .2 ? null : s[0][0]);
   }
   function botAct(G, id, rnd) {
-    const p = G.players[id], m = mind(p), g = group(G, id), sour = mates(G, id).some(x => m.bad[x] > .5), big = g.share >= 5 * G.set.box, t = { 함께: .03, 앙갚음: sour ? .8 : .1, 눈치: big ? .6 : .25, 욕심: .7 }[m.k];
-    return act(G, id, rnd() < (G.last ? t * .8 + (p.loot ? 0 : .1) : t) ? 'take' : 'turn');
+    const p = G.players[id], m = mind(p), g = group(G, id), big = g.share >= 5 * G.set.box * (G.last ? G.set.final : 1);
+    const sour = Math.max(0, ...mates(G, id).map(x => (m.bad[x] || 0) + (G.last && G.set.record ? G.players[x].steals * .3 : 0))) >= .5;   /* 당했거나 소문을 들었다 */
+    const t = sour ? { 함께: .3, 앙갚음: .9, 눈치: .75, 욕심: .85 }[m.k] : { 함께: .03, 앙갚음: .08, 눈치: big ? .5 : .2, 욕심: .6 }[m.k];
+    return act(G, id, rnd() < t ? 'take' : 'turn');
   }
-  function botLearn(G, rnd) { for (const id in G.res) for (const x of G.res[id].by) { const all = inRound(G).filter(i => G.players[i].bot); for (const o of all) if (o === id || rnd() < .15) { const b = mind(G.players[o]).bad; b[x] = (b[x] || 0) + (o === id ? 1 : .4); } } }
+  function botLearn(G, rnd) { if (G.practice) return; for (const id in G.res) for (const x of G.res[id].by) for (const o of inRound(G)) if (G.players[o].bot && (o === id || rnd() < .3)) { const b = mind(G.players[o]).bad; b[x] = (b[x] || 0) + (o === id ? 1 : .5); } }
   return { DEFAULTS, MIN, MAX, SHARES, LEVEL, create, list, active, inRound, open, need, addPlayer, removePlayer, reset, startRound, joinRound, choices, pick, mutual, settled, match, group, mates, talked, act, settle, awards, next, progress, botPick, botAct, botLearn };
 });
