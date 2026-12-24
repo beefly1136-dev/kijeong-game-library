@@ -6,7 +6,7 @@
   const OPEN = 7000, DOOR = 8500, COUNT = 6500, LAST = 15500;   /* 학생 기기에서 열리는 시간, 문 장면, 마지막 세기, 마지막 문 장면(ms) */
   const NAMES = ['가온', '나래', '다온', '라온', '마루', '바다', '새벽', '아라', '자람', '찬솔', '하늘', '해솔', '보람', '이든', '윤슬', '도담', '슬기', '한결', '가람', '누리', '은별', '소담', '예솔', '태오', '시우', '채운', '하람', '미르', '단비', '초롱'];
   const KEY = { lobby: '게임 설명 시작', brief: '다음', pdone: '1라운드 시작', pick: '짝 정하기', talk: '이야기 마감', choose: '선택 마감', reveal: '건너뛰기', rank: '다음 라운드', final: '다음' };
-  let G, net, room = '', solo = false, dirty = false, saveAt = 0, tab = 0, voice = false, last = {}, okAt = 0;
+  let G, net, room = '', solo = false, dirty = false, saveAt = 0, tab = 0, voice = LS.get('voice') !== 0, last = {}, okAt = 0;
   const conns = new Map(), sent = new Map(), tok = {}, bots = {};
   const link = () => { const u = new URL(location.href); u.search = u.hash = ''; const h = params.get('peerhost'); return `${u.href}?room=${room}${h ? '&peerhost=' + encodeURIComponent(h) : ''}`; };
 
@@ -137,7 +137,7 @@
   const enter = (h, snd) => { const s = $('#scene'); s._h = null; s.className = ''; void s.offsetWidth; s.className = 'in'; s.innerHTML = h; if (snd) S.play(snd); };
   function render() {
     const P = G.phase, inR = ['pick', 'talk', 'choose', 'reveal', 'rank'].includes(P), pr = E.progress(G);
-    document.body.dataset.p = P;
+    document.body.dataset.p = P; if (P !== 'brief') S.hush();
     put('#top', `<span>${P === 'lobby' || P === 'final' || P === 'pdone' ? '' : P === 'brief' ? '게임 설명' : G.practice ? '연습' : inR ? (G.last ? '마지막 라운드' : `${G.round} / ${G.set.rounds} 라운드`) : ''}</span>${pr ? `<span class="cnt">${pr[0]} / ${pr[1]}명</span>` : ''}<time></time>`);
     bar(); const key = P + G.round + G.practice + G.beat + G.step; if (last.key !== key) { last.key = key; last.sub = ''; last.fresh = true; }
     const say = (img, h, snd) => { bg(img); if (last.fresh || last.h !== h) { const f = last.fresh; last.fresh = false; last.h = h; if (f) enter(h, snd); else put('#scene', h); } };
@@ -153,10 +153,12 @@
     else if (P === 'choose') { const n = E.inRound(G).length; say('box', L ? line(`${n}명 중 ${E.need(G, n)}명이 돌려야 합니다`, '모자라면 문은 열리지 않습니다.') : line('몰래 고르세요', '함께 돌릴까요, 빼돌릴까요?'), 'ask'); }
     frame();
   }
+  /* 더빙: 장면이 바뀌면 앞 소리를 끊고 처음부터 읽는다 */
+  const dub = () => { if (!voice) return S.hush(); const all = briefing(G.set); S.say(all[G.beat].v, (all[G.beat + 1] || {}).v); };
   function brief() {
     const all = briefing(G.set), b = all[G.beat], prev = all[G.beat - 1], pq = G.quiz[G.beat - 1]; let res = '';
     if (prev && prev.ask && pq) { const v = Object.values(pq); if (v.length) res = `<small>${v.length}명 중 ${v.filter(x => x === prev.ok).length}명이 맞혔습니다</small>`; }
-    S.play(b.fx || (b.ask ? 'ask' : 'beat')); speak(b.say);
+    S.play(b.fx || (b.ask ? 'ask' : 'beat')); dub();
     const cap = `<div class="cap${b.ask ? ' ask' : ''}">${res}<p>${b.say}</p></div>`;
     bg(b.gate ? 'gate' : b.img); if (b.gate) { const g = gate($('#gate')); g.set(b.gate[0]); setTimeout(() => g.go(b.gate[1], 3200), 500); }
     enter(`${b.recap ? rules() : ''}${b.keys ? '<div class="duo"><figure><img src="img/ktrue.webp" alt=""><figcaption>함께 돌린다</figcaption></figure><figure><img src="img/kfalse.webp" alt=""><figcaption>빼돌린다</figcaption></figure></div>' : ''}${(b.on || []).map(([t, x, y, k]) => `<b class="ov ${k}" style="left:${x}%;top:${y}%">${t}</b>`).join('')}${cap}`);
@@ -195,16 +197,17 @@
     if (ok) { bg('exit'); swap('f0', `<div class="pod">${[1, 0, 2].map(i => T[i] ? `<div class="s${i}"><b>${nm(T[i])}</b><span>${T[i].coins}코인</span></div>` : '').join('')}</div>`, 'win'); }
     else { bg('shut'); swap('f0', `<div class="board"><h1>갇힌 채 남은 코인</h1><ol>${T.map((r, k) => row(Object.assign({}, r, { prev: 0 }), k)).join('')}</ol></div>`, 'rank'); }
   }
-  function speak(t) { try { speechSynthesis.cancel(); if (!voice || !t) return; const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; const v = speechSynthesis.getVoices().find(x => x.lang.startsWith('ko')); if (v) u.voice = v; speechSynthesis.speak(u); } catch (_) {} }
 
   /* ---------- 아래쪽 조작 줄 ---------- */
   function bar() {
     const P = G.phase, few = P === 'lobby' && E.active(G).length < E.MIN, b = (a, t, c) => `<button data-a="${a}"${c || ''}>${t}</button>`;
     const end = P === 'brief' && G.beat === briefing(G.set).length - 1, nx = end ? '연습 시작' : P === 'final' && G.step === 2 ? '처음으로' : P === 'reveal' && G.last ? '최종 결과' : KEY[P];
-    put('#bar', `${b('set', '설정')}${solo ? b('leave', '나가기') : ''}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${P === 'brief' ? b('voice', voice ? '음성 끄기' : '음성으로 듣기') : ''}<span></span>${P === 'lobby' ? b('skip', '설명 없이 시작', few ? ' disabled' : '') : ''}${P === 'brief' ? b('back', '이전', G.beat ? '' : ' disabled') + b('skip', '설명 건너뛰기') : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${few ? ' disabled' : ''}`)}`);
+    put('#bar', `${b('set', '설정')}${solo ? b('leave', '나가기') : ''}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${P === 'brief' ? b('voice', voice ? '더빙 끄기' : '더빙 켜기') : ''}<span></span>${P === 'lobby' ? b('skip', '설명 없이 시작', few ? ' disabled' : '') : ''}${P === 'brief' ? b('skip', '설명 건너뛰기') + b('back', '이전 설명', ` class="bk"${G.beat ? '' : ' disabled'}`) : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${few ? ' disabled' : ''}`)}`);
   }
   function idle() { let t; const f = () => { document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => document.body.classList.add('idle'), 4000); }; ['pointermove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, f)); f(); }
-  addEventListener('keydown', e => { if (!G || /INPUT|BUTTON/.test(e.target.tagName)) return; if (!$('#sheet').hidden) { if (e.key === 'Escape') sheet(''); return; } if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') back(); });
+  addEventListener('keydown', e => { if (!G || e.target.tagName === 'INPUT' || (e.target.tagName === 'BUTTON' && e.key === ' ')) return; if (!$('#sheet').hidden) { if (e.key === 'Escape') sheet(''); return; } if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') back(); });
+
+  addEventListener('click', e => { const b = e.detail && e.target.closest && e.target.closest('#bar button'); if (b) b.blur(); });   /* 누른 단추에 스페이스바가 남지 않게 */
 
   /* ---------- 설정: 인원에 맞춘 조절 ---------- */
   const LV = ['쉬움', '보통', '어려움'];
@@ -219,7 +222,7 @@
   const keep = () => { if (!solo) LS.set('set', JSON.parse(JSON.stringify(G.set))); };
   Object.assign(acts, {
     next: () => G && next(), back: () => back(), pause: () => pause(), leave: () => { if (window.TK_PREVIEW) location.reload(); else location.href = location.pathname; }, set: () => settings(), tab: v => { tab = +v; settings(); },
-    skip: () => round(false), mute: () => { S.toggle(); bar(); }, voice: () => { voice = !voice; speak(voice ? briefing(G.set)[G.beat].say : ''); bar(); },
+    skip: () => round(false), mute: () => { if (S.toggle() && G.phase === 'brief') dub(); bar(); }, voice: () => { voice = !voice; LS.set('voice', voice ? 1 : 0); dub(); bar(); },
     bot: chg(v => addBots(Math.min(+v, E.MAX - G.order.length))), nobot: chg(() => E.list(G).filter(p => p.bot).forEach(p => E.removePlayer(G, p.id))),
     rest: chg(v => { const p = G.players[v]; if (p) { p.rest = !p.rest; E.joinRound(G, v); } }), kick: chg(v => E.removePlayer(G, v)), tog: chg(k => { G.set[k] = !G.set[k]; keep(); }),
     adj: chg(v => {

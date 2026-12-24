@@ -1,4 +1,4 @@
-/* 소리: 파일 없이 WebAudio로 만든다. 쇠와 얼음, 큰 문의 울림. */
+/* 소리: 효과음은 파일 없이 WebAudio로 만든다. 게임 설명 더빙만 voice/의 녹음 파일을 쓴다. */
 (function () {
   'use strict';
   let ctx = null, on = true;
@@ -27,6 +27,11 @@
     rank: () => { [0, .12, .24, .36, .48].forEach((t, i) => { noise(t, .05, .14, 1800, 'bandpass'); tone(110 + i * 14, t, .14, .1, 'triangle'); }); },
     win: () => { [196, 294, 392, 587].forEach((f, i) => bell(f, i * .16, .09)); noise(0, 2, .2, 200, 'lowpass', true); }
   };
+  /* 더빙 한 줄. 효과음 뒤에 나오게 조금 늦추고, 다음 장면 것은 미리 받아 둔다 */
+  const clips = {}, clip = v => clips[v] || (clips[v] = Object.assign(new Audio(`voice/${v}.mp3`), { preload: 'auto' }));
+  let cur = null, wait = 0;
+  const hush = () => { clearTimeout(wait); if (cur) { cur.pause(); cur = null; } };
+  const say = (v, nx) => { hush(); if (!on) return; const a = cur = clip(v); if (nx) clip(nx); a.currentTime = 0; wait = setTimeout(() => { const p = a.play(); if (p) p.catch(() => {}); }, 450); };
   addEventListener('pointerdown', () => { if (on) ac(); }, { passive: true });
-  window.Sound = { play(k) { if (on && FX[k]) try { FX[k](); } catch (_) {} }, isOn: () => on, toggle() { on = !on; try { localStorage.setItem('tk.mute', on ? '0' : '1'); } catch (_) {} if (on) ac(); return on; } };
+  window.Sound = { say, hush, now: () => cur, play(k) { if (on && FX[k]) try { FX[k](); } catch (_) {} }, isOn: () => on, toggle() { on = !on; try { localStorage.setItem('tk.mute', on ? '0' : '1'); } catch (_) {} if (on) ac(); else hush(); return on; } };
 })();
