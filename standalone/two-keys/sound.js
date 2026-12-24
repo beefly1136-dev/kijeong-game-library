@@ -27,11 +27,11 @@
     rank: () => { [0, .12, .24, .36, .48].forEach((t, i) => { noise(t, .05, .14, 1800, 'bandpass'); tone(110 + i * 14, t, .14, .1, 'triangle'); }); },
     win: () => { [196, 294, 392, 587].forEach((f, i) => bell(f, i * .16, .09)); noise(0, 2, .2, 200, 'lowpass', true); }
   };
-  /* 더빙 한 줄. 효과음 뒤에 나오게 조금 늦추고, 다음 장면 것은 미리 받아 둔다 */
+  /* 더빙 한 줄. 파일 앞에 0.45초의 빈 소리가 있어 효과음 뒤에 들린다. 아이패드에서 막히지 않게 누른 즉시 재생하고, 다음 장면 것은 미리 받아 둔다 */
   const clips = {}, clip = v => clips[v] || (clips[v] = Object.assign(new Audio(`voice/${v}.mp3`), { preload: 'auto' }));
-  let cur = null, wait = 0;
-  const hush = () => { clearTimeout(wait); if (cur) { cur.pause(); cur = null; } };
-  const say = (v, nx) => { hush(); if (!on) return; const a = cur = clip(v); if (nx) clip(nx); a.currentTime = 0; wait = setTimeout(() => { const p = a.play(); if (p) p.catch(() => {}); }, 450); };
+  let cur = null;
+  const hush = () => { if (cur) { cur.pause(); cur = null; } };
+  const say = (v, nx) => { hush(); if (!on) return; const a = cur = clip(v); if (nx) clip(nx); a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {}); };
   addEventListener('pointerdown', () => { if (on) ac(); }, { passive: true });
   window.Sound = { say, hush, now: () => cur, play(k) { if (on && FX[k]) try { FX[k](); } catch (_) {} }, isOn: () => on, toggle() { on = !on; try { localStorage.setItem('tk.mute', on ? '0' : '1'); } catch (_) {} if (on) ac(); else hush(); return on; } };
 })();

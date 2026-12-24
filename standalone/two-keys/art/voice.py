@@ -30,5 +30,5 @@ for k in sys.argv[2:] or lines:
         g=s.GenerationConfig(); g.sid=VOICE; g.speed=SPEED; g.num_steps=STEPS; g.extra['lang']='ko'
         a=tts.generate(x,g); parts+=[trim(np.array(a.samples,dtype=np.float32),a.sample_rate),np.zeros(int(.5*a.sample_rate),np.float32)]
     x=np.concatenate(parts[:-1])
-    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(a.sample_rate),'-ac','1','-i','-','-af','loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.2','-ar','44100','-ac','1','-b:a','80k',os.path.join(out,k+'.mp3')],input=x.tobytes(),check=True)
+    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(a.sample_rate),'-ac','1','-i','-','-af','loudnorm=I=-16:TP=-1.5,adelay=450,apad=pad_dur=0.2','-ar','44100','-ac','1','-b:a','96k',os.path.join(out,k+'.mp3')],input=x.tobytes(),check=True)
     print(k,round(len(x)/a.sample_rate,1),'초',t,flush=True)
