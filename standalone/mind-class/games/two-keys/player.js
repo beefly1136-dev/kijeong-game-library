@@ -36,7 +36,7 @@
   const mates = () => s.mates.length ? s.mates.map(esc).join(', ') : '짝이 나갔습니다';
   function draw() {
     const P = s.phase;
-    put('#ph', `<span>${esc(s.name)}${s.prac && P !== 'brief' ? ', 연습' : ''}</span><time></time>${P === 'lobby' || P === 'brief' || s.coins == null ? '' : `<b>${s.coins}코인</b>`}<button data-a="rules">규칙</button>`);
+    put('#ph', `<span>${esc(s.name)}${s.prac && P !== 'brief' ? ', 연습' : ''}</span><time></time>${P === 'lobby' || P === 'brief' || s.coins == null ? '' : `<b>${s.coins}코인</b>`}<button data-a="full">전체 화면</button><button data-a="rules">규칙</button>`);
     if (s.rest) return show('rest', mid('쉬는 중', '선생님이 부르면 다시 들어갑니다.'));
     if (P === 'lobby') return show('lobby', mid('들어왔습니다', '앞 화면을 보세요.', 'hero'));
     if (P === 'brief') {

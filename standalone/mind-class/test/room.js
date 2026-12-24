@@ -12,10 +12,18 @@ await T.goto(U+'?'+K);await w(500);await shot(T,'home');await T.click('[data-a=s
 await T.click('[data-a=host]');await T.waitForSelector('.num');const room=await T.innerText('.num');await w(300);await shot(T,'empty');
 const st=[],enter=async(i,n,qr)=>{const p=await mk(390,760);await p.goto(U+(qr?`?room=${room}&`:'?')+K);if(!qr)await p.fill('#fr',room);await p.fill('#fn',n);await p.click('#f .go');return p};
 const t0=Date.now();st.push(...await Promise.all(nm.slice(0,N).map((n,i)=>enter(i,n,i%2))));await until(`QR과 방 번호로 ${N}명 입장`,async()=>(await T.innerText('.cnt b'))===String(N));console.log((Date.now()-t0)/1000,'초');
-const ex=await enter(99,'넘치는이',true);await until('정원을 넘으면 입장할 수 없다',async()=>(await ex.innerText('.err')).includes('정원'));await ex.close();await shot(T,'room');await shot(st[0],'stu-wait');
+const ex=await enter(99,'넘치는이',true);await until('정원을 넘으면 입장할 수 없다',async()=>(await ex.innerText('.err')).includes('정원'));await ex.close();
+const all=nm.slice(0,N).sort().join(),chips=p=>p.$$eval('.names span',x=>x.map(e=>e.textContent).sort().join());
+await until('게임을 고르기 전에 선생님 화면에 모든 이름이 보인다',async()=>await chips(T)===all);await until('학생 대기실에도 모인 이름이 보인다',async()=>(await Promise.all(st.map(chips))).every(x=>x===all));
+ok('이름과 게임 카드가 한 화면에 들어온다',await T.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1&&document.querySelector('.names').scrollHeight<=document.querySelector('.names').clientHeight+1));
+const fs1=async(p,f,n)=>{const is=()=>p.evaluate(()=>!!document.fullscreenElement);await f.click('[data-a=full]');await until(n+': 전체 화면이 켜진다',is);return is};
+let isT=await fs1(T,T,'선생님 대기실'),isS=await fs1(st[0],st[0],'학생 대기실');
+await shot(T,'room');await shot(st[0],'stu-wait');
 const G=()=>T.frames().find(f=>f.url().includes('/games/')),ev=f=>G().evaluate(f),sf=p=>p.frames().find(f=>f.url().includes('/games/')),next=()=>G().click('#bar [data-a=next]'),joined=()=>ev(()=>Object.values(Host.state().players).filter(p=>p.on&&!p.bot).length);
 for(const g of ONLY){
- await T.click(`[data-v="${g}"]`);await until(`${g}: 모두 저절로 들어간다`,async()=>await joined()===N);await w(400);await w(500);await shot(T,g+'-lobby');
+ await T.click(`[data-v="${g}"]`);await until(`${g}: 모두 저절로 들어간다`,async()=>await joined()===N);await w(400);if(g===ONLY[0])ok('게임으로 넘어가도 전체 화면이 그대로다',await isT()&&await isS());
+ for(const [p,n] of [[T,'선생님'],[st[0],'학생']]){const f=p===T?G():sf(p);if(await p.evaluate(()=>!!document.fullscreenElement)){await f.click('[data-a=full]');await until(`${g} ${n}: 전체 화면 끄기`,async()=>!await p.evaluate(()=>!!document.fullscreenElement))}await fs1(p,f,`${g} ${n}`)}
+ await w(500);await shot(T,g+'-lobby');await shot(st[0],g+'-stu-lobby');
  const names=await ev(()=>Object.values(Host.state().players).map(p=>p.name).sort().join());ok(`${g}: 이름이 그대로다`,names===nm.slice(0,N).sort().join());ok(`${g}: 방 번호가 그대로다`,(await G().innerText('body')).includes(room));
  await next();await w(500);ok(`${g}: 설명이 시작된다`,await ev(()=>Host.state().phase)==='brief');await shot(T,g+'-brief');await G().evaluate(()=>{Host.state().set.rounds=2});await G().click('[data-a=skip]');if(g==='lie-vault'){await w(500);await next()}
  await until(`${g}: 학생 화면에 할 일이 나온다`,async()=>(await Promise.all(st.map(p=>sf(p).locator('#pm button').count()))).every(x=>x>0)||g==='lie-vault'&&(await Promise.all(st.map(p=>sf(p).locator('#pm button').count()))).some(x=>x>0));await shot(T,g+'-play');await shot(st[0],g+'-stu');
