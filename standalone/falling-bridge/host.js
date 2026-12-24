@@ -38,7 +38,7 @@
   const now = () => Date.now(), leftMs = () => G.paused ? G.left : G.endAt ? Math.max(0, G.endAt - now()) : 0;
   const pages = () => G.set.all ? Math.ceil(G.ranks.length / 10) : 1;
   const dur = () => G.phase === 'cross' ? sched(G.out).total : { rank: G.set.all ? pages() * 4500 + 6000 : 12000 }[G.phase] || (G.set.times[G.phase] || 0) * 1000;
-  function arm() { const d = dur(); G.paused = false; G.left = 0; G.span = d; G.endAt = d ? now() + d : 0; G.step = 0; }
+  function arm() { const d = dur(); G.paused = false; G.left = 0; G.span = d; G.endAt = d ? now() + d : 0; G.step = 0; G.hold = false; }
   const passed = () => (G.span || 0) - leftMs();
   function beat() {
     const t = now();
@@ -47,7 +47,7 @@
     if (G.endAt && !G.paused) {
       const pr = E.progress(G), full = pr && pr[1] && pr[0] === pr[1], soon = ms => { if (G.endAt - t > ms + 600) { G.endAt = t + ms; dirty = true; } };
       if (full && G.phase === 'pick') soon(2000);
-      if (full && G.phase === 'talk' && t - Math.max(...Object.values(G.hand).map(h => h.at)) > 10000) soon(5000);   /* 모두 말했고 한동안 바꾸는 사람이 없으면 마감한다 */
+      if (full && G.phase === 'talk' && !G.hold && t - Math.max(...Object.values(G.hand).map(h => h.at)) > 10000) soon(5000);   /* 모두 말했고 한동안 바꾸는 사람이 없으면 마감한다 */
       if (t >= G.endAt) step();
     }
     if (dirty) push(); else { frame(); save(); }
@@ -77,6 +77,13 @@
     push();
   }
   function back() { if (G.phase === 'brief' && G.beat) G.beat--; else if (G.phase === 'final' && G.step) G.step--; push(); }
+  /* 남은 시간을 10초씩 조절한다. 3초 밑으로는 줄이지 않아 학생이 마지막으로 누를 틈을 둔다.
+     약속 시간을 늘리면 모두 말했을 때의 자동 마감도 멈춘다. */
+  function addTime(s) {
+    if (!['talk', 'pick'].includes(G.phase) || !(G.endAt || G.paused)) return;
+    const a = leftMs(), z = s < 0 ? Math.min(a, Math.max(3000, a + s * 1000)) : Math.min(600000, a + s * 1000);
+    if (G.paused) G.left = z; else G.endAt = now() + z; G.span += z - a; if (s > 0 && G.phase === 'talk') G.hold = true; push();
+  }
   /* 연습 중에 설명 마지막 장면으로 돌아간다. 거기서 '이전 설명'으로 더 앞까지 갈 수 있고, 연습은 처음부터 다시 한다 */
   function rebrief() { if (!G.practice && G.phase !== 'pdone') return; for (const k in bots) delete bots[k]; E.reset(G); Object.assign(G, { phase: 'brief', beat: briefing(G.set).length - 1, practice: false, endAt: 0, left: 0, paused: false }); push(); }
   function again() { for (const p of E.list(G)) if (!p.on && !p.bot) E.removePlayer(G, p.id); E.reset(G); Object.assign(G, { phase: 'lobby', practice: false, endAt: 0, left: 0, paused: false, step: 0 }); push(); }
@@ -137,7 +144,7 @@
   function render() {
     const P = G.phase, inR = ['talk', 'pick', 'cross', 'rank'].includes(P), pr = E.progress(G);
     document.body.dataset.p = P;
-    put('#top', `<span>${inR ? (G.practice ? '연습' : G.last ? '마지막 라운드' : `${G.round} / ${G.set.rounds} 라운드`) : ''}</span>${pr ? `<span class="cnt">${P === 'talk' ? '말한 사람' : '고른 사람'} ${pr[0]} / ${pr[1]}명</span>` : ''}<time></time>`);
+    put('#top', `<span>${inR ? (G.practice ? '연습' : G.last ? '마지막 라운드' : `${G.round} / ${G.set.rounds} 라운드`) : ''}</span>${pr ? `<span class="cnt">${P === 'talk' ? '말한 사람' : '고른 사람'} ${pr[0]} / ${pr[1]}명</span>` : ''}${['talk', 'pick'].includes(P) ? '<span class="clk"><button data-a="time" data-v="-10" aria-label="10초 빼기">−</button><time></time><button data-a="time" data-v="10" aria-label="10초 더하기">+</button></span>' : '<time></time>'}`);
     if (P !== 'brief') Voice.stop();
     bar(); const key = P + G.round + G.practice + G.beat + G.step; if (last.key !== key) { last.key = key; last.sub = ''; last.fresh = true; }
     const say = (img, h, snd) => { if (img) bg(img); if (last.fresh || last.h !== h) { const f = last.fresh; last.fresh = false; last.h = h; if (f) enter(h, snd); else put('#scene', h); } };
@@ -206,7 +213,7 @@
     put('#bar', `${b('set', '설정')}${solo ? b('leave', '나가기') : ''}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${P === 'brief' && S.isOn() ? b('voice', Voice.isOn() ? '더빙 끄기' : '더빙 켜기') : ''}<span></span>${P === 'lobby' ? b('skip', '설명 없이 시작', few ? ' disabled' : '') : ''}${P === 'brief' ? b('skip', '설명 건너뛰기') + b('back', '이전 설명', ` class="prev"${G.beat ? '' : ' disabled'}`) : ''}${P === 'pdone' || (G.practice && P !== 'brief' && P !== 'lobby') ? b('rebrief', '설명 다시 보기') : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${few ? ' disabled' : ''}`)}`);
   }
   function idle() { let t; const f = () => { document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => document.body.classList.add('idle'), 4000); }; ['pointermove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, f)); f(); }
-  addEventListener('keydown', e => { if (!G || /INPUT|BUTTON/.test(e.target.tagName)) return; if (!$('#sheet').hidden) { if (e.key === 'Escape') sheet(''); return; } if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') back(); });
+  addEventListener('keydown', e => { if (!G || /INPUT|BUTTON/.test(e.target.tagName)) return; if (!$('#sheet').hidden) { if (e.key === 'Escape') sheet(''); return; } if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); } if (e.key === '-') addTime(-10); if (e.key === '+' || e.key === '=') addTime(10); if (e.key === 'ArrowLeft' || e.key === 'PageUp') back(); });
 
   /* ---------- 설정: 인원에 맞춘 조절 ---------- */
   const LV = ['넉넉함', '보통', '빠듯함'];
@@ -219,7 +226,7 @@
   const chg = f => (v, b) => { if (!G) return; f(v, b); push(); settings(); };
   const keep = () => { if (!solo) LS.set('set', JSON.parse(JSON.stringify(G.set))); };
   Object.assign(acts, {
-    next: () => G && next(), back: () => back(), rebrief: () => rebrief(), pause: () => pause(), leave: () => { if (window.FB_PREVIEW) location.reload(); else location.href = location.pathname; }, set: () => settings(), tab: v => { tab = +v; settings(); },
+    next: () => G && next(), back: () => back(), rebrief: () => rebrief(), time: (v, b) => { if (b) b.blur(); addTime(+v); }, pause: () => pause(), leave: () => { if (window.FB_PREVIEW) location.reload(); else location.href = location.pathname; }, set: () => settings(), tab: v => { tab = +v; settings(); },
     skip: () => round(false), mute: () => { if (!S.toggle()) Voice.stop(); else if (G.phase === 'brief') speak(); bar(); }, voice: () => { if (Voice.toggle()) speak(); bar(); },
     bot: chg(v => addBots(Math.min(+v, E.MAX - G.order.length))), nobot: chg(() => E.list(G).filter(p => p.bot).forEach(p => E.removePlayer(G, p.id))),
     rest: chg(v => { const p = G.players[v]; if (p) { p.rest = !p.rest; E.joinRound(G, v); } }), kick: chg(v => E.removePlayer(G, v)), tog: chg(k => { G.set[k] = !G.set[k]; keep(); }),

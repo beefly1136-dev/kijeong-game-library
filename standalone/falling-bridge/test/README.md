@@ -3,6 +3,7 @@
 - `node engine.js`: 규칙 점검
 - `node sim.js [자리 여유 0~2] [라운드] [약속을 지킨 코인] [mix|solo]`: 전략을 섞은 모의 대결 수치. `우승비`는 인원 비율에 견준 우승 비율로, 1이면 평균이다.
 - `SHOTS=폴더 node solo.js [가로] [세로] [keep|break] [brief|play]`: 혼자 해 보기로 처음부터 끝까지 진행하며 화면을 저장
+- `node time.js`: 남은 시간 −/+ 버튼과 키, 멈춘 상태, 학생 기기 초읽기, 자동 마감 확인
 - `node voice.js`: 설명 장면마다 맞는 더빙이 하나만 나오는지, 이전 설명·끄기·건너뛰기·설명 다시 보기가 맞게 도는지 확인
 - `SHOTS=폴더 NODE_PATH=peer가_설치된_node_modules:$NODE_PATH node rtc.js 30 [마지막에 약속을 어길 비율]`: 학생 30명을 실제 연결(WebRTC)로 접속시켜 이탈, 늦은 입장, 새로고침까지 확인
 

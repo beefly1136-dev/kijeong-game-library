@@ -21,7 +21,8 @@ LINES = [
     ['마지막 라운드에는 다리 하나가 끊어집니다.', '자리는 모자라고, 코인은 세 배입니다.'],
     ['이제, 점수 없는 연습 한 판을 해 봅니다.'],
 ]
-GAP, SPEED, STEPS = .5, .93, 16
+GAP, SPEED, STEPS = .7, float(os.environ.get('SPEED', '.93')), int(os.environ.get('STEPS', '32'))
+PITCH = float(os.environ.get('PITCH', '0'))   # 반음. 0이면 목소리 그대로(변조 느낌이 없다)
 
 
 def trim(w, sr):
@@ -31,7 +32,7 @@ def trim(w, sr):
 
 def main():
     from supertonic import TTS
-    model, out, voice = sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'M3'
+    model, out, voice = sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'F5'
     pick = [int(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 else range(len(LINES))
     tts = TTS(model_dir=model, auto_download=False); st = tts.get_voice_style(voice); sr = tts.sample_rate; os.makedirs(out, exist_ok=True)
     for i in pick:
@@ -40,7 +41,9 @@ def main():
             w, _ = tts.synthesize(t, voice_style=st, total_steps=STEPS, speed=SPEED, lang='ko'); parts += [np.zeros(int(GAP * sr)), trim(np.asarray(w).reshape(-1), sr)]
         raw = np.concatenate(parts[1:]).astype('<f4').tobytes()
         # 크기를 고르게 맞추고, 협곡의 울림을 아주 옅게 얹는다
-        fx = 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160,apad=pad_dur=0.5,aecho=0.9:0.5:70|130:0.10|0.06,loudnorm=I=-17:TP=-1.5:LRA=7'
+        k = 2 ** (PITCH / 12)
+        fx = f'rubberband=pitch={k:.5f}:pitchq=quality,' if PITCH else ''
+        fx += 'highpass=f=60,equalizer=f=190:t=q:w=0.9:g=3,equalizer=f=5500:t=q:w=0.8:g=-3,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160,apad=pad_dur=0.5,aecho=0.9:0.5:90|170:0.13|0.08,loudnorm=I=-17:TP=-1.5:LRA=7'
         subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-af', fx, '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '80k', '-map_metadata', '-1', f'{out}/{i:02d}.mp3'], input=raw, check=True)
         print(voice, i, round(len(raw) / 4 / sr, 2), flush=True)
 
