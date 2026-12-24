@@ -1,0 +1,158 @@
+/* 로비: 방을 열고, 학생을 받고, 게임을 고른다. 게임은 iframe 안에서 돌고 통신은 모두 여기를 지난다.
+   방의 상태는 선생님 브라우저에만 있다. 서버나 데이터베이스는 없다. */
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s), params = new URLSearchParams(location.search), now = () => Date.now();
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = S => ({ get(k) { try { return JSON.parse(S().getItem('mc.' + k)); } catch (_) { return null; } }, set(k, v) { try { S().setItem('mc.' + k, JSON.stringify(v)); } catch (_) {} }, del(k) { try { S().removeItem('mc.' + k); } catch (_) {} } });
+  const LS = store(() => localStorage), SS = store(() => sessionStorage), rid = () => Math.random().toString(36).slice(2) + now().toString(36);
+  const clean = s => String(s || '').replace(/[<>&"'`]/g, '').trim().replace(/\s+/g, ' ').slice(0, 8), put = (el, h) => { if (el && el._h !== h) { el._h = h; el.innerHTML = h; } };
+  const acts = { close: () => sheet('') }, view = h => { $('#app').innerHTML = h; }, game = id => GAMES.find(g => g.id === id);
+  function toast(t) { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toast.t); toast.t = setTimeout(() => { e.className = ''; }, 3200); }
+  function sheet(h) { const e = $('#sheet'); e.hidden = !h; e.innerHTML = h ? `<div class="paper">${h}</div>` : ''; }
+  function banner(t) { const e = $('#link'); e.textContent = t; e.hidden = !t; }
+  document.addEventListener('click', e => { if (e.target.id === 'sheet') return sheet(''); const b = e.target.closest('[data-a]'); if (b && !b.disabled && acts[b.dataset.a]) acts[b.dataset.a](b.dataset.v, b); });
+
+  /* ---------- 게임 화면(iframe) ---------- */
+  let frame = null, onGame = () => {};
+  function openGame(id, cfg) {
+    closeGame(); const g = game(id); frame = document.createElement('iframe'); frame.name = JSON.stringify(Object.assign({ key: g.key }, cfg)); frame.title = g.name; frame.allow = 'autoplay; fullscreen';
+    frame.src = `games/${id}/index.html`; frame.onload = () => { try { frame.contentWindow.focus(); } catch (_) {} }; $('#play').hidden = false; $('#play').replaceChildren(frame); document.body.classList.add('playing');
+  }
+  function closeGame() { if (frame) frame.remove(); frame = null; $('#play').hidden = true; document.body.classList.remove('playing'); }
+  const tell = m => { if (frame && frame.contentWindow) frame.contentWindow.postMessage(Object.assign({ mc: 1 }, m), '*'); };
+  addEventListener('message', e => { if (frame && e.source === frame.contentWindow && e.data && e.data.mc) onGame(e.data); });
+
+  /* ---------- 첫 화면 ---------- */
+  const qroom = (params.get('room') || '').replace(/\D/g, '').slice(0, 4), only = !!window.HUB_PREVIEW;
+  const slabs = () => `<div class="slabs" aria-hidden="true">${GAMES.map(g => `<i style="background-image:url(games/${g.id}/img/hero.webp)"></i>`).join('')}</div>`;
+  const saved = () => { const s = LS.get('host'); return s && now() - s.at < 8 * 3600e3 ? s : null; };
+  function home(msg, r) {
+    closeGame(); sheet(''); document.body.className = 'is-home'; const sv = !qroom && saved();
+    view(`${slabs()}<main class="home"><h1>더 딜레마</h1><p class="lead">지킬까, 어길까. 믿을까, 의심할까</p>
+      ${only ? '' : `<form id="f"><h2>${qroom ? '이름을 적고 들어오세요' : '학생'}</h2><div class="row">${qroom ? '' : `<label>방 번호<input id="fr" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(r || '')}"></label>`}<label>이름<input id="fn" maxlength="8" autocomplete="off" value="${esc(LS.get('name') || '')}"></label><button class="go">입장</button></div></form>`}
+      <p class="err" role="alert">${esc(msg || '')}</p>
+      ${qroom ? '' : `<section><h2>${only ? '미리보기' : '선생님'}</h2><div class="row">${sv && !only ? `<button data-a="resume">방 ${sv.room} 이어서 열기</button>` : ''}${only ? '' : '<button data-a="setup">방 만들기</button>'}<button data-a="solo">혼자 해 보기</button></div></section>`}</main>`);
+    if ($('#f')) $('#f').onsubmit = e => {
+      e.preventDefault(); const c = qroom || $('#fr').value.trim(), n = clean($('#fn').value), er = t => { $('.err').textContent = t; };
+      if (!/^\d{4}$/.test(c)) return er('방 번호 4자리를 입력하세요.'); if (!n) return er('이름을 입력하세요.'); if (!Peerlink.available()) return er('연결 기능을 불러오지 못했습니다. 새로고침해 주세요.'); join(c, n);
+    };
+  }
+
+  /* ---------- 방 설정 ---------- */
+  const DEF = { cap: 30, dub: true }, fix = s => Object.assign({}, DEF, s || {});
+  let pre = fix(LS.get('set'));
+  const opts = s => `<div class="st"><span>학급 정원</span><button data-a="cap" data-v="-1" aria-label="정원 줄이기">−</button><b>${s.cap}명</b><button data-a="cap" data-v="1" aria-label="정원 늘리기">+</button></div><div class="picks">${[12, 20, 24, 28, 30].map(n => `<button data-a="capto" data-v="${n}" class="${s.cap === n ? 'on' : ''}">${n}명</button>`).join('')}</div><div class="st"><span>게임 설명 더빙</span><button class="w" data-a="dub">${s.dub ? '켜짐' : '꺼짐'}</button></div>`;
+  function setup() {
+    document.body.className = 'is-setup';
+    view(`${slabs()}<main class="home"><h1>방 설정</h1><p class="lead">게임은 방을 연 뒤에 고릅니다.</p><div class="opts">${opts(pre)}</div><p class="err" role="alert"></p><div class="row"><button data-a="home">이전</button><button class="go" data-a="host">방 열기</button></div></main>`);
+  }
+  function tweak(f) { const s = R ? R.set : pre; f(s); s.cap = Math.max(4, Math.min(60, s.cap)); LS.set('set', s); if (R) { save(); room(); people(); } else put($('.opts'), opts(s)); }
+  Object.assign(acts, { home: () => home(), setup: () => setup(), cap: v => tweak(s => { s.cap += +v; }), capto: v => tweak(s => { s.cap = +v; }), dub: () => tweak(s => { s.dub = !s.dub; }) });
+
+  /* ---------- 선생님: 방 ---------- */
+  let R = null, net = null, ready = false; const conns = new Map();
+  const link = () => { const u = new URL(location.href); u.search = u.hash = ''; const h = params.get('peerhost'); return `${u.href.replace(/index\.html$/, '')}?room=${R.room}${h ? '&peerhost=' + encodeURIComponent(h) : ''}`; };
+  const site = () => (location.host + location.pathname).replace(/\/(index\.html)?$/, '');
+  const list = () => Object.values(R.ros), on = () => list().filter(p => p.k), save = () => { if (R && !R.solo) LS.set('host', { room: R.room, set: R.set, ros: R.ros, game: R.game, run: R.run, mid: R.mid, at: now() }); };
+  async function host(sv) {
+    document.body.className = 'is-wait'; view('<main class="wait"><p>방을 여는 중입니다</p></main>'); let err = ''; net = null;
+    if (!Peerlink.available()) return home('연결 기능을 불러오지 못했습니다. 새로고침해 주세요.');
+    for (let i = 0; i < 6 && !net; i++) {
+      const r = sv ? sv.room : String(1000 + Math.floor(Math.random() * 9000)), n = Peerlink.host(); n.onMessage(hear); n.onLeave(gone);
+      try { await n.open(r); net = n; R = sv ? Object.assign({}, sv) : { room: r, set: pre, ros: {}, game: null, run: 0, mid: {} }; } catch (e) { err = e; if (e !== 'unavailable-id') break; if (sv) await new Promise(f => setTimeout(f, 2500)); }
+    }
+    if (!net) return home(err === 'unavailable-id' ? '같은 방이 다른 창에 열려 있습니다. 그 창을 닫고 다시 시도하세요.' : '방을 열지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.');
+    for (const p of list()) p.k = null; SS.set('host', R.room); save(); enterRoom(); if (R.game) start(R.game, true);
+  }
+  function enterRoom() { document.body.className = 'is-room' + (R.solo ? ' solo' : ''); view('<div id="room"></div><nav id="bar"></nav>'); room(); }
+  function gone(k) { const c = conns.get(k); conns.delete(k); if (!c) return; if (c.p.k === k) c.p.k = null; tell({ t: 'leave', k }); room(); }
+  function state(k) { const c = conns.get(k); if (c) net.send(k, { h: 'st', name: c.p.name, id: c.p.id, game: R.game ? { id: R.game, run: R.run, ready } : null }); }
+  const push = () => { for (const k of conns.keys()) state(k); };
+  function hear(k, m) {
+    if (!m || typeof m !== 'object') return; const c = conns.get(k); if (c) c.last = now();
+    if (m.h === 'pi') return net.send(k, { h: c ? 'po' : 'who' });
+    if (m.h === 'join') {
+      const name = clean(m.name), t = String(m.tok || '').slice(0, 40); if (!name || !t) return; let p = R.ros[t];
+      if (!p) { const o = Object.keys(R.ros).find(x => R.ros[x].name === name && !R.ros[x].k); if (o) { p = R.ros[o]; delete R.ros[o]; R.ros[t] = p; } }   /* 다른 기기로 돌아온 학생 */
+      if (!p) {
+        if (on().length >= R.set.cap) return net.send(k, { h: 'no', r: '정원이 가득 찼습니다. 선생님께 말씀하세요.' });
+        let n = name, i = 2; while (list().some(x => x.name === n)) n = name.slice(0, 7) + i++; p = R.ros[t] = { name: n, id: rid() };
+      }
+      if (p.k && p.k !== k) { const o = p.k; conns.delete(o); tell({ t: 'leave', k: o }); net.send(o, { h: 'no', r: '다른 창에서 같은 이름으로 들어왔습니다.' }); net.drop(o); }
+      p.k = k; conns.set(k, { p, last: now() }); state(k); room(); return save();
+    }
+    if (!c) return;
+    if (m.h === 'bye') return gone(k);
+    if (m.h === 'quit') { gone(k); for (const t in R.ros) if (R.ros[t] === c.p) delete R.ros[t]; room(); return save(); }
+    if (m.g && m.g === R.run) tell({ t: 'msg', k, d: m.d });
+  }
+  setInterval(() => { if (!net || !R) return; for (const [k, c] of conns) if (now() - c.last > 13000) { gone(k); net.drop(k); } }, 3000);
+  function hostGame(m) {
+    if (m.t === 'send') { if (conns.has(m.k)) net.send(m.k, { g: R.run, d: m.d }); }
+    else if (m.t === 'ready') { ready = true; push(); }
+    else if (m.t === 'phase') { R.mid[R.game] = !['lobby', 'final'].includes(m.p); save(); }
+    else if (m.t === 'exit' || m.t === 'home') { R.game = null; ready = false; closeGame(); push(); save(); room(); if (m.msg) toast(m.msg); }
+  }
+  function start(id, resume) {
+    sheet(''); R.game = id; R.run++; ready = false; onGame = hostGame; if (!R.solo) { push(); save(); }
+    openGame(id, R.solo ? { role: 'solo', dub: R.set.dub } : { role: 'host', room: R.room, link: link(), site: site(), dub: R.set.dub, resume: !!resume });
+  }
+  let qr = '';
+  function room() {
+    if (!R || !$('#room')) return; const n = R.solo ? 0 : on().length;
+    if (!R.solo && !qr) { const q = qrcode(0, 'M'); q.addData(link()); q.make(); qr = q.createDataURL(8, 0); }
+    put($('#room'), `${R.solo ? '' : `<aside><img src="${qr}" alt="입장 QR 코드"><p>방 번호</p><b class="num">${R.room}</b><p class="cnt"><b>${n}</b> / ${R.set.cap}명</p></aside>`}
+      <section><h1>${R.solo || n ? '게임을 고르세요' : '기기로 QR을 비추세요'}</h1><p class="lead">${R.solo ? '가상 학생 11명과 함께 해 봅니다.' : n ? '모두 들어왔으면 시작할 게임을 누르세요.' : `카메라가 안 되면 <b>${esc(site())}</b>에서 방 번호를 입력하세요.`}</p>
+      <div class="cards">${GAMES.map(g => `<button data-a="pick" data-v="${g.id}" style="--t:${g.tone}"><i style="background-image:url(games/${g.id}/img/hero.webp)"></i><strong>${g.name}</strong><span>${g.line}</span><small>${R.mid[g.id] && !R.solo ? '하던 게임이 있습니다' : `${g.min}명부터`}</small></button>`).join('')}</div>
+      <p class="names">${R.solo ? '' : on().map(p => `<span>${esc(p.name)}</span>`).join('')}</p></section>`);
+    put($('#bar'), `${R.solo ? '<button data-a="leave">나가기</button>' : '<button data-a="people">설정과 참가자</button><button data-a="quit">방 닫기</button>'}<span></span><button data-a="full">전체 화면</button>`);
+  }
+  function people() {
+    if ($('#sheet').hidden && !people.open) return; people.open = false;
+    sheet(`<h1>설정과 참가자</h1>${opts(R.set)}<ul class="ros">${list().map(p => `<li class="${p.k ? '' : 'off'}"><b>${esc(p.name)}</b><small>${p.k ? '' : '끊김'}</small><button data-a="kick" data-v="${p.id}">내보내기</button></li>`).join('') || '<li>아직 아무도 없습니다</li>'}</ul><button class="go" data-a="close">닫기</button>`);
+  }
+  function shut() { if (net) net.close(); net = null; conns.clear(); R = null; qr = ''; ready = false; LS.del('host'); SS.del('host'); home(); }
+  Object.assign(acts, {
+    host: () => host(null), resume: () => host(saved()), solo: () => { R = { solo: true, room: '', set: pre, ros: {}, game: null, run: 0, mid: {} }; enterRoom(); }, leave: () => { R = null; home(); },
+    pick: v => { if (R.mid[v] && !R.solo) sheet(`<h1>하던 게임이 있습니다</h1><p>${game(v).name}</p><button class="go" data-a="again" data-v="${v}">이어서 하기</button><button data-a="fresh" data-v="${v}">처음부터 하기</button>`); else start(v); },
+    again: v => start(v, true), fresh: v => start(v), people: () => { people.open = true; people(); },
+    kick: v => { for (const t in R.ros) if (R.ros[t].id === v) { const k = R.ros[t].k; delete R.ros[t]; if (k) { net.send(k, { h: 'no', r: '선생님이 방에서 내보냈습니다.' }); conns.delete(k); net.drop(k); } } room(); save(); people(); },
+    quit: () => sheet('<h1>방을 닫을까요?</h1><p>학생들의 연결이 모두 끊어집니다.</p><button class="go" data-a="close">그대로 두기</button><button data-a="shut">방 닫기</button>'), shut: () => { for (const k of conns.keys()) net.send(k, { h: 'no', r: '선생님이 방을 닫았습니다.' }); setTimeout(shut, 300); },
+    full: () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {}); }
+  });
+  addEventListener('beforeunload', e => { if (R && !R.solo) { save(); if (conns.size) { e.preventDefault(); e.returnValue = ''; } } });
+
+  /* ---------- 학생 ---------- */
+  const U = { net: null, room: '', name: '', tries: 0, last: 0, dead: true, busy: false, wait: 0, st: null, run: 0 };
+  const token = () => { let t = SS.get('tok') || LS.get('tok'); if (!t) t = rid(); SS.set('tok', t); LS.set('tok', t); return t; };
+  const hello = () => U.net.send({ h: 'join', name: U.name, tok: U.tok });
+  function join(r, name) {
+    Object.assign(U, { room: r, name, tok: token(), dead: false, tries: 0, st: null, run: 0 }); LS.set('name', name); SS.set('stu', { room: r, name }); onGame = stuGame;
+    document.body.className = 'is-stu'; view('<main class="wait"><p>들어가는 중입니다</p></main>'); dial();
+  }
+  async function dial() {
+    if (U.busy || U.dead) return; U.busy = true; if (U.net) U.net.dispose(); const n = U.net = Peerlink.client(); n.onMessage(got); n.onClose(lost);
+    try { await n.connect(U.room); U.busy = false; U.tries = 0; U.last = now(); hello(); banner(''); }
+    catch (e) { U.busy = false; U.tries++; if (!U.st && (e === 'noroom' || U.tries >= 3)) return out(e === 'noroom' ? '그 번호의 방이 없습니다. 번호를 다시 확인하세요.' : '연결하지 못했습니다. 와이파이를 확인하고 다시 눌러 보세요.'); lost(); }
+  }
+  function lost() { if (U.dead || U.wait) return; U.up = false; tell({ t: 'down' }); banner('다시 연결하는 중입니다'); U.wait = setTimeout(() => { U.wait = 0; dial(); }, Math.min(6000, 1000 + U.tries * 1000)); }
+  function out(msg) { U.dead = true; U.up = false; clearTimeout(U.wait); U.wait = 0; if (U.net) { const n = U.net; setTimeout(() => n.dispose(), 300); } U.net = null; SS.del('stu'); banner(''); home(msg, U.room); }
+  function got(m) {
+    if (U.dead) return; U.last = now(); if (m.h === 'who') return hello(); if (m.h === 'no') return out(m.r);
+    if (m.g) { if (m.g === U.run) tell({ t: 'msg', d: m.d }); return; } if (m.h !== 'st') return;
+    U.st = m; const g = m.game;
+    if (!g) { U.run = 0; U.up = false; closeGame(); view(`${slabs()}<main class="stay"><h1>${esc(m.name)}</h1><p>들어왔습니다. 선생님이 게임을 고르면 저절로 시작됩니다.</p></main>`); return; }
+    if (U.run !== g.run) { U.run = g.run; U.up = false; openGame(g.id, { role: 'student', room: U.room, name: m.name, tok: m.id }); }
+    U.up = g.ready; if (U.up) tell({ t: 'up' });
+  }
+  function stuGame(m) { if (m.t === 'hello') { if (U.up) tell({ t: 'up' }); } else if (m.t === 'send') { if (U.net) U.net.send({ g: U.run, d: m.d }); } else if (m.t === 'home') { if (U.net) U.net.send({ h: 'quit' }); out(m.msg); } }
+  setInterval(() => { if (U.dead || !U.net || !U.net.connected()) return; U.net.send({ h: 'pi' }); if (U.last && now() - U.last > 14000) { U.last = 0; U.net.dispose(); lost(); } }, 4000);
+  addEventListener('pagehide', () => { if (!U.dead && U.net) U.net.send({ h: 'bye' }); });
+  addEventListener('pageshow', e => { if (e.persisted && !U.dead && U.net && U.net.connected()) hello(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !U.dead && !U.busy && U.net && !U.net.connected()) { clearTimeout(U.wait); U.wait = 0; dial(); } });
+
+  window.Hub = { room: () => R };
+  const sv = saved(), st = SS.get('stu');
+  if (!qroom && sv && SS.get('host') === sv.room) host(sv); else if (st && (!qroom || qroom === st.room)) join(st.room, st.name); else home();
+})();
