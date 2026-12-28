@@ -36,5 +36,5 @@ GitHub Pages와 GitHub Actions만으로 사이트·게임·이미지·음악을 
 
 - 실행 주소: `games/the-dilemma/`. 한 방에서 두 개의 열쇠, 거짓말 금고, 무너지는 다리, 한계 수심을 골라 하는 교실용 게임입니다. 선생님 브라우저가 방이 되고 학생 기기는 PeerJS로 직접 연결합니다. 별도 서버가 필요 없습니다.
 - 학생이 적는 이름은 선생님 브라우저에만 남고 다른 곳에 저장하지 않습니다.
-- 원본은 `claude/falling-bridge` 브랜치의 `standalone/mind-class/`입니다. 원본을 고친 뒤 이 폴더를 다시 복사합니다(`build.py`, `test/`, `README.md` 제외).
+- 원본은 `claude/exciting-ptolemy-lya0xq` 브랜치의 `standalone/the-dilemma/`입니다. 원본을 고친 뒤 `hub.js`, `shared/`, `games/`의 세 게임 폴더를 다시 복사합니다. `games.js`, `hub.css`, `index.html`은 한계 수심이 들어 있는 사이트 쪽을 고칩니다.
 - 한계 수심의 원본은 `claude/two-keys` 브랜치의 `standalone/deep-limit/`입니다. 원본을 고친 뒤 그 폴더의 `hub.py`로 `games/the-dilemma/games/deep-limit/`를 다시 만듭니다.

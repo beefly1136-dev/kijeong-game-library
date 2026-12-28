@@ -99,6 +99,7 @@
     if (m.t === 'send') { if (conns.has(m.k)) net.send(m.k, { g: R.run, d: m.d }); }
     else if (m.t === 'ready') { ready = true; push(); }
     else if (m.t === 'phase') { R.mid[R.game] = !['lobby', 'final'].includes(m.p); save(); }
+    else if (m.t === 'dub') { R.set.dub = !!m.v; LS.set('set', R.set); save(); }   /* 게임 안에서 바꾼 더빙은 다음 게임에도 이어진다 */
     else if (m.t === 'exit' || m.t === 'home') { R.game = null; ready = false; closeGame(); push(); save(); room(); if (m.msg) toast(m.msg); }
   }
   function start(id, resume) {
