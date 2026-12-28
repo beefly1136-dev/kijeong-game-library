@@ -27,7 +27,7 @@
     B('다리가 무너집니다. 그 위의 모두가 아무것도 얻지 못합니다.', { img: 'cv', go: dcross({ k: 'wood', loads: [3, 2, 3, 3], cap: 10, ok: false }) }),
     B('무너진 다리는 사라집니다. 다음 라운드에는 남은 다리로만 건너야 합니다.', { img: 'cv', veil: 'flat', rows: true, go: dboard({ cut: 'wood' }) }),
     B('건너기 전에, 어느 다리로 몇 개를 지고 갈지 말합니다. 직접 만나 무게를 나누십시오.', { img: 'crowd' }),
-    B('앞 화면에는 말한 무게의 합만 나옵니다. 누가 말했는지는 나오지 않습니다.', { img: 'cv', veil: 'flat', rows: true, said: true, go: dboard({ said: dsaid }) }),
+    B('앞 화면에는 다리마다 말한 무게를 모두 더한 값만 나옵니다. 누가 말했는지는 나오지 않습니다.', { img: 'cv', veil: 'flat', rows: true, said: true, go: dboard({ said: dsaid }) }),
     B('그다음 실제로 건널 다리와 짐을 몰래 고릅니다. 말한 것과 달라도 됩니다.', { img: 'hero' }),
     B('말한 그대로 무사히 건너면, 약속을 지킨 대가로 코인을 더 받습니다.', { img: 'cv', fx: 'beat', go: dcross({ k: 'iron', loads: [2, 1, 3], cap: 13, ok: true }), html: '<div class="tg"><b>약속을 지키면 +3</b></div>' }),
     B('건너지 않고 남아 다리를 고칠 수도 있습니다. 충분한 사람이 남으면 무너진 다리가 다시 놓입니다.', { img: 'fix' }),

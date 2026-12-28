@@ -10,7 +10,7 @@
   const full = '<div class="full"><img src="img/gate0.webp" alt=""></div>', B = (say, o) => Object.assign({ say }, o);
   const BRIEF = [
     B('얼어붙은 시설에 갇혔습니다. 나가려면 모두의 문을 열어야 합니다.', { img: 'hero' }),
-    B('모두가 열쇠를 하나씩 몰래 받습니다. 금 열쇠, 혹은 은 열쇠입니다.', { img: 'keys' }),
+    B('모두에게 비밀 열쇠를 하나씩 나눠 줍니다. 금 열쇠, 혹은 은 열쇠입니다.', { img: 'keys' }),
     B('마지막에 문이 열리면 금 열쇠가 코인을 받습니다.', { img: 'exit', fx: 'door', html: full, go: (T, on) => swing(T, on), on: [['금 열쇠 +15', 50, 40, 'dk']] }),
     B('끝까지 닫혀 있으면 은 열쇠가 코인을 받습니다. 은 열쇠는 네 명 중 한 명뿐입니다.', { img: 'shut', fx: 'ice', on: [['은 열쇠 +15', 50, 36, 'sil']] }),
     B('라운드마다 방이 새로 섞입니다. 방마다 코인 상자가 하나씩 있습니다.', { img: 'crowd' }),
