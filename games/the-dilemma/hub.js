@@ -7,7 +7,7 @@
   const store = S => ({ get(k) { try { return JSON.parse(S().getItem('mc.' + k)); } catch (_) { return null; } }, set(k, v) { try { S().setItem('mc.' + k, JSON.stringify(v)); } catch (_) {} }, del(k) { try { S().removeItem('mc.' + k); } catch (_) {} } });
   const LS = store(() => localStorage), SS = store(() => sessionStorage), rid = () => Math.random().toString(36).slice(2) + now().toString(36);
   const clean = s => String(s || '').replace(/[<>&"'`]/g, '').trim().replace(/\s+/g, ' ').slice(0, 8), put = (el, h) => { if (el && el._h !== h) { el._h = h; el.innerHTML = h; } };
-  const acts = { close: () => sheet('') }, view = h => { $('#app').innerHTML = h; }, game = id => GAMES.find(g => g.id === id);
+  const acts = { close: () => sheet('') }, view = h => { $('#app').innerHTML = h; }, game = id => GAMES.concat(DEVIL.old, DEVIL.all).find(g => g.id === id);
   function toast(t) { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toast.t); toast.t = setTimeout(() => { e.className = ''; }, 3200); }
   function sheet(h) { const e = $('#sheet'); e.hidden = !h; e.innerHTML = h ? `<div class="paper">${h}</div>` : ''; }
   function banner(t) { const e = $('#link'); e.textContent = t; e.hidden = !t; }
@@ -23,8 +23,8 @@
   /* ---------- 게임 화면(iframe) ---------- */
   let frame = null, onGame = () => {};
   function openGame(id, cfg) {
-    closeGame(); const g = game(id); frame = document.createElement('iframe'); frame.name = JSON.stringify(Object.assign({ key: g.key }, cfg)); frame.title = g.name; frame.allow = 'autoplay; fullscreen';
-    frame.src = `games/${id}/index.html`; frame.onload = () => { try { frame.contentWindow.focus(); } catch (_) {} }; $('#play').hidden = false; $('#play').replaceChildren(frame); document.body.classList.add('playing');
+    closeGame(); const g = game(id); frame = document.createElement('iframe'); frame.name = JSON.stringify(Object.assign({ key: g.key, g: g.g }, cfg)); frame.title = g.name; frame.allow = 'autoplay; fullscreen';
+    frame.src = g.src || `games/${id}/index.html`; frame.onload = () => { try { frame.contentWindow.focus(); } catch (_) {} }; $('#play').hidden = false; $('#play').replaceChildren(frame); document.body.classList.add('playing');
   }
   function closeGame() { if (frame) frame.remove(); frame = null; $('#play').hidden = true; document.body.classList.remove('playing'); }
   const tell = m => { if (frame && frame.contentWindow) frame.contentWindow.postMessage(Object.assign({ mc: 1 }, m), '*'); };
@@ -98,7 +98,7 @@
   function hostGame(m) {
     if (m.t === 'send') { if (conns.has(m.k)) net.send(m.k, { g: R.run, d: m.d }); }
     else if (m.t === 'ready') { ready = true; push(); }
-    else if (m.t === 'phase') { R.mid[R.game] = !['lobby', 'final'].includes(m.p); save(); }
+    else if (m.t === 'phase') { R.mid[R.game] = !/^dp\//.test(R.game) && !['lobby', 'final'].includes(m.p); save(); }
     else if (m.t === 'dub') { R.set.dub = !!m.v; LS.set('set', R.set); save(); }   /* 게임 안에서 바꾼 더빙은 다음 게임에도 이어진다 */
     else if (m.t === 'exit' || m.t === 'home') { R.game = null; ready = false; closeGame(); push(); save(); room(); if (m.msg) toast(m.msg); }
   }
@@ -106,12 +106,12 @@
     sheet(''); R.game = id; R.run++; ready = false; onGame = hostGame; if (!R.solo) { push(); save(); }
     openGame(id, R.solo ? { role: 'solo', dub: R.set.dub } : { role: 'host', room: R.room, link: link(), site: site(), dub: R.set.dub, resume: !!resume });
   }
-  let qr = '', seen = new Set(), rt = 0;
+  let qr = '', seen = new Set(), rt = 0, tab = LS.get('tab'); if (!DEVIL[tab]) tab = 'base';
   /* 대기실에 있는 학생에게 지금 모인 이름을 알린다. 여럿이 한꺼번에 들어와도 한 번에 묶어 보낸다. */
   function roster() { if (!R || R.solo || rt) return; rt = setTimeout(() => { rt = 0; if (!R || R.game || !net) return; const n = on().map(p => p.name); for (const k of conns.keys()) net.send(k, { h: 'all', n }); }, 250); }
   function room() {
     if (!R || !$('#room')) return; const n = R.solo ? 0 : on().length; roster();
-    if (!$('#rh')) $('#room').innerHTML = `${R.solo ? '' : '<aside></aside>'}<section><div id="rh"></div>${R.solo ? '' : '<div class="names" aria-live="polite" aria-label="들어온 학생"></div>'}<div class="cards"></div></section>`;
+    if (!$('#rh')) $('#room').innerHTML = `${R.solo ? '' : '<aside></aside>'}<section><div id="rh"></div>${R.solo ? '' : '<div class="names" aria-live="polite" aria-label="들어온 학생"></div>'}<div class="tabs" role="tablist"></div><div class="cards"></div><p class="unof"></p></section>`;
     if (!R.solo && !qr) { const q = qrcode(0, 'M'); q.addData(link()); q.make(); qr = q.createDataURL(8, 0); }
     if (!R.solo) {
       put($('#room aside'), `<img src="${qr}" alt="입장 QR 코드"><p>방 번호</p><b class="num">${R.room}</b><p class="cnt"><b>${n}</b> / ${R.set.cap}명</p>`);
@@ -119,7 +119,10 @@
       $('.names').classList.toggle('many', n > 24); seen = new Set(on().map(p => p.id));
     }
     put($('#rh'), `<h1>${R.solo ? '게임을 고르세요' : n ? `${n}명이 대기실에 있습니다` : '기기로 QR을 비추세요'}</h1><p class="lead">${R.solo ? '가상 학생 11명과 함께 해 봅니다.' : n ? '모두 들어왔으면 시작할 게임을 누르세요.' : `카메라가 안 되면 <b>${esc(site())}</b>에서 방 번호를 입력하세요.`}</p>`);
-    put($('.cards'), GAMES.map(g => `<button data-a="pick" data-v="${g.id}" style="--t:${g.tone}"><i style="background-image:url(games/${g.id}/img/hero.webp)"></i><strong>${g.name}</strong><span>${g.line}</span><small>${R.mid[g.id] && !R.solo ? '하던 게임이 있습니다' : `${g.min}명부터`}</small></button>`).join(''));
+    const dv = tab !== 'base', T = (k, t, c) => `<button role="tab" data-a="tab" data-v="${k}" aria-selected="${c}" class="${c ? 'on' : ''}">${t}</button>`; document.body.classList.toggle('devil', dv);
+    put($('#room .tabs'), `<div>${T('base', '더 딜레마', !dv)}${T('old', '데블스 플랜', dv)}</div>${dv ? `<div class="sub">${T('old', '기존 데블스 플랜', tab === 'old')}${T('all', '반 전체용', tab === 'all')}<p>${tab === 'old' ? '원작 규칙 그대로입니다. 인원에 맞춰 여러 판으로 나뉩니다.' : '반 전체가 한 판에서 겨루도록 고쳤습니다.'}</p></div>` : ''}`);
+    const card = g => `<button data-a="pick" data-v="${g.id}" style="--t:${g.tone || '#F0CF85'}"><i style="background-image:url(${g.img || `games/${g.id}/img/hero.webp`})"></i><strong>${g.name}</strong><span>${g.line}</span><small>${R.mid[g.id] && !R.solo ? '하던 게임이 있습니다' : g.size || `${g.min}명부터`}</small></button>`;
+    put($('.cards'), (dv ? DEVIL[tab] : GAMES).map(card).join('')); put($('.unof'), dv ? '넷플릭스 예능 데블스 플랜의 게임을 수업용으로 새로 만든 비공식 콘텐츠입니다. 그림과 코드는 모두 직접 만들었습니다.' : '');
     put($('#bar'), `${R.solo ? '<button data-a="leave">나가기</button>' : '<button data-a="people">설정과 참가자</button><button data-a="quit">방 닫기</button>'}<span></span>${FULL ? '<button data-a="full">전체 화면</button>' : ''}`);
   }
   function people() {
@@ -129,6 +132,7 @@
   function shut() { if (net) net.close(); net = null; conns.clear(); R = null; qr = ''; ready = false; LS.del('host'); SS.del('host'); home(); }
   Object.assign(acts, {
     host: () => host(null), resume: () => host(saved()), solo: () => { R = { solo: true, room: '', set: pre, ros: {}, game: null, run: 0, mid: {} }; enterRoom(); }, leave: () => { R = null; home(); },
+    tab: v => { tab = v; LS.set('tab', v); room(); const b = $(`#room .tabs .on[data-v="${v}"]`); if (b) b.focus(); },
     pick: v => { if (R.mid[v] && !R.solo) sheet(`<h1>하던 게임이 있습니다</h1><p>${game(v).name}</p><button class="go" data-a="again" data-v="${v}">이어서 하기</button><button data-a="fresh" data-v="${v}">처음부터 하기</button>`); else start(v); },
     again: v => start(v, true), fresh: v => start(v), people: () => { people.open = true; people(); },
     kick: v => { for (const t in R.ros) if (R.ros[t].id === v) { const k = R.ros[t].k; delete R.ros[t]; if (k) { net.send(k, { h: 'no', r: '선생님이 방에서 내보냈습니다.' }); conns.delete(k); net.drop(k); } } room(); save(); people(); },
