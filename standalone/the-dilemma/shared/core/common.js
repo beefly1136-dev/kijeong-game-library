@@ -1,7 +1,7 @@
 /* 진행 화면과 학생 화면이 함께 쓰는 것 */
 (function () {
   'use strict';
-  const $ = (s, r) => (r || document).querySelector(s), K = window.GAME.key + '4.';   /* 규칙이 바뀐 네 번째 판. 예전 기록과 섞이지 않게 한다 */
+  const $ = (s, r) => (r || document).querySelector(s), K = window.GAME.key + '5.';   /* 규칙이 바뀐 다섯 번째 판. 예전 기록과 섞이지 않게 한다 */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), sg = v => v < 0 ? '−' + -v : v ? '+' + v : '0';
   const store = (S, k0) => ({ get(k) { try { return JSON.parse(S().getItem(k0 + k)); } catch (_) { return null; } }, set(k, v) { try { S().setItem(k0 + k, JSON.stringify(v)); } catch (_) {} }, del(k) { try { S().removeItem(k0 + k); } catch (_) {} } });
   const LS = store(() => localStorage, K), SS = store(() => sessionStorage, window.GAME.key + '.');

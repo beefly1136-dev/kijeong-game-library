@@ -71,4 +71,11 @@ if name=='suspect':     # 한 줄로 선 사람들. 한 사람에게만 붉은 �
     top(); hallway(); r=random.Random(11)
     for i in range(5): person((-2.6+i*1.3,.2+abs(i-2)*.12,0),math.pi*0+r.uniform(-.1,.1),M.coat2 if i==1 else M.coat,r.uniform(1.02,1.1),step=.03)
     fog(.024,60); spot((1.3,-.6,8),(1.3,.3,.8),9000,13,.5,RED,.1); spot((-1.2,-2.5,9),(-.8,.3,.9),1300,40,.7,TEAL,.3); area((0,12,5),(0,0,1.2),5,760,TEAL); area((-4,-5,2.6),(0,0,1.1),2,130,(.8,.93,1)); cam((0,-6.6,1.35),(0,0,1.08),36,5,(1.3,.3,1.1))
+if name=='vote':     # 둘러싼 사람들 가운데 한 사람이 불려 나온다
+    top(); hallway(); person((0,.4,0),0,M.coat2,1.12,step=.03); r=random.Random(3)
+    for i in range(9):
+        a=math.radians(196+i*18.5); x,y=3.5*math.cos(a),.4+3.3*math.sin(a)
+        if abs(x)>=1.1: person((x,y,0),math.pi-math.atan2(x,.4-y),M.coat,r.uniform(1.0,1.08),arm=62 if i in(1,7) else 6,step=.04)
+    for i in range(6): x=-3.4+i*1.36; person((x,3.4+abs(i-2.5)*-.35,0),-x*.22,M.coat,r.uniform(1.0,1.08),step=.03)
+    fog(.026,60); spot((0,-.4,9),(0,.4,.9),7600,13,.5,RED,.1); area((0,12,5),(0,0,1.2),5,860,TEAL); area((-5,-5,3),(-1,0,1.1),2,150,(.8,.93,1)); area((5,-5,3),(1,0,1.1),2,150,TEAL); cam((0,-8.4,2.7),(0,.3,1.0),36,5,(0,.4,1.1))
 os.makedirs('out',exist_ok=True); render(f'//../out/{q}_{name}.png' if 0 else os.path.join(os.getcwd(),'out',f'{q}_{name}.png'))

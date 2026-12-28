@@ -59,4 +59,10 @@ if name=='fix':         # 남아서 다리를 다시 놓는 사람들
     for i in range(7): o=box('p',(1.7,.2,.06),(-3.0+u.uniform(-.1,.1),-1.9+u.uniform(-.12,.12),.05+i*.065),M.plank,None,.01); o.rotation_euler=(0,0,u.uniform(-.2,.2))
     for i in range(3): o=box('q',(1.6,.2,.06),(.35+u.uniform(-.1,.1),-1.6-i*.34,.05),M.plank,None,.01); o.rotation_euler=(0,0,u.uniform(-.3,.3))
     stones(50,(-9,11,-7,-3),-.02,14); lampat(-.5,-.5,1.3,60); sky(95,8,1.9,(260,120)); haze(.0165,-26,40,300); haze(.03,-26,-3,300); area((0,13,16),(0,11,-10),30,3600,PALE,9); area((-7,-7,7),(0,-1,1),4,1300,COOL); spot((9,30,20),(.5,1,0),24000,34,.8,PALE,1.4); cam((-.5,-7.6,2.7),(.2,1.4,.75),32)
+if name=='toll':        # 다시 놓은 다리의 주인이 통행료를 받는다
+    start(); cliff(-13,15,0,-9,16,0,13,.2,1); cliff(-34,34,20.5,34,30,.5,18,.3,-1,ridge=2.4); peaks(); put('wood',(1.0,10.2,-.05),math.pi/2,20.6,6); u=random.Random(8)
+    person((-1.35,-1.7,0),.35,M.coat2,1.05,step=.05); person((1.0,2.0,0),back(0),M.coat,1.05,step=.16); person((.75,5.0,0),back(.05),M.coat3,1.05,step=.14); person((2.5,-2.5,0),back(.42),M.coat,1.05,step=.16)
+    for j,(x,y,n) in enumerate(((-2.35,-2.2,7),(-2.75,-1.95,4),(-2.55,-2.65,10))):
+        for i in range(n): coin((x+u.uniform(-.03,.03),y+u.uniform(-.03,.03),.05+i*.062),.2,.055,rot=(0,0,u.random()*6))
+    stones(50,(-9,11,-7,-3.4),-.02,14); sky(95,8,1.9,(260,120)); haze(.0165,-26,40,300); haze(.03,-26,-3,300); area((0,13,16),(0,11,-10),30,3600,PALE,9); area((-7,-7,7),(0,-1,1),4,1300,COOL); spot((9,30,20),(.5,1,0),24000,34,.8,PALE,1.4); area((-3.5,-6,3),(-2,-2,.6),2,260,LIME); cam((-.6,-8.0,2.7),(.1,.6,.8),32)
 os.makedirs('out',exist_ok=True); render(os.path.join(os.getcwd(),'out',f'{q}_{name}.png'))

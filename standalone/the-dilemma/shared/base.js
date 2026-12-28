@@ -2,7 +2,7 @@
    게임은 def로 자기 규칙을 넘긴다.
    MIN 시작 인원, START 처음 코인, FLOW 한 라운드의 단계, TIMES 단계별 시간(초), SET 그 밖의 설정
    open(G,rnd,ids) 라운드를 연다, leave[단계](G,rnd) 그 단계를 끝낼 때의 계산, did(G,h,p) 할 일을 마쳤는가, act(G,p,h,m) 학생이 보낸 것, bot(G,p,h,rnd) 가상 학생
-   fresh() 참가자마다 따로 두는 기록, begin(G,rnd) 새 게임(또는 연습)을 시작할 때, finish(G) 마지막 정산, twist(G) 이번 라운드의 특별 규칙 */
+   fresh() 참가자마다 따로 두는 기록, begin(G,rnd) 새 게임(또는 연습)을 시작할 때, finish(G) 마지막 정산, skip(G,단계) 이번 라운드에 건너뛸 단계인가, twist(G) 이번 라운드의 특별 규칙 */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.Base = make(); })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   const MAX = 60;
@@ -36,7 +36,8 @@
       rnd = rnd || Math.random; const i = D.FLOW.indexOf(G.phase);
       if (i >= 0) {
         if (D.leave[G.phase]) D.leave[G.phase](G, rnd);
-        if (i < D.FLOW.length - 1) G.phase = D.FLOW[i + 1];
+        let j = i + 1; while (D.skip && D.FLOW[j] && D.skip(G, D.FLOW[j])) j++;
+        if (j < D.FLOW.length) G.phase = D.FLOW[j];
         else if (G.practice) { reset(G); G.practice = false; G.phase = 'pdone'; }
         else { if (G.last && D.finish) D.finish(G); rank(G); G.phase = G.last ? 'final' : 'rank'; }
       } else if (G.phase === 'rank') { if (!startRound(G, false, rnd)) return null; } else return null;
