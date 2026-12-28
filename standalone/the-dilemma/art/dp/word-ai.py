@@ -38,7 +38,8 @@ for (a, x), s in R.items():
     if i < DN and j < DN and v <= 15 and f <= 22: continue   # 표가 없어도 낮게 나오는 짝은 싣지 않는다
     g = .85 * v + .15 * f; tie[a].append((j, int(np.clip(round(max(g, 95) if np.mean(s) >= 98 else min(g, 94)), 1, 99))))
 # 손으로 채운 짝(hints.txt): 흔한 힌트마다 관련 있는 정답을 점수 묶음으로 적은 것. 표에 없으면 그대로 싣고, 표가 22점 넘게 낮으면 둘의 가운데로 올린다
-GR, HAND = {}, {}
+# '정답= 점수 힌트 ...'는 점검해서 확정한 점수로, 표의 값을 올리든 내리든 그대로 바꾼다
+GR, HAND, FIX = {}, {}, {}
 for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hints.txt')):
     h, *ws = l.split()
     if h[0] == '@': GR[h[1:]] = ws; continue
@@ -46,6 +47,7 @@ for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hints.tx
     for w in ws:
         if w == '|': continue
         if w.isdigit(): s = int(w); continue
+        if h[-1] == '=': FIX[h[:-1], w] = s; continue
         for p in [(h[:-1], w)] if h[-1] == '>' else [(a, h) for a in (GR[w[1:]] if w[0] == '@' else [w])]: HAND[p] = max(s, HAND.get(p, 0))   # '정답> 점수 힌트 ...'처럼 정답 쪽에서 적은 줄도 있다
 ES, add, lift = set(E), 0, 0
 for a, x in list(HAND):
@@ -57,7 +59,11 @@ for (a, x), s in HAND.items():
     o = have.setdefault(a, {}); j = at[x]
     if j not in o: r = have.get(x, {}).get(at[a]); o[j] = max(s, r) if r else s; add += 1
     elif o[j] < s - 22: o[j] = round((o[j] + s) / 2); lift += 1
-tie = collections.defaultdict(list, {a: list(o.items()) for a, o in have.items()}); print('손으로 채운 짝', add, '올린 짝', lift)
+for (a, x), s in FIX.items():
+    if x not in at: at[x] = len(W); W.append(x)
+    have.setdefault(a, {})[at[x]] = s
+    if x in ES: have.setdefault(x, {})[at[a]] = s
+tie = collections.defaultdict(list, {a: list(o.items()) for a, o in have.items()}); print('손으로 채운 짝', add, '올린 짝', lift, '확정한 짝', len(FIX))
 # 히든워드는 95 이상이 나올 때까지 이어진다. 그런 말이 없는 정답은 가장 가까운 말을 95로 올린다
 up = 0
 for a in E:
