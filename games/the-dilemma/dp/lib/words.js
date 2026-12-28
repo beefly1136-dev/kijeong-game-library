@@ -19,8 +19,10 @@
   const learn = (w, v) => { L.set(w, v); if (L.size > 4000) L.delete(L.keys().next().value); }, has = w => at.get(w) < D.z, knows = w => has(w) || L.has(w);
   /* 두 낱말의 가까움(0~100). 잴 수 없으면 null */
   const feel = (a, b) => { const x = mean(a), y = mean(b); return !x || !y ? null : has(a) && has(b) ? curve(D.m, dot(x, y) + D.b * habit(at.get(a), at.get(b))) : curve(D.c, dot(x, y)); };
-  const sim = (a, b) => { if (a === b) return 100; const t = table(a, b); return t != null ? t : feel(a, b); };
-  const memo = new Map(), near = (w, n) => { if (!mean(w)) return []; if (memo.has(w)) return memo.get(w).slice(0, n); if (memo.size > 40) memo.clear(); memo.set(w, W.map((y, i) => { if (y.includes(w)) return null; const t = tie(w, y); if (t == null && i >= D.n) return null; const c = has(y) ? feel(w, y) : 50; return [y, (t != null ? t : Math.min(c, 80)) + c / 100]; }).filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, 200).map(x => x[0])); return memo.get(w).slice(0, n); };
+  /* 아는 낱말끼리인데 점수표에 없으면 사람이 떠올리지 않은 짝이다. 문장으로 재면 후하게 나오므로 견본을 손으로 매겨 본 만큼 낮춘다 */
+  const THIN = [[0, 3], [20, 10], [32, 14], [45, 19], [55, 25], [63, 31], [75, 40], [100, 55]], thin = v => v == null ? null : curve(THIN, v);
+  const sim = (a, b) => { if (a === b) return 100; const t = table(a, b); return t != null ? t : has(a) && has(b) ? thin(feel(a, b)) : feel(a, b); };
+  const memo = new Map(), near = (w, n) => { if (!mean(w)) return []; if (memo.has(w)) return memo.get(w).slice(0, n); if (memo.size > 40) memo.clear(); memo.set(w, W.map((y, i) => { if (y.includes(w)) return null; const t = tie(w, y); if (t == null && i >= D.n) return null; const c = has(y) ? feel(w, y) : 50; return [y, (t != null ? t : thin(c)) + c / 100]; }).filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, 200).map(x => x[0])); return memo.get(w).slice(0, n); };
   const pick = (rnd, not) => { for (let t = 0; t < 500; t++) { const w = W[D.e[Math.floor(rnd() * D.e.length)]]; if (!not || !not.includes(w)) return w; } return W[D.e[0]]; };
   const envelopes = (n, rnd) => { const u = []; return Array.from({ length: n }, () => Array.from({ length: 5 }, () => { const w = pick(rnd, u); u.push(w); return w; })); };
   return { has, knows, sim, near, tie, table, learn, raw: (a, b) => [dot(mean(a), mean(b)), has(a) && has(b) ? habit(at.get(a), at.get(b)) : null], feel, pick, envelopes, size: W.length };
