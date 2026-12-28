@@ -25,7 +25,7 @@
     function startRound(G, practice, rnd) {
       rnd = rnd || Math.random; const ids = active(G).map(p => p.id); if (ids.length < D.MIN) return false; const first = practice || !G.round || G.practice; G.practice = !!practice;
       if (practice) G.last = false; else { G.round++; G.last = G.round >= G.set.rounds; }
-      if (first && D.begin) D.begin(G, rnd); G.tw = practice ? '' : D.twist ? D.twist(G) : ''; G.hand = {}; G.res = null; D.open(G, rnd, mix(ids, rnd)); G.phase = D.FLOW[0]; return true;
+      if (first && D.begin) D.begin(G, rnd); G.tw = practice ? '' : D.twist ? D.twist(G) : ''; G.hand = {}; G.res = null; D.open(G, rnd, mix(ids, rnd)); G.phase = D.FLOW.find(f => !(D.skip && D.skip(G, f))); return true;
     }
     function rank(G) {
       const old = {}; G.ranks.forEach((r, i) => { old[r.id] = { rank: r.rank, i }; }); const at = p => old[p.id] ? old[p.id].i : 999;

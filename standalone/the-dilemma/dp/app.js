@@ -8,20 +8,9 @@
   let cfg = {}; try { cfg = JSON.parse(window.name) || {}; } catch (_) {} const q0 = new URLSearchParams(location.search); if (!cfg.role) cfg = { role: 'solo', g: q0.get('g') };
   const def = DP.G[cfg.g] || DP.G[DP.order[0]], $ = s => document.querySelector(s), now = () => performance.now(), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const post = m => { if (parent !== window) parent.postMessage(Object.assign({ mc: 1 }, m), '*'); }, put = (el, h) => { if (el && el._h !== h) { el._h = h; el.innerHTML = h; return true; } }, { range, cl } = DP, role = cfg.role, NM = ['도윤', '서연', '하준', '지우', '은호', '수아', '이안', '유나'];
-  /* 바뀐 곳만 고쳐 그린다. 통째로 다시 그리면 움직임이 끊기고 깜빡인다. data-k가 있으면 같은 물건으로 보고 짝을 맞춘다. */
-  function sync(a, b) {
-    const key = n => n.nodeType === 1 ? n.getAttribute('data-k') : null; let o = [...a.childNodes]; const by = {}; for (const n of o) if (key(n)) by[key(n)] = n; let i = 0;
-    for (const n of [...b.childNodes]) {
-      const k = key(n); let c = k ? by[k] : null; if (!k) { while (o[i] && (key(o[i]) || !o[i].parentNode)) i++; c = o[i]; if (c) i++; }
-      if (!c || c.nodeType !== n.nodeType || c.nodeName !== n.nodeName) { if (c && !k) { a.replaceChild(n, c); o[i - 1] = n; n._u = 1; } else { a.insertBefore(n, null); n._u = 1; } continue; }
-      c._u = 1; if (k || a.lastChild !== c) a.appendChild(c); if (n.nodeType === 3) { if (c.data !== n.data) c.data = n.data; continue; }
-      for (const x of [...c.attributes]) if (!n.hasAttribute(x.name)) c.removeAttribute(x.name); for (const x of [...n.attributes]) if (c.getAttribute(x.name) !== x.value) c.setAttribute(x.name, x.value); sync(c, n);
-    }
-    for (const n of [...a.childNodes]) { if (!n._u) n.remove(); else n._u = 0; }
-  }
-  const morph = (el, h) => { if (!el || el._h === h) return false; el._h = h; const t = el.cloneNode(false); t.innerHTML = h; sync(el, t); return true; };
+  const morph = K.morph;
   /* 게임마다 다른 천의 색 */
-  const FELT = { cube: '#4A3516,#140E06', rect: '#2B3264,#0B0D20', memory: '#14573A,#051A12', heavy: '#3A3540,#0E0D12', roulette: '#6B1518,#1D0506', code: '#5A3A1A,#1A0F06', fence: '#38225F,#0F081D', piggy: '#5A3326,#190D09', symmetry: '#125154,#04191A', wall: '#54371E,#170E07', word: '#4A1F70,#150722', flags: '#20405C,#081320', tower: '#3E2C55,#110B1A', hitstay: '#3B2387,#0F0826', omok: '#5B3D1E,#1A1007', gradation: '#333C46,#0C0F13', janggi: '#6A1B2A,#1C060A', link: '#2A3A4C,#0A1017', light: '#1F3B3A,#081211', sniper: '#164C86,#051628', hilow: '#0D6A66,#032322' };
+  const FELT = K.felt;
   { const [a, b] = (FELT[def.id] || '#2A3A4C,#0A1017').split(','); document.documentElement.style.setProperty('--f1', a); document.documentElement.style.setProperty('--f2', b); }
   const LS = { get(k) { try { return JSON.parse(localStorage.getItem('mc.' + k)); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem('mc.' + k, JSON.stringify(v)); } catch (_) {} } };
   document.title = `${def.name}, 더 딜레마`; const toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toast.t); toast.t = setTimeout(() => { e.className = ''; }, 2600); };

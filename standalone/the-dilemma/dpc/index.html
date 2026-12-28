@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>더 딜레마, 반 전체용</title>
+<meta name="theme-color" content="#0B0806">
+<link rel="icon" href="../dp/img/table.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Noto+Serif+KR:wght@700;900&family=Playfair+Display:wght@700;900&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../shared/core/core.css">
+<link rel="stylesheet" href="../dp/boards.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* 어느 게임인지는 로비가 창 이름에 적어 준다. 혼자 해 보기의 학생 화면은 바깥 창에서 읽는다. */
+(function () {
+  let h = null, id = ''; try { h = JSON.parse(name); } catch (_) {} try { id = (h && h.g) || parent.DPC || ''; } catch (_) {}
+  const NEED = { cube: ['core', 'lib/cubes', 'lib/sym', 'lib/code', 'lib/flags', 'lib/fences', 'g/race'], word: ['lib/words-data', 'lib/words'] }; NEED.code = NEED.symmetry = NEED.flags = NEED.cube;
+  if (!/^(roulette|hitstay|word|gradation|omok|cube|code|symmetry|flags)$/.test(id)) { location.replace('../'); return; } window.DPC = id; window.UP = '../';
+  ['../shared/pre', '../shared/qrcode', '../shared/core/local', '../shared/net', '../shared/base', '../dp/lib/kit'].concat((NEED[id] || []).map(x => '../dp/' + x), 'lib', NEED[id] === NEED.cube ? 'puzzle' : [], 'g/' + id, '../shared/core/sound', '../shared/core/common', '../shared/core/host', '../shared/core/player', '../shared/boot').forEach(s => document.write('<script src="' + s + '.js"><\/script>'));
+})();
+</script>
+</body>
+</html>

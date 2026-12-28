@@ -7,7 +7,24 @@
   const g = (id, x, y, r, st) => `<radialGradient id="${id}" cx="${x}" cy="${y}" r="${r}">${st.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</radialGradient>`, l = (id, st, a) => `<linearGradient id="${id}" ${a || 'x1="0" y1="0" x2="0" y2="1"'}>${st.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
   const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${g('stB', .36, .28, .8, [[0, '#7C8790'], [.22, '#2B3137'], [.7, '#0A0C0E'], [1, '#000']])}${g('stW', .36, .28, .85, [[0, '#fff'], [.5, '#F1EFE8'], [.85, '#CFCBBF'], [1, '#A9A597']])}${l('gold', [[0, '#FFF0BE'], [.35, '#E3B75C'], [.7, '#B07E2B'], [1, '#7C5215']])}${g('pig', .38, .22, .95, [[0, '#FFF3C9'], [.3, '#EBC167'], [.68, '#B9832D'], [1, '#6A430F']])}${l('steel', [[0, '#E3E9ED'], [.45, '#9AA6AF'], [.55, '#7E8A93'], [1, '#4A545C']])}${g('hub', .4, .3, .85, [[0, '#8E99A2'], [.45, '#4A545C'], [1, '#161B20']])}${g('hole', .5, .6, .6, [[0, '#000'], [.75, '#050607'], [1, '#1E242A']])}${g('brass', .38, .3, .8, [[0, '#FFF1C2'], [.4, '#E0AE4E'], [.8, '#94661F'], [1, '#5C3B0C']])}<filter id="gloss" x="-10%" y="-10%" width="120%" height="125%"><feGaussianBlur in="SourceAlpha" stdDeviation=".09" result="b"/><feDiffuseLighting in="b" surfaceScale=".55" diffuseConstant="1.150" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting><feComposite in="d" in2="SourceGraphic" operator="arithmetic" k1=".78" k3=".34" result="m"/><feComposite in="m" in2="SourceAlpha" operator="in" result="m2"/><feSpecularLighting in="b" surfaceScale=".5" specularConstant=".9" specularExponent="34" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="50"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feOffset in="SourceAlpha" dx=".03" dy=".08" result="o"/><feGaussianBlur in="o" stdDeviation=".05" result="o2"/><feFlood flood-color="#000" flood-opacity=".65"/><feComposite in2="o2" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="m2"/><feMergeNode in="s2"/></feMerge></filter></defs></svg>`;
   if (typeof document !== 'undefined') { const put = () => { const d = document.createElement('div'); d.innerHTML = DEFS; document.body.prepend(d.firstChild); }; if (document.body) put(); else addEventListener('DOMContentLoaded', put); }
+  /* 바뀐 곳만 고쳐 그린다. 통째로 다시 그리면 움직임이 끊기고 깜빡인다. data-k가 있으면 같은 물건으로 보고 짝을 맞춘다. */
+  function sync(a, b) {
+    const key = n => n.nodeType === 1 ? n.getAttribute('data-k') : null, by = {}, free = []; for (const n of a.childNodes) if (key(n)) by[key(n)] = n; else free.push(n);
+    let ref = a.firstChild; const used = new Set();
+    for (const n of [...b.childNodes]) {
+      const k = key(n); let c = k ? by[k] : free.shift(); if (c && (c.nodeType !== n.nodeType || c.nodeName !== n.nodeName)) c = null;
+      if (!c) { a.insertBefore(n, ref); used.add(n); continue; }
+      used.add(c); if (c === ref) ref = ref.nextSibling; else { while (ref && !used.has(ref) && !key(ref) && ref !== c) { const x = ref.nextSibling; ref.remove(); ref = x; } if (c === ref) ref = ref.nextSibling; else a.insertBefore(c, ref); }
+      if (n.nodeType === 3) { if (c.data !== n.data) c.data = n.data; continue; }
+      for (const x of [...c.attributes]) if (!n.hasAttribute(x.name)) c.removeAttribute(x.name); for (const x of [...n.attributes]) if (c.getAttribute(x.name) !== x.value) c.setAttribute(x.name, x.value); sync(c, n);
+    }
+    for (const n of [...a.childNodes]) if (!used.has(n)) n.remove();
+  }
+  const morph = (el, h) => { if (!el || el._h === h) return false; el._h = h; const t = el.cloneNode(false); t.innerHTML = h; sync(el, t); return true; };
   root.K = {
+    morph,
+    /* 게임마다 다른 천의 색 */
+    felt: { cube: '#4A3516,#140E06', rect: '#2B3264,#0B0D20', memory: '#14573A,#051A12', heavy: '#3A3540,#0E0D12', roulette: '#6B1518,#1D0506', code: '#5A3A1A,#1A0F06', fence: '#38225F,#0F081D', piggy: '#5A3326,#190D09', symmetry: '#125154,#04191A', wall: '#54371E,#170E07', word: '#4A1F70,#150722', flags: '#20405C,#081320', tower: '#3E2C55,#110B1A', hitstay: '#3B2387,#0F0826', omok: '#5B3D1E,#1A1007', gradation: '#333C46,#0C0F13', janggi: '#6A1B2A,#1C060A', link: '#2A3A4C,#0A1017', light: '#1F3B3A,#081211', sniper: '#164C86,#051628', hilow: '#0D6A66,#032322' },
     /* 칩 더미. 25, 5, 1개짜리로 나누어 쌓는다 */
     chips: n => { const o = []; for (const [v, c] of [[25, 'k'], [5, 'r'], [1, 'w']]) { let k = Math.floor(n / v); n -= k * v; while (k > 0 && o.length < 6) { o.push([c, Math.min(6, k)]); k -= 6; } } return `<span class="chips" aria-hidden="true">${o.map(([c, k]) => `<i class="${c}">${'<u></u>'.repeat(k)}</i>`).join('')}</span>`; },
     /* 약실이 난 원통. 홈의 수는 약실의 수와 같다 */
