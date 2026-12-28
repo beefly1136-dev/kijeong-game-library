@@ -12,9 +12,10 @@ if sys.argv[1]=='--unpack':
         assert len(b)==v['size'],f; open(os.path.join(dst,os.path.basename(f)),'wb').write(b)
     sys.exit()
 import numpy as np, sherpa_onnx as s
-here=os.path.dirname(os.path.abspath(__file__)); out=os.path.join(here,'..','voice'); os.makedirs(out,exist_ok=True)
-VOICE,SPEED,STEPS=9,.95,24
-READ=[('5코인','다섯 코인'),('수심 5','수심 오'),('수심 4','수심 사'),('수심 6','수심 육'),('3부터 10','삼부터 십'),('7이','칠이')]   # 화면 글자와 다르게 읽는 말
+here=os.path.dirname(os.path.abspath(__file__)); out=os.environ.get('OUT') or os.path.join(here,'..','voice'); os.makedirs(out,exist_ok=True)
+VOICE,SPEED,STEPS=int(os.environ.get('VOICE',4)),.86,28   # 낮은 여성 목소리를 천천히 읽힌다
+TONE='rubberband=pitch=0.91:formant=shifted,equalizer=f=170:t=q:w=1:g=2.5,equalizer=f=6500:t=q:w=.8:g=-3,aecho=1:.9:55|95:.10|.06'   # 한 음 반 낮추고 어둡게, 잠수정 안 같은 짧은 울림
+READ=[('5코인','다섯 코인'),('1코인','한 코인'),('2코인','두 코인'),('수심 5','수심 오'),('수심 4','수심 사'),('수심 6','수심 육'),('3부터 10','삼부터 십'),('7이','칠이')]   # 화면 글자와 다르게 읽는 말
 js="global.window={};global.Engine=require(process.argv[2]);require(process.argv[1]);const o={};for(const mid of[5,4,6])for(const b of window.briefing({pot:8,swaps:3,mid}))o[b.v]=b.say;console.log(JSON.stringify(o))"
 lines=json.loads(subprocess.check_output(['node','-e',js,os.path.join(here,'..','brief.js'),os.path.join(here,'..','engine.js')]))
 m=lambda f:os.path.join(sys.argv[1],f)
@@ -28,7 +29,7 @@ for k in sys.argv[2:] or lines:
     parts=[]
     for x in t.replace('? ','?|').replace('. ','.|').split('|'):
         g=s.GenerationConfig(); g.sid=VOICE; g.speed=SPEED; g.num_steps=STEPS; g.extra['lang']='ko'
-        a=tts.generate(x,g); parts+=[trim(np.array(a.samples,dtype=np.float32),a.sample_rate),np.zeros(int(.5*a.sample_rate),np.float32)]
+        a=tts.generate(x,g); parts+=[trim(np.array(a.samples,dtype=np.float32),a.sample_rate),np.zeros(int(.65*a.sample_rate),np.float32)]
     x=np.concatenate(parts[:-1])
-    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(a.sample_rate),'-ac','1','-i','-','-af','loudnorm=I=-16:TP=-1.5,adelay=450,apad=pad_dur=0.2,asetpts=N/SR/TB','-ar','44100','-ac','1','-b:a','96k',os.path.join(out,k+'.mp3')],input=x.tobytes(),check=True)
+    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(a.sample_rate),'-ac','1','-i','-','-af',TONE+',loudnorm=I=-16:TP=-1.5,adelay=450,apad=pad_dur=0.2,asetpts=N/SR/TB','-ar','44100','-ac','1','-b:a','96k',os.path.join(out,k+'.mp3')],input=x.tobytes(),check=True)
     print(k,round(len(x)/a.sample_rate,1),'초',t,flush=True)

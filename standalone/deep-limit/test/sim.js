@@ -7,7 +7,7 @@ const S={늘2:()=>false,늘3:G=>G.depth<3,늘4:G=>G.depth<4,늘5:G=>G.depth<5,�
 const N=Object.keys(S);
 for(const n of[6,12,24,30])for(const pot of(process.argv[2]||'8').split(',').map(Number)){const win={},cnt={},coin={};let steps=0,rounds=0,broke=0,exits={};N.forEach(k=>win[k]=cnt[k]=coin[k]=0);const M=24000/n|0;
  for(let g=0;g<M;g++){const G=E.create({pot});for(let i=0;i<n;i++)E.addPlayer(G,'가'+i,true).s=N[(i+g)%N.length];E.reset(G);E.startRound(G);
-  while(G.phase!=='final'){if(G.phase==='talk')for(const i of E.inRound(G)){const h=G.hand[i],o=()=>G.hand[E.inRound(G)[r()*n|0]].clue;h.pool=[h.clue,o(),o(),o()];h.fake=[h.clue,E.LOW+(r()*8|0),E.LOW+(r()*8|0)]}
+  while(G.phase!=='final'){if(G.phase==='talk')for(const i of E.inRound(G)){const h=G.hand[i],o=()=>G.hand[E.inRound(G)[r()*n|0]].clue;h.pool=[h.clue,o(),o(),o()];h.fake=[h.clue,E.invent(r),E.invent(r),E.invent(r)]}
    if(G.phase==='choose'){steps++;const a=E.aboard(G);for(const i of a)E.act(G,i,S[G.players[i].s](G,G.hand[i],[G.hand[i].clue],a.length)?'down':'up')}
    if(G.phase==='over'){rounds++;broke+=G.out.broke;E.inRound(G).forEach(i=>{const x=G.hand[i].out;exits[x]=(exits[x]||0)+1})}E.next(G,r)}
   const top=G.ranks.filter(x=>x.rank===1);top.forEach(t=>win[G.players[t.id].s]+=1/top.length);E.list(G).forEach(p=>{cnt[p.s]++;coin[p.s]+=p.coins})}

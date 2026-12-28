@@ -32,7 +32,7 @@
     addEventListener('beforeunload', e => { if (solo) return; save(true); if (!['lobby', 'final'].includes(G.phase)) { e.preventDefault(); e.returnValue = ''; } });
   }
   /* 단계가 바뀌면 바로, 그 밖에는 1.5초마다 저장한다. 바뀐 직후 나가도 그 단계에서 이어진다 */
-  function save(now) { if (solo || !G) return; const k = [G.phase, G.round, G.practice, G.depth, G.mid, G.beat, G.step].join(); if (!now && k === savedAs && Date.now() - saveAt < 1500) return; savedAs = k; saveAt = Date.now(); LS.set('host', { room, G, tok, at: saveAt }); }
+  function save(now) { if (solo || !G) return; const k = [G.phase, G.round, G.practice, G.depth, G.mid, G.beat, G.step].join(); if (!now && k === savedAs && Date.now() - saveAt < 1500) return; savedAs = k; saveAt = Date.now(); LS.set('host2', { room, G, tok, at: saveAt }); }
   function away(pid) { const p = G.players[pid]; if (p && ![...conns.values()].some(c => c.pid === pid)) p.on = false; }
   const addBots = n => { for (let i = 0; i < n; i++) { const used = E.list(G).map(p => p.name), f = NAMES.filter(x => !used.includes(x)); const p = E.addPlayer(G, (f.length ? f : NAMES)[Math.floor(Math.random() * (f.length || NAMES.length))], true); E.joinRound(G, p.id); } };
 
@@ -104,7 +104,7 @@
     }
     if (!c || !G.players[c.pid]) return; const id = c.pid;
     if (m.k === 'talk') E.talked(G, id); else if (m.k === 'say') { if (!G.hand[id] || m.l !== G.hand[id].left) { return; }   /* 이미 끝난 교환에 대고 누른 것이거나 두 번 온 말이면 버린다 */
-      E.say(G, id, +m.n || 0, now()); E.match(G, now()); } else if (m.k === 'act') { if (m.d === G.depth) E.act(G, id, m.a); }
+      E.say(G, id, String(m.w || ''), now()); E.match(G, now()); } else if (m.k === 'act') { if (m.d === G.depth) E.act(G, id, m.a); }
     else if (m.k === 'quiz' && G.phase === 'brief') { const q = G.quiz[G.beat] || (G.quiz[G.beat] = {}); if (m.b === G.beat && q[id] == null) q[id] = m.a ? 1 : 0; } else return;
     dirty = true;
   }
@@ -116,10 +116,10 @@
     if (P !== 'over') s.coins = p.coins;                                     /* 결과가 나오는 동안에는 점수를 미리 보내지 않는다 */
     s.in = !!h;
     if (h && ['talk', 'choose', 'sink', 'over'].includes(P)) {
-      s.clue = h.clue; s.depth = G.depth; s.k = E.times(G); s.out = h.out; s.heard = h.heard.map(x => [x.name, x.n]); if (P === 'talk') { s.mid = G.mid; s.say = h.say; s.left = h.left; s.done = E.done(h); } if (P === 'choose') { s.act = h.act; s.alone = E.aboard(G).length === 1; }
-      if (P === 'over' && G.out) s.res = { got: h.got, gem: h.gem, limit: G.out.limit, broke: G.out.broke, deep: G.out.deep.length };
+      s.clue = h.clue; s.depth = G.depth; s.k = E.times(G); s.out = h.out; s.heard = h.heard.map(x => [x.name, x.w]); if (P === 'talk') { s.mid = G.mid; s.say = h.say; s.left = h.left; s.done = E.done(h); } if (P === 'choose') { s.act = h.act; s.alone = E.aboard(G).length === 1; }
+      if (P === 'over' && G.out) s.res = { got: h.got, gem: h.gem, word: h.word, limit: G.out.limit, broke: G.out.broke, deep: G.out.deep.length };
     }
-    if ((P === 'rank' || P === 'final') && G.ranks.length) { const r = G.ranks.find(r => r.id === id); if (r) { s.rank = r.rank; s.n = G.ranks.length; } }
+    if ((P === 'rank' || P === 'final') && G.ranks.length) { const r = G.ranks.find(r => r.id === id); if (r) { s.rank = r.rank; s.n = G.ranks.length; } if (h && P === 'rank') s.told = h.heard.map(x => [x.name, x.w, x.own]); }   /* 라운드가 끝나면 내가 들은 말이 단서 그대로였는지 알려 준다 */
     return s;
   }
   function push() {
@@ -152,7 +152,7 @@
       else { if (last.link !== link()) { last.link = link(); const q = qrcode(0, 'M'); q.addData(last.link); q.make(); last.qr = q.createDataURL(8, 0); } say('hero', `<div class="lobby"><div class="name"><h1>한계 수심</h1><p>${n ? `${n}명이 들어왔습니다` : '기기로 들어오세요'}</p></div><div class="qr"><img src="${last.qr}" alt="입장 QR 코드"><b>${room}</b><small>${esc((location.host + location.pathname).replace(/\/(index\.html)?$/, ''))}</small></div></div>`); }
     } else if (P === 'brief') { if (last.fresh) { last.fresh = false; brief(); } }
     else if (P === 'pdone') say('hero', line('이제 진짜입니다', '모두 0코인에서 다시 시작합니다.'), 'beat');
-    else if (P === 'talk') { dive($('#dive')).set(G.depth); say('inside', G.mid ? line(`수심 ${G.depth}, 다시 교환하세요`, '먼저 올라온 사람도 참여합니다.') : line('단서를 교환하세요', G.last ? '마지막 라운드입니다. 코인과 보물이 두 배입니다.' : '말할 숫자를 고르면 한 사람과 맞바꿉니다.'), 'sonar'); }
+    else if (P === 'talk') { dive($('#dive')).set(G.depth); say('inside', G.mid ? line(`수심 ${G.depth}, 다시 교환하세요`, '먼저 올라온 사람도 참여합니다.') : line('단서를 교환하세요', G.last ? '마지막 라운드입니다. 코인과 보물이 두 배입니다.' : '그대로 말할지, 지어낼지 정하세요.'), 'sonar'); }
     else if (P === 'choose') { const n = E.aboard(G).length, d = dive($('#dive')); if (d.at() !== G.depth || d.broke()) d.set(G.depth); say('dive', `<div class="msg"><p>수심</p><h1 class="num">${G.depth}</h1><p>${n === 1 ? '한 사람만 남았습니다.' : `${n}명이 타고 있습니다.`} 올라갈까요, 더 내려갈까요?</p></div>`, 'ask'); }
     frame();
   }
@@ -235,5 +235,5 @@
       if (k === 'talk') s.times.talk = cl(s.times.talk + d * 15, 15, 300); if (k === 'choose') s.times.choose = cl(s.times.choose + d * 3, 6, 60); keep();
     })
   });
-  window.Host = { open, saved: () => { const s = LS.get('host'); return s && Date.now() - s.at < 8 * 3600e3 ? s : null; }, state: () => G };
+  window.Host = { open, saved: () => { const s = LS.get('host2'); return s && Date.now() - s.at < 8 * 3600e3 ? s : null; }, state: () => G };
 })();
