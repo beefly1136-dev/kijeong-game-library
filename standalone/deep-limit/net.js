@@ -43,6 +43,7 @@
         p.on('connection', c => {
           c.on('open', () => {
             const k = c.connectionId;
+            if (this.conns.get(k) === c) return;                 /* 열림 신호가 두 번 오는 때가 있다. 그대로 두면 한 번 보낸 말이 두 번 처리된다 */
             this.conns.set(k, c);
             c.on('data', d => this.mcb(k, d));
             c.on('close', () => { if (this.conns.delete(k)) this.lcb(k); });

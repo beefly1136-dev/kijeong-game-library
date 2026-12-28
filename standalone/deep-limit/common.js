@@ -15,7 +15,7 @@
   /* 바뀐 때에만 다시 그린다 */
   function put(el, h) { if (typeof el === 'string') el = $(el); if (!el || el._h === h) return false; el._h = h; el.innerHTML = h; return true; }
 
-  const RULES = [['올라간다', '그 수심만큼 코인을 얻는다'], ['더 내려간다', '한계에 닿으면 부서지고, 안에 있던 사람은 0코인이다'], ['단서', '화면의 단서는 언제나 참이다. 친구의 말은 아닐 수 있다'], ['보물', '가장 깊은 곳에서 살아 나온 사람이 나눠 갖는다']];
+  const RULES = [['올라간다', '그 수심만큼 코인을 얻는다'], ['더 내려간다', '한계에 닿으면 부서지고, 안에 있던 사람은 0코인이다'], ['단서', '내 단서는 언제나 참이다. 교환한 말은 거짓일 수 있다'], ['보물', '가장 깊은 곳에서 살아 나온 사람이 나눠 갖는다']];
   const end = (n, a, b, l) => l.includes(n) ? a : b, iga = n => end(n, '이', '가', [3, 6, 7, 8, 10]), ro = n => end(n, '으로', '로', [3, 6, 10]);   /* 숫자 뒤의 조사 */
   window.App = { iga, ro, $, params, esc, LS, SS, toast, sheet, acts, put, rules: () => `<ol class="rules">${RULES.map(r => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ol>` };
 })();

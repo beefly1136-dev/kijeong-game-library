@@ -14,9 +14,9 @@ if sys.argv[1]=='--unpack':
 import numpy as np, sherpa_onnx as s
 here=os.path.dirname(os.path.abspath(__file__)); out=os.path.join(here,'..','voice'); os.makedirs(out,exist_ok=True)
 VOICE,SPEED,STEPS=9,.95,24
-READ=[('5코인','다섯 코인'),('수심 5','수심 오'),('3부터 10','삼부터 십'),('7이','칠이')]   # 화면 글자와 다르게 읽는 말
-js="global.window={};require(process.argv[1]);const o={};for(const b of window.briefing({pot:8}))o[b.v]=b.say;console.log(JSON.stringify(o))"
-lines=json.loads(subprocess.check_output(['node','-e',js,os.path.join(here,'..','brief.js')]))
+READ=[('5코인','다섯 코인'),('수심 5','수심 오'),('수심 4','수심 사'),('수심 6','수심 육'),('3부터 10','삼부터 십'),('7이','칠이')]   # 화면 글자와 다르게 읽는 말
+js="global.window={};global.Engine=require(process.argv[2]);require(process.argv[1]);const o={};for(const mid of[5,4,6])for(const b of window.briefing({pot:8,swaps:3,mid}))o[b.v]=b.say;console.log(JSON.stringify(o))"
+lines=json.loads(subprocess.check_output(['node','-e',js,os.path.join(here,'..','brief.js'),os.path.join(here,'..','engine.js')]))
 m=lambda f:os.path.join(sys.argv[1],f)
 tts=s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(num_threads=os.cpu_count(),supertonic=s.OfflineTtsSupertonicModelConfig(duration_predictor=m('duration_predictor.onnx'),text_encoder=m('text_encoder.onnx'),vector_estimator=m('vector_estimator.onnx'),vocoder=m('vocoder.onnx'),tts_json=m('tts.json'),unicode_indexer=m('unicode_indexer.bin'),voice_style=m('voice.bin')))))
 def trim(x,r):
