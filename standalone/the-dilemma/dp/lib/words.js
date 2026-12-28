@@ -1,23 +1,27 @@
-/* 낱말끼리의 거리. 자료는 words-data.js에 있고, 앞쪽 D.n개가 직접 고른 낱말이다. 여기서는 0에서 100까지의 숫자로 바꾼다 */
+/* 낱말끼리의 가까움. 자료는 words-data.js에 있다.
+   w: 낱말. 앞쪽 n개가 직접 고른 낱말이고 e가 정답이 되는 낱말이다.
+   t: 정답마다 사람이 떠올릴 만한 말과 그 점수를 미리 매긴 연상 점수표. 표에 있으면 이 점수를 그대로 쓴다.
+   v: 앞쪽 z개 낱말의 뜻(AI가 읽은 것), u: 그 낱말이 글에서 함께 쓰이는 버릇(Kiwi). 표에 없는 짝은 둘을 더해 잰다.
+   자료에 없는 말은 word-ai.js의 AI가 같은 방식으로 읽어 learn으로 넘기고, 그때는 뜻만으로 잰다. c와 m은 그 값을 0~100으로 바꾸는 눈금이다. */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./words-data.js')); else root.Words = make(root.WordData); })(typeof self !== 'undefined' ? self : this, function (D) {
   'use strict';
-  const W = D.w.split(' '), at = new Map(W.map((w, i) => [w, i])), K = D.d; let V = null;
-  function vec() { if (V) return V; const b = typeof atob === 'function' ? Uint8Array.from(atob(D.v), c => c.charCodeAt(0)) : Buffer.from(D.v, 'base64'), q = new Int8Array(b.buffer, b.byteOffset, b.length); V = new Float32Array(q.length); for (let i = 0; i < W.length; i++) { let s = 0; for (let k = 0; k < K; k++) s += q[i * K + k] ** 2; s = Math.sqrt(s) || 1; for (let k = 0; k < K; k++) V[i * K + k] = q[i * K + k] / s; } return V; }
-  const MAP = [[-1, 0], [-.3, 1], [0, 10], [.2, 30], [.4, 56], [.55, 73], [.7, 85], [.8, 92], [.9, 96], [1, 99]];
-  const pct = c => { for (let i = 1; i < MAP.length; i++) if (c <= MAP[i][0]) { const [a, p] = MAP[i - 1], [b, q] = MAP[i]; return Math.round(p + (q - p) * (c - a) / (b - a)); } return 99; };
-  const cos = (i, j) => { const v = vec(); let s = 0; for (let k = 0; k < K; k++) s += v[i * K + k] * v[j * K + k]; return s; };
-  /* 유사도 AI가 준비되면 낱말의 뜻(AI)에 함께 쓰이는 버릇(자료)을 절반 섞어 잰다. 자료에 없는 낱말은 AI만으로 잰다.
-     숫자의 크기는 자료만 쓸 때와 같은 느낌이 되도록 맞춘 표를 쓴다. */
-  const MIX = [[-1,0],[-0.151,1],[-0.07,6],[-0.006,10],[0.067,23],[0.145,41],[0.215,57],[0.285,70],[0.351,79],[0.435,85],[0.527,90],[0.627,93],[0.747,97],[1,99]], SOLO = [[-1,0],[-0.136,1],[-0.064,6],[-0.009,10],[0.055,23],[0.128,41],[0.198,57],[0.276,70],[0.353,79],[0.457,85],[0.568,90],[0.676,93],[0.796,97],[1,99]]; let T = null; const L = new Map();
-  const curve = (m, c) => { for (let i = 1; i < m.length; i++) if (c <= m[i][0]) { const [a, p] = m[i - 1], [b, q] = m[i]; return Math.max(0, Math.round(p + (q - p) * (c - a) / (b - a))); } return 99; };
-  const table = t => { T = t; }, learn = (w, v) => { L.set(w, v); if (L.size > 4000) L.delete(L.keys().next().value); };
-  const mean = w => { if (L.has(w)) return L.get(w); const i = at.get(w); if (!T || i == null) return null; const n = T.n, v = new Float32Array(n); let s = 0; for (let k = 0; k < n; k++) { v[k] = T.q[i * n + k]; s += v[k] * v[k]; } s = Math.sqrt(s) || 1; for (let k = 0; k < n; k++) v[k] /= s; L.set(w, v); return v; };
-  const dot = (a, b) => { let s = 0; for (let k = 0; k < a.length; k++) s += a[k] * b[k]; return s; };
-  const has = w => at.has(w), knows = w => has(w) || L.has(w);
+  const W = D.w.split(' '), at = new Map(W.map((w, i) => [w, i])), K = D.d, bin = s => typeof atob === 'function' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : new Uint8Array(Buffer.from(s, 'base64')), L = new Map(); let V = null, U = null, T = null;
+  const mean = w => { if (L.has(w)) return L.get(w); const i = at.get(w); if (!has(w)) return null; if (!V) V = new Int8Array(bin(D.v).buffer); const v = new Float32Array(K); for (let k = 0; k < K; k++) v[k] = V[i * K + k] * D.s; return v; };
+  /* 연상 점수표: 정답 하나마다 [개수][낱말 번호, 점수]... */
+  const tie = (a, b) => { if (!T) { T = new Map(); const q = bin(D.t); let p = 0; for (const i of D.e) { let n = q[p] | q[p + 1] << 8; p += 2; const m = new Map(); while (n--) { m.set(q[p] | q[p + 1] << 8, q[p + 2]); p += 3; } T.set(i, m); } } const i = at.get(a), j = at.get(b); if (i == null || j == null) return null; const x = T.get(i), y = T.get(j), u = x && x.get(j), v = y && y.get(i); return u != null ? u : v != null ? v : null; };
+  /* 같은 말의 다른 꼴: 빨간색은 빨강으로, 달리기하기는 달리기로 바꿔 표를 한 번 더 찾는다 */
+  const HUE = { 빨간색: '빨강', 빨강색: '빨강', 레드: '빨강', 파란색: '파랑', 파랑색: '파랑', 블루: '파랑', 노란색: '노랑', 노랑색: '노랑', 하얀색: '하양', 흰색: '하양', 검은색: '검정', 까만색: '검정', 녹색: '초록', 핑크: '분홍', 핑크색: '분홍' };
+  const forms = w => { const o = HUE[w] ? [HUE[w]] : [], m = w.match(/^(.+?)(하기|하는|한다|해요|하다|함|색|들|이다|이요)$/); if (m && m[1].length > 1) o.push(m[1], m[1] + '하다'); return o; };
+  const table = (a, b) => { const t = tie(a, b); if (t != null) return t; let u = null; for (const x of forms(b)) { const v = x === a ? 95 : tie(a, x); if (v != null && (u == null || v > u)) u = v; } return u; };
+  const dot = (a, b) => { let s = 0; for (let k = 0; k < K; k++) s += a[k] * b[k]; return s; };
+  const habit = (i, j) => { if (!U) U = new Int8Array(bin(D.u).buffer); let s = 0, x = 0, y = 0; for (let k = 0, p = i * D.k, q = j * D.k; k < D.k; k++, p++, q++) { s += U[p] * U[q]; x += U[p] ** 2; y += U[q] ** 2; } return s / (Math.sqrt(x * y) || 1); };
+  const curve = (m, c) => { if (c <= m[0][0]) return m[0][1]; for (let i = 1; i < m.length; i++) if (c <= m[i][0]) { const [a, p] = m[i - 1], [b, q] = m[i]; return Math.round(p + (q - p) * (c - a) / (b - a)); } return m[m.length - 1][1]; };
+  const learn = (w, v) => { L.set(w, v); if (L.size > 4000) L.delete(L.keys().next().value); }, has = w => at.get(w) < D.z, knows = w => has(w) || L.has(w);
   /* 두 낱말의 가까움(0~100). 잴 수 없으면 null */
-  const sim = (a, b) => { if (a === b) return 100; const x = mean(a), y = mean(b), k = has(a) && has(b); if (x && y) { const c = dot(x, y); return k ? curve(MIX, (c + .5 * cos(at.get(a), at.get(b))) / 1.5) : curve(SOLO, c); } return k ? pct(cos(at.get(a), at.get(b))) : null; };
-  const near = (w, n) => { const i = at.get(w); if (i == null) return []; const x = mean(w); return W.slice(0, D.n).map((y, j) => [y, j === i ? -2 : x ? dot(x, mean(y)) + .5 * cos(i, j) : cos(i, j)]).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]); };
+  const feel = (a, b) => { const x = mean(a), y = mean(b); return !x || !y ? null : has(a) && has(b) ? curve(D.m, dot(x, y) + D.b * habit(at.get(a), at.get(b))) : curve(D.c, dot(x, y)); };
+  const sim = (a, b) => { if (a === b) return 100; const t = table(a, b); return t != null ? t : feel(a, b); };
+  const memo = new Map(), near = (w, n) => { if (!mean(w)) return []; if (memo.has(w)) return memo.get(w).slice(0, n); if (memo.size > 40) memo.clear(); memo.set(w, W.slice(0, D.n).filter(y => !y.includes(w)).map(y => { const t = tie(w, y), c = feel(w, y); return [y, (t != null ? t : Math.min(c, 80)) + c / 100]; }).sort((a, b) => b[1] - a[1]).slice(0, 200).map(x => x[0])); return memo.get(w).slice(0, n); };
   const pick = (rnd, not) => { for (let t = 0; t < 500; t++) { const w = W[D.e[Math.floor(rnd() * D.e.length)]]; if (!not || !not.includes(w)) return w; } return W[D.e[0]]; };
   const envelopes = (n, rnd) => { const u = []; return Array.from({ length: n }, () => Array.from({ length: 5 }, () => { const w = pick(rnd, u); u.push(w); return w; })); };
-  return { has, knows, sim, near, table, learn, raw: (a, b) => [dot(mean(a), mean(b)), has(a) && has(b) ? cos(at.get(a), at.get(b)) : null], pct, pick, envelopes, size: W.length };
+  return { has, knows, sim, near, tie, table, learn, raw: (a, b) => [dot(mean(a), mean(b)), has(a) && has(b) ? habit(at.get(a), at.get(b)) : null], feel, pick, envelopes, size: W.length };
 });
