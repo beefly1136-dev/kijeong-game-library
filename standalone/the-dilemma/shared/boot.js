@@ -12,6 +12,8 @@
     App.sheet('<h1>게임을 멈출까요?</h1><p>게임을 고르는 화면으로 돌아갑니다. 같은 게임을 다시 고르면 이어서 할 수 있습니다.</p><button class="go" data-a="close">계속하기</button><button data-a="hubexit">게임 고르러 가기</button>');
   };
   App.acts.hubexit = () => up({ t: 'exit' });
+  /* 배경음악은 진행 화면에서만 나온다. 학생 기기 서른 대가 함께 울리지 않게 한다. */
+  if (H.role !== 'student') { const s = document.createElement('script'), id = window.DPC || (location.pathname.match(/games\/([a-z-]+)\/[^/]*$/) || [])[1]; s.src = new URL('music.js', document.currentScript.src).href; s.onload = () => Music.start(id, () => !window.Sound || !Sound.isOn || Sound.isOn()); document.head.append(s); }
   if (H.role === 'student') return void Player.join(H.room, H.name);
   if (H.role === 'solo') return void Host.open(null, true);
   const sv = Host.saved(), keep = H.resume && sv && sv.room === H.room;

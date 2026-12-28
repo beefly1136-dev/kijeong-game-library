@@ -32,6 +32,7 @@
     wait(ms) { return { k: 'wait', who: [], ms, show: true }; }
     say(t) { this.note = josa(t, this.seats.map(s => s.name)); }                                           /* 판 위 한 줄 알림 */
     pop(h, p, tone) { const N = this.seats.map(s => s.name); this.big = h ? { h: josa(h, N), p: josa(p, N), tone: tone || '' } : null; }   /* 가운데 크게 보이는 결과 */
+    fx(k) { this.snd = [k, (this.snd ? this.snd[1] : 0) + 1]; }                                             /* 물건 소리 */
     nm(i) { return this.seats[i].name; }
     pick(a) { return a[Math.floor(this.rnd() * a.length)]; } mix(a) { return mix(a, this.rnd); } int(n) { return Math.floor(this.rnd() * n); }
     left() { return this.over || !this.req ? 0 : this.paused ? this.paused : Math.max(0, this.end - this.now()); }
@@ -65,7 +66,7 @@
     skip() { if (this.req && !this.over && !this.paused) { this._finish(); return true; } return false; }
     view(i) {
       const d = this.def, q = this.req, w = this.waiting();
-      return { g: this.id, me: i, n: this.n, o: this.o, seq: this.seq, k: q ? q.k : 'over', mine: w.includes(i), wait: q && !q.quiet ? w : [], left: this.left(), span: q ? q.span : 0, show: !!(q && q.show), paused: !!this.paused, note: this.note, big: this.big, over: this.over,
+      return { g: this.id, me: i, n: this.n, o: this.o, seq: this.seq, k: q ? q.k : 'over', mine: w.includes(i), wait: q && !q.quiet ? w : [], left: this.left(), span: q ? q.span : 0, show: !!(q && q.show), paused: !!this.paused, note: this.note, big: this.big, fx: this.snd || null, over: this.over,
         seats: this.seats.map((s, j) => ({ n: s.name, b: s.bot ? 1 : 0, a: s.away ? 1 : 0, t: d.seat ? d.seat(this, j, i) : '', c: d.tint ? d.tint(this, j) : '' })), v: d.view(this, i) };
     }
   }
