@@ -5,7 +5,7 @@
   'use strict';
   window.briefing = function (set) {
     return [
-      { v: 'aboard', img: 'hero', note: '설명 음성은 AI로 만들었습니다', say: '모두 한 잠수정을 타고 깊은 바다로 내려갑니다.' },
+      { v: 'aboard', img: 'hero', say: '모두 한 잠수정을 타고 깊은 바다로 내려갑니다.' },
       { v: 'winner', img: 'surface', say: '마지막에 코인이 가장 많은 한 사람이 이깁니다.' },
       { v: 'deeper', dive: [2, 5], pods: 1, on: [['+5', 34, 34, 'big']], say: '깊이 내려갈수록 코인이 커집니다. 수심 5에서 올라가면 5코인입니다.', fx: 'sink' },
       { v: 'limit', dive: [5, 6], crush: true, say: '하지만 잠수정에는 한계가 있습니다. 한계에 닿는 순간 부서집니다.', fx: 'sink' },

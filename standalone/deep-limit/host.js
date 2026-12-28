@@ -160,7 +160,7 @@
   const dub = () => { if (!voice) return S.hush(); const all = briefing(G.set); S.say(all[G.beat].v, (all[G.beat + 1] || {}).v); };
   function brief() {
     const all = briefing(G.set), b = all[G.beat], prev = all[G.beat - 1], pq = G.quiz[G.beat - 1]; let res = '';
-    if (prev && prev.ask && pq) { const v = Object.values(pq); if (v.length) res = `<small>${v.length}명 중 ${v.filter(x => x === prev.ok).length}명이 맞혔습니다</small>`; } if (b.note && voice) res = `<small>${b.note}</small>`;
+    if (prev && prev.ask && pq) { const v = Object.values(pq); if (v.length) res = `<small>${v.length}명 중 ${v.filter(x => x === prev.ok).length}명이 맞혔습니다</small>`; }
     S.play(b.fx || (b.ask ? 'ask' : 'beat')); dub();
     const cap = `<div class="cap${b.ask ? ' ask' : ''}">${res}<p>${b.say}</p></div>`;
     bg(b.dive ? 'dive' : b.img); if (b.dive) { const g = dive($('#dive')), at = G.beat, on = f => () => { if (G.phase === 'brief' && G.beat === at) f(); }; g.set(b.dive[0]); setTimeout(on(() => g.go(b.dive[1], 3000)), 400); if (b.pods) setTimeout(on(() => { g.pods(b.pods); S.play('pod'); }), 4200); if (b.crush) setTimeout(on(() => { g.crush(); S.play('crush'); }), 3500); }

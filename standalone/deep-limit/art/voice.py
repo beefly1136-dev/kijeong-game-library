@@ -13,8 +13,8 @@ if sys.argv[1]=='--unpack':
     sys.exit()
 import numpy as np, sherpa_onnx as s
 here=os.path.dirname(os.path.abspath(__file__)); out=os.environ.get('OUT') or os.path.join(here,'..','voice'); os.makedirs(out,exist_ok=True)
-VOICE,SPEED,STEPS=int(os.environ.get('VOICE',4)),.86,28   # 낮은 여성 목소리를 천천히 읽힌다
-TONE='rubberband=pitch=0.91:formant=shifted,equalizer=f=170:t=q:w=1:g=2.5,equalizer=f=6500:t=q:w=.8:g=-3,aecho=1:.9:55|95:.10|.06'   # 한 음 반 낮추고 어둡게, 잠수정 안 같은 짧은 울림
+VOICE,SPEED,STEPS=int(os.environ.get('VOICE',0)),.88,28   # 차분한 여성 목소리를 천천히 읽힌다
+TONE='equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=7500:t=q:w=.8:g=-2,aecho=1:.9:55|95:.07|.04'   # 음높이는 건드리지 않는다. 날카로운 소리만 줄이고 짧은 울림을 준다
 READ=[('5코인','다섯 코인'),('1코인','한 코인'),('2코인','두 코인'),('수심 5','수심 오'),('수심 4','수심 사'),('수심 6','수심 육'),('3부터 10','삼부터 십'),('7이','칠이')]   # 화면 글자와 다르게 읽는 말
 js="global.window={};global.Engine=require(process.argv[2]);require(process.argv[1]);const o={};for(const mid of[5,4,6])for(const b of window.briefing({pot:8,swaps:3,mid}))o[b.v]=b.say;console.log(JSON.stringify(o))"
 lines=json.loads(subprocess.check_output(['node','-e',js,os.path.join(here,'..','brief.js'),os.path.join(here,'..','engine.js')]))
