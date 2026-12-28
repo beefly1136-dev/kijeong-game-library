@@ -17,7 +17,7 @@
     let t = 600; const a = G.res.b.filter(b => b.n).map(b => { const loads = Object.values(G.res.who).filter(w => w.go === b.k).map(w => w.load), at = 700 + (b.n - 1) * Span.gap(b.n) + Span.WALK + 500, o = Object.assign({}, b, { loads, t0: t, at }); t += at + 2500; return o; }); return { a, end: t };
   }
   const demo = [{ k: 'stone', cap: 16, v: 2 }, { k: 'iron', cap: 13, v: 3 }, { k: 'wood', cap: 11, v: 4 }, { k: 'rope', cap: 9, v: 5 }], dsaid = { stone: 9, iron: 12, wood: 7, rope: 11 }, wrows = (bs, f) => rows(bs, true, f || (() => ''), right);
-  const dboard = o => (T, on) => { T.$('.stage').classList.add('flat'); span(T).board(Object.assign({ b: demo, low: true, fresh: true, cutAt: o.cut ? performance.now() + 900 : 0 }, o)); if (o.cut) setTimeout(() => on() && T.S.play('crash'), 900); };
+  const dboard = o => (T, on) => { T.$('.stage').classList.add('flat'); span(T).board(Object.assign({ b: demo, low: true, fresh: true, cutAt: o.cut ? performance.now() + 900 : 0 }, o)); if (o.cut) setTimeout(() => { if (!on()) return; T.S.play('crash'); const r = T.$(`[data-k="${o.cut}"]`); if (r) { r.textContent = '사라짐'; r.closest('.rw').classList.add('gone'); } }, 900); };
   const dcross = c => (T, on) => { const t0 = performance.now(), at = 700 + (c.loads.length - 1) * Span.gap(c.loads.length) + Span.WALK + 400; span(T).cross(Object.assign({ n: c.loads.length, at: c.stay ? 1e9 : at }, c), () => c.stay ? 1e6 : performance.now() - t0); if (!c.stay) setTimeout(() => on() && T.S.play(c.ok ? 'good' : 'crash'), at); };
   const BRIEF = [
     B('깊은 협곡을 건너야 합니다. 마지막에 코인이 가장 많은 단 한 사람이 승리합니다.', { img: 'hero' }),

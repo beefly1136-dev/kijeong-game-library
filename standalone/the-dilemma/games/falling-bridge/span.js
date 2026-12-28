@@ -46,7 +46,7 @@
       const act = f.filter(q => !q.out), step = Math.min(84, 1330 / Math.max(1, act.length)); act.forEach((q, j) => { q.to = W / 2 + (j - (act.length - 1) / 2) * step; if (q.x == null) q.x = q.to; q.hot = n > b.cap; });
       for (const q of f) { const e = 1 - Math.exp(-dt * 7); q.x += (q.to - q.x) * e; q.a += ((q.out ? 0 : 1) - q.a) * e; if (Math.abs(q.to - q.x) > .5 || Math.abs((q.out ? 0 : 1) - q.a) > .01) busy = true; if (c < 0) bag(g, BX + q.x * BS, y + deck(b.k, q.x, 0) * BS + 3, 48, q.a, q.hot); }
       S.men[b.k] = f.filter(q => !q.out || q.a > .02); g.globalAlpha = d.bar === b.k ? .22 : 1;
-      if (c >= 0) { pieces(g, src, BX, y, BS, c, 0, b.k, true); if (c < 4) busy = true; } else whole(g, src, BX, y, BS, 0); g.globalAlpha = 1;
+      if (c >= 0) { pieces(g, src, BX, y, BS, c, 0, b.k, true); if (c < 4) busy = true; } else { whole(g, src, BX, y, BS, 0); if (d.cutAt && d.cut === b.k) busy = true; } g.globalAlpha = 1;   /* 끊어지기를 기다리는 동안에도 계속 그린다 */
     });
     if (d.low) mist(g, 560, .95); return busy;
   }
