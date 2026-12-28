@@ -115,7 +115,7 @@
     const t = $('#top time'), sec = Math.ceil(leftMs() / 1000), tx = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; if (t && t.textContent !== tx) { t.textContent = tx; t.className = sec <= 5 && !G.paused ? 'hot' : G.paused ? 'pz' : ''; if (sec <= 5 && sec > 0 && !G.paused) S.play('tick'); }
     if (inFlow()) GAME.tv[G.phase](G, passed(), T); else if (G.phase === 'rank') ranks(); else if (G.phase === 'final') final();
   }
-  const row = (r, k) => { const mv = r.prev ? r.prev - r.rank : 0; return `<li style="--i:${k}"><i>${r.rank}</i><b>${nm(r.id)}</b><em class="${mv > 0 ? 'up' : ''}">${mv ? `${Math.abs(mv)}계단 ${mv > 0 ? '상승' : '하락'}` : ''}</em><strong>${r.coins}</strong></li>`; };
+  const row = (r, k) => { const mv = r.prev ? r.prev - r.rank : 0; return `<li class="${r.rank === 1 ? 'one' : ''}" style="--i:${k}"><i>${r.rank}</i><b>${nm(r.id)}</b><em class="${mv > 0 ? 'up' : ''}">${mv ? `${Math.abs(mv)}계단 ${mv > 0 ? '상승' : '하락'}` : ''}</em><strong>${r.coins}</strong></li>`; };
   function ranks() {
     bg(GAME.rankImg || HERO); veil('dark'); const all = G.set.all, pg = all ? Math.min(pages() - 1, Math.floor(passed() / 4000)) : 0, a = all ? G.ranks.slice(pg * 10, pg * 10 + 10) : G.ranks.slice(0, 5); swap('r' + pg, `<div class="board${all ? ' wide' : ''}"><h1>${G.round}라운드까지의 순위</h1><ol>${a.map(row).join('')}</ol></div>`, 'rank');
   }

@@ -191,7 +191,7 @@
     if (o.top) { bg('gem'); swap('gem', line(o.deep.length > 1 ? `${o.deep.length}명이 보물을 ${o.share}코인씩 나눕니다` : `보물 ${o.share}코인의 주인`, `수심 ${o.top}에서 나온 ${names(o.deep)}`), 'good'); }
   }
   const nm = r => r && G.players[r.id] ? esc(G.players[r.id].name) : '';
-  const row = (r, k) => { const mv = r.prev ? r.prev - r.rank : 0; return `<li style="--i:${k}"><i>${r.rank}</i><b>${nm(r)}</b><em>${mv ? `${Math.abs(mv)}계단 ${mv > 0 ? '상승' : '하락'}` : ''}</em><strong>${r.coins}</strong></li>`; };
+  const row = (r, k) => { const mv = r.prev ? r.prev - r.rank : 0; return `<li class="${r.rank === 1 ? 'one' : ''}" style="--i:${k}"><i>${r.rank}</i><b>${nm(r)}</b><em>${mv ? `${Math.abs(mv)}계단 ${mv > 0 ? '상승' : '하락'}` : ''}</em><strong>${r.coins}</strong></li>`; };
   function ranks() {
     bg('hero'); const all = G.set.all, pg = all ? Math.min(pages() - 1, Math.floor(passed() / 4500)) : 0, a = all ? G.ranks.slice(pg * 10, pg * 10 + 10) : G.ranks.slice(0, 5);
     swap('r' + pg, `<div class="board${all ? ' two' : ''}"><h1>${G.round}라운드까지의 순위</h1><ol>${a.map(row).join('')}</ol></div>`, 'rank');

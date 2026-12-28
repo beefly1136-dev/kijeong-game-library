@@ -89,12 +89,13 @@
   function begin() { if (cur) { const o = cur.g; o.gain.linearRampToValueAtTime(0, ctx.currentTime + .8); setTimeout(() => o.disconnect(), 1500); } const g = ctx.createGain(); g.connect(bus); g.gain.value = 10 ** (((LOUD[id] || -26) + 26) / -20); cur = player(ctx, g, id); cur.g = g; n = 0; at = ctx.currentTime + .12; ramp(1.6); if (!tm) tm = setInterval(tick, 70); }
   function tick() { if (!cur || !ctx || ctx.state !== 'running') return; const t = ctx.currentTime; if (at < t - .3) at = t + .05; if (level() === 0 && bus.gain.value < .001) { at = t + .1; return; } while (at < t + .3) { try { cur.play(n, at); } catch (_) {} n++; at += cur.st; } }
   addEventListener('pointerdown', wake, { passive: true }); addEventListener('keydown', wake); document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (id && !mute && ok()) ctx.resume(); });
-  /* 녹음된 더빙이 나오는 동안에는 저절로 작아진다. 소리 단추를 누르면 0.3초 안에 따라간다. */
+  /* 녹음된 더빙이 나오는 동안에는 저절로 작아진다. 소리 단추를 누르면 바로 따라간다. */
   { const P = HTMLMediaElement.prototype, play = P.play, live = new Set(), f = () => { if (low !== live.size > 0) M.duck(live.size > 0); }; P.play = function () { const a = this; if (!a._mu) { a._mu = 1; for (const e of ['pause', 'ended', 'error', 'emptied']) a.addEventListener(e, () => { live.delete(a); f(); }); a.addEventListener('playing', () => { live.add(a); f(); }); } return play.apply(a, arguments); }; }
-  let was = 0; setInterval(() => { const l = level(); if (l > 0 && (!cur || !ctx || ctx.state === 'suspended')) { if (!navigator.userActivation || navigator.userActivation.hasBeenActive || ctx) wake(); } else if ((l > 0) !== (was > 0)) ramp(.15); was = l; }, 300);
+  let was = 0; setInterval(() => { const l = level(); if (l > 0 && (!cur || !ctx || ctx.state === 'suspended')) { if (!navigator.userActivation || navigator.userActivation.hasBeenActive || ctx) wake(); } else if ((l > 0) !== (was > 0)) ramp(l > 0 ? .5 : .02); was = l; }, 60);
+  addEventListener('click', () => setTimeout(() => { if (level() === 0 && bus && bus.gain.value > 0) ramp(.02); }));
   Object.assign(M, {
     start(k, f) { if (f) ok = f; const w = id; id = G[k] ? k : 'hall'; if (ctx && w !== id) { if (ctx.state === 'suspended') wake(); begin(); } else wake(); }, stop() { id = ''; ramp(.8); setTimeout(() => { if (!id) cur = null; }, 900); },
-    duck(v) { low = v; ramp(v ? .25 : 1.2); }, sync() { if (level()) wake(); else ramp(.15); }, isOn: () => !mute, toggle() { mute = !mute; try { localStorage.setItem('dilemma.nomusic', mute ? '1' : '0'); } catch (_) {} M.sync(); return !mute; }, now: () => ({ id, on: level() > 0, state: ctx && ctx.state, gain: bus && bus.gain.value, n }),
+    duck(v) { low = v; ramp(v ? .25 : 1.2); }, sync() { if (level()) wake(); else ramp(.02); }, isOn: () => !mute, toggle() { mute = !mute; try { localStorage.setItem('dilemma.nomusic', mute ? '1' : '0'); } catch (_) {} M.sync(); return !mute; }, now: () => ({ id, on: level() > 0, state: ctx && ctx.state, gain: bus && bus.gain.value, n }),
     async sample(k, sec) { const c = new OfflineAudioContext(2, 44100 * sec, 44100), g = chain(c), p = player(c, g, k); g.gain.value = LV; for (let i = 0, t = .05; t < sec - .1; i++, t += p.st) p.play(i, t); return c.startRendering(); }
   });
 })(typeof window !== 'undefined' ? window : globalThis);
