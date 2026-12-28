@@ -1,7 +1,7 @@
 /* 방 하나로 세 게임을 이어서 진행한다. 실제 연결(WebRTC)로 학생 N명을 붙인다.
    SHOTS=폴더 NODE_PATH=peer가_설치된_node_modules:$NODE_PATH node room.js [학생 수] [게임,...] */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),{PeerServer}=require('peer');
-const root=path.join(__dirname,'..'),N=+process.argv[2]||8,ONLY=(process.argv[3]||'two-keys,lie-vault,falling-bridge').split(','),SEED=[...ONLY.join("")].reduce((a,c)=>a+c.charCodeAt(0),0)%900+N,PT=9200+SEED,HP=8200+SEED,out=process.env.SHOTS,mt={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.mp3':'audio/mpeg'};
+const root=process.env.SITE||path.join(__dirname,'..'),N=+process.argv[2]||8,ONLY=(process.argv[3]||'two-keys,lie-vault,falling-bridge').split(','),SEED=[...ONLY.join("")].reduce((a,c)=>a+c.charCodeAt(0),0)%900+N,PT=9200+SEED,HP=8200+SEED,out=process.env.SHOTS,mt={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.mp3':'audio/mpeg'};
 http.createServer((q,r)=>{let p=path.join(root,q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{r.writeHead(e?404:200,{'content-type':mt[path.extname(p)]||'x/x'});r.end(d)})}).listen(HP);PeerServer({port:PT,host:'127.0.0.1',path:'/'});
 const nm='김하늘 이도윤 박서준 최지우 정예린 강민재 조수아 윤시우 장하윤 임도현 한지민 오유진 서건우 신채원 권태민 황나연 안지호 송은서 류현우 전소율 홍준서 고아린 문성민 양다은 손재윤 배수빈 백승현 허윤아 남기훈 심가은'.split(' ');
 (async()=>{const b=await chromium.launch({args:['--disable-features=WebRtcHideLocalIpsWithMdns']}),errs=[],bad=[],U=`http://localhost:${HP}/`,K=`peerhost=127.0.0.1:${PT}`;

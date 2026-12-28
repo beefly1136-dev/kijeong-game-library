@@ -84,3 +84,8 @@
 @media(min-width:960px) and (orientation:landscape){.frame>#bd:has(.fence)>.go{grid-row:3;align-self:start}}
 .frame>.bd:has(.drum){overflow:clip}
 @media(min-width:960px) and (orientation:landscape){.frame>#bd .symb{width:min(100%,100dvh - 400px,560px)}}
+.bd .tws .tw{height:auto;position:static}
+@media(min-width:960px) and (orientation:landscape){.frame>#bd .jang{max-width:min(100%,100dvh - 470px)}}
+/* 넓은 화면: 수식 신호등은 지난 시도와 자판을 나란히, 만국기는 높이에 맞게 */
+@media(min-width:960px) and (orientation:landscape){.frame>#bd:has(.tries:not(:empty)){grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 26px;align-items:start}.frame>#bd:has(.tries:not(:empty))>*{grid-column:2}.frame>#bd>.tries:not(:empty){grid-column:1;grid-row:1/span 9;align-content:start}.frame>#bd .keys button{min-height:46px}.frame>#bd .flags{width:min(100%,(100dvh - 240px)*1.4);margin:0 auto}}
+@media(min-width:960px) and (orientation:landscape){.frame>#bd .cups,.frame>#bd .glog{width:min(100%,(100dvh - 60px)*1.12);margin:0 auto}}
