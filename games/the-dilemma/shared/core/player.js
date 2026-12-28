@@ -24,9 +24,11 @@
   const show = (key, h) => { const m = $('#pm'); if (!m || L.view === L.key + key) return false; L.view = L.key + key; m.className = ''; void m.offsetWidth; m.className = 'in'; m._h = null; m.innerHTML = h; return true; };
   const mid = (h, p, c) => `<div class="mid ${c || ''}"><h1>${h}</h1>${p ? `<p>${p}</p>` : ''}</div>`, once = (k, f) => { if (!L.fx.has(k)) { L.fx.add(k); f(); } };
   const U = { $, esc, sg, S, L, put, sheet, show, mid, once, send, redraw: () => draw(), s: () => s };
+  const C = { v: null, p: 0, d: 0, n: 0 };
   function draw() {
     const P = s.phase, flow = Engine.FLOW.includes(P), hide = ['lobby', 'brief', 'pdone'].includes(P) || s.coins == null || (flow && s.in && !timed());
-    put('#ph', `<span>${esc(s.name)}${s.prac && flow ? ', 연습' : ''}</span><time></time>${hide ? '' : `<b>${s.coins}코인</b>`}<button data-a="full">전체 화면</button><button data-a="rules">규칙</button>`);
+    if (!hide) { if (C.v != null && C.v !== s.coins && C.p === s.prac) { C.d = s.coins - C.v; C.n++; } C.v = s.coins; C.p = s.prac; }   /* 코인이 바뀌면 바뀐 만큼이 그 옆에 떠오른다 */
+    put('#ph', `<span>${esc(s.name)}${s.prac && flow ? ', 연습' : ''}</span><time></time>${hide ? '' : `<b class="coins"><strong>${s.coins}</strong>코인${C.n ? `<u class="${C.d > 0 ? 'up' : 'dn'} k${C.n % 2}">${sg(C.d)}</u>` : ''}</b>`}<button data-a="full">전체 화면</button><button data-a="rules">규칙</button>`);
     if (s.rest) return show('rest', mid('쉬는 중', '선생님이 부르면 다시 들어갑니다.')); if (P === 'lobby') return show('lobby', mid('들어왔습니다', '앞 화면을 보세요.', 'hero'));
     if (P === 'brief') { if (!s.ask) return show('look', mid('앞 화면을 보세요', '', 'hero')); if (s.mine != null) return show('ans', mid('골랐습니다', '답은 앞 화면에 나옵니다.')); return show('ask', `<div class="q"><h1>어떻게 될까요?</h1>${s.ask.map((a, i) => `<button class="big" data-a="quiz" data-v="${i}">${a}</button>`).join('')}</div>`); }
     if (P === 'pdone') return show('pd', mid('연습이 끝났습니다', '이제 진짜 승부입니다.', 'hero'));

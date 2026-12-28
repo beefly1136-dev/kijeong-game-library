@@ -34,7 +34,7 @@
   window.Dub = { isOn: () => dub, stop: hush, live: () => dub && on, ready: a => { if (dub && on) a.forEach(clip); }, say(v) { hush(); if (!v || !dub || !on) return; const a = cur = clip(v); try { a.currentTime = 0; } catch (_) {} const p = a.play(); if (p) p.catch(() => {}); }, set(v) { dub = v; try { localStorage.setItem(K + '.nodub', dub ? '0' : '1'); } catch (_) {} if (!dub) hush(); return dub; } };
   /* 끄면 울리고 있던 소리까지 바로 멎는다. 켜면 켜졌다는 소리를 들려준다. */
   function set(v) { on = v; try { localStorage.setItem(MUTE, on ? '0' : '1'); } catch (_) {} if (!on) { hush(); if (ctx) { out.disconnect(); out = ctx.createGain(); out.connect(ctx.destination); } } kids.forEach(f => { try { f(on); } catch (_) {} }); }
-  /* 혼자 해 보기의 학생 화면은 진행 화면의 소리 단추를 따른다 */
+  /* 혼자 체험하기의 학생 화면은 진행 화면의 소리 단추를 따른다 */
   const kids = []; try { const P = parent !== window && !window.HUB && parent.Sound; if (P) { on = P.isOn(); P.link(set); } } catch (_) {}
   addEventListener('pointerdown', () => { if (on) ac(); }, { passive: true });
   window.Sound = { play(k) { if (on && FX[k]) try { FX[k](); } catch (_) {} }, isOn: () => on, link: f => { kids.push(f); }, toggle() { set(!on); if (on) { const c = ac(); if (c) c.resume().then(() => { if (on) FX.tap(); }).catch(() => {}); } return on; } };

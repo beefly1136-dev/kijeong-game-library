@@ -1,5 +1,5 @@
 /* 게임 안에서 가장 먼저 실행된다. 로비가 iframe의 이름(window.name)에 적어 준 역할을 읽는다.
-   role: host(진행 화면), student(학생 기기), solo(혼자 해 보기). 없으면 혼자 해 보기 속 학생 화면이다. */
+   role: host(진행 화면), student(학생 기기), solo(혼자 체험하기). 없으면 혼자 체험하기 속 학생 화면이다. */
 (function () {
   'use strict';
   let h = null; try { h = JSON.parse(window.name); } catch (_) {}

@@ -30,8 +30,20 @@
   root.Engine = E; if (typeof document === 'undefined') return;
   const { esc, cd, back, btn } = D, plq = n => `<div class="plq"><span>한계</span><b>${n}</b></div>`, cards = (h, f) => `<div class="cards">${h.c.map((x, i) => f(x, i)).join('')}</div>`;
   const NAME = { win: '이겼습니다', fold: '접었습니다', over: '한계를 넘었습니다', low: '더 큰 사람이 있습니다', none: '걸지 않았습니다' };
-  /* 공개한 것만 보여 준다. 처음 세 장 가운데 숨긴 두 장은 뒷면이다 */
-  const seen = (G, id) => { const h = G.hand[id]; return h.up == null ? back.repeat(3) : h.c.map((x, i) => i === h.up || i > 2 ? cd(x) : back).join(''); };
+  /* 앞 화면의 포커 테이블. 반 전체가 둘러앉는다. 학생이 걸면 그 자리에서 칩이 날아오고, 공개한 카드는 앞으로 나온다 */
+  const ring = (G, T, ids, late) => {
+    const n = ids.length, P = PK.spread(n, 2.1), R = 'r' + G.round + (G.practice ? 'p' : ''), open = G.phase === 'open', two = n > 22, L = [], won = open && late ? ids.filter(id => G.res.who[id].w === 'win') : []; let z = 0;
+    for (const id of ids) { const h = G.hand[id], i = ids.indexOf(id); if (!h.stake) continue; const put = (k, v, d) => PK.den(v).forEach((c, q) => L.push({ k: `${R}${k}${id}-${q}`, v: c, p: P[i], d: d + q * 110 })); put('a', h.stake, 0); if (h.end === 'double') put('b', h.stake, 120); }
+    if (won.length) L.forEach(c => { c.to = P[ids.indexOf(won[z++ % won.length])]; });
+    const seats = ids.map((id, i) => {
+      const h = G.hand[id], w = open && G.res.who[id], S = open ? w.w === 'none' ? '' : late ? `${sg(w.d)}` : h.end === 'fold' ? '접음' : `합 ${D.neg(h.t)}` : G.phase === 'bet' ? h.stake ? `${h.stake}코인` : '' : h.end ? { same: 'STAY', double: '두 배', fold: '접음' }[h.end] : h.stay ? 'STAY' : h.c.length > 3 ? 'HIT' : '';
+      return PK.seat('s' + id, P[i], two ? i % 2 ? 1.19 : 1.03 : 1.1, { c: `${open && late ? w.w === 'win' ? 'win' : 'bad off' : w && w.w === 'over' ? 'bad' : ''}${h.end === 'fold' ? ' off' : ''}${P[i][1] < -.5 ? ' far' : ''}`, i: esc([...T.nm(id)][0] || ''), n: T.nm(id), h: S ? `<strong class="sy" data-k="y${S}">${S}</strong>` : '' });
+    }).join('');
+    const cards = ids.map((id, i) => { const h = G.hand[id], c = h.c, m = c.length, st = Math.min(n < 17 ? .8 : .68, 2.1 / m), fold = h.end === 'fold' && !open; return c.map((x, k) => { const up = open || k === h.up || k > 2; return PK.card(`${R}${id}-${k}`, fold ? PK.DECK : P[i], fold ? 1 : .73, { t: D.neg(x), up: up && !fold, c: fold ? 'muck' : (open && late && G.res.who[id].w !== 'win' ? 'dim' : ''), ox: fold ? 0 : (k - (m - 1) / 2) * st, oy: !fold && !open && k === h.up ? -P[i][1] * .3 - (Math.abs(P[i][1]) < .3 ? .2 : 0) : 0, z: k === h.up && !open ? 9 : k, neat: 1, d: k < 3 && G.phase === 'bet' ? (k * n + i) * Math.min(80, 2400 / n / 3) : 0 }); }).join(''); }).join('');
+    const pot = L.length && !won.length ? L.reduce((a, c) => a + c.v, 0) : 0;
+    return PK.table(`${PK.deck}${PK.sign(G.lim)}${PK.pile(L, { w: 2.6, h: 2, max: 140 })}${pot ? `<div class="potl" data-k="pot">걸린 코인<b>${pot}</b></div>` : ''}${cards}${seats}`, 'class', `--q:${Math.min(1.35, Math.max(.72, 3.6 / Math.sqrt(n + 1)))}`);
+  };
+  const board = (G, T, late) => K.morph(T.$('#wl'), ring(G, T, E.inRound(G), late)), felt = (T, key, t, p, snd) => D.scene(T, key, `<div class="tvt" id="wl"></div><div class="tvh"><h1 id="oh">${t}</h1><p id="op">${p}</p></div>`, 'pkr', snd);
   const demo = (t, c, h) => D.tv(`<div class="tvc hsd"><div class="lim">${plq(8)}<div class="plq2"><span>${t}</span><b>${c}</b></div></div>${h}</div>`, 'brf'), row = (a, o) => `<div class="hsr">${a.map((x, i) => x == null ? back : cd(x, i === o ? 'open' : '')).join('')}</div>`;
   root.GAME = {
     key: 'dc-hitstay', title: 'HIT, STAY', podium: D.pic('table'), hero: D.pic('hitstay'), vp: 'hitstay-', ask: ['언제 멈추기로 했나요?', '한 장 더 받을지 정할 때 무엇을 보았는지 이야기해 보세요.'], real: '코인을 20개씩 다시 받습니다.',
@@ -48,32 +60,32 @@
     ],
     dur: () => 11000,
     tv: {
-      bet(G, ms, T) { D.scene(T, 'bet', `<div class="limtop">${plq(G.lim)}</div><div class="tvh"><h1>한 장을 공개하고 코인을 거세요</h1><p>한계 숫자는 ${G.lim}입니다</p></div><div class="tvw" id="wl"></div>`, '', 'open'); wall(G, T); },
-      play(G, ms, T) { D.scene(T, 'play', `<div class="limtop">${plq(G.lim)}</div><div class="tvh"><h1>HIT, 아니면 STAY</h1><p>더 받은 카드는 여기에 나옵니다</p></div><div class="tvw" id="wl"></div>`); wall(G, T); },
+      bet(G, ms, T) { felt(T, 'bet', '한 장을 공개하고<br>코인을 거세요', `한계 숫자는 ${G.lim}입니다`, 'open'); board(G, T); },
+      play(G, ms, T) { felt(T, 'play', 'HIT, 아니면 STAY', '더 받은 카드는 테이블에 보입니다'); board(G, T); },
       open(G, ms, T) {
-        const ids = E.inRound(G).slice().sort((a, b) => ord(G, b) - ord(G, a)); D.scene(T, 'open', `<div class="limtop">${plq(G.lim)}</div><div class="tvh"><h1 id="oh">카드를 뒤집습니다</h1><p id="op"></p></div><div class="tvw" id="wl"></div>`, '', 'open'); const late = ms > 3400;
-        K.morph(T.$('#wl'), D.wall(ids.map((id, i) => { const h = G.hand[id], w = G.res.who[id]; return { k: id, d: i * 25, c: late ? w.w === 'win' ? 'win' : 'lose' : '', h: `<b>${T.nm(id)}</b><div class="cards">${h.c.map(x => cd(x)).join('')}</div><span>${late ? `${NAME2[w.w]} ${sg(w.d)}` : h.end === 'fold' ? '접음' : `합 ${D.neg(h.t)}${h.end === 'double' ? ', 두 배' : ''}`}</span>` }; }), 'hsw'));
-        if (late) T.once('w', () => { const a = ids.filter(id => G.res.who[id].w === 'win'); T.$('#oh').textContent = a.length ? `${a.length}명이 이겼습니다` : '이긴 사람이 없습니다'; T.$('#op').textContent = a.length ? `합 ${G.res.cut}${G.res.cut < G.lim ? ' 이상' : ''}` : ''; T.S.play(a.length ? 'good' : 'bad'); });
+        felt(T, 'open', '카드를 뒤집습니다', '', 'open'); const late = ms > 3400; board(G, T, late);
+        if (late) T.once('w', () => { const a = E.inRound(G).filter(id => G.res.who[id].w === 'win'); T.$('#oh').textContent = a.length ? `${a.length}명이 이겼습니다` : '이긴 사람이 없습니다'; T.$('#op').textContent = a.length ? `합 ${G.res.cut}${G.res.cut < G.lim ? ' 이상' : ''}` : ''; T.S.play(a.length ? 'good' : 'bad'); });
       }
     },
-    mine(G, p, h, s) { Object.assign(s, { lim: G.lim, c: h.c, up: h.up, st: h.stake, stay: h.stay, end: h.end, max: h.c.length >= MAXC }); if (G.phase === 'open') s.r = G.res.who[p.id]; },
+    mine(G, p, h, s) { Object.assign(s, { key: G.round + (G.practice ? 'p' : ''), lim: G.lim, c: h.c, up: h.up, st: h.stake, stay: h.stay, end: h.end, max: h.c.length >= MAXC }); if (G.phase === 'open') s.r = G.res.who[p.id]; },
     stu: {
       bet(s, U) {
-        const L = U.L.v, t = sum(s.c); if (s.st) return D.panel(U, 'b', `${head(s)}<div class="mine"><div class="cards">${s.c.map((x, i) => cd(x, i === s.up ? 'open' : '')).join('')}</div><p>합 <b>${D.neg(t)}</b></p></div><h1>${s.st}코인을 걸었습니다</h1>`);
-        D.panel(U, 'b', `${head(s)}<div class="mine"><div class="cards">${s.c.map((x, i) => `<button class="cd num${L.c === i ? ' on' : ''}" data-a="card" data-v="${i}">${D.neg(x)}</button>`).join('')}</div><p>합 <b class="${t > s.lim ? 'over' : ''}">${D.neg(t)}</b></p></div><h2>${L.c == null ? '공개할 카드를 한 장 고르세요' : '몇 코인을 걸까요?'}</h2>${L.c == null ? '' : D.stake('stake', s.coins, STAKES)}`);
+        const L = U.L.v; if (s.st) return D.panel(U, 'b', `${near(s)}<h1>${s.st}코인을 걸었습니다</h1>`);
+        D.panel(U, 'b', `${near(s, L)}<h2>${L.c == null ? '공개할 카드를 한 장 고르세요' : '칩을 던져 거세요'}</h2>${L.c == null ? '' : toss(s.coins)}`);
       },
       play(s, U) {
-        const t = sum(s.c), over = t > s.lim, m = `${head(s)}<div class="mine"><div class="cards">${s.c.map((x, i) => cd(x, i === s.up || i > 2 ? 'open' : '')).join('')}</div><p>합 <b class="${over ? 'over' : ''}">${D.neg(t)}</b></p></div>`; if (!s.st) return D.panel(U, 'x', '<h1>이번에는 걸지 않았습니다</h1>');
-        if (!s.stay) return D.panel(U, 'p', `${m}<div class="two2">${btn('hit', '', 'HIT<small>한 장 더</small>', 'big3', s.max)}${btn('stay', '', 'STAY<small>멈춘다</small>', 'big3')}</div>${over ? '<p class="hint">한계를 넘었습니다. 빼기 카드를 노려 볼 수 있습니다.</p>' : ''}`);
-        if (s.end) return D.panel(U, 'p', `${m}<h1>${{ same: `${s.st}코인 그대로`, double: `${s.st * 2}코인으로 올렸습니다`, fold: '접었습니다' }[s.end]}</h1>`);
-        D.panel(U, 'p', `${m}<h2>마지막 결정</h2>${btn('end', 'same', `그대로 간다<small>${s.st}코인</small>`, 'big3')}<div class="two2">${btn('end', 'double', `두 배로<small>${s.st * 2}코인</small>`, 'big3', s.st * 2 > s.coins)}${btn('end', 'fold', `접는다<small>−${Math.ceil(s.st / 2)}코인</small>`, 'big3')}</div>`);
+        if (!s.st) return D.panel(U, 'x', '<h1>이번에는 걸지 않았습니다</h1>'); const m = near(s);
+        if (!s.stay) return D.panel(U, 'b', `${m}<div class="two2">${btn('hit', '', 'HIT<small>한 장 더</small>', 'big3', s.max)}${btn('stay', '', 'STAY<small>멈춘다</small>', 'big3')}</div>${sum(s.c) > s.lim ? '<p class="hint">한계를 넘었습니다. 빼기 카드를 노려 볼 수 있습니다.</p>' : ''}`);
+        if (s.end) return D.panel(U, 'b', `${m}<h1>${{ same: `${s.st}코인 그대로`, double: `${s.st * 2}코인으로 올렸습니다`, fold: '접었습니다' }[s.end]}</h1>`);
+        D.panel(U, 'b', `${m}<h2>마지막 결정</h2>${btn('end', 'same', `그대로 간다<small>${s.st}코인</small>`, 'big3')}<div class="two2">${btn('end', 'double', `두 배로<small>${s.st * 2}코인</small>`, 'big3', s.st * 2 > s.coins)}${btn('end', 'fold', `접는다<small>−${Math.ceil(s.st / 2)}코인</small>`, 'big3')}</div>`);
       },
       open(s, U, ms) { if (ms < 3600) return D.panel(U, 'w', '<h1>앞 화면을 보세요</h1>'); if (D.got(U, 'r', s.r.d, NAME[s.r.w], `내 합 ${D.neg(s.r.t)}, 한계 ${s.lim}`)) U.S.play(s.r.d > 0 ? 'good' : 'bad'); }
     },
     acts: U => ({ card: v => { U.L.v.c = +v; U.redraw(); }, stake: v => U.send({ k: 'bet', c: U.L.v.c, s: +v }), hit: () => U.send({ k: 'hit' }), stay: () => U.send({ k: 'stay' }), end: v => U.send({ k: 'end', a: v }) }),
     mineEnd: (G, p) => [['이긴 라운드', p.win + '번'], ['HIT', p.hit + '번'], ['한계를 넘음', p.bust + '번']]
   };
-  const NAME2 = { win: '승리', fold: '접음', over: '넘음', low: '아쉬움', none: '' }, ord = (G, id) => { const w = G.res.who[id]; return (w.w === 'win' ? 1000 : w.w === 'low' ? 500 : w.w === 'fold' ? 200 : 0) + w.t; };
-  const head = s => `<div class="lim">${plq(s.lim)}</div>`;
-  const wall = (G, T) => K.morph(T.$('#wl'), D.wall(E.inRound(G).map(id => { const h = G.hand[id]; return { k: id, c: h.end || h.stay || (G.phase === 'bet' && h.stake) ? 'dn' : '', h: `<b>${T.nm(id)}</b><div class="cards">${seen(G, id)}</div><span>${G.phase === 'bet' ? h.stake ? `${h.stake}코인` : '고르는 중' : h.end ? { same: 'STAY', double: 'STAY, 두 배', fold: '접음' }[h.end] : h.stay ? 'STAY' : h.c.length > 3 ? `HIT ${h.c.length - 3}번` : `${h.stake}코인`}</span>` }; }), 'hsw'));
+    /* 내 자리에서 본 테이블. 건 칩은 여기서 가운데로 날아간다 */
+  const near = (s, L) => { const m = s.c.length, st = Math.min(1.06, 4.2 / m), pick = L && !s.st, id = `m${s.key}`, me = [0, 1], x2 = s.end === 'double', t = sum(s.c), chips = s.st ? PK.den(s.st).map((v, i) => ({ k: `${id}a${i}`, v, p: me, d: i * 130 })).concat(x2 ? PK.den(s.st).map((v, i) => ({ k: `${id}b${i}`, v, p: me, d: i * 130 })) : []) : [], fold = s.end === 'fold';
+    return PK.table(`${PK.deck}${PK.sign(s.lim)}${PK.pile(chips, { w: 1.5, h: 1.2 })}${s.st ? `<div class="potl" data-k="pot">건 코인<b>${s.st * (x2 ? 2 : 1)}</b></div>` : ''}${s.c.map((x, k) => PK.card(`${id}-${k}`, fold ? PK.DECK : me, fold ? 1 : .55, { t: D.neg(x), up: !fold, c: `${fold ? 'muck' : ''}${s.st && (k === s.up || k > 2) ? ' open' : ''}${pick && L.c === k ? ' sel' : ''}`, ox: fold ? 0 : (k - (m - 1) / 2) * st, oy: !fold && s.st && k === s.up ? -.16 : 0, z: k, neat: 1, d: k < 3 ? k * 170 : 0, tag: pick ? 'button' : 'i', at: pick ? ` data-a="card" data-v="${k}" aria-label="${D.neg(x)}"` : '' })).join('')}`, 'one') + `<p class="mysum">내 합 <b class="${t > s.lim ? 'over' : ''}">${D.neg(t)}</b></p>`; };
+  const toss = (c, on) => `<div class="toss">${STAKES.map(n => btn('stake', n, `<span class="cs">${PK.den(n).map((v, i, a) => `<i class="v${v}" style="--x:${(i - (a.length - 1) / 2) * 9}px;--y:${-i * 5}px"></i>`).join('')}</span><b>${n}</b>`, on === n ? 'on' : '', n > c)).join('')}</div>`;
 })(typeof window !== 'undefined' ? window : globalThis);
