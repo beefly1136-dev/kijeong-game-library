@@ -571,7 +571,14 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 .endStats{display:grid;grid-template-columns:repeat(4,auto);gap:8px 22px;padding:12px 20px}
 .endStats div{display:flex;flex-direction:column;align-items:center}
 .endStats small{font-size:12px;color:#d9cba8}.endStats b{font-size:18px;color:var(--gold)}
-#end .mid{gap:14px}
+#end .mid{gap:14px;overflow-y:auto;justify-content:safe center}
+@media (max-height:560px) and (min-width:700px){   /* 휴대폰 가로: 통계는 한 줄 4칸, 그림은 작게 해서 버튼까지 한 화면에 */
+  #end .mid{gap:8px;padding:10px}
+  #end .endSpr{height:min(20vh,120px)}
+  #end h2{font-size:22px;margin:0}
+  #end .endStats{grid-template-columns:repeat(4,auto);gap:4px 18px;padding:8px 14px}
+  #end .endStats b{font-size:15px}
+}
 .st.neg{color:#ff8f8f}
 @media (max-width:760px),(max-height:560px){
   .pickInfo{top:calc(6% + 34px);font-size:12px;padding:6px 10px}
@@ -1092,7 +1099,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <!-- 결과 -->
 <section id="end" class="screen">
   <div class="scene" id="endBg"></div>
-  <div class="mid"><div class="endSpr" id="endSpr"></div><h2 id="endTitle"></h2><p id="endText"></p><div class="endStats panel" id="endStats"></div><div class="rowBtns endBtns"><button class="btn ghost" id="reportBtn">탐험 보고서</button><button class="btn ghost" id="learnBtn">학습 결과</button><button class="btn ghost" id="noteBtn">오답 노트</button><button class="btn" id="againBtn">다시 탐험하기</button></div></div>
+  <div class="mid"><div class="endSpr" id="endSpr"></div><h2 id="endTitle"></h2><p id="endText"></p><div class="endStats panel" id="endStats"></div><div class="rowBtns endBtns"><button class="btn ghost" id="reportBtn">탐험 보고서</button><button class="btn ghost" id="learnBtn">학습 결과</button><button class="btn ghost" id="noteBtn">오답 노트</button><button class="btn" id="againBtn">다시 탐험하기</button><button class="btn" id="retryBtn" hidden>지역 처음부터 다시</button></div></div>
 </section>
 
 <div class="overlay" id="reward"></div>
@@ -2382,11 +2389,26 @@ function showTitle(){ showRecord(); showContinue(); go('title') }
 /* ---------- 이어하기: 지도에 올 때마다 자동 저장 ---------- */
 // 전투·사건 도중에 끄면 그 칸에 들어가기 직전(지도)부터 다시 해요.
 const SAVE_V = 1;
+function runData(){
+  return {v:SAVE_V, hero:G.hero.key, hp:G.hp, maxHp:G.maxHp, gold:G.gold, relics:G.relics,
+    deck:G.deck.map(c=>[c.id, c.up?1:0]), mode:G.mode||'story', track:G.track||null, act:G.act, step:G.step, map:G.map, path:G.path,
+    seen:[...G.seen], events:[...G.events], camps:G.camps, stats:G.stats, quiz:G.quiz, relicFrom:G.relicFrom||{}, played:Date.now()-G.t0, at:Date.now()};
+}
 function saveRun(){
   if(!G) return;
-  store.set('save', {v:SAVE_V, hero:G.hero.key, hp:G.hp, maxHp:G.maxHp, gold:G.gold, relics:G.relics,
-    deck:G.deck.map(c=>[c.id, c.up?1:0]), mode:G.mode||'story', track:G.track||null, act:G.act, step:G.step, map:G.map, path:G.path,
-    seen:[...G.seen], events:[...G.events], camps:G.camps, stats:G.stats, quiz:G.quiz, relicFrom:G.relicFrom||{}, played:Date.now()-G.t0, at:Date.now()});
+  store.set('save', {...runData(), cp:G.checkpoint||null});
+}
+// 2·3지역에서 쓰러지면 그 지역 처음(들어온 직후 상태)부터 다시 해요. 퀴즈 기록·통계·걸린 시간은 쓰러질 때까지의 것을 이어 가요
+const canRetryAct = ()=>!!(G && !G.track && G.act>1 && G.checkpoint && G.checkpoint.act===G.act);
+function retryActData(){
+  const cp = G.checkpoint;
+  return {...cp, stats:G.stats, quiz:G.quiz, played:Date.now()-G.t0, at:Date.now(), cp};
+}
+function retryAct(){
+  const d = readSave(); if(!d) return showTitle();
+  loadRun(d);
+  showMap();
+  toast(`${G.act}지역 처음부터 다시 도전해요`, 2400);
 }
 function readSave(){
   const d = store.get('save', null);
@@ -2397,7 +2419,7 @@ function loadRun(d){
   G = {hero:heroOf(d.hero), hp:d.hp, maxHp:d.maxHp, gold:d.gold, relics:d.relics.filter(k=>RELICS[k]),
        deck:d.deck.filter(([id])=>CARDS[id]).map(([id,up])=>({...mkCard(id), up:!!up})),
        mode:d.mode||'story', track:TRACKS[d.track] ? d.track : null, act:d.act||1, step:d.step, map:widenLinks(d.map), path:d.path, seen:new Set(d.seen), events:new Set(d.events), camps:d.camps||0,
-       stats:d.stats, quiz:{ok:0, n:0, wrong:[], asked:[], ...d.quiz}, relicFrom:d.relicFrom||{}, t0:Date.now()-(d.played||0)};
+       stats:d.stats, quiz:{ok:0, n:0, wrong:[], asked:[], ...d.quiz}, relicFrom:d.relicFrom||{}, t0:Date.now()-(d.played||0), checkpoint:d.cp||null};
 }
 function showContinue(){
   const d = readSave(), b = $('#contBtn'), info = $('#contInfo'), st = $('#startBtn');
@@ -3004,6 +3026,7 @@ async function nextAct(){
   const before = G.hp; G.hp = Math.min(G.maxHp, G.hp + Math.ceil(G.maxHp*.5)); gainGold(A2.gold);
   await chapter(`${n}지역`, A2.sub, A2.c);
   toast(`구조 드론 보급: ${G.hp>before?`체력 +${G.hp-before}, `:''}부품 +${A2.gold}`, 2600);
+  G.checkpoint = runData();     // 이 지역 출발점: 여기서 쓰러지면 이 상태로 다시 시작해요
   showMap();
 }
 
@@ -5014,7 +5037,8 @@ function showPicks(ids, rare, quiz=null, from=null){
 
 /* ========================= 종료·덱 보기 ========================= */
 async function endGame(win){
-  store.del('save');
+  const retry = !win && canRetryAct();
+  if(retry) store.set('save', retryActData()); else store.del('save');   // 다시 할 수 있으면 지역 출발점을 저장해 두어요(처음 화면 「이어하기」로도 시작)
   G._win = win;
   if(win){
     if(!G.track) await cutscene();
@@ -5029,7 +5053,9 @@ async function endGame(win){
   const T = G.track && TRACKS[G.track];
   $('#endTitle').textContent = win ? (T ? `수업 완료! ${T.name} 구역을 지켰어요` : '탐험 성공! 테크랜드를 구했어요') : '탐험 실패';
   $('#endText').textContent = win ? (T ? `${G.hero.name}의 원정대가 ${ENEMIES[T.boss].name}을(를) 물리쳤어요. 오답 노트로 ${T.name} 문제를 다시 확인해 보세요` : `${G.hero.name}의 원정대가 검은 발전소를 되살리고 테크랜드에 다시 불을 밝혔어요`)
-    : `${T ? T.name+' 구역' : G.act+'지역'} ${G.step+1}번째 지점에서 쓰러졌어요. 기지에서 다시 준비해요!`;
+    : `${T ? T.name+' 구역' : G.act+'지역'} ${G.step+1}번째 지점에서 쓰러졌어요. ${retry ? `${G.act}지역 처음부터 다시 도전할 수 있어요!` : '기지에서 다시 준비해요!'}`;
+  $('#retryBtn').hidden = !retry; $('#retryBtn').textContent = `${G.act}지역 처음부터 다시`;
+  $('#againBtn').classList.toggle('ghost', retry); $('#againBtn').textContent = retry ? '처음부터 새로 탐험' : '다시 탐험하기';
   const m = Math.max(1, Math.round((Date.now()-G.t0)/60000)), st = G.stats;
   $('#endStats').innerHTML = [
     ['전투', st.battles+'번'], ['물리친 몬스터', st.kills+'마리'], ['준 피해', st.dmg], ['낸 카드', st.cards+'장'],
@@ -5116,6 +5142,7 @@ $('#storyBtn').onclick = async ()=>{ await talk(STORY.prologue, 'title'); store.
 $('#backTitle').onclick = showTitle;
 $('#departBtn').onclick = ()=>{ if(chosen) newRun(chosen, chosenMode) };
 $('#againBtn').onclick = showTitle;
+$('#retryBtn').onclick = retryAct;
 $('#endTurn').onclick = endTurn;
 $$('[data-deck]').forEach(b=>b.onclick=openDeck);
 $$('[data-codex]').forEach(b=>b.onclick=openCodex);
@@ -5132,7 +5159,7 @@ addEventListener('keydown', e=>{
 showRecord(); showContinue(); updateFsBtns(); updateSndBtns();
 (window.requestIdleCallback || setTimeout)(prefetch, {timeout:2500});
 // 테스트·디버그용
-window.__game = {skipTalk, setArrow:k=>{ ARROW_STYLE = k }, TRACKS, startTrack, chooseMode, placeBanner, layoutMap, fitCardBox, AU, cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
+window.__game = {skipTalk, nextAct, setArrow:k=>{ ARROW_STYLE = k }, TRACKS, startTrack, chooseMode, placeBanner, layoutMap, fitCardBox, AU, cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
 }
 </script>
 </body>
