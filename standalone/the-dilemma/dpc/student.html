@@ -19,7 +19,7 @@
 <div id="sheet" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
-/* 어느 게임인지는 로비가 창 이름에 적어 준다. 혼자 해 보기의 학생 화면은 바깥 창에서 읽는다. */
+/* 어느 게임인지는 로비가 창 이름에 적어 준다. 혼자 체험하기의 학생 화면은 바깥 창에서 읽는다. */
 (function () {
   let h = null, id = ''; try { h = JSON.parse(name); } catch (_) {} try { id = (h && h.g) || parent.DPC || ''; } catch (_) {}
   const NEED = { hitstay: ['lib/poker'], cube: ['core', 'lib/cubes', 'lib/sym', 'lib/code', 'lib/flags', 'lib/fences', 'g/race'], word: ['lib/words-data', 'lib/words'] }; NEED.code = NEED.symmetry = NEED.flags = NEED.cube;

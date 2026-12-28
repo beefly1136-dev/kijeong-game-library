@@ -1,4 +1,4 @@
-/* 혼자 해 보기로 학생 화면을 실제로 눌러 한 판을 끝까지 한다. node test/play.js 게임 [너비] [높이] (SHOTS=폴더면 화면을 남긴다) */
+/* 혼자 체험하기로 학생 화면을 실제로 눌러 한 판을 끝까지 한다. node test/play.js 게임 [너비] [높이] (SHOTS=폴더면 화면을 남긴다) */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const root=path.join(__dirname,'..'),out=process.env.SHOTS,[,,g,W=390,H=700]=process.argv,key={'lie-vault':'lv','two-keys':'tk','falling-bridge':'fb'}[g],mt={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.mp3':'audio/mpeg'};
 http.createServer((q,r)=>{let p=path.join(root,q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{r.writeHead(e?404:200,{'content-type':mt[path.extname(p)]||'x/x'});r.end(d)})}).listen(0,async function(){
 const b=await chromium.launch(),p=await b.newPage({viewport:{width:1500,height:900}}),err=[],bad=[],ok=(n,v,x)=>{if(!v||out)console.log(v?'통과':'실패',n,x??'');if(!v)bad.push(n)},w=t=>p.waitForTimeout(t);p.on('pageerror',e=>err.push(e.stack.slice(0,300)));

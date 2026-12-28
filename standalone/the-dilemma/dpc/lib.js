@@ -16,7 +16,7 @@
   /* 교실 화면의 배율 */
   new MutationObserver((_, o) => { const s = document.querySelector('.stage'); if (!s) return; o.disconnect(); const f = () => s.style.setProperty('--z', s.clientWidth / 1280); new ResizeObserver(f).observe(s); f(); }).observe(document.documentElement, { childList: true, subtree: true });
 
-  if (root.PK) PK.on = () => root.Sound && Sound.isOn();
+  if (root.PK) PK.on = () => root.Sound && Sound.isOn(); if (root.FXS) FXS.on = () => root.Sound && Sound.isOn();
   /* ---------- 교실 화면 ---------- */
   const tv = (h, c) => `<div class="tv bd ${c || ''}">${h}</div>`, hd = (h, p) => `<div class="tvh"><h1>${h}</h1>${p ? `<p>${p}</p>` : ''}</div>`;
   /* 천을 깐 탁자 위에 장면을 연다 */

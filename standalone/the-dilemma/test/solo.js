@@ -1,4 +1,4 @@
-/* 혼자 해 보기: 세 게임이 각각 열리고, 학생 화면과 더빙이 나오고, 다시 고르는 화면으로 돌아오는지 본다. node solo.js [폴더] */
+/* 혼자 체험하기: 세 게임이 각각 열리고, 학생 화면과 더빙이 나오고, 다시 고르는 화면으로 돌아오는지 본다. node solo.js [폴더] */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const root=path.resolve(process.argv[2]||path.join(__dirname,'..')),out=process.env.SHOTS,mt={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.mp3':'audio/mpeg'};
 http.createServer((q,r)=>{let p=path.join(root,q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{r.writeHead(e?404:200,{'content-type':mt[path.extname(p)]||'x/x'});r.end(d)})}).listen(0,async function(){
 const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}}),err=[],bad=[],ok=(n,v,x)=>{console.log(v?'통과':'실패',n,x??'');if(!v)bad.push(n)},w=t=>p.waitForTimeout(t);p.on('pageerror',e=>err.push(e.message));p.on('response',r=>r.status()>=400&&!/fonts/.test(r.url())&&err.push(r.url()));

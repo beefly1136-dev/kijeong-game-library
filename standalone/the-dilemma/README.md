@@ -70,7 +70,7 @@
 - `node test/play.js lie-vault 360 600`: 학생 화면을 눌러 한 판을 끝까지
 - `node test/calm.js lie-vault 24`: 앞 화면이 깜빡이거나 소리가 되풀이되지 않는지, 글자가 넘치지 않는지
 - `node test/sound.js lie-vault`: 소리와 더빙 단추를 누르면 실제로 바로 멎고 켜지는지
-- `node test/solo.js`: 혼자 해 보기와 더빙
+- `node test/solo.js`: 혼자 체험하기와 더빙
 - `NODE_PATH=peer가_설치된_node_modules:$NODE_PATH node test/room.js 24 two-keys`: 실제 연결로 여러 기기
 - `node test/dp.js`, `node test/dpui.js all`: 원작 규칙 게임의 규칙과 화면. `W=1280 H=720`을 붙이면 넓은 화면
 - `node test/dpc-sim.js all 30`, `node test/dpc-ui.js cube,code 28`: 반 전체용 게임의 규칙과 화면

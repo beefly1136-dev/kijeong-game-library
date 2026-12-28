@@ -207,7 +207,7 @@
   function bar() {
     const P = G.phase, few = P === 'lobby' && E.active(G).length < E.MIN, b = (a, t, c) => `<button data-a="${a}"${c || ''}>${t}</button>`;
     const end = P === 'brief' && G.beat === briefing(G.set).length - 1, nx = end ? '연습 시작' : P === 'final' && G.step === 2 ? '처음으로' : P === 'over' && G.last ? '최종 결과' : KEY[P];
-    put('#bar', `${b('set', '설정')}${b('leave', '게임 고르기')}${b('full', '전체 화면')}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${P === 'brief' ? b('voice', voice ? '더빙 끄기' : '더빙 켜기') : ''}<span></span>${P === 'lobby' ? b('skip', '설명 없이 시작', few ? ' disabled' : '') : ''}${P === 'brief' ? b('skip', '설명 건너뛰기') + b('back', '이전 설명', ` class="bk"${G.beat ? '' : ' disabled'}`) : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${few ? ' disabled' : ''}`)}`);
+    put('#bar', `${b('set', '설정')}${b('leave', '게임 고르기')}${solo ? '' : b('qr', 'QR 코드')}${b('full', '전체 화면')}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${window.Music ? b('music', Music.isOn() ? '음악 끄기' : '음악 켜기') : ''}${P === 'brief' ? b('voice', voice ? '더빙 끄기' : '더빙 켜기') : ''}<span></span>${P === 'brief' ? (end ? b('skip', '연습 없이 시작') : '') + b('back', '이전 설명', ` class="bk"${G.beat ? '' : ' disabled'}`) : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${few ? ' disabled' : ''}`)}`);
   }
   function idle() { let t; const f = () => { document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => document.body.classList.add('idle'), 4000); }; ['pointermove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, f)); f(); }
   addEventListener('keydown', e => { if (!G || e.target.tagName === 'INPUT' || (e.target.tagName === 'BUTTON' && e.key === ' ')) return; if (!$('#sheet').hidden) { if (e.key === 'Escape') sheet(''); return; } if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') back(); if (e.key === '-') addTime(-1); if (e.key === '+' || e.key === '=') addTime(1); });
@@ -225,7 +225,7 @@
   const keep = () => { if (!solo) LS.set('set', JSON.parse(JSON.stringify(G.set))); };
   Object.assign(acts, {
     next: () => G && next(), back: () => back(), pause: () => pause(), less: () => addTime(-1), more: () => addTime(1), leave: () => { if (window.DL_PREVIEW) location.reload(); else location.href = location.pathname; }, set: () => settings(), tab: v => { tab = +v; settings(); },
-    skip: () => round(false), mute: () => { if (S.toggle() && G.phase === 'brief') dub(); bar(); }, voice: () => { voice = !voice; LS.set('voice', voice ? 1 : 0); dub(); bar(); },
+    skip: () => { if (G.phase === 'brief' && G.beat === briefing(G.set).length - 1) round(false); }, qr: () => { try { parent.Hub.qr(); } catch (_) {} }, music: () => { Music.toggle(); bar(); }, mute: () => { if (S.toggle() && G.phase === 'brief') dub(); if (window.Music) Music.sync(); bar(); }, voice: () => { voice = !voice; LS.set('voice', voice ? 1 : 0); dub(); bar(); },
     bot: chg(v => addBots(Math.min(+v, E.MAX - G.order.length))), nobot: chg(() => E.list(G).filter(p => p.bot).forEach(p => E.removePlayer(G, p.id))),
     rest: chg(v => { const p = G.players[v]; if (p) { p.rest = !p.rest; E.joinRound(G, v); } }), kick: chg(v => E.removePlayer(G, v)), tog: chg(k => { G.set[k] = !G.set[k]; keep(); }),
     adj: chg(v => {
