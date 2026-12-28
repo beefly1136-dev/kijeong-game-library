@@ -16,6 +16,10 @@
   /* 점수 배열로 순위를 만든다. 점수가 같으면 같은 순위다. */
   function ranks(n, key) { const a = range(n), cmp = (x, y) => { const p = [].concat(key(x)), q = [].concat(key(y)); for (let i = 0; i < p.length; i++) if (p[i] !== q[i]) return q[i] - p[i]; return 0; }; a.sort((x, y) => cmp(x, y) || x - y); const out = []; a.forEach((x, i) => { if (i && cmp(a[i - 1], x) === 0) out[out.length - 1].push(x); else out.push([x]); }); return out; }
 
+  /* 이름 뒤의 이/가, 은/는, 을/를, 과/와를 받침에 맞춘다. 글은 모두 '이, 은, 을, 과'로 적어 둔다. */
+  const batchim = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 > 0 : /[013678lmnrLMNR]$/.test(w); }, JO = { 이: '가', 은: '는', 을: '를', 과: '와' };
+  const josa = (t, names) => { t = String(t == null ? '' : t); for (const n of names) if (n && !batchim(n) && t.includes(n)) for (const k in JO) t = t.split(n + k + ' ').join(n + JO[k] + ' '); return t; };
+
   class Table {
     /* seats: [{name, bot}], opts: 게임 설정, rnd: 난수, now: 시계 */
     constructor(id, seats, opts, rnd, now) {
@@ -26,8 +30,8 @@
     }
     ask(q) { return Object.assign({ k: 'x', who: range(this.n), ms: 60000 }, q); }
     wait(ms) { return { k: 'wait', who: [], ms, show: true }; }
-    say(t) { this.note = t; }                                           /* 판 위 한 줄 알림 */
-    pop(h, p, tone) { this.big = h ? { h, p: p || '', tone: tone || '' } : null; }   /* 가운데 크게 보이는 결과 */
+    say(t) { this.note = josa(t, this.seats.map(s => s.name)); }                                           /* 판 위 한 줄 알림 */
+    pop(h, p, tone) { const N = this.seats.map(s => s.name); this.big = h ? { h: josa(h, N), p: josa(p, N), tone: tone || '' } : null; }   /* 가운데 크게 보이는 결과 */
     nm(i) { return this.seats[i].name; }
     pick(a) { return a[Math.floor(this.rnd() * a.length)]; } mix(a) { return mix(a, this.rnd); } int(n) { return Math.floor(this.rnd() * n); }
     left() { return this.over || !this.req ? 0 : this.paused ? this.paused : Math.max(0, this.end - this.now()); }
@@ -65,5 +69,5 @@
         seats: this.seats.map((s, j) => ({ n: s.name, b: s.bot ? 1 : 0, a: s.away ? 1 : 0, t: d.seat ? d.seat(this, j, i) : '', c: d.tint ? d.tint(this, j) : '' })), v: d.view(this, i) };
     }
   }
-  return { G, order, add(g) { G[g.id] = g; order.push(g.id); return g; }, Table, mix, range, sum, cl, seeded, ranks };
+  return { G, order, add(g) { G[g.id] = g; order.push(g.id); return g; }, Table, mix, range, sum, cl, seeded, ranks, josa };
 });
