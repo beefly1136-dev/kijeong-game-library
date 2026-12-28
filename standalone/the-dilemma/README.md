@@ -76,6 +76,7 @@
 - `node test/music.js`: 배경음악, 음악 끄기, 소리 끄기
 - `node test/reopen.js`: 첫 화면, 방 이어서 열기, 방 닫기 (`peer` 필요)
 - `node test/trial.js 0/1`: 모든 게임의 혼자 체험하기와 규칙 설명
+- `node test/brief.js`: 원작 규칙 게임의 규칙 설명 장면과 더빙
 - `node test/fence.js`: 울타리 치기의 도구
 - `node test/solo.js`: 혼자 체험하기와 더빙
 - `NODE_PATH=peer가_설치된_node_modules:$NODE_PATH node test/room.js 24 two-keys`: 실제 연결로 여러 기기
