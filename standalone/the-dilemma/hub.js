@@ -107,12 +107,20 @@
     openGame(id, R.solo ? { role: 'solo', dub: R.set.dub } : { role: 'host', room: R.room, link: link(), site: site(), dub: R.set.dub, resume: !!resume });
   }
   let qr = '', seen = new Set(), rt = 0, tab = LS.get('tab'); if (!DEVIL[tab]) tab = 'base';
+  /* 게임 중에도 언제든 여는 QR 칸. 게임은 그대로 흘러가고, 끊긴 학생의 이름이 함께 보인다. */
+  const mkqr = () => { if (!qr) { const q = qrcode(0, 'M'); q.addData(link()); q.make(); qr = q.createDataURL(8, 0); } return qr; };
+  function qrbox() {
+    const e = $('#qrbox'); if (e.hidden || !R || R.solo) return; const off = list().filter(p => !p.k);
+    put(e, `<div class="qp" role="dialog" aria-modal="true" aria-label="다시 들어오기"><img src="${mkqr()}" alt="입장 QR 코드"><div><h1>QR을 비추면<br>다시 들어옵니다</h1><p>방 번호</p><b class="num">${R.room}</b><p class="ad">${esc(site())}</p><p class="cnt"><b>${on().length}</b>명 연결됨</p>${off.length ? `<div class="offs"><p>끊긴 학생</p>${off.slice(0, 12).map(p => `<span>${esc(p.name)}</span>`).join('')}${off.length > 12 ? `<span>외 ${off.length - 12}명</span>` : ''}</div>` : ''}<p class="fine">쓰던 이름 그대로 들어오면 하던 자리로 돌아갑니다.</p><button class="go" data-a="qrx">닫기</button></div></div>`);
+  }
+  const showqr = v => { const e = $('#qrbox'); e.hidden = !v; if (v) { qrbox(); const b = e.querySelector('button'); if (b) b.focus(); } else if (frame) try { frame.contentWindow.focus(); } catch (_) {} };
+  $('#qrbox').addEventListener('click', e => { if (e.target.id === 'qrbox') showqr(false); }); addEventListener('keydown', e => { if (e.key === 'Escape') showqr(false); });
   /* 대기실에 있는 학생에게 지금 모인 이름을 알린다. 여럿이 한꺼번에 들어와도 한 번에 묶어 보낸다. */
   function roster() { if (!R || R.solo || rt) return; rt = setTimeout(() => { rt = 0; if (!R || R.game || !net) return; const n = on().map(p => p.name); for (const k of conns.keys()) net.send(k, { h: 'all', n }); }, 250); }
   function room() {
     if (!R || !$('#room')) return; const n = R.solo ? 0 : on().length; roster();
     if (!$('#rh')) $('#room').innerHTML = `${R.solo ? '' : '<aside></aside>'}<section><div id="rh"></div>${R.solo ? '' : '<div class="names" aria-live="polite" aria-label="들어온 학생"></div>'}<div class="tabs" role="tablist"></div><div class="cards"></div><p class="unof"></p></section>`;
-    if (!R.solo && !qr) { const q = qrcode(0, 'M'); q.addData(link()); q.make(); qr = q.createDataURL(8, 0); }
+    if (!R.solo) { mkqr(); qrbox(); }
     if (!R.solo) {
       put($('#room aside'), `<img src="${qr}" alt="입장 QR 코드"><p>방 번호</p><b class="num">${R.room}</b><p class="cnt"><b>${n}</b> / ${R.set.cap}명</p>`);
       put($('.names'), on().map(p => `<span class="${seen.has(p.id) ? '' : 'new'}">${esc(p.name)}</span>`).join('') || '<em>들어온 학생의 이름이 여기에 나옵니다.</em>');
@@ -129,7 +137,7 @@
     if ($('#sheet').hidden && !people.open) return; people.open = false;
     sheet(`<h1>설정과 참가자</h1>${opts(R.set)}<ul class="ros">${list().map(p => `<li class="${p.k ? '' : 'off'}"><b>${esc(p.name)}</b><small>${p.k ? '' : '끊김'}</small><button data-a="kick" data-v="${p.id}">내보내기</button></li>`).join('') || '<li>아직 아무도 없습니다</li>'}</ul><button class="go" data-a="close">닫기</button>`);
   }
-  function shut() { if (net) net.close(); net = null; conns.clear(); R = null; qr = ''; ready = false; LS.del('host'); SS.del('host'); home(); }
+  function shut() { showqr(false); if (net) net.close(); net = null; conns.clear(); R = null; qr = ''; ready = false; LS.del('host'); SS.del('host'); home(); }
   Object.assign(acts, {
     host: () => host(null), resume: () => host(saved()), solo: () => { R = { solo: true, room: '', set: pre, ros: {}, game: null, run: 0, mid: {} }; enterRoom(); }, leave: () => { R = null; home(); },
     tab: v => { tab = v; LS.set('tab', v); room(); const b = $(`#room .tabs .on[data-v="${v}"]`); if (b) b.focus(); },
@@ -137,7 +145,7 @@
     again: v => start(v, true), fresh: v => start(v), people: () => { people.open = true; people(); },
     kick: v => { for (const t in R.ros) if (R.ros[t].id === v) { const k = R.ros[t].k; delete R.ros[t]; if (k) { net.send(k, { h: 'no', r: '선생님이 방에서 내보냈습니다.' }); conns.delete(k); net.drop(k); } } room(); save(); people(); },
     quit: () => sheet('<h1>방을 닫을까요?</h1><p>학생들의 연결이 모두 끊어집니다.</p><button class="go" data-a="close">그대로 두기</button><button data-a="shut">방 닫기</button>'), shut: () => { for (const k of conns.keys()) net.send(k, { h: 'no', r: '선생님이 방을 닫았습니다.' }); setTimeout(shut, 300); },
-    full
+    full, qrx: () => showqr(false)
   });
   addEventListener('beforeunload', e => { if (R && !R.solo) { save(); if (conns.size) { e.preventDefault(); e.returnValue = ''; } } });
 
@@ -178,7 +186,7 @@
   addEventListener('pageshow', e => { if (e.persisted && !U.dead && U.net && U.net.connected()) hello(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !U.dead && !U.busy && U.net && !U.net.connected()) { clearTimeout(U.wait); U.wait = 0; dial(); } });
 
-  window.Hub = { room: () => R, full, canFull: FULL };
+  window.Hub = { room: () => R, full, canFull: FULL, qr: () => showqr($('#qrbox').hidden) };
   const sv = saved(), st = SS.get('stu');
   if (!qroom && sv && SS.get('host') === sv.room) host(sv); else if (st && (!qroom || qroom === st.room)) join(st.room, st.name); else home();
 })();

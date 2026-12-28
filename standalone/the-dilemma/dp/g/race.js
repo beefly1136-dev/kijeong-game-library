@@ -38,16 +38,16 @@
   DP.add({
     id: 'cube', name: '큐브 세기', line: '보이지 않는 큐브까지 세어라', min: 1, max: 8, kind: 'race',
     opts: [{ k: 'lv', t: '난이도', v: LV, d: 1 }, { k: 'mode', t: '승리 방식', v: MODES, d: 'single', many: true }],
-    rules: [['센다', '큐브가 모두 몇 개인지 센다. 도형은 돌려 볼 수 있다'], ['숨은 큐브', '보이지 않는 곳도 바닥까지 채워져 있다. 속이 빈 곳은 없다'], ['오답', '틀리면 20초 동안 답을 낼 수 없다. 혼자 할 때는 20초가 더해지고 세 번 틀리면 끝난다'], ['순위', '먼저 맞힌 순서대로 앞선다']],
+    rules: [['센다', '큐브가 모두 몇 개인지 센다. 더미는 천천히 저절로 돌아간다'], ['숨은 큐브', '보이지 않는 곳도 바닥까지 채워져 있다. 속이 빈 곳은 없다'], ['오답', '틀리면 20초 동안 답을 낼 수 없다. 혼자 할 때는 20초가 더해지고 세 번 틀리면 끝난다'], ['순위', '먼저 맞힌 순서대로 앞선다']],
     play: T => race(T, { make: () => Cubes.gen([5, 7, 10][T.o.lv], T.rnd), ok: (q, a) => a === q.count, right: q => q.count, ms: [10, 20, 99][T.o.lv] * MIN, think: [[35e3, 100e3], [80e3, 240e3], [180e3, 600e3]][T.o.lv], lock: 20000, pen: 20000, max: 3, sudden: 60000 }),
     seat, view: (T, i) => base(T, i, { q: { n: T.S.q.n, h: T.S.q.h }, count: T.S.open ? T.S.q.count : null }),
     draw(U) {
-      const v = U.v, u = U.ui, n = v.q.n; if (u.a == null) { u.a = .7; u.in = ''; }
+      const v = U.v, u = U.ui, n = v.q.n; if (u.in == null) u.in = '';
       const steps = v.open ? `<div class="layers">${range(Math.max(...v.q.h.map(r => Math.max(...r))), z => `<span>${z + 1}층 <b>${v.q.h.reduce((s, r) => s + r.filter(x => x > z).length, 0)}</b></span>`).join('')}</div>` : '';
-      return `<canvas class="cube" data-cv="cube" width="760" height="700"></canvas><div class="row tight">${K.ui('왼쪽으로', 'turn', -1)}${K.ui('오른쪽으로', 'turn', 1)}</div>` + (v.open ? `<p class="ans">모두 <b>${v.count}</b>개</p>${steps}` : after(U) || (U.me < 0 ? '' : `<output class="pad-out">${u.in || '<i>몇 개일까요</i>'}</output>${K.pad('num')}${send(U, u.in ? +u.in : null, '', !u.in)}`));
+      return `<canvas class="cube" data-cv="cube" width="760" height="700"></canvas>` + (v.open ? `<p class="ans">모두 <b>${v.count}</b>개</p>${steps}` : after(U) || (U.me < 0 ? '' : `<output class="pad-out">${u.in || '<i>몇 개일까요</i>'}</output>${K.pad('num')}${send(U, u.in ? +u.in : null, '', !u.in)}`));
     },
-    tap: { turn: (U, a) => { U.ui.to = (U.ui.to == null ? U.ui.a : U.ui.to) + a * Math.PI / 4; }, num: (U, a) => { const u = U.ui; u.in = a === '<' ? u.in.slice(0, -1) : (u.in + a).slice(0, 4).replace(/^0+/, ''); } },
-    paint: { cube(g, w, h, U, t) { const u = U.ui, v = U.v; if (u.to != null) { const d = u.to - u.a; u.a += d * .18; if (Math.abs(d) < .004) { u.a = u.to; } } const top = Math.max(...v.q.h.map(r => Math.max(...r))), cut = v.open ? (t / 700 % (top + 3) | 0) + 1 : null; const key = u.a.toFixed(3) + cut + v.round + v.open; if (g._k === key) return; g._k = key; Cubes.paint(g, w, h, v.q, u.a, cut != null && cut < top ? cut : null, v.open); } }
+    tap: { num: (U, a) => { const u = U.ui; u.in = a === '<' ? u.in.slice(0, -1) : (u.in + a).slice(0, 4).replace(/^0+/, ''); } },
+    paint: { cube(g, w, h, U, t) { const v = U.v, a = .7 + Math.round(t * .00024 / .008) * .008; /* 한 바퀴에 26초쯤 */ const top = Math.max(...v.q.h.map(r => Math.max(...r))), cut = v.open ? (t / 700 % (top + 3) | 0) + 1 : null; const key = a.toFixed(3) + cut + v.round + v.open; if (g._k === key) return; g._k = key; Cubes.paint(g, w, h, v.q, a, cut != null && cut < top ? cut : null, v.open); } }
   });
 
   /* ---------- 네모세기 ---------- */
@@ -79,24 +79,63 @@
     tap: { num: (U, a) => { const u = U.ui; u.in = a === '<' ? u.in.slice(0, -1) : (u.in + a).slice(0, 3); }, see: (U, a) => { const n = U.v.q.hit.length || 1; U.ui.k = ((U.ui.k || 0) + +a + n) % n; }, undo: U => { const u = U.ui; u.m.splice(u.sel == null ? -1 : u.sel, 1); u.sel = u.m.length ? u.m.length - 1 : null; u.p = null; }, mark: (U, a) => { const u = U.ui, c = a.split(',').map(Number); if (!u.p) { u.p = c; return; } const r = [Math.min(u.p[0], c[0]), Math.max(u.p[0], c[0]), Math.min(u.p[1], c[1]), Math.max(u.p[1], c[1])]; u.p = null; const i = u.m.findIndex(x => x.join() === r.join()); if (i >= 0) u.sel = i; else { u.m.push(r); u.sel = u.m.length - 1; } } }
   });
 
-  /* ---------- 대칭 퍼즐 ---------- */
-  const symUI = { N: 9, get: (u, f, q) => { u.pos = u.pos || {}; return u.pos[f] || (u.pos[f] = q.p.map(() => null)); } };
+  /* ---------- 대칭 퍼즐 ----------
+     조각을 끌면 옮겨지고, 둘레의 고리를 잡고 돌리면 돌아간다. 두 손가락으로 비틀어도 돌아간다. 판 밖으로 끌어내면 빠진다. */
+  const symUI = { N: 9, get: (u, f, q) => { u.pos = u.pos || {}; return u.pos[f] || (u.pos[f] = q.p.map(() => null)); } }, size = c => [Math.max(...c.map(p => p[0])) + 1, Math.max(...c.map(p => p[1])) + 1];
+  const shape = (c, i, x, y) => c.map(([a, b]) => `<rect class="p${i}" x="${x + a + .03}" y="${y + b + .03}" width=".94" height=".94" rx=".1"/>`).join('');
   function symDraw(U, qs, o) {
-    const u = U.ui; u.f = u.f || 0; if (u.pc == null) u.pc = 0; const q = qs[u.f], pos = symUI.get(u, u.f, q), N = symUI.N, sol = o.sol, use = sol ? q.at.map(a => ({ x: a.x + 1, y: a.y + 1, r: a.r })) : pos, at = {}, bad = new Set(); Sym.cells(q, use).forEach(([x, y, i]) => { const k = x + ',' + y; if (at[k] != null) bad.add(k); at[k] = i; }); const ok = !sol && pos.every(Boolean) && Sym.check(q, pos), n = pos.filter(Boolean).length;
-    return `${qs.length > 1 ? `<div class="tabs">${qs.map((_, i) => K.ui(`${i + 1}번`, 'fig', i, `${u.f === i ? 'on' : ''}${!sol && u.pos[i] && u.pos[i].every(Boolean) ? ' full' : ''}`)).join('')}</div>` : ''}<div class="grid sym col${u.f % 5}" style="--n:${N}">${range(N * N, k => { const x = k % N, y = k / N | 0, i = at[x + ',' + y]; return `<button class="cell${i != null ? ` p${i}${i === u.pc && !sol ? ' sel' : ''}` : ''}${bad.has(x + ',' + y) ? ' bad' : ''}" data-ui="put" data-v="${x},${y}"${sol ? ' disabled' : ''} aria-label="${x + 1}열 ${y + 1}행"></button>`; }).join('')}</div>`
-      + (sol ? '' : `<div class="tray">${q.p.map((p, i) => { const r = Sym.rot(p, pos[i] ? pos[i].r : (u.rr = u.rr || {})[u.f + '.' + i] || 0), w = Math.max(...r.map(c => c[0])) + 1, h = Math.max(...r.map(c => c[1])) + 1; return `<button class="pc${u.pc === i ? ' on' : ''}${pos[i] ? ' used' : ''}" data-ui="sel" data-v="${i}" aria-label="조각 ${i + 1}"><svg viewBox="-.1 -.1 ${Math.max(w, 3) + .2} ${Math.max(h, 3) + .2}">${r.map(([x, y]) => `<rect class="p${i}" x="${x + .04}" y="${y + .04}" width=".92" height=".92" rx=".08"/>`).join('')}</svg></button>`; }).join('')}</div><div class="row tight">${K.ui('돌리기', 'rot', 1)}${K.ui('빼기', 'off', '', '', !pos[u.pc])}</div><div class="row tight nud">${[['왼쪽', '-1,0'], ['위', '0,-1'], ['아래', '0,1'], ['오른쪽', '1,0']].map(([t, a]) => K.ui(t, 'nud', a, '', !pos[u.pc])).join('')}</div><p class="hint">${n < q.p.length ? '조각을 고르고 판을 누르면 놓입니다. 뒤집을 수는 없습니다.' : o.tell && ok ? '선대칭입니다.' : '조각을 모두 놓았습니다. 어느 축으로든 대칭이면 됩니다.'}</p>`);
+    const u = U.ui; u.f = u.f || 0; if (u.pc == null) u.pc = 0; const q = qs[u.f], pos = symUI.get(u, u.f, q), N = symUI.N, sol = o.sol, use = sol ? q.at.map(a => ({ x: a.x + 1, y: a.y + 1, r: a.r })) : pos, at = {}, bad = new Set(); Sym.cells(q, use).forEach(([x, y, i]) => { const k = x + ',' + y; if (at[k] != null) bad.add(k); at[k] = i; }); const n = pos.filter(Boolean).length, me = !sol && pos[u.pc]; let ring = '';
+    if (me) { const [w, h] = size(Sym.rot(q.p[u.pc], me.r)), cx = me.x + w / 2, cy = me.y + h / 2, R = Math.hypot(w, h) / 2 + .55, a = Math.atan2(N / 2 - cy, N / 2 - cx) || 0; ring = `<g class="ring" data-ring="1"><circle class="hit" cx="${cx}" cy="${cy}" r="${R}"/><circle class="ln" cx="${cx}" cy="${cy}" r="${R}"/><circle class="kn" cx="${(cx + R * Math.cos(a)).toFixed(2)}" cy="${(cy + R * Math.sin(a)).toFixed(2)}" r=".36"/></g>`; }
+    return `${qs.length > 1 ? `<div class="tabs">${qs.map((_, i) => K.ui(`${i + 1}번`, 'fig', i, `${u.f === i ? 'on' : ''}${!sol && u.pos[i] && u.pos[i].every(Boolean) ? ' full' : ''}`)).join('')}</div>` : ''}<div class="symw col${u.f % 5}"><svg class="symb" viewBox="-.12 -.12 ${N + .24} ${N + .24}"${sol ? '' : ' data-sym="1"'}><g class="ce">${range(N * N, k => `<rect x="${k % N + .03}" y="${(k / N | 0) + .03}" width=".94" height=".94" rx=".08"${sol ? '' : ` data-ui="put" data-v="${k % N},${k / N | 0}"`}/>`).join('')}</g>${use.map((a, i) => a ? `<g class="pz${i === u.pc && !sol ? ' sel' : ''}" data-pz="${i}">${shape(Sym.rot(q.p[i], a.r), i, a.x, a.y)}</g>` : '').join('')}${[...bad].map(k => { const [x, y] = k.split(',').map(Number); return `<rect class="bad" x="${x + .03}" y="${y + .03}" width=".94" height=".94" rx=".1"/>`; }).join('')}${ring}</svg></div>`
+      + (sol ? '' : `<div class="tray col${u.f % 5}">${q.p.map((p, i) => { const r = Sym.rot(p, pos[i] ? pos[i].r : (u.rr || {})[u.f + '.' + i] || 0), [w, h] = size(r), z = Math.max(w, h, 3); return `<button class="pc${u.pc === i ? ' on' : ''}${pos[i] ? ' used' : ''}" data-ui="sel" data-v="${i}" data-tray="${i}" aria-label="조각 ${i + 1}"><svg viewBox="${(w - z) / 2 - .1} ${(h - z) / 2 - .1} ${z + .2} ${z + .2}">${shape(r, i, 0, 0)}</svg></button>`; }).join('')}</div><p class="hint">${n ? '조각을 끌면 옮겨지고, <b>둘레의 고리</b>를 잡고 돌리면 돌아갑니다.' : '조각을 판으로 끌어다 놓으세요.'}</p>`);
   }
-  const symFit = (q, i, o) => { const c = Sym.rot(q.p[i], o.r), w = Math.max(...c.map(p => p[0])), h = Math.max(...c.map(p => p[1])); return Object.assign(o, { x: Math.max(0, Math.min(symUI.N - 1 - w, o.x)), y: Math.max(0, Math.min(symUI.N - 1 - h, o.y)) }); };
-  const symTap = qsOf => ({
-    fig: (U, a) => { U.ui.f = +a; U.ui.pc = 0; }, sel: (U, a) => { U.ui.pc = +a; },
-    put: (U, a) => { const u = U.ui, q = qsOf(U)[u.f], pos = symUI.get(u, u.f, q), [x, y] = a.split(',').map(Number), hit = Sym.cells(q, pos).filter(c => c[0] === x && c[1] === y).map(c => c[2]); if (hit.length && !hit.includes(u.pc)) { u.pc = hit[0]; return; } const r = pos[u.pc] ? pos[u.pc].r : (u.rr || {})[u.f + '.' + u.pc] || 0, c = Sym.rot(q.p[u.pc], r), w = Math.max(...c.map(p => p[0])), h = Math.max(...c.map(p => p[1])), first = !pos[u.pc]; pos[u.pc] = symFit(q, u.pc, { r, x: x - (w >> 1), y: y - (h >> 1) }); if (first) { const n = pos.findIndex(p => !p); if (n >= 0) u.pc = n; } },
-    rot: U => { const u = U.ui, q = qsOf(U)[u.f], pos = symUI.get(u, u.f, q), o = pos[u.pc]; if (o) { const a = Sym.rot(q.p[u.pc], o.r), b = Sym.rot(q.p[u.pc], o.r + 1), m = (c, k) => Math.max(...c.map(p => p[k])); pos[u.pc] = symFit(q, u.pc, { r: (o.r + 1) % 4, x: o.x + ((m(a, 0) - m(b, 0)) >> 1), y: o.y + ((m(a, 1) - m(b, 1)) >> 1) }); } else { u.rr = u.rr || {}; const k = u.f + '.' + u.pc; u.rr[k] = ((u.rr[k] || 0) + 1) % 4; } },
-    off: U => { const u = U.ui; u.pos[u.f][u.pc] = null; }, nud: (U, a) => { const u = U.ui, q = qsOf(U)[u.f], o = u.pos[u.f][u.pc]; if (!o) return; const [x, y] = a.split(',').map(Number); u.pos[u.f][u.pc] = symFit(q, u.pc, { r: o.r, x: o.x + x, y: o.y + y }); }
-  });
+  const symFit = (q, i, o) => { const [w, h] = size(Sym.rot(q.p[i], o.r)); return { r: o.r, x: Math.max(0, Math.min(symUI.N - w, o.x)), y: Math.max(0, Math.min(symUI.N - h, o.y)) }; };
+  const symTap = qsOf => {
+    const get = U => { const u = U.ui, q = qsOf(U)[u.f]; return [u, q, symUI.get(u, u.f, q)]; };
+    return {
+      fig: (U, a) => { U.ui.f = +a; U.ui.pc = 0; }, sel: (U, a) => { U.ui.pc = +a; },
+      /* 판을 누르면: 고른 조각이 아직 밖에 있을 때만 그 자리에 놓는다 */
+      put: (U, a) => { const [u, q, pos] = get(U), [x, y] = a.split(',').map(Number); if (pos[u.pc]) return; const r = (u.rr || {})[u.f + '.' + u.pc] || 0, [w, h] = size(Sym.rot(q.p[u.pc], r)); pos[u.pc] = symFit(q, u.pc, { r, x: x - (w - 1 >> 1), y: y - (h - 1 >> 1) }); },
+      /* 끌어서 옮기기: 조각|왼쪽|위쪽 */
+      move: (U, a) => { const [u, q, pos] = get(U), [i, x, y] = a.split('|').map(Number); u.pc = i; if (pos[i]) pos[i] = symFit(q, i, { r: pos[i].r, x, y }); },
+      nud: (U, a) => { const [u, q, pos] = get(U), [x, y] = a.split('|').map(Number), o = pos[u.pc]; if (o) pos[u.pc] = symFit(q, u.pc, { r: o.r, x: o.x + x, y: o.y + y }); },
+      off: (U, a) => { const [u, , pos] = get(U); u.pc = +a; if (pos[+a]) { u.rr = u.rr || {}; u.rr[u.f + '.' + a] = pos[+a].r; } pos[+a] = null; },
+      spin: (U, a) => { const [u, q, pos] = get(U), o = pos[u.pc], k = u.f + '.' + u.pc; if (!o) { u.rr = u.rr || {}; u.rr[k] = ((u.rr[k] || 0) + +a + 4) % 4; return; } const A = size(Sym.rot(q.p[u.pc], o.r)), r = (o.r + +a + 4) % 4, B = size(Sym.rot(q.p[u.pc], r)); pos[u.pc] = symFit(q, u.pc, { r, x: Math.round(o.x + (A[0] - B[0]) / 2 - .01), y: Math.round(o.y + (A[1] - B[1]) / 2 - .01) }); }
+    };
+  };
+  /* 잡고 끌기와 돌리기. 손을 떼면 K.tap(이름, 값)으로 알린다. 화면을 다시 그리는 일은 부르는 쪽이 한다. */
+  if (typeof document !== 'undefined') {
+    let d = null; const pts = new Map(), ang = (x, y, cx, cy) => Math.atan2(y - cy, x - cx) * 180 / Math.PI, wrap = a => ((a + 540) % 360) - 180, svgAt = () => document.querySelector('svg[data-sym]');
+    const scale = s => { const r = s.getBoundingClientRect(), z = r.width / s.viewBox.baseVal.width; return { z, x: r.left - s.viewBox.baseVal.x * z, y: r.top - s.viewBox.baseVal.y * z, r }; };
+    const box = g => { const b = g.getBBox(); return { x: Math.round(b.x - .03), y: Math.round(b.y - .03), w: Math.round(b.width + .06), h: Math.round(b.height + .06) }; };
+    function begin(i, g, svg, mode, e) { const S = scale(svg), b = box(g); d = { i, g, svg, S, b, mode, id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, a: 0, moved: false, cx: S.x + (b.x + b.w / 2) * S.z, cy: S.y + (b.y + b.h / 2) * S.z }; d.last = ang(e.clientX, e.clientY, d.cx, d.cy); g.classList.add('hold'); }
+    addEventListener('pointerdown', e => {
+      const svg = svgAt(); if (!svg || !K.tap || e.button > 0) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (d && !d.ghost && pts.size === 2) { d.mode = 'twist'; const [a, b] = [...pts.values()]; d.last = ang(b[0], b[1], a[0], a[1]); d.moved = true; e.preventDefault(); return; } if (d) return;
+      const ring = e.target.closest('[data-ring]'), pz = e.target.closest('[data-pz]'), tr = e.target.closest('[data-tray]');
+      if (pz && svg.contains(pz)) { begin(+pz.dataset.pz, pz, svg, 'move', e); e.preventDefault(); } else if (ring) { const g = svg.querySelector('.pz.sel'); if (g) { begin(+g.dataset.pz, g, svg, 'turn', e); e.preventDefault(); } }
+      else if (tr && !tr.classList.contains('used')) { d = { tray: tr, i: +tr.dataset.tray, svg, id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false }; }
+    }, { passive: false });
+    addEventListener('pointermove', e => {
+      if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]); if (!d) return; if (d.mode !== 'twist' && e.pointerId !== d.id) return; const far = Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 6;
+      if (d.tray && !d.ghost) { if (!far) return; const S = scale(d.svg), v = d.tray.querySelector('svg'), g = document.createElement('div'); g.className = `symg ${d.tray.parentNode.className}`; const n = d.svg.ownerDocument, bb = v.getBBox(); d.w = Math.round(bb.width + .06); d.h = Math.round(bb.height + .06); g.innerHTML = `<svg viewBox="0 0 ${d.w} ${d.h}" width="${d.w * S.z}" height="${d.h * S.z}">${v.innerHTML}</svg>`; n.body.append(g); d.ghost = g; d.S = S; d.moved = true; }
+      if (d.ghost) { d.gx = e.clientX - d.w * d.S.z / 2; d.gy = e.clientY - d.h * d.S.z / 2 - (e.pointerType === 'touch' ? 34 : 0); d.ghost.style.transform = `translate(${d.gx}px,${d.gy}px)`; return; }
+      if (d.mode === 'move') { if (!d.moved && !far) return; d.moved = true; d.dx = (e.clientX - d.x0) / d.S.z; d.dy = (e.clientY - d.y0) / d.S.z; } else { d.moved = true; let a; if (d.mode === 'twist') { const [p, q] = [...pts.values()]; if (!q) return; a = ang(q[0], q[1], p[0], p[1]); } else a = ang(e.clientX, e.clientY, d.cx, d.cy); d.a += wrap(a - d.last); d.last = a; }
+      const t = `translate(${d.dx} ${d.dy}) rotate(${d.a} ${d.b.x + d.b.w / 2} ${d.b.y + d.b.h / 2})`; d.g.setAttribute('transform', t); const R = d.svg.querySelector('.ring'); if (R) { if (d.g.classList.contains('sel')) R.setAttribute('transform', t); else R.style.opacity = 0; }
+    });
+    const end = e => {
+      pts.delete(e.pointerId); if (!d || (d.mode !== 'twist' && e.pointerId !== d.id)) return; const c = d; d = null; if (c.ghost) c.ghost.remove(); if (c.g) { c.g.classList.remove('hold'); }
+      const quiet = () => { const f = x => { x.stopPropagation(); x.preventDefault(); }; addEventListener('click', f, { capture: true, once: true }); setTimeout(() => removeEventListener('click', f, true), 60); }; if (e.type === 'pointercancel') { if (c.g) { c.g.removeAttribute('transform'); K.tap('sel', c.i); } return; }
+      if (c.tray) { if (!c.ghost) return; quiet(); const x = Math.round((c.gx - c.S.x) / c.S.z), y = Math.round((c.gy - c.S.y) / c.S.z), N = symUI.N; if (x > -c.w && y > -c.h && x < N && y < N) { K.tap('sel', c.i); K.tap('put', `${x + (c.w - 1 >> 1)},${y + (c.h - 1 >> 1)}`); } return; }
+      if (!c.moved) return K.tap('sel', c.i); quiet(); c.g.removeAttribute('transform'); const R = c.svg.querySelector('.ring'); if (R) { R.removeAttribute('transform'); R.style.opacity = ''; } K.tap('sel', c.i); if (c.mode !== 'move') return K.tap('spin', Math.round(c.a / 90) % 4); const x = c.b.x + c.dx, y = c.b.y + c.dy, N = symUI.N; if (x + c.b.w / 2 < -.3 || y + c.b.h / 2 < -.3 || x + c.b.w / 2 > N + .3 || y + c.b.h / 2 > N + .3) K.tap('off', c.i); else K.tap('move', `${c.i}|${Math.round(x)}|${Math.round(y)}`);
+    };
+    addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    addEventListener('keydown', e => { if (!svgAt() || !K.tap || /INPUT/.test(e.target.tagName)) return; const m = { ArrowLeft: '-1|0', ArrowRight: '1|0', ArrowUp: '0|-1', ArrowDown: '0|1' }[e.key]; if (m) { e.preventDefault(); K.tap('nud', m); } else if (e.key === 'r' || e.key === 'R') K.tap('spin', 1); });
+  }
   DP.add({
     id: 'symmetry', name: '대칭 퍼즐', line: '돌리되, 뒤집지는 마라', min: 1, max: 8, kind: 'race',
     opts: [{ k: 'fig', t: '도형 개수', v: [[1, '1개'], [3, '3개'], [5, '5개']], d: 3 }, { k: 'ms', t: '제한 시간', v: mins([10, 20, 30]), d: 20 }, { k: 'lv', t: '난이도', v: [[3, '섞기'], ...LV], d: 3 }, { k: 'mode', t: '승리 방식', v: MODES.slice(0, 2), d: 'single', many: true }],
-    rules: [['맞춘다', '같은 색 조각을 모두 써서 한 덩어리로 붙인다'], ['대칭', '접었을 때 양쪽이 정확히 겹치는 모양이어야 한다. 접는 방향은 자유다'], ['돌리기만', '조각은 돌릴 수 있지만 뒤집을 수는 없다'], ['오답', '틀리면 20초 동안 다시 낼 수 없다. 혼자 할 때는 20초가 더해진다']],
+    rules: [['맞춘다', '같은 색 조각을 모두 써서 한 덩어리로 붙인다'], ['대칭', '접었을 때 양쪽이 정확히 겹치는 모양이어야 한다. 접는 방향은 자유다'], ['돌리기만', '조각 둘레의 고리를 잡고 돌리면 돌아간다. 뒤집을 수는 없다'], ['오답', '틀리면 20초 동안 다시 낼 수 없다. 혼자 할 때는 20초가 더해진다']],
     play: T => race(T, { make: () => range(T.o.fig, i => Sym.gen(T.o.lv === 3 ? Math.min(2, Math.round(i * 2 / Math.max(1, T.o.fig - 1))) : T.o.lv, T.rnd)), ok: (qs, a) => Array.isArray(a) && a.length === qs.length && qs.every((q, i) => Sym.check(q, a[i])), right: qs => qs.map(q => q.at), ms: T.o.ms * MIN, think: [60e3 * T.o.fig, 170e3 * T.o.fig], lock: 20000, pen: 20000, max: 0, sudden: 120000 }),
     seat, view: (T, i) => base(T, i, { q: T.S.q.map(q => T.S.open ? { p: q.p, at: q.at } : { p: q.p }) }),
     draw(U) { const v = U.v, u = U.ui; const h = symDraw(U, v.q, { sol: v.open }), all = !v.open && v.q.map((q, i) => symUI.get(u, i, q)), full = all && all.every(p => p.every(Boolean)); return h + (v.open ? '<p class="hint">이렇게 놓으면 대칭이 됩니다.</p>' : after(U) || (U.me < 0 ? '' : send(U, all, '완성했습니다', !full))); },

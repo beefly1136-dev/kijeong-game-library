@@ -47,3 +47,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--go);outline-off
 .playing.devil{background:#0B0806}.is-home,.is-setup,.is-stu,.is-wait{background:var(--bg)}
 @media(max-width:860px){#room aside{position:static}.devil .cards{grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:10px}.devil .cards strong,.devil .cards span,.devil .cards small{padding-left:12px;padding-right:12px}}
 .devil *{font-variant-numeric:lining-nums!important}.devil #room .names{min-height:44px}.devil .names span{background:linear-gradient(180deg,#2B2320,#120D0A);border-color:#C9A25B80;border-radius:99px}.devil .names em{color:var(--soft)}
+
+/* 게임 중에도 여는 QR 칸 */
+#qrbox{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:3vmin;background:#030507E0;animation:fade .2s}#qrbox[hidden]{display:none}
+.qp{display:grid;grid-template-columns:auto minmax(260px,400px);gap:clamp(20px,4vw,64px);align-items:center;max-height:94dvh;overflow:auto}.qp img{width:min(74vh,46vw);height:auto;background:#fff;padding:clamp(12px,2vmin,28px);image-rendering:pixelated;border-radius:6px}
+.qp>div{display:grid;gap:10px;justify-items:start}.qp h1{font-size:clamp(26px,3vw,46px);line-height:1.25;margin:0 0 8px}.qp p{margin:0;color:#B9C4CC}.qp .num{font-size:clamp(56px,7.6vw,116px);line-height:1;letter-spacing:.04em}.qp .ad{font-size:15px;word-break:break-all}.qp .cnt b{color:#fff;font-size:1.3em}.qp .offs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.qp .offs p{width:100%}.qp .offs span{border:1px solid #ffffff40;padding:4px 10px;border-radius:4px}.qp .fine{font-size:15px}.qp .go{margin-top:8px;min-width:140px}
+@media(max-width:760px){.qp{grid-template-columns:1fr;justify-items:center;text-align:center;gap:14px}.qp>div{justify-items:center}.qp img{width:min(70vw,44vh)}.qp .num{font-size:64px}}

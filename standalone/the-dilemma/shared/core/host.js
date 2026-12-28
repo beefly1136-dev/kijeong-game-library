@@ -7,7 +7,7 @@
   const inFlow = () => E.FLOW.includes(G.phase), FIN = GAME.finals || [], HERO = GAME.hero || 'hero';
 
   async function open(sv, isSolo) {
-    solo = !!isSolo; $('#app').innerHTML = '<main class="wait"><p>문을 여는 중입니다</p></main>'; room = sv ? sv.room : (window.HUB && HUB.room) || ''; net = Net.host(solo); net.onMessage(onMsg); net.onLeave(k => { const c = conns.get(k); conns.delete(k); sent.delete(k); if (c) away(c.pid); dirty = true; }); await net.open(room);
+    if (GAME.load) GAME.load(() => { dirty = true; }); solo = !!isSolo; $('#app').innerHTML = '<main class="wait"><p>문을 여는 중입니다</p></main>'; room = sv ? sv.room : (window.HUB && HUB.room) || ''; net = Net.host(solo); net.onMessage(onMsg); net.onLeave(k => { const c = conns.get(k); conns.delete(k); sent.delete(k); if (c) away(c.pid); dirty = true; }); await net.open(room);
     if (sv) { G = sv.G; Object.assign(tok, sv.tok); for (const p of E.list(G)) p.on = p.bot; if (G.endAt) { G.left = Math.max(5000, G.endAt - sv.at); G.endAt = 0; G.paused = true; } } else G = E.create(solo ? {} : LS.get('set'));
     document.body.className = 'is-host' + (solo ? ' solo' : '');
     $('#app').innerHTML = `<div class="stage"><div id="bg"></div><div class="veil"></div><header id="top"></header><main id="scene"></main></div>${solo ? '<aside><p>학생 기기</p><iframe name="s1" title="학생 기기 화면" src="student.html"></iframe></aside>' : ''}<nav id="bar"></nav>`;
@@ -63,7 +63,7 @@
       for (const [o, oc] of conns) if (oc.pid === p.id && o !== k) { net.send(o, { k: 'no', r: '다른 기기에서 같은 이름으로 들어왔습니다.' }); conns.delete(o); sent.delete(o); net.drop(o); } conns.set(k, { pid: p.id, last: now() }); sent.delete(k); dirty = true; return;
     }
     if (!c || !G.players[c.pid]) return; const id = c.pid;
-    if (m.k === 'quiz') { if (G.phase === 'brief' && m.b === G.beat) { const q = G.quiz[G.beat] || (G.quiz[G.beat] = {}); if (q[id] == null) q[id] = m.a ? 1 : 0; dirty = true; } return; } if (E.act(G, id, m)) dirty = true;
+    if (m.k === 'quiz') { if (G.phase === 'brief' && m.b === G.beat) { const q = G.quiz[G.beat] || (G.quiz[G.beat] = {}); if (q[id] == null) q[id] = m.a ? 1 : 0; dirty = true; } return; } const ph = G.phase, wait = GAME.pre && GAME.pre(G, m); if (wait) { wait.then(() => { if (G && G.phase === ph && G.players[id] && E.act(G, id, m)) dirty = true; }); return; } if (E.act(G, id, m)) dirty = true;
   }
 
   /* ---------- 학생에게 보낼 것: 자기가 알아야 하는 것만 ---------- */
@@ -99,8 +99,9 @@
     const P = G.phase; document.body.dataset.p = P; top(); bar(); const key = P + G.round + G.practice + G.beat + '.' + G.step; if (last.key !== key) { last.key = key; if (P !== 'brief') { speak(); if (P === 'pdone') S.play('beat'); } }
     if (P === 'lobby') {
       const n = E.active(G).length; bg(HERO); veil(solo ? '' : 'dark');
-      if (solo) swap('lobby', `<div class="title"><h1>${GAME.title}</h1><p>오른쪽 학생 기기로 직접 해 보세요.</p></div>`);
-      else { if (!last.qr) { const q = qrcode(0, 'M'); q.addData(HUB.link); q.make(); last.qr = q.createDataURL(8, 0); } swap('lobby', `<div class="lobby"><div class="title"><h1>${GAME.title}</h1><p id="ln"></p><ul id="who" aria-label="들어온 학생"></ul></div><div class="qr"><img src="${last.qr}" alt="입장 QR 코드"><b>${room}</b><small>${esc(HUB.site)}</small></div></div>`); put('#ln', n ? `${n}명이 들어왔습니다` : '기기로 들어오세요'); $('#who').className = n > 40 ? 'xs' : n > 24 ? 'sm' : n > 12 ? 'md' : ''; put('#who', E.active(G).map(p => `<li>${esc(p.name)}</li>`).join('')); }
+      if (solo) swap('lobby', `<div class="title"><h1>${GAME.title}</h1><p>오른쪽 학생 기기로 직접 해 보세요.</p><p class="ais"></p></div>`);
+      else { if (!last.qr) { const q = qrcode(0, 'M'); q.addData(HUB.link); q.make(); last.qr = q.createDataURL(8, 0); } swap('lobby', `<div class="lobby"><div class="title"><h1>${GAME.title}</h1><p id="ln"></p><p class="ais"></p><ul id="who" aria-label="들어온 학생"></ul></div><div class="qr"><img src="${last.qr}" alt="입장 QR 코드"><b>${room}</b><small>${esc(HUB.site)}</small></div></div>`); put('#ln', n ? `${n}명이 들어왔습니다` : '기기로 들어오세요'); $('#who').className = n > 40 ? 'xs' : n > 24 ? 'sm' : n > 12 ? 'md' : ''; put('#who', E.active(G).map(p => `<li>${esc(p.name)}</li>`).join('')); }
+      if (GAME.status) put('.ais', esc(GAME.status()));
     } else if (P === 'brief') return brief(key); else if (P === 'pdone') { bg(HERO); veil(''); swap('pd', line('이제 진짜입니다', GAME.real || '점수를 처음부터 다시 셉니다.')); } frame();
   }
   function brief(key) {
@@ -133,7 +134,7 @@
   function bar() {
     const P = G.phase, no = P === 'lobby' && E.active(G).length < E.MIN, b = (a, t, c) => `<button data-a="${a}"${c || ''}>${t}</button>`, all = GAME.brief(G).length;
     const nx = P === 'lobby' ? '게임 설명 시작' : P === 'brief' ? (G.beat === all - 1 ? '연습 시작' : '다음') : P === 'pdone' ? '1라운드 시작' : P === 'rank' ? '다음 라운드' : P === 'final' ? (G.step === FIN.length + 2 ? '처음으로' : '다음') : E.timed(G) ? '바로 다음' : G.last ? '최종 결과' : '건너뛰기';
-    put('#bar', `${b('set', '인원과 설정')}${b('leave', '게임 고르기')}${b('full', '전체 화면')}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${b('voice', Dub.live() ? '더빙 끄기' : '더빙 켜기')}<span></span>${P === 'lobby' ? b('skip', '설명 없이 시작', no ? ' disabled' : '') : ''}${P === 'brief' ? b('skip', '설명 건너뛰기') + b('back', '이전 설명', ` class="prev"${G.beat ? '' : ' disabled'}`) : ''}${G.practice || P === 'pdone' ? b('review', '설명 다시 보기', ' class="prev"') : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${no ? ' disabled' : ''}`)}`);
+    put('#bar', `${b('set', '인원과 설정')}${b('leave', '게임 고르기')}${solo ? '' : b('qr', 'QR 코드')}${b('full', '전체 화면')}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${b('voice', Dub.live() ? '더빙 끄기' : '더빙 켜기')}<span></span>${P === 'brief' ? (G.beat === all - 1 ? b('skip', '연습 없이 시작') : '') + b('back', '이전 설명', ` class="prev"${G.beat ? '' : ' disabled'}`) : ''}${G.practice || P === 'pdone' ? b('review', '설명 다시 보기', ' class="prev"') : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${no ? ' disabled' : ''}`)}`);
   }
   function idle() { let t; const f = () => { document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => document.body.classList.add('idle'), 4000); }; ['pointermove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, f)); f(); }
   addEventListener('keydown', e => { if (!G || /INPUT|BUTTON/.test(e.target.tagName)) return; if (!$('#sheet').hidden) { if (e.key === 'Escape') sheet(''); return; } if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') back(); if (e.key === '+' || e.key === '=') shift(10000); if (e.key === '-') shift(-10000); });
@@ -147,7 +148,7 @@
   }
   const chg = f => (v, b) => { if (!G) return; f(v, b); push(); settings(); }, keep = () => { if (solo) return; const s = JSON.parse(JSON.stringify(G.set)); if (G.phase !== 'lobby') s.rounds = E.DEFAULTS.rounds; LS.set('set', s); };
   Object.assign(acts, {
-    next: () => G && next(), back, review, minus: () => shift(-10000), plus: () => shift(10000), pause, set: settings, tab: v => { tab = +v; settings(); }, skip: () => round(false), mute: () => { if (S.toggle()) revoice(); bar(); }, voice: () => { const v = !Dub.live(); Dub.set(v); parent.postMessage({ mc: 1, t: 'dub', v }, '*'); if (v) { if (!S.isOn()) S.toggle(); revoice(); } bar(); },
+    next: () => G && next(), back, review, minus: () => shift(-10000), plus: () => shift(10000), pause, set: settings, tab: v => { tab = +v; settings(); }, skip: () => { if (G && G.phase === 'brief' && G.beat === GAME.brief(G).length - 1) round(false); }, qr: () => { try { parent.Hub.qr(); } catch (_) {} }, mute: () => { if (S.toggle()) revoice(); bar(); }, voice: () => { const v = !Dub.live(); Dub.set(v); parent.postMessage({ mc: 1, t: 'dub', v }, '*'); if (v) { if (!S.isOn()) S.toggle(); revoice(); } bar(); },
     bot: chg(v => addBots(Math.min(+v, E.MAX - G.order.length))), nobot: chg(() => E.list(G).filter(p => p.bot).forEach(p => E.removePlayer(G, p.id))), rest: chg(v => { const p = G.players[v]; if (p) p.rest = !p.rest; }), kick: chg(v => E.removePlayer(G, v)), tog: chg(k => { G.set[k] = !G.set[k]; keep(); }),
     adj: chg(v => { const [k, d0] = v.split('|'), d = +d0, s = G.set, cl = Base.cl; if (k === 'rounds') s.rounds = cl(s.rounds + d, Math.max(2, G.round), GAME.maxr || 10); else if (k === 'bots') { if (d > 0) addBots(E.list(G).length < E.MAX ? 1 : 0); else { const b = E.list(G).filter(p => p.bot).pop(); if (b) E.removePlayer(G, b.id); } } else if ((GAME.nums || []).some(x => x.k === k)) s[k] = GAME.nums.find(x => x.k === k).to(E.active(G).length, s, d); else if (k === 'level') s.level = cl(s.level + d, 0, 2); else { const t = k.slice(2), q = GAME.times.find(x => x[0] === t); s.times[t] = cl(s.times[t] + d * (q[2] || 5), 10, 300); } keep(); })
   });
