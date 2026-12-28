@@ -30,7 +30,7 @@
     win: () => { tone(65, 0, 2.6, .24); [196, 294, 392].forEach((f, i) => tone(f, .1 + i * .2, 2.5, .08 - i * .01)); }
   };
   /* 더빙은 누른 즉시 재생한다(아이패드에서 막히지 않게). 앞의 짧은 침묵은 녹음 파일에 들어 있다. */
-  let cur = null; const clips = {}, clip = v => clips[v] || (clips[v] = Object.assign(new Audio(`voice/${v}.mp3`), { preload: 'auto' })), hush = () => { if (cur) { cur.pause(); cur = null; } };
+  let cur = null; const clips = {}, clip = v => clips[v] || (clips[v] = Object.assign(new Audio(`voice/${window.GAME.vp || ''}${v}.mp3`), { preload: 'auto' })), hush = () => { if (cur) { cur.pause(); cur = null; } };
   window.Dub = { isOn: () => dub, stop: hush, live: () => dub && on, ready: a => { if (dub && on) a.forEach(clip); }, say(v) { hush(); if (!v || !dub || !on) return; const a = cur = clip(v); try { a.currentTime = 0; } catch (_) {} const p = a.play(); if (p) p.catch(() => {}); }, set(v) { dub = v; try { localStorage.setItem(K + '.nodub', dub ? '0' : '1'); } catch (_) {} if (!dub) hush(); return dub; } };
   /* 끄면 울리고 있던 소리까지 바로 멎는다. 켜면 켜졌다는 소리를 들려준다. */
   function set(v) { on = v; try { localStorage.setItem(MUTE, on ? '0' : '1'); } catch (_) {} if (!on) { hush(); if (ctx) { out.disconnect(); out = ctx.createGain(); out.connect(ctx.destination); } } kids.forEach(f => { try { f(on); } catch (_) {} }); }

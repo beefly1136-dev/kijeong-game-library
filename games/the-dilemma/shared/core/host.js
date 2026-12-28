@@ -4,7 +4,7 @@
   const { $, esc, LS, toast, sheet, acts, put, rules } = App, E = Engine, S = Sound, now = () => Date.now();
   const NAMES = ['가온', '나래', '다온', '라온', '마루', '바다', '새벽', '아라', '자람', '찬솔', '하늘', '해솔', '보람', '이든', '윤슬', '도담', '슬기', '한결', '가람', '누리', '은별', '소담', '예솔', '태오', '시우', '채운', '하람', '미르', '단비', '초롱'];
   let G, net, room = '', solo = false, dirty = false, saveAt = 0, saveKey = '', tab = 0, last = {}, flat = ''; const conns = new Map(), sent = new Map(), tok = {}, bots = {};
-  const inFlow = () => E.FLOW.includes(G.phase), FIN = GAME.finals || [];
+  const inFlow = () => E.FLOW.includes(G.phase), FIN = GAME.finals || [], HERO = GAME.hero || 'hero';
 
   async function open(sv, isSolo) {
     solo = !!isSolo; $('#app').innerHTML = '<main class="wait"><p>문을 여는 중입니다</p></main>'; room = sv ? sv.room : (window.HUB && HUB.room) || ''; net = Net.host(solo); net.onMessage(onMsg); net.onLeave(k => { const c = conns.get(k); conns.delete(k); sent.delete(k); if (c) away(c.pid); dirty = true; }); await net.open(room);
@@ -29,7 +29,7 @@
   function beat() {
     const t = now(); for (const [k, c] of conns) if (!solo && t - c.last > 13000) { conns.delete(k); sent.delete(k); net.drop(k); away(c.pid); dirty = true; }
     if (!G.paused && E.timed(G)) for (const id of E.inRound(G)) {
-      if (!G.players[id].bot) continue; const key = G.phase + G.round + G.practice + id; if (!bots[key]) bots[key] = t + 1500 + Math.random() * Math.min(9000, G.span * .5); if (bots[key] < 0 || t < bots[key]) continue; bots[key] = -1; E.bot(G, id); dirty = true;
+      if (!G.players[id].bot) continue; const key = G.phase + G.round + G.practice + id; if (!bots[key]) bots[key] = t + (GAME.botms ? GAME.botms(G) : 1500 + Math.random() * Math.min(9000, G.span * .5)); if (bots[key] < 0 || t < bots[key]) continue; bots[key] = -1; E.bot(G, id); dirty = true;
     }
     if (G.endAt && !G.paused) { const pr = E.progress(G); if (!G.hold && pr && pr[1] && pr[0] === pr[1] && G.endAt - t > 3200) { G.endAt = t + 3000; G.span = passed() + 3000; dirty = true; } if (t >= G.endAt) step(); }
     if (dirty) push(); else { frame(); save(); }
@@ -98,10 +98,10 @@
   function render() {
     const P = G.phase; document.body.dataset.p = P; top(); bar(); const key = P + G.round + G.practice + G.beat + '.' + G.step; if (last.key !== key) { last.key = key; if (P !== 'brief') { speak(); if (P === 'pdone') S.play('beat'); } }
     if (P === 'lobby') {
-      const n = E.active(G).length; bg('hero'); veil(solo ? '' : 'dark');
+      const n = E.active(G).length; bg(HERO); veil(solo ? '' : 'dark');
       if (solo) swap('lobby', `<div class="title"><h1>${GAME.title}</h1><p>오른쪽 학생 기기로 직접 해 보세요.</p></div>`);
       else { if (!last.qr) { const q = qrcode(0, 'M'); q.addData(HUB.link); q.make(); last.qr = q.createDataURL(8, 0); } swap('lobby', `<div class="lobby"><div class="title"><h1>${GAME.title}</h1><p id="ln"></p><ul id="who" aria-label="들어온 학생"></ul></div><div class="qr"><img src="${last.qr}" alt="입장 QR 코드"><b>${room}</b><small>${esc(HUB.site)}</small></div></div>`); put('#ln', n ? `${n}명이 들어왔습니다` : '기기로 들어오세요'); $('#who').className = n > 40 ? 'xs' : n > 24 ? 'sm' : n > 12 ? 'md' : ''; put('#who', E.active(G).map(p => `<li>${esc(p.name)}</li>`).join('')); }
-    } else if (P === 'brief') return brief(key); else if (P === 'pdone') { bg('hero'); veil(''); swap('pd', line('이제 진짜입니다', GAME.real || '점수를 처음부터 다시 셉니다.')); } frame();
+    } else if (P === 'brief') return brief(key); else if (P === 'pdone') { bg(HERO); veil(''); swap('pd', line('이제 진짜입니다', GAME.real || '점수를 처음부터 다시 셉니다.')); } frame();
   }
   function brief(key) {
     const all = GAME.brief(G), b = all[G.beat], prev = all[G.beat - 1], pq = G.quiz[G.beat - 1]; if (last.br === key && last.sub === null) return frame(); last.br = key; last.sub = null; last.did = 0; S.play(b.fx || (b.ask ? 'ask' : 'beat')); Dub.say(b.v); if (all[G.beat + 1]) Dub.ready([all[G.beat + 1].v]);
@@ -116,13 +116,13 @@
   }
   const row = (r, k) => { const mv = r.prev ? r.prev - r.rank : 0; return `<li style="--i:${k}"><i>${r.rank}</i><b>${nm(r.id)}</b><em class="${mv > 0 ? 'up' : ''}">${mv ? `${Math.abs(mv)}계단 ${mv > 0 ? '상승' : '하락'}` : ''}</em><strong>${r.coins}</strong></li>`; };
   function ranks() {
-    bg(GAME.rankImg || 'hero'); veil('dark'); const all = G.set.all, pg = all ? Math.min(pages() - 1, Math.floor(passed() / 4000)) : 0, a = all ? G.ranks.slice(pg * 10, pg * 10 + 10) : G.ranks.slice(0, 5); swap('r' + pg, `<div class="board${all ? ' wide' : ''}"><h1>${G.round}라운드까지의 순위</h1><ol>${a.map(row).join('')}</ol></div>`, 'rank');
+    bg(GAME.rankImg || HERO); veil('dark'); const all = G.set.all, pg = all ? Math.min(pages() - 1, Math.floor(passed() / 4000)) : 0, a = all ? G.ranks.slice(pg * 10, pg * 10 + 10) : G.ranks.slice(0, 5); swap('r' + pg, `<div class="board${all ? ' wide' : ''}"><h1>${G.round}라운드까지의 순위</h1><ol>${a.map(row).join('')}</ol></div>`, 'rank');
   }
   function final() {
     const i = G.step - FIN.length; if (i < 0) return FIN[G.step](G, T);
     if (i === 0) { bg(GAME.podium); veil('low'); const W = G.ranks.slice(0, 3); swap('f' + G.step, `<div class="pod">${[1, 0, 2].map(k => W[k] ? `<div class="s${k}"><b>${nm(W[k].id)}</b><span>${W[k].coins}코인</span></div>` : '').join('')}</div>`, 'win'); }
     else if (i === 1) { bg(GAME.podium); veil('dark'); swap('f' + G.step, `<div class="aw">${E.awards(G).map(x => `<div><span>${x[0]}</span><b>${esc(x[1])}</b><small>${x[2]}</small></div>`).join('')}</div>`, 'rank'); }
-    else { bg('hero'); veil(''); swap('f' + G.step, line(GAME.ask[0], GAME.ask[1]), 'ask'); }
+    else { bg(HERO); veil(''); swap('f' + G.step, line(GAME.ask[0], GAME.ask[1]), 'ask'); }
   }
   /* 연습에서는 단계마다, 본 게임에서는 새 규칙이 붙는 라운드에만 더빙이 나온다 */
   function speak() { const P = G.phase; Dub.say(P === 'pdone' ? 'pdone' : P === 'final' ? (G.step === 0 && GAME.finalVoice) || '' : G.practice || (GAME.loud || []).includes(P) ? (inFlow() ? P : '') : P === E.FLOW[0] ? G.tw : ''); }
@@ -149,7 +149,7 @@
   Object.assign(acts, {
     next: () => G && next(), back, review, minus: () => shift(-10000), plus: () => shift(10000), pause, set: settings, tab: v => { tab = +v; settings(); }, skip: () => round(false), mute: () => { if (S.toggle()) revoice(); bar(); }, voice: () => { const v = !Dub.live(); Dub.set(v); parent.postMessage({ mc: 1, t: 'dub', v }, '*'); if (v) { if (!S.isOn()) S.toggle(); revoice(); } bar(); },
     bot: chg(v => addBots(Math.min(+v, E.MAX - G.order.length))), nobot: chg(() => E.list(G).filter(p => p.bot).forEach(p => E.removePlayer(G, p.id))), rest: chg(v => { const p = G.players[v]; if (p) p.rest = !p.rest; }), kick: chg(v => E.removePlayer(G, v)), tog: chg(k => { G.set[k] = !G.set[k]; keep(); }),
-    adj: chg(v => { const [k, d0] = v.split('|'), d = +d0, s = G.set, cl = Base.cl; if (k === 'rounds') s.rounds = cl(s.rounds + d, Math.max(2, G.round), 10); else if (k === 'bots') { if (d > 0) addBots(E.list(G).length < E.MAX ? 1 : 0); else { const b = E.list(G).filter(p => p.bot).pop(); if (b) E.removePlayer(G, b.id); } } else if ((GAME.nums || []).some(x => x.k === k)) s[k] = GAME.nums.find(x => x.k === k).to(E.active(G).length, s, d); else if (k === 'level') s.level = cl(s.level + d, 0, 2); else { const t = k.slice(2), q = GAME.times.find(x => x[0] === t); s.times[t] = cl(s.times[t] + d * (q[2] || 5), 10, 300); } keep(); })
+    adj: chg(v => { const [k, d0] = v.split('|'), d = +d0, s = G.set, cl = Base.cl; if (k === 'rounds') s.rounds = cl(s.rounds + d, Math.max(2, G.round), GAME.maxr || 10); else if (k === 'bots') { if (d > 0) addBots(E.list(G).length < E.MAX ? 1 : 0); else { const b = E.list(G).filter(p => p.bot).pop(); if (b) E.removePlayer(G, b.id); } } else if ((GAME.nums || []).some(x => x.k === k)) s[k] = GAME.nums.find(x => x.k === k).to(E.active(G).length, s, d); else if (k === 'level') s.level = cl(s.level + d, 0, 2); else { const t = k.slice(2), q = GAME.times.find(x => x[0] === t); s.times[t] = cl(s.times[t] + d * (q[2] || 5), 10, 300); } keep(); })
   });
   window.Host = { open, state: () => G, next: () => next(), saved: () => { const s = LS.get('host'); return s && s.G && now() - s.at < 8 * 3600e3 ? s : null; } };
 })();

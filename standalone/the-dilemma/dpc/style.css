@@ -57,3 +57,5 @@
 .pz-cube>#q{grid-area:1/1}.pz-cube>#sv,.pz-cube>.ort2{grid-area:1/2;position:relative;z-index:1}.pz-code .conds li{font-size:25px}.pz-code .deck26{align-self:center}.tv .sims em{color:#4A3D27;font-weight:700;font-size:19px}
 .hsw .cards{width:100%}.hsw .cd{flex:0 1 auto;min-width:0}.hsw.sm li,.hsw.xs li{grid-template-columns:minmax(0,1fr) auto;padding:7px 10px;gap:4px 8px}.hsw.sm b,.hsw.xs b{justify-self:start}.hsw.sm span,.hsw.xs span{font-size:15px;align-self:center}.hsw.sm .cards,.hsw.xs .cards{grid-column:1/-1;gap:3px}.hsw.xs span{font-size:13px}.hsw.sm,.hsw.xs{gap:8px}
 .hsw.sm span,.hsw.xs span{grid-row:1;grid-column:2}
+/* 학생 기기: 한 화면에 다 들어오게 */
+.felt .conds{gap:5px}.felt .conds li{padding-top:6px;padding-bottom:6px;font-size:1rem;line-height:1.35}.felt .deck26{gap:5px}.felt .deck26 .k{padding:3px 2px 2px}.felt .deck26 b{font-size:1.1rem}.felt .deck26 svg.ci{width:40%}.felt .slots b{height:52px}.felt .grid{max-width:min(calc(100% - 14px),39dvh)}.felt .cube{max-width:min(100%,38dvh)}

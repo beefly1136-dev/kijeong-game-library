@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   let h = null; try { h = JSON.parse(window.name); } catch (_) {}
-  if (!h || !h.role) { if (parent === window) location.replace('../../'); return; }
+  if (!h || !h.role) { if (parent === window) location.replace(window.UP || '../../'); return; }
   window.HUB = h;
   const set = (k, v) => { try { localStorage.setItem(h.key + '.' + k, v); } catch (_) {} };
   if (h.role !== 'student') { set('voice', h.dub ? '1' : '0'); set('nodub', h.dub ? '0' : '1'); }
