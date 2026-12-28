@@ -25,9 +25,8 @@
 <script src="lib/sym.js"></script>
 <script src="lib/code.js"></script>
 <script src="lib/fences.js"></script>
-<script src="lib/words-data.js"></script>
-<script src="lib/words.js"></script>
-<script src="lib/word-ai.js"></script>
+<script>/* 낱말 자료는 커서 히든워드에서만 부른다 */
+{ let g = ''; try { g = JSON.parse(window.name).g; } catch (_) {} if ((g || new URLSearchParams(location.search).get('g')) === 'word') document.write(['words-data', 'words', 'word-ai'].map(x => `<script src="lib/${x}.js"><\/script>`).join('')); }</script>
 <script src="lib/kit.js"></script>
 <script src="lib/poker.js"></script>
 <script src="lib/fx.js"></script>

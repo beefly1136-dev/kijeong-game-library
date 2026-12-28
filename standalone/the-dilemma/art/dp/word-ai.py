@@ -1,13 +1,14 @@
 """히든워드의 유사도 자료(dp/lib/words-data.js)와 AI(dp/lib/word-ai.bin)를 만든다.
 바탕: upskyy/e5-small-korean (MIT)을 word-train.py로 다시 가르친 모델. 한글과 로마자 조각만 남기고 가중치를 8비트로 바꾼다.
-점수표: word-scores.py가 모은 정답별 연상 점수.  python word-ai.py <모델 폴더> <점수.jsonl> <맞춤표.json> [차원]"""
+점수표: word-scores.py가 모은 정답별 연상 점수. 낱말 벡터: Kiwi(kiwipiepy)의 것을 줄인 kiwi-data.js.
+python word-ai.py <모델 폴더> <점수.jsonl,...> <맞춤표.json> [차원]   맞춤표를 '-'로 적으면 눈금 없이 차원 줄이기만 살핀다"""
 import sys, json, re, os, base64, collections, hashlib, numpy as np, torch
 from transformers import AutoTokenizer, AutoModel
-M, SC, CV = sys.argv[1:4]; K = int(sys.argv[4]) if len(sys.argv) > 4 else 64; LIB = os.environ.get('LIB') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../dp/lib/'); torch.set_num_threads(4); C = json.load(open(CV))
+M, SC, CV = sys.argv[1:4]; K = int(sys.argv[4]) if len(sys.argv) > 4 else 64; LIB = os.environ.get('LIB') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../dp/lib/'); torch.set_num_threads(4); C = json.load(open(CV)); DIR = os.path.dirname(SC.split(',')[0])
 tk = AutoTokenizer.from_pretrained(M); mo = AutoModel.from_pretrained(M, dtype=torch.float32).eval(); S = {k: v.numpy() for k, v in mo.state_dict().items()}
 V = json.load(open(M + '/tokenizer.json'))['model']['vocab']
-keep = [i for i, (p, s) in enumerate(V) if i < 4 or re.search('[가-힣ㄱ-ㅎㅏ-ㅣ]', p) and re.fullmatch('[▁가-힣ㄱ-ㅎㅏ-ㅣ]+', p) or re.fullmatch(r'▁?[0-9A-Za-z]{1,4}', p) or p in ('▁', '-', '.')]
-base = json.load(open(os.path.dirname(SC.split(',')[0]) + '/vocab.json')); W, N, E = base['w'], base['n'], base['e']; at = {w: i for i, w in enumerate(W)}
+keep = [i for i, (p, s) in enumerate(V) if i < 4 or re.search('[가-힣ㄱ-ㅎㅏ-ㅣ]', p) and re.fullmatch('[▁가-힣ㄱ-ㅎㅏ-ㅣ]+', p) or re.fullmatch(r'▁?[0-9A-Za-z]{1,2}', p) or p in ('▁', '-', '.')]
+base = json.load(open(DIR + '/vocab.json')); W, N, E = base['w'], base['n'], base['e']; at = {w: i for i, w in enumerate(W)}
 R = collections.defaultdict(list)
 for l in (l for f in SC.split(',') for l in open(f)):
     d = json.loads(l)
@@ -19,6 +20,7 @@ for l in (l for f in SC.split(',') for l in open(f)):
                 if x != a and isinstance(s, (int, float)) and 0 <= s <= 100 and re.fullmatch('[가-힣A-Za-z0-9]{1,10}', x): R[a, x].append(s)
 for a, x in list(R):
     if (x, a) in R and a < x: R[a, x] = R[x, a] = R[a, x] + R[x, a]
+KW = json.loads(open(DIR + '/kiwi-data.js').read().split('WordData=')[1].split(';\nif')[0]); assert KW['w'].split(' ') == W; KD = KW['d']; KQ = np.frombuffer(base64.b64decode(KW['v']), dtype=np.int8).reshape(-1, KD).astype(np.float32); KN = KQ / np.linalg.norm(KQ, axis=1, keepdims=True); DN = len(W)   # 뜻을 담는 것은 자료의 낱말까지. 점수표에만 나오는 말은 이름만 싣는다
 for a, x in R:
     if x not in at: at[x] = len(W); W.append(x)
 def emb(ws):
@@ -29,14 +31,18 @@ def emb(ws):
     return np.concatenate(o)
 X = emb(W); _, sv, U = np.linalg.svd(X, full_matrices=False); PC = U[:K]; Z = X @ PC.T; sc = float(np.abs(Z).max() / 127); Q = np.round(Z / sc).astype(np.int8); q = Q * sc
 r = np.random.default_rng(1); a, b = r.integers(0, len(W), 40000), r.integers(0, len(W), 40000); print('차원', K, '줄이기 전후 차이', np.abs((X[a] * X[b]).sum(1) - (q[a] * q[b]).sum(1)).mean().round(4), '남은 힘', round(float((sv[:K]**2).sum() / (sv**2).sum()), 4))
-cur = lambda c: np.interp(c, *zip(*C['ai'])); tie = collections.defaultdict(list)
-for (a, x), s in R.items(): tie[a].append((at[x], int(np.clip(round(float(.85 * np.interp(np.mean(s), *zip(*C['llm'])) + .15 * cur(q[at[a]] @ q[at[x]]))), 1, 99))))
+def cur(i, j): d = float(q[i] @ q[j]); return np.interp(d + C['b'] * float(KN[i] @ KN[j]), *zip(*C['mix'])) if i < DN and j < DN else np.interp(d, *zip(*C['ai']))
+tie = collections.defaultdict(list); LX, LY = zip(*C['llm'])
+for (a, x), s in R.items():
+    i, j = at[a], at[x]; f = float(cur(i, j)); v = float(np.interp(np.mean(s), LX, LY))
+    if i < DN and j < DN and v <= 15 and f <= 22: continue   # 표가 없어도 낮게 나오는 짝은 싣지 않는다
+    tie[a].append((j, int(np.clip(round(.85 * v + .15 * f), 1, 99))))
 t = bytearray(); n = 0
 for a in E:
-    L = sorted(tie[a])[:255]; n += len(L); t.append(len(L))
+    L = sorted(tie[a]); n += len(L); t += bytes((len(L) & 255, len(L) >> 8))
     for i, s in L: t += bytes((i & 255, i >> 8, s))
 b64 = lambda x: base64.b64encode(bytes(x)).decode()
-open(LIB + 'words-data.js', 'w').write('/* 히든워드 낱말 자료. art/dp/word-ai.py가 만든다. 쓰임은 words.js에 적었다 */\n(typeof self!=="undefined"?self:globalThis).WordData=' + json.dumps({'d': K, 'n': N, 's': round(sc, 8), 'c': C['ai'], 'w': ' '.join(W), 'e': [at[w] for w in E], 't': b64(t), 'v': b64(Q.tobytes())}, ensure_ascii=False, separators=(',', ':')) + ';\nif(typeof module==="object"&&module.exports)module.exports=(typeof self!=="undefined"?self:globalThis).WordData;\n')
+open(LIB + 'words-data.js', 'w').write('/* 히든워드 낱말 자료. art/dp/word-ai.py가 만든다. 쓰임은 words.js에 적었다 */\n(typeof self!=="undefined"?self:globalThis).WordData=' + json.dumps({'d': K, 'n': N, 's': round(sc, 8), 'c': C['ai'], 'm': C['mix'], 'b': C['b'], 'k': KD, 'z': DN, 'w': ' '.join(W), 'e': [at[w] for w in E], 't': b64(t), 'v': b64(Q[:DN].tobytes()), 'u': KW['v']}, ensure_ascii=False, separators=(',', ':')) + ';\nif(typeof module==="object"&&module.exports)module.exports=(typeof self!=="undefined"?self:globalThis).WordData;\n')
 meta, blob, off = {}, [], 0
 def add(n, a, t):
     global off

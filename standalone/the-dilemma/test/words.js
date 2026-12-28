@@ -1,7 +1,7 @@
 /* 히든워드의 숫자가 사람의 느낌과 맞는지 본다. 기준표(test/words.json)는 점수표와 따로 손으로 정한 것이다. 점수표와 AI의 내용에는 쓰지 않고 눈금을 맞추는 데만 썼다.
    node test/words.js [정답 ...]   정답을 적으면 그 정답의 가까운 낱말을 보여 준다 */
 const fs=require('fs'),path=require('path'),L=path.join(__dirname,'../dp/lib/'),W=require(L+'words.js'),b=fs.readFileSync(L+'word-ai.bin'),M=require(L+'word-ai.js').build(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),H=JSON.parse(fs.readFileSync(path.join(__dirname,'words.json')));
-const sim=(a,x)=>{for(const w of [a,x])if(!W.knows(w))W.learn(w,M.read(w));return W.sim(a,x)},ai=(a,x)=>{if(!W.knows(x))W.learn(x,M.read(x));if(!W.knows(a))W.learn(a,M.read(a));return W.raw(a,x)*100};
+const sim=(a,x)=>{for(const w of [a,x])if(!W.knows(w))W.learn(w,M.read(w));return W.sim(a,x)},ai=(a,x)=>{if(!W.knows(x))W.learn(x,M.read(x));if(!W.knows(a))W.learn(a,M.read(a));return W.feel(a,x)};
 const rk=a=>{const s=[...a].sort((x,y)=>x-y);return a.map(x=>(s.indexOf(x)+s.lastIndexOf(x))/2)},cor=(a,b)=>{const m=x=>x.reduce((p,q)=>p+q)/x.length,p=m(a),q=m(b);let s=0,u=0,v=0;a.forEach((x,i)=>{s+=(x-p)*(b[i]-q);u+=(x-p)**2;v+=(b[i]-q)**2});return s/Math.sqrt(u*v)},bad=[],ok=(n,v,x)=>{console.log(v?'통과':'실패',n,x??'');if(!v)bad.push(n)};
 const P=Object.entries(H).flatMap(([a,o])=>Object.entries(o).map(([x,y])=>[a,x,y])),y=P.map(p=>p[2]),s=P.map(p=>sim(p[0],p[1])),z=P.map(p=>ai(p[0],p[1])),err=a=>a.reduce((t,v,i)=>t+Math.abs(v-y[i]),0)/a.length,f=x=>x.toFixed(2);
 const low=P.filter((p,i)=>p[2]>=70&&s[i]<45),high=P.filter((p,i)=>p[2]<=12&&s[i]>35);
