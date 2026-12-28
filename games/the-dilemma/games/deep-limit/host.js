@@ -74,6 +74,7 @@
     const r = E.next(G); if (r === null) { G.paused = true; G.left = 1000; G.endAt = 0; toast('참가자가 4명보다 적습니다.'); return push(); }
     arm(); push();
   }
+  let skipT = 0;
   function round(practice) { E.reset(G); if (E.startRound(G, practice)) arm(); else toast('4명부터 시작할 수 있습니다.'); push(); }
   function next() {
     if (now() - autoAt < 700) return;                        /* 저절로 넘어간 순간에 누른 것은 앞 화면에 대고 누른 것이므로 버린다 */
@@ -207,7 +208,7 @@
   function bar() {
     const P = G.phase, few = P === 'lobby' && E.active(G).length < E.MIN, b = (a, t, c) => `<button data-a="${a}"${c || ''}>${t}</button>`;
     const end = P === 'brief' && G.beat === briefing(G.set).length - 1, nx = end ? '연습 시작' : P === 'final' && G.step === 2 ? '처음으로' : P === 'over' && G.last ? '최종 결과' : KEY[P];
-    put('#bar', `${b('set', '설정')}${b('leave', '게임 고르기')}${solo ? '' : b('qr', 'QR 코드')}${b('full', '전체 화면')}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${window.Music ? b('music', Music.isOn() ? '음악 끄기' : '음악 켜기') : ''}${P === 'brief' ? b('voice', voice ? '더빙 끄기' : '더빙 켜기') : ''}<span></span>${P === 'brief' ? (end ? b('skip', '연습 없이 시작') : '') + b('back', '이전 설명', ` class="bk"${G.beat ? '' : ' disabled'}`) : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${few ? ' disabled' : ''}`)}`);
+    put('#bar', `${b('set', '설정')}${b('leave', '게임 고르기')}${solo ? '' : b('qr', 'QR 코드')}${b('full', '전체 화면')}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${window.Music ? b('music', Music.isOn() ? '음악 끄기' : '음악 켜기') : ''}${P === 'brief' ? b('voice', voice ? '더빙 끄기' : '더빙 켜기') : ''}<span></span>${P === 'brief' ? b('skip', end ? '연습 없이 시작' : '설명 건너뛰기') + b('back', '이전 설명', ` class="bk"${G.beat ? '' : ' disabled'}`) : ''}${G.practice && P !== 'brief' && P !== 'pdone' ? b('skip', '연습 건너뛰기') : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${few ? ' disabled' : ''}`)}`);
   }
   function idle() { let t; const f = () => { document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => document.body.classList.add('idle'), 4000); }; ['pointermove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, f)); f(); }
   addEventListener('keydown', e => { if (!G || e.target.tagName === 'INPUT' || (e.target.tagName === 'BUTTON' && e.key === ' ')) return; if (!$('#sheet').hidden) { if (e.key === 'Escape') sheet(''); return; } if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') back(); if (e.key === '-') addTime(-1); if (e.key === '+' || e.key === '=') addTime(1); });
@@ -225,7 +226,7 @@
   const keep = () => { if (!solo) LS.set('set', JSON.parse(JSON.stringify(G.set))); };
   Object.assign(acts, {
     next: () => G && next(), back: () => back(), pause: () => pause(), less: () => addTime(-1), more: () => addTime(1), leave: () => { if (window.DL_PREVIEW) location.reload(); else location.href = location.pathname; }, set: () => settings(), tab: v => { tab = +v; settings(); },
-    skip: () => { if (G.phase === 'brief' && G.beat === briefing(G.set).length - 1) round(false); }, qr: () => { try { parent.Hub.qr(); } catch (_) {} }, music: () => { Music.toggle(); bar(); }, mute: () => { if (S.toggle() && G.phase === 'brief') dub(); if (window.Music) Music.sync(); bar(); }, voice: () => { voice = !voice; LS.set('voice', voice ? 1 : 0); dub(); bar(); },
+    skip: () => { if (Date.now() - skipT < 700) return; const br = G.phase === 'brief'; if (!br && !G.practice) return; skipT = Date.now(); round(br && G.beat < briefing(G.set).length - 1); }, qr: () => { try { parent.Hub.qr(); } catch (_) {} }, music: () => { Music.toggle(); bar(); }, mute: () => { if (S.toggle() && G.phase === 'brief') dub(); if (window.Music) Music.sync(); bar(); }, voice: () => { voice = !voice; LS.set('voice', voice ? 1 : 0); dub(); bar(); },
     bot: chg(v => addBots(Math.min(+v, E.MAX - G.order.length))), nobot: chg(() => E.list(G).filter(p => p.bot).forEach(p => E.removePlayer(G, p.id))),
     rest: chg(v => { const p = G.players[v]; if (p) { p.rest = !p.rest; E.joinRound(G, v); } }), kick: chg(v => E.removePlayer(G, v)), tog: chg(k => { G.set[k] = !G.set[k]; keep(); }),
     adj: chg(v => {

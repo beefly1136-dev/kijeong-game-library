@@ -44,3 +44,4 @@ body:before,body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-even
 #seats .df{position:absolute;right:6px;top:-14px;z-index:3;text-decoration:none;font:800 1.55rem/1 var(--sans);animation:dfl 2.5s both;background:#0B0A0DF2;border-radius:99px;padding:5px 11px;box-shadow:0 0 0 2px currentColor,0 5px 14px #000}#seats .df.up{color:#FFE082}#seats .df.dn{color:#FF6F55}@keyframes dfl{0%{transform:translateY(16px) scale(.5);opacity:0}14%{transform:scale(1.25);opacity:1}24%,70%{transform:none;opacity:1}100%{transform:translateY(-22px);opacity:0}}
 #hd .mus{display:none}@media(min-width:760px){#hd .mus{display:block}}
 @media(min-width:960px) and (orientation:landscape){.table{padding-bottom:8px}.table.poker{padding-bottom:6px}}
+@media(max-width:700px){#brf nav{flex-wrap:wrap}#brf nav [data-a=bskip]{order:3;flex:1 0 100%;min-height:44px;background:none;border-color:transparent;box-shadow:none;color:var(--soft)}}

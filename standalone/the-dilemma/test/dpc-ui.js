@@ -10,7 +10,7 @@ await Promise.all(ids.map(async id=>{const p=await b.newPage({viewport:{width:15
  try{
   if(BOTS!==11)await h.evaluate(n=>{const G=Host.state(),B=Object.values(G.players).filter(p=>p.bot);if(n<11)B.slice(n).forEach(p=>Engine.removePlayer(G,p.id));else for(let i=11;i<n;i++)Engine.addPlayer(G,['김하늘','이도윤','박서준','최지우','정예린','강민재','조수아'][i%7]+(i>17?i:''),true)},BOTS);
   if(process.env.TIME)await h.evaluate(t=>{const x=Host.state().set.times;for(const k in x)x[k]=t},+process.env.TIME);await shot('lobby');const next=()=>h.click('#bar [data-a=next]');const st=()=>h.evaluate(()=>{const G=Host.state();return{p:G.phase,r:G.round,b:G.beat,pr:G.practice,t:Engine.timed(G),last:G.last}});
-  if(!FAST){await next();let x=await st();while(x.p==='brief'){await w(1100);if(await s.locator('[data-a=quiz]').count())await s.locator('[data-a=quiz]').first().click();await w(250);await shot('brief'+x.b);await next();x=await st()}}else{await next();while(!await h.locator('[data-a=skip]').count())await h.click('#bar [data-a=next]');await h.click('[data-a=skip]')}
+  if(!FAST){await next();let x=await st();while(x.p==='brief'){await w(1100);if(await s.locator('[data-a=quiz]').count())await s.locator('[data-a=quiz]').first().click();await w(250);await shot('brief'+x.b);await next();x=await st()}}else{await next();await h.click('[data-a=skip]');await w(800);await h.click('[data-a=skip]')}
   let seen={},lim=Date.now()+(+process.env.LIM||150000),x,pk='';
   while((x=await st()).p!=='final'&&Date.now()<lim){const key=(x.pr?'P':'')+x.p+x.r;const want=x.r<=1||x.last;
    if(key!==pk){pk=key;await w(700);if(want)await shot(key+'-a')}
