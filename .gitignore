@@ -5,3 +5,4 @@ cloudflare/src/github-mirror.json
 cloudflare/src/github-snapshots.json
 cloudflare/src/direct-media.json
 node_modules/
+__pycache__/
