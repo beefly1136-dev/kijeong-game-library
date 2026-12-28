@@ -15,7 +15,7 @@
         bot: () => { const w = power(p) + (T.rnd() - .5) * .3, up = B.cur + 1 + T.int(Math.max(1, Math.ceil(B.cap * (w > .8 ? .35 : .15)))); if (up <= B.cap && w > .62 && T.rnd() < .5 && g < T.n * 2) return { k: 'raise', v: up }; if (up <= B.cap && T.rnd() < .06 && g < T.n) return { k: 'raise', v: up }; if (B.cur > B.paid[p] && w < .3 + .3 * (B.cur - B.paid[p]) / Math.max(1, S.c[p])) return { k: 'fold' }; return { k: 'call' }; }
       }))[p];
       acted.add(p); if (a.k === 'fold') { S.live = S.live.filter(x => x !== p); S.act[p] = '포기'; T.say(`${T.nm(p)} 포기`); }
-      else { const to = a.k === 'raise' ? a.v : B.cur, d = to - B.paid[p]; S.act[p] = a.k === 'raise' ? `${to}개로 올림` : d ? '받음' : '체크'; if (a.k === 'raise') B.cur = to; B.paid[p] = to; S.c[p] -= d; S.pot += d; T.say(`${T.nm(p)} ${S.act[p]}`); }
+      else { const to = a.k === 'raise' ? a.v : B.cur, d = to - B.paid[p]; S.act[p] = a.k === 'raise' ? `${to}개로 올림` : d ? '받음' : '체크'; if (a.k === 'raise') B.cur = to; B.paid[p] = to; S.c[p] -= d; S.pot += d; if (d) S.pl.push([p, d]); T.say(`${T.nm(p)} ${S.act[p]}`); }
       i = (i + 1) % T.n;
     }
     S.b = null;
@@ -31,7 +31,7 @@
   function split(T, who, pot, lead) { const S = T.S, q = Math.floor(pot / who.length); let r = pot - q * who.length; const o = cw(T, lead).filter(i => who.includes(i)); for (const i of o) { S.c[i] += q + (r-- > 0 ? 1 : 0); } }
   const chipSeat = (T, j) => { const S = T.S; return !S.c ? '' : S.gone.includes(j) ? S.safe && S.safe.includes(j) ? '생존' : '탈락' : `칩 ${S.c[j]}${S.act[j] ? `, ${S.act[j]}` : ''}`; };
   const alive = (T, S) => range(T.n).filter(i => !S.gone.includes(i)), nextAlive = (T, S, i) => { do i = (i + 1) % T.n; while (S.gone.includes(i)); return i; };
-  const anteAll = (T, S, ante) => { S.pot = 0; for (const i of S.live) { const a = Math.min(ante, S.c[i]); S.c[i] -= a; S.pot += a; } };
+  const anteAll = (T, S, ante) => { S.pot = 0; S.pl = []; for (const i of S.live) { const a = Math.min(ante, S.c[i]); S.c[i] -= a; S.pot += a; S.pl.push([i, a]); } };
 
   /* ---------- 기억 포커 ---------- */
   const PV = v => ({ 11: 'J', 12: 'Q', 13: 'K', 14: 'A' })[v] || v;
@@ -59,10 +59,25 @@
     tap: { pick: (U, a) => { const m = U.ui.m, i = m.indexOf(+a); if (i >= 0) m.splice(i, 1); else { if (m.length > 1) m.shift(); m.push(+a); } } }
   });
 
+  /* ---------- 포커 테이블 ----------
+     나를 아래 가운데에 앉히고 시계 방향으로 둘러앉힌다. 구경하는 화면에서는 첫 자리가 아래로 온다.
+     v.pl은 이번 판에 누가 언제 몇 개를 걸었는지 적은 목록이다. 그대로 칩이 되어 날아간다. */
+  const waits = U => `<p class="hint">${U.wait.length ? U.nm(U.wait[0]) + '의 차례입니다.' : ''}</p>`, tableV = S => ({ pl: S.pl || [], cs: S.c, act: S.act, gone: S.gone, safe: S.safe || [], round: S.round, lead: S.lead });
+  function pokerTable(U, o) {
+    const v = U.v, N = U.n, P = PK.spread(N, 1.5), at = j => P[(j - Math.max(0, U.me) + N) % N], R = 'r' + v.round, order = Object.keys(o.H).map(Number), H = o.H, turnA = (p, a) => [Math.round((p[0] * Math.cos(a) - p[1] * Math.sin(a)) * 1000) / 1000, Math.round((p[0] * Math.sin(a) + p[1] * Math.cos(a)) * 1000) / 1000];
+    const cards = order.map((j, q) => {
+      const c = H[j], me = j === U.me, w = me ? Math.min(1.06, 4.4 / c.length) : c.length > 4 ? 2.6 / c.length : .8, muck = !v.live.includes(j) && !me;
+      return c.map((x, k) => PK.card(`${R}-${j}-${k}`, muck ? PK.DECK : at(j), muck ? 1 : me ? .62 : .64, { t: x.t, up: x.up && !muck, c: (muck ? 'muck' : '') + (x.open ? ' open' : '') + (me ? ' my' : '') + (x.sel ? ' sel' : '') + (me && !v.live.includes(j) || o.dim && o.dim(j) ? ' dim' : ''), ox: muck ? 0 : (k - (c.length - 1) / 2) * w, oy: !muck && x.open ? me ? -.12 : -at(j)[1] * .16 : 0, z: k, neat: me, d: k < o.H[order[0]].length && k < 3 ? (k * order.length + q) * 90 : 0, tag: x.btn ? 'button' : 'i', at: x.btn ? ` ${x.btn} aria-label="${x.t}"` : '' })).join('');
+    }).join('');
+    let i = 0; const L = []; v.pl.forEach(([j, n], e) => PK.den(n).forEach((d, k) => L.push({ k: `${R}p${e}-${k}`, v: d, p: at(j), d: e < order.length ? e * 110 + k * 90 : k * 110, to: v.win.length ? at(v.win[i++ % v.win.length]) : null })));
+    const seats = range(N, j => { const S = U.seat(j) || {}, out = v.gone.includes(j), safe = v.safe.includes(j), T = o.text(j), bet = v.b && v.b.paid[j]; return PK.seat('s' + j, at(j), 1.08, { c: `${U.wait.includes(j) ? 'on' : ''}${v.win.includes(j) ? ' win' : ''}${safe ? ' safe' : out || !v.live.includes(j) || S.a ? ' off' : ''}${j === U.me ? ' me' : ''}${at(j)[1] < -.5 ? ' far' : ''}${o.bad && o.bad(j) ? ' bad' : ''}`, i: U.esc([...(S.n || '')][0] || ''), n: `${U.nm(j)}${j === U.me ? '<em>나</em>' : ''}`, t: safe ? '생존' : out ? '탈락' : S.a ? '연결 끊김' : `칩 ${v.cs[j]}`, h: T || (!out && v.act[j]) ? `<strong class="sy">${T || v.act[j]}</strong>` : '' }) + (out ? '' : PK.stand('k' + j, turnA(at(j), j === U.me || at(j)[1] > .95 ? N > 4 ? -.6 : -.85 : -.4), .8, v.cs[j])) + (v.lead === j && !out ? PK.puck(turnA(at(j), at(j)[1] > .95 ? N > 4 ? .6 : .85 : .36), .82) : ''); }).join('');
+    return PK.table(`${PK.deck}${o.mid || ''}${PK.pile(L, { w: 1.7, h: 1.6 })}${v.pot && !v.win.length ? `<div class="potl" data-k="pot">걸린 칩<b>${v.pot}</b></div>` : ''}${cards}${seats}`, o.c);
+  }
+
   /* ---------- HIT, STAY ---------- */
   const HDECK = [[7, 1], [6, 2], [5, 3], [4, 4], [3, 5], [2, 6], [1, 7], [-1, 7]].flatMap(([v, n]) => Array(n).fill(v)), neg = v => v < 0 ? '−' + -v : v;
   DP.add({
-    id: 'hitstay', name: 'HIT, STAY', line: '한계를 넘지 말고 끝까지 올려라', min: 4, max: 6,
+    id: 'hitstay', table: true, name: 'HIT, STAY', line: '한계를 넘지 말고 끝까지 올려라', min: 4, max: 6,
     opts: [{ k: 'chips', t: '시작 칩', v: [[20, '20개'], [30, '30개'], [50, '50개']], d: 30 }, { k: 'step', t: '기본 베팅 오르는 때', v: [[3, '3라운드마다'], [5, '5라운드마다'], [10, '10라운드마다']], d: 10 }],
     rules: [['한계 숫자', '라운드마다 5부터 12 사이의 한계 숫자가 정해진다'], ['카드 세 장', '받은 카드 세 장 가운데 하나를 공개하고 베팅한다'], ['HIT 또는 STAY', '한 장 더 받으려면 HIT, 멈추려면 STAY. 더 받은 카드는 모두에게 보인다'], ['승부', '한 번 더 베팅한 뒤 공개한다. 한계를 넘지 않고 합이 가장 큰 사람이 칩을 모두 가져간다'], ['끝', '칩을 모두 잃은 순서대로 탈락한다']],
     * play(T) {
@@ -81,17 +96,19 @@
       const al = alive(T, S); return ranks(N, i => al.includes(i) ? S.c[i] : -1).filter(g => al.includes(g[0])).concat(outRank(S));
     },
     seat: chipSeat,
-    view: (T, i) => { const S = T.S; return { lim: S.lim, pot: S.pot, b: betView(S), round: S.round, live: S.live, win: S.win, show: S.show, h: Object.fromEntries(Object.entries(S.h).map(([j, c]) => [j, c.map((x, k) => +j === i || (S.show && S.live.includes(+j)) || (S.up[j] || []).includes(k) ? x : null)])), up: S.up[i] || [] }; },
+    view: (T, i) => { const S = T.S; return { lim: S.lim, pot: S.pot, ...tableV(S), b: betView(S), live: S.live, win: S.win, show: S.show, h: Object.fromEntries(Object.entries(S.h).map(([j, c]) => [j, c.map((x, k) => +j === i || (S.show && S.live.includes(+j)) || (S.up[j] || []).includes(k) ? x : null)])), up: S.up[i] || [] }; },
     draw(U) {
-      const v = U.v, u = U.ui, my = v.h[U.me], row = j => { const c = v.h[j], s = c.every(x => x !== null) ? sum(c) : null; return `<li class="${v.live.includes(j) ? '' : 'off'}${v.win.includes(j) ? ' win' : ''}"><span>${U.nm(j)}</span><div>${c.map(x => K.cd(x === null ? '' : neg(x), x === null ? 'back' : 'num')).join('')}</div><b class="${s !== null && s > v.lim ? 'over' : ''}">${s !== null ? neg(s) : ''}</b></li>`; };
-      return `<div class="lim"><div class="plq"><span>한계</span><b>${v.lim || ''}</b></div>${potLine(v)}</div><ul class="hands">${Object.keys(v.h).map(Number).filter(j => j !== U.me).map(row).join('')}</ul>` + (my ? `<div class="mine"><div class="cards">${my.map((x, k) => U.k === 'reveal' && U.can ? `<button class="cd num${u.c === k ? ' on' : ''}" data-ui="set" data-v="c|${k}">${neg(x)}</button>` : K.cd(neg(x), 'num' + (v.up.includes(k) ? ' open' : ''))).join('')}</div><p>합 <b class="${sum(my) > v.lim ? 'over' : ''}">${neg(sum(my))}</b></p></div>` : '') + (U.k === 'reveal' ? U.can ? K.do(u.c == null ? '공개할 카드를 고르세요' : '이 카드를 공개', u.c == null ? null : +u.c, 'go', u.c == null) : '' : U.k === 'hit' ? U.can ? `<div class="row">${K.do('HIT, 한 장 더', 'hit', 'go')}${K.do('STAY, 멈춘다', 'stay')}</div>` : `<p class="hint">${U.wait.length ? U.nm(U.wait[0]) + '의 차례입니다.' : ''}</p>` : betUI(U));
+      const v = U.v, u = U.ui, my = v.h[U.me], pick = U.k === 'reveal' && U.can, tot = c => c && c.length && c.every(x => x !== null) ? sum(c) : null, H = {};
+      for (const j of Object.keys(v.h).map(Number)) { const me = j === U.me, c = v.h[j]; H[j] = c.map((x, k) => ({ t: x === null ? '' : neg(x), up: x !== null, open: me ? v.up.includes(k) : !v.show && x !== null, btn: me && pick ? `data-ui="set" data-v="c|${k}"` : '', sel: me && pick && +u.c === k && u.c != null })); }
+      const mt = tot(my), act = U.k === 'reveal' ? U.can ? K.do(u.c == null ? '공개할 카드를 고르세요' : '이 카드를 공개', u.c == null ? null : +u.c, 'go', u.c == null) : '' : U.k === 'hit' ? U.can ? `<div class="row">${K.do('HIT, 한 장 더', 'hit', 'go')}${K.do('STAY, 멈춘다', 'stay')}</div>` : waits(U) : betUI(U);
+      return pokerTable(U, { H, first: U.k === 'reveal', mid: v.lim ? PK.sign(v.lim) : '', text: j => { const t = tot(v.h[j]); return v.show && t !== null && v.live.includes(j) ? `합 ${neg(t)}${t > v.lim ? ', 넘음' : ''}` : ''; }, bad: j => v.show && tot(v.h[j]) > v.lim }) + `<div class="hand">${my ? `<p class="mysum">내 합 <b class="${mt > v.lim ? 'over' : ''}">${neg(mt)}</b></p>` : ''}${act}</div>`;
     }
   });
 
   /* ---------- 저격 홀덤 ---------- */
   const TW = 75, hname = h => `${h[1]} ${Hands.SN[h[0]]}`;
   DP.add({
-    id: 'sniper', name: '저격 홀덤', line: '상대의 조합을 맞혀 떨어뜨려라', min: 4, max: 6,
+    id: 'sniper', table: true, name: '저격 홀덤', line: '상대의 조합을 맞혀 떨어뜨려라', min: 4, max: 6,
     opts: [{ k: 'chips', t: '시작 칩', v: [[40, '40개'], [50, '50개'], [60, '60개']], d: 60 }, { k: 'step', t: '기본 베팅 오르는 때', v: [[3, '3라운드마다'], [5, '5라운드마다'], [10, '10라운드마다']], d: 10 }],
     rules: [['카드', '1부터 10까지 네 벌을 쓴다. 두 장을 받고 공유 카드 두 장이 공개된다'], ['베팅', '베팅한 뒤 공유 카드가 두 장 더 공개되고 한 번 더 베팅한다'], ['조합', '포카드, 풀 하우스, 스트레이트, 트리플, 투 페어, 원 페어, 하이 카드 순으로 높다'], ['저격', '차례대로 조합 하나를 지목한다. 그 조합을 가진 사람은 가장 낮은 순위가 된다'], ['생존', `칩 ${TW}개를 모으면 내고 순위를 확정한다. 남은 칩은 다른 사람에게 나눠 준다`]],
     * play(T) {
@@ -117,12 +134,14 @@
       const al = alive(T, S); return win.concat(ranks(N, i => al.includes(i) ? S.c[i] : -1).filter(g => al.includes(g[0])), outRank(S));
     },
     seat: chipSeat,
-    view: (T, i) => { const S = T.S; return { pot: S.pot, b: betView(S), bd: S.bd, live: S.live, sn: S.sn.map(s => [hname(s), s[2]]), taken: S.sn.map(s => [s[0], s[1]]), h: S.h[i] || null, best: S.h[i] && S.bd.length === 4 ? hname(Hands.best(S.h[i].concat(S.bd))) : '', all: S.show ? S.live.map(j => [j, S.h[j], S.res[j].t, S.res[j].hit]) : null, win: S.win, rest: S.rest || 0, c: U_c(S, i) }; },
+    view: (T, i) => { const S = T.S; return { ...tableV(S), show: S.show, pot: S.pot, b: betView(S), bd: S.bd, live: S.live, sn: S.sn.map(s => [hname(s), s[2]]), taken: S.sn.map(s => [s[0], s[1]]), h: S.h[i] || null, best: S.h[i] && S.bd.length === 4 ? hname(Hands.best(S.h[i].concat(S.bd))) : '', all: S.show ? S.live.map(j => [j, S.h[j], S.res[j].t, S.res[j].hit]) : null, win: S.win, rest: S.rest || 0, c: U_c(S, i) }; },
     draw(U) {
-      const v = U.v, u = U.ui, slot = range(4, k => v.bd[k] ? K.cd(v.bd[k], 'num') : K.cd('', 'back')).join(''); let act = '';
+      const v = U.v, u = U.ui, all = {}; let act = ''; for (const x of v.all || []) all[x[0]] = x;
       if (U.k === 'snipe') { if (U.can) { u.a = u.a == null ? 1 : +u.a; const tk = n => v.taken.some(t => t[0] === u.a && t[1] === n); act = `<p class="hint">어떤 조합을 저격할까요</p><div class="chipset">${Hands.SN.map((t, i) => K.ui(t, 'set', 'a|' + i, u.a === i ? 'on' : '')).reverse().join('')}</div><div class="chipset ten">${range(10, i => K.ui(i + 1, 'set', 'n|' + (i + 1), +u.n === i + 1 ? 'on' : '', tk(i + 1))).join('')}</div><div class="row">${K.do(u.n ? `${u.n} ${Hands.SN[u.a]} 저격` : '숫자를 고르세요', [u.a, +u.n], 'go', !u.n || tk(+u.n))}${K.do('저격하지 않기', 'no')}</div>`; } else act = `<p class="hint">${U.wait.length ? U.nm(U.wait[0]) + '이 저격할 조합을 고릅니다.' : ''}</p>`; }
       else if (U.k === 'give' && U.can) { u.g = u.g || {}; const used = sum(Object.values(u.g)); act = `<p class="hint">남은 칩 ${v.rest - used}개를 나눠 줄 수 있습니다.</p>${v.c.map(([j, c]) => `<div class="step"><span>${U.nm(j)}, ${c}개</span>${K.ui('−', 'give', j + '|-1', 'sq')}<b>${u.g[j] || 0}</b>${K.ui('+', 'give', j + '|1', 'sq')}</div>`).join('')}${K.do('이대로 나눠 주기', u.g, 'go')}`; } else act = betUI(U);
-      return `<div class="shared">${slot}</div>${potLine(v)}${v.sn.length ? `<ul class="snl">${v.sn.map(([t, j]) => `<li><b>${t}</b><span>${U.nm(j)}</span></li>`).join('')}</ul>` : ''}` + (v.all ? `<ul class="hands">${v.all.map(([j, h, t, hit]) => `<li class="${v.win.includes(j) ? 'win' : ''}${hit ? ' off' : ''}"><span>${U.nm(j)}</span><div>${h.map(x => K.cd(x, 'num')).join('')}</div><b>${t}${hit ? ', 저격당함' : ''}</b></li>`).join('')}</ul>` : v.h ? `<div class="mine"><div class="cards">${v.h.map(x => K.cd(x, 'num')).join('')}</div>${v.best ? `<p>지금 조합 <b>${v.best}</b></p>` : ''}</div>` : '') + act;
+      const H = {}; for (let j = 0; j < U.n; j++) { const c = j === U.me ? v.h : all[j] ? all[j][1] : v.live.includes(j) ? [null, null] : null; if (c) H[j] = c.map(x => ({ t: x === null ? '' : x, up: x !== null })); }
+      const mid = v.bd.map((x, k) => PK.card(`r${v.round}b${k}`, [0, 'var(--cs)'], 1, { t: x, up: true, c: 'com', ox: (k - 1.5) * 1.1, z: k, neat: 1, d: k < 2 ? 900 + k * 160 : (k - 2) * 160 })).join('') + (v.bd.length < 4 ? range(4 - v.bd.length, k => `<div class="spot" data-k="q${k + v.bd.length}" style="--c:0;--s:var(--cs);--f:1;--ox:${(k + v.bd.length - 1.5) * 1.1}"></div>`).join('') : '');
+      return pokerTable(U, { H, mid, text: j => all[j] ? all[j][2] + (all[j][3] ? '<small>저격당함</small>' : '') : '', bad: j => all[j] && all[j][3], dim: j => all[j] && all[j][3], c: 'five' }) + `<div class="hand">${v.sn.length ? `<ul class="snl">${v.sn.map(([t, j]) => `<li><b>${t}</b><span>${U.nm(j)}</span></li>`).join('')}</ul>` : ''}${v.best && !v.show ? `<p class="mysum">지금 조합 <b class="w">${v.best}</b></p>` : ''}${act}</div>`;
     },
     tap: { give: (U, a) => { const [j, d] = a.split('|').map(Number), u = U.ui, c = U.v.c.find(x => x[0] === j)[1], used = sum(Object.values(u.g)), n = (u.g[j] || 0) + d; if (n >= 0 && (d < 0 || used < U.v.rest) && c + n < TW) u.g[j] = n; } }
   });

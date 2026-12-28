@@ -25,14 +25,14 @@
   /* ---------- 판 하나를 그리는 화면 ----------
      V 받은 상태, ui 이 기기에서만 쓰는 고르는 중인 값. ui는 단계가 바뀌면 비운다. */
   const P = { V: null, ui: {}, seq: -1, at: 0, act: null, again: null, tail: null };
-  function U() { const V = P.V, v = V.v; return { me: V.me, n: V.n, k: V.k, can: V.mine && !V.paused, wait: V.wait, ui: P.ui, v, esc, nm: i => V.seats[i] ? esc(V.seats[i].n) : '', act: P.act }; }
+  function U() { const V = P.V, v = V.v; return { me: V.me, n: V.n, k: V.k, can: V.mine && !V.paused, wait: V.wait, ui: P.ui, v, esc, nm: i => V.seats[i] ? esc(V.seats[i].n) : '', seat: i => V.seats[i], act: P.act }; }
   const left = () => { const V = P.V; return !V || V.paused ? V ? V.left : 0 : Math.max(0, V.left - (now() - P.at)); }, clock = ms => { const s = Math.ceil(ms / 1000); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
   function show(V) {
     const o = P.V; P.V = V; P.at = now(); const sameQ = o && (def.keep || def.kind === 'race') && JSON.stringify(o.v.q || o.v.C || o.v.grid || 0) === JSON.stringify(V.v.q || V.v.C || V.v.grid || 0);
     if (V.seq !== P.seq) { P.seq = V.seq; if (!sameQ) P.ui = {}; } if (o && o.v && V.v.lock) V.v.lockAt = now() + V.v.lock;
     if (V.over && !(o && o.over)) FX[V.me >= 0 && V.over[0].includes(V.me) ? 'good' : 'pop'](); else if (V.big && (!o || !o.big || o.big.h !== V.big.h)) FX[V.big.tone === 'good' ? 'good' : V.big.tone === 'bad' ? 'bad' : 'pop'](); else if (V.mine && !V.show && !(o && o.mine && o.seq === V.seq)) FX.turn(); draw();
   }
-  function shell() { $('#app').innerHTML = `<div class="table"><header id="hd"></header><div id="bar"><i></i></div><ul id="seats"></ul><div id="note" aria-live="polite"></div><div class="frame"><div id="bd" class="bd"></div></div><form id="ty" hidden><label><span></span><input autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="11"></label><button class="go"></button><p role="alert"></p></form><div id="tail"></div></div><div id="pop" aria-hidden="true"></div>`; $('#ty').onsubmit = say; }
+  function shell() { $('#app').innerHTML = `<div class="table${def.table ? ' poker' : ''}"><header id="hd"></header><div id="bar"><i></i></div><ul id="seats"></ul><div id="note" aria-live="polite"></div><div class="frame"><div id="bd" class="bd"></div></div><form id="ty" hidden><label><span></span><input autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="11"></label><button class="go"></button><p role="alert"></p></form><div id="tail"></div></div><div id="pop" aria-hidden="true"></div>`; $('#ty').onsubmit = say; }
   function draw() {
     if (!P.V) return; if (!$('#bd')) shell(); const V = P.V, u = U(), f = document.activeElement, key = f && f.dataset && (f.dataset.ui || f.dataset.do) ? [f.dataset.ui, f.dataset.v, f.dataset.do] : null;
     if (V.v.lock) V.v.lock = Math.max(0, V.v.lockAt ? V.v.lockAt - now() : V.v.lock);
@@ -67,7 +67,7 @@
   function speak() { hush(); if (!B.on || !B.o.voice || !snd || cfg.dub === false) return; voice = clip(`${def.id}-${B.L[B.i]}`); const p = voice.play(); if (p) p.catch(() => {}); if (B.L[B.i + 1] != null) clip(`${def.id}-${B.L[B.i + 1]}`); }
   function brief(L, i, o) { B.on = true; B.L = L; B.i = i; B.o = o; scene(); }
   function closeBrief() { if (!B.on) return; B.on = false; B.t.forEach(clearTimeout); B.t = []; hush(); $('#brf').hidden = true; $('#brf').innerHTML = ''; }
-  const uf = f => ({ me: f.me, n: f.n, k: f.k, can: f.mine, wait: f.wait, ui: f.ui, v: f.v, esc, nm: i => f.seats[i] ? esc(f.seats[i].n) : '', act: () => {} });
+  const uf = f => ({ me: f.me, n: f.n, k: f.k, can: f.mine, wait: f.wait, ui: f.ui, v: f.v, esc, nm: i => f.seats[i] ? esc(f.seats[i].n) : '', seat: i => f.seats[i], act: () => {} });
   function scene() {
     const e = $('#brf'), L = B.L, id = L[B.i], b = Brief[def.id][id], F = BriefData[def.id][id].map(f => JSON.parse(JSON.stringify(f))), end = B.i === L.length - 1, o = B.o; e.hidden = false; B.t.forEach(clearTimeout); B.t = [];
     e.innerHTML = `<header><b>${def.name}</b><span>규칙 설명</span>${o.voice ? `<button data-a="snd">소리 ${snd ? '끄기' : '켜기'}</button>` : ''}${QR}${o.quit ? `<button data-a="bquit">${o.quit}</button>` : ''}</header><div class="stg"><div class="cam"><div class="frame"><div class="bd"></div></div></div></div><section><i class="dots">${L.map((_, k) => `<u class="${k < B.i ? 'was' : k === B.i ? 'on' : ''}"></u>`).join('')}</i><div class="say"><h1>${b.h}</h1><p>${b.p.split(/(?<=\.) /).map(x => `<span>${x}</span>`).join(' ')}</p></div>${o.nav ? `<nav><button data-a="bprev"${B.i ? '' : ' disabled'}>이전 설명</button><button class="go" data-a="bnext">${end ? o.last : '다음 설명'}</button></nav>` : `<p class="hint">진행자가 넘기면 다음 설명이 나옵니다. ${B.i + 1} / ${L.length}</p>`}</section>`;
@@ -86,6 +86,7 @@
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (B.on && B.fit) B.fit(); }, 150); });
   const move = d => { if (!B.on || !B.o.nav) return; const i = B.i + d; if (i < 0) return; if (i >= B.L.length) { const f = B.o.end; closeBrief(); return f(); } B.i = i; scene(); if (B.o.move) B.o.move(); };
   addEventListener('keydown', e => { if (!B.on || !B.o.nav || !$('#sheet').hidden) return; if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); if (B.i < B.L.length - 1) move(1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); move(-1); } });
+  if (window.PK) PK.on = () => snd;
   K.tap = (k, v) => { if (!P.V || P.V.over || B.on) return; const f = (def.tap || {})[k]; if (f) { f(U(), String(v)); FX.tap(); draw(); } };
   const rules = () => `<div class="rule"><div class="pic" style="background-image:url(img/${def.id}.webp)"></div><h2>${def.line}</h2></div>`, reB = () => { const V = P.V; brief(beats(V ? V.n : set.size, setO()), 0, { nav: true, voice: role === 'solo', last: '닫기', quit: '닫기', end: () => {}, leave: () => {} }); };
   Object.assign(acts, { rules: () => sheet(`<h1>${def.name}</h1><dl>${def.rules.map(([t, s]) => `<dt>${t}</dt><dd>${s}.</dd>`).join('')}</dl><div class="row"><button class="go" data-a="close">닫기</button><button data-a="reb">그림으로 다시 보기</button></div>`), close: () => sheet(''), snd: () => { snd = !snd; LS.set('dpsnd', snd); wake(); if (snd) setTimeout(FX.turn, 60); if (B.on) { const b = $('#brf [data-a=snd]'); if (b) b.textContent = `소리 ${snd ? '끄기' : '켜기'}`; speak(); } else if ($('#hd')) { draw(); } else menu(); }, reb: () => { sheet(''); reB(); }, bprev: () => move(-1), bnext: () => move(1), bquit: () => { const f = B.o.leave; closeBrief(); f(); }, full: () => { try { parent.Hub.full(); } catch (_) {} }, qr: () => { try { parent.Hub.qr(); } catch (_) {} } });

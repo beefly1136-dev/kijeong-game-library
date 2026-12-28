@@ -59,3 +59,5 @@
 .hsw.sm span,.hsw.xs span{grid-row:1;grid-column:2}
 /* 학생 기기: 한 화면에 다 들어오게 */
 .felt .conds{gap:5px}.felt .conds li{padding-top:6px;padding-bottom:6px;font-size:1rem;line-height:1.35}.felt .deck26{gap:5px}.felt .deck26 .k{padding:3px 2px 2px}.felt .deck26 b{font-size:1.1rem}.felt .deck26 svg.ci{width:40%}.felt .slots b{height:52px}.felt .grid{max-width:min(calc(100% - 14px),39dvh)}.felt .cube{max-width:min(100%,38dvh)}
+.tvt{position:absolute;inset:14px 0 0}.tv.pkr .tvh{z-index:3;top:64px;right:auto;max-width:330px}.tv.pkr .tvh h1{font-size:34px}.tv.pkr .tvh p{font-size:21px}
+.mysum{text-align:center;color:var(--soft)}.mysum b{font:900 1.8rem/1 var(--dsp);color:#FFDB87;margin-left:.2em;vertical-align:-.1em}.mysum b.over{color:var(--red)}.felt .bd:has(.pk.one){gap:10px}.felt:has(.pk.one){padding:0}.felt:has(.pk.one) .bd>*:not(.pk){margin-inline:2px}
