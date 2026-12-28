@@ -149,7 +149,7 @@
     if (P === 'lobby') {
       const n = E.active(G).length;
       if (solo) say('hero', `<div class="name"><h1>한계 수심</h1><p>오른쪽 학생 기기로 직접 해 보세요.</p></div>`);
-      else { if (last.link !== link()) { last.link = link(); const q = qrcode(0, 'M'); q.addData(last.link); q.make(); last.qr = q.createDataURL(8, 0); } say('hero', `<div class="lobby"><div class="name"><h1>한계 수심</h1><p>${n ? `${n}명이 들어왔습니다` : '기기로 들어오세요'}</p></div><div class="qr"><img src="${last.qr}" alt="입장 QR 코드"><b>${room}</b><small>${esc((window.HUB && HUB.site || location.host + location.pathname).replace(/\/(index\.html)?$/, ''))}</small></div></div>`); }
+      else { if (last.link !== link()) { last.link = link(); const q = qrcode(0, 'M'); q.addData(last.link); q.make(); last.qr = q.createDataURL(8, 0); } say('hero', `<div class="lobby"><div class="name"><h1>한계 수심</h1><p>${n ? `${n}명이 들어왔습니다` : '기기로 들어오세요'}</p><ul id="who" class="${n > 40 ? 'xs' : n > 24 ? 'sm' : n > 12 ? 'md' : ''}" aria-label="들어온 학생">${E.active(G).map(p => `<li>${esc(p.name)}</li>`).join('')}</ul></div><div class="qr"><img src="${last.qr}" alt="입장 QR 코드"><b>${room}</b><small>${esc((window.HUB && HUB.site || location.host + location.pathname).replace(/\/(index\.html)?$/, ''))}</small></div></div>`); }
     } else if (P === 'brief') { if (last.fresh) { last.fresh = false; brief(); } }
     else if (P === 'pdone') say('hero', line('이제 진짜입니다', '모두 0코인에서 다시 시작합니다.'), 'beat');
     else if (P === 'talk') { dive($('#dive')).set(G.depth); say('inside', G.mid ? line(`수심 ${G.depth}, 다시 교환하세요`, '먼저 올라온 사람도 참여합니다.') : line('단서를 교환하세요', G.last ? '마지막 라운드입니다. 코인과 보물이 두 배입니다.' : '그대로 말할지, 지어낼지 정하세요.'), 'sonar'); }

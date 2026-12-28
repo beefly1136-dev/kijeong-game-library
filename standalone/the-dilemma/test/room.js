@@ -24,6 +24,7 @@ for(const g of ONLY){
  await T.click(`[data-v="${g}"]`);await until(`${g}: 모두 저절로 들어간다`,async()=>await joined()===N);await w(400);if(g===ONLY[0])ok('게임으로 넘어가도 전체 화면이 그대로다',await isT()&&await isS());
  for(const [p,n] of [[T,'선생님'],[st[0],'학생']]){const f=p===T?G():sf(p);if(await p.evaluate(()=>!!document.fullscreenElement)){await f.click('[data-a=full]');await until(`${g} ${n}: 전체 화면 끄기`,async()=>!await p.evaluate(()=>!!document.fullscreenElement))}await fs1(p,f,`${g} ${n}`)}
  await w(500);await shot(T,g+'-lobby');await shot(st[0],g+'-stu-lobby');
+ ok(`${g}: 시작 대기 화면에 들어온 닉네임이 모두 보인다`,await ev(()=>[...document.querySelectorAll('#who li')].map(e=>e.textContent).sort().join())===nm.slice(0,N).sort().join());
  const names=await ev(()=>Object.values(Host.state().players).map(p=>p.name).sort().join());ok(`${g}: 이름이 그대로다`,names===nm.slice(0,N).sort().join());ok(`${g}: 방 번호가 그대로다`,(await G().innerText('body')).includes(room));
  await next();await w(500);ok(`${g}: 설명이 시작된다`,await ev(()=>Host.state().phase)==='brief');await shot(T,g+'-brief');await next();await w(200);await G().click('[data-a=back]');ok(`${g}: 이전 설명`,await ev(()=>Host.state().beat)===0);await G().evaluate(()=>{Host.state().set.rounds=2});await G().click('[data-a=skip]');
  await until(`${g}: 학생 화면에 할 일이 나온다`,async()=>(await Promise.all(st.map(p=>sf(p).locator('#pm button').count()))).every(x=>x>0)||g==='lie-vault'&&(await Promise.all(st.map(p=>sf(p).locator('#pm button').count()))).some(x=>x>0));await shot(T,g+'-play');await shot(st[0],g+'-stu');
