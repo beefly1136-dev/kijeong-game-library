@@ -97,35 +97,38 @@
 
   /* ---------- 히든워드 ---------- */
   const clean = a => typeof a === 'string' ? (a.normalize('NFC').replace(/\s+/g, '').slice(0, 12).match(/^(?=.*[가-힣a-z0-9]).+$/i) || [''])[0] : '';
+  const GOAL = 95;
   DP.add({
     id: 'word', ai: true, name: '히든워드', line: '들키지 않게, 그러나 가깝게', min: 2, max: 6,
     opts: [{ k: 'ms', t: '힌트 시간', v: [[60, '1분'], [120, '2분']], d: 120 }],
-    rules: [['내 단어', '봉투에서 나온 명사 다섯 개 가운데 하나를 라운드마다 골라 숨긴다'], ['힌트', '출제자는 2분 안에 단어를 10개까지 말한다. 어떤 말이든 AI가 숨긴 단어와 얼마나 가까운지 재서 알려 준다. 95%를 넘으면 바로 끝난다. 정답이 들어간 말은 쓸 수 없다'], ['맞힌다', '나머지는 30초 안에 정답을 적어 함께 공개한다. 맞히면 1점이다'], ['아무도 못 맞히면', '출제자가 점수를 받고 다음 차로 간다. 3차까지 가며 1점, 2점, 3점으로 커진다'], ['2라운드', '모든 점수가 두 배다']],
+    rules: [['내 단어', '봉투에서 나온 명사 다섯 개 가운데 하나를 라운드마다 골라 숨긴다'], ['힌트', '출제자가 단어를 말하면 AI가 숨긴 단어와 얼마나 가까운지 재서 알려 준다. 95% 이상이 나올 때까지 힌트를 계속 준다. 정답이 들어간 말은 쓸 수 없다'], ['맞힌다', '나머지는 30초 안에 정답을 적어 함께 공개한다. 맞히면 1점이다'], ['아무도 못 맞히면', '출제자가 점수를 받는다. 95% 이상이 아직 나오지 않았으면 다음 차로 가서 힌트를 더 준다. 점수는 1점, 2점, 3점으로 커진다'], ['2라운드', '모든 점수가 두 배다']],
     * play(T) {
       const S = T.S, N = T.n; Object.assign(S, { pt: Array(N).fill(0), env: Words.envelopes(N, T.rnd), word: Array(N).fill(null), old: Array(N).fill(null), hints: [], stage: 0, who: null, ans: null }); const order = T.mix(range(N));
       for (let r = 0; r < 2; r++) {
         S.round = r + 1; S.who = null; S.hints = []; S.ans = null; T.say(`${r + 1}라운드, 숨길 단어를 고르세요`); const g = yield T.ask({ k: 'pick', ms: 60000, think: [2e3, 6e3], ok: (i, a) => S.env[i].includes(a) && a !== S.old[i], auto: i => S.env[i].find(w => w !== S.old[i]), bot: i => T.pick(S.env[i].filter(w => w !== S.old[i])) }); for (let i = 0; i < N; i++) { S.word[i] = g[i]; S.old[i] = g[i]; }
         for (const p of order) {
-          S.who = p; S.hints = []; const w = S.word[p], near = Words.near(w, 60); let solved = false; for (let st = 1; st <= 3 && !solved; st++) {
-            S.stage = st; S.ans = null; T.pop(`${st}차 힌트`, `출제자 ${T.nm(p)}`, ''); yield T.wait(2200); T.pop(''); T.say(`${T.nm(p)}이 힌트를 말합니다`); let n = 0, hi = 0;
-            yield T.ask({ k: 'hint', who: [p], ms: T.o.ms * 1000, think: [1800, 4200], ok: (_, a) => { if (a === 'stop') return n > 0; const x = clean(a); return x && !x.includes(w) && !S.hints.some(h => h[0] === x) && Words.sim(w, x) != null ? x : false; }, bot: () => n >= 3 + st && T.rnd() < .5 ? 'stop' : T.pick(near.slice(st < 2 ? 14 : 4, st < 2 ? 60 : 40)), on: (_, a) => { if (a === 'stop') return 'end'; const s = Words.sim(w, a); n++; hi = Math.max(hi, s); S.hints.push([a, s, st]); if (s >= 95 || n >= 10) return 'end'; } });
-            if (hi < 95) { const z = near.find(x => !S.hints.some(h => h[0] === x)); if (z && n >= 10) { S.hints.push([z, Words.sim(w, z), st]); T.say(`가장 가까운 단어 '${z}'가 공개되었습니다`); yield T.wait(2600); } }
+          /* 95% 이상인 힌트가 나올 때까지 힌트가 이어진다. 시간이 다 되면 가까운 단어를 하나 공개하고 맞힌 뒤, 95%가 아직이면 다음 차로 가서 힌트를 더 준다. 3차에도 시간이 다 되면 95% 이상인 단어를 공개한다 */
+          S.who = p; S.hints = []; const w = S.word[p], near = Words.near(w, 200), sims = near.map(x => [x, Words.sim(w, x)]), full = () => S.hints.some(h => h[1] >= GOAL), left = f => sims.filter(([x, s]) => !S.hints.some(h => h[0] === x) && f(s)); let solved = false; for (let st = 1; st <= 6 && !solved && !full(); st++) {
+            S.stage = st; S.ans = null; T.pop(`${st}차 힌트`, `출제자 ${T.nm(p)}`, ''); yield T.wait(2200); T.pop(''); T.say(`${GOAL}% 이상이 나올 때까지 힌트를 줍니다`); const len = 8 + T.int(5); let n = 0;
+            yield T.ask({ k: 'hint', who: [p], ms: T.o.ms * 1000, think: [2200, 4600], ok: (_, a) => { const x = clean(a); return x && !x.includes(w) && !S.hints.some(h => h[0] === x) && Words.sim(w, x) != null ? x : false; },
+              bot: () => { const goal = 42 + 53 * n / len, go = n >= len ? left(s => s >= GOAL) : [], L = go.length ? go : left(s => s < GOAL).map(x => [x[0], Math.abs(x[1] - goal)]).sort((a, b) => a[1] - b[1]).slice(0, 5); return L.length ? T.pick(L)[0] : Words.pick(T.rnd); }, on: (_, a) => { const s = Words.sim(w, a); n++; S.hints.push([a, s, st]); if (s >= GOAL) return 'end'; } });
+            if (!full()) { const z = left(s => st > 2 || s < GOAL)[0]; if (z) { S.hints.push([z[0], z[1], st]); T.say(`시간이 다 되어 가까운 단어 '${z[0]}'가 공개되었습니다`); yield T.wait(2600); } }
             T.say('정답을 적으세요'); const who = range(N).filter(i => i !== p), top = Math.max(...S.hints.map(h => h[1]), 0), a = yield T.ask({ k: 'guess', who, ms: 30000, think: [4e3, 14e3], ok: (i, a) => typeof a === 'string' && a.trim().length > 0 && a.length < 12 ? a.trim() : false, auto: () => '', bot: () => T.rnd() < (top - 40) / 90 ? w : T.pick(near.slice(0, 12)) });
-            S.ans = who.map(i => [i, a[i] || '', a[i] === w]); const hit = who.filter(i => a[i] === w), v = 1 + r; if (hit.length) { solved = true; for (const i of hit) S.pt[i] += st * v; } else S.pt[p] += st * v; T.pop(hit.length ? `정답 '${w}'` : '아무도 맞히지 못했습니다', hit.length ? `${hit.map(i => T.nm(i)).join(', ')} +${st * v}` : `${T.nm(p)} +${st * v}`, hit.length ? 'good' : ''); S.show = hit.length || st === 3 ? w : null; yield T.wait(6000); T.pop(''); S.show = null;
+            S.ans = who.map(i => [i, a[i] || '', a[i] === w]); const hit = who.filter(i => a[i] === w), v = (1 + r) * Math.min(st, 3); if (hit.length) { solved = true; for (const i of hit) S.pt[i] += v; } else S.pt[p] += v; T.pop(hit.length ? `정답 '${w}'` : '아무도 맞히지 못했습니다', hit.length ? `${hit.map(i => T.nm(i)).join(', ')} +${v}` : `${T.nm(p)} +${v}`, hit.length ? 'good' : ''); S.show = hit.length || full() || st === 6 ? w : null; yield T.wait(6000); T.pop(''); S.show = null;
           }
         }
       }
       return ranks(N, i => S.pt[i]);
     },
     /* 모르는 말이면 AI가 먼저 읽는다 */
-    pre: (T, i, a) => T.req && T.req.k === 'hint' && a !== 'stop' && clean(a) ? [clean(a), T.S.word[i]] : null,
+    pre: (T, i, a) => T.req && T.req.k === 'hint' && clean(a) ? [clean(a), T.S.word[i]] : null,
     seat: (T, j) => T.S.pt ? `${T.S.pt[j]}점${T.S.who === j ? ', 출제자' : ''}` : '',
     view: (T, i) => { const S = T.S; return { env: i >= 0 && S.who == null ? S.env[i] : null, old: i >= 0 ? S.who == null ? S.old[i] : null : null, my: S.word[i] || null, who: S.who, hints: S.hints, st: S.stage, r: S.round, ans: S.ans, show: S.show || null, miss: S.miss || null }; },
     draw(U) {
       const v = U.v, u = U.ui; if (v.who == null) return U.me < 0 || !U.can ? '<p class="hint">숨길 단어를 고르고 있습니다.</p>' : `<div class="env">${v.env.map(w => K.do(w, w, 'big' + (v.old === w ? ' gone' : ''), v.old === w)).join('')}</div><p class="hint">하나는 이번 라운드에, 다른 하나는 다음 라운드에 씁니다.</p>`;
-      const mine = v.who === U.me, bar = v.hints.map(([w, s, st]) => `<li${st === v.st ? '' : ' class="old"'}><span>${U.esc(w)}</span><i style="--p:${s}%"></i><b>${s}%</b></li>`).reverse().join('');
+      const mine = v.who === U.me, bar = v.hints.map(([w, s, st]) => `<li class="${s >= 95 ? 'top' : st === v.st ? '' : 'old'}"><span>${U.esc(w)}</span><i style="--p:${s}%"></i><b>${s}%</b></li>`).reverse().join('');
       const wait = U.k === 'hint' && U.can && u.sent && u.sent !== v.miss && !v.hints.some(h => h[0] === u.sent);
-      return `${mine ? `<p class="target">내 단어 <b>${v.my}</b></p>` : v.show ? `<p class="target">정답 <b>${v.show}</b></p>` : `<p class="target">${v.st}차, 맞히면 <b>${v.st * v.r}점</b></p>`}<p class="aih">AI가 잰 유사도</p><ul class="sims">${wait ? `<li class="wait"><span>${U.esc(u.sent)}</span><em>AI가 재고 있습니다</em></li>` : ''}${bar || (wait ? '' : '<li class="none">아직 힌트가 없습니다</li>')}</ul>${mine && v.miss ? `<p class="hint">'${U.esc(v.miss)}'은(는) 지금 잴 수 없습니다. 다른 말을 써 보세요.</p>` : ''}${v.ans ? `<ul class="hands">${v.ans.map(([i, w, ok]) => `<li class="${ok ? 'win' : ''}"><span>${U.nm(i)}</span><b>${U.esc(w) || '쓰지 못함'}</b></li>`).join('')}</ul>` : ''}${U.k === 'hint' && U.can ? K.do('힌트 그만 주기', 'stop', '', !v.hints.some(h => h[2] === v.st)) : U.k === 'hint' ? '<p class="hint">힌트를 보고 단어를 짐작해 보세요.</p>' : ''}`;
+      return `${mine ? `<p class="target">내 단어 <b>${v.my}</b></p>` : v.show ? `<p class="target">정답 <b>${v.show}</b></p>` : `<p class="target">${v.st}차, 맞히면 <b>${Math.min(v.st, 3) * v.r}점</b></p>`}<p class="aih">AI가 잰 유사도</p><ul class="sims">${wait ? `<li class="wait"><span>${U.esc(u.sent)}</span><em>AI가 재고 있습니다</em></li>` : ''}${bar || (wait ? '' : '<li class="none">아직 힌트가 없습니다</li>')}</ul>${mine && v.miss ? `<p class="hint">'${U.esc(v.miss)}'은(는) 지금 잴 수 없습니다. 다른 말을 써 보세요.</p>` : ''}${v.ans ? `<ul class="hands">${v.ans.map(([i, w, ok]) => `<li class="${ok ? 'win' : ''}"><span>${U.nm(i)}</span><b>${U.esc(w) || '쓰지 못함'}</b></li>`).join('')}</ul>` : ''}${U.k === 'hint' ? `<p class="hint">${v.hints.length ? `지금까지 가장 높은 유사도는 ${Math.max(...v.hints.map(h => h[1]))}%입니다. ` : ''}95% 이상이 나올 때까지 힌트가 이어집니다.</p>` : ''}`;
     },
     type(U) { return U.can && U.k === 'hint' ? { ph: '힌트로 말할 단어', b: '말하기', bad: '정답이 들어간 말이나 이미 쓴 말은 힌트로 쓸 수 없습니다.', norm: clean, ok: w => w && !w.includes(U.v.my) && !U.v.hints.some(h => h[0] === w) } : U.can && U.k === 'guess' ? { ph: '정답이라고 생각하는 단어', b: '내기', ok: w => w.length > 0 } : null; }
   });

@@ -17,7 +17,7 @@ for l in (l for f in SC.split(',') for l in open(f)):
         if a in at and isinstance(v, dict):
             for x, s in v.items():
                 x = x.strip()
-                if x != a and isinstance(s, (int, float)) and 0 <= s <= 100 and re.fullmatch('[가-힣A-Za-z0-9]{1,10}', x): R[a, x].append(s)
+                if x != a and not (d['k'][0] == 'G' and a in x) and isinstance(s, (int, float)) and 0 <= s <= 100 and re.fullmatch('[가-힣A-Za-z0-9]{1,10}', x): R[a, x].append(s)
 for a, x in list(R):
     if (x, a) in R and a < x: R[a, x] = R[x, a] = R[a, x] + R[x, a]
 KW = json.loads(open(DIR + '/kiwi-data.js').read().split('WordData=')[1].split(';\nif')[0]); assert KW['w'].split(' ') == W; KD = KW['d']; KQ = np.frombuffer(base64.b64decode(KW['v']), dtype=np.int8).reshape(-1, KD).astype(np.float32); KN = KQ / np.linalg.norm(KQ, axis=1, keepdims=True); DN = len(W)   # 뜻을 담는 것은 자료의 낱말까지. 점수표에만 나오는 말은 이름만 싣는다
@@ -37,6 +37,12 @@ for (a, x), s in R.items():
     i, j = at[a], at[x]; f = float(cur(i, j)); v = float(np.interp(np.mean(s), LX, LY))
     if i < DN and j < DN and v <= 15 and f <= 22: continue   # 표가 없어도 낮게 나오는 짝은 싣지 않는다
     g = .85 * v + .15 * f; tie[a].append((j, int(np.clip(round(max(g, 95) if np.mean(s) >= 98 else min(g, 94)), 1, 99))))
+# 히든워드는 95 이상이 나올 때까지 이어진다. 그런 말이 없는 정답은 가장 가까운 말을 95로 올린다
+up = 0
+for a in E:
+    L = [(s, j) for j, s in tie[a] if a not in W[j]]
+    if L and max(L)[0] < 95: b = max(L); up += 1; tie[a] = [(j, 95 if j == b[1] else s) for j, s in tie[a]]
+print('95로 올린 정답', up)
 t = bytearray(); n = 0
 for a in E:
     L = sorted(tie[a]); n += len(L); t += bytes((len(L) & 255, len(L) >> 8))

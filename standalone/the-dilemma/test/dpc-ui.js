@@ -1,6 +1,6 @@
 /* 반 전체용 게임을 혼자 체험하기로 열어 설명, 연습, 본 게임, 결과까지 눌러 본다: SHOTS=폴더 node test/dpc-ui.js <게임,...|all> [가상 학생 수] */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
-const root=path.join(__dirname,'..'),out=process.env.SHOTS,mt={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.mp3':'audio/mpeg'},ALL='roulette,hitstay,word,gradation,omok,cube,code,symmetry,flags'.split(',');
+const root=path.join(__dirname,'..'),out=process.env.SHOTS,mt={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.mp3':'audio/mpeg'},ALL='roulette,word,gradation,omok,cube,code,symmetry,flags'.split(',');
 const ids=(process.argv[2]||'all')==='all'?ALL:process.argv[2].split(','),BOTS=+process.argv[3]||11,FAST=!!process.env.FAST;
 http.createServer((q,r)=>{const u=new URL(q.url,'http://x');if(u.pathname==='/f'){r.writeHead(200,{'content-type':'text/html'});return r.end(`<body style="margin:0"><iframe name='${JSON.stringify({role:'solo',key:'dc-'+u.searchParams.get('g'),g:u.searchParams.get('g'),dub:0})}' src="/dpc/index.html" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>`)}
 fs.readFile(path.join(root,u.pathname),(e,d)=>{r.writeHead(e?404:200,{'content-type':mt[path.extname(u.pathname)]||'x/x'});r.end(d)})}).listen(0,async function(){

@@ -12,18 +12,18 @@
   DP.add({
     id: 'omok', name: '포인트 오목', line: '좋은 자리는 값을 치르고 산다', min: 2, max: 2,
     opts: [{ k: 'ms', t: '생각하는 시간', v: secs([60, 90]), d: 90 }],
-    rules: [['고른다', '번갈아 선택 플레이어가 되어 나란히 이어진 빈 점 세 개를 고른다'], ['건다', '라운드마다 10포인트를 받아 세 점에 나누어 건다. 한 점에 1포인트는 걸어야 한다'], ['놓는다', '더 많이 건 사람의 돌이 놓인다. 같으면 선택하지 않은 사람의 돌이다. 건 포인트는 공개되지 않는다'], ['이월', '남은 포인트는 절반만 다음 라운드로 넘어간다'], ['승부', '돌이 정확히 다섯 개 이어지면 이긴다. 여섯 개는 오목이 아니다']],
+    rules: [['선공과 후공', '라운드마다 번갈아 선공이 된다. 선공만 나란히 이어진 빈 점 세 개를 고르고, 후공은 자리에 관여할 수 없다'], ['건다', '라운드마다 10포인트를 받아 세 점에 나누어 건다. 한 점에 1포인트는 걸어야 한다'], ['놓는다', '더 많이 건 사람의 돌이 놓인다. 건 포인트가 같으면 후공의 돌이 놓인다. 건 포인트는 공개되지 않는다'], ['이월', '남은 포인트는 절반만 다음 라운드로 넘어간다'], ['승부', '돌이 정확히 다섯 개 이어지면 이긴다. 여섯 개는 오목이 아니다']],
     * play(T) {
       const S = T.S, N = 19; Object.assign(S, { b: Array(N * N).fill(-1), sel: T.int(2), carry: [0, 0], round: 0, trio: null, last: [], five: [] });
       for (let r = 0; r < 140; r++) {
-        const p = r ? 1 - S.sel : S.sel; S.sel = p; S.round = r + 1; S.trio = null; const all = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (S.b[y * N + x] < 0) for (let d = 0; d < 4; d++) { const t = trio(S.b, N, { x, y, d }); if (t) all.push([{ x, y, d }, t]); } if (!all.length) break; S.have = S.carry.map(c => c + 10); T.say(`${r + 1}라운드, ${T.nm(p)}이 세 점을 고릅니다`);
+        const p = r ? 1 - S.sel : S.sel; S.sel = p; S.round = r + 1; S.trio = null; const all = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (S.b[y * N + x] < 0) for (let d = 0; d < 4; d++) { const t = trio(S.b, N, { x, y, d }); if (t) all.push([{ x, y, d }, t]); } if (!all.length) break; S.have = S.carry.map(c => c + 10); T.say(`${r + 1}라운드, 선공 ${T.nm(p)}이 세 점을 고릅니다`);
         const mid = (N - 1) / 2, a = (yield T.ask({ k: 'pick', who: [p], ms: T.o.ms * 1000, think: [1800, 4500], ok: (_, a) => trio(S.b, N, a) ? { x: a.x, y: a.y, d: a.d } : false, auto: () => T.pick(all)[0], bot: () => { const w = i => worth(S.b, N, i, p) + worth(S.b, N, i, 1 - p) * .8 + 2 / (1 + Math.hypot(i % N - mid, (i / N | 0) - mid)), v = {}; let best = null, bs = -1; for (const [q, t] of all) { const s = sum(t.map(i => v[i] == null ? v[i] = w(i) : v[i])) + T.rnd() * 2; if (s > bs) { bs = s; best = q; } } return best; } }))[p]; S.trio = trio(S.b, N, a); T.say('세 점에 포인트를 거세요');
         const g = yield T.ask({ k: 'bid', ms: T.o.ms * 1000, think: [2500, 7000], ok: (i, a) => Array.isArray(a) && a.length === 3 && a.every(x => Number.isInteger(x) && x >= 1) && sum(a) <= S.have[i], auto: () => [1, 1, 1], bot: i => { const w = S.trio.map(c => 1 + worth(S.b, N, c, i) + worth(S.b, N, c, 1 - i) * .9 + T.rnd() * 3), hot = Math.max(...w) > 100, use = Math.max(3, hot ? S.have[i] : Math.round(S.have[i] * (.7 + T.rnd() * .3))), o = [1, 1, 1]; for (let k = 3; k < use; k++) { let b = 0; for (let j = 1; j < 3; j++) if (w[j] / o[j] > w[b] / o[b]) b = j; o[b]++; } return o; } });
         S.last = S.trio; S.trio.forEach((c, k) => { S.b[c] = g[0][k] === g[1][k] ? 1 - p : g[0][k] > g[1][k] ? 0 : 1; }); S.carry = [0, 1].map(i => Math.floor((S.have[i] - sum(g[i])) / 2)); S.trio = null; S.have = null; T.say('돌이 놓였습니다'); const F = [fives(S.b, N, 0), fives(S.b, N, 1)];
         if (F[0].length || F[1].length) { S.five = F.flat(2); const w = F[0].length === F[1].length ? -1 : F[0].length > F[1].length ? 0 : 1; T.pop(w < 0 ? '무승부' : `${T.nm(w)} 승리`, w < 0 ? '오목의 수가 같습니다' : '다섯 개를 이었습니다', w < 0 ? '' : 'good'); yield T.wait(6000); return w < 0 ? [[0, 1]] : [[w], [1 - w]]; } yield T.wait(2200);
       } return [[0, 1]];
     },
-    seat: (T, j) => `${j ? '흰' : '검은'} 돌${T.S.sel === j ? ', 선택' : ''}`, tint: (T, j) => 's' + j,
+    seat: (T, j) => `${j ? '흰' : '검은'} 돌${T.S.sel == null ? '' : T.S.sel === j ? ', 선공' : ', 후공'}`, tint: (T, j) => 's' + j,
     view: (T, i) => { const S = T.S; return { b: S.b.map(x => x < 0 ? '.' : x).join(''), trio: S.trio, sel: S.sel, have: i >= 0 && S.have ? S.have[i] : null, last: S.last, five: S.five, r: S.round }; },
     draw(U) {
       const v = U.v, u = U.ui, N = 19, b = [...v.b].map(c => c === '.' ? -1 : +c); let act = '', pts = v.trio || []; const pick = U.k === 'pick' && U.can;

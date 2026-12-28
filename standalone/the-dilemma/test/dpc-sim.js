@@ -1,7 +1,7 @@
 /* 반 전체용 게임의 규칙을 화면 없이 여러 번 돌려 본다: node test/dpc-sim.js <게임,...|all> [판 수] */
 const vm=require('vm'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'..');
 const NEED={cube:['core','lib/cubes','lib/sym','lib/code','lib/flags','lib/fences','g/race'],word:['lib/words-data','lib/words']};NEED.code=NEED.symmetry=NEED.flags=NEED.cube;
-const ids=(process.argv[2]||'all')==='all'?'roulette,hitstay,word,gradation,omok,cube,code,symmetry,flags'.split(','):process.argv[2].split(','),M=+process.argv[3]||60;
+const ids=(process.argv[2]||'all')==='all'?'roulette,word,gradation,omok,cube,code,symmetry,flags'.split(','):process.argv[2].split(','),M=+process.argv[3]||60;
 for(const id of ids){
   const c={console,Math,Date,setTimeout,atob,Buffer};c.self=c;c.globalThis=c;vm.createContext(c);const run=f=>vm.runInContext(fs.readFileSync(path.join(R,f+'.js'),'utf8'),c,{filename:f});
   run('shared/base');(NEED[id]||[]).forEach(f=>run('dp/'+f));run('dpc/lib');if(NEED[id]===NEED.cube)run('dpc/puzzle');run('dpc/g/'+id);const E=c.Engine;let err=0;

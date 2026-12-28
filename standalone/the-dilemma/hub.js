@@ -68,7 +68,7 @@
     if (sv) await take(sv.room);
     for (let i = 0; i < 6 && !net; i++) {
       const r = sv ? sv.room : String(1000 + Math.floor(Math.random() * 9000)), n = Peerlink.host(); n.onMessage(hear); n.onLeave(gone);
-      try { await n.open(r); net = n; R = sv ? Object.assign({}, sv) : { room: r, set: pre, ros: {}, game: null, run: 0, mid: {} }; } catch (e) { err = e; if (e !== 'unavailable-id') break; if (sv) await new Promise(f => setTimeout(f, 2500)); }
+      try { await n.open(r); net = n; R = sv ? Object.assign({}, sv, { game: sv.game && game(sv.game) ? sv.game : null }) : { room: r, set: pre, ros: {}, game: null, run: 0, mid: {} }; } catch (e) { err = e; if (e !== 'unavailable-id') break; if (sv) await new Promise(f => setTimeout(f, 2500)); }
     }
     if (!net) return home(err === 'unavailable-id' ? sv ? '방을 아직 정리하는 중입니다. 잠시 뒤에 다시 누르거나, 방을 닫고 새로 만드세요.' : '방을 열지 못했습니다. 다시 눌러 주세요.' : '방을 열지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.');
     for (const p of list()) p.k = null; SS.set('host', R.room); save(); enterRoom(); if (R.game) start(R.game, true);

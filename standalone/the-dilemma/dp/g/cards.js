@@ -14,8 +14,8 @@
         k: 'bet', who: [p], ms: 60000, think: [900, 2800], ok: (_, a) => a && (a.k === 'call' || a.k === 'fold' || (a.k === 'raise' && Number.isInteger(a.v) && a.v > B.cur && a.v <= B.cap)), auto: () => ({ k: B.cur > B.paid[p] ? 'fold' : 'call' }),
         bot: () => { const w = power(p) + (T.rnd() - .5) * .3, up = B.cur + 1 + T.int(Math.max(1, Math.ceil(B.cap * (w > .8 ? .35 : .15)))); if (up <= B.cap && w > .62 && T.rnd() < .5 && g < T.n * 2) return { k: 'raise', v: up }; if (up <= B.cap && T.rnd() < .06 && g < T.n) return { k: 'raise', v: up }; if (B.cur > B.paid[p] && w < .3 + .3 * (B.cur - B.paid[p]) / Math.max(1, S.c[p])) return { k: 'fold' }; return { k: 'call' }; }
       }))[p];
-      acted.add(p); if (a.k === 'fold') { S.live = S.live.filter(x => x !== p); S.act[p] = '포기'; T.say(`${T.nm(p)} 포기`); }
-      else { const to = a.k === 'raise' ? a.v : B.cur, d = to - B.paid[p]; S.act[p] = a.k === 'raise' ? `${to}개로 올림` : d ? '받음' : '체크'; if (a.k === 'raise') B.cur = to; B.paid[p] = to; S.c[p] -= d; S.pot += d; if (d) S.pl.push([p, d]); T.say(`${T.nm(p)} ${S.act[p]}`); }
+      acted.add(p); if (a.k === 'fold') { S.live = S.live.filter(x => x !== p); S.act[p] = '다이'; T.say(`${T.nm(p)} 다이`); }
+      else { const to = a.k === 'raise' ? a.v : B.cur, d = to - B.paid[p]; S.act[p] = a.k === 'raise' ? `레이즈 ${to}개` : d ? '콜' : '체크'; if (a.k === 'raise') B.cur = to; B.paid[p] = to; S.c[p] -= d; S.pot += d; if (d) S.pl.push([p, d]); T.say(`${T.nm(p)} ${S.act[p]}`); }
       i = (i + 1) % T.n;
     }
     S.b = null;
@@ -23,7 +23,8 @@
   const betView = S => S.b ? { cur: S.b.cur, paid: S.b.paid, cap: S.b.cap, label: S.b.label } : null;
   function betUI(U) {
     const b = U.v.b, u = U.ui; if (!b) return ''; if (!U.can) return `<p class="hint">${U.wait.length ? `${U.nm(U.wait[0])}의 차례입니다.` : ''}</p>`; const me = b.paid[U.me], need = b.cur - me; u.r = cl(u.r || b.cur + 1, b.cur + 1, Math.max(b.cur + 1, b.cap));
-    return `<div class="bet"><p>${need ? `${need}개를 더 내야 합니다` : '아직 아무도 걸지 않았습니다'}. 한도 ${b.cap}개</p><div class="row">${K.do(need ? `받기 ${need}개` : '체크', { k: 'call' }, 'go')}${K.do('포기', { k: 'fold' })}</div>${b.cur < b.cap ? `<div class="row up">${K.ui('−', 'inc', `r|-1|${b.cur + 1}|${b.cap}`, 'sq')}${K.do(`${u.r}개로 올리기`, { k: 'raise', v: u.r })}${K.ui('+', 'inc', `r|1|${b.cur + 1}|${b.cap}`, 'sq')}</div>` : ''}</div>`;
+const top = b.cur >= b.cap;
+    return `<div class="bet"><p>${need ? `${need}개를 더 내야 따라갑니다` : '아직 아무도 더 걸지 않았습니다'}. 한도 ${b.cap}개</p><div class="three">${K.do(need ? `콜<small>${need}개 내기</small>` : '체크<small>그대로</small>', { k: 'call' })}${K.do(`레이즈<small>${top ? '한도까지 찼음' : `${u.r}개로`}</small>`, { k: 'raise', v: u.r }, '', top)}${K.do('다이<small>이번 판 포기</small>', { k: 'fold' })}</div>${top ? '' : `<div class="rs">${K.ui('−', 'inc', `r|-1|${b.cur + 1}|${b.cap}`, 'sq', u.r <= b.cur + 1)}<span>레이즈할 칩 <b>${u.r}</b></span>${K.ui('+', 'inc', `r|1|${b.cur + 1}|${b.cap}`, 'sq', u.r >= b.cap)}</div>`}</div>`;
   }
   const potLine = v => `<div class="pot">${K.chips(v.pot)}<div><span>걸린 칩</span><b>${v.pot}</b></div></div>`;
   /* 칩을 모두 잃은 순서대로 아래 순위가 정해진다 */
@@ -79,7 +80,7 @@
   DP.add({
     id: 'hitstay', table: true, name: 'HIT, STAY', line: '한계를 넘지 말고 끝까지 올려라', min: 4, max: 6,
     opts: [{ k: 'chips', t: '시작 칩', v: [[20, '20개'], [30, '30개'], [50, '50개']], d: 30 }, { k: 'step', t: '기본 베팅 오르는 때', v: [[3, '3라운드마다'], [5, '5라운드마다'], [10, '10라운드마다']], d: 10 }],
-    rules: [['한계 숫자', '라운드마다 5부터 12 사이의 한계 숫자가 정해진다'], ['카드 세 장', '받은 카드 세 장 가운데 하나를 공개하고 베팅한다'], ['HIT 또는 STAY', '한 장 더 받으려면 HIT, 멈추려면 STAY. 더 받은 카드는 모두에게 보인다'], ['승부', '한 번 더 베팅한 뒤 공개한다. 한계를 넘지 않고 합이 가장 큰 사람이 칩을 모두 가져간다'], ['끝', '칩을 모두 잃은 순서대로 탈락한다']],
+    rules: [['한계 숫자', '라운드마다 5부터 12 사이의 한계 숫자가 정해진다'], ['카드 세 장', '받은 카드 세 장 가운데 하나를 모두에게 공개한다'], ['베팅', '체크, 레이즈, 다이 가운데 하나를 고른다. 앞사람이 레이즈하면 같은 만큼 내는 콜이나 다이를 고른다'], ['HIT 또는 STAY', '한 장 더 받으려면 HIT, 멈추려면 STAY. 더 받은 카드는 모두에게 보인다'], ['승부', '한 번 더 체크, 레이즈, 다이를 고른 뒤 공개한다. 한계를 넘지 않고 합이 가장 큰 사람이 칩을 모두 가져간다'], ['끝', '칩을 모두 잃은 순서대로 탈락한다']],
     * play(T) {
       const S = T.S, N = T.n; Object.assign(S, { c: Array(N).fill(T.o.chips), gone: [], out: [], act: {}, round: 0, lead: T.int(N) });
       for (;;) {
