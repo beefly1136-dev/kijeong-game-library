@@ -10,7 +10,7 @@
   const acts = { close: () => sheet('') };
   document.addEventListener('click', e => {
     if (e.target.id === 'sheet') return sheet(''); const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
-    const f = acts[b.dataset.a]; if (f) { Sound.play('tap'); f(b.dataset.v, b); if (b.closest('#bar')) b.blur(); }
+    const f = acts[b.dataset.a]; if (f) { if (b.dataset.a !== 'mute') Sound.play('tap'); f(b.dataset.v, b); if (b.closest('#bar')) b.blur(); }
   });
   /* 바뀐 때에만 다시 그린다 */
   function put(el, h) { if (typeof el === 'string') el = $(el); if (!el || el._h === h) return false; el._h = h; el.innerHTML = h; return true; }

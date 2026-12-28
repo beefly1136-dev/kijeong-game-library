@@ -1,0 +1,20 @@
+/* 소리 단추: 끄면 울리던 소리와 더빙, 옆의 학생 화면까지 바로 멎는지, 켜면 바로 들리는지 실제 소리 크기로 잰다. node sound.js [게임] */
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const root=path.join(__dirname,'..'),g=process.argv[2]||'lie-vault',mt={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.mp3':'audio/mpeg'};
+http.createServer((q,r)=>{let p=path.join(root,q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{r.writeHead(e?404:200,{'content-type':mt[path.extname(p)]||'x/x'});r.end(d)})}).listen(0,async function(){
+ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),p=await b.newPage({viewport:{width:1400,height:800}});let bad=0;const err=[],ok=(t,v,x)=>{if(!v)bad++;console.log(v?'통과':'실패',t,x==null?'':x)},w=t=>p.waitForTimeout(t);p.on('pageerror',e=>err.push(e.message));
+ /* 스피커로 나가는 효과음을 엿듣고, 재생 중인 더빙을 센다 */
+ await p.addInitScript(()=>{const C=AudioContext,con=AudioNode.prototype.connect;window.__a=[];AudioNode.prototype.connect=function(d,...x){if(d instanceof AudioDestinationNode){const c=this.context;if(!c.__m){c.__m=c.createAnalyser();c.__m.fftSize=2048;con.call(c.__m,d);__a.push(c.__m)}con.call(this,c.__m);return d}return con.call(this,d,...x)};window.__v=[];const pl=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(!__v.includes(this))__v.push(this);return pl.call(this)};window.__lv=()=>Math.max(0,...__a.map(a=>{const d=new Float32Array(2048);a.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs))}));window.__say=()=>__v.filter(a=>!a.paused&&!a.ended).length});
+ const peak=(f,ms)=>f.evaluate(async ms=>{let m=0;const t=performance.now();while(performance.now()-t<ms){m=Math.max(m,__lv());await new Promise(r=>setTimeout(r,15))}return +m.toFixed(3)},ms);
+ await p.addInitScript(k=>{if(top===window)window.name=JSON.stringify({role:'solo',key:k,dub:true})},{ 'lie-vault':'lv','two-keys':'tk','falling-bridge':'fb'}[g]);
+ await p.goto(`http://localhost:${this.address().port}/games/${g}/`);await w(900);const m=p.locator('#bar [data-a=mute]'),v=p.locator('#bar [data-a=voice]'),s=p.frames()[1],txt=async()=>(await m.innerText())+'/'+(await v.innerText()),say=()=>p.evaluate(()=>__say());
+ await p.click('#bar [data-a=next]');await w(700);ok('설명이 시작되면 더빙이 나온다',await say()===1);
+ await p.evaluate(()=>Sound.play('wind'));await w(700);ok('효과음이 들린다',await peak(p,300)>.005);await s.evaluate(()=>Sound.play('wind'));await w(700);ok('학생 화면도 소리가 난다',await peak(s,300)>.005);
+ await p.evaluate(()=>Sound.play('wind'));await s.evaluate(()=>Sound.play('wind'));await w(600);await m.click();await w(120);
+ ok('끄면 단추가 바뀐다',await txt()==='소리 켜기/더빙 켜기',await txt());ok('울리던 효과음이 바로 멎는다',await peak(p,700)<.0005);ok('더빙이 바로 멎는다',await say()===0);ok('학생 화면도 멎는다',await peak(s,200)<.0005);
+ await s.evaluate(()=>Sound.play('open'));await p.click('#bar [data-a=next]');await w(100);ok('꺼진 동안 새 소리도 없다',await peak(p,900)<.0005&&await peak(s,100)<.0005&&await say()===0);
+ const on=m.click();const h=peak(p,500);await on;ok('켜면 켜졌다는 소리가 난다',await h>.001);ok('켜면 단추가 돌아온다',await txt()==='소리 끄기/더빙 끄기',await txt());ok('지금 장면의 더빙이 다시 나온다',await say()===1);await s.evaluate(()=>Sound.play('wind'));await w(700);ok('학생 화면도 다시 난다',await peak(s,300)>.005);
+ await v.click();await w(100);ok('더빙만 끈다',await say()===0&&await txt()==='소리 끄기/더빙 켜기',await txt());await m.click();await m.click();await w(200);ok('소리를 껐다 켜도 꺼 둔 더빙은 그대로',await say()===0&&await txt()==='소리 끄기/더빙 켜기',await txt());
+ await m.click();await v.click();await w(200);ok('소리가 꺼졌을 때 더빙을 켜면 함께 켜진다',await say()===1&&await txt()==='소리 끄기/더빙 끄기',await txt());
+ for(let i=0;i<9;i++)await m.click({delay:15});await w(150);ok('빠르게 아홉 번 눌러도 맞다',await txt()==='소리 켜기/더빙 켜기'&&await say()===0&&await peak(p,300)<.0005,await txt());
+ await p.reload();await w(900);ok('다시 열어도 꺼진 그대로',await txt()==='소리 켜기/더빙 켜기'&&!await p.frames()[1].evaluate(()=>Sound.isOn()),await txt());
+ console.log(g,'문제',bad,'오류',err);await b.close();process.exit(bad||err.length?1:0)});

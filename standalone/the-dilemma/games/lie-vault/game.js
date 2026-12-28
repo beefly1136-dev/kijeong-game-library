@@ -11,7 +11,7 @@
     const go = x => { to = x ? N - 1 : 0; if (!run && at !== to) { run = true; t0 = performance.now(); requestAnimationFrame(step); } };
     draw(); return el._safe = { open(k) { kind = k ? 'gem' : 'trap'; go(true); }, close() { go(false); }, shut() { at = to = 0; draw(); }, set(k) { kind = k ? 'gem' : 'trap'; at = to = N - 1; draw(); } };
   }
-  const WORD = g => g ? '보석' : '함정', TW = { count: ['거짓말의 수', '주인들이 거짓말을 몇 번 했는지 공개합니다'], gold: ['황금 금고', '얻는 코인도 잃는 코인도 두 배입니다'], flip: ['말 바꾸기', '이야기하는 동안 말을 바꿀 수 있습니다'], last: ['마지막 라운드', '모든 코인이 두 배입니다'] };
+  const WORD = g => g ? '보석' : '함정', TW = { count: ['거짓말의 수', '주인들이 거짓말을 몇 번 했는지 공개합니다'], gold: ['황금 금고', `얻는 코인도 잃는 코인도 두 배입니다. 주인은 ${Engine.GOLD[0]}코인에서 ${Engine.GOLD[1]}코인을 받습니다`], flip: ['말 바꾸기', '이야기하는 동안 말을 바꿀 수 있습니다'], last: ['마지막 라운드', '모든 코인이 두 배입니다'] };
   const cols = n => n < 5 ? n : n < 7 ? 3 : n < 9 ? 4 : 5;
   const grid = (n, c, gold, k) => `<div class="safes ${k || ''}" style="--c:${cols(n)};--r:${Math.ceil(n / cols(n))}">${Array.from({ length: n }, (_, i) => `<div class="sf${i === gold ? ' gold' : ''}"><div class="safe"></div><b>${i + 1}</b><p>${c ? c(i) : ''}</p></div>`).join('')}</div>`;
   const head = (h, p) => `<div class="hd"><h1>${h}</h1>${p ? `<p>${p}</p>` : ''}</div>`, many = G => Object.keys(G.hand).length > 28 ? 'lots' : '';
@@ -20,7 +20,7 @@
   const tw = G => G.tw === 'count' && G.lies >= 0 ? `주인들의 거짓말은 모두 ${G.lies}번` : G.tw ? `${TW[G.tw][0]}. ${G.tw === 'gold' ? `${G.gold + 1}번은 ` : ''}${TW[G.tw][1]}` : '', gems = G => `금고 ${G.safes.length}개 중 보석은 ${G.gems}개`;
   /* 여는 차례: 사람이 적게 건 금고부터 하나씩 크게 연다. 아무도 걸지 않은 금고는 마지막에 한꺼번에 보인다 */
   function plan(G) { const q = G.res.safes.filter(x => x.n), st = Math.max(2800, Math.min(4400, 24000 / Math.max(1, q.length))); return { q: q.map((x, k) => ({ x, at: 600 + k * st })), st, open: st * .42, end: 600 + q.length * st }; }
-  const outcome = x => x.gem ? [`보석`, x.left ? `남은 ${x.left}코인은 주인들이 나눕니다` : '주인들은 한 코인도 남기지 못했습니다', 'g'] : ['함정', `건 ${x.left}코인을 주인들이 나눕니다`, 'r'];
+  const outcome = x => x.gem ? [`보석`, x.gold ? `황금 금고의 주인은 ${x.each}코인씩 받습니다` : x.left ? `남은 ${x.left}코인은 주인들이 나눕니다` : '주인들은 한 코인도 남기지 못했습니다', 'g'] : ['함정', x.gold ? `황금 금고의 주인은 ${x.each}코인씩 받습니다` : `건 ${x.left}코인을 주인들이 나눕니다`, 'r'];
   function best(G) {   /* 가장 많은 사람을 속인 금고 */
     const f = G.res.safes.filter(x => !x.gem && x.n && Engine.view(G, x.i, true).length).sort((a, b) => b.n - a.n || b.left - a.left)[0]; if (f) return [`${f.i + 1}번 금고가 ${f.n}명을 속였습니다`, `주인들이 ${f.each}코인씩 가져갑니다`];
     const h = G.res.safes.filter(x => x.gem && x.left && Engine.view(G, x.i, false).length).sort((a, b) => a.n - b.n)[0]; return h ? [`${h.i + 1}번 금고가 보석을 숨겼습니다`, `주인들이 ${h.each}코인씩 남겼습니다`] : ['거짓말이 통하지 않았습니다', '모두의 눈이 날카로웠습니다'];
@@ -50,7 +50,7 @@
     brief: () => BRIEF, dur: G => plan(G).end + 10000,
     tv: {
       look(G, ms, T) { T.bg(''); T.veil('none'); if (T.swap('look', head('내 금고를 들여다보세요', tw(G) || '그리고 보석인지 함정인지 말하세요') + grid(G.safes.length, i => `<span><i>주인</i>${Engine.own(G, i).map(T.nm).join(' ')}</span>`, G.gold, many(G)), 'beat')) boards(); },
-      bet(G, ms, T) { T.bg(''); T.veil('none'); if (T.swap('bet', head('누구의 말을 믿겠습니까', '') + grid(G.safes.length, null, G.gold, many(G)), 'beat')) boards(); if (!T.$('.hd p')) T.$('.hd').append(document.createElement('p')); T.put('.hd p', gems(G) + (tw(G) ? `. ${tw(G)}` : '')); document.querySelectorAll('#scene .sf p').forEach((e, i) => T.put(e, says(G, i, T))); },
+      bet(G, ms, T) { T.bg(''); T.veil('none'); if (T.swap('bet', head('누구의 말을 믿겠습니까', '') + grid(G.safes.length, null, G.gold, many(G)), 'beat')) boards(); if (!T.$('.hd p')) T.$('.hd').append(document.createElement('p')); T.put('.hd p', gems(G) + (G.tw === 'gold' ? `. 황금 금고는 ${G.gold + 1}번` : tw(G) ? `. ${tw(G)}` : '')); document.querySelectorAll('#scene .sf p').forEach((e, i) => T.put(e, says(G, i, T))); },
       open(G, ms, T) {
         T.bg(''); T.veil('none'); const P = plan(G), c = P.q.find((c, k) => ms < c.at + P.st || (k === P.q.length - 1 && ms < P.end));
         if (c) {
@@ -62,17 +62,17 @@
     },
     /* 학생에게는 자기 금고의 내용과 모두에게 공개된 말, 자기가 받은 귓속말만 보낸다 */
     mine(G, p, h, s) {
-      const x = Engine.pay2(G), nm = id => G.players[id] ? G.players[id].name : ''; s.see = h.see; s.mates = Engine.own(G, h.see).filter(id => id !== p.id).map(nm); s.x = x; if (G.phase === 'look') { s.gem = G.safes[h.see].gem; s.say = h.say; return; }
-      if (G.phase === 'bet') { s.on = h.on; s.stake = h.stake; s.say = h.say; s.gold = G.gold; s.who = G.safes.map((_, i) => [true, false].map(v => Engine.view(G, i, v).map(nm))); s.box = h.box.filter(b => G.players[b.f]).map(b => ({ f: nm(b.f), s: b.s, v: b.v })); s.sent = h.sent.length; s.to = Engine.inRound(G).filter(id => G.hand[id].see !== h.see && !h.sent.includes(id)).map(id => [id, nm(id)]); return; }
-      const P = plan(G), w = G.res.who[p.id], q = P.q.find(q => q.x.i === h.on); s.on = h.on; s.at = q ? q.at + P.open : 0; s.end = P.end; s.bet = q ? { gem: q.x.gem, n: q.x.n, st: h.stake * Engine.times(G, h.on) } : null; s.w = w; s.box = h.box.filter(b => G.players[b.f]).map(b => ({ f: nm(b.f), ok: b.v === G.safes[b.s].gem })); const m = G.res.safes.find(a => a.i === h.see); s.my = { gem: m.gem, n: m.n };
+      const x = Engine.pay2(G), nm = id => G.players[id] ? G.players[id].name : ''; s.see = h.see; s.gold = G.gold; s.mates = Engine.own(G, h.see).filter(id => id !== p.id).map(nm); s.x = x; if (G.phase === 'look') { s.gem = G.safes[h.see].gem; s.say = h.say; return; }
+      if (G.phase === 'bet') { s.on = h.on; s.stake = h.stake; s.say = h.say; s.who = G.safes.map((_, i) => [true, false].map(v => Engine.view(G, i, v).map(nm))); s.box = h.box.filter(b => G.players[b.f]).map(b => ({ f: nm(b.f), s: b.s, v: b.v })); s.sent = h.sent.length; s.to = Engine.inRound(G).filter(id => G.hand[id].see !== h.see && !h.sent.includes(id)).map(id => [id, nm(id)]); return; }
+      const P = plan(G), w = G.res.who[p.id], q = P.q.find(q => q.x.i === h.on); s.on = h.on; s.at = q ? q.at + P.open : 0; s.end = P.end; s.bet = q ? { gem: q.x.gem, n: q.x.n, st: h.stake * Engine.times(G, h.on) } : null; s.w = w; s.box = h.box.filter(b => G.players[b.f]).map(b => ({ f: nm(b.f), ok: b.v === G.safes[b.s].gem })); const m = G.res.safes.find(a => a.i === h.see); s.my = { gem: m.gem, n: m.n, gold: m.gold };
     },
     stu: {
       look(s, U) {
         if (s.say !== null) return U.show('said', U.mid(`“${WORD(s.say)}입니다”`, `${s.see + 1}번 금고를 두고 이렇게 말했습니다.${s.mates.length ? `<br>함께 주인인 사람은 ${s.mates.map(U.esc).join(', ')}입니다.` : ''}`, 'mine')); const no = U.L.v.seen ? '' : ' disabled';
-        if (U.show('look', `<div class="vault"><h1>${s.see + 1}번 금고의 주인입니다</h1><p>꾹 눌러 안을 확인하세요</p><div class="safe hold" data-h tabindex="0" role="button" aria-label="꾹 눌러 금고 안 보기"></div><div class="words"><button class="big" data-a="say" data-v="1"${no}>“보석입니다”</button><button class="big" data-a="say" data-v="0"${no}>“함정입니다”</button></div></div>`)) safe(U.$('.hold'));
+        if (U.show('look', `<div class="vault${s.see === s.gold ? ' gold' : ''}"><h1>${s.see + 1}번 ${s.see === s.gold ? '황금 ' : ''}금고의 주인입니다</h1><p>${s.see === s.gold ? `${Engine.GOLD[0]}코인에서 ${Engine.GOLD[1]}코인을 받습니다.<br>` : ''}꾹 눌러 안을 확인하세요</p><div class="safe hold" data-h tabindex="0" role="button" aria-label="꾹 눌러 금고 안 보기"></div><div class="words"><button class="big" data-a="say" data-v="1"${no}>“보석입니다”</button><button class="big" data-a="say" data-v="0"${no}>“함정입니다”</button></div></div>`)) safe(U.$('.hold'));
       },
       bet(s, U) {
-        const n = s.box.length, st = s.stake ? `${s.on + 1}번에 ${s.stake * s.x}코인` : '어느 금고에 걸까요?', left = Engine.WHISPER - s.sent; if (U.L.v.box != null && n > U.L.v.box) U.S.play('ask'); U.L.v.box = n;
+        const n = s.box.length, st = s.stake ? `${s.on + 1}번에 ${s.stake * s.x * (s.on === s.gold ? 2 : 1)}코인` : '어느 금고에 걸까요?', left = Engine.WHISPER - s.sent; if (U.L.v.box != null && n > U.L.v.box) U.S.play('ask'); U.L.v.box = n;
         U.show('bet' + [s.on, s.stake, n, s.sent, s.say, JSON.stringify(s.who).length, s.who.map(a => a[0].length)].join(), `<div class="bets"><h1>${st}</h1><div class="tiles${s.who.length > 6 ? ' sm' : ''}">${s.who.map(([a, b], i) => `<button data-a="tile" data-v="${i}" class="${s.on === i && s.stake ? 'on' : ''}${i === s.gold ? ' gold' : ''}"${i === s.see ? ' disabled' : ''}><b>${i + 1}</b>${i === s.see ? '<small>내 금고</small>' : `<span>보석 ${a.length}</span><span class="r">함정 ${b.length}</span>`}</button>`).join('')}</div>${n ? `<ul class="box"><li class="t">받은 귓속말</li>${s.box.slice(s.who.length > 6 ? -2 : -3).map(b => `<li><b>${U.esc(b.f)}</b><span class="${b.v ? '' : 'r'}">“${b.s + 1}번은 ${WORD(b.v)}입니다”</span></li>`).join('')}</ul>` : ''}<div class="two"><button class="big" data-a="tell"${left ? '' : ' disabled'}>귓속말 보내기<small>${left}번 남음</small></button>${s.tw === 'flip' ? `<button class="big" data-a="flip">말 바꾸기<small>지금은 “${WORD(s.say)}입니다”</small></button>` : ''}</div></div>`);
       },
       open(s, U, ms) {
@@ -81,7 +81,7 @@
           if (U.show('rv', `<div class="open"><h1>${s.on + 1}번 금고</h1><p>${s.bet.st}코인을 걸었습니다</p><div class="safe"></div><strong></strong></div>`)) safe(U.$('.open .safe')).shut();
           if (ms > s.at) U.once('o', () => { safe(U.$('.open .safe')).open(s.bet.gem); S.play('open'); setTimeout(() => { const e = U.$('.open strong'); if (e) { e.textContent = `${WORD(s.bet.gem)} ${U.sg(s.w.got)}`; e.className = s.bet.gem ? 'hi' : 'lie'; } S.play(s.bet.gem ? 'coin' : 'bad'); }, 700); }); return;
         }
-        const w = s.w, a = []; if (s.bet) a.push([`${s.on + 1}번 금고에 걸어서`, U.sg(w.got)]); a.push([s.my.gem ? `내 보석, ${s.my.n}명이 걸었다` : `내 함정, ${s.my.n}명이 걸었다`, U.sg(w.own)]); s.box.slice(0, 3).forEach(b => a.push([`${U.esc(b.f)}의 귓속말`, b.ok ? '진실' : '거짓말']));
+        const w = s.w, a = []; if (s.bet) a.push([`${s.on + 1}번 금고에 걸어서`, U.sg(w.got)]); a.push([s.my.gold ? `황금 금고의 주인, ${s.my.n}명이 걸었다` : s.my.gem ? `내 보석, ${s.my.n}명이 걸었다` : `내 함정, ${s.my.n}명이 걸었다`, U.sg(w.own)]); s.box.slice(0, 3).forEach(b => a.push([`${U.esc(b.f)}의 귓속말`, b.ok ? '진실' : '거짓말']));
         if (U.show('res', `<div class="mid huge res"><h1 class="${w.total < 0 ? 'lie' : 'hi'}">${U.sg(w.total)}</h1>${U.list(a)}</div>`)) S.play(w.total < 0 ? 'bad' : w.total ? 'coin' : 'tap');
       }
     },
