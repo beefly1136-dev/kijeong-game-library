@@ -10,5 +10,5 @@ console.log('표를 쓴 짝',P.filter(p=>W.tie(p[0],p[1])!=null).length+'/'+P.le
 /* 모든 정답에 95 이상이 너무 많으면 한마디로 판이 끝난다 */
 const D=require(L+'words-data.js'),w=D.w.split(' '),top=D.e.map(i=>w.slice(0,D.n).filter(x=>x!==w[i]&&W.sim(w[i],x)>=95).length),mid=D.e.map(i=>w.slice(0,D.n).filter(x=>W.sim(w[i],x)>=60).length).sort((a,b)=>a-b);ok('95 이상은 드물다',top.reduce((a,b)=>a+b)/top.length<=1.5,`정답마다 평균 ${f(top.reduce((a,b)=>a+b)/top.length)}개`);ok('모든 정답에 가까운 낱말이 있다',mid[0]>=3,`60 이상이 가장 적은 정답 ${mid[0]}개, 가운데 ${mid[mid.length>>1]}개`);
 for(const a of process.argv.slice(2))console.log(a,W.near(a,24).map(x=>x+sim(a,x)).join(' '));
-if(process.env.PAIR)for(const p of process.env.PAIR.split(' ')){const [a,...h]=p.split(':');console.log(a,h.flatMap(x=>x.split(',')).map(x=>x+' '+sim(a,x)+(W.tie(a,x)==null?'(AI)':'')).join(', '))}
+if(process.env.PAIR)for(const p of process.env.PAIR.split(' ')){const [a,...h]=p.split(':');console.log(a,h.flatMap(x=>x.split(',')).map(x=>x+' '+sim(a,x)+(W.table(a,x)==null?'(AI)':'')).join(', '))}
 console.log('문제',bad.length,bad);process.exit(bad.length?1:0);

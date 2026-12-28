@@ -1,6 +1,6 @@
 """히든워드의 유사도 자료(dp/lib/words-data.js)와 AI(dp/lib/word-ai.bin)를 만든다.
 바탕: upskyy/e5-small-korean (MIT)을 word-train.py로 다시 가르친 모델. 한글과 로마자 조각만 남기고 가중치를 8비트로 바꾼다.
-점수표: word-scores.py가 모은 정답별 연상 점수. 낱말 벡터: Kiwi(kiwipiepy)의 것을 줄인 kiwi-data.js.
+점수표: 정답마다 떠오르는 말을 모아 0~100으로 매긴 것(Gemini로 미리 매김). 한 줄에 {k:[갈래,정답...], r:{정답:{낱말:점수}}}. 낱말 벡터: Kiwi(kiwipiepy)의 것을 줄인 kiwi-data.js.
 python word-ai.py <모델 폴더> <점수.jsonl,...> <맞춤표.json> [차원]   맞춤표를 '-'로 적으면 눈금 없이 차원 줄이기만 살핀다"""
 import sys, json, re, os, base64, collections, hashlib, numpy as np, torch
 from transformers import AutoTokenizer, AutoModel
@@ -36,7 +36,7 @@ tie = collections.defaultdict(list); LX, LY = zip(*C['llm'])
 for (a, x), s in R.items():
     i, j = at[a], at[x]; f = float(cur(i, j)); v = float(np.interp(np.mean(s), LX, LY))
     if i < DN and j < DN and v <= 15 and f <= 22: continue   # 표가 없어도 낮게 나오는 짝은 싣지 않는다
-    tie[a].append((j, int(np.clip(round(.85 * v + .15 * f), 1, 99))))
+    g = .85 * v + .15 * f; tie[a].append((j, int(np.clip(round(max(g, 95) if np.mean(s) >= 98 else min(g, 94)), 1, 99))))
 t = bytearray(); n = 0
 for a in E:
     L = sorted(tie[a]); n += len(L); t += bytes((len(L) & 255, len(L) >> 8))
