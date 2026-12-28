@@ -16,6 +16,7 @@
   /* 교실 화면의 배율 */
   new MutationObserver((_, o) => { const s = document.querySelector('.stage'); if (!s) return; o.disconnect(); const f = () => s.style.setProperty('--z', s.clientWidth / 1280); new ResizeObserver(f).observe(s); f(); }).observe(document.documentElement, { childList: true, subtree: true });
 
+  if (root.PK) PK.on = () => root.Sound && Sound.isOn(); if (root.FXS) FXS.on = () => root.Sound && Sound.isOn();
   /* ---------- 교실 화면 ---------- */
   const tv = (h, c) => `<div class="tv bd ${c || ''}">${h}</div>`, hd = (h, p) => `<div class="tvh"><h1>${h}</h1>${p ? `<p>${p}</p>` : ''}</div>`;
   /* 천을 깐 탁자 위에 장면을 연다 */
@@ -33,6 +34,7 @@
   let dp = null; const dpu = () => { const { U, s, v } = dp, L = U.L.v; L.ui = L.ui || {}; return { me: 0, n: 1, k: 'think', can: !s.paused && !dp.lock, wait: [], ui: L.ui, v, esc, nm: () => '' }; };
   D.board = (U, key, s, def, v, extra, lock) => { const L = U.L.v; dp = { U, s, v, def, key, extra, lock }; L.ui = L.ui || {}; if (def.keep || def.paint || L.dk !== key) L.dk = key; panel(U, key, DP.josa(def.draw(dpu()), []) + (extra || ''), 'dp-' + def.id); };
   const again = () => { if (dp) K.morph(dp.U.$('#pm .felt>.bd'), DP.josa(dp.def.draw(dpu()), []) + (dp.extra || '')); };
+  K.tap = (k, v) => { if (!dp || !dp.def.tap || !document.querySelector('#pm [data-sym]')) return; const f = dp.def.tap[k]; if (f) { f(dpu(), String(v)); Sound.play('tap'); again(); } };
   document.addEventListener('click', e => { const b = e.target.closest('#pm [data-do],#pm [data-ui]'); if (!b || b.disabled || !dp) return; Sound.play('tap'); if (b.dataset.do) { if (!dp.lock) window.GAME.answer(JSON.parse(b.dataset.do), dp.U); return; } const f = dp.def.tap[b.dataset.ui]; if (f) { f(dpu(), b.dataset.v); again(); } });
   const loop = t => { requestAnimationFrame(loop); if (!dp || !dp.def.paint) return; for (const c of document.querySelectorAll('#pm canvas[data-cv]')) dp.def.paint[c.dataset.cv](c.getContext('2d'), c.width, c.height, dpu(), t); }; requestAnimationFrame(loop);
 

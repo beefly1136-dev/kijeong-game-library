@@ -4,7 +4,7 @@
    fire: 총알이 멈춘 자리의 사람은 8을 잃고, 두고 살아남은 사람은 4를 얻는다. 내 총알에 남이 맞으면 5를 더 얻는다. */
 (function (root) {
   'use strict';
-  const { range } = D, RATE = [.2, .27, .34], PEEK = [0, 1, 2], PUSH = 3, HIT = 8, SAFE = 4, TRAP = 5, x2 = G => G.last ? 2 : 1;
+  const { range } = D, RATE = [.2, .27, .34], PEEK = [0, 1, 2], PUSH = 3, HIT = 8, SAFE = 4, TRAP = 5, SHOW = 4600, x2 = G => G.last ? 2 : 1;
   const bullets = (n, s) => Math.max(1, Math.round(n * RATE[s.level]));
   const E = Base.engine({
     MIN: 4, START: 20, FLOW: ['peek', 'act', 'fire'], TIMES: { peek: 30, act: 30 }, SET: { rounds: 5, level: 1 },
@@ -57,18 +57,23 @@
       { say: '내 약실이 비었는데 왼쪽 사람이 넘겼습니다. 왼쪽 약실에는 총알이 있었습니다. 나는 어떻게 될까요?', v: 'b5', ask: ['무사하다', '맞는다'], ok: 1, veil: 'none', html: demo(i => i === 5 ? { k: 'bul', t: '넘김' } : i === 6 ? { k: 'emp', t: '나', c: 'me' } : {}, '') },
       { say: '맞습니다. 내 약실만 믿으면 안 됩니다. 왼쪽 사람의 말을 잘 들으세요.', v: 'b6', recap: true, img: D.pic('roulette') }
     ],
-    dur: G => 9000 + hops(G) * 420,
+    dur: G => 9000 + SHOW + hops(G) * 420,
     tv: {
       peek(G, ms, T) { tvRing(G, T, 'peek', '약실을 볼까요', cnt(G)); },
       act(G, ms, T) { tvRing(G, T, 'act', '둘까, 넘길까', '왼쪽 사람의 말을 믿을 수 있을까요'); },
       fire(G, ms, T) {
-        const R = ring(G), P = spots(R.length), hp = hops(G), M = G.res.mv, t1 = 2200, t2 = t1 + hp * 420, end = t2 + 900;
-        if (D.scene(T, 'fire', '<div id="rg" class="still"></div>')) { const st = Object.fromEntries(M.map(m => [m[0], 1])); K.morph(T.$('#rg'), table(R, T.nm, (id, i) => ({ k: st[i] ? 'bul0' : 'emp', t: G.hand[id].push ? '넘김' : '' }), mid(G, '약실을 엽니다', cnt(G)), M.map((m, k) => `<i class="blt" data-k="b${k}" style="left:${P[m[0]][0]}px;top:${P[m[0]][1]}px"></i>`).join(''))); T.S.play('open'); }
-        const el = T.$('#rg'); if (!el) return; const b = el.querySelectorAll('.blt'), s = Math.floor((ms - t1) / 420); if (ms > t1 && ms < t2 + 200) M.forEach((m, k) => { const j = (m[0] + Math.min(m[2], s + 1)) % R.length; if (b[k] && b[k]._j !== j) { b[k]._j = j; b[k].style.left = P[j][0] + 'px'; b[k].style.top = P[j][1] + 'px'; } }); if (ms > t1 && ms < t2) T.once('h' + s, () => T.S.play('step'));
-        if (ms > end) T.once('bang', () => { T.S.play('crash'); const to = new Set(M.map(m => m[1])), who = R.filter((_, i) => to.has(i)); K.morph(el, table(R, T.nm, (id, i) => { const w = G.res.who[id]; return { k: to.has(i) ? 'bul' : 'emp', c: w.hit ? 'hit' : w.d > 0 ? 'ok' : '', t: T.sg(w.d), tc: w.d < 0 ? 'r' : 'g' }; }, mid(G, `${who.length}명이 맞았습니다`, who.map(T.nm).slice(0, 12).join(', ') + (who.length > 12 ? ' 외' : '')))); el.classList.add('flash'); });
+        /* 먼저 누가 무엇을 골랐는지 크게 보여 주고, 그다음에 약실을 연다 */
+        if (ms < SHOW) {
+          const R = ring(G), on = R.filter(id => G.hand[id].push), off = R.filter(id => !G.hand[id].push), col = (c, t, L, d) => `<section class="${c}"><h1>${t}<b>${L.length}</b>명</h1><p class="${L.length > 16 ? 'many' : ''}">${L.map((id, i) => `<span style="animation-delay:${d + Math.min(1100, i * 70)}ms">${T.nm(id)}</span>`).join('') || '<em>아무도 없습니다</em>'}</p></section>`;
+          if (D.scene(T, 'pick', `<div class="picked">${col('keep', '그대로 둔다', off, 350)}${col('push', '넘긴다', on, 1500)}</div>`)) { FXS.play('spin'); setTimeout(() => FXS.play('cock'), 1500); } return;
+        }
+        ms -= SHOW; const R = ring(G), P = spots(R.length), hp = hops(G), M = G.res.mv, t1 = 2200, t2 = t1 + hp * 420, end = t2 + 900;
+        if (D.scene(T, 'fire', '<div id="rg" class="still"></div>')) { const st = Object.fromEntries(M.map(m => [m[0], 1])); K.morph(T.$('#rg'), table(R, T.nm, (id, i) => ({ k: st[i] ? 'bul0' : 'emp', t: G.hand[id].push ? '넘김' : '' }), mid(G, '약실을 엽니다', cnt(G)), M.map((m, k) => `<i class="blt" data-k="b${k}" style="left:${P[m[0]][0]}px;top:${P[m[0]][1]}px"></i>`).join(''))); FXS.play('look'); }
+        const el = T.$('#rg'); if (!el) return; const b = el.querySelectorAll('.blt'), s = Math.floor((ms - t1) / 420); if (ms > t1 && ms < t2 + 200) M.forEach((m, k) => { const j = (m[0] + Math.min(m[2], s + 1)) % R.length; if (b[k] && b[k]._j !== j) { b[k]._j = j; b[k].style.left = P[j][0] + 'px'; b[k].style.top = P[j][1] + 'px'; } }); if (ms > t1 && ms < t2) T.once('h' + s, () => FXS.play('notch'));
+        if (ms > end - 700) T.once('cock', () => FXS.play('cock')); if (ms > end) T.once('bang', () => { FXS.play(M.length ? 'shot' : 'dry'); const to = new Set(M.map(m => m[1])), who = R.filter((_, i) => to.has(i)); K.morph(el, table(R, T.nm, (id, i) => { const w = G.res.who[id]; return { k: to.has(i) ? 'bul' : 'emp', c: w.hit ? 'hit' : w.d > 0 ? 'ok' : '', t: T.sg(w.d), tc: w.d < 0 ? 'r' : 'g' }; }, mid(G, `${who.length}명이 맞았습니다`, who.map(T.nm).slice(0, 12).join(', ') + (who.length > 12 ? ' 외' : '')))); el.classList.add('flash'); });
       }
     },
-    mine(G, p, h, s) { const R = ring(G), i = R.indexOf(p.id), n = R.length, L = R[(i + n - 1) % n], N = R[(i + 1) % n], l = G.hand[L]; s.lf = G.players[L].name; s.rt = G.players[N].name; s.see = h.see; s.say = h.say; s.push = h.push; s.b = h.see ? h.b : null; if (G.phase !== 'peek') { s.ls = l.see === 1 ? (l.b ? 'B' : 'E') : l.say; } if (G.phase === 'fire') { const w = G.res.who[p.id]; s.r = { d: w.d, hit: w.hit, trap: w.trap, from: w.from && w.from !== p.id && G.players[w.from] ? G.players[w.from].name : '', at: 3100 + hops(G) * 420 }; } },
+    mine(G, p, h, s) { const R = ring(G), i = R.indexOf(p.id), n = R.length, L = R[(i + n - 1) % n], N = R[(i + 1) % n], l = G.hand[L]; s.lf = G.players[L].name; s.rt = G.players[N].name; s.see = h.see; s.say = h.say; s.push = h.push; s.b = h.see ? h.b : null; if (G.phase !== 'peek') { s.ls = l.see === 1 ? (l.b ? 'B' : 'E') : l.say; } if (G.phase === 'fire') { const w = G.res.who[p.id]; s.r = { d: w.d, hit: w.hit, trap: w.trap, from: w.from && w.from !== p.id && G.players[w.from] ? G.players[w.from].name : '', at: SHOW + 3100 + hops(G) * 420 }; } },
     stu: {
       peek(s, U) {
         const top = `<div class="mych">${chm(s.b == null ? 'shut' : s.b ? 'bul' : 'emp')}</div>`;

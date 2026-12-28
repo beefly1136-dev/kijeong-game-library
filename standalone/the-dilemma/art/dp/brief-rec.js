@@ -32,7 +32,7 @@ const set = (id, a) => { if (a.length !== Brief[id].length) throw Error(`${id}: 
 { const f = src('janggi', 2, 1), m = f(mine('move')), c = m.v; set('janggi', [
   [f(any('move')), {}, 'g.o1:has(.in)'],
   [f(any('move')), {}, 'g.o0'],
-  [[f(mine('order')), { o: [2] }, '.acs'], [f(mine('order')), { o: [2, 0, 4] }, '.acs'], [f(mine('order')), { o: [2, 0, 4, 1, 3] }, '.acs']],
+  [[2], [2, 0, 4], [2, 0, 4, 1, 3]].map(o => [f(V => mine('order')(V) && V.v.n === 5), { o }, '.acs']),
   [[m, { p: c.P.findIndex(q => q.o === 0 && !q.big && q.x >= 0) }, '.hi,.now'], [m, { p: c.P.findIndex(q => q.o === 0 && q.big) }, '.hi,.now']],
   [f(mine('order'), 1), { o: [1, 3] }, '.acs'] ]); }
 { const f = src('link', 2, 1); set('link', [
@@ -57,17 +57,17 @@ const set = (id, a) => { if (a.length !== Brief[id].length) throw Error(`${id}: 
   [[p, { m: [5] }, '.on,.shared'], [p, { m: [5, 10] }, '.on,.shared']],
   [f(V => V.big && /스트레이트|풀 하우스|트리플/.test(V.big.p)), {}, '.on,.shared'] ]); }
 { const f = src('hitstay', 4, 2); set('hitstay', [
-  [f(big('승리')), {}, '.win'],
-  [f(mine('reveal')), {}, '.plq'],
-  [[f(mine('reveal')), { c: 0 }, '.mine .cards'], [f(mine('bet')), {}, '.bet,.acts']],
-  [f(mine('hit')), {}, '.do'],
-  [f(V => V.v.show && !big('무승부')(V) && V.big), {}, '.win'],
+  [f(big('승리')), {}, ''],
+  [f(mine('reveal')), {}, '.sign'],
+  [[f(mine('reveal')), { c: 0 }, '=.pc.my'], [f(mine('bet')), {}, '.hand']],
+  [f(mine('hit')), {}, '.hand'],
+  [f(V => V.v.show && !big('무승부')(V) && V.big), {}, ''],
   [f(V => V.seats.some(s => /탈락/.test(s.t))), {}, ''] ]); }
 { const f = src('sniper', 4, 1); set('sniper', [
-  [f(big('생존')), {}, '.hands'],
-  [f(mine('bet')), {}, '.mine'],
-  [f(mine('bet')), {}, '.bet,.pot'],
-  [f(mine('snipe')), { a: 1 }, '.mine,.shared'],
+  [f(big('생존')), {}, ''],
+  [f(mine('bet')), {}, '=.pc.my,.pc.com'],
+  [f(mine('bet')), {}, '.hand'],
+  [f(V => V.k === 'snipe' && !V.mine), {}, '=.pc.my,.pc.com'],
   [[f(mine('snipe')), { a: 1 }, '.chipset'], [f(mine('snipe')), { a: 1, n: 9 }, '.chipset']],
   [f(mine('give')), {}, '.step'] ]); }
 { const f = src('hilow', 4, 1), e = f(mine('eq')); set('hilow', [
@@ -79,10 +79,10 @@ const set = (id, a) => { if (a.length !== Brief[id].length) throw Error(`${id}: 
   [e, { m: 'sw' }, '.chipset .on'] ]); }
 { const f = src('heavy', 4, 1), p = f(mine('put')), fall = f(big('무너졌')); set('heavy', [
   [fall, {}, ''],
-  [[p, { v: 4 }, '.seven .on,.tok.on'], [p, { v: 4, c: 1 }, '.seven .on,.tok.on']],
+  [[p, { v: 4 }, '.seven,.tok'], [p, { v: 4, c: 1 }, '.seven,.tok']],
   [f(V => V.v.all && V.k !== 'put'), {}, '.ord'],
   [f(mine('place')), {}, '.do,.ord'],
-  [fall, {}, '.ped'] ]); }
+  [fall, {}, '=.pl'] ]); }
 { const f = src('gradation', 2, 1), p = f(mine('put')); set('gradation', [
   [f(big('1점')), {}, '.vs'],
   [p, { a: [1, 2, 3, 4, 5, 6, 9] }, '.fill .cup'],
@@ -91,18 +91,19 @@ const set = (id, a) => { if (a.length !== Brief[id].length) throw Error(`${id}: 
   [f(V => V.k === 'cup' && V.mine && V.v.cur.length), {}, '.vs .cup'],
   [src('gradation', 3, 1)(big('대결 승리')), {}, ''] ]); }
 { const f = src('roulette', 4, 1), t = f(mine('turn')); set('roulette', [
-  [f(big('격발')), {}, '.mz'],
+  [f(V => V.v.fire && V.v.fire.st === 'aim'), {}, ''],
   [t, {}, '.ch'],
   [[t, { k: 'pub', at: 1 }, '.ch.on,.acts .on'], [t, { k: 'pri', at: 2 }, '.ch.on,.acts .on']],
   [[t, { k: 'r1' }, '.acts .on'], [t, { k: 'r2' }, '.acts .on']],
   [t, { k: 'mod' }, '.acts .on,.do'],
-  [f(V => V.v.fire && Object.values(V.v.fire.seen || {}).includes(true)), {}, '.bul'] ]); }
-{ const f = src('piggy', 4, 1), p = f(mine('put')); set('piggy', [
-  [f(any('say')), {}, '.pigs'],
-  [p, {}, '.pig:not(.none)'],
-  [[p, { b: 2, w: 1 }, '.step'], [p, { b: 2, w: 2, to: 1 }, '.step,.chipset .on']],
-  [f(mine('say')), { n: 3 }, '.step,.do'],
-  [[f(mine('doubt')), {}, '.quote,.row'], [f(big('의심 성공')), {}, '.quote,.target']],
+  [[f(V => V.v.fire && V.v.fire.st === 'dry'), {}, ''], [f(V => V.v.fire && V.v.fire.st === 'bang'), {}, '']] ]); }
+{ const f = src('piggy', 4, 1), p = f(V => mine('put')(V) && V.v.act === V.me); set('piggy', [
+  [f(V => V.v.ph === 'in'), {}, '.pens'],
+  [p, {}, '.pens'],
+  [[p, { b: 2, w: 1 }, '.tray'], [p, { b: 2, w: 2, to: 1 }, '.tray,.chipset .on']],
+  [[p, {}, '.pen.on'], [f(V => V.v.ph === 'go'), {}, '.slot.up:has(img)']],
+  [f(mine('say')), { n: 3 }, '.step,.go'],
+  [[f(mine('doubt')), {}, '.quote,.row'], [f(big('의심 성공')), {}, '.quote,.open']],
   [p, {}, '.thin'] ]); }
 { const f = src('word', 4, 1), h = f(mine('hint'), 3); set('word', [
   [f(big("정답 '")), {}, '.win'],
