@@ -7,7 +7,9 @@ GitHub Pages와 GitHub Actions만으로 사이트·게임·이미지·음악을 
 ## 홈 화면
 
 - 홈은 게임 카드가 원형 진열대 위에서 도는 3D 화면입니다(three.js). 드래그·←/→로 돌리고(마우스 휠은 페이지 스크롤), 정면 카드를 누르거나 Enter로 상세 정보를 엽니다.
-- 화면 폭 768px 이하이거나 3D를 쓸 수 없는 기기에서는 옆으로 넘기는 카드 화면으로 자동 전환됩니다.
+- 화면 폭 768px 이하에서는 옆으로 넘기는 카드 화면으로 자동 전환됩니다.
+- PC에서 3D(WebGL)를 쓸 수 없으면 같은 배치를 CSS로 그린 진열대가 나옵니다. 모바일용 카드로 바뀌지 않습니다.
+- three.js는 외부 주소가 아니라 `games/home-banner/three-r128.min.js`에서 불러옵니다(학교 인터넷 차단 대비).
 - 격자형 목록은 `게임 목록`(games.html)에 그대로 있습니다. 홈 화면 코드는 `github-pages-build.mjs` 안의 `site/public/index.html`, `assets/ring.js`, `assets/ring.css`입니다.
 
 ## 게임 관리
