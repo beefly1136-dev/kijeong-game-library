@@ -42,7 +42,7 @@
     }; return;
   }
   /* 화면 쪽 */
-  const here = document.currentScript.src, VER = { v: '3619edcc', n: 24977632 }, A = root.WordAI = { state: 'off', pct: 0, on: () => {}, load, learn }; let W = null, id = 0, boot = null; const Q = new Map();
+  const here = document.currentScript.src, VER = { v: '5d7eb561', n: 24977632 }, A = root.WordAI = { state: 'off', pct: 0, on: () => {}, load, learn }; let W = null, id = 0, boot = null; const Q = new Map();
   function load() {
     return boot || (boot = new Promise(res => {
       const fail = () => { if (A.state === 'ok') return; A.state = 'bad'; boot = null; for (const f of Q.values()) f(false); Q.clear(); A.on(); res(false); }; A.state = 'load'; A.pct = 0;

@@ -1,7 +1,7 @@
 /* 세 게임이 함께 쓰는 규칙의 뼈대: 참가자, 라운드, 순위. 화면과 통신을 모르는 계산만 있다.
    게임은 def로 자기 규칙을 넘긴다.
    MIN 시작 인원, START 처음 코인, FLOW 한 라운드의 단계, TIMES 단계별 시간(초), SET 그 밖의 설정
-   open(G,rnd,ids) 라운드를 연다, leave[단계](G,rnd) 그 단계를 끝낼 때의 계산, did(G,h,p) 할 일을 마쳤는가, act(G,p,h,m) 학생이 보낸 것, bot(G,p,h,rnd) 가상 학생
+   open(G,rnd,ids) 라운드를 연다, leave[단계](G,rnd) 그 단계를 끝낼 때의 계산, did(G,h,p) 할 일을 마쳤는가, act(G,p,h,m) 학생이 보낸 것, bot(G,p,h,rnd) 가상 학생, turn(G,p) 지금 할 일이 있는 사람인가(없으면 모두)
    fresh() 참가자마다 따로 두는 기록, begin(G,rnd) 새 게임(또는 연습)을 시작할 때, finish(G) 마지막 정산, skip(G,단계) 이번 라운드에 건너뛸 단계인가, twist(G) 이번 라운드의 특별 규칙 */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.Base = make(); })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
@@ -45,7 +45,7 @@
     }
     const act = (G, id, m, rnd) => { const h = G.hand[id], p = G.players[id]; return !!(h && p && m && D.FLOW.includes(G.phase) && D.act(G, p, h, m, rnd || Math.random)); };
     const timed = G => !!D.TIMES[G.phase];
-    const progress = G => { if (!timed(G)) return null; const ids = inRound(G).filter(id => here(G.players[id])); return [ids.filter(id => D.did(G, G.hand[id], G.players[id])).length, ids.length]; };
+    const progress = G => { if (!timed(G)) return null; const ids = inRound(G).filter(id => here(G.players[id]) && (!D.turn || D.turn(G, G.players[id]))); return [ids.filter(id => D.did(G, G.hand[id], G.players[id])).length, ids.length]; };
     const bot = (G, id, rnd) => { const h = G.hand[id], p = G.players[id]; if (h && p && !D.did(G, h, p)) D.bot(G, p, h, rnd || Math.random); };
     const pay = (G, p, d) => { const was = p.coins; p.coins = Math.max(0, was + d); return p.coins - was; };
     return Object.assign({ MAX, MIN: D.MIN, START: D.START, FLOW: D.FLOW, DEFAULTS, OUT, create, list, active, inRound, addPlayer, removePlayer, reset, startRound, next, act, timed, progress, bot, pay, rank }, D.api);

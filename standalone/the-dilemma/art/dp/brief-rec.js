@@ -59,7 +59,9 @@ const set = (id, a) => { if (a.length !== Brief[id].length) throw Error(`${id}: 
 { const f = src('hitstay', 4, 2); set('hitstay', [
   [f(big('승리')), {}, ''],
   [f(mine('reveal')), {}, '.sign'],
-  [[f(mine('reveal')), { c: 0 }, '=.pc.my'], [f(mine('bet')), {}, '.hand']],
+  [f(mine('reveal')), { c: 0 }, '=.pc.my'],
+  [f(V => V.k === 'bet' && V.mine && !V.v.b.cur), {}, '.three'],
+  [f(V => V.k === 'bet' && V.mine && V.v.b.paid[V.me] === 0 && V.v.b.cur > 1 && V.v.b.cur < 6), {}, '.three'],
   [f(mine('hit')), {}, '.hand'],
   [f(V => V.v.show && !big('무승부')(V) && V.big), {}, ''],
   [f(V => V.seats.some(s => /탈락/.test(s.t))), {}, ''] ]); }
@@ -110,7 +112,7 @@ const set = (id, a) => { if (a.length !== Brief[id].length) throw Error(`${id}: 
   [f(mine('pick')), {}, '.env'],
   [[h, {}, '.sims li'], [f(mine('hint'), 5), {}, '.sims li']],
   [f(mine('guess')), {}, '.sims'],
-  [f(V => V.v.st === 2 && V.k === 'hint'), {}, '.target'],
+  [f(big('아무도 맞히지')), {}, '.hands,.sims'],
   [f(V => V.v.r === 2 && V.k === 'hint'), {}, '.target'] ]); }
 { const f = src('light', 2, 1), m = f(mine('make')); set('light', [
   [f(big('승리')), {}, '.eqr.ans'],
