@@ -8,25 +8,27 @@
     { id: 'farm', name: '육성 농장', img: 'bld_barn', x: 1000, y: 310, w: 240, h: 170, stage: 1, go: 'farm', npc: 'farmer' },
     { id: 'house', name: '도서관', img: 'bld_library', x: 170, y: 560, w: 200, h: 160, stage: 1, go: 'library' },
     { id: 'shop', name: '발효 상점', img: 'bld_shop', x: 420, y: 580, w: 170, h: 180, stage: 2, go: 'shop', npc: 'shop' },
-    { id: 'gene', name: '유전 연구관', img: 'bld_greenhouse', x: 1100, y: 580, w: 210, h: 170, stage: 3, go: 'codex', npc: 'gene' },
-    { id: 'forest', name: '환경 숲', img: 'tree', x: 850, y: 640, w: 150, h: 180, stage: 4, go: 'forest', npc: 'eco' },
+    { id: 'gene', name: '유전 연구관', img: 'bld_greenhouse', x: 1100, y: 566, w: 210, h: 170, stage: 3, go: 'codex', npc: 'gene' },
+    { id: 'forest', name: '환경 숲', img: 'tree', x: 862, y: 602, w: 150, h: 176, stage: 4, go: 'forest', npc: 'eco' },
     { id: 'plaza', name: '축제 광장', img: 'bld_fountain', x: 640, y: 470, w: 220, h: 120, stage: 5, go: 'festival', npc: 'fest' }
   ];
-  const NPC_POS = { dr: [520, 300], farmer: [880, 330], shop: [520, 600], gene: [980, 610], eco: [760, 650], fest: [760, 480] };
+  const NPC_POS = { dr: [520, 300], farmer: [880, 330], shop: [520, 600], gene: [1222, 600], eco: [738, 616], fest: [760, 480] };
+  const pickLine = arr => BPF.pick(arr);
   const NPC_LINES = {
     dr: () => {
-      const P = BPF.progress;
+      const P = BPF.progress, g = P.nextGoal();
       if (P.canUpgrade()) return '연구소 승급 조건을 모두 채웠구나! 연구소에 들어와서 승급하자!';
-      if (P.pendingQuestCount()) return '완료한 의뢰가 있구나! 연구소에서 보고해 주렴.';
-      const st = BPF.save.data.villageStage;
-      if (st >= 5) return '고맙다, 연구원! 이제 이곳은 어엿한 바이오빌리지야.';
-      const next = P.villageReqs(st + 1).find(r => !r.done);
-      return next ? `다음 단계까지: ${next.text}` : '미니게임 센터에서 연구를 계속해 보렴!';
+      if (P.pendingQuestCount()) return '끝낸 의뢰가 있구나! 연구소에서 보고해 주렴.';
+      if (BPF.save.data.villageStage >= 5) return '고맙다, 연구원! 이제 이곳은 어엿한 바이오빌리지야.';
+      return `지금 할 일을 알려 줄게. "${g.text}" 화면 아래의 [바로 가기]를 누르면 바로 갈 수 있단다.`;
     },
-    farmer: () => { const p = BPF.save.pet; return p ? `${p.name}을(를) 키우려면 먹이·연구키트·장식이 필요해. 미니게임을 클리어하면 얻을 수 있단다!` : '농장에서 동물을 입양해 보렴!'; },
-    shop: () => '어서 와요! 미니게임 보상 BP로 먹이·연구키트·장식을 살 수 있어요.',
-    gene: () => '여기서는 교배·선발 품종 개량과 유전자 변형 생물체(GMO)의 차이를 정리한 자료를 볼 수 있어.',
-    eco: () => '미생물과 식물을 활용해 오염을 없애는 걸 생물 정화라고 해. 생물 정화 대작전에 도전해 볼래?',
+    farmer: () => { const p = BPF.save.pet; return !p ? '농장에서 동물을 입양해 보렴!' : pickLine([
+      `${BPF.progress.josa(p.name, '을', '를')} 키우려면 먹이·연구키트·장식이 필요해. 미니게임을 클리어하면 얻을 수 있단다!`,
+      '우수한 형질을 가진 생물끼리 교배하면 좋은 품종이 태어난단다. 옛날 사람들도 경험으로 알고 있었지.',
+      '함께 다니지 않는 동물도 경험치를 절반씩 나눠 받아. 여러 마리를 함께 키워 보렴!']); },
+    shop: () => pickLine(['어서 와요! 미니게임으로 모은 BP로 먹이·연구키트·장식을 살 수 있어요.', '김치, 된장, 치즈는 모두 미생물이 만들어 주는 발효 식품이에요. 우리 조상들도 생명 기술을 쓴 셈이죠!']),
+    gene: () => pickLine(['여기서는 교배·선발 품종 개량과 유전자 변형 생물체(GMO)의 차이를 정리한 자료를 볼 수 있어.', '제한 효소는 DNA의 특정 부분을 자르고, 연결 효소는 이어 붙여. 이걸로 유전자를 재조합하지!', '1996년에 태어난 복제 양 돌리는 체세포의 핵을 난자에 넣어 만들었어.']),
+    eco: () => pickLine(['미생물과 식물로 오염을 없애는 걸 생물 정화라고 해. 오염마다 알맞은 생물이 달라!', '플라스틱은 생물이 분해하기 어려워. 그래서 버리지 않는 게 제일 좋은 방법이야.', '중금속을 흡수한 식물은 꼭 거두어서 안전하게 처리해야 해.']),
     fest: () => BPF.save.data.villageStage >= 5 ? '축제가 시작됐어요! 광장으로 들어와요!' : '축제 준비 중이에요. 동물 친구들이 모두 최종 단계가 되면 축제를 열 수 있어요!'
   };
 
@@ -42,7 +44,6 @@
       const fade = g.createLinearGradient(0, 56, 0, 110); fade.addColorStop(0, '#a9e88a'); fade.addColorStop(1, 'rgba(169,232,138,0)');
       g.fillStyle = fade; g.fillRect(0, 56, 1280, 54);
       g.fillStyle = '#a9e88a'; g.fillRect(0, 0, 1280, 57);
-      if (stage >= 2) { g.fillStyle = '#7fd0ff'; g.strokeStyle = '#3f8cff'; g.lineWidth = 5; g.beginPath(); g.ellipse(70, 360, 90, 50, 0.2, 0, 7); g.fill(); g.stroke(); }
       c.hasImg = true;
       return c;
     }
@@ -75,9 +76,9 @@
     { img: 'bush', x: 420, y: 345, w: 70, h: 56, s: 1 }, { img: 'bush', x: 800, y: 330, w: 70, h: 56, s: 1 },
     
     { img: 'flowers', x: 300, y: 430, w: 80, h: 56, s: 2 }, { img: 'flowers', x: 990, y: 440, w: 80, h: 56, s: 2 }, { img: 'fence', x: 1150, y: 400, w: 120, h: 50, s: 2 },
-    { img: 'deco_lamp', x: 520, y: 430, w: 40, h: 90, s: 3 }, { img: 'deco_lamp', x: 760, y: 430, w: 40, h: 90, s: 3 }, { img: 'tree_pink', x: 40, y: 700, w: 120, h: 140, s: 3 },
-    { img: 'deco_arch', x: 640, y: 712, w: 130, h: 120, s: 4 }, { img: 'tree_pink', x: 1240, y: 710, w: 110, h: 130, s: 4 }, { img: 'flowers', x: 560, y: 680, w: 70, h: 50, s: 4 },
-    { img: 'hay', x: 1130, y: 330, w: 60, h: 46, s: 2 }, { img: 'rock', x: 330, y: 690, w: 70, h: 50, s: 3 }, { img: 'bench', x: 720, y: 560, w: 80, h: 50, s: 4 }
+    { img: 'deco_lamp', x: 520, y: 430, w: 40, h: 90, s: 3 }, { img: 'deco_lamp', x: 760, y: 430, w: 40, h: 90, s: 3 }, { img: 'tree_pink', x: 44, y: 640, w: 120, h: 140, s: 3 },
+    { img: 'tree_pink', x: 1250, y: 470, w: 110, h: 130, s: 4 },
+    { img: 'hay', x: 1130, y: 330, w: 60, h: 46, s: 2 }, { img: 'rock', x: 300, y: 640, w: 70, h: 50, s: 3 }, { img: 'bench', x: 560, y: 520, w: 80, h: 50, s: 4 }
   ];
 
   function drawNPC(ctx, id, x, y, talk) {
@@ -108,8 +109,8 @@
     enter(p) {
       const d = BPF.save.data;
       if (!d.selectedPlayerId) { BPF.go('playerSelect', { first: true }); return; }
-      this.pl = this.pl || { x: 640, y: 600, flip: false };
-      if (p && p.from) { const b = B.find(b => b.go === p.from); if (b) { this.pl.x = b.x; this.pl.y = b.y + 30; } }
+      this.pl = this.pl || { x: 640, y: 632, flip: false }; this.goal = BPF.progress.nextGoal(); BPF.save.ensureUnlocks();
+      if (p && p.from) { const b = B.find(b => b.go === p.from); if (b) { this.pl.x = b.x; this.pl.y = Math.min(636, b.y + 34); } }
       this.pet = { x: this.pl.x - 50, y: this.pl.y + 10, flip: false };
       this.target = null; this.dialog = null; this.walking = false;
       BPF.audio.bgm('village');
@@ -142,11 +143,12 @@
       BPF.go(b.go, { back: 'village' });
     },
     talk(id) { this.dialog = { id, text: NPC_LINES[id](), t: 0 }; BPF.audio.sfx('pop'); },
+    closeDialog() { if (this.dialog.t * 45 < this.dialog.text.length) this.dialog.t = 99; else { this.dialog = null; BPF.audio.sfx('close'); } },
     update(dt) {
       if (ui.modal) return;
       if (this.dialog) {
         this.dialog.t += dt;
-        if (this.dialog.t > 0.2 && (I.confirm() || I.key('Escape'))) this.dialog = null;
+        if (this.dialog.t > 0.2 && (I.confirm() || I.key('Escape'))) this.closeDialog();
         return;
       }
       const pl = this.pl;
@@ -163,7 +165,7 @@
       this.walking = len > 0;
       if (len) {
         ax /= len; ay /= len;
-        pl.x = BPF.clamp(pl.x + ax * 250 * dt, 40, 1240); pl.y = BPF.clamp(pl.y + ay * 250 * dt, 300, 705);
+        pl.x = BPF.clamp(pl.x + ax * 250 * dt, 40, 1240); pl.y = BPF.clamp(pl.y + ay * 250 * dt, 300, 640);
         if (ax) pl.flip = ax < 0;
       }
       // 동물 따라오기
@@ -185,7 +187,7 @@
       // 그리기 목록(깊이 정렬)
       const items = [];
       DECOS.forEach(o => { if (st >= o.s) items.push({ y: o.y, f: () => BPF.drawImg(ctx, o.img, o.x - o.w / 2, o.y - o.h, o.w, o.h, { noFallback: true, align: 'bottom' }) }); });
-      if (st >= 4) [[790, 700], [910, 690], [960, 650]].forEach(([x, y], i) => items.push({ y, f: () => BPF.drawImg(ctx, i % 2 ? 'tree_pink' : 'tree', x - 60, y - 140, 120, 140, { noFallback: true, align: 'bottom' }) }));
+      if (st >= 4) [[796, 580], [930, 586]].forEach(([x, y], i) => items.push({ y, f: () => BPF.drawImg(ctx, i % 2 ? 'tree_pink' : 'tree', x - 60, y - 140, 120, 140, { noFallback: true, align: 'bottom' }) }));
       const nb = this.near();
       B.forEach(b => {
         items.push({ y: b.y, f: () => {
@@ -220,29 +222,43 @@
       if (d.companionId) items.push({ y: this.pet.y, f: () => BPF.drawPet(ctx, d.companionId, d.pets[d.companionId].stage, this.pet.x, this.pet.y, 50 + d.pets[d.companionId].stage * 8, { flip: this.pet.flip, walking: this.pet.walking }) });
       items.push({ y: this.pl.y, f: () => BPF.drawPlayerBody(ctx, d.selectedPlayerId, this.pl.x, this.pl.y, 120, { flip: this.pl.flip, walking: this.walking, village: true }) });
       items.sort((a, b) => a.y - b.y).forEach(i => i.f());
+      // 다음에 갈 곳 화살표
+      const G = this.goal, gb = G && B.find(b => b.id === G.building);
+      if (gb && !this.dialog) {
+        const ay = Math.max(104, gb.y - gb.h - 22) + Math.sin(BPF.time * 5) * 8;
+        ctx.save(); ctx.translate(gb.x, ay); ctx.fillStyle = '#ff5fa0'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(-24, -2); ctx.lineTo(-10, -2); ctx.lineTo(-10, -26); ctx.lineTo(10, -26); ctx.lineTo(10, -2); ctx.lineTo(24, -2); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
+      }
       // 안내
       if (!this.dialog) {
         if (nn) ui.text(ctx, `Space: ${BPF_DATA.npcs.find(n => n.id === nn).name}와(과) 대화`, this.pl.x, this.pl.y - 140, { size: 17, color: '#fff', outline: '#3a2a6b' });
         else if (nb) ui.text(ctx, `Space: ${nb.name} ${this.unlocked(nb) ? '들어가기' : '(잠김)'}`, this.pl.x, this.pl.y - 140, { size: 17, color: '#fff', outline: '#3a2a6b' });
       }
       // 클릭 이동
-      if (!this.dialog && ui.hit({ x: 0, y: 72, w: 1280, h: 580 })) {
+      if (!this.dialog && ui.hit({ x: 0, y: 72, w: 1280, h: 572 })) {
         let b = B.find(b => BPF.inRect(I.cx, I.cy, { x: b.x - b.w / 2, y: b.y - b.h, w: b.w, h: b.h + 30 }));
         let n = Object.keys(NPC_POS).find(id => this.npcVisible(id) && Math.hypot(I.cx - NPC_POS[id][0], I.cy - (NPC_POS[id][1] - 40)) < 45);
         if (n) this.target = { x: NPC_POS[n][0] + 40, y: NPC_POS[n][1], npc: n };
-        else if (b) this.target = { x: b.x, y: b.y + 30, b };
-        else this.target = { x: I.cx, y: Math.max(300, I.cy) };
+        else if (b) this.target = { x: b.x, y: Math.min(636, b.y + 34), b };
+        else { this.target = { x: BPF.clamp(I.cx, 40, 1240), y: BPF.clamp(I.cy, 300, 640) }; ui.ring(this.target.x, this.target.y, '#ffffff', 26); }
         I.consume();
       }
       // HUD
       ui.topBar(ctx, `마을 ${st}단계 · ${BPF_DATA.village[st].name}`);
-      const btns = [['캐릭터 변경', '#3f8cff', () => BPF.go('playerSelect', { back: 'village' })],
-        ['동물 바꾸기', '#ff8fb8', () => BPF.go('farm', { back: 'village', pickTab: true })],
+      // 다음 할 일 + 바로 가기
+      if (G) {
+        ui.round(ctx, 12, 655, 580, 58, 18, 'rgba(30,16,70,.3)'); ui.round(ctx, 12, 650, 580, 58, 18, '#fffaf0', '#3a2a6b', 4);
+        ui.pill(ctx, 66, 679, '할 일', '#ff5fa0', { size: 17, h: 34, lw: 3 });
+        ui.text(ctx, G.text, 112, 680, { size: 20, align: 'left', color: '#3a2a6b', maxW: 332 });
+        if (ui.button(ctx, 456, 656, 126, 42, '바로 가기 ▶', { color: '#47c46b', size: 18, r: 13 }) && !this.dialog) BPF.go(G.go, Object.assign({ back: 'village' }, G.params));
+      }
+      const btns = [['캐릭터', '#3f8cff', () => BPF.go('playerSelect', { back: 'village' })],
+        ['동물', '#ff8fb8', () => BPF.go('farm', { back: 'village', pickTab: true })],
         ['도감', '#47c46b', () => BPF.go('codex', { back: 'village' })],
         ['앨범', '#ffb648', () => BPF.go('album', { back: 'village' })],
         ['설정', '#8a7dff', () => BPF.go('settings', { back: 'village' })],
-        ['저장', '#3fb6d6', () => { if (BPF.save.write('manual')) BPF.toast('저장했어요! 💾'); }]];
-      btns.forEach((b, i) => { if (ui.button(ctx, 12 + i * 128, 660, 120, 50, b[0], { color: b[1], size: 17 })) b[2](); });
+        ['저장', '#3fb6d6', () => { if (BPF.save.write('manual')) BPF.toast('저장했어요! (평소에도 자동으로 저장돼요)'); }]];
+      btns.forEach((b, i) => { if (ui.button(ctx, 604 + i * 104, 655, 96, 46, b[0], { color: b[1], size: 19, r: 14 }) && !this.dialog) b[2](); });
       // 대화창
       if (this.dialog) {
         const N = BPF_DATA.npcs.find(n => n.id === this.dialog.id);
@@ -250,10 +266,11 @@
         drawNPC(ctx, this.dialog.id, 250, 610, false);
         ui.round(ctx, 330, 486, 200, 36, 18, N.color, '#3a2a6b', 3);
         ui.text(ctx, `${N.name} · ${N.role}`, 430, 505, { size: 17, color: '#fff' });
-        ui.wrap(ctx, this.dialog.text, 340, 536, 740, { size: 21, lh: 30 });
+        ui.wrap(ctx, this.dialog.text.slice(0, Math.ceil(this.dialog.t * 45)), 340, 536, 740, { size: 21, lh: 30, weight: 'bold' }); // 한 글자씩 나온다
         ui.text(ctx, 'Space/클릭 ▶', 1100, 630, { size: 15, align: 'right', color: '#7a6a99' });
-        if (ui.hit({ x: 0, y: 0, w: 1280, h: 720 }) && this.dialog.t > 0.2) { I.consume(); this.dialog = null; }
+        if (ui.hit({ x: 0, y: 0, w: 1280, h: 720 }) && this.dialog.t > 0.2) { I.consume(); this.closeDialog(); }
       }
+      ui.drawParticles(ctx);
       ui.drawModal(ctx, 1 / 60);
     }
   };
@@ -263,16 +280,23 @@
     enter(p) { this.back = p.back || 'village'; BPF.audio.bgm('town'); },
     update() { if (I.key('Escape')) BPF.go(this.back, { from: 'forest' }); },
     draw(ctx) {
-      ui.bg(ctx, '#bff0c0', '#5fbf7f');
-      for (let i = 0; i < 9; i++) BPF.drawImg(ctx, i % 3 ? 'tree' : 'tree_pink', 20 + i * 140, 380 + (i % 2) * 40, 160, 200, { noFallback: true });
+      const pet = BPF.save.pet, b = BPF.save.data.best.g09;
+      const bg = BPF.assets.get('bg_farm'); if (bg) BPF.drawImg(ctx, 'bg_farm', 0, 0, 1280, 720); else ui.bg(ctx, '#bff0c0', '#5fbf7f');
+      ctx.fillStyle = 'rgba(190,240,200,.35)'; ctx.fillRect(0, 0, 1280, 720);
       ui.topBar(ctx, '환경 숲');
-      ui.panel(ctx, 260, 110, 760, 300, { title: '숲지기 솔의 특별 의뢰', titleColor: '#2f9e6a' });
-      drawNPC(ctx, 'eco', 340, 330, false);
-      ui.wrap(ctx, '이 숲 옆 개울에 오염이 생겼어. 어떤 오염은 미생물과 식물이 정화할 수 있지만, 분해되지 않는 오염은 수거·세척 같은 방법이 필요해.\n\n생물 정화 대작전에서 B등급 이상을 받으면 연구소에 보고해 줘!', 420, 150, 560, { size: 19, lh: 28 });
-      const pet = BPF.save.pet;
-      if (pet) { BPF.drawPet(ctx, BPF.save.data.companionId, pet.stage, 900, 640, 150); ui.text(ctx, `${pet.name}: 숲 냄새가 좋아!`, 900, 660, { size: 16, color: '#fff', outline: '#2f6a4a' }); }
-      if (ui.button(ctx, 420, 430, 260, 64, '환경 정화 도전! ▶', { color: '#47c46b', size: 22, focus: true })) BPF.go('play', { id: 'g09' });
-      if (ui.button(ctx, 700, 430, 200, 64, '마을로', { color: '#8a7dff', size: 22 })) BPF.go(this.back, { from: 'forest' });
+      ui.panel(ctx, 200, 108, 880, 262, { title: '숲지기 솔의 특별 의뢰', titleColor: '#2f9e6a' });
+      drawNPC(ctx, 'eco', 290, 310, false);
+      ui.fitWrap(ctx, '숲 주변에 오염된 곳이 네 군데나 있어. 기름과 음식물 쓰레기는 미생물이 분해하고, 물속 영양분과 중금속은 식물이 흡수해. 하지만 플라스틱은 사람이 직접 수거해야 하지.\n생물 정화 대작전에서 네 곳을 모두 되살려 줘!', 384, 140, 670, 214, { size: 21, lh: 32, weight: 'bold', valign: 'middle' });
+      [['cl_env_coast', '기름이 유출된 해안'], ['cl_env_lake', '녹조가 생긴 호수'], ['cl_env_soil', '중금속에 오염된 땅'], ['cl_env_landfill', '쓰레기 매립지']].forEach(([img, nm], i) => {
+        const x = 60 + i * 236, y = 392;
+        ui.round(ctx, x, y, 220, 208, 18, '#fffaf0', '#3a2a6b', 4);
+        BPF.drawImg(ctx, img, x + 30, y + 8, 160, 152, { noFallback: true });
+        ui.text(ctx, nm, x + 110, y + 182, { size: 18, maxW: 204 });
+        if (b.clears) ui.pill(ctx, x + 172, y + 14, '정화 완료', '#47c46b', { size: 15, h: 30, lw: 3 });
+      });
+      if (pet) { BPF.drawPet(ctx, BPF.save.data.companionId, pet.stage, 1130, 606, 190); ui.pill(ctx, 1130, 626, `${pet.name}: 숲 냄새가 좋아!`, '#2f9e6a', { size: 17, h: 34, lw: 3 }); }
+      if (ui.button(ctx, 340, 626, 320, 66, b.clears ? '다시 도전! ▶' : '생물 정화 도전! ▶', { color: '#47c46b', size: 25, focus: true })) BPF.go('play', { id: 'g09' });
+      if (ui.button(ctx, 680, 626, 200, 66, '마을로', { color: '#8a7dff', size: 23 })) BPF.go(this.back, { from: 'forest' });
     }
   };
 })();

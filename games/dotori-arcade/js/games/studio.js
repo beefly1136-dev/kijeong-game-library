@@ -43,7 +43,7 @@
       }
       function snap(s) {
         const fr = DA.$('#pf' + s.i);
-        DA.sfx('pop');
+        DA.sfx('shutter');
         const fl = DA.$('#pfl' + s.i); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
         let c = -1, d = 1e9;
         SX.forEach((x, k) => { if (!s.v.off[k] && Math.abs(x - s.x) < d) { d = Math.abs(x - s.x); c = k; } });
@@ -56,6 +56,10 @@
           DA.fx.float(sc, `${'⭐'.repeat(star)} +${100 + star * 30}`, '#ffd23f', 30);
           const slot = DA.$(`#pp${s.i}_${s.got - 1}`);
           if (slot) { slot.className = 'on'; slot.innerHTML = sc.querySelector('.phfam').innerHTML; DA.fx.bump(slot, 'bump'); }
+          DA.fx.ring(sc, '#fff', 200); DA.fx.chain(s.correct);
+          if (star === 3) { DA.fx.rays(sc, '#ffd23f', 380, 800); DA.fx.float(fr, '완벽해!', '#ff8fb1', 34); }
+          if (slot) { DA.fx.fly(sc, slot, '<div class="flycard">📸</div>', { spin: 340, end: 0.35 }); DA.after(470, () => { if (!ended) DA.fx.hit(slot, '#ffd23f', 1); }); }
+          if (s.got === GOAL - 1) DA.matchPoint(s.i, DA.$('#ks' + s.i));
           K.who(s, `📷 ${s.got}/${GOAL}`);
           s.lock = DA.gameTime + 650;
           DA.after(650, () => {
@@ -70,7 +74,7 @@
         } else {
           s.wrong++; s.misses.push(K.missOf(s.q, s.v)); s.face = 'oops'; s.lock = DA.gameTime + 2000;
           DA.sfx('bad'); sc.classList.add('bad'); fr.classList.add('blur');
-          DA.fx.float(sc, '흐릿한 사진…', '#ff6b6b', 28);
+          DA.fx.float(sc, '흐릿한 사진…', '#ff6b6b', 28); DA.fx.smoke(sc, { n: 8, color: 'rgba(200,190,205,.85)' }); DA.fx.edge('#ff4d6d', 320);
           K.who(s, '플래시 충전 중');
           DA.after(2000, () => { if (ended) return; fr.classList.remove('blur'); sc.classList.remove('bad'); s.face = 'idle'; K.who(s, `📷 ${s.got}/${GOAL}`); });
         }

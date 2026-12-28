@@ -62,6 +62,7 @@
         const c = cards[k];
         if (c.open || c.owner >= 0) return;
         c.open = true; c.fresh = true; DA.sfx('pop');
+        DA.after(0, () => { const d = DA.$('#clb') && DA.$('#clb').children[k]; if (d && !ended) DA.fx.ring(d, '#fff', 150, 350); });
         if (first < 0) { first = k; turnAt = DA.gameTime; drawAll(); return; }
         const a = cards[first], s = st[turn];
         busy = true; drawAll();
@@ -71,6 +72,10 @@
           s.score += pts;
           const el = DA.$('#clb').children[k];
           DA.sfx(s.streak >= 2 ? 'combo' : 'ok'); DA.fx.float(el, '+' + pts, '#ffe14d', 40); DA.fx.burst(el, { n: 18, spread: 120 });
+          const el1 = DA.$('#clb').children[cards.indexOf(a)];
+          DA.fx.fly(el1, el, '<span class="emo">✨</span>', { end: 1.2, spin: 360, arc: 90 });
+          DA.fx.hit(el1, DA.PCOLORS[turn], 2); DA.after(420, () => { if (!ended) { DA.sfx('sparkle'); DA.fx.hit(DA.$('#clb').children[k], DA.PCOLORS[turn], 2); } });
+          if (s.streak >= 2) DA.fx.banner(`${s.streak}연속 짝!`, { cls: 'small', color: '#ffd23f', ms: 800, sfx: false });
           DA.after(700, () => {
             if (ended) return;
             busy = false; first = -1; turnAt = DA.gameTime;
@@ -82,6 +87,7 @@
           const term = a.side === 'a' ? a : c.side === 'a' ? c : null;
           if (term && a.side !== c.side) s.misses.push({ text: term.text, answer: pairs[term.pair].b });
           DA.sfx('bad'); DA.fx.shake();
+          DA.after(450, () => { if (ended) return; [cards.indexOf(a), k].forEach((n) => DA.fx.bump(DA.$('#clb').children[n], 'wob')); DA.fx.edge('#ff4d6d', 300); });
           DA.after(1400, () => {
             if (ended) return;
             a.open = false; c.open = false; first = -1; busy = false;

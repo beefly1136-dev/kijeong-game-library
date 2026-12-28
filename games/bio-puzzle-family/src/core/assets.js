@@ -59,20 +59,22 @@
     'sludge', 'trashbag', 'bottle', 'scales', 'ok', 'no', 'bubble_dots', 'bubble_ex', 'bubble_q', 'btn_play', 'btn_pause', 'btn_replay', 'btn_home',
     'fx_burst', 'fx_burst2', 'fx_heart', 'fx_x', 'fx_spiral', 'fx_drops'].forEach(i => manifest[i] = `assets/ui/icons/${i}.png`);
 
-  function load(key) {
-    if (status[key]) return;
+  const wait = {}; // 줄 서 있는 그림(먼저 필요한 것을 앞으로)
+  function load(key, low) {
+    if (status[key]) { if (!low && wait[key]) { const i = queue.findIndex(q => q[0] === key); if (i > 0) queue.unshift(queue.splice(i, 1)[0]); delete wait[key]; } return; }
     const src = manifest[key];
     if (!src) { status[key] = 'missing'; return; }
     if (window.BPF_HASH && !window.BPF_HASH[src]) { status[key] = 'missing'; return; } // 배포판: 아직 없는 그림은 요청하지 않음
     status[key] = 'loading';
-    queue.push([key, src]); pump();
+    if (low) { queue.push([key, src]); wait[key] = 1; } else queue.unshift([key, src]);
+    pump();
   }
   // 한꺼번에 수백 개를 요청하면 게임 서버가 밀리므로, 정해진 개수씩 차례로 불러온다
   const queue = []; let active = 0;
   const MAX_ACTIVE = window.BPF_HASH ? 4 : 64; // 음악 스트리밍 대역폭을 남겨 둡니다.
   function pump() {
     while (active < MAX_ACTIVE && queue.length) {
-      const [key, src] = queue.shift(); active++;
+      const [key, src] = queue.shift(); active++; delete wait[key];
       const im = new Image();
       let freed = false;
       const free = () => { if (!freed) { freed = true; active--; pump(); } };
@@ -86,7 +88,8 @@
 
   BPF.assets = {
     manifest,
-    get(key) { if (!status[key]) load(key); return status[key] === 'ok' ? imgs[key] : null; },
+    warm(re) { Object.keys(manifest).forEach(k => { if (!status[k] && re.test(k)) load(k, true); }); },
+    get(key) { if (!status[key] || wait[key]) load(key); return status[key] === 'ok' ? imgs[key] : null; },
     ok(key) { return status[key] === 'ok'; },
     failed(key) { return status[key] === 'error' || status[key] === 'missing'; },
     /* 필수(P0) 이미지를 먼저 불러온다 */
@@ -95,7 +98,7 @@
         keys = [...new Set(keys)];
         const total = keys.length, until = Date.now() + 8000;
         if (!total) return res();
-        keys.forEach(load);
+        keys.forEach(k => load(k));
         const check = () => {
           const done = keys.filter(k => status[k] === 'ok' || status[k] === 'error' || status[k] === 'missing').length;
           onProgress && onProgress(done / total);
@@ -105,7 +108,7 @@
         check();
       });
     },
-    loadAll() { Object.keys(manifest).forEach(load); }
+    loadAll() { Object.keys(manifest).forEach(k => load(k)); }
   };
 
   /* 이미지를 상자 안에 비율 유지로 그림. 실패하면 폴백 */

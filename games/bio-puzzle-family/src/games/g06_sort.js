@@ -21,6 +21,8 @@
     { t: '유전자 치료', f: 'med', icon: 'rc_vector', why: '정상 유전자를 넣어 질병을 치료하는 의료 분야 기술이에요.' },
     { t: '줄기세포 연구', f: 'med', icon: 'rc_cell', why: '줄기세포로 손상된 장기를 대체하는 연구는 의료 분야예요.' },
     { t: '인공 장기 개발', f: 'med', icon: 'rc_heart', why: '손상된 장기를 대신하는 인공 장기는 의료 분야예요.' },
+    { t: 'mRNA 백신 개발', f: 'med', icon: 'im_vaccine', why: 'mRNA 백신은 감염병을 예방하는 의약품이라 의료 분야예요.' },
+    { t: 'PCR 감염병 검사', f: 'med', icon: 'dg_tool_pcr', why: 'DNA를 증폭해 감염병을 진단하는 의료 분야 기술이에요.' },
     // 식량 생산·농업
     { t: '제초제 저항성 콩', f: 'food', icon: 'gm_crop_soy', why: '제초제에 견디는 작물 품종 개발은 식량 생산·농업 분야예요.' },
     { t: '가뭄 저항성 옥수수', f: 'food', icon: 'gm_crop_corn', why: '가뭄에 강한 작물을 만드는 것은 식량 생산·농업 분야예요.' },
@@ -29,7 +31,12 @@
     { t: '종자 개발', f: 'food', icon: 'seed_0', why: '더 좋은 씨앗을 만드는 종자 개발은 농업 분야예요.' },
     { t: '병충해에서 작물 보호', f: 'food', icon: 'gm_crop_soy_trouble', why: '작물 보호는 식량 생산·농업 분야의 일이에요.' },
     { t: '양식 물고기 품종 개량', f: 'food', icon: 'card_fish', why: '수산업에 생명 기술을 적용하는 것도 식량 생산 분야예요.' },
+    { t: '김치·된장 발효 식품', f: 'food', icon: 'jar_kimchi', why: '미생물로 식품을 만드는 것은 식량 생산 분야예요.' },
+    { t: '생산성 높은 벼', f: 'food', icon: 'gm_crop_rice', why: '같은 땅에서 더 많이 거두는 품종 개발은 식량 생산·농업 분야예요.' },
     // 환경·에너지
+    { t: '가축 분뇨로 난방', f: 'env', icon: 'fm_prod_biogas', why: '가축 분뇨에서 얻은 바이오가스로 난방·전기를 만드는 환경·에너지 분야예요.' },
+    { t: '친환경 바이오 연료', f: 'env', icon: 'fm_prod_ethanol', why: '식물·미생물로 만드는 연료는 환경·에너지 분야예요.' },
+    { t: '더러운 물 정화 미생물', f: 'env', icon: 'dish_green', why: '미생물로 물을 깨끗하게 하는 생물 정화는 환경 분야예요.' },
     { t: '바이오에탄올', f: 'env', icon: 'fm_prod_ethanol', why: '곡물·식물로 만드는 연료는 바이오 에너지(환경·에너지 분야)예요.' },
     { t: '바이오가스', f: 'env', icon: 'fm_prod_biogas', why: '가축 분뇨·음식물 쓰레기로 만드는 가스 연료는 환경·에너지 분야예요.' },
     { t: '기름 분해 미생물', f: 'env', icon: 'cl_tile_oil', why: '미생물로 기름 오염을 없애는 생물 정화는 환경 분야예요.' },
@@ -37,7 +44,7 @@
     { t: '미세조류 수질 정화', f: 'env', icon: 'cl_tile_algae', why: '미세조류로 물속 질소·인을 흡수하는 것은 환경 정화예요.' },
     { t: '음식물 쓰레기 퇴비화', f: 'env', icon: 'cl_tile_compost', why: '미생물로 유기물 쓰레기를 분해하는 것은 환경 분야예요.' }
   ];
-  const GOAL = 20, MAX_MISS = 5;
+  const GOAL = 20, MAX_MISS = 6;
   const CX = 520, TOP = 150, BOTTOM = 445;            // 상자가 내려오는 길
   const GATE_Y = 540, GATE_W = 290, GATE_H = 150;
   const gateX = k => 40 + k * 320;
@@ -45,13 +52,20 @@
   BPF.defineGame('g06', {
     timeLimit: 90, bg: ['#e8fff0', '#d6ecff'], bgKey: 'bg_lab2',
     init(g) {
-      g.right = 0; g.miss = 0; g.deck = []; g.box = null; g.fly = []; g.flashGate = null;
+      g.goal = g.goalOf(GOAL); g.maxMiss = g.tries(MAX_MISS); g.right = 0; g.miss = 0; g.deck = []; g.box = null; g.fly = []; g.flashGate = null;
       g.msg = '상자에 적힌 생명 기술이 어느 분야인지 골라 출구로 보내요!';
       this.spawn(g);
     },
-    hud(g) { return `분류 성공 ${g.right}/${GOAL} · 실수 ${g.miss}/${MAX_MISS}`; },
-    nextItem(g) { if (!g.deck.length) g.deck = BPF.shuffle(ITEMS.slice()); return g.deck.pop(); },
-    fallTime(g) { return g.mode === 'real' ? Math.max(2.6, 6.2 - g.right * 0.18) : 9; },
+    hud(g) { return `분류 성공 ${g.right}/${g.goal} · 실수 ${g.miss}/${g.maxMiss}`; },
+    // 세 분야가 골고루, 같은 분야가 3번 넘게 이어지지 않게
+    nextItem(g) {
+      if (!g.deck.length) {
+        const by = FIELDS.map(F => BPF.shuffle(ITEMS.filter(i => i.f === F.id)));
+        while (by.some(b => b.length)) g.deck = BPF.shuffle(by.filter(b => b.length).map(b => b.pop())).concat(g.deck);
+      }
+      return g.deck.pop();
+    },
+    fallTime(g) { return g.mode === 'real' ? Math.max(3.4, 6.4 - g.right * 0.16) * (1 + 0.15 * g.ease) : 9; },
     spawn(g) { g.box = { it: this.nextItem(g), p: 0, dur: this.fallTime(g) }; },
     send(g, k) {
       const b = g.box; if (!b || g.over) return;
@@ -64,10 +78,10 @@
         const quick = Math.round((1 - b.p) * 40);
         g.success(100 + quick + (g.combo >= 2 ? 20 * g.combo : 0), gateX(k) + GATE_W / 2, GATE_Y);
         g.msg = `⭕ ${b.it.t} → ${F.name}. ${b.it.why}`;
-        if (g.right >= GOAL) { g.box = null; g.finish(true, { achieve: 1, accuracy: g.good / g.actions, bonus: 0.5 * g.timeLeft / 50 + 0.5 * Math.min(1, g.maxCombo / 10) }); return; }
+        if (g.right >= g.goal) { g.box = null; g.finish(true, { achieve: 1, accuracy: g.good / g.actions, bonus: 0.5 * Math.min(1, g.timeLeft / 45) + 0.5 * Math.min(1, g.maxCombo / 14) }); return; }
       } else {
         const R = FIELDS.find(f => f.id === b.it.f);
-        g.miss++;
+        g.miss++; g.note(`「${b.it.t}」은(는) 어느 분야?`, R.name + ' 분야', b.it.why);
         g.mistake(gateX(k) + GATE_W / 2, GATE_Y, `${R.name} 분야예요!`);
         g.msg = `❌ ${b.it.t}은(는) 「${R.name}」 분야! ${b.it.why}`;
         if (this.checkFail(g)) return;
@@ -75,7 +89,7 @@
       this.spawn(g);
     },
     checkFail(g) {
-      if (g.miss >= MAX_MISS) { g.box = null; g.finish(false, { achieve: g.right / GOAL, accuracy: g.good / Math.max(1, g.actions) }, `실수 ${MAX_MISS}번…`); return true; }
+      if (g.miss >= g.maxMiss) { g.box = null; g.finish(false, { achieve: g.right / g.goal, accuracy: g.good / Math.max(1, g.actions) }, `실수 ${g.maxMiss}번…`); return true; }
       return false;
     },
     update(g, dt) {
@@ -85,18 +99,19 @@
       if (!g.demoHold) b.p += dt / b.dur;
       if (b.p >= 1) {
         const R = FIELDS.find(f => f.id === b.it.f);
-        g.actions++; g.miss++;
+        g.actions++; g.miss++; g.note(`「${b.it.t}」은(는) 어느 분야?`, R.name + ' 분야', b.it.why);
         g.mistake(CX, BOTTOM, '놓쳤어요!');
         g.msg = `⏱ 놓쳤어요! ${b.it.t}은(는) 「${R.name}」 분야. ${b.it.why}`;
         if (this.checkFail(g)) return;
         this.spawn(g);
         return;
       }
+      if (g.practice && b.p > 0.45) g.tipGate = FIELDS.findIndex(f => f.id === b.it.f); else g.tipGate = -1; // 연습에서는 고민하면 정답 출구가 반짝인다
       if (I.any('ArrowLeft', 'KeyA', 'Digit1')) this.send(g, 0);
       else if (I.any('ArrowDown', 'KeyS', 'Digit2')) this.send(g, 1);
       else if (I.any('ArrowRight', 'KeyD', 'Digit3')) this.send(g, 2);
     },
-    onTimeUp(g) { g.finish(false, { achieve: g.right / GOAL, accuracy: g.good / Math.max(1, g.actions) }, '시간 종료!'); },
+    onTimeUp(g) { g.finish(false, { achieve: g.right / g.goal, accuracy: g.good / Math.max(1, g.actions) }, '시간 종료!'); },
     demoSetup(g) {
       g.demoHold = true;
       g.deck = [ITEMS.find(i => i.t === '바이오에탄올'), ITEMS.find(i => i.t === '가뭄 저항성 옥수수')];
@@ -119,9 +134,8 @@
       ui.round(ctx, x - w / 2, y - h / 2, w, h, 14 * s, '#f6d9a8', '#3a2a6b', 4 * s);
       ctx.fillStyle = 'rgba(160,110,50,.35)'; ctx.fillRect(x - 12 * s, y - h / 2 + 3, 24 * s, h - 6);
       BPF.drawImg(ctx, it.icon, x - w / 2 + 10 * s, y - h / 2 + 12 * s, 84 * s, 84 * s, { noFallback: true });
-      ui.round(ctx, x - w / 2 + 10 * s, y + h / 2 - 34 * s, w - 20 * s, 26 * s, 8 * s, '#fffaf0', '#3a2a6b', 2);
-      const fs = Math.min(17, Math.floor((w - 30 * s) / Math.max(1, it.t.length) * 1.05)) * Math.min(1, s * 1.1);
-      ui.text(ctx, it.t, x, y + h / 2 - 21 * s, { size: Math.max(10, fs), color: '#3a2a6b' });
+      ui.round(ctx, x - w / 2 + 10 * s, y + h / 2 - 36 * s, w - 20 * s, 30 * s, 8 * s, '#fffaf0', '#3a2a6b', 2);
+      ui.text(ctx, it.t, x, y + h / 2 - 20 * s, { size: Math.max(10, Math.round(21 * s)), maxW: w - 28 * s, color: '#3a2a6b' });
       ui.text(ctx, '?', x + w / 2 - 50 * s, y - 14 * s, { size: 46 * s, color: '#fff', outline: '#c08a3a' });
       ctx.restore();
     },
@@ -155,6 +169,7 @@
         ui.round(ctx, x, GATE_Y - (hov ? 3 : 0), GATE_W, GATE_H, 20, fl ? (fl.ok ? '#e3ffd8' : '#ffe0e0') : ui.lighten(F.color, 0.78), fl ? (fl.ok ? '#47c46b' : '#ff4d6d') : '#3a2a6b', fl ? 6 : 4);
         ui.round(ctx, x, GATE_Y - (hov ? 3 : 0), GATE_W, 40, 18, F.color);
         ui.text(ctx, `${F.key}  ${F.name} 분야`, x + GATE_W / 2, GATE_Y + 20 - (hov ? 3 : 0), { size: 21, color: '#fff', outline: '#3a2a6b' });
+        if (g.tipGate === k && !fl) ui.round(ctx, x - 5, GATE_Y - 5, GATE_W + 10, GATE_H + 10, 24, null, `rgba(255,170,0,${0.5 + 0.5 * Math.sin(BPF.time * 10)})`, 7);
         BPF.drawImg(ctx, F.icon, x + 8, GATE_Y + 46, 64, 64, { noFallback: true });
         ui.fitWrap(ctx, F.desc, x + 78, GATE_Y + 48, GATE_W - 88, 96, { size: 14, lh: 19, color: '#3a2a6b' });
         if (ui.hit(r)) { I.consume(); this.send(g, k); }

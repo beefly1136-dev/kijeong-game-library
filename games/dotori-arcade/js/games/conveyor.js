@@ -70,6 +70,9 @@
           const pts = 100 + Math.round(60 * Math.max(0, 1 - ms / 10000)) + (s.streak >= 3 ? 20 : 0);
           s.score += pts;
           card.forEach((c) => c.classList.add('lift'));
+          DA.fx.ring(claw, '#fff', 130);
+          DA.fx.fly(claw, DA.$('#tr' + s.i), `<div class="flycard">${DA.esc(s.v.labels[k])}</div>`, { spin: 200, end: 0.25 });
+          DA.after(460, () => { const t = DA.$('#tr' + s.i); if (!t || ended) return; DA.sfx('ding'); DA.fx.hit(t, '#4ecdc4', 2); DA.fx.smoke(t, { n: 5, size: 26 }); DA.fx.jolt(t); });
           DA.cheer(lane, pts, s.streak, DA.$('#tr' + s.i), ms);
           s.lock = true;
           if (s.got >= GOAL) {
@@ -80,12 +83,13 @@
             return;
           }
           drawSide(s); drawWho(s);
+          if (s.got === GOAL - 1) DA.matchPoint(s.i, lane);
           DA.after(650, () => { if (!ended) { s.qi += P; setQ(s); } });
         } else {
           s.wrong++; s.streak = 0; s.face = 'oops'; s.lock = true;
           s.misses.push({ text: DA.qText(s.q), answer: s.v.answer });
           card.forEach((c) => c.classList.add('bad'));
-          drawWho(s); DA.boo(lane);
+          drawWho(s); DA.boo(lane); DA.fx.smoke(claw, { n: 6, color: 'rgba(90,80,100,.7)' }); DA.fx.jolt(DA.$('#bt' + s.i));
           DA.after(1200, () => { if (ended) return; s.face = 'idle'; card.forEach((c) => c.classList.remove('bad')); s.lock = false; drawWho(s); });
         }
       }

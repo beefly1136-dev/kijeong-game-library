@@ -45,16 +45,19 @@
         arm.classList.remove('drop'); void arm.offsetWidth; arm.classList.add('drop');
         if (s.bug && s.bug.c === c) {
           s.bug = null; s.score += 50; DA.sfx('hit');
-          DA.fx.float(pot, '해충 잡았다! +50', '#7bd389', 28); DA.fx.burst(pot, { emoji: ['✨'], n: 6, spread: 60 });
+          DA.fx.float(pot, '해충 잡았다! +50', '#7bd389', 28); DA.fx.burst(pot, { emoji: ['✨'], n: 6, spread: 60 }); DA.fx.explode(pot);
           drawPots(s); return;
         }
         if (s.v.off[c]) { DA.sfx('buzz'); return; }
         if (c === s.v.correct) {
           s.correct++; s.score += 100; s.face = 'happy'; s.pots[c] = Math.min(3, s.pots[c] + 1);
-          DA.sfx('ok'); DA.fx.float(pot, '쑥쑥! +100', '#7bd389', 30);
+          DA.sfx('ok'); DA.sfx('water'); DA.fx.float(pot, '쑥쑥! +100', '#7bd389', 30);
+          DA.fx.ring(pot, '#7bd389', 150); DA.fx.burst(pot, { emoji: ['💧', '🍃'], n: 9, spread: 80, size: 11 }); DA.fx.jolt(pot.querySelector('.sfplant'));
           if (s.pots[c] >= 3) {
             s.got++; s.score += 100; DA.sfx('coin');
             DA.fx.burst(pot, { emoji: ['🍅', '⭐'], n: 12, spread: 90 }); DA.fx.float(pot, '수확! +100', '#ffd23f', 36);
+            DA.sfx('ding'); DA.fx.rays(pot, '#ffd23f', 300); DA.fx.fly(pot, DA.$('#kw' + s.i), '<span class="emo">🍅</span>', { spin: 360, end: 0.6 });
+            if (s.got === GOAL - 1) DA.matchPoint(s.i, DA.$('#ks' + s.i));
             s.pots[c] = 0; if (s.bug && s.bug.c === c) s.bug = null;
             const tm = document.createElement('div'); tm.className = 'sfharvest'; tm.innerHTML = plantHTML(3); pot.appendChild(tm);
             DA.after(650, () => tm.remove());
@@ -67,7 +70,7 @@
           drawPots(s); ask(s);
         } else {
           s.wrong++; s.misses.push(K.missOf(s.q, s.v)); s.face = 'oops'; s.lock = DA.gameTime + 800;
-          DA.sfx('bad'); const e = DA.$(`#sd${s.i}_${c}`); e.classList.add('bad');
+          DA.sfx('bad'); const e = DA.$(`#sd${s.i}_${c}`); e.classList.add('bad'); DA.fx.edge('#ff4d6d'); DA.fx.smoke(e, { n: 5, color: 'rgba(120,100,80,.7)' });
           DA.fx.float(e, '시들시들…', '#ff6b6b', 30);
           DA.after(800, () => { s.face = 'idle'; if (!ended) K.who(s, `🍅 ${s.got}/${GOAL}`); });
           K.who(s, `🍅 ${s.got}/${GOAL}`);

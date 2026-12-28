@@ -5,7 +5,8 @@
  * - 선생님 화면을 새로고침해도 방 코드와 진행 상황이 브라우저에 저장되어 이어집니다.
  */
 import Peer, { DataConnection, PeerOptions } from 'peerjs';
-import { GameManager, Broadcaster } from '../../../server/src/gameManager';
+import { GameManager, Broadcaster, setClock } from '../../../server/src/gameManager';
+import { createWorkerClock } from './workerClock';
 import { attachGameHandlers, GameSocket } from '../../../server/src/handlers';
 import { DEFAULT_OFFLINE_MISSIONS, DEFAULT_QUIZZES } from '../../../server/src/boardData';
 import type { CustomContent, RoomState } from '../../../server/src/types';
@@ -122,15 +123,40 @@ export class P2PHost {
   private peer?: Peer;
   private conns = new Map<string, { conn: DataConnection; server: ServerSideSocket; lastSeen: number }>();
 
+  /** 초성 게임용 표준국어대사전 2글자 낱말 목록을 불러옵니다(실패하면 잠시 뒤 다시 시도). */
+  private loadDictionary(attempt = 0): void {
+    fetch('data/words-2.txt')
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.text();
+      })
+      .then((text) => {
+        const words = new Set(text.split('\n').map((w) => w.trim()).filter(Boolean));
+        this.gm.setWordChecker((w) => words.has(w));
+      })
+      .catch(() => {
+        if (attempt < 5) setTimeout(() => this.loadDictionary(attempt + 1), 3000 * (attempt + 1));
+      });
+  }
+
   constructor() {
+    const clock = createWorkerClock();
+    if (clock) setClock(clock);
     const broadcaster: Broadcaster = { to: () => ({ emit: (ev: string, data: unknown) => this.broadcast(ev, data) }) };
     const content = readJson<CustomContent>(STORE_CONTENT);
+    // 예전에 저장해 둔 미션 문구에서도 지운 말을 뺍니다.
+    if (Array.isArray(content?.offlineMissions)) {
+      content.offlineMissions.forEach((m) => {
+        if (typeof m?.description === 'string') m.description = m.description.replace('보드게임 동아리를 함께한 ', '');
+      });
+    }
     this.gm = new GameManager(
       broadcaster,
       content && Array.isArray(content.quizzes) && Array.isArray(content.offlineMissions)
         ? content
         : { quizzes: [...DEFAULT_QUIZZES], offlineMissions: [...DEFAULT_OFFLINE_MISSIONS] }
     );
+    this.loadDictionary();
     const saved = readJson<RoomState>(STORE_ROOM);
     let room: RoomState;
     try {
@@ -202,8 +228,13 @@ export class P2PHost {
         if (this.peer === peer) this.openPeer();
       }, 3000);
     };
+    // 연결 서버가 답하지 않고 멈춰 있으면 다시 시도합니다.
+    const openTimer = setTimeout(() => {
+      if (!opened && this.peer === peer) retry('⏳ 연결 서버 응답이 늦어 다시 시도하는 중...');
+    }, 10000);
     peer.on('open', () => {
       opened = true;
+      clearTimeout(openTimer);
       this.setStatus('online', '🟢 학생 폰·TV 무대 연결 준비 완료!');
     });
     peer.on('connection', (conn) => this.accept(conn));
@@ -280,6 +311,7 @@ class RemoteSocket extends Emitter implements SocketLike {
   private acks = new Map<number, (res: any) => void>();
   private lastMsg = 0;
   private retryTimer?: ReturnType<typeof setTimeout>;
+  private peerCreatedAt = 0;
 
   constructor(private roomCode: string) {
     super();
@@ -295,6 +327,7 @@ class RemoteSocket extends Emitter implements SocketLike {
     if (!peer || peer.destroyed) {
       const p = new Peer(peerOpts());
       this.peer = p;
+      this.peerCreatedAt = Date.now();
       p.on('open', () => this.connect());
       p.on('error', (e: { type?: string }) => {
         if (this.peer !== p) return;
@@ -388,6 +421,14 @@ class RemoteSocket extends Emitter implements SocketLike {
 
   private watchdog(): void {
     if (this.connected && Date.now() - this.lastMsg > 15000) this.fail('응답이 없어 다시 연결하는 중...');
+    // 연결 서버가 답하지 않고 멈춰 있으면 새로 만듭니다.
+    const p = this.peer;
+    if (p && !p.destroyed && !p.open && !p.disconnected && Date.now() - this.peerCreatedAt > 10000) {
+      try {
+        p.destroy();
+      } catch {}
+      this.fail('연결 서버 응답이 늦어 다시 시도하는 중...');
+    }
   }
 
   emit(ev: string, data?: unknown, cb?: (res: any) => void) {

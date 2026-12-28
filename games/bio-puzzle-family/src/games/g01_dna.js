@@ -19,11 +19,12 @@
     ui.text(ctx, b, x + s / 2, y + s / 2 + 2, { size: s * 0.5, color: '#fff', outline: '#3a2a6b' });
     ctx.restore();
   }
-  function rndBase() { return BPF.pick(['A', 'T', 'G', 'C']); }
-  function newPiece() {
-    const a = rndBase(); let b = rndBase();
-    while (PAIR[a] === b) b = rndBase(); // 조각 자체는 짝이 아니게
-    return { a, b };
+  // 염기 주머니: A·T·G·C가 골고루 나오게(한 종류만 계속 나오는 불운 방지)
+  function newPiece(g) {
+    g.bag = g.bag || [];
+    if (g.bag.length < 4) g.bag = g.bag.concat(BPF.shuffle(['A', 'T', 'G', 'C', 'A', 'T', 'G', 'C']));
+    const a = g.bag.shift(); let i = g.bag.findIndex(b => PAIR[a] !== b); if (i < 0) i = 0; // 조각 자체는 짝이 아니게
+    return { a, b: g.bag.splice(i, 1)[0] };
   }
 
   BPF.defineGame('g01', {
@@ -35,13 +36,13 @@
     
     init(g) {
       g.grid = []; for (let r = 0; r < ROWS; r++) g.grid.push(new Array(COLS).fill(null));
-      g.pairs = 0; g.goal = 30; g.placed = 0; g.placedClear = 0; g.maxChain = 0;
-      g.next = newPiece(); g.fallT = 0; g.st = 'fall'; g.anim = 0; g.marked = []; g.chain = 0;
+      g.pairs = 0; g.goal = g.goalOf(26); g.placed = 0; g.placedClear = 0; g.maxChain = 0;
+      g.next = newPiece(g); g.fallT = 0; g.st = 'fall'; g.anim = 0; g.marked = []; g.chain = 0;
       g.dasT = 0; g.dasDir = 0; g.dangerWarned = false;
       this.spawn(g);
     },
     spawn(g) {
-      const p = g.next; g.next = newPiece();
+      const p = g.next; g.next = newPiece(g);
       g.piece = { x: 2, y: 0, rot: 0, a: p.a, b: p.b };
       if (!this.fits(g, g.piece)) { g.finish(false, { achieve: g.pairs / g.goal, accuracy: this.acc(g), bonus: 0 }, '블록이 가득 찼어요!'); return; }
       g.st = 'fall'; g.fallT = 0;
@@ -66,8 +67,8 @@
         { x: BX + 3 * CS, y: BY + 8 * CS, say: '짝이 맞닿으면 함께 사라져요! 연쇄하면 점수 2배!', wait: 1.6 }
       ];
     },
-    acc(g) { return g.placed ? g.placedClear / g.placed : 0; },
-    interval(g) { return Math.max(0.22, 0.55 - g.time * 0.0035); },
+    acc(g) { return g.placed ? Math.min(1, g.pairs / (g.placed * 0.85)) : 0; }, // 조각을 낭비하지 않고 짝을 맞춘 비율
+    interval(g) { return Math.max(0.3, 0.62 - g.time * 0.003); },
     update(g, dt) {
       if (g.st === 'clear') {
         g.anim -= dt;
@@ -87,10 +88,7 @@
       if (pressed) { this.tryMove(g, pressed, 0); g.dasT = 0.18; g.dasDir = pressed; }
       else if (dir && dir === g.dasDir) { g.dasT -= dt; if (g.dasT <= 0) { this.tryMove(g, dir, 0); g.dasT = 0.06; } }
       if (I.any('Space', 'ArrowUp', 'KeyW', 'KeyZ')) {
-        const np = Object.assign({}, p, { rot: (p.rot + 1) % 4 });
-        if (this.fits(g, np)) g.piece = np;
-        else { np.x += (np.rot === 1 ? -1 : 1); if (this.fits(g, np)) g.piece = np; }
-        BPF.audio.sfx('move'); g.avatar.setState('acting');
+        this.rotate(g);
       }
       // 마우스: 판 위 클릭 → 그 열로 이동, 우클릭 없이 클릭 = 회전은 버튼으로
       if (I.clicked && !I.consumed && BPF.inRect(I.cx, I.cy, { x: BX, y: BY, w: COLS * CS, h: ROWS * CS })) {
@@ -106,6 +104,14 @@
         if (!this.tryMove(g, 0, 1)) this.lock(g);
       }
     },
+    // 벽·블록에 막히면 옆이나 위로 한 칸 밀어서라도 돌린다
+    rotate(g) {
+      const p = g.piece; if (!p) return;
+      for (let r = 1; r <= 3; r++) for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [0, -1]]) {
+        const np = Object.assign({}, p, { rot: (p.rot + r) % 4, x: p.x + dx, y: p.y + dy });
+        if (this.fits(g, np)) { g.piece = np; BPF.audio.sfx('move'); g.avatar.setState('acting'); return; }
+      }
+    },
     tryMove(g, dx, dy) {
       const np = Object.assign({}, g.piece, { x: g.piece.x + dx, y: g.piece.y + dy });
       if (this.fits(g, np)) { g.piece = np; if (dx) { BPF.audio.sfx('move'); g.avatar.setState('acting'); } return true; }
@@ -116,7 +122,7 @@
       if (cs.some(([x, y]) => y < 0)) { g.finish(false, { achieve: g.pairs / g.goal, accuracy: this.acc(g) }, '블록이 가득 찼어요!'); return; }
       cs.forEach(([x, y, b]) => g.grid[y][x] = b);
       g.piece = null; g.placed++; g.chain = 0; g.clearedThisLock = false;
-      BPF.audio.sfx('pop');
+      BPF.audio.sfx('drop'); cs.forEach(([x, y]) => ui.bubbles(BX + (x + 0.5) * CS, BY + (y + 1) * CS - 6, 'rgba(255,255,255,.7)', 2));
       this.gravity(g);
       this.resolve(g);
     },
@@ -143,13 +149,15 @@
         g.pairs += n;
         if (!g.clearedThisLock) { g.placedClear++; g.clearedThisLock = true; }
         const mult = MULT[Math.min(g.chain, MULT.length - 1)];
+        g.lastPair = g.grid[marked[0][1]][marked[0][0]]; g.pairT = 0.8;
+        for (let i = 0; i < marked.length; i += 2) ui.burst(BX + (marked[i][0] + marked[i + 1][0] + 1) / 2 * CS, BY + (marked[i][1] + marked[i + 1][1] + 1) / 2 * CS, COLOR[g.grid[marked[i][1]][marked[i][0]]], 8);
         const cx = BX + (marked[0][0] + 0.5) * CS, cy = BY + (marked[0][1] + 0.5) * CS;
         g.success(100 * n * mult, cx, cy);
         if (g.chain >= 2) { ui.floatText(cx, cy - 40, `${g.chain}연쇄! ×${mult}`, '#ffd84d', 30); g.avatar.setState('combo', { combo: g.combo }); }
         g.marked = marked; g.st = 'clear'; g.anim = 0.3;
         if (g.pairs >= g.goal) {
           g.marked.forEach(([x, y]) => g.grid[y][x] = null);
-          g.finish(true, { achieve: 1, accuracy: this.acc(g), bonus: 0.5 * g.timeLeft / 60 + 0.5 * Math.min(1, g.maxChain / 4) });
+          g.finish(true, { achieve: 1, accuracy: this.acc(g), bonus: 0.6 * Math.min(1, g.timeLeft / 45) + 0.4 * Math.min(1, g.maxChain / 3) });
         }
         return;
       }
@@ -169,12 +177,21 @@
       drawBlock(ctx, 'A', 60, 135, 56); ui.text(ctx, '—', 148, 163, { size: 30 }); drawBlock(ctx, 'T', 180, 135, 56);
       drawBlock(ctx, 'G', 60, 205, 56); ui.text(ctx, '—', 148, 233, { size: 30 }); drawBlock(ctx, 'C', 180, 205, 56);
       ui.wrap(ctx, '맞닿은 상보 염기쌍이\n함께 사라져요!', 148, 278, 210, { size: 16, align: 'center', weight: 'bold', color: '#7b3fd6' });
-      ui.panel(ctx, 30, 390, 236, 300, { title: '기록' });
-      ui.text(ctx, `쌍: ${g.pairs} / ${g.goal}`, 148, 440, { size: 22, color: '#c2185b' });
-      ui.gauge(ctx, 50, 465, 196, 26, g.pairs, g.goal, '#ff6fa8');
-      ui.text(ctx, `최대 연쇄: ${g.maxChain}`, 148, 520, { size: 20 });
-      ui.text(ctx, `콤보: ${g.combo}`, 148, 555, { size: 20 });
-      ui.wrap(ctx, '←→ 이동 ↓ 바로 낙하\nSpace/↑ 회전\n판 클릭: 그 열로 이동', 148, 585, 210, { size: 15, align: 'center', color: '#5a4a8b' });
+      // DNA 완성도: 짝을 맞출수록 이중 나선이 차오른다
+      ui.panel(ctx, 30, 390, 236, 312, { title: 'DNA 이중 나선' });
+      const steps = 13, filled = steps * Math.min(1, g.pairs / g.goal);
+      for (let i = 0; i < steps; i++) {
+        const yy = 664 - i * 18.5, ph = i * 0.55 + BPF.time * 0.9, dx = Math.sin(ph) * 44, on = i < filled, front = Math.cos(ph) > 0;
+        ctx.save(); ctx.globalAlpha = on ? 1 : 0.22; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        const [c1, c2] = i % 2 ? [COLOR.A, COLOR.T] : [COLOR.G, COLOR.C];
+        ctx.strokeStyle = c1; ctx.beginPath(); ctx.moveTo(100 - dx, yy); ctx.lineTo(100, yy); ctx.stroke();
+        ctx.strokeStyle = c2; ctx.beginPath(); ctx.moveTo(100, yy); ctx.lineTo(100 + dx, yy); ctx.stroke();
+        [[-dx, '#7b5cff', !front], [dx, '#ff9a4d', front]].forEach(([d, c, f]) => { ctx.fillStyle = c; ctx.strokeStyle = '#3a2a6b'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(100 + d, yy, f ? 9 : 7, 0, 7); ctx.fill(); ctx.stroke(); });
+        ctx.restore();
+      }
+      ui.text(ctx, `${g.pairs}`, 210, 470, { size: 44, color: '#c2185b' }); ui.text(ctx, `/ ${g.goal}쌍`, 210, 506, { size: 18 });
+      ui.text(ctx, '최대 연쇄', 210, 566, { size: 15, color: '#7a6a99' }); ui.text(ctx, String(g.maxChain), 210, 594, { size: 28, color: '#ff7a00' });
+      ui.fitWrap(ctx, '←→ 이동\nSpace 회전\n↓ 내리기', 210, 624, 100, 66, { size: 14, lh: 20, align: 'center', color: '#5a4a8b' });
       // 판
       BPF.boardFrame(ctx, BX, BY, COLS * CS, ROWS * CS);
       ctx.save();
@@ -208,7 +225,7 @@
       drawBlock(ctx, g.next.a, nx + 46, 190, 58); drawBlock(ctx, g.next.b, nx + 46, 132, 58);
       // 회전 버튼(마우스용)
       if (ui.button(ctx, nx, 320, 150, 56, '↻ 회전', { color: '#7b5cff' }) && g.st === 'fall' && g.piece) {
-        const np = Object.assign({}, g.piece, { rot: (g.piece.rot + 1) % 4 }); if (this.fits(g, np)) g.piece = np;
+        this.rotate(g);
       }
       if (ui.button(ctx, nx, 390, 150, 56, '⬇ 내리기', { color: '#3fb6d6' }) && g.st === 'fall' && g.piece) {
         while (this.tryMove(g, 0, 1)); this.lock(g);

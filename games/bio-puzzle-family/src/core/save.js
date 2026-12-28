@@ -13,7 +13,7 @@
   }
   function defaults() {
     const pets = {}; PET_IDS.forEach(p => pets[p] = newPet());
-    const best = {}; GAME_IDS.forEach(g => best[g] = { score: 0, points: 0, grade: '', clears: 0, plays: 0 });
+    const best = {}; GAME_IDS.forEach(g => best[g] = { score: 0, points: 0, grade: '', clears: 0, plays: 0, fails: 0 });
     return {
       schema: 1,
       firstRunDone: false,
@@ -32,9 +32,10 @@
       certs: { gmoBasic: false, gmoSafety: false },
       quests: { done: {} },
       endings: {},
+      notes: [], // 오답 노트 [{ g, q, a, why }]
       rewardsGiven: {},
       stats: { totalPlays: 0, totalBP: 0 },
-      settings: { mute: false, bgm: true, reduceMotion: false },
+      settings: { mute: false, bgm: true, reduceMotion: false, bgmVol: 0.7, sfxVol: 0.8 },
       updatedAt: 0
     };
   }
@@ -91,6 +92,7 @@
     if (d.companionId && !PET_IDS.includes(d.companionId)) d.companionId = null;
     if (d.companionId && !d.pets[d.companionId].adopted) d.companionId = null;
     if (!d.companionId) { const a = PET_IDS.find(p => d.pets[p].adopted); if (a) d.companionId = a; }
+    if (!Array.isArray(d.notes)) d.notes = [];
     d.villageStage = BPF.clamp(d.villageStage | 0 || 1, 1, 5);
     if (!Array.isArray(d.unlockedGames)) d.unlockedGames = [];
     d.unlockedGames = d.unlockedGames.filter((g, i, a) => GAME_IDS.includes(g) && a.indexOf(g) === i);
@@ -129,8 +131,8 @@
         this.lastError = null;
         return true;
       } catch (e) {
-        this.lastError = e;
-        BPF.toast('⚠ 저장 실패! 저장 공간이 부족하거나 차단되었어요. 설정에서 내보내기를 해 두세요.', '#b03040');
+        const first = !this.lastError; this.lastError = e;
+        if (first) BPF.toast('⚠ 저장 실패! 저장 공간이 부족하거나 차단되었어요. 설정에서 내보내기를 해 두세요.', '#b03040');
         return false;
       }
     },
@@ -179,5 +181,6 @@
       });
     }
   };
-  window.addEventListener('beforeunload', () => { try { localStorage.setItem(KEY, JSON.stringify(S.data)); } catch (e) { } });
+  // 휴대폰은 창을 닫을 때 beforeunload가 오지 않을 수 있어 pagehide도 함께 쓴다
+  ['beforeunload', 'pagehide'].forEach(ev => window.addEventListener(ev, () => { try { if (!BPF.silent) localStorage.setItem(KEY, JSON.stringify(S.data)); } catch (e) { } }));
 })();

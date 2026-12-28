@@ -50,6 +50,11 @@
           DA.sfx('ok'); fl.classList.add('good');
           DA.$('#er' + s.i).innerHTML = DA.avatar(s.rider, 'happy', P === 3 ? 60 : 72);
           DA.fx.float(car, `고마워요! +${100 + bonus}`, '#7bd389', 30); DA.fx.burst(fl, { emoji: ['🏠', '✨'], n: 8, spread: 70 });
+          DA.sfx('ding'); DA.fx.chain(s.correct);
+          const door = fl.querySelector('.eldoor');
+          DA.fx.fly(car, door, DA.avatar(s.rider, 'happy', P === 3 ? 56 : 68), { arc: 40, end: 0.55 });
+          DA.after(440, () => { if (!ended) { DA.fx.hit(door, '#7bd389', 2); DA.fx.burst(door, { emoji: ['💚', '💛'], n: 7, spread: 60, size: 10 }); } });
+          if (s.got === GOAL - 1) DA.matchPoint(s.i, DA.$('#ks' + s.i));
           K.who(s, `🏠 ${s.got}/${GOAL}`);
           s.lock = DA.gameTime + 700;
           DA.after(700, () => {
@@ -66,7 +71,7 @@
           s.wrong++; s.misses.push(K.missOf(s.q, s.v)); s.face = 'oops'; s.lock = DA.gameTime + 1500;
           DA.sfx('bad'); fl.classList.add('bad');
           DA.$('#er' + s.i).innerHTML = DA.avatar(s.rider, 'oops', P === 3 ? 60 : 72);
-          DA.fx.float(car, '여기 아니에요!', '#ff6b6b', 30);
+          DA.fx.float(car, '여기 아니에요!', '#ff6b6b', 30); DA.fx.jolt(car); DA.fx.edge('#ff4d6d', 320); DA.fx.shake();
           K.who(s, `🏠 ${s.got}/${GOAL}`);
           DA.after(1500, () => {
             if (ended) return;
@@ -90,7 +95,7 @@
           if (s.y !== s.to) {
             const d = s.to - s.y, step = (SPD * Math.min(dt, 50)) / 1000;
             s.y = Math.abs(d) <= step ? s.to : s.y + Math.sign(d) * step;
-            if (s.y === s.to) DA.sfx('tick');
+            if (s.y === s.to) { DA.sfx('tick'); DA.fx.jolt(DA.$('#ec' + s.i)); }
           }
           DA.$('#ec' + s.i).style.top = carTop(s.y) + 'px';
           FY.forEach((_, f) => DA.$(`#ef${s.i}_${f}`).classList.toggle('here', s.y === f));

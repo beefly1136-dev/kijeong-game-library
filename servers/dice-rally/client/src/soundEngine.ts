@@ -95,6 +95,33 @@ class SoundEngine {
     }
   }
 
+  private ctx: AudioContext | null = null;
+
+  /** 주사위가 나무 트레이에 부딪히는 소리(세기에 따라 즉석에서 합성) */
+  public clack(power: number): void {
+    if (this.muted || !this.unlocked) return;
+    try {
+      const ctx = (this.ctx = this.ctx ?? new AudioContext());
+      const t = ctx.currentTime;
+      const out = ctx.createGain();
+      out.gain.setValueAtTime(this.sfxVolume * (0.15 + power * 0.55), t);
+      out.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      out.connect(ctx.destination);
+      [1, 1.62, 2.7].forEach((m, i) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = i ? 'sine' : 'triangle';
+        o.frequency.value = (480 + Math.random() * 240) * m;
+        g.gain.value = 0.55 / (i + 1);
+        o.connect(g).connect(out);
+        o.start(t);
+        o.stop(t + 0.1);
+      });
+    } catch {
+      // 소리를 못 내도 게임은 계속됩니다.
+    }
+  }
+
   public setBgm(mode: 'none' | 'normal' | 'fever'): void {
     this.init();
     if (this.currentBgmMode === mode) {

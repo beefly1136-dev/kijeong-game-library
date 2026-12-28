@@ -28,7 +28,7 @@
         BPF.drawImg(ctx, 'tree', 20, 330, 120, 160, { noFallback: true });
       }
       // 로고
-      const s = 1 + Math.sin(BPF.time * 2) * 0.015;
+      const s = (1 + Math.sin(BPF.time * 2) * 0.015) * BPF.back(Math.min(1, (this.t || 0) * 1.8));
       const logo = BPF.assets.get('title_logo');
       ctx.save(); ctx.translate(640, 128); ctx.scale(s, s);
       if (logo) ctx.drawImage(logo, -390, -150, 780, 780 * logo.height / logo.width);
@@ -59,7 +59,7 @@
       if (cont && ui.button(ctx, bx, by + 160, 240, 56, '처음부터 하기', { color: '#ff7a7a', size: 20, focus: this.focus === 2 })) {
         ui.confirm('처음부터 하기', '지금까지의 기록(최고 점수·동물·마을)이 모두 지워져요.\n먼저 설정에서 저장 파일을 내보낼 수 있어요.\n정말 처음부터 할까요?', () => { BPF.save.reset(); BPF.save.write(); BPF.toast('새로 시작합니다!'); });
       }
-      ui.text(ctx, '중학교 기술·가정 「생명기술」 학습용 오리지널 게임', 640, 708, { size: 14, color: '#3a2a6b', alpha: 0.8 });
+      ui.text(ctx, '중학교 기술·가정 「생명 기술과 융합 기술」', 18, 704, { size: 16, align: 'left', color: '#fff', outline: '#3a2a6b', ow: 4 });
       ui.drawModal(ctx, 1 / 60);
     }
   };

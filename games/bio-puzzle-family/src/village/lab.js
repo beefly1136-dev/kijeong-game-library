@@ -27,14 +27,14 @@
         ui.text(ctx, `다음: ${next.name}`, 260, 362, { size: 21, color: '#7b3fd6' });
         ui.wrap(ctx, `개방: ${next.unlock}`, 260, 380, 420, { size: 15, align: 'center', color: '#5a4a8b' });
         P.villageReqs(st + 1).forEach((r, i) => {
-          const y = 440 + i * 46;
+          const y = 446 + i * 50;
           ui.round(ctx, 40, y, 440, 40, 12, r.done ? '#e3ffd8' : '#fff', r.done ? '#47c46b' : '#c9b8ff', 2);
-          ui.text(ctx, (r.done ? '✅ ' : '⬜ ') + r.text, 54, y + 21, { size: 16, align: 'left', color: r.done ? '#2e6a2a' : '#3a2a6b' });
+          ui.text(ctx, (r.done ? '✅ ' : '⬜ ') + r.text, 54, y + 21, { size: 18, maxW: 412, align: 'left', color: r.done ? '#2e6a2a' : '#3a2a6b' });
         });
         const can = P.canUpgrade();
-        if (ui.button(ctx, 110, 616, 300, 64, can ? '🏗 연구소 승급!' : '조건을 채워 주세요', { color: '#ff5fa0', size: 22, disabled: !can, focus: can })) {
+        if (ui.button(ctx, 110, 616, 300, 64, can ? '연구소 승급!' : '조건을 채워 주세요', { color: '#ff5fa0', size: 22, disabled: !can, focus: can })) {
           if (P.upgradeVillage()) {
-            this.upAnim = 2.5; BPF.audio.sfx('evolve'); ui.burst(260, 300, '#ffd84d', 40, { star: true });
+            this.upAnim = 2.5; BPF.audio.sfx('evolve'); ui.confetti(110, 40, 1240); ui.burst(260, 300, '#ffd84d', 40, { star: true });
             const ng = (P.lastUnlocked || []).map(id => BPF_DATA.games.find(g => g.id === id).title);
             ui.alert('연구소 승급!', `마을이 「${BPF_DATA.village[d.villageStage].name}」(으)로 성장했어요!\n새로 열린 곳: ${BPF_DATA.village[d.villageStage].unlock}` + (ng.length ? `\n🎮 새 미니게임: ${ng.join(', ')}` : ''));
           }
@@ -47,25 +47,29 @@
       // 오른쪽: 의뢰
       ui.panel(ctx, 520, 96, 740, 600, { title: '연구 의뢰', titleColor: '#ff9a4d' });
       BPF.drawNPC(ctx, 'dr', 580, 200, false);
-      ui.wrap(ctx, '박사: "의뢰를 해결하면 BP와 재료를 줄게. 조건을 채우면 [보고]를 눌러!"', 630, 120, 600, { size: 16, color: '#5a4a8b' });
+      ui.text(ctx, '"의뢰를 해결하면 BP와 재료를 줄게. 다 하면 [보고!]를 눌러 주렴."', 630, 138, { size: 18, align: 'left', color: '#5a4a8b' });
       const qs = P.availableQuests();
       ctx.save(); ui.path(ctx, 530, 160, 720, 526, 10); ctx.clip();
       let y = 166 - this.scroll;
       qs.forEach(q => {
         const done = !!d.quests.done[q.id], ok = P.check(q.cond);
         const N = BPF_DATA.npcs.find(n => n.id === q.from);
-        const h = 112;
+        const h = 134;
         ui.round(ctx, 630, y, 610, h - 8, 14, done ? '#eeeeee' : ok ? '#fff6c8' : '#fff', done ? '#bbb' : '#3a2a6b', 2);
         ui.text(ctx, `${q.title}`, 646, y + 18, { size: 18, align: 'left', color: done ? '#999' : '#3a2a6b' });
         ui.text(ctx, `— ${N.name}`, 1226, y + 18, { size: 14, align: 'right', color: '#9a8acc' });
-        ui.wrap(ctx, q.text, 646, y + 34, 440, { size: 14, lh: 19, color: done ? '#aaa' : '#4a3a6b' });
+        ui.fitWrap(ctx, q.text, 646, y + 34, 440, 66, { size: 16, lh: 22, color: done ? '#aaa' : '#4a3a6b' });
         const rw = Object.keys(q.reward).map(k => `${{ bp: 'BP', food: '먹이', research: '연구키트', decor: '장식' }[k] || k} ${q.reward[k]}`).join(' · ');
-        ui.text(ctx, '보상: ' + rw, 646, y + h - 20, { size: 13, align: 'left', color: '#c2185b' });
-        if (done) ui.text(ctx, '완료 ✔', 1160, y + 56, { size: 20, color: '#47a35b' });
+        ui.text(ctx, '보상: ' + rw, 646, y + h - 20, { size: 15, align: 'left', color: '#c2185b' });
+        if (done) ui.text(ctx, '완료 ✔', 1160, y + 62, { size: 20, color: '#47a35b' });
         else if (y > 150 && y < 640) {
-          if (q.finale && ok) { if (ui.button(ctx, 1100, y + 34, 130, 50, '토론회!', { color: '#ff5fa0', size: 18, focus: true })) this.finale = { pick: -1 }; }
-          else if (ui.button(ctx, 1100, y + 34, 130, 50, ok ? '보고!' : '진행 중', { color: '#47c46b', size: 18, disabled: !ok, focus: ok })) {
-            if (P.completeQuest(q)) { BPF.audio.sfx('coin'); BPF.toast(`의뢰 완료! ${rw}`, '#2e8a3a'); }
+          if (q.finale && ok) { if (ui.button(ctx, 1100, y + 40, 130, 50, '토론회!', { color: '#ff5fa0', size: 18, focus: true })) this.finale = { pick: -1, step: 0 }; }
+          else if (ok) {
+            if (ui.button(ctx, 1100, y + 40, 130, 50, '보고!', { color: '#47c46b', size: 20, focus: true }) && P.completeQuest(q)) { BPF.audio.sfx('coin'); ui.burst(1165, y + 60, '#ffd84d', 24, { star: true }); BPF.toast(`의뢰 완료! ${rw}`, '#2e8a3a'); }
+          } else {
+            const need = (q.cond.list || [q.cond]).find(c => c.game && !P.check(c)); // 필요한 미니게임으로 바로 가기
+            if (need && BPF.save.isUnlocked(need.game)) { if (ui.button(ctx, 1100, y + 40, 130, 50, '도전 ▶', { color: '#ff9a4d', size: 20 })) BPF.go('play', { id: need.game }); }
+            else ui.text(ctx, '진행 중', 1165, y + 64, { size: 18, color: '#9a8acc' });
           }
         }
         y += h;
@@ -75,25 +79,27 @@
       if (this.maxScroll > 0) ui.text(ctx, '휠로 스크롤 ↕', 1240, 684, { size: 13, align: 'right', color: '#9a8acc' });
       if (ui.button(ctx, 1120, 14, 140, 44, '마을로', { color: '#8a7dff', size: 18 })) BPF.go(this.back, { from: 'lab' });
       if (this.finale) this.drawFinale(ctx);
+      ui.drawParticles(ctx);
       ui.drawModal(ctx, 1 / 60);
     },
     drawFinale(ctx) {
-      const F = BPF_DATA.finale, f = this.finale;
+      const f = this.finale, F = BPF_DATA.finale[f.step];
       ctx.save(); ctx.fillStyle = 'rgba(20,12,45,.7)'; ctx.fillRect(0, 0, 1280, 720); ctx.restore();
-      ui.panel(ctx, 140, 90, 1000, 580, { title: '마지막 의뢰: 시민 토론회', titleColor: '#ff5fa0' });
-      BPF.drawNPC(ctx, 'fest', 230, 300, false); BPF.drawNPC(ctx, 'farmer', 300, 310, false);
+      ui.panel(ctx, 140, 90, 1000, 580, { title: `시민 토론회 ${f.step + 1} / ${BPF_DATA.finale.length}`, titleColor: '#ff5fa0' });
+      BPF.drawNPC(ctx, 'fest', 264, 300, false);
       BPF.drawPlayerBody(ctx, BPF.save.player, 1040, 330, 180);
-      ui.wrap(ctx, F.q, 360, 130, 600, { size: 21, lh: 31, weight: 'bold' });
+      ui.fitWrap(ctx, F.q, 360, 128, 590, 190, { size: 22, lh: 33, weight: 'bold', valign: 'middle' });
       F.options.forEach((o, i) => {
-        const y = 340 + i * 90;
+        const y = 334 + i * 90;
         const picked = f.pick === i;
-        if (ui.button(ctx, 180, y, 920, 76, o.t, { color: picked ? (o.ok ? '#47c46b' : '#ff7a7a') : '#8a7dff', size: 18 }) && !f.done) {
+        const hit = ui.button(ctx, 180, y, 920, 78, '', { color: picked ? (o.ok ? '#47c46b' : '#ff7a7a') : '#b8a8f0' });
+        ui.fitWrap(ctx, o.t, 640, y + 8, 880, 62, { size: 20, lh: 27, align: 'center', weight: 'bold', valign: 'middle', color: '#2d2350' });
+        if (hit && !f.done) {
           f.pick = i;
           if (o.ok) {
-            f.done = true; BPF.audio.sfx('win');
-            const q = BPF_DATA.quests.find(q => q.id === 'q_final');
-            BPF.progress.completeQuest(q);
-            ui.alert('토론회 성공!', o.why + '\n\n마지막 스토리 의뢰를 완료했어요! (+200 BP)', () => { this.finale = null; });
+            const last = f.step >= BPF_DATA.finale.length - 1; f.done = true; BPF.audio.sfx('ok'); ui.burst(640, y + 38, '#ffd84d', 26, { star: true });
+            if (last) { BPF.progress.completeQuest(BPF_DATA.quests.find(q => q.id === 'q_final')); ui.confetti(100, 40, 1240); BPF.audio.sfx('win'); }
+            ui.alert(last ? '토론회 성공!' : '좋은 의견이에요!', o.why + (last ? '\n\n마지막 스토리 의뢰를 완료했어요! (+200 BP)' : ''), () => { if (last) this.finale = null; else this.finale = { pick: -1, step: f.step + 1 }; });
           } else { BPF.audio.sfx('bad'); ui.alert('다시 생각해 봐요', o.why); }
         }
       });
@@ -107,9 +113,10 @@
       this.back = p.back || 'village';
       if (BPF.save.data.villageStage < 5) { BPF.toast('축제는 마을 5단계에서 열려요!'); BPF.go(this.back); return; }
       BPF.save.data.endings.village = true; BPF.save.write('festival');
-      BPF.audio.sfx('win'); BPF.audio.bgm('ending');
+      BPF.audio.sfx('win'); BPF.audio.bgm('ending'); ui.confetti(120, 40, 1240); this.ct = 0;
     },
-    update() { if (I.key('Escape')) BPF.go(this.back, { from: 'festival' }); if (Math.random() < 0.08) ui.burst(BPF.rand(100, 1180), BPF.rand(100, 300), BPF.pick(['#ffd84d', '#ff8fd0', '#7be0ff', '#9dff8a']), 18, { star: true }); },
+    update() { if (I.key('Escape')) BPF.go(this.back, { from: 'festival' }); this.ct += BPF.dt; if (this.ct > 1.2) { this.ct = 0; ui.confetti(16, 40, 1240); }
+      if (Math.random() < 0.05) ui.burst(BPF.rand(100, 1180), BPF.rand(100, 300), BPF.pick(['#ffd84d', '#ff8fd0', '#7be0ff', '#9dff8a']), 18, { star: true }); },
     draw(ctx) {
       ui.bg(ctx, '#2d2a6a', '#ff9fd0');
       ctx.save(); ctx.fillStyle = '#7fd062'; ctx.beginPath(); ctx.ellipse(640, 760, 900, 260, 0, 0, 7); ctx.fill(); ctx.restore();

@@ -7,7 +7,7 @@
   const VAC = [{ name: '비활성화 백신', c: '#9a8aff' }, { name: '재조합 단백질 백신', c: '#ff8fb8' }, { name: 'mRNA 백신', c: '#47c4b0' }];
 
   BPF.defineGame('g08', {
-    timeLimit: 90, bg: ['#ffd9e8', '#e3c9ff'], bgKey: 'im_bg_body',
+    survive: true, timeLimit: 90, bg: ['#ffd9e8', '#e3c9ff'], bgKey: 'im_bg_body',
     touchKeys: [
       { label: '▲', code: 'ArrowUp', x: 1088, y: 486, w: 72, h: 70 }, { label: '▼', code: 'ArrowDown', x: 1088, y: 636, w: 72, h: 70 },
       { label: '◀', code: 'ArrowLeft', x: 1016, y: 561, w: 72, h: 70 }, { label: '▶', code: 'ArrowRight', x: 1160, y: 561, w: 72, h: 70 },
@@ -15,7 +15,7 @@
     ],
     init(g) {
       g.p = { x: AR.x + AR.w / 2, y: AR.y + AR.h / 2, r: 34, vx: 0, vy: 0, face: 1 };
-      g.hp = 3; g.inv = 0; g.dashT = 0; g.dashCd = 0; g.got = 0; g.goal = 35;
+      g.hp = 3; g.inv = 0; g.dashT = 0; g.dashCd = 0; g.got = 0; g.goal = g.goalOf(35); g.hpMax = 3 + g.ease; g.hp = g.hpMax;
       g.nuts = []; g.nutT = 0; g.toxins = []; g.zones = []; g.zoneT = 6; g.waveT = 20; g.wave = null; g.hits = 0;
       for (let i = 0; i < 6; i++) this.spawnNut(g);
       for (let i = 0; i < 2; i++) this.spawnToxin(g);
@@ -27,11 +27,15 @@
       g.nuts.push({ x, y, k: BPF.randi(0, 2), t: Math.random() * 6 });
     },
     spawnToxin(g) {
-      const side = BPF.randi(0, 3);
-      const x = side === 0 ? AR.x + 20 : side === 1 ? AR.x + AR.w - 20 : BPF.rand(AR.x, AR.x + AR.w);
-      const y = side === 2 ? AR.y + 20 : side === 3 ? AR.y + AR.h - 20 : BPF.rand(AR.y, AR.y + AR.h);
-      const a = Math.atan2(g.p.y - y, g.p.x - x) + BPF.rand(-0.6, 0.6), s = BPF.rand(90, 140) + g.time * 0.8;
-      g.toxins.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 22, rot: 0 });
+      // 플레이어 바로 옆에서 갑자기 나오지 않게 멀리 떨어진 가장자리를 고르고, 1초 동안 예고한다
+      let x, y, t = 0;
+      do {
+        const side = BPF.randi(0, 3);
+        x = side === 0 ? AR.x + 26 : side === 1 ? AR.x + AR.w - 26 : BPF.rand(AR.x + 26, AR.x + AR.w - 26);
+        y = side === 2 ? AR.y + 26 : side === 3 ? AR.y + AR.h - 26 : BPF.rand(AR.y + 26, AR.y + AR.h - 26);
+      } while (Math.hypot(x - g.p.x, y - g.p.y) < 260 && ++t < 30);
+      const a = Math.atan2(g.p.y - y, g.p.x - x) + BPF.rand(-0.6, 0.6), s = (BPF.rand(75, 115) + g.time * 0.45) * (1 - 0.08 * g.ease);
+      g.toxins.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 22, rot: 0, born: 1 });
     },
     demoSetup(g) { g.zoneT = 3.5; g.waveT = 99; g.vacSpawn = 2; g.toxins.length = 1; },
     demo(g) {
@@ -42,12 +46,12 @@
         { x: () => g.p.x, y: () => g.p.y, say: '바이러스·세균과 붉은 감염 구역은 피해요. Space로 대시!', act: () => { g.dashT = 0.22; g.dashCd = 1.6; g.p.dx = 1; g.p.dy = 0; BPF.audio.sfx('dash'); }, wait: 2.2 }
       ];
     },
-    hud(g) { return `면역 에너지 ${g.got}/${g.goal} · 체력 ${'❤'.repeat(g.hp)}${'♡'.repeat(Math.max(0, 3 - g.hp))}`; },
+    hud(g) { return `면역 에너지 ${g.got}/${g.goal} · 체력 ${'♥'.repeat(Math.max(0, g.hp))}${'♡'.repeat(Math.max(0, g.hpMax - g.hp))}`; },
     hurt(g, why) {
       if (g.inv > 0 || g.dashT > 0 || g.vacT > 0) return;
       g.hp--; g.hits++; g.inv = 1.3; g.mistake(g.p.x, g.p.y - 50, why);
       BPF.audio.sfx('hit');
-      if (g.mode !== 'real' && g.hp <= 0) { g.hp = 3; BPF.toast('연습에서는 체력이 다시 차요!'); return; }
+      if (g.mode !== 'real' && g.hp <= 0) { g.hp = g.hpMax; BPF.toast('연습에서는 체력이 다시 차요!'); return; }
       if (g.hp <= 0) g.finish(false, { achieve: Math.min(1, g.got / g.goal) * 0.5 + 0.5 * g.time / 90, accuracy: g.got / Math.max(1, g.got + g.hits * 3) }, '체력이 다 떨어졌어요');
     },
     update(g, dt) {
@@ -87,53 +91,55 @@
       // 백신 카드: 먹으면 4초 동안 병원체를 막는 면역 획득
       g.vacT = Math.max(0, (g.vacT || 0) - dt);
       g.vacSpawn = (g.vacSpawn == null ? 8 : g.vacSpawn) - dt;
-      if (g.vacSpawn <= 0 && !g.vac) { g.vac = { x: BPF.rand(AR.x + 60, AR.x + AR.w - 60), y: BPF.rand(AR.y + 60, AR.y + AR.h - 60), k: BPF.randi(0, 2), life: 7 }; g.vacSpawn = 14; }
+      if (g.vacSpawn <= 0 && !g.vac) { g.vac = { x: BPF.rand(AR.x + 60, AR.x + AR.w - 60), y: BPF.rand(AR.y + 60, AR.y + AR.h - 60), k: BPF.randi(0, 2), life: 7 }; g.vacSpawn = 12; }
       if (g.vac) {
         g.vac.life -= dt;
-        if (Math.hypot(g.vac.x - p.x, g.vac.y - p.y) < p.r + 22) { g.vacT = 4; g.success(50, g.vac.x, g.vac.y - 20); ui.floatText(g.vac.x, g.vac.y - 50, `${VAC[g.vac.k].name} → 면역 획득!`, '#ffe14d', 22); g.vac = null; }
+        if (Math.hypot(g.vac.x - p.x, g.vac.y - p.y) < p.r + 22) { g.vacT = 5; if (g.hp < g.hpMax) { g.hp++; ui.floatText(g.p.x, g.p.y - 80, '체력 +1', '#ff9ac0', 24); } BPF.audio.sfx('unlock'); g.success(50, g.vac.x, g.vac.y - 20); ui.floatText(g.vac.x, g.vac.y - 50, `${VAC[g.vac.k].name}! 잠깐 면역`, '#ffe14d', 22); g.vac = null; }
         else if (g.vac.life <= 0) g.vac = null;
       }
       // 병원체
-      const want = Math.min(7, 2 + Math.floor(g.time / 14));
+      const want = Math.min(5 - (g.ease > 1 ? 1 : 0), 2 + Math.floor(g.time / 20));
       if (g.toxins.length < want) this.spawnToxin(g);
       g.toxins.forEach(t => {
+        if (t.born > 0) { t.born -= dt; return; }
         t.x += t.vx * dt; t.y += t.vy * dt; t.rot += dt * 2;
         if (t.x < AR.x + t.r || t.x > AR.x + AR.w - t.r) { t.vx *= -1; t.x = BPF.clamp(t.x, AR.x + t.r, AR.x + AR.w - t.r); }
         if (t.y < AR.y + t.r || t.y > AR.y + AR.h - t.r) { t.vy *= -1; t.y = BPF.clamp(t.y, AR.y + t.r, AR.y + AR.h - t.r); }
-        if (Math.hypot(t.x - p.x, t.y - p.y) < t.r + p.r - 8) this.hurt(g, '병원체 침입!');
+        if (Math.hypot(t.x - p.x, t.y - p.y) < t.r + p.r - 16) this.hurt(g, '병원체 침입!');
       });
       // 유해 구역
       g.zoneT -= dt;
       if (g.zoneT <= 0) {
-        g.zoneT = Math.max(3, 7 - g.time * 0.04);
-        g.zones.push({ x: BPF.rand(AR.x + 90, AR.x + AR.w - 90), y: BPF.rand(AR.y + 90, AR.y + AR.h - 90), r: BPF.rand(70, 110), t: 0, warn: 1.6, life: 4.5 });
+        g.zoneT = Math.max(4, 7 - g.time * 0.035);
+        g.zones.push({ x: BPF.rand(AR.x + 90, AR.x + AR.w - 90), y: BPF.rand(AR.y + 90, AR.y + AR.h - 90), r: BPF.rand(64, 98), t: 0, warn: 1.8, life: 3.6 });
       }
       for (let i = g.zones.length - 1; i >= 0; i--) {
         const z = g.zones[i]; z.t += dt;
         if (z.t > z.warn + z.life) { g.zones.splice(i, 1); continue; }
-        if (z.t > z.warn && Math.hypot(z.x - p.x, z.y - p.y) < z.r + p.r * 0.5) this.hurt(g, '감염 구역!');
+        if (z.t > z.warn && Math.hypot(z.x - p.x, z.y - p.y) < z.r + p.r * 0.15) this.hurt(g, '감염 구역!');
       }
       // 고농도 독성 파도
       g.waveT -= dt;
       if (g.waveT <= 0 && !g.wave) {
         const horiz = Math.random() < 0.5;
-        g.wave = { horiz, t: 0, warn: 2, gap: BPF.rand(0.2, 0.8), pos: 0 };
+        { const at = horiz ? (g.p.x - AR.x) / AR.w : (g.p.y - AR.y) / AR.h; // 틈은 제시간에 갈 수 있는 거리에 만든다
+          g.wave = { horiz, t: 0, warn: 2.2, gap: BPF.clamp(at + BPF.rand(-0.42, 0.42), 0.14, 0.86), pos: 0 }; } BPF.audio.sfx('warn');
         g.avatar.setState('thinking', { line: '감염병이 유행해! 초록 틈으로!' });
         BPF.toast('⚠ 감염병 유행 파도! 초록 틈으로 피하세요', '#b03040');
       }
       if (g.wave) {
         const w = g.wave; w.t += dt;
         if (w.t > w.warn) {
-          w.pos += dt / 2.2;
+          w.pos += dt / 2.6;
           const thick = 46;
           if (w.horiz) {
             const wy = AR.y + w.pos * AR.h;
             const gx = AR.x + w.gap * AR.w;
-            if (Math.abs(p.y - wy) < thick / 2 + p.r * 0.6 && Math.abs(p.x - gx) > 90) this.hurt(g, '감염병 유행!');
+            if (Math.abs(p.y - wy) < thick / 2 + p.r * 0.6 && Math.abs(p.x - gx) > 100) this.hurt(g, '감염병 유행!');
           } else {
             const wx = AR.x + w.pos * AR.w;
             const gy = AR.y + w.gap * AR.h;
-            if (Math.abs(p.x - wx) < thick / 2 + p.r * 0.6 && Math.abs(p.y - gy) > 90) this.hurt(g, '감염병 유행!');
+            if (Math.abs(p.x - wx) < thick / 2 + p.r * 0.6 && Math.abs(p.y - gy) > 100) this.hurt(g, '감염병 유행!');
           }
           if (w.pos >= 1) { g.wave = null; g.waveT = 18; }
         }
@@ -142,7 +148,7 @@
     onTimeUp(g) {
       const win = g.got >= g.goal;
       g.addPoints(win ? 500 : 0, g.p.x, g.p.y - 60);
-      g.finish(win, { achieve: Math.min(1, g.got / g.goal), accuracy: Math.max(0, 1 - g.hits / 3), bonus: Math.min(1, (g.got - g.goal) / 15) * 0.5 + g.hp / 6 }, win ? '' : '면역 에너지가 부족해요');
+      g.finish(win, { achieve: Math.min(1, g.got / g.goal), accuracy: Math.max(0, 1 - g.hits / 3), bonus: Math.min(1, Math.max(0, g.got - g.goal) / 20) * 0.5 + g.hp / g.hpMax * 0.5 }, win ? '' : '면역 에너지가 부족해요');
     },
     draw(g, ctx) {
       // 세포 바깥 환경
@@ -176,20 +182,20 @@
         ctx.fillStyle = '#8a2be2';
         if (w.horiz) {
           const wy = warn ? AR.y + 10 : AR.y + w.pos * AR.h, gx = AR.x + w.gap * AR.w;
-          ctx.fillRect(AR.x, wy - thick / 2, gx - 90 - AR.x, thick); ctx.fillRect(gx + 90, wy - thick / 2, AR.x + AR.w - gx - 90, thick);
-          ctx.fillStyle = '#47c46b'; ctx.globalAlpha = 0.6; ctx.fillRect(gx - 90, wy - thick / 2, 180, thick);
+          ctx.fillRect(AR.x, wy - thick / 2, gx - 104 - AR.x, thick); ctx.fillRect(gx + 104, wy - thick / 2, AR.x + AR.w - gx - 104, thick);
+          ctx.fillStyle = '#47c46b'; ctx.globalAlpha = 0.6; ctx.fillRect(gx - 104, wy - thick / 2, 208, thick);
         } else {
           const wx = warn ? AR.x + 10 : AR.x + w.pos * AR.w, gy = AR.y + w.gap * AR.h;
-          ctx.fillRect(wx - thick / 2, AR.y, thick, gy - 90 - AR.y); ctx.fillRect(wx - thick / 2, gy + 90, thick, AR.y + AR.h - gy - 90);
-          ctx.fillStyle = '#47c46b'; ctx.globalAlpha = 0.6; ctx.fillRect(wx - thick / 2, gy - 90, thick, 180);
+          ctx.fillRect(wx - thick / 2, AR.y, thick, gy - 104 - AR.y); ctx.fillRect(wx - thick / 2, gy + 104, thick, AR.y + AR.h - gy - 104);
+          ctx.fillStyle = '#47c46b'; ctx.globalAlpha = 0.6; ctx.fillRect(wx - thick / 2, gy - 104, thick, 208);
         }
         ctx.restore();
       }
       // 영양분
       g.nuts.forEach(n => {
         const N = NUT[n.k], bob = Math.sin(n.t * 4) * 4;
-        ctx.save(); ctx.fillStyle = N.c; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.arc(n.x, n.y + bob, 16, 0, 7); ctx.fill(); ctx.restore();
-        if (!BPF.drawImg(ctx, 'antibody', n.x - 15, n.y - 15 + bob, 30, 30, { noFallback: true })) { ctx.fillStyle = N.c; ctx.beginPath(); ctx.arc(n.x, n.y + bob, 12, 0, 7); ctx.fill(); }
+        ctx.save(); ctx.fillStyle = N.c; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(n.x, n.y + bob, 21 + Math.sin(n.t * 6) * 2, 0, 7); ctx.fill(); ctx.restore();
+        if (!BPF.drawImg(ctx, 'antibody', n.x - 19, n.y - 19 + bob, 38, 38, { noFallback: true })) { ctx.fillStyle = N.c; ctx.beginPath(); ctx.arc(n.x, n.y + bob, 12, 0, 7); ctx.fill(); }
       });
       // 백신 카드
       if (g.vac) {
@@ -200,6 +206,7 @@
       }
       // 병원체(바이러스·세균)
       g.toxins.forEach((t, i) => {
+        if (t.born > 0) { ctx.save(); ctx.globalAlpha = 0.5 + 0.4 * Math.sin(BPF.time * 16); ctx.lineWidth = 5; ctx.strokeStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(t.x, t.y, t.r + 6 + t.born * 26, 0, 7); ctx.stroke(); ctx.restore(); ui.text(ctx, '!', t.x, t.y, { size: 30, color: '#ff4d6d', outline: '#fff' }); return; }
         ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.rot);
         BPF.drawImg(ctx, i % 2 ? 'im_germ_bacteria' : 'im_germ_virus', -t.r - 6, -t.r - 6, t.r * 2 + 12, t.r * 2 + 12, { fallbackColor: '#ff4d6d' });
         ctx.restore();

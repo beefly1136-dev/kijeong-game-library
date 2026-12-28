@@ -1,11 +1,11 @@
-/* 발효 상점(2단계) — BP로 먹이·연구키트·장식, 토큰으로 먹이 제작 */
+/* 발효 상점(2단계) — BP로 먹이·연구키트·장식, 농장 장식 구입 */
 (function () {
   'use strict';
   const BPF = window.BPF, ui = BPF.ui, I = BPF.Input;
   const GOODS = [
-    { id: 'food', name: '발효 먹이 ×3', icon: 'res_food', cost: 400, give: { food: 3 }, desc: '건강 +15 (먹이 1개당)' },
-    { id: 'research', name: '연구키트 ×2', icon: 'res_research', cost: 500, give: { research: 2 }, desc: '지식 +10, 경험치 +20' },
-    { id: 'decor', name: '장식 재료 ×2', icon: 'res_decor', cost: 400, give: { decor: 2 }, desc: '매력 +8' }
+    { id: 'food', name: '발효 먹이 ×3', icon: 'res_food', cost: 400, give: { food: 3 }, desc: '1개당 건강 +12, 애정 +4' },
+    { id: 'research', name: '연구키트 ×2', icon: 'res_research', cost: 500, give: { research: 2 }, desc: '1개당 지식 +12, 경험치 +25' },
+    { id: 'decor', name: '장식 재료 ×2', icon: 'res_decor', cost: 400, give: { decor: 2 }, desc: '1개당 매력 +12, 애정 +3' }
   ];
   const DECOR = [
     { id: 'd_flowers', name: '꽃밭', icon: 'flowers', cost: 60, stage: 2 }, { id: 'd_bench', name: '나무 벤치', icon: 'bench', cost: 70, stage: 2 },
@@ -21,7 +21,7 @@
     buy(cost, fn) {
       const d = BPF.save.data;
       if (d.res.bp < cost) { BPF.toast('BP가 부족해요! 미니게임으로 모아요.', '#b03040'); BPF.audio.sfx('bad'); return; }
-      d.res.bp -= cost; fn(); BPF.save.write('shop'); BPF.audio.sfx('coin');
+      d.res.bp -= cost; fn(); BPF.save.write('shop'); BPF.audio.sfx('coin'); ui.burst(I.cx, I.cy, '#ffd84d', 14, { star: true });
     },
     draw(ctx) {
       const d = BPF.save.data;
@@ -29,7 +29,7 @@
       ui.topBar(ctx, '발효 상점', 150);
       BPF.drawNPC(ctx, 'shop', 110, 300, false);
       ui.round(ctx, 40, 340, 150, 60, 14, '#fff', '#3a2a6b', 2);
-      ui.wrap(ctx, '천천히 골라요~', 115, 360, 130, { size: 15, align: 'center' });
+      ui.text(ctx, '천천히 골라요~', 115, 371, { size: 17 });
       // 소모품
       ui.panel(ctx, 220, 96, 1040, 230, { title: '돌봄 재료', titleColor: '#ff9a4d' });
       GOODS.forEach((gd, i) => {
@@ -40,16 +40,10 @@
         ui.text(ctx, gd.desc, x + 110, 180, { size: 14, align: 'left', color: '#5a4a8b', weight: 'normal' });
         if (ui.button(ctx, x + 70, 240, 180, 52, `${gd.cost} BP`, { color: '#47c46b', size: 20, icon: 'ic_star' })) this.buy(gd.cost, () => { BPF.save.addRes(gd.give); BPF.toast(`${gd.name} 구입!`); });
       });
-      // 먹이 제작
-      const tk = d.tokens;
-      const mats = (tk.culture || 0) + (tk.seed || 0) + (tk.protein || 0) + (tk.env || 0);
-      ui.round(ctx, 40, 420, 170, 270, 16, '#fff6e8', '#3a2a6b', 3);
-      ui.text(ctx, '🍳 먹이 제작', 125, 446, { size: 18 });
-      ui.wrap(ctx, `미니게임 재료 토큰 1개 → 먹이 2개\n\n보유 토큰: ${mats}개`, 125, 470, 150, { size: 14, align: 'center' });
-      if (ui.button(ctx, 55, 610, 140, 56, '제작!', { color: '#ff9a4d', size: 20, disabled: mats <= 0 })) {
-        const k = ['culture', 'seed', 'protein', 'env'].find(k => tk[k] > 0);
-        tk[k]--; d.res.food += 2; BPF.save.write('craft'); BPF.audio.sfx('coin'); BPF.toast('먹이 2개를 만들었어요!');
-      }
+      // 알림판
+      ui.round(ctx, 24, 420, 182, 276, 16, '#fff6e8', '#3a2a6b', 3);
+      ui.text(ctx, '상점 이야기', 115, 448, { size: 20, color: '#c25a00' });
+      ui.fitWrap(ctx, '김치·된장·치즈는 미생물의 작용으로 만드는 발효 식품이에요.\n\nBP는 미니게임을 할 때마다 모여요. 실패해도 20 BP!', 38, 470, 154, 214, { size: 16, lh: 24, color: '#5a3a1a' });
       // 장식
       ui.panel(ctx, 220, 356, 1040, 340, { title: '농장 장식 (사서 육성 방에 직접 놓아요)', titleColor: '#ff5fa0' });
       DECOR.forEach((dc, i) => {
@@ -63,6 +57,7 @@
         ui.text(ctx, lock ? `🔒 ${dc.stage}단계` : own ? '보유 중' : `${dc.cost} BP`, x + 136, y + 58, { size: 15, color: lock ? '#9a90b0' : '#c2185b' });
         if (!own && !lock && ui.button(ctx, x + 30, y + 90, 134, 44, '구입', { color: '#ff5fa0', size: 17 })) this.buy(dc.cost, () => { d.inventory.decor.push(dc.id); BPF.save.addRes({ decor: 1 }); BPF.toast(`${dc.name} 구입! 육성 농장의 [🪑 장식 배치]로 방에 직접 놓아요. (장식 +1)`); });
       });
+      ui.drawParticles(ctx);
       if (ui.button(ctx, 1120, 14, 140, 44, '마을로', { color: '#8a7dff', size: 18 })) BPF.go(this.back, { from: 'shop' });
     }
   };

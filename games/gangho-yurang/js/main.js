@@ -58,7 +58,7 @@
       const aw = innerWidth - pad('paddingLeft') - pad('paddingRight'), ah = innerHeight - pad('paddingTop') - pad('paddingBottom');
       const s = Math.min(aw / G.W, ah / G.H), cw = Math.round(G.W * s), ch = Math.round(G.H * s);
       this.cv.style.width = cw + 'px'; this.cv.style.height = ch + 'px';
-      const dp = Math.min(dpr, 2560 / Math.max(1, cw)); // 4K 화면에서도 가로 2560 넘게 그리지 않는다
+      const dp = Math.min(dpr, [1280, 1700, 2560][G.lv] / Math.max(1, cw)); // 4K 화면에서도 가로 2560 넘게 그리지 않는다
       this.cv.width = Math.max(1, Math.round(cw * dp)); this.cv.height = Math.max(1, Math.round(ch * dp));
       this.k = this.cv.width / G.W;
       this.lk = Math.min(this.k, G.isTouch ? 1 : 1.6);
@@ -68,7 +68,7 @@
     async boot() {
       G.buildTextures();
       await G.loadImages((p) => (this.loadP = p * 0.9));
-      try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]); await document.fonts.load(`900 70px 'Noto Serif KR'`, '酒'); } catch (e) { /* 글꼴 없이 진행 */ }
+      try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]); await Promise.race([Promise.all([document.fonts.load(`900 70px 'Noto Serif KR'`, '酒氷'), document.fonts.load(`70px 'Nanum Brush Script'`, Object.values(G.SECTS).map((s) => s.name + s.title + s.skills.map((k) => k.name).join('')).join(''))]), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* 글꼴 없이 진행 */ }
       this.stages = { ch1: new G.Stage('ch1', '저잣거리') }; this.stage = this.stages.ch1; this.loadP = 1;
       this.run = new G.Run(this);
       this.toTitle();
@@ -83,18 +83,19 @@
     // 이번 판에 쓸 큰 그림(아틀라스 · 컷인 · 마무리 컷신 · 필살 이펙트 · 배경)을 받아 둔다
     fightAssets() {
       const L = [];
-      for (const f of this.fighters) { const s = f.sect, sp = s.sprite || s.key; L.push('atl/' + sp, s.img && s.img.cutin, 'ko_' + sp, 'ko_boss_' + sp, s.ultFx); }
+      for (const f of this.fighters) { const s = f.sect, sp = s.sprite || s.key; L.push('atl/' + sp, 'mf/' + sp, s.img && s.img.cutin, 'ko_' + sp, 'ko_boss_' + sp, s.ultFx); }
       return L.concat(this.stage.imgs || []).filter(Boolean);
     }
     prepareAssets() {
       const L = this.fightAssets(); G.trimAtlases(L);
-      if (G.ready(L)) { this.assetWait = false; return; }
+      const warm = () => { for (const f of this.fighters) G.vfxart.need(f.sect); if (G.morph.ok) for (const f of this.fighters) G.morph.warm(f.sect.sprite || f.sect.key); };
+      if (G.ready(L)) { this.assetWait = false; warm(); return; }
       const tok = this.assetTok = (this.assetTok || 0) + 1; this.assetWait = true;
-      G.need(L).then(() => { G.trimAtlases(L); if (this.assetTok === tok) this.assetWait = false; });
+      G.need(L).then(() => { G.trimAtlases(L); if (this.assetTok === tok) { this.assetWait = false; warm(); } });
     }
     // 고르는 중인 문파 그림을 미리 받아 둔다
-    prefetchList(keys) { return keys.map((k) => { const s = G.SECTS[k]; return s ? ['atl/' + (s.sprite || s.key), s.img.cutin, 'ko_' + (s.sprite || s.key), s.ultFx] : []; }).flat(); }
-    prefetch(keys) { G.need(this.prefetchList(keys)); }
+    prefetchList(keys) { return keys.map((k) => { const s = G.SECTS[k]; return s ? ['atl/' + (s.sprite || s.key), 'mf/' + (s.sprite || s.key), s.img.cutin, 'ko_' + (s.sprite || s.key), s.ultFx] : []; }).flat(); }
+    prefetch(keys) { G.need(this.prefetchList(keys)); if (keys.includes('binggung')) G.vfxart.need(G.SECTS.binggung); } // 얼음은 굽는 데 몇 초 걸려 고를 때부터 준비한다
     toTitle() {
       this.runFight = null; this.toast = null; this.tut = null; this.stage = this.stages.ch1; this.story = null; this.prac = null; this.trial = null; this.pracAI = null;
       const rec = G.Records.get();
@@ -152,20 +153,20 @@
         const k = s.order[s.cur[0]];
         if (G.SECTS[k].locked) { G.audio.play('deny'); return; }
         if (s.step === 0) { G.audio.play('select'); s.step = 1; return; }
-        this.runDiff = s.diff; G.audio.play('gong'); this.run.newRun(k, s.diff); return;
+        this.runDiff = s.diff; G.audio.play('select'); this.run.newRun(k, s.diff); return;
       }
       if (s.mode === 'trial' || s.mode === 'story') {
         const k = s.order[s.cur[0]];
         if (G.SECTS[k].locked) { G.audio.play('deny'); return; }
-        G.audio.play('gong'); if (s.mode === 'trial') this.startTrial(k); else this.startStory(k); return;
+        G.audio.play('select'); if (s.mode === 'trial') this.startTrial(k); else this.startStory(k); return;
       }
       if (s.mode === 'practice' && s.step === 1) {
         const k = s.order[s.cur[1]];
         if (G.SECTS[k].locked) { G.audio.play('deny'); return; }
-        G.audio.play('gong'); this.mode = 'solo'; this.startPractice(s.order[s.cur[0]], k); return;
+        G.audio.play('select'); this.mode = 'solo'; this.startPractice(s.order[s.cur[0]], k); return;
       }
       if (s.mode === 'solo' || s.mode === 'practice') {
-        if (s.step === 2) { this.level = s.level; G.audio.play('gong'); this.sel1 = [s.order[s.cur[0]], s.order[s.cur[1]]]; this.startMatch(); return; }
+        if (s.step === 2) { this.level = s.level; G.audio.play('select'); this.sel1 = [s.order[s.cur[0]], s.order[s.cur[1]]]; this.startMatch(); return; }
         const k = s.order[s.cur[s.step]];
         if (G.SECTS[k].locked) { G.audio.play('deny'); return; }
         G.audio.play('select'); s.step++;
@@ -173,7 +174,7 @@
         const k = s.order[s.cur[p]];
         if (G.SECTS[k].locked) { G.audio.play('deny'); return; }
         s.ready[p] = true; G.audio.play('select');
-        if (s.ready[0] && s.ready[1]) { G.audio.play('gong'); this.sel1 = [s.order[s.cur[0]], s.order[s.cur[1]]]; this.startMatch(); }
+        if (s.ready[0] && s.ready[1]) { this.sel1 = [s.order[s.cur[0]], s.order[s.cur[1]]]; this.startMatch(); }
       }
     }
     onTap(x, y, kind) {
@@ -334,8 +335,8 @@
       const [a, b] = pair || (this.story ? this.lastPair : this.sel1);
       this.f1 = new G.Fighter(a, 0); this.f2 = new G.Fighter(b, 1); this.fighters = [this.f1, this.f2];
       // 같은 문파끼리면 2P 옷 색을 바꾼다
-      this.f2.tint = this.f1.sect.key === this.f2.sect.key;
-      if (this.f2.tint) this.f2.name = this.f2.sect.name + ' · ' + this.f2.sect.title + ' (청)';
+      this.f2.tint = this.f1.sect.key === this.f2.sect.key; this.f2.dye = this.f2.tint ? G.dyeOf(this.f2.sect) : null;
+      if (this.f2.tint) this.f2.name = this.f2.sect.name + ' · ' + this.f2.sect.title + ' (' + this.f2.dye.name + ')';
       if (this.mode === 'solo' || opt.prac) { this.pads = [new G.Pad('solo', true), null]; this.ai = opt.prac ? null : new G.AI(this.level); }
       else { this.pads = [new G.Pad('p1'), new G.Pad('p2')]; this.ai = null; }
       this.wins = [0, 0]; this.round = 1; this.fx.clear(); this.prepareAssets();
@@ -346,7 +347,7 @@
       this.f1.reset(G.WORLD_W / 2 - 330, 1); this.f2.reset(G.WORLD_W / 2 + 330, -1);
       if (this.runFight) { const rf = this.runFight; this.f1.hpMax = rf.hpMax; this.f1.hp = this.f1.lagHp = rf.hp; }
       this.f1.qi = Math.min(100, this.f1.mods.startQi); this.f2.qi = Math.min(100, this.f2.mods.startQi);
-      this.cam.reset(); this.fx.parts.length = 0; this.fx.big.length = 0; this.projs = [];
+      this.cam.reset(); this.fx.roundClear(); this.projs = [];
       this.timer = 60 * 60; this.fstate = 'intro'; this.introT = 0; this.hitstop = 0; this.cutin = null; this.koCut = null; this.combo = [0, 0];
       const HAN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
       this.setBanner(`第${HAN[Math.min(9, this.round)]}合`, `제${this.round}합`, 80, '#16120e', true);
@@ -364,14 +365,31 @@
     }
     opp(f) { return f === this.f1 ? this.f2 : this.f1; }
     afterimage(f) { f.wantAfter = true; }
-    startUlt(f) { this.cutin = { f, t: 0, dur: 64 }; G.audio.play('ult'); this.flash = 0.6; }
+    startUlt(f) { this.fx.ultStart(f); this.cutin = { f, t: 0, dur: 64 }; G.audio.play('ult', { j: 0 }); this.flash = 0.6; }
     lockVictim(v, frames) { v.setState('locked'); v.lock = frames; v.move = null; }
     damage(d, dmg) { if (this.runFight && d === this.f1 && this.fstate === 'fight') this.runFight.stat.lost += Math.min(d.hp, dmg); d.hp = Math.max(0, d.hp - dmg); d.lagT = 45; }
     ultSlash(me, v, dmg, last) {
       const hx = v.x, hy = v.y - 190;
       this.damage(v, dmg); if (v.hp <= 0) v.hp = 0.5; this.trialHit(me, 'ULT'); this.pracHit(me, dmg);
-      this.fx.slash(hx, hy, rand(-0.9, 0.9), 520, 34, { red: last }); this.fx.ink(hx, hy, me.facing, 14, { red: 0.4, power: 16 });
-      if (me.sect.sprite === 'hwasan') this.fx.petals(hx, hy, 14, 1.4); else this.fx.impact(hx, hy, 260, true); this.hitstop = 6; this.shake(9); G.audio.play(last ? 'hitH' : 'hitL');
+      this.fx.ultSlash(me, v, last); this.hitstop = 6; this.shake(9); G.audio.hit(me, v, { heavy: last, fin: last });
+    }
+    // 얼음산이 솟는 순간 (북해빙궁): 맞으면 갇힌다. 막으면 다른 하늘 필살과 똑같이 깎인다
+    iceRise(me, v, dmg, hold) {
+      const x = me.ultX; this.fx.ultLand(me, x); this.shake(20); this.flash = 0.7; G.audio.play('iceRise', { x, v: 1.5, r: 0.8 }); G.audio.play('ultHit');
+      if (Math.abs(v.x - x) >= 200 || v.invuln > 0 || ['down', 'getup', 'ko'].includes(v.state)) return false;
+      const dir = Math.sign(v.x - x) || -me.facing;
+      if ((v.state === 'guard' || v.state === 'block') && v.y >= 0) {
+        v.setState('block'); v.stun = 30; v.vx = dir * 14; this.damage(v, 9 * v.sect.chipMul + 3); this.fx.block(v, v.x, -200, dir); G.audio.guard(me, v, { heavy: true });
+        if (v.hp <= 0) this.ko(me, v, dir, true); return false;
+      }
+      this.damage(v, dmg); if (v.hp <= 0) v.hp = 0.5; this.trialHit(me, 'ULT'); this.pracHit(me, dmg);
+      this.lockVictim(v, hold); v.iceT = hold; v.vx = 0; this.hitstop = 9; this.fx.styleOf(me).encase(this.fx, me, v, hold); return true;
+    }
+    // 뒤늦게 터지는 칼금 하나 (무형검): 짧은 멈춤을 빠르게 이어 '촤좌좍' 으로 들리고 보이게
+    ultTick(me, v, dmg, i, n) {
+      this.damage(v, dmg); if (v.hp <= 0) v.hp = 0.5; this.trialHit(me, 'ULT'); this.pracHit(me, dmg);
+      const S = this.fx.styleOf(me); this.fx.dimT = Math.max(this.fx.dimT, 50); S.slashOn(this.fx, me, v, i, n); v.vis.dx += (i % 2 ? -1 : 1) * 26; v.vis.rot += (i % 2 ? -1 : 1) * 7; v.flashT = 4;
+      this.hitstop = 1; this.shake(7 + i); G.audio.hit(me, v, { heavy: i % 3 === 2 });
     }
     // ----- 투사체 · 장판 (권풍 · 비도 · 독안개)
     spawnProj(owner, s) {
@@ -381,12 +399,12 @@
         owner, ex: owner.ex, cmd: owner.cmd, x: owner.x + dir * s.x, y: owner.y + s.y, vx: dir * (s.vx || 0), vy: s.vy || 0, drag: s.drag || 1, life: s.life || 40, max: s.life || 40,
         w: s.w || 120, h: s.h || 120, img: s.img, imgW: s.imgW || 200, rot: (s.rot || 0) * dir, vr: (s.vr || 0) * dir, flip: dir < 0,
         hit: s.hit, zone: !!s.zone, every: s.every || 15, zdmg: s.zdmg || 1, tick: 0, done: false, alpha: s.alpha ?? 1,
-        boomer: !!s.boomer, hit2: s.hit2, back: false, cd: 0, trap: !!s.trap, arm: s.arm || 0,
+        boomer: !!s.boomer, hit2: s.hit2, back: false, cd: 0, trap: !!s.trap, arm: s.arm || 0, px: owner.x + dir * s.x, py: owner.y + s.y, pr: (s.rot || 0) * dir,
       });
     }
     updateProjs() {
       for (const p of this.projs) {
-        p.life--; p.x += p.vx; p.y += p.vy; p.vx *= p.drag; p.rot += p.vr; if (p.tick > 0) p.tick--; if (p.cd > 0) p.cd--; if (p.arm > 0) p.arm--;
+        this.fx.projTick(p); p.life--; p.x += p.vx; p.y += p.vy; p.vx *= p.drag; p.rot += p.vr; if (p.tick > 0) p.tick--; if (p.cd > 0) p.cd--; if (p.arm > 0) p.arm--;
         if (p.boomer) {
           // 선풍회류: 앞으로 날아가다 느려져 주인에게 되돌아온다
           const o = p.owner, tx = o.x, ty = o.y - 280, home = Math.sign(tx - p.x) || 1;
@@ -408,7 +426,7 @@
         }
         if (p.trap) {
           p.done = true; p.life = Math.min(p.life, 18);
-          this.fx.text(d.x, d.y - 470, '팔진도', '#a3241a', 70); this.fx.ring(p.x, -20, 70, 40, 26);
+          this.fx.text(d.x, d.y - 470, '팔진도', '#a3241a', 70); this.fx.ringAt(p.x, -6, 360, { c: G.fxPal(p.owner), flat: 0.26, life: 24 });
           this.resolve(p.owner, d, p.hit, A, B, p); if (d.state === 'hit') d.vx = 0; continue;
         }
         if (p.zone) {
@@ -419,26 +437,19 @@
       }
       this.projs = this.projs.filter((p) => p.life > 0);
     }
-    drawProjs(ctx) {
-      for (const p of this.projs) {
-        const im = G.img[p.img]; if (!im) continue;
-        const a = p.alpha * (p.zone || p.trap ? Math.min(1, p.life / 30, (p.max - p.life) / 12) : Math.min(1, p.life / 6));
-        this.fx.drawImgP(ctx, im, p.x, p.y, p.imgW, p.rot, p.flip, false, a);
-      }
-    }
     ultFinish(me, v, dmg, kind) {
       if (kind === 'bloom') {
         if (!me.ultLink) return;
-        this.fx.plumBloom(v.x, v.y - 180, me.sect.ultFx); this.fx.petals(v.x, v.y - 180, me.sect.sprite === 'hwasan' ? 60 : 0, 2.6);
+        this.fx.plumBloom(v.x, v.y - 180, me); G.audio.play('ultCast', { f: me });
         this.hitDirect(me, v, dmg, { launch: -15, kb: 8, red: true, ult: true });
       } else if (kind === 'msword') {
         const x = me.ultX;
-        this.fx.impact(x, -40, 360, true); this.fx.ring(x, -20, 60, 40, 26); this.fx.dust(x, 0, 24); this.fx.ink(x, -30, 1, 16, { power: 20, up: 1.4 }); this.fx.ink(x, -30, -1, 16, { power: 20, up: 1.4 });
+        this.fx.ultLand(me, x);
         this.shake(22); this.flash = 0.8; G.audio.play('ultHit');
         if (Math.abs(v.x - x) < 200 && v.invuln <= 0 && v.state !== 'down' && v.state !== 'getup' && v.state !== 'ko') {
           const dir = Math.sign(v.x - x) || -me.facing;
           if ((v.state === 'guard' || v.state === 'block') && v.y >= 0) {
-            v.setState('block'); v.stun = 30; v.vx = dir * 14; this.damage(v, 9 * v.sect.chipMul + 3); this.fx.sparks(v.x, -200, dir);
+            v.setState('block'); v.stun = 30; v.vx = dir * 14; this.damage(v, 9 * v.sect.chipMul + 3); this.fx.block(v, v.x, -200, dir); G.audio.guard(me, v, { heavy: true });
             if (v.hp <= 0) this.ko(me, v, dir, true);
           } else this.hitDirect(me, v, dmg, { launch: -18, kb: dir * me.facing * 10, ult: true });
         }
@@ -447,8 +458,7 @@
     hitDirect(a, d, dmg, o) {
       const dir = Math.sign(d.x - a.x) || a.facing;
       this.damage(d, dmg); if (o.ult) { this.trialHit(a, 'ULT'); this.pracHit(a, dmg); }
-      this.fx.ink(d.x, d.y - 180, dir, 30, { red: 0.5, big: true, power: 20 });
-      this.fx.impact(d.x, d.y - 180, 260, true); this.hitstop = 14; this.shake(18); this.flash = 1; G.audio.play('ultHit');
+      this.fx.ink(d.x, d.y - 180, dir, 20, { red: 0.5, big: true, power: 20 }); this.hitstop = 14; this.shake(18); this.flash = 1; G.audio.play('ultHit');
       a.qi = Math.min(100, a.qi);
       if (d.hp <= 0) { this.ko(a, d, dir, !!o.ult); return; }
       d.setState('air'); d.vy = o.launch || -12; d.y = Math.min(d.y, -1); d.vx = dir * Math.abs(o.kb || 8); d.knock = true; d.juggle = 9;
@@ -479,11 +489,11 @@
       const hx = (Math.max(A[0], B[0]) + Math.min(A[2], B[2])) / 2, hy = (Math.max(A[1], B[1]) + Math.min(A[3], B[3])) / 2;
       // 간파 (종남일기) — 투사체는 간파하면 그냥 튕겨냄
       if (d.state === 'move' && d.move.counter && d.mf >= d.move.counter[0] && d.mf < d.move.counter[1] && !(a.move && a.move.ult)) {
-        if (proj) { this.fx.sparks(hx, hy, -dir); G.audio.play('parry'); this.fx.text(d.x, d.y - 400, '간파', '#a3241a', 80); return; }
+        if (proj) { this.fx.sparks(hx, hy, -dir); G.audio.play('parry', { x: hx }); this.fx.text(d.x, d.y - 400, '간파', '#a3241a', 80); return; }
         a.setState('stagger'); a.stun = 30; a.vx = -dir * 7;
         d.qi = Math.min(100, d.qi + 10);
         this.fx.sparks(hx, hy, -dir); this.fx.mist(d.x, -150, 10, 70); this.fx.text(d.x, d.y - 400, '간파', '#a3241a', 90);
-        G.audio.play('parry'); this.hitstop = 14; this.slow = 24; this.shake(6);
+        G.audio.play('parry', { x: hx }); this.hitstop = 14; this.slow = 24; this.shake(6);
         d.startMove('RIP', a, this); return;
       }
       // 막기
@@ -496,14 +506,14 @@
         d.setState('block'); d.stun = Math.max(8, h.stun - 5); d.vx = dir * h.kb * 0.85;
         this.damage(d, (h.chip || 0.5) * d.sect.chipMul); if (d.hp <= 0) d.hp = 0.5;
         if (!proj) a.vx = -dir * 3; d.qi = Math.min(100, d.qi + 3 + d.mods.qiOnBlock); a.qi = Math.min(100, a.qi + 2);
-        this.hitstop = 5; this.shake(2); this.cam.kick(dir * 5, 0); this.jolt(d, 4); this.fx.sparks(hx, hy, -dir); G.audio.play('block'); this.buzz(d, 10);
+        this.hitstop = 5; this.shake(2); this.cam.kick(dir * 5, 0); this.jolt(d, 4); this.fx.block(d, hx, hy, dir); G.audio.guard(a, d, { heavy: h.lvl === 'H' }); this.buzz(d, 10);
         if (this.tut && d === this.f1) this.tut.blocks.push(lv);
         // 막기 한계: 계속 막기만 하면 자세가 무너진다
         { d.gb += Math.max(5, h.dmg * 2.3) * ((proj ? proj.ex : a.ex) ? 1.5 : 1); d.gbT = 70; }
         if (d.gb >= 100) {
           d.gb = 0; d.setState('stagger'); d.stun = 52; d.vx = dir * 6; d.hitHeavy = true;
           this.hitstop = 12; this.shake(10); this.flash = Math.max(this.flash, 0.4); this.cam.kick(dir * 20, 6);
-          this.fx.impact(d.x, d.y - 220, 300, true); this.fx.text(d.x, d.y - 470, '막기 깨짐', '#a3241a', 80); G.audio.play('hitH'); this.buzz(d, 60, a);
+          this.fx.impact(d.x, d.y - 220, 300, true); this.fx.text(d.x, d.y - 470, '막기 깨짐', '#a3241a', 80); G.audio.play('guardBreak', { f: d }); this.buzz(d, 60, a);
         }
         return;
       }
@@ -527,15 +537,13 @@
       const ai0 = a === this.f1 ? 0 : 1; this.combo[ai0]++; if (this.runFight && !ai0) this.runFight.stat.maxCombo = Math.max(this.runFight.stat.maxCombo, this.combo[0]); this.pracHit(a, Math.round(dmg * 10) / 10); this.trialHit(a, a.moveKey);
       if (am.lifesteal) a.hp = Math.min(a.hpMax, a.hp + am.lifesteal);
       if (am.bleed) d.bleed = 180;
+      if (h.chill) d.chillT = Math.max(d.chillT, h.chill);
       a.qi = Math.min(100, a.qi + (proj ? G.PROJ_QI : 7)); d.qi = Math.min(100, d.qi + 5); // 날리는 초식으로 맞히면 게이지가 덜 찬다
       const ai = ai0;
       const heavy = h.lvl === 'H';
       const ang = dir > 0 ? h.ang : Math.PI - h.ang;
-      d.flashT = 8; d.whiteT = 3; this.fx.impact(hx, hy, heavy ? 230 : 120, heavy);
-      this.fx.ink(hx, hy, dir, heavy ? 20 : 11, { red: heavy ? 0.35 : 0.1, power: heavy ? 17 : 12 });
-      this.fx.slash(hx, hy, ang + rand(-0.15, 0.15), heavy ? 340 : 240, heavy ? 30 : 19, { red: counter });
-      if (h.petals) this.fx.petals(hx, hy, h.petals, 1.2, dir);
-      G.audio.play(a.sect.key === 'shaolin' && !heavy ? 'hitP' : heavy ? 'hitH' : 'hitL');
+      d.flashT = 8; d.whiteT = 3; this.fx.hit(a, d, hx, hy, dir, ang, heavy, counter);
+      G.audio.hit(a, d, { heavy, counter, armored, as: h.hs, fin: !proj && a.moveKey.startsWith('FIN'), ex: src.ex, far: proj && proj.far, combo: this.combo[ai] });
       if (heavy) { this.cam.z *= 1.06; this.flash = Math.max(this.flash, 0.25); }
       this.hitstop = (heavy ? 13 : 7) + (counter ? 5 : 0); this.shake(heavy ? 7 : 3);
       // 타격감: 때린 방향으로 화면 밀기 · 맞은 쪽만 떨기 · 진동
@@ -563,8 +571,8 @@
       if (byUlt && a === this.f1 && this.mode === 'solo') G.Records.add((rc) => { rc.ultKO++; });
       d.setState('ko'); d.vy = -13; d.y = Math.min(d.y, -1); d.vx = dir * 11; d.move = null;
       this.fx.ink(d.x, d.y - 200, dir, 40, { red: 0.5, big: true, power: 22 });
-      this.fx.slash(d.x, d.y - 200, dir > 0 ? 0.5 : Math.PI - 0.5, 600, 44, { red: true, life: 30 });
-      this.hitstop = 22; this.slow = 110; this.cam.boost = 1.3; this.flash = 1; this.shake(10); this.cam.kick(dir * 30, 10); this.jolt(d, 18); this.buzz(d, 90, a); G.audio.play('ko'); // 마지막 일격: 길게 느려지며 다가간다
+      this.fx.slash(d.x, d.y - 200, dir > 0 ? 0.5 : Math.PI - 0.5, 900, 50, { red: true, life: 34 }); this.fx.ringAt(d.x, d.y - 200, 520, { life: 30, th: 0.16, ray: 1, c: G.fxPal(a) });
+      this.hitstop = 22; this.slow = 110; this.cam.boost = 1.3; this.flash = 1; this.shake(10); this.cam.kick(dir * 30, 10); this.jolt(d, 18); this.buzz(d, 90, a); G.audio.play(byUlt ? 'koUlt' : 'ko', { j: 0 }); // 마지막 일격: 길게 느려지며 다가간다
       this.endRound(a === this.f1 ? 0 : 1, 'ko');
     }
     endRound(w, reason) {
@@ -593,7 +601,7 @@
       a.vx = dir * 19; if (a.state === 'move' && !a.move.ult) { a.setState('stagger'); a.stun = 10; }
       d.stun = Math.min(d.stun, 4); d.vx = -dir * 3; d.gb = Math.max(0, d.gb - 30);
       this.fx.ring(d.x + dir * 80, -220, 40, 30, 18); this.fx.mist(d.x + dir * 120, -200, 8, 60, dir); this.fx.text(d.x, d.y - 470, '밀쳐내기', '#2b3a52', 66);
-      G.audio.play('parry'); this.hitstop = 6; this.shake(5); this.cam.kick(dir * 14, 0);
+      G.audio.play('push', { f: d }); this.hitstop = 6; this.shake(5); this.cam.kick(dir * 14, 0);
     }
     bufferOnly(f, i) { const b = f.buf; if (i.aP) b.a = 7; if (i.sP) b.s = 7; if (i.upP) b.up = 5; if (i.ultP) b.ult = 6; }
 
@@ -608,7 +616,7 @@
       }
       if (fs !== 'result' && I.any(['Escape', 'KeyP'])) { this.openPause(); return; }
       // 필살 일격 컷신: 끝날 때까지 세상이 멈춘다
-      if (this.koCut) { this.koCut.t++; if (this.koCut.t === 18) G.audio.play('ultHit'); this.fx.update(); this.stage.update(); if (this.koCut.t >= this.koCut.dur) this.koCut = null; return; }
+      if (this.koCut) { this.koCut.t++; if (this.koCut.t === 18) G.audio.play('koCut'); this.fx.update(); this.stage.update(); if (this.koCut.t >= this.koCut.dur) this.koCut = null; return; }
       if (fs === 'versus') { this.stepVersus(); return; }
       if (this.banner) { this.banner.t++; if (this.banner.t > this.banner.dur) this.banner = null; }
       if (this.cutin) { this.cutin.t++; this.cam.boost = 1.12; if (this.cutin.t >= this.cutin.dur) { this.cutin = null; } this.stage.update(); return; }
@@ -620,11 +628,13 @@
         this.hitstop--; if (!this.hitstop) this.joltF = null; this.bufferOnly(this.f1, i1); this.bufferOnly(this.f2, i2); this.cam.tickShake(true);
         for (const f of this.fighters) if (f.whiteT > 0) f.whiteT--;
         if (this.inkT > 0) this.inkT--;
+        this.fx.update(0.4); // 멈춘 순간에도 이펙트는 천천히 피어난다
         return;
       }
       if (this.inkT > 0) this.inkT--;
       for (const f of this.fighters) if (f.whiteT > 0) f.whiteT--;
       this.f1.update(i1, this.f2, this); this.f2.update(i2, this.f1, this);
+      for (const f of this.fighters) { const full = f.qi >= 100; if (full && !f.qiFull && live && (f === this.f1 || !this.ai)) G.audio.play('ready', { f }); f.qiFull = full; } // 필살을 쓸 수 있게 됐다
       this.separate();
       if (live) this.checkHits();
       this.updateProjs();
@@ -671,7 +681,7 @@
             if (this.runFight) { this.banner = null; this.finishRunFight(); return; }
             if (this.story) { this.banner = null; this.storyAfter(this.wins[0] >= need); return; }
             const wi = this.wins[0] >= need ? 0 : 1; this.winLine = G.winQuote(this.fighters[wi], this.fighters[1 - wi]);
-            this.fstate = 'result'; this.resultT = 0; this.resultMenu.sel = 0; this.banner = null; G.audio.play('gong');
+            this.fstate = 'result'; this.resultT = 0; this.resultMenu.sel = 0; this.banner = null; G.audio.play('win');
           }
           else { this.round++; this.startRound(); }
         }
@@ -717,7 +727,25 @@
       }
     }
 
+    // 화면은 게임 계산(초당 60번)보다 자주 · 어긋난 박자로 그려질 수 있다.
+    // 앞 계산과 지금 계산 사이를 이어 그려서 모니터 주사율이나 슬로 모션에서도 끊겨 보이지 않게 한다.
+    snapPrev() {
+      if (!this.fighters) return;
+      for (const f of this.fighters) { const v = f.vis; f.pv = { x: f.x, y: f.y, koRot: f.koRot, rot: v.rot, dx: v.dx, dy: v.dy, sx: v.sx, sy: v.sy, lean: f.leanX }; f.mo.pt = f.mo.t; }
+      const c = this.cam; c.pv = { x: c.x, y: c.y, z: c.z };
+      for (const p of this.projs) { p.px = p.x; p.py = p.y; p.pr = p.rot; }
+      this.fx.snap();
+    }
+    withLerp(fn) {
+      const al = this.alpha == null ? 1 : this.alpha; if (al >= 1 || !this.fighters) { fn(); return; }
+      const keep = [], c = this.cam, set = (o, k, v) => { keep.push([o, k, o[k]]); o[k] = v; }, L = (o, k, a, far) => { const b = o[k]; if (a != null && Math.abs(b - a) < far) set(o, k, a + (b - a) * al); };
+      for (const f of this.fighters) if (f.pv) { L(f, 'x', f.pv.x, 160); L(f, 'y', f.pv.y, 200); L(f, 'koRot', f.pv.koRot, 3); L(f, 'leanX', f.pv.lean, 99); for (const k of ['rot', 'dx', 'dy', 'sx', 'sy']) L(f.vis, k, f.pv[k], 200); L(f.mo, 't', f.mo.pt, 2); }
+      if (c.pv) { L(c, 'x', c.pv.x, 400); L(c, 'y', c.pv.y, 400); L(c, 'z', c.pv.z, 0.05); }
+      for (const p of this.projs) { L(p, 'x', p.px, 200); L(p, 'y', p.py, 200); L(p, 'rot', p.pr, 3); }
+      try { fn(); } finally { for (let i = keep.length - 1; i >= 0; i--) keep[i][0][keep[i][1]] = keep[i][2]; }
+    }
     step() {
+      if (this.scene === 'fight') this.snapPrev();
       G.touch.update();
       G.audio.duck(!!this.pz);
       if (this.pz) this.stepPause();
@@ -735,13 +763,24 @@
       if (this.fade > 0) this.fade = Math.max(0, this.fade - 0.06);
       G.input.endFrame(); G.touch.endFrame();
     }
+    // 싸움 중 화면이 느리면 품질을 한 단계씩 낮춘다. 낮춰도 그대로면 (30Hz 화면 · 절전) 되돌린다
+    watchSpeed(dt) {
+      const W = this.spd || (this.spd = { n: 0, sum: 0, was: 0, end: false });
+      if (W.end || this.scene !== 'fight' || this.assetWait || this.pz || document.hidden || this.fstate === 'versus' || dt >= 400) { W.n = W.sum = 0; return; }
+      W.sum += dt; if (++W.n < 60) return;
+      const avg = W.sum / W.n; W.n = W.sum = 0;
+      if (W.was && avg < 40 && avg > W.was * 0.92) { G.lv++; W.end = true; this.resize(); return; }
+      if (avg < 21.5 || G.lv === 0) { W.was = 0; if (G.lv === 0) W.end = true; return; }
+      W.was = avg; G.lv--; this.resize();
+    }
     loop(now) {
-      const dt = Math.min(100, now - this.last); this.last = now;
+      const raw = now - this.last, dt = Math.min(100, raw); this.last = now; this.watchSpeed(raw);
       this.acc += dt * (this.slow > 0 ? 0.3 : 1);
       if (this.slow > 0) this.slow -= dt / STEP;
       let n = 0; while (this.acc >= STEP && n < 4) { this.step(); this.acc -= STEP; n++; }
       if (n === 4) this.acc = 0;
-      this.render();
+      this.alpha = clamp(this.acc / STEP, 0, 1);
+      this.render(); this.alpha = 1;
       requestAnimationFrame((t) => this.loop(t));
     }
 
@@ -751,18 +790,11 @@
       const [sx, sy] = this.cam.toScreen(f.x, f.y), ox = sx - LW / 2, oy = sy - LFOOT;
       lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, L.width, L.height);
       this.cam.apply(lc, lk, ox, oy);
-      f.drawBody(lc);
+      f.drawBody(lc, lk * this.cam.z);
       lc.setTransform(1, 0, 0, 1, 0, 0);
-      if (f.tint) { // 같은 문파 2P: 옷 색을 쪽빛으로 (몸 모양으로 자른 쪽빛을 'color' 로 덮는다)
-        if (!this.tintCv || this.tintCv.width !== L.width || this.tintCv.height !== L.height) this.tintCv = G.makeCanvas(L.width, L.height);
-        const tc = this.tintCv.getContext('2d'); tc.globalCompositeOperation = 'source-over'; tc.fillStyle = 'hsl(205,75%,42%)'; tc.fillRect(0, 0, L.width, L.height);
-        tc.globalCompositeOperation = 'destination-in'; tc.drawImage(L, 0, 0); tc.globalCompositeOperation = 'source-over';
-        lc.globalCompositeOperation = 'color'; lc.globalAlpha = 0.55; lc.drawImage(this.tintCv, 0, 0); lc.globalAlpha = 1; lc.globalCompositeOperation = 'source-over';
-      }
-      lc.globalCompositeOperation = 'source-atop'; lc.globalAlpha = 0.14;
-      lc.fillStyle = G.pattern(lc, G.tex.grain); lc.fillRect(0, 0, L.width, L.height);
+      if (G.lv > 1) { lc.globalCompositeOperation = 'source-atop'; lc.globalAlpha = 0.14; lc.fillStyle = G.pattern(lc, G.tex.grain); lc.fillRect(0, 0, L.width, L.height); }
       lc.globalAlpha = 1; lc.globalCompositeOperation = 'source-over';
-      if (f.whiteT > 0) { lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = 'rgba(255,250,240,0.7)'; lc.fillRect(0, 0, L.width, L.height); lc.globalCompositeOperation = 'source-over'; } // 맞은 순간 하얗게
+      if (f.whiteT > 0) { lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = 'rgba(255,250,240,0.45)'; lc.fillRect(0, 0, L.width, L.height); lc.globalCompositeOperation = 'source-over'; } // 맞은 순간 하얗게
       else if (f.flashT > 0) { lc.globalCompositeOperation = "source-atop"; lc.fillStyle = `rgba(175,30,20,${0.55 * f.flashT / 8})`; lc.fillRect(0, 0, L.width, L.height); lc.globalCompositeOperation = "source-over"; }
       // 강화 초식 · 내공 가득: 붉은 기운. 흐림은 1/4 크기 캔버스에서 만들어 키운다 (매 프레임 큰 흐림은 무겁다)
       if (f.ex && f.state === 'move') { const gl = this.blurSil(L, 34 * lk, 'rgba(210,40,20,0.95)'); lc.globalCompositeOperation = 'destination-over'; lc.drawImage(gl, 0, 0, L.width, L.height); lc.drawImage(gl, 0, 0, L.width, L.height); lc.globalCompositeOperation = 'source-over'; }
@@ -770,7 +802,7 @@
       c.setTransform(k, 0, 0, k, 0, 0);
       c.globalAlpha = f.alpha;
       const jx = this.hitstop > 0 && this.joltF === f ? (this.hitstop % 2 ? 1 : -1) * this.joltA * (0.4 + 0.6 * this.hitstop / Math.max(1, this.joltN)) : 0;
-      if (!G.isTouch) c.drawImage(this.blurSil(L, 7 * lk, 'rgba(30,20,12,0.4)', 1), ox + jx, oy, LW, LH); // 몸 둘레 옅은 먹 번짐
+      if (!G.isTouch && G.lv > 0) c.drawImage(this.blurSil(L, 7 * lk, 'rgba(30,20,12,0.4)', 1), ox + jx, oy, LW, LH); // 몸 둘레 옅은 먹 번짐
       c.drawImage(L, ox + jx, oy, LW, LH);
       c.globalAlpha = 1;
       if (f.wantAfter) {
@@ -795,17 +827,18 @@
     renderWorld(fighters) {
       const c = this.ctx, k = this.k;
       this.stage.drawBack(c, k, this.cam);
+      this.fx.drawDim(c, k);
       this.cam.apply(c, k);
       this.fx.drawStains(c);
       for (const f of fighters) f.drawShadow(c);
+      this.fx.layer(c, k, this.cam, 1);
       this.fx.drawAfter(c, k);
       const order = fighters.slice().sort((a, b) => (a.state === 'move') - (b.state === 'move'));
       order.forEach((f) => this.renderFighter(f, fighters.indexOf(f)));
+      this.fx.layer(c, k, this.cam, 0, this.projs);
       this.cam.apply(c, k);
       this.fx.draw(c);
-      this.drawProjs(c);
       if (this.prac && this.prac.boxes) this.drawBoxes(c);
-      this.fx.drawBigBack(c);
       this.stage.drawFront(c, k, this.cam);
     }
     render() {
@@ -816,7 +849,7 @@
       this.ui.begin();
       if (this.scene === 'fight' && this.assetWait) { c.setTransform(k, 0, 0, k, 0, 0); this.ui.drawAssetWait(this.loadSpin || 0, this.fighters); }
       else if (this.scene === 'fight') {
-        this.renderWorld(this.fighters);
+        this.withLerp(() => this.renderWorld(this.fighters));
         c.setTransform(k, 0, 0, k, 0, 0);
         if (this.inkT > 0) { const a = Math.min(1, this.inkT / 8); c.globalCompositeOperation = 'saturation'; c.fillStyle = `rgba(128,128,128,${0.9 * a})`; c.fillRect(0, 0, G.W, G.H); c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(20,14,10,${0.16 * a})`; c.fillRect(0, 0, G.W, G.H); } // 반격: 먹빛으로 바램
         if (this.flash > 0.02) { c.fillStyle = `rgba(150,28,18,${this.flash * 0.2})`; c.fillRect(0, 0, G.W, G.H); }

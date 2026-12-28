@@ -31,3 +31,9 @@ GitHub Pages와 GitHub Actions만으로 사이트·게임·이미지·음악을 
 - 실행 주소: `games/dice-rally/` (https://beefly1136-dev.github.io/kijeong-game-library/games/dice-rally/). 선생님 화면 브라우저가 게임 방이 되고, TV 무대와 학생 폰은 PeerJS로 직접 연결합니다. 별도 서버가 필요 없습니다.
 - `games/dice-rally/`는 빌드 결과물입니다. 직접 고치지 말고 원본 `servers/dice-rally/`를 고친 뒤 `npm run build:pages`로 다시 만드세요.
 - `servers/dice-rally/`는 교실 PC에서 Node 서버로 돌리는 버전도 그대로 지원합니다(`게임_시작.bat`). 자세한 내용은 `servers/dice-rally/사용방법_README.txt`를 보세요.
+
+## 실시간 연결 게임: 더 딜레마
+
+- 실행 주소: `games/the-dilemma/`. 한 방에서 두 개의 열쇠, 거짓말 금고, 무너지는 다리를 골라 하는 교실용 게임입니다. 선생님 브라우저가 방이 되고 학생 기기는 PeerJS로 직접 연결합니다. 별도 서버가 필요 없습니다.
+- 학생이 적는 이름은 선생님 브라우저에만 남고 다른 곳에 저장하지 않습니다.
+- 원본은 `claude/falling-bridge` 브랜치의 `standalone/mind-class/`입니다. 원본을 고친 뒤 이 폴더를 다시 복사합니다(`build.py`, `test/`, `README.md` 제외).

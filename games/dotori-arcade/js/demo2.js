@@ -68,7 +68,7 @@
     loop(box, [
       [300, () => { toss(1, good); pop(box, `재료가 퐁! ‘${cat}’이면 쳐야 해요`); }],
       [1500, () => { flash(m.querySelector('.p1')); cake.className = 'dmcake flip'; judge('PERFECT', '#ffd23f'); pop(box, `떨어지는 순간 ${k[1]} 키! PERFECT`, '#ffd23f'); }],
-      [1400, () => { toss(2, bad); pop(box, `‘${bad}’은(는) 조건에 안 맞아요`); }],
+      [1400, () => { toss(2, bad); pop(box, `‘${bad}’${DA.josa(bad)} 조건에 안 맞아요`); }],
       [1500, () => { cake.className = 'dmcake away'; judge('PASS', '#fff'); pop(box, '안 맞는 재료는 그냥 보내기', '#7bd389'); }],
       [1300, () => { toss(0, bad); }],
       [1500, () => { flash(m.querySelector('.p0')); cake.className = 'dmcake burnt'; judge('탔다!', '#333'); pop(box, '안 맞는 재료를 치면 -50', '#ff6b6b'); }],

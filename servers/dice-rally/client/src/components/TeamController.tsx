@@ -1,10 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Dices, Flame, Sparkles, RefreshCw, Send, ArrowLeft } from 'lucide-react';
+import { Sparkles, RefreshCw, Send, ArrowLeft } from 'lucide-react';
 import { AVATAR_OPTIONS, ITEM_LABELS, ItemType, RoomState, RpsChoice, SHOP_MAX_PER_ITEM, SHOP_PRICES } from '../types';
 import { socket } from '../socket';
 import { fetchRoom } from '../api';
 import { P2P } from '../net/mode';
+import { PhoneMinigame } from './PhoneMinigame';
+import { FlatDie, TileIcon } from './art';
+import { Token } from './bits';
+import { Chest, Hand } from './gameArt';
 
 interface TeamControllerProps {
   initialRoomCode?: string;
@@ -22,7 +26,6 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
   const [error, setError] = useState('');
   const [useDouble, setUseDouble] = useState(false);
   const [quizTextInput, setQuizTextInput] = useState('');
-  const [chosungInput, setChosungInput] = useState('');
   const [nameDraft, setNameDraft] = useState('');
   const [shopOpen, setShopOpen] = useState(false);
   const [shopMsg, setShopMsg] = useState('');
@@ -96,7 +99,6 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
 
   useEffect(() => {
     setQuizTextInput('');
-    setChosungInput('');
   }, [room?.turnNumber, room?.activeEvent?.type]);
 
   // Shake-to-roll accelerometer
@@ -182,7 +184,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
 
   if (!room) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-6 flex flex-col items-center justify-center text-center gap-3">
+      <div className="min-h-screen table-wood text-white p-6 flex flex-col items-center justify-center text-center gap-3">
         <div className="text-6xl animate-bounce">🎲</div>
         <div className="font-display text-2xl text-amber-300">게임 방에 연결하는 중...</div>
         {error && <div className="text-sm text-rose-300 bg-rose-500/20 px-4 py-2 rounded-xl">{error}</div>}
@@ -194,44 +196,39 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
   if (!myTeam) {
     if (selectedSlotId) {
       return (
-        <div className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-5 flex flex-col items-center justify-center">
+        <div className="min-h-screen table-wood text-white p-5 flex flex-col items-center justify-center">
           <form
             onSubmit={handleConfirmJoin}
-            className="w-full max-w-md bg-white/10 backdrop-blur-md border-2 border-amber-400 rounded-3xl p-5 space-y-4 shadow-2xl"
+            className="w-full max-w-md paper-card rounded-3xl p-5 space-y-4 shadow-2xl"
           >
             <button
               type="button"
               onClick={() => setSelectedSlotId(null)}
-              className="text-xs text-slate-300 flex items-center gap-1"
+              className="text-xs text-[#7a5a3a] flex items-center gap-1"
             >
               <ArrowLeft className="w-4 h-4" /> 다른 모둠 자리 고르기
             </button>
 
             <div className="text-center space-y-2">
-              <img
-                src={joinAvatar}
-                alt="마스코트"
-                className="w-24 h-24 rounded-3xl object-cover mx-auto border-4 shadow-xl"
-                style={{ borderColor: joinColor || '#FACC15' }}
-              />
-              <h1 className="font-display text-3xl text-amber-300">우리 모둠 이름 정하기!</h1>
-              <p className="text-xs text-slate-200">모둠원들과 상의해서 멋진 모둠 이름을 직접 적어주세요.</p>
+              <Token src={joinAvatar} alt="캐릭터 말" color={joinColor || '#FACC15'} className="w-28 mx-auto" />
+              <h1 className="font-display text-3xl text-[#b45309]">우리 모둠 이름 정하기!</h1>
+              <p className="text-xs text-[#5a4030]">모둠원들과 상의해서 멋진 모둠 이름을 직접 적어주세요.</p>
             </div>
 
             <div>
-              <label className="text-xs text-amber-200 font-bold block mb-1.5">모둠 이름 (최대 14글자)</label>
+              <label className="text-xs text-[#8a4b0f] font-bold block mb-1.5">모둠 이름 (최대 14글자)</label>
               <input
                 value={joinName}
                 onChange={(e) => setJoinName(e.target.value)}
                 maxLength={14}
                 autoFocus
                 placeholder="예: 번개여우단, 1모둠 짱"
-                className="w-full bg-slate-900 border-2 border-amber-400 rounded-2xl px-4 py-3.5 text-center font-display text-2xl text-white focus:outline-none"
+                className="w-full bg-white border-[3px] border-[#d9a441] rounded-2xl px-4 py-3.5 text-center font-display text-2xl text-white focus:outline-none"
               />
             </div>
 
             <div>
-              <div className="text-xs text-slate-300 mb-1.5 text-center">캐릭터 말 선택 (선택사항)</div>
+              <div className="text-xs text-[#7a5a3a] mb-1.5 text-center">캐릭터 말 선택 (선택사항)</div>
               <div className="grid grid-cols-4 gap-2">
                 {AVATAR_OPTIONS.map((av) => (
                   <button
@@ -251,11 +248,11 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
               </div>
             </div>
 
-            {error && <div className="text-xs text-rose-300 bg-rose-500/20 p-2 rounded-xl text-center">{error}</div>}
+            {error && <div className="text-xs text-[#b91c1c] bg-rose-500/20 p-2 rounded-xl text-center">{error}</div>}
 
             <button
               type="submit"
-              className="btn-toy w-full bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 text-2xl py-4 rounded-2xl"
+              className="btn-toy w-full bg-gradient-to-b from-amber-300 to-amber-500 text-[#2a1406] text-2xl py-4 rounded-2xl"
             >
               🚀 이 이름으로 입장하기!
             </button>
@@ -265,13 +262,13 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
     }
 
     return (
-      <div className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-4 flex flex-col">
+      <div className="min-h-screen table-wood text-white p-4 flex flex-col">
         <div className="text-center py-4">
-          <div className="inline-block bg-amber-400 text-slate-950 font-display text-sm px-3 py-0.5 rounded-full mb-1">
+          <div className="ribbon inline-block font-display text-sm px-3 py-0.5 rounded-lg mb-2">
             🎲 주사위 랠리 · 방 코드 {room.roomCode}
           </div>
-          <h1 className="font-display text-3xl text-white">우리 모둠 자리를 선택하세요!</h1>
-          <p className="text-xs text-slate-300 mt-1">
+          <h1 className="title-stamp font-display text-3xl">우리 모둠 자리를 고르세요!</h1>
+          <p className="text-xs text-amber-50 mt-2">
             자리를 선택하면 <strong className="text-amber-300">모둠 이름</strong>을 직접 입력하고 입장할 수 있어요!
           </p>
         </div>
@@ -281,25 +278,20 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
             <button
               key={team.id}
               onClick={() => handleSelectSlot(team.id)}
-              className="btn-toy bg-white/10 hover:bg-white/20 border-2 rounded-3xl p-3.5 flex items-center gap-4 text-left"
-              style={{ borderColor: team.color }}
+              className="btn-toy paper-card p-3.5 flex items-center gap-4 text-left"
+              style={{ borderLeft: `12px solid ${team.color}` }}
             >
-              <img
-                src={team.avatar}
-                alt={team.name}
-                className="w-16 h-16 rounded-2xl object-cover border-2 shrink-0"
-                style={{ borderColor: team.color }}
-              />
+              <Token src={team.avatar} alt={team.name} color={team.color} className="w-16 shrink-0" />
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-bold opacity-75" style={{ color: team.color }}>
-                  TEAM {idx + 1}
+                <div className="text-sm font-bold text-[#7a5a3a]">
+                  {idx + 1}번 자리
                 </div>
-                <div className="font-display text-xl text-white truncate">{team.name}</div>
+                <div className="font-display text-xl text-[#3b2440] truncate">{team.name}</div>
                 <div className="text-xs mt-0.5">
                   {team.connected ? (
-                    <span className="text-amber-300">🟢 입장 중 (눌러서 이 폰으로 인계)</span>
+                    <span className="text-amber-700">🟢 입장 중 (눌러서 이 폰으로 인계)</span>
                   ) : (
-                    <span className="text-emerald-300">✨ 탭해서 모둠 이름 쓰고 입장하기!</span>
+                    <span className="text-emerald-700">✨ 탭해서 모둠 이름 쓰고 입장하기!</span>
                   )}
                 </div>
               </div>
@@ -313,7 +305,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
   // ---- STEP 2: LOBBY WAITING ----
   if (room.status === 'lobby') {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-white p-5 flex flex-col items-center">
+      <div className="min-h-screen table-wood text-white p-5 flex flex-col items-center">
         <div className="w-full max-w-md space-y-5">
           <div className="flex items-center justify-between">
             <span className="text-xs bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 px-3 py-1 rounded-full font-bold">
@@ -321,36 +313,31 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
             </span>
             <button
               onClick={() => setMyTeamId(null)}
-              className="text-xs text-slate-300 underline flex items-center gap-1"
+              className="text-xs text-amber-50 underline flex items-center gap-1"
             >
               <RefreshCw className="w-3.5 h-3.5" /> 다른 모둠 선택
             </button>
           </div>
 
           <div
-            className="bg-white/10 border-4 rounded-3xl p-5 flex flex-col items-center gap-3 text-center shadow-2xl"
-            style={{ borderColor: myTeam.color }}
+            className="paper-card rounded-3xl p-5 flex flex-col items-center gap-3 text-center"
+            style={{ borderTop: `10px solid ${myTeam.color}` }}
           >
-            <img
-              src={myTeam.avatar}
-              alt={myTeam.name}
-              className="w-28 h-28 rounded-3xl object-cover border-4 shadow-xl"
-              style={{ borderColor: myTeam.color }}
-            />
+            <Token src={myTeam.avatar} alt={myTeam.name} color={myTeam.color} className="w-28" />
             <div className="w-full">
-              <label className="text-xs text-slate-300 block mb-1">우리 모둠 이름 수정</label>
+              <label className="text-xs text-[#7a5a3a] block mb-1">우리 모둠 이름 수정</label>
               <div className="flex gap-2">
                 <input
                   value={nameDraft}
                   onChange={(e) => setNameDraft(e.target.value)}
                   maxLength={14}
-                  className="flex-1 bg-slate-900 border border-white/25 rounded-2xl px-3.5 py-2 text-center font-display text-xl text-white"
+                  className="flex-1 min-w-0 w-0 bg-white border-[3px] border-[#d9a441] rounded-2xl px-3.5 py-2 text-center font-display text-xl text-[#3b2440]"
                 />
                 <button
                   onClick={() =>
                     socket.emit('team:update', { roomCode: room.roomCode, teamId: myTeam.id, name: nameDraft })
                   }
-                  className="btn-toy bg-amber-400 text-slate-950 px-4 rounded-2xl text-sm"
+                  className="btn-toy bg-amber-400 text-[#2a1406] px-4 rounded-2xl text-sm"
                 >
                   저장
                 </button>
@@ -358,7 +345,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
             </div>
 
             <div className="w-full pt-1">
-              <div className="text-xs text-slate-300 mb-2">캐릭터 말 바꾸기</div>
+              <div className="text-xs text-[#7a5a3a] mb-2">캐릭터 말 바꾸기</div>
               <div className="grid grid-cols-4 gap-2">
                 {AVATAR_OPTIONS.map((av) => (
                   <button
@@ -384,7 +371,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
 
           <div className="bg-amber-400/15 border border-amber-300/40 rounded-2xl p-4 text-center">
             <div className="font-display text-xl text-amber-300 animate-pulse">TV 화면을 봐주세요! 📺</div>
-            <p className="text-xs text-slate-200 mt-1">
+            <p className="text-xs text-amber-50/85 mt-1">
               선생님이 게임을 시작하면 이 화면이 우리 모둠 컨트롤러로 바뀝니다!
             </p>
           </div>
@@ -398,17 +385,12 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
     const sorted = [...room.teams].sort((a, b) => b.score - a.score);
     const rank = sorted.findIndex((t) => t.id === myTeam.id) + 1;
     return (
-      <div className="min-h-screen bg-slate-950 text-white p-6 flex flex-col items-center justify-center text-center gap-4">
-        <img
-          src={myTeam.avatar}
-          alt={myTeam.name}
-          className="w-32 h-32 rounded-3xl border-4 shadow-2xl"
-          style={{ borderColor: myTeam.color }}
-        />
+      <div className="min-h-screen table-wood text-white p-6 flex flex-col items-center justify-center text-center gap-4">
+        <Token src={myTeam.avatar} alt={myTeam.name} color={myTeam.color} className="w-40" />
         <h1 className="font-display text-4xl text-amber-300">🏆 최종 {rank}위!</h1>
         <div className="font-display text-2xl">{myTeam.name}</div>
         <div className="font-display text-4xl text-emerald-300">{myTeam.score}점</div>
-        <p className="text-sm text-slate-300">TV 시상식 화면에서 특별상 결과를 확인하세요! 🎉</p>
+        <p className="text-sm text-amber-50/85">TV 시상식 화면에서 특별상 결과를 확인하세요! 🎉</p>
       </div>
     );
   }
@@ -421,34 +403,29 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
   const ev = room.activeEvent;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 text-white flex flex-col">
+    <div className="min-h-screen table-wood text-white flex flex-col">
       {/* Persistent Team Top HUD */}
       <header
-        className="px-4 py-3 bg-slate-950/90 border-b-4 flex items-center justify-between gap-3 sticky top-0 z-20"
+        className="px-4 py-3 bg-[#fff7e3] text-[#3b2440] border-b-[6px] flex items-center justify-between gap-3 sticky top-0 z-20 shadow-[0_6px_14px_rgba(0,0,0,0.35)]"
         style={{ borderColor: myTeam.color }}
       >
         <div className="flex items-center gap-3 min-w-0">
-          <img
-            src={myTeam.avatar}
-            alt={myTeam.name}
-            className="w-12 h-12 rounded-2xl object-cover border-2 shrink-0"
-            style={{ borderColor: myTeam.color }}
-          />
+          <Token src={myTeam.avatar} alt={myTeam.name} color={myTeam.color} className="w-14 shrink-0" />
           <div className="min-w-0">
             <div className="font-display text-lg truncate flex items-center gap-1.5">
               <span>{myTeam.name}</span>
               {room.feverTime && <span className="text-xs bg-pink-500 px-1.5 py-0.5 rounded-full">2X</span>}
             </div>
-            <div className="text-xs text-slate-300">
+            <div className="text-xs text-[#7a5a3a]">
               현재 {myRank}위 · {myTeam.laps}바퀴 완주
             </div>
           </div>
         </div>
         <div className="text-right shrink-0">
-          <div className="font-display text-2xl text-amber-300 leading-none">{myTeam.score}점</div>
+          <div className="font-display text-2xl text-[#c2410c] leading-none">{myTeam.score}점</div>
           <div className="flex justify-end gap-1 mt-1">
             {myTeam.items.map((it, i) => (
-              <span key={i} className="text-xs bg-white/15 px-1.5 rounded">
+              <span key={i} className="text-xs bg-[#efe3c6] px-1.5 rounded">
                 {ITEM_LABELS[it].icon}
               </span>
             ))}
@@ -458,7 +435,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
 
       <main className="flex-1 p-4 flex flex-col items-center justify-center max-w-md w-full mx-auto gap-4">
         {room.paused && (
-          <div className="w-full bg-amber-400 text-slate-950 rounded-2xl p-3 text-center font-display text-xl">
+          <div className="w-full bg-amber-400 text-[#2a1406] rounded-2xl p-3 text-center font-display text-xl">
             ⏸️ 선생님이 잠깐 멈췄어요
           </div>
         )}
@@ -471,10 +448,10 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
           if (og.phase === 'result') {
             const myOrder = og.order.indexOf(myTeam.id) + 1;
             return (
-              <div className="w-full bg-white/10 border-2 border-amber-400 rounded-3xl p-6 text-center space-y-2">
-                <div className="font-display text-2xl text-amber-300">출발 순서 발표!</div>
-                <div className="font-display text-6xl text-white">{myOrder}번째</div>
-                <p className="text-sm text-slate-300">{myOrder === 1 ? '우리 모둠이 가장 먼저 출발해요! 🎉' : 'TV에서 전체 순서를 확인하세요!'}</p>
+              <div className="w-full paper-card rounded-3xl p-6 text-center space-y-2">
+                <div className="font-display text-2xl text-[#b45309]">출발 순서 발표!</div>
+                <div className="font-display text-6xl text-[#3b2440]">{myOrder}번째</div>
+                <p className="text-sm text-[#7a5a3a]">{myOrder === 1 ? '우리 모둠이 가장 먼저 출발해요! 🎉' : 'TV에서 전체 순서를 확인하세요!'}</p>
               </div>
             );
           }
@@ -482,7 +459,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
           return (
             <div className="w-full space-y-3 text-center">
               <div className="font-display text-2xl text-amber-300">⚡ 번개 반응 대결!</div>
-              <p className="text-sm text-slate-200">버튼이 <b className="text-emerald-300">초록색</b>으로 바뀌면 바로 누르세요! 빨리 누를수록 먼저 출발해요. 미리 누르면 부정 출발이에요.</p>
+              <p className="text-sm text-amber-50/85">버튼이 <b className="text-emerald-300">초록색</b>으로 바뀌면 바로 누르세요! 빨리 누를수록 먼저 출발해요. 미리 누르면 부정 출발이에요.</p>
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 disabled={done}
@@ -493,11 +470,11 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                 }}
                 className={`btn-toy w-full aspect-square max-h-72 rounded-[2.5rem] border-4 border-white/70 font-display text-4xl select-none touch-manipulation ${
                   fouled
-                    ? 'bg-slate-700 text-slate-300'
+                    ? 'bg-[#6a4423] text-amber-50/85'
                     : pressedMs !== undefined
                     ? 'bg-sky-500 text-white'
                     : og.phase === 'go'
-                    ? 'bg-emerald-400 text-slate-950 animate-pulse'
+                    ? 'bg-emerald-400 text-[#2a1406] animate-pulse'
                     : 'bg-rose-600 text-white'
                 }`}
               >
@@ -518,9 +495,9 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
         {/* A. DICE ROLL TURN */}
         {!room.orderGame && !ev && isMyTurn && room.turnPhase === 'waiting_roll' && (
           <div className="w-full space-y-4 text-center">
-            <div className="bg-amber-400/20 border-2 border-amber-400 rounded-2xl p-3">
-              <div className="font-display text-2xl text-amber-300">🎯 우리 모둠 차례입니다!</div>
-              <div className="text-xs text-amber-100 mt-0.5">
+            <div className="ribbon rounded-2xl p-3">
+              <div className="font-display text-3xl">우리 모둠 차례!</div>
+              <div className="text-sm text-amber-100 mt-0.5">
                 아직 주사위를 안 굴린 모둠원에게 폰을 넘겨주세요!
               </div>
             </div>
@@ -530,8 +507,8 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                 onClick={() => setUseDouble((v) => !v)}
                 className={`w-full py-3 px-4 rounded-2xl border-2 font-display text-lg transition flex items-center justify-center gap-2 ${
                   useDouble
-                    ? 'bg-amber-400 text-slate-950 border-white shadow-lg'
-                    : 'bg-white/10 text-amber-200 border-amber-400/40'
+                    ? 'bg-amber-400 text-[#2a1406] border-white shadow-lg'
+                    : 'wood-plate text-amber-100 border-amber-400/40'
                 }`}
               >
                 <Sparkles className="w-5 h-5" />
@@ -542,9 +519,12 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
             <motion.button
               whileTap={{ scale: 0.92 }}
               onClick={handleRollDice}
-              className="btn-toy w-full aspect-square max-h-64 rounded-[2.5rem] bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 text-slate-950 flex flex-col items-center justify-center gap-3 shadow-[0_12px_40px_rgba(245,158,11,0.45)] border-4 border-yellow-100"
+              className="btn-toy w-full aspect-square max-h-64 rounded-[2.5rem] bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 text-[#2a1406] flex flex-col items-center justify-center gap-3 shadow-[0_12px_40px_rgba(245,158,11,0.45)] border-4 border-yellow-100"
             >
-              <Dices className="w-20 h-20 stroke-[2.2]" />
+              <motion.span className="flex items-center gap-3" animate={{ rotate: [0, -7, 7, -4, 0], y: [0, -8, 0] }} transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 0.5 }}>
+                <FlatDie value={5} size={96} rotate={-10} color={useDouble ? '#ffd24a' : undefined} />
+                {useDouble && <FlatDie value={3} size={96} rotate={12} color="#ffd24a" />}
+              </motion.span>
               <span className="font-display text-4xl">
                 {myTeam.islandTurns > 0 ? (myTeam.items.includes('escape_island') ? '탈출권 쓰고 출발!' : '탈출 퀴즈 도전!') : '주사위 굴리기!'}
               </span>
@@ -555,17 +535,12 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
 
         {/* B. WAITING */}
         {!room.orderGame && !ev && (!isMyTurn || room.turnPhase !== 'waiting_roll') && (
-          <div className="w-full bg-white/10 border border-white/15 rounded-3xl p-6 text-center space-y-3">
-            <img
-              src={currentTeam?.avatar}
-              alt={currentTeam?.name}
-              className="w-24 h-24 rounded-3xl object-cover mx-auto border-4 shadow-xl"
-              style={{ borderColor: currentTeam?.color }}
-            />
-            <div className="font-display text-2xl text-amber-300">
+          <div className="w-full paper-card rounded-3xl p-6 text-center space-y-3">
+            <Token src={currentTeam?.avatar} alt={currentTeam?.name} color={currentTeam?.color} className="w-28 mx-auto" />
+            <div className="font-display text-2xl text-[#b45309]">
               {isMyTurn ? '🎲 주사위가 굴러갑니다!!' : `${currentTeam?.name}의 차례!`}
             </div>
-            <p className="text-sm text-slate-300">
+            <p className="text-sm text-[#7a5a3a]">
               TV 화면을 함께 보면서 아래 응원 이모지를 날려보세요!
             </p>
           </div>
@@ -591,7 +566,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                         )}
                         <button
                           onClick={() => socket.emit('event:quiz_level', { roomCode: room.roomCode, teamId: myTeam.id, level: 'easy' })}
-                          className="btn-toy w-full py-5 rounded-2xl bg-emerald-400 text-slate-950 flex flex-col items-center"
+                          className="btn-toy w-full py-5 rounded-2xl bg-emerald-400 text-[#2a1406] flex flex-col items-center"
                         >
                           <span className="font-display text-2xl">😊 쉬움 · 객관식</span>
                           <span className="text-sm font-bold">맞히면 +150점</span>
@@ -603,22 +578,22 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                           <span className="font-display text-2xl">🔥 어려움 · 넌센스 주관식</span>
                           <span className="text-sm font-bold">맞히면 +300점</span>
                         </button>
-                        <p className="text-xs text-slate-300">다른 모둠도 함께 풀어서 맞히면 점수를 받아요!</p>
+                        <p className="text-xs text-amber-50/85">다른 모둠도 함께 풀어서 맞히면 점수를 받아요!</p>
                       </div>
                     ) : (
-                      <div className="bg-white/10 rounded-3xl p-5 text-center space-y-2">
-                        <div className="font-display text-2xl text-sky-300">{actorName} 난이도 고르는 중...</div>
-                        <p className="text-sm text-slate-200">곧 모든 모둠이 함께 푸는 퀴즈가 나와요. 준비하세요!</p>
+                      <div className="paper-card rounded-3xl p-5 text-center space-y-2">
+                        <div className="font-display text-2xl text-[#1c55b0]">{actorName} 난이도 고르는 중...</div>
+                        <p className="text-sm text-[#5a4030]">곧 모든 모둠이 함께 푸는 퀴즈가 나와요. 준비하세요!</p>
                       </div>
                     ))}
 
                   {ev.phase === 'answering' && ev.quiz && !mine && (
                     <div className="space-y-3">
-                      <div className="bg-sky-500/20 border-2 border-sky-400 rounded-2xl p-3 text-center">
-                        <div className="font-display text-lg text-sky-200">
+                      <div className="paper-card p-4 text-center">
+                        <div className="font-display text-lg text-[#1c55b0]">
                           {isActor ? '🎯 우리 차례 퀴즈!' : `🙋 함께 풀기 (맞히면 +${ev.level === 'hard' ? 100 : 50}점)`} · {ev.timeLeft}초
                         </div>
-                        <p className="text-base mt-1 text-white font-bold">{ev.quiz.question}</p>
+                        <p className="text-xl mt-1 font-display break-keep">{ev.quiz.question}</p>
                       </div>
 
                       {ev.quiz.inputType === 'text' ? (
@@ -640,11 +615,11 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                             onChange={(e) => setQuizTextInput(e.target.value)}
                             autoFocus
                             placeholder="정답을 직접 입력! (한 번만 제출)"
-                            className="w-full bg-slate-900 border-2 border-amber-400 rounded-2xl px-4 py-4 text-center font-display text-2xl text-white focus:outline-none"
+                            className="w-full bg-white border-[3px] border-[#d9a441] rounded-2xl px-4 py-4 text-center font-display text-2xl text-[#3b2440] focus:outline-none"
                           />
                           <button
                             type="submit"
-                            className="btn-toy w-full bg-amber-400 text-slate-950 py-4 rounded-2xl text-2xl flex items-center justify-center gap-2"
+                            className="btn-toy w-full bg-amber-400 text-[#2a1406] py-4 rounded-2xl text-2xl flex items-center justify-center gap-2"
                           >
                             <Send className="w-6 h-6" /> 정답 제출하기!
                           </button>
@@ -661,9 +636,9 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                                   optionIndex: idx,
                                 })
                               }
-                              className="btn-toy bg-sky-500 hover:bg-sky-400 text-slate-950 py-4 px-4 rounded-2xl text-left text-lg flex items-center gap-3"
+                              className="slat text-[#3b2440] font-display py-4 px-4 text-left text-xl flex items-center gap-3"
                             >
-                              <span className="w-8 h-8 rounded-xl bg-slate-950/20 flex items-center justify-center shrink-0">
+                              <span className="brass w-9 h-9 rounded-full flex items-center justify-center shrink-0">
                                 {idx + 1}
                               </span>
                               <span>{opt}</span>
@@ -675,27 +650,27 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                   )}
 
                   {ev.phase === 'answering' && mine && (
-                    <div className="bg-white/10 rounded-3xl p-5 text-center space-y-2">
-                      <div className="font-display text-2xl text-emerald-300">🔒 제출 완료!</div>
-                      <p className="text-sm text-slate-200">
+                    <div className="paper-card rounded-3xl p-5 text-center space-y-2">
+                      <div className="font-display text-2xl text-[#15803d]">🔒 제출 완료!</div>
+                      <p className="text-sm text-[#5a4030]">
                         다른 모둠을 기다리는 중... ({Object.keys(ev.answers).length}개 모둠 제출 · {ev.timeLeft}초)
                       </p>
                     </div>
                   )}
 
                   {ev.phase === 'result' && (
-                    <div className="bg-white/10 border-2 border-amber-400 rounded-3xl p-5 text-center space-y-2">
-                      <div className={`font-display text-3xl ${mine?.correct ? 'text-emerald-300' : 'text-rose-300'}`}>
+                    <div className="paper-card rounded-3xl p-5 text-center space-y-2">
+                      <div className={`font-display text-3xl ${mine?.correct ? 'text-[#15803d]' : 'text-[#b91c1c]'}`}>
                         {mine?.correct ? `⭕ 정답! +${myAward}점` : mine ? '❌ 아쉽게 오답' : '⏰ 제출하지 못했어요'}
                       </div>
-                      <div className="font-display text-lg text-amber-200">{ev.resultMessage}</div>
+                      <div className="font-display text-lg text-[#8a4b0f]">{ev.resultMessage}</div>
                     </div>
                   )}
                 </>
               );
             })()}
 
-                        {/* C2. RPS */}
+            {/* C2. RPS */}
             {ev.type === 'rps' && (
               <>
                 {ev.phase === 'choosing' && ev.teamId === myTeam.id && (
@@ -709,11 +684,11 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                       <div className="grid grid-cols-3 gap-3">
                         {(
                           [
-                            ['scissors', '✌️', '가위'],
-                            ['rock', '✊', '바위'],
-                            ['paper', '✋', '보'],
-                          ] as [RpsChoice, string, string][]
-                        ).map(([val, icon, label]) => (
+                            ['scissors', '가위'],
+                            ['rock', '바위'],
+                            ['paper', '보'],
+                          ] as [RpsChoice, string][]
+                        ).map(([val, label]) => (
                           <button
                             key={val}
                             onClick={() =>
@@ -723,9 +698,9 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                                 choice: val,
                               })
                             }
-                            className="btn-toy bg-rose-500 hover:bg-rose-400 text-white py-6 rounded-3xl flex flex-col items-center gap-1"
+                            className="slat py-4 flex flex-col items-center gap-1 text-[#3b2440]"
                           >
-                            <span className="text-5xl">{icon}</span>
+                            <Hand choice={val} className="w-20" />
                             <span className="font-display text-xl">{label}</span>
                           </button>
                         ))}
@@ -735,16 +710,16 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                 )}
 
                 {ev.phase === 'choosing' && ev.teamId !== myTeam.id && (
-                  <div className="space-y-3 text-center bg-white/10 rounded-3xl p-5 border border-amber-400/40">
-                    <div className="font-display text-2xl text-amber-300">🔮 관전 승패 예측 베팅!</div>
-                    <p className="text-xs text-slate-200">누가 이길까요? 맞히면 보너스 +70점!</p>
+                  <div className="space-y-3 text-center paper-card rounded-3xl p-5">
+                    <div className="font-display text-2xl text-[#b45309]">🔮 관전 승패 예측 베팅!</div>
+                    <p className="text-xs text-[#5a4030]">누가 이길까요? 맞히면 보너스 +70점!</p>
                     <div className="grid grid-cols-2 gap-3 pt-1">
                       <button
                         onClick={() =>
                           socket.emit('event:rps_bet', { roomCode: room.roomCode, teamId: myTeam.id, bet: 'team' })
                         }
                         className={`btn-toy py-4 rounded-2xl text-lg ${
-                          ev.bets[myTeam.id] === 'team' ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-white'
+                          ev.bets[myTeam.id] === 'team' ? 'bg-emerald-400 text-[#2a1406]' : 'bg-[#8a6a45] text-white'
                         }`}
                       >
                         도전 모둠 승리!
@@ -754,7 +729,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                           socket.emit('event:rps_bet', { roomCode: room.roomCode, teamId: myTeam.id, bet: 'teacher' })
                         }
                         className={`btn-toy py-4 rounded-2xl text-lg ${
-                          ev.bets[myTeam.id] === 'teacher' ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-white'
+                          ev.bets[myTeam.id] === 'teacher' ? 'bg-amber-400 text-[#2a1406]' : 'bg-[#8a6a45] text-white'
                         }`}
                       >
                         선생님 승리!
@@ -764,7 +739,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                 )}
 
                 {ev.phase !== 'choosing' && (
-                  <div className="bg-white/10 border-2 border-amber-400 rounded-3xl p-5 text-center font-display text-xl text-amber-200">
+                  <div className="paper-card rounded-3xl p-5 text-center font-display text-xl text-[#8a4b0f]">
                     {ev.phase === 'reveal' ? '가위~ 바위~ 보!! 🥁' : ev.resultMessage}
                   </div>
                 )}
@@ -788,9 +763,10 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                               cardIndex: idx,
                             })
                           }
-                          className="btn-toy bg-purple-600 text-white py-7 rounded-2xl flex flex-col items-center gap-1"
+                          className="btn-toy text-white py-6 rounded-2xl flex flex-col items-center gap-1 border-4 border-[#fff3c4]"
+                          style={{ background: 'repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 8px, transparent 8px 16px), linear-gradient(180deg,#8150dd,#4a1c99)' }}
                         >
-                          <span className="text-4xl">🃏</span>
+                          <TileIcon type="steal" size={56} />
                           <span className="font-display text-base">카드 {idx + 1}</span>
                         </button>
                       ))}
@@ -814,14 +790,14 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                                 targetTeamId: t.id,
                               })
                             }
-                            className="btn-toy bg-slate-800 border-2 rounded-2xl p-3 flex items-center justify-between"
-                            style={{ borderColor: t.color }}
+                            className="slat p-2.5 flex items-center justify-between text-[#3b2440]"
+                            style={{ borderLeft: `10px solid ${t.color}` }}
                           >
                             <div className="flex items-center gap-3">
-                              <img src={t.avatar} alt={t.name} className="w-11 h-11 rounded-xl object-cover" />
+                              <Token src={t.avatar} alt={t.name} color={t.color} className="w-12" />
                               <span className="font-display text-lg">{t.name}</span>
                             </div>
-                            <span className="font-display text-amber-300">{t.score}점</span>
+                            <span className="font-display text-xl text-[#b83a0a]">{t.score}점</span>
                           </button>
                         ))}
                     </div>
@@ -829,7 +805,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                 )}
 
                 {(ev.teamId !== myTeam.id || ev.phase === 'result') && (
-                  <div className="bg-white/10 rounded-3xl p-5 font-display text-xl text-purple-200">
+                  <div className="paper-card rounded-3xl p-5 font-display text-xl text-[#5320a8]">
                     {ev.phase === 'result' ? ev.resultMessage : '😱 상대 모둠이 찬스 카드를 고르는 중...'}
                   </div>
                 )}
@@ -842,16 +818,16 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                 {ev.phase === 'opening' && ev.teamId === myTeam.id && (
                   <button
                     onClick={() => socket.emit('event:bonus_open', { roomCode: room.roomCode, teamId: myTeam.id })}
-                    className="btn-toy w-full py-12 rounded-[2.5rem] bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-display text-3xl flex flex-col items-center gap-2"
+                    className="btn-toy w-full py-12 rounded-[2.5rem] bg-gradient-to-b from-amber-300 to-amber-500 text-[#2a1406] font-display text-3xl flex flex-col items-center gap-2"
                   >
-                    <span className="text-6xl">🎁</span>
+                    <Chest className="w-48" />
                     <span>보물 상자 열기!!</span>
                   </button>
                 )}
                 {ev.phase === 'opening' && ev.teamId !== myTeam.id && (
-                  <div className="space-y-3 bg-white/10 rounded-3xl p-5 border border-amber-400/40">
-                    <div className="font-display text-2xl text-amber-300">🔮 상자 속을 예측하세요!</div>
-                    <p className="text-xs text-slate-200">맞히면 보너스 +60점! (상자를 열기 전까지 바꿀 수 있어요)</p>
+                  <div className="space-y-3 paper-card rounded-3xl p-5">
+                    <div className="font-display text-2xl text-[#b45309]">🔮 상자 속을 예측하세요!</div>
+                    <p className="text-xs text-[#5a4030]">맞히면 보너스 +60점! (상자를 열기 전까지 바꿀 수 있어요)</p>
                     <div className="grid grid-cols-2 gap-3">
                       {(
                         [
@@ -863,7 +839,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                           key={pick}
                           onClick={() => socket.emit('event:bonus_bet', { roomCode: room.roomCode, teamId: myTeam.id, pick })}
                           className={`btn-toy py-4 rounded-2xl text-lg ${
-                            ev.bets?.[myTeam.id] === pick ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-white'
+                            ev.bets?.[myTeam.id] === pick ? 'bg-emerald-400 text-[#2a1406]' : 'bg-[#8a6a45] text-white'
                           }`}
                         >
                           {label}
@@ -873,10 +849,10 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                   </div>
                 )}
                 {ev.phase === 'result' && (
-                  <div className="bg-white/10 border-2 border-amber-300 rounded-3xl p-5 font-display text-xl text-amber-200 space-y-1">
+                  <div className="paper-card rounded-3xl p-5 font-display text-xl text-[#8a4b0f] space-y-1">
                     <div>{ev.rewardLabel}</div>
                     {ev.teamId !== myTeam.id && ev.bets?.[myTeam.id] && (
-                      <div className={ev.betWinners?.includes(myTeam.id) ? 'text-emerald-300' : 'text-slate-300'}>
+                      <div className={ev.betWinners?.includes(myTeam.id) ? 'text-[#15803d]' : 'text-[#7a5a3a]'}>
                         {ev.betWinners?.includes(myTeam.id) ? '🎯 예측 성공! 보너스 획득!' : '예측은 아쉽게 빗나갔어요'}
                       </div>
                     )}
@@ -885,122 +861,8 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
               </div>
             )}
 
-                        {/* C5. ALL-TEAM MINIGAMES (including Easy Multi-Answer Chosung!) */}
-            {ev.type === 'minigame' && (
-              <div className="space-y-3 text-center">
-                {ev.phase === 'ready' && (
-                  <div className="bg-orange-500/20 border-2 border-orange-400 rounded-3xl p-6 space-y-2">
-                    <Flame className="w-12 h-12 text-amber-300 mx-auto" />
-                    <div className="font-display text-2xl text-amber-300">전 모둠 미니게임 준비!</div>
-                    <p className="text-sm text-slate-200">TV 화면을 보고 선생님 시작 신호를 기다리세요!</p>
-                  </div>
-                )}
-
-                {ev.phase === 'playing' && ev.gameKind === 'nunchi' && (
-                  <div className="space-y-3">
-                    <div className="font-display text-2xl text-amber-300">🦊 눈치 게임! 번호 1개 선택 ({ev.timeLeft}초)</div>
-                    <div className="grid grid-cols-3 gap-3">
-                      {[1, 2, 3].map((num) => (
-                        <button
-                          key={num}
-                          onClick={() =>
-                            socket.emit('event:minigame_action', {
-                              roomCode: room.roomCode,
-                              teamId: myTeam.id,
-                              payload: { choice: num },
-                            })
-                          }
-                          className={`btn-toy py-10 rounded-3xl font-display text-5xl ${
-                            ev.nunchiChoices[myTeam.id] === num
-                              ? 'bg-emerald-400 text-slate-950 border-4 border-white'
-                              : 'bg-indigo-600 text-white'
-                          }`}
-                        >
-                          {num}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {ev.phase === 'playing' && ev.gameKind === 'tap_relay' && (
-                  <div className="space-y-2">
-                    <div className="font-display text-xl text-amber-300">
-                      남은 시간 {ev.timeLeft}초 · 현재 {ev.tapCounts[myTeam.id] ?? 0}회!
-                    </div>
-                    <motion.button
-                      whileTap={{ scale: 0.94 }}
-                      onClick={() => {
-                        navigator.vibrate?.(12);
-                        socket.emit('event:minigame_action', {
-                          roomCode: room.roomCode,
-                          teamId: myTeam.id,
-                          payload: { tap: true },
-                        });
-                      }}
-                      className="btn-toy w-full py-20 rounded-[2.5rem] bg-gradient-to-b from-orange-400 via-rose-500 to-pink-600 text-white border-4 border-amber-200 font-display text-5xl select-none touch-manipulation"
-                    >
-                      🔥 연타!! 🔥
-                    </motion.button>
-                  </div>
-                )}
-
-                {ev.phase === 'playing' && ev.gameKind === 'chosung' && ev.chosung && (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs px-1">
-                      <span className="text-sky-300 font-bold">남은 시간 {ev.timeLeft}초</span>
-                      <span className="text-emerald-300 font-bold">
-                        우리 모둠 성공: {ev.chosungSubmissions.filter((s) => s.teamId === myTeam.id).length}개!
-                      </span>
-                    </div>
-                    <div className="font-display text-6xl tracking-[0.28em] text-amber-300 bg-slate-900 border-2 border-amber-400/50 rounded-2xl py-4">
-                      {ev.chosung.chosung}
-                    </div>
-                    <div className="text-xs text-slate-300">
-                      초성에 맞는 2글자 단어를 계속 입력하세요! (중복 제외 모두 인정)
-                    </div>
-                    {ev.chosungLastNotice && (
-                      <div className="text-xs font-bold text-amber-200 bg-white/10 py-1.5 px-3 rounded-xl">
-                        {ev.chosungLastNotice}
-                      </div>
-                    )}
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (!chosungInput.trim()) return;
-                        socket.emit('event:minigame_action', {
-                          roomCode: room.roomCode,
-                          teamId: myTeam.id,
-                          payload: { answer: chosungInput },
-                        });
-                        setChosungInput('');
-                      }}
-                      className="flex gap-2"
-                    >
-                      <input
-                        value={chosungInput}
-                        onChange={(e) => setChosungInput(e.target.value)}
-                        autoFocus
-                        placeholder="2글자 단어 입력!"
-                        className="flex-1 bg-slate-900 border-2 border-amber-400 rounded-2xl px-4 py-3 text-xl text-white text-center font-display"
-                      />
-                      <button
-                        type="submit"
-                        className="btn-toy bg-amber-400 text-slate-950 px-5 rounded-2xl flex items-center gap-1 text-lg"
-                      >
-                        <Send className="w-5 h-5" /> 제출
-                      </button>
-                    </form>
-                  </div>
-                )}
-
-                {ev.phase === 'result' && (
-                  <div className="bg-white/10 border-2 border-amber-400 rounded-3xl p-5 font-display text-xl text-amber-200">
-                    {ev.resultMessage}
-                  </div>
-                )}
-              </div>
-            )}
+            {/* C5. 전 모둠 미니게임 */}
+            {ev.type === 'minigame' && <PhoneMinigame key={`mg-${room.turnNumber}-${ev.gameKind}`} room={room} ev={ev} me={myTeam} />}
 
             {/* C6. ROULETTE */}
             {ev.type === 'roulette' && (
@@ -1010,20 +872,20 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                     onClick={() => socket.emit('event:roulette_spin', { roomCode: room.roomCode, teamId: myTeam.id })}
                     className="btn-toy w-full py-14 rounded-[2.5rem] bg-gradient-to-b from-fuchsia-400 to-purple-600 text-white font-display text-3xl flex flex-col items-center gap-2"
                   >
-                    <span className="text-6xl">🎡</span>
+                    <TileIcon type="roulette" size={120} />
                     <span>운명의 룰렛 돌리기!!</span>
                   </button>
                 )}
                 {ev.phase === 'ready' && ev.teamId !== myTeam.id && (
-                  <div className="space-y-3 bg-white/10 rounded-3xl p-4 border border-purple-400/40">
-                    <div className="font-display text-xl text-purple-200">🔮 룰렛이 멈출 칸을 예측하세요! (맞히면 +150점)</div>
+                  <div className="space-y-3 paper-card rounded-3xl p-4">
+                    <div className="font-display text-xl text-[#5320a8]">🔮 룰렛이 멈출 칸을 예측하세요! (맞히면 +150점)</div>
                     <div className="grid grid-cols-2 gap-2">
                       {ev.segments.map((seg, idx) => (
                         <button
                           key={seg.id}
                           onClick={() => socket.emit('event:roulette_bet', { roomCode: room.roomCode, teamId: myTeam.id, segment: idx })}
                           className={`btn-toy py-2.5 px-2 rounded-xl text-sm border-2 ${
-                            ev.bets?.[myTeam.id] === idx ? 'border-white text-slate-950' : 'border-transparent text-white'
+                            ev.bets?.[myTeam.id] === idx ? 'border-white text-[#2a1406]' : 'border-transparent text-white'
                           }`}
                           style={{ background: ev.bets?.[myTeam.id] === idx ? '#FDE047' : seg.color }}
                         >
@@ -1034,10 +896,10 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                   </div>
                 )}
                 {ev.phase !== 'ready' && (
-                  <div className="bg-white/10 border-2 border-purple-400 rounded-3xl p-5 font-display text-xl text-purple-200 space-y-1">
+                  <div className="paper-card rounded-3xl p-5 font-display text-xl text-[#5320a8] space-y-1">
                     <div>{ev.phase === 'result' ? ev.resultMessage : '🎡 룰렛이 돌아가는 중! TV를 보세요!'}</div>
                     {ev.phase === 'result' && ev.teamId !== myTeam.id && ev.bets?.[myTeam.id] !== undefined && (
-                      <div className={ev.betWinners?.includes(myTeam.id) ? 'text-emerald-300' : 'text-slate-300'}>
+                      <div className={ev.betWinners?.includes(myTeam.id) ? 'text-[#15803d]' : 'text-[#7a5a3a]'}>
                         {ev.betWinners?.includes(myTeam.id) ? '🎯 예측 적중! +150점' : '예측은 아쉽게 빗나갔어요'}
                       </div>
                     )}
@@ -1046,12 +908,12 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
               </div>
             )}
 
-                        {/* C7. OFFLINE / ISLAND */}
+            {/* C7. OFFLINE / ISLAND */}
             {ev.type === 'island' && ev.phase === 'escape_quiz' && ev.quiz && (
               <div className="space-y-3">
-                <div className="bg-cyan-500/20 border-2 border-cyan-400 rounded-2xl p-3 text-center">
-                  <div className="font-display text-lg text-cyan-200">🏝️ 무인도 탈출 퀴즈 · {ev.timeLeft ?? 0}초</div>
-                  <p className="text-base mt-1 text-white font-bold">{ev.quiz.question}</p>
+                <div className="paper-card p-4 text-center">
+                  <div className="font-display text-lg text-[#0a738c]">🏝️ 무인도 탈출 퀴즈 · {ev.timeLeft ?? 0}초</div>
+                  <p className="text-xl mt-1 font-display break-keep">{ev.quiz.question}</p>
                 </div>
                 {ev.teamId === myTeam.id ? (
                   <div className="grid grid-cols-1 gap-2.5">
@@ -1059,23 +921,23 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                       <button
                         key={idx}
                         onClick={() => socket.emit('event:island_answer', { roomCode: room.roomCode, teamId: myTeam.id, optionIndex: idx })}
-                        className="btn-toy bg-cyan-400 text-slate-950 py-4 px-4 rounded-2xl text-left text-lg flex items-center gap-3"
+                        className="slat text-[#3b2440] font-display py-4 px-4 text-left text-xl flex items-center gap-3"
                       >
-                        <span className="w-8 h-8 rounded-xl bg-slate-950/20 flex items-center justify-center shrink-0">{idx + 1}</span>
+                        <span className="brass w-9 h-9 rounded-full flex items-center justify-center shrink-0">{idx + 1}</span>
                         <span>{opt}</span>
                       </button>
                     ))}
-                    <p className="text-xs text-center text-slate-300">맞히면 바로 탈출해서 주사위를 굴려요!</p>
+                    <p className="text-xs text-center text-amber-50/85">맞히면 바로 탈출해서 주사위를 굴려요!</p>
                   </div>
                 ) : (
-                  <p className="text-sm text-center text-slate-300">무인도 모둠이 탈출 퀴즈에 도전 중이에요!</p>
+                  <p className="text-sm text-center text-amber-50/85">무인도 모둠이 탈출 퀴즈에 도전 중이에요!</p>
                 )}
               </div>
             )}
             {(ev.type === 'offline' || (ev.type === 'island' && ev.phase !== 'escape_quiz')) && (
-              <div className="bg-white/10 border-2 border-pink-400/50 rounded-3xl p-5 text-center space-y-2">
-                <div className="font-display text-2xl text-amber-300">{ev.tileTitle}</div>
-                <p className="text-sm text-slate-200">
+              <div className="paper-card rounded-3xl p-5 text-center space-y-2">
+                <div className="font-display text-2xl text-[#b45309]">{ev.tileTitle}</div>
+                <p className="text-sm text-[#5a4030]">
                   {ev.type === 'offline' ? ev.mission.description : ev.resultMessage}
                 </p>
               </div>
@@ -1084,7 +946,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
         )}
 
         {ev?.phase === 'result' && typeof room.autoNextIn === 'number' && (
-          <div className="text-sm text-slate-300">
+          <div className="text-sm text-amber-50/85">
             {room.paused ? '⏸️ 잠깐 멈춤' : `⏭️ ${room.autoNextIn}초 뒤 다음 모둠 차례`}
           </div>
         )}
@@ -1097,7 +959,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                 setShopOpen((v) => !v);
                 setShopMsg('');
               }}
-              className="w-full py-2.5 rounded-2xl bg-white/10 border border-white/20 font-display text-lg text-amber-200"
+              className="w-full py-3 wood-plate font-display text-xl text-amber-100"
             >
               🛒 아이템 상점 {shopOpen ? '닫기' : '열기'}
             </button>
@@ -1112,8 +974,8 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                       key={item}
                       disabled={disabled}
                       onClick={() => handleBuy(item)}
-                      className={`w-full flex items-center gap-3 p-3 rounded-2xl text-left border ${
-                        disabled ? 'bg-slate-800/60 border-white/10 text-slate-400' : 'bg-indigo-600/60 border-indigo-300 text-white'
+                      className={`slat text-[#3b2440] w-full flex items-center gap-3 p-3 text-left ${
+                        disabled ? 'opacity-55 grayscale' : ''
                       }`}
                     >
                       <span className="text-3xl">{ITEM_LABELS[item].icon}</span>
@@ -1121,7 +983,7 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
                         <span className="block font-display text-lg">{ITEM_LABELS[item].name}</span>
                         <span className="block text-xs opacity-80">{ITEM_LABELS[item].desc} (보유 {owned}/{SHOP_MAX_PER_ITEM})</span>
                       </span>
-                      <span className="font-display text-lg text-amber-300 shrink-0">{price}점</span>
+                      <span className="font-display text-xl text-[#b83a0a] shrink-0">{price}점</span>
                     </button>
                   );
                 })}
@@ -1133,16 +995,16 @@ export const TeamController: React.FC<TeamControllerProps> = ({ initialRoomCode 
       </main>
 
       {/* Bottom Live Emoji Bar */}
-      <footer className="p-3 bg-slate-950/90 border-t border-white/15 sticky bottom-0">
+      <footer className="p-3 table-wood-dark border-t-4 border-[#2a170b] sticky bottom-0">
         <div className="max-w-md mx-auto">
-          <div className="text-[11px] text-slate-400 text-center mb-1.5">TV 화면으로 응원 이모지 발사!</div>
+          <div className="text-[11px] text-amber-100/80 text-center mb-1.5">TV 화면으로 응원 이모지 발사!</div>
           <div className="grid grid-cols-6 gap-2">
             {EMOJIS.map((em) => (
               <motion.button
                 key={em}
                 whileTap={{ scale: 0.78 }}
                 onClick={() => socket.emit('emoji:send', { roomCode: room.roomCode, teamId: myTeam.id, emoji: em })}
-                className="bg-white/10 hover:bg-white/20 rounded-2xl py-2.5 text-2xl flex items-center justify-center"
+                className="bg-[#fff7e3] hover:bg-white rounded-2xl py-2.5 text-2xl flex items-center justify-center shadow-[0_3px_0_#caa962]"
               >
                 {em}
               </motion.button>

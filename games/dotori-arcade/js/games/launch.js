@@ -61,20 +61,23 @@
         void rk.offsetWidth;
         rk.style.transition = `left ${FLY}ms linear, top ${FLY}ms linear`;
         rk.style.left = hitX(s, deg, r) + 'px'; rk.style.top = ROWY[r] + 'px';
-        DA.sfx('whoosh');
+        DA.sfx('whoosh'); DA.sfx('splash');
+        const pad = DA.$('#ls' + s.i + ' .lnpad'); DA.fx.jolt(pad); DA.fx.smoke(pad, { n: 8, ground: true, spread: 90, color: 'rgba(170,225,255,.9)' });
       }
       function land(s) {
         const f = s.flying; s.flying = null;
         const rk = DA.$('#lr' + s.i); rk.classList.remove('on');
         const strip = DA.$('#ls' + s.i);
         const x = hitX(s, f.deg, f.r), tx = tgtX(s, f.r, DA.gameTime);
-        if (Math.abs(x - tx) > HALF) { DA.fx.float(rk, '빗나감', '#fff', 26); DA.sfx('pop'); return; }
+        if (Math.abs(x - tx) > HALF) { DA.fx.float(rk, '빗나감', '#fff', 26); DA.sfx('pop'); DA.fx.smoke(rk, { n: 5, color: 'rgba(170,225,255,.85)' }); return; }
         const el = DA.$(`#tg${s.i}_${f.r}`);
         if (s.rows[f.r].opt === s.v.correct) {
           s.hits++; s.correct++; s.streak++;
           const pts = 100 + (s.streak >= 3 ? 30 : 0);
           s.score += pts; el.classList.add('pop');
           DA.cheer(strip, pts, s.streak, el); DA.fx.burst(el, { emoji: ['💦', '✨'], n: 12, spread: 120 });
+          DA.sfx('splash'); DA.fx.explode(el); DA.fx.jolt(strip);
+          if (s.hits === GOAL - 1) DA.matchPoint(s.i, strip);
           drawWho(s, 'happy');
           if (s.hits >= GOAL) {
             s.done = true; s.place = ++finished; s.at = DA.gameTime;
@@ -109,6 +112,7 @@
           const deg = aimDeg(s);
           DA.$('#la' + s.i).style.transform = `translateX(-50%) rotate(${deg}deg)`;
           s.rows.forEach((o, r) => { const e = DA.$(`#tg${s.i}_${r}`); if (e) e.style.left = tgtX(s, r, DA.gameTime) + 'px'; });
+          if (s.flying && DA.gameTime - (s.trailAt || 0) > 45) { s.trailAt = DA.gameTime; DA.fx.smoke(DA.$('#lr' + s.i), { n: 1, size: 20, spread: 12, color: 'rgba(150,220,255,.95)' }); }
           if (s.flying && DA.gameTime - s.flying.at >= FLY) land(s);
           // 자동 시험용: 정답 줄과 조준이 맞으면 발사
           const cr = s.rows.findIndex((o) => o.opt === s.v.correct);

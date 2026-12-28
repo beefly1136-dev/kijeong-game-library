@@ -4,6 +4,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Smartphone, Volume2, VolumeX, Music, Globe, Loader2 } from 'lucide-react';
 import { NetworkInfo, RoomState } from '../types';
 import { soundEngine } from '../soundEngine';
+import { HeroArt } from './art';
+import { Token } from './bits';
 import { P2P } from '../net/mode';
 import { viewUrl } from '../routes';
 
@@ -26,27 +28,14 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
   const isPublicTunnel = P2P || Boolean(room.settings.customJoinBaseUrl || networkInfo?.tunnelUrl);
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 text-white flex flex-col overflow-hidden relative select-none">
-      {/* Hero Backdrop Banner */}
-      <div className="relative w-full h-44 md:h-52 overflow-hidden border-b-4 border-amber-400/70 shadow-2xl shrink-0">
-        <img
-          src="images/lobby-hero.jpg"
-          alt="보드게임 대축제 배너"
-          className="w-full h-full object-cover object-center scale-105 brightness-90"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/45 to-slate-950/20" />
+    <div className="min-h-screen w-full table-wood text-white flex flex-col overflow-hidden relative select-none">
+      <div className="relative w-full h-[23vh] min-h-[140px] overflow-hidden shrink-0 border-b-[7px] border-[#3a1d09] shadow-[0_10px_24px_rgba(0,0,0,0.5)]">
+        <HeroArt className="absolute inset-0 [&>img]:object-[50%_72%]" title={false} />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#1c0d05]/90 via-[#1c0d05]/35 to-transparent" />
         <div className="absolute inset-0 flex items-center justify-between px-6 md:px-10">
-          <div className="flex flex-col">
-            <div className="inline-flex items-center gap-2 bg-amber-400 text-slate-950 font-display text-sm md:text-base px-4 py-1 rounded-full w-fit shadow-lg mb-2">
-              <span>🎉 우리 반 보드게임 동아리 대축제</span>
-              <span className="font-sans font-black">방 코드 {room.roomCode}</span>
-            </div>
-            <h1 className="text-4xl md:text-6xl font-display tracking-wide drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] text-white">
-              🎲 주사위 랠리 <span className="text-amber-300">Dice Rally</span>
-            </h1>
-            <p className="text-sm md:text-lg text-amber-100/95 font-medium mt-1 drop-shadow">
-              모둠 대표 스마트폰 1대로 QR코드를 스캔하고, 우리 모둠 이름을 입력해 입장하세요!
-            </p>
+          <div className="flex flex-col items-start">
+            <h1 className="title-stamp text-5xl md:text-7xl font-display leading-none">주사위 랠리</h1>
+            <div className="ribbon mt-3 font-display text-xl md:text-2xl px-5 py-1.5 rounded-xl">방 코드 {room.roomCode}</div>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -55,7 +44,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
                 soundEngine.unlock();
                 setMuted(soundEngine.toggleMute());
               }}
-              className="btn-toy bg-slate-900/80 hover:bg-slate-800 border-2 border-white/25 px-3.5 py-2.5 rounded-2xl flex items-center gap-2 text-sm"
+              className="btn-toy wood-plate px-3.5 py-2.5 rounded-2xl flex items-center gap-2 text-sm"
             >
               {muted ? <VolumeX className="w-5 h-5 text-rose-400" /> : <Volume2 className="w-5 h-5 text-emerald-400" />}
               <span>{muted ? '음소거' : '사운드 ON'}</span>
@@ -65,7 +54,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
                 soundEngine.unlock();
                 setBgmOn(soundEngine.toggleBgm());
               }}
-              className="btn-toy bg-slate-900/80 hover:bg-slate-800 border-2 border-white/25 px-3.5 py-2.5 rounded-2xl flex items-center gap-2 text-sm"
+              className="btn-toy wood-plate px-3.5 py-2.5 rounded-2xl flex items-center gap-2 text-sm"
             >
               <Music className={`w-5 h-5 ${bgmOn && !muted ? 'text-amber-300' : 'text-slate-400'}`} />
               <span>BGM</span>
@@ -75,17 +64,17 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
       </div>
 
       {/* Main 2-Column Student Stage Lobby */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-5 md:p-8 max-w-[1680px] w-full mx-auto overflow-y-auto">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-4 md:p-6 max-w-[1680px] w-full mx-auto overflow-y-auto">
         {/* LEFT: Giant Scannable QR Station */}
         <div className="lg:col-span-4 flex flex-col justify-center">
-          <div className="bg-white/10 backdrop-blur-md border-4 border-amber-300/60 rounded-3xl p-6 flex flex-col items-center text-center shadow-2xl">
-            <div className="flex items-center gap-2 text-amber-300 font-display text-3xl mb-1">
+          <div className="paper-card p-4 flex flex-col items-center text-center">
+            <div className="flex items-center gap-2 text-[#3b2440] font-display text-3xl mb-1">
               <Smartphone className="w-7 h-7" />
               <span>모둠 대표 QR 입장</span>
             </div>
-            <p className="text-sm text-slate-200 mb-4">
+            <p className="text-sm text-[#5a4a5e] mb-4">
               스마트폰 카메라로 아래 QR코드를 비춘 뒤<br />
-              <strong className="text-amber-300">모둠 이름</strong>을 직접 적어 입장하세요!
+              <strong className="text-[#c2410c]">모둠 이름</strong>을 직접 적어 입장하세요!
             </p>
 
             {networkInfo?.tunnelStatus === 'starting' && !room.settings.customJoinBaseUrl ? (
@@ -95,23 +84,23 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
                 <div className="text-xs text-slate-400">잠시만 기다려주세요 (약 3초)</div>
               </div>
             ) : (
-              <div className="bg-white p-4 rounded-3xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] border-4 border-amber-300">
-                <QRCodeSVG value={joinUrl} size={240} level="M" includeMargin={false} />
-              </div>
+              <div className="brass p-3 rounded-3xl"><div className="bg-white p-4 rounded-2xl">
+                <QRCodeSVG value={joinUrl} size={212} level="M" includeMargin={false} />
+              </div></div>
             )}
 
             <div className="mt-4 w-full">
               {isPublicTunnel ? (
-                <div className="inline-flex items-center gap-1.5 bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-xs font-bold px-3.5 py-1.5 rounded-full">
+                <div className="inline-flex items-center gap-1.5 bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold px-3.5 py-1.5 rounded-full">
                   <Globe className="w-4 h-4" />
                   <span>LTE · 5G · Wi-Fi 어디서나 즉시 입장 가능!</span>
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-1.5 bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold px-3.5 py-1.5 rounded-full">
+                <div className="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold px-3.5 py-1.5 rounded-full">
                   <span>같은 네트워크 주소 사용 중</span>
                 </div>
               )}
-              <div className="mt-2 text-xs font-mono text-amber-200/90 break-all bg-slate-950/60 rounded-xl px-3 py-2">
+              <div className="mt-2 text-xs font-mono text-[#5a4a5e] break-all bg-[#f3e6c6] rounded-xl px-3 py-2">
                 {joinUrl}
               </div>
             </div>
@@ -121,9 +110,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
         {/* RIGHT: Live Participating Teams Showcase */}
         <div className="lg:col-span-8 flex flex-col gap-5 justify-center">
           <div className="flex items-center justify-between flex-wrap gap-3">
-            <h2 className="text-3xl md:text-4xl font-display flex items-center gap-3">
-              <span>🏆 참가 모둠 현황</span>
-              <span className="bg-amber-400/20 border border-amber-300/50 text-amber-300 text-xl px-4 py-1 rounded-full">
+            <h2 className="text-3xl md:text-4xl font-display flex items-center gap-3 [text-shadow:0_3px_0_rgba(0,0,0,0.35)]">
+              <span>참가 모둠</span>
+              <span className="bg-[#fff7e3] text-[#3b2440] text-xl px-4 py-1 rounded-full [text-shadow:none] shadow-md">
                 {connectedCount} / {room.teams.length} 모둠 입장 완료!
               </span>
             </h2>
@@ -138,30 +127,23 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
                   initial={{ scale: 0.85, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0.75, opacity: 0 }}
-                  className="bg-white/10 backdrop-blur-md rounded-3xl p-4 border-4 shadow-xl flex items-center gap-4"
-                  style={{ borderColor: team.connected ? team.color : 'rgba(255,255,255,0.15)' }}
+                  className={`paper-card p-4 flex items-center gap-4 ${team.connected ? '' : 'opacity-70 grayscale-[35%]'}`}
+                  style={{ borderLeft: `12px solid ${team.color}` }}
                 >
-                  <div
-                    className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 border-4 shadow-lg"
-                    style={{ borderColor: team.color }}
-                  >
-                    <img src={team.avatar} alt={team.name} className="w-full h-full object-cover" />
-                  </div>
+                  <Token src={team.avatar} alt={team.name} color={team.color} className="w-20 shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold uppercase tracking-wider opacity-80" style={{ color: team.color }}>
-                      TEAM {idx + 1}
-                    </div>
-                    <div className="font-display text-2xl text-white truncate">{team.name}</div>
+                    <div className="text-sm font-bold text-[#7a5a3a]">{idx + 1}번 자리</div>
+                    <div className="font-display text-2xl text-[#3b2440] truncate">{team.name}</div>
                     <div className="mt-1.5">
                       {team.connected ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 px-2.5 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-300 px-2.5 py-0.5 rounded-full">
                           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                           입장 완료!
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-slate-800/80 text-slate-300 border border-white/15 px-2.5 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-[#efe3c6] text-[#7a5a3a] border border-[#e2d2ad] px-2.5 py-0.5 rounded-full">
                           <span className="w-2 h-2 rounded-full bg-slate-400" />
-                          QR 입장 대기 중...
+                          대기 중
                         </span>
                       )}
                     </div>
@@ -171,8 +153,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({ room, networkInfo }) => {
             </AnimatePresence>
           </div>
 
-          <div className="bg-indigo-900/50 border border-indigo-400/40 rounded-2xl p-4 text-center font-display text-xl text-amber-200 animate-pulse">
-            ✨ 모든 모둠이 입장하면 선생님 화면에서 게임을 시작합니다!
+          <div className="ribbon rounded-2xl p-4 text-center font-display text-xl">
+            모든 모둠이 들어오면 선생님이 게임을 시작합니다!
           </div>
         </div>
       </div>

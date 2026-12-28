@@ -171,12 +171,20 @@ export function attachGameHandlers(socket: GameSocket, gameManager: GameManager)
     gameManager.startMinigame(roomCode);
   });
 
+  socket.on('event:minigame_pick', ({ roomCode, kind }) => {
+    gameManager.pickMinigame(roomCode, kind);
+  });
+
   socket.on('event:minigame_action', ({ roomCode, teamId, payload }) => {
     gameManager.submitMinigameAction(roomCode, teamId, payload);
   });
 
   socket.on('event:chosung_remove_word', ({ roomCode, submissionId }) => {
     gameManager.removeChosungWord(roomCode, submissionId);
+  });
+
+  socket.on('event:chosung_approve_word', ({ roomCode, submissionId }) => {
+    gameManager.approveChosungWord(roomCode, submissionId);
   });
 
   socket.on('event:minigame_finish', ({ roomCode }) => {

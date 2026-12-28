@@ -5,8 +5,10 @@
   const GC = { 'S': '#ff5fa0', 'A': '#ff9a00', 'B': '#3f8cff', 'C': '#47c46b', 'D': '#9a90b0' };
   BPF.scenes.gamecenter = {
     enter(p) {
-      this.idx = this.idx || 0;
       BPF.save.ensureUnlocks();
+      const G = this.goal = BPF.progress.nextGoal(); // 지금 필요한 게임에 「추천」 표시
+      if (G.game) this.idx = BPF_DATA.games.findIndex(g => g.id === G.game);
+      else if (this.idx == null || !BPF.save.isUnlocked(BPF_DATA.games[this.idx].id)) this.idx = BPF_DATA.games.findIndex(g => BPF.save.isUnlocked(g.id));
       this.avatar = new BPF.PlayerAvatar().mount({ id: 'village' }, BPF.save.player, BPF.save.data.selectedCostumeId, { x: 1020, y: 76, w: 252, h: 486 });
       this.avatar.line = '어떤 연구를 해 볼까?';
       BPF.audio.bgm('main');
@@ -25,7 +27,7 @@
     hint() { BPF.audio.sfx('move'); const game=BPF_DATA.games[this.idx]; this.avatar.setState('thinking', { line: game.title + '?' }); if (BPF.save.isUnlocked(game.id)) BPF.audio.anticipate('game:' + game.id); },
     play(i) {
       const G = BPF_DATA.games[i];
-      if (!BPF.save.isUnlocked(G.id)) { BPF.audio.sfx('bad'); BPF.toast('🔒 연구소를 승급하면 새 미니게임이 열려요!'); return; }
+      if (!BPF.save.isUnlocked(G.id)) { BPF.audio.sfx('bad'); BPF.toast('연구소를 승급하면 새 미니게임이 열려요!'); return; }
       BPF.audio.sfx('ok'); BPF.go('play', { id: G.id });
     },
     draw(ctx) {
@@ -33,7 +35,7 @@
       ui.bg(ctx, '#a8d8ff', '#e0c8ff', 'bg_lab2');
       ui.topBar(ctx, '미니게임 센터', 150);
       if (ui.button(ctx, 1120, 14, 140, 44, '마을로', { color: '#8a7dff', size: 18 })) BPF.go('village', { from: 'gamecenter' });
-      ui.text(ctx, `열린 게임 ${d.unlockedGames.length}/10 · 클리어 ${BPF.save.clearedCount()} · 연구소를 승급하면 새 게임이 열려요`, 506, 92, { size: 17, color: '#3a2a6b' });
+      ui.pill(ctx, 506, 91, this.goal && this.goal.game ? `할 일: ${this.goal.text}` : `열린 게임 ${d.unlockedGames.length}/10 · 클리어 ${BPF.save.clearedCount()}/10`, '#7b5cff', { size: 17, h: 32, lw: 3 });
       BPF_DATA.games.forEach((G, i) => {
         const col = i % 5, row = Math.floor(i / 5);
         const x = 18 + col * 198, y = 112 + row * 296, w = 186, h = 280;
@@ -53,7 +55,7 @@
         BPF.drawImg(ctx, G.icon, x + w / 2 - 60, y + 22, 120, 120);
         ui.round(ctx, x + 14, y + 14, 44, 32, 10, '#fff', '#3a2a6b', 2);
         ui.text(ctx, G.no, x + 36, y + 31, { size: 18 });
-        ui.wrap(ctx, G.title, x + w / 2, y + 170, w - 16, { size: 18, align: 'center', weight: 'bold', lh: 22 });
+        ui.fitWrap(ctx, G.title, x + w / 2, y + 164, w - 16, 44, { size: 20, align: 'center', display: true, lh: 23, valign: 'middle' });
         const rk = Object.keys(G.reward)[0];
         ui.round(ctx, x + 22, y + 210, w - 44, 24, 12, '#fff3c4', '#ffb648', 2);
         BPF.drawImg(ctx, BPF.RES_ICON[rk], x + 26, y + 211, 22, 22, { noFallback: true });
@@ -63,15 +65,18 @@
           ui.text(ctx, best.grade, x + 36, y + 255, { size: 22, color: '#fff', outline: '#3a2a6b' });
           ui.text(ctx, `${best.points.toLocaleString()}점`, x + 66, y + 248, { size: 14, align: 'left', color: '#c2185b' });
           ui.text(ctx, best.clears ? `클리어 ${best.clears}회` : '미클리어', x + 66, y + 266, { size: 12, align: 'left', color: '#7a6a99', weight: 'normal' });
-        } else ui.text(ctx, '첫 도전!', x + w / 2, y + 256, { size: 16, color: '#47a35b' });
+        } else ui.text(ctx, '새 게임!', x + w / 2, y + 256, { size: 16, color: '#47a35b' });
         ctx.restore();
         if (!BPF.save.isUnlocked(G.id)) {
           ctx.save(); ctx.translate(0, lift);
-          ui.round(ctx, x, y, w, h, 20, 'rgba(60,50,90,.72)');
-          ui.text(ctx, '🔒', x + w / 2, y + 110, { size: 54 });
-          ui.wrap(ctx, '연구소를 승급하면 열려요', x + w / 2, y + 160, w - 24, { size: 16, align: 'center', weight: 'bold', color: '#fff' });
+          ui.round(ctx, x, y, w, h, 20, '#544687', '#3a2a6b', 4);
+          ctx.globalAlpha = 0.28; BPF.drawImg(ctx, G.icon, x + w / 2 - 55, y + 30, 110, 110, { noFallback: true }); ctx.globalAlpha = 1;
+          ui.text(ctx, '🔒', x + w / 2, y + 88, { size: 50 });
+          ui.fitWrap(ctx, G.title, x + w / 2, y + 160, w - 20, 48, { size: 19, lh: 23, align: 'center', display: true, valign: 'middle', color: '#d9d0f5' });
+          ui.text(ctx, '연구소 승급 때 열려요', x + w / 2, y + 236, { size: 15, color: '#b9aee6' });
           ctx.restore();
-        }
+        } else if (this.goal && this.goal.game === G.id) ui.pill(ctx, x + w - 44, y + 8 + lift + Math.sin(BPF.time * 5) * 3, '추천', '#ff5fa0', { size: 17, h: 32, lw: 3 });
+        else if (best.clears) { ui.text(ctx, '✔', x + w - 26, y + 30 + lift, { size: 26, color: '#fff', outline: '#2e8a3a', ow: 7 }); }
         if (ui.hit(r)) { I.consume(); if (this.idx === i) this.play(i); else { this.idx = i; this.hint(); } }
       });
       this.avatar.draw(ctx);
@@ -83,7 +88,7 @@
         ui.text(ctx, pet.name, 1200, 600, { size: 18, color: BPF_DATA.pets[d.companionId].color, outline: '#3a2a6b', ow: 3 });
         ui.text(ctx, `${pet.stage}단계 · XP ${pet.xp}`, 1200, 628, { size: 14, color: '#5a4a8b' });
         ui.text(ctx, `🍖${d.res.food} 🔬${d.res.research} 🎀${d.res.decor}`, 1200, 656, { size: 14, color: '#3a2a6b' });
-        ui.text(ctx, '클리어하면 재료 획득!', 1200, 684, { size: 12, color: '#c2185b' });
+        ui.text(ctx, '클리어하면 재료!', 1190, 684, { size: 12, color: '#c2185b' });
       } else ui.text(ctx, '농장에서 동물을 입양해요', 1146, 640, { size: 15 });
     }
   };

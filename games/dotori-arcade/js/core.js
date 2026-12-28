@@ -41,7 +41,7 @@
   DA.shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   DA.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   DA.$ = (sel) => document.querySelector(sel);
-  DA.show = (html, bg) => { DA.onTitle = false; const sc = DA.$('#screen'); sc.innerHTML = html; if (bg) DA.setBg(bg); sc.classList.remove('scr-in'); void sc.offsetWidth; sc.classList.add('scr-in'); };
+  DA.show = (html, bg) => { DA.onTitle = false; const sc = DA.$('#screen'); sc.innerHTML = html; DA.$('#stage').classList.toggle('hudon', !!sc.querySelector('.hud')); if (bg) DA.setBg(bg); sc.classList.remove('scr-in'); void sc.offsetWidth; sc.classList.add('scr-in'); };
   DA.setBg = (name) => { DA.$('#stage').style.backgroundImage = `url("assets/bg/${name}.webp")`; };
   DA.HALL_BG = { 기술: 'hall-tech', 가정: 'hall-home', 흥미: 'hall-fun' };
   DA.sp = (name, size, cls = '') => `<img class="sp ${cls}" src="assets/sp/${name}.webp" alt="" style="width:${size}px;height:${size}px">`;
@@ -110,7 +110,7 @@
   function fit() {
     const W = window.innerWidth, H = window.innerHeight;
     let R = 0;
-    if (DA.touchOn) { const side = (W - (1280 * H) / 720) / 2; R = Math.round(Math.max(92, Math.min(170, side))); }
+    if (DA.touchOn) { const side = (W - (1280 * H) / 720) / 2; R = Math.round(Math.max(112, Math.min(170, side))); }
     const s = Math.min((W - 2 * R) / 1280, H / 720);
     DA.$('#stage').style.transform = `scale(${s})`;
     DA.railW = R;
@@ -130,6 +130,11 @@
     if (!e.preventDefault) e.preventDefault = () => {};
     if (!e.target || !e.target.closest) e.target = document.body;
     if (DA.asking) { e.preventDefault(); if (e.code === 'Enter' || e.code === 'Space') DA.asking(true); else if (e.code === 'Escape') DA.asking(false); return; }
+    if (e.code === 'Escape' && DA.volumeOpen && DA.volumeOpen()) { e.preventDefault(); DA.closeVolume(); return; }
+    // "아무 키나" 화면(룰렛·판 결과): 단축키까지 어떤 키든 받는다. Ctrl·⌘ 조합과 F5 같은 브라우저 키는 그대로 둔다.
+    if (DA.onAny && !DA.paused && !/^F\d+$/.test(e.code) && !((e.ctrlKey || e.metaKey) && !/^(Control|Meta)/.test(e.code))) {
+      e.preventDefault(); if (!e.repeat) DA.onAny(e.code); return;
+    }
     if (e.code === 'KeyH' && !e.repeat && !e.target.closest('input,textarea')) { e.preventDefault(); DA.askHome(); return; }
     if (e.code === 'KeyF' && !e.repeat) { e.preventDefault(); DA.fullscreen(); return; }
     if (e.code === 'Escape') { e.preventDefault(); if (DA.inGame) DA.togglePause(); else if (DA.onEsc) DA.onEsc(); return; }
@@ -140,7 +145,7 @@
       if (c >= 0) {
         e.preventDefault();
         if (e.repeat || DA.paused) return;
-        if (DA.handler) DA.handler(p, c);
+        if (DA.handler) { DA.handler(p, c); if (DA.inGame) DA.pressKey(DA.keyLabel(e.code)); }
         return;
       }
     }
@@ -148,15 +153,23 @@
     if ((e.code === 'Enter' || e.code === 'Space') && DA.onEnter && !DA.paused) DA.onEnter();
   };
 
+  DA.pressKey = (label) => {
+    document.querySelectorAll('.game .hk, .game .tkey').forEach((k) => {
+      if (k.textContent !== label) return;
+      k.classList.remove('pressed'); void k.offsetWidth; k.classList.add('pressed');
+    });
+  };
+
   // ---------- 게임 시간 (일시정지 가능) ----------
   DA.gameTime = 0; DA.loopFn = null; DA.paused = false; DA.inGame = false;
   let timers = []; let last = 0;
   DA.after = (ms, fn) => { const t = { at: DA.gameTime + ms, fn }; timers.push(t); return t; };
   DA.cancel = (t) => { timers = timers.filter((x) => x !== t); };
-  DA.stopGame = () => { const sg = DA.$('#stage'); if (sg) sg.classList.remove('hurry'); DA.loopFn = null; timers = []; DA.handler = null; DA.inGame = false; DA.paused = false; DA.onRaw = null; };
+  DA.stopGame = () => { if (DA.closeVolume && DA.inGame) DA.closeVolume(false); const sg = DA.$('#stage'); if (sg) sg.classList.remove('hurry', 'fever2'); DA.feverGame = false; DA.freeze = 0; DA.loopFn = null; timers = []; DA.handler = null; DA.inGame = false; DA.paused = false; DA.onRaw = null; DA.onAny = null; };
   function frame(t) {
     const dt = Math.min(100, t - (last || t)); last = t;
-    if (!DA.paused) {
+    if (!DA.paused && DA.freeze > 0) DA.freeze -= dt;
+    else if (!DA.paused) {
       DA.gameTime += dt;
       if (timers.length) {
         const due = timers.filter((x) => x.at <= DA.gameTime);
@@ -173,6 +186,7 @@
   DA.asking = null;
   DA.askHome = () => {
     if (DA.asking || DA.onTitle) return;
+    if (DA.closeVolume) DA.closeVolume();
     const wasPaused = DA.paused;
     if (!wasPaused) { DA.paused = true; DA.pauseBgm && DA.pauseBgm(true); }
     const box = document.createElement('div');
@@ -204,11 +218,13 @@
         <button class="btn" id="tohome">처음 화면으로</button>
         <div class="note">처음 화면으로 가면 이번 게임 기록은 사라집니다.</div></div>`;
         DA.$('#resume').onclick = () => DA.togglePause();
-        DA.$('#psnd').onclick = () => { DA.settings.sound = !DA.settings.sound; DA.store.set('sound', DA.settings.sound); draw(); };
-        DA.$('#pmus').onclick = () => { DA.settings.music = !DA.settings.music; DA.store.set('music', DA.settings.music); draw(); };
+        DA.$('#psnd').onclick = () => { DA.settings.sound = !DA.settings.sound; DA.soundChanged(); };
+        DA.$('#pmus').onclick = () => { DA.settings.music = !DA.settings.music; DA.soundChanged(true); };
         DA.$('#tohome').onclick = () => { DA.paused = false; ov.classList.add('hidden'); DA.stopGame(); DA.goHome(); };
       };
       draw();
+      // 음량 버튼이나 M 키로 바꿔도 여기 ON/OFF 글자가 맞게
+      DA.onSoundChange = () => { if (DA.paused && ov.querySelector('.pausebox')) draw(); };
       ov.classList.remove('hidden');
     } else ov.classList.add('hidden');
   };
@@ -283,6 +299,14 @@
   };
 
   DA.qText = (q) => (q.type === '용어' ? `‘${q.text}’의 뜻은?` : q.text);
+
+  // 받침에 맞는 조사 (한글이 아니면 둘 다 적는다)
+  DA.josa = (word, a = '은', b = '는') => {
+    const c = String(word).replace(/[\s)\]’'"]+$/, '').slice(-1).charCodeAt(0) - 0xac00;
+    return c >= 0 && c < 11172 ? (c % 28 ? a : b) : `${a}(${b})`;
+  };
+  // 문제의 해설 (다시 보기에서 쓴다)
+  DA.explain = (text) => { const q = (DA.bank || []).find((x) => x.exp && DA.qText(x) === text); return q ? q.exp : ''; };
 
   // 화면에 보여 줄 보기 3개 (객관식은 순서를 섞고, OX는 왼쪽 O, 오른쪽 X)
   DA.view = (q) => {

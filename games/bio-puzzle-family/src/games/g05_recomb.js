@@ -46,7 +46,7 @@
 
   BPF.defineGame('g05', {
     timeLimit: 150, bg: ['#d2f3ff', '#d9ccff'], bgKey: 'bg_lab1',
-    init(g) { g.pi = 0; g.errors = 0; g.done = 0; g.credited = {}; this.load(g); },
+    init(g) { g.goal = g.goalOf(3); g.maxErr = g.tries(5); g.pi = 0; g.errors = 0; g.done = 0; g.credited = {}; this.load(g); },
     load(g) {
       const P = PUZZLES[g.pi]; g.P = P; this.cur = P;
       const blocks = P.steps.map((st, i) => ({ t: st.t, img: st.img, fb: st.fb, cat: i, ok: true, id: 'b' + i }));
@@ -58,7 +58,7 @@
       g.phase = 'build'; g.qc = 0; g.qcDir = 1; g.msg = `「${P.name}」 순서 맞추기! (${P.use})` + (P.fixed.length ? ' — 회색 칸은 미리 채워져 있어요.' : ''); g.bad = {};
       g.avatar.setState('thinking');
     },
-    hud(g) { return `과정 ${g.done}/3 · 오류 ${g.errors}/5`; },
+    hud(g) { return `과정 ${g.done}/${g.goal} · 오류 ${g.errors}/${g.maxErr}`; },
     demo(g) {
       const poolXY = id => { const i = g.pool.findIndex(b => b.id === id); const L = poolLayout(g.pool.length); return { x: 40 + i * L.gap + L.w / 2, y: POOL_Y + 60 }; };
       const st = [];
@@ -87,23 +87,23 @@
         g.success(0, 506, SLOT_Y + 60); g.phase = 'qc'; g.qc = 0; g.msg = '과정 연결 완료! 마지막 확인: 바늘이 초록 구간에 있을 때 Space(또는 클릭)!';
         return;
       }
-      g.errors++;
+      g.errors++; g.note(`「${g.P.name}」 과정의 순서는?`, g.P.steps.map(x => x.t).join(' → '), g.P.use);
       g.mistake(506, SLOT_Y + 60, `${wrong}곳이 틀렸어요`);
       g.msg = why || `틀린 위치 ${wrong}곳의 블록을 되돌렸어요. 단계 이름을 잘 봐요!`;
       // 틀린 블록 되돌리기
       g.slots.forEach((b, i) => { if (!(b.ok && b.cat === i)) { g.pool.push(b); g.slots[i] = null; } });
-      if (g.errors >= 5) g.finish(false, { achieve: (g.done + 0.5) / 3, accuracy: g.good / Math.max(1, g.actions) }, '오류 5회…');
+      if (g.errors >= g.maxErr) g.finish(false, { achieve: Math.min(0.95, (g.done + 0.5) / g.goal), accuracy: g.good / Math.max(1, g.actions) }, `오류 ${g.maxErr}회…`);
     },
     qcHit(g) {
       g.actions++;
-      if (Math.abs(g.qc - 0.5) <= 0.14) {
+      if (Math.abs(g.qc - 0.5) <= 0.15) {
         g.done++; g.success(300, 506, 520); g.flash = 0.2;
         g.msg = `✅ ${g.P.name} 완성!`;
-        if (g.done >= 3) { g.finish(true, { achieve: 1, accuracy: g.good / g.actions, bonus: 0.5 * g.timeLeft / 100 + 0.5 * Math.max(0, 1 - g.errors / 5) }); return; }
+        if (g.done >= g.goal) { g.finish(true, { achieve: 1, accuracy: g.good / g.actions, bonus: 0.5 * Math.min(1, g.timeLeft / 100) + 0.5 * Math.max(0, 1 - g.errors / 5) }); return; }
         g.pi++; g.phase = 'wait'; g.waitT = 1.4;
       } else {
         g.errors++; g.mistake(506, 520, '검사 불합격!'); g.msg = '확인에 실패했어요. 초록 구간에서 다시!';
-        if (g.errors >= 5) g.finish(false, { achieve: (g.done + 0.8) / 3, accuracy: g.good / Math.max(1, g.actions) }, '오류 5회…');
+        if (g.errors >= g.maxErr) g.finish(false, { achieve: Math.min(0.95, (g.done + 0.8) / g.goal), accuracy: g.good / Math.max(1, g.actions) }, `오류 ${g.maxErr}회…`);
       }
     },
     update(g, dt) {
@@ -117,10 +117,10 @@
       }
       if (I.any('ArrowLeft', 'KeyA')) { g.cur = Math.max(0, g.cur - 1); BPF.audio.sfx('move'); }
       if (I.any('ArrowRight', 'KeyD')) { g.cur = Math.min(g.pool.length - 1, g.cur + 1); BPF.audio.sfx('move'); }
-      if (I.key('Backspace')) { for (let i = 5; i >= 0; i--) if (g.slots[i]) { this.unplace(g, i); break; } }
+      if (I.key('Backspace')) { for (let i = 5; i >= 0; i--) if (g.slots[i] && !g.slots[i].fixed) { this.unplace(g, i); break; } } // 미리 채운 칸은 건너뛴다
       if (I.key('Space')) { if (g.slots.includes(null)) this.place(g, g.cur); else this.check(g); }
     },
-    onTimeUp(g) { g.finish(false, { achieve: g.done / 3, accuracy: g.good / Math.max(1, g.actions) }, '시간 종료!'); },
+    onTimeUp(g) { g.finish(false, { achieve: g.done / g.goal, accuracy: g.good / Math.max(1, g.actions) }, '시간 종료!'); },
     drawBlock(ctx, b, x, y, hov, focus, reveal, BW = BLOCK_W) {
       const c = b.fixed ? '#9a90b0' : reveal && b.cat >= 0 ? CAT_COLOR[b.cat] : '#8a7dff';
       const yy = y - (hov ? 4 : 0);
@@ -151,6 +151,7 @@
           ui.text(ctx, g.P.cats[i], x + BW / 2, SLOT_Y + BH - 22, { size: 15, color: '#9a8acc' });
         }
       }
+      if (g.phase !== 'build') for (let i = 0; i < 6; i++) { const on = Math.floor(BPF.time * 5) % 6 === i; if (on) ui.round(ctx, slotX(i) - 4, SLOT_Y - 4, BW + 8, BH + 8, 19, null, '#ffd84d', 6); }
       if (g.phase === 'build') {
         ui.text(ctx, '과정 블록 (클릭하면 다음 빈칸에 들어가요 · 라인의 블록을 클릭하면 되돌아와요)', 40, POOL_Y - 22, { size: 16, align: 'left', color: '#5a4a8b' });
         const L = poolLayout(g.pool.length);
@@ -169,7 +170,7 @@
         ui.round(ctx, x, y, w, h, 16, '#4a3a6b', '#3a2a6b', 4);
         ctx.fillStyle = '#ff7a7a'; ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
         ctx.fillStyle = '#ffd84d'; ctx.fillRect(x + 4 + (w - 8) * 0.24, y + 4, (w - 8) * 0.52, h - 8);
-        ctx.fillStyle = '#47c46b'; ctx.fillRect(x + 4 + (w - 8) * 0.36, y + 4, (w - 8) * 0.28, h - 8);
+        ctx.fillStyle = '#47c46b'; ctx.fillRect(x + 4 + (w - 8) * 0.35, y + 4, (w - 8) * 0.3, h - 8);
         const nx = x + 4 + (w - 8) * g.qc;
         ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3a2a6b'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(nx, y - 4); ctx.lineTo(nx - 12, y - 24); ctx.lineTo(nx + 12, y - 24); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -179,7 +180,7 @@
         ui.text(ctx, '✨ 다음 과정 준비 중…', 506, 470, { size: 28, color: '#2e8a3a', outline: '#fff' });
       }
       ui.round(ctx, 40, 636, 932, 52, 14, '#fffaf0', '#c9b8ff', 2);
-      ui.wrap(ctx, g.msg, 56, 646, 900, { size: 17, weight: 'bold', color: '#3a2a6b' });
+      ui.fitWrap(ctx, g.msg, 56, 640, 900, 44, { size: 18, lh: 24, weight: 'bold', color: '#3a2a6b', valign: 'middle' });
     }
   });
 })();

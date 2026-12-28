@@ -60,7 +60,7 @@
         if (s.v.off[s.aim]) { DA.sfx('buzz'); DA.fx.float(dish, '빈 탑이에요', '#fff', 26); return; }
         if (Math.abs(now - arr) > OK) {
           s.lock = now + 600; s.streak = 0; DA.sfx('buzz');
-          DA.fx.float(dish, '지지직…', '#cfc6e0', 30); DA.$('#ks' + s.i).classList.add('static');
+          DA.fx.float(dish, '지지직…', '#cfc6e0', 30); DA.$('#ks' + s.i).classList.add('static'); DA.fx.burst(dish, { emoji: ['⚡'], n: 5, spread: 60, size: 10 });
           DA.after(600, () => DA.$('#ks' + s.i) && DA.$('#ks' + s.i).classList.remove('static'));
           return;
         }
@@ -70,8 +70,13 @@
           s.got++; s.correct++; s.streak++; s.score += pts; s.face = 'happy';
           DA.sfx(s.streak >= 3 ? 'combo' : 'ok');
           DA.fx.float(dish, perfect ? `딱 맞아! +${pts}` : `수신 완료 +${pts}`, '#7bd389', 32);
-          DA.fx.burst(DA.$('#aph' + s.i), { emoji: ['💬', '✨'], n: 8, spread: 70 });
+          DA.fx.ring(dish, '#8ee7ff', 170); DA.after(110, () => DA.fx.ring(dish, '#8ee7ff', 250));
+          if (perfect) DA.fx.rays(dish, '#ffd23f', 300);
+          DA.fx.fly(dish, DA.$('#aph' + s.i), '<span class="emo">📩</span>', { end: 0.7, arc: 130 });
+          DA.fx.chain(s.streak);
+          DA.after(460, () => { const ph = DA.$('#aph' + s.i); if (ph && !ended) { DA.fx.burst(ph, { emoji: ['💬', '✨'], n: 8, spread: 70 }); DA.fx.jolt(ph); } });
           drawPhone(s);
+          if (s.got === GOAL - 1) DA.matchPoint(s.i, DA.$('#ks' + s.i));
           if (s.got >= GOAL) {
             s.place = ++finished; K.done(s, `${s.place}등! 📱 메시지 완료`); DA.sfx('fanfare');
             if (finished >= P) end('ALL CLEAR!');
@@ -80,7 +85,7 @@
           ask(s);
         } else {
           s.wrong++; s.streak = 0; s.misses.push(K.missOf(s.q, s.v)); s.face = 'oops'; s.lock = now + 2000;
-          DA.sfx('bad'); DA.fx.stamp(DA.$('#ks' + s.i), '스팸 문자!', '#e63946', 46);
+          DA.sfx('bad'); DA.fx.stamp(DA.$('#ks' + s.i), '스팸 문자!', '#e63946', 46); DA.fx.edge('#ff4d6d'); DA.fx.shake();
           DA.$('#ks' + s.i).classList.add('static');
           DA.after(2000, () => { const e = DA.$('#ks' + s.i); if (e) e.classList.remove('static'); s.face = 'idle'; if (!ended) K.who(s, `📩 ${s.got}/${GOAL}`); });
           K.who(s, `📩 ${s.got}/${GOAL}`);

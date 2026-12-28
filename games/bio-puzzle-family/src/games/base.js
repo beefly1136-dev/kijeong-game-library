@@ -16,6 +16,8 @@
   BPF.scenes.play = {
     enter(p) {
       this.id = p.id; this.def = BPF.gameDefs[p.id]; this.meta = BPF_DATA.games.find(g => g.id === p.id);
+      // 도움 모드: 같은 게임에서 연달아 실패하면 목표는 10%씩 줄고 시간은 10%씩 늘어난다(최대 3단계)
+      this.ease = Math.min(3, BPF.save.data.best[p.id].fails || 0);
       if (p.skipIntro) this.restart('real');
       else { this.restart('demo'); this.phase = 'intro'; }
       BPF.audio.bgm('game:' + p.id);
@@ -23,16 +25,21 @@
     restart(mode) {
       ui.clearParticles();
       const g = this.g = {
-        id: this.id, scene: this, meta: this.meta, mode, practice: mode !== 'real', time: 0, timeLeft: this.def.timeLimit || 0,
+        id: this.id, scene: this, meta: this.meta, mode, practice: mode !== 'real', time: 0, ease: this.ease || 0, limit: Math.round((this.def.timeLimit || 0) * (1 + (this.def.survive ? 0 : 0.1) * (this.ease || 0))),
         points: 0, combo: 0, maxCombo: 0, mistakes: 0, actions: 0, good: 0,
         avatar: new BPF.PlayerAvatar().mount({ id: this.id }, BPF.save.player, BPF.save.data.selectedCostumeId, BPF.SIDE),
-        shake: 0, flash: 0, over: false
+        shake: 0, flash: 0, over: false, notes: []
       };
+      g.timeLeft = g.limit;
+      g.goalOf = n => Math.max(1, Math.ceil(n * (1 - 0.1 * g.ease)));
+      g.tries = n => n + g.ease; // 도움 모드에서는 틀릴 수 있는 횟수도 늘어난다
+      // 틀린 문제 기록 → 결과 화면과 도감의 「오답 노트」
+      g.note = (q, a, why) => { if (g.mode === 'real' && !g.notes.some(n => n.q === q)) g.notes.push({ q, a, why: why || '' }); };
       g.addPoints = (n, x, y, color) => { g.points = Math.max(0, g.points + Math.round(n)); if (x != null) ui.floatText(x, y, (n >= 0 ? '+' : '') + Math.round(n), color || '#fff59d'); };
       g.success = (n, x, y) => {
         g.combo++; g.good++; g.maxCombo = Math.max(g.maxCombo, g.combo);
         if (n) g.addPoints(n, x, y);
-        if (g.combo >= 3) { g.avatar.setState('combo', { combo: g.combo }); BPF.audio.sfx('combo'); }
+        if (g.combo >= 3) { g.avatar.setState('combo', { combo: g.combo }); BPF.audio.sfx('combo', { n: g.combo }); g.comboT = 0.9; }
         else { g.avatar.setState('success', { combo: g.combo }); BPF.audio.sfx('ok'); }
         if (x != null) ui.burst(x, y, '#ffd84d', 14, { star: true });
       };
@@ -46,7 +53,7 @@
         if (g.mode !== 'real') { // 연습·시범: 결과 없이 다시 연습
           this.practiceEnd = { win, reason: reason || '', t: 0 };
           g.avatar.setState(win ? 'win' : 'lose');
-          BPF.audio.sfx(win ? 'mg_win' : 'mg_lose');
+          BPF.audio.sfx(win ? 'mg_win' : 'mg_lose'); if (win) ui.confetti(40);
           return;
         }
         st = st || {};
@@ -57,11 +64,11 @@
         if (!win) score = Math.min(score, 5999);
         let grade = BPF.progress.gradeOf(score);
         if (win && grade === 'D') grade = 'C';
-        this.result = { gameId: this.id, win, points: g.points, score, grade, achieve, accuracy, bonus, maxCombo: g.maxCombo, reason: reason || '', resultId: BPF.uid(), extra: extra || null };
+        this.result = { gameId: this.id, win, points: g.points, score, grade, achieve, accuracy, bonus, maxCombo: g.maxCombo, reason: reason || '', resultId: BPF.uid(), extra: extra || null, notes: g.notes.slice(0, 8), ease: g.ease };
         this.phase = 'ending'; this.endT = 0;
         g.avatar.setState(win ? 'win' : 'lose');
         BPF.audio.sfx(win ? 'mg_win' : 'mg_lose');
-        if (win) for (let i = 0; i < 5; i++) ui.burst(BPF.rand(100, 900), BPF.rand(150, 500), BPF.pick(['#ffd84d', '#ff8fd0', '#7be0ff', '#9dff8a']), 16, { star: true });
+        if (win) { ui.confetti(90); for (let i = 0; i < 5; i++) ui.burst(BPF.rand(100, 900), BPF.rand(150, 500), BPF.pick(['#ffd84d', '#ff8fd0', '#7be0ff', '#9dff8a']), 16, { star: true }); }
       };
       this.countT = 0; this.endT = 0; this.result = null; this.practiceEnd = null;
       this.phase = mode === 'real' ? 'count' : mode;
@@ -73,6 +80,7 @@
       try { if (this.def.demoSetup) this.def.demoSetup(g); } catch (e) { console.error(e); }
       this.steps = this.def.demo ? this.def.demo(g) : [];
       this.si = -1; this.stepT = 0; this.ptr = { x: 506, y: 400, fx: 506, fy: 400, tx: 506, ty: 400, tap: 0 };
+      this.demoDone = 0; // 앞 게임의 시범이 끝난 표시가 남아 다음 시범이 통째로 건너뛰어지던 문제
       this.demoSay = '잘 보세요! 시범을 보여 줄게요.';
       this.nextStep();
     },
@@ -88,21 +96,23 @@
     },
     startPractice() {
       this.restart('practice');
-      BPF.toast('이제 직접 연습해 보세요! 점수와 보상은 없어요.', '#2e8a3a');
+      BPF.toast('직접 연습해 보세요! 준비되면 위의 [실전 시작]을 눌러요.', '#2e8a3a');
     },
     startReal() { this.restart('real'); BPF.audio.sfx('ok'); },
+    autoPause() { if (this.phase === 'play' || this.phase === 'practice') { this.pausedFrom = this.phase; this.phase = 'paused'; } },
     exit() { this.g && this.g.avatar.unmount(); ui.clearParticles(); },
     /* 플레이 로직 한 프레임 (시범·연습·실전 공통) */
     step(dt, live) {
       const g = this.g;
       g.time += dt;
-      if (this.def.timeLimit && g.mode === 'real') {
+      if (g.limit && g.mode === 'real') {
         const before = g.timeLeft;
         g.timeLeft = Math.max(0, g.timeLeft - dt);
-        if (before > 10 && g.timeLeft <= 10) BPF.toast('남은 시간 10초!', '#c2185b');
+        if (before > 10 && g.timeLeft <= 10) { g.hurry = 1.6; BPF.audio.sfx('warn'); }
         if (g.timeLeft <= 10 && Math.floor(before) !== Math.floor(g.timeLeft)) BPF.audio.sfx('tick');
         if (g.timeLeft <= 0) { this.def.onTimeUp ? this.def.onTimeUp(g) : g.finish(false, null, '시간 종료'); }
       }
+      g.hurry = Math.max(0, (g.hurry || 0) - dt); g.comboT = Math.max(0, (g.comboT || 0) - dt);
       g.shake = Math.max(0, g.shake - dt); g.flash = Math.max(0, g.flash - dt);
       if (!g.over) {
         if (!live) { const sv = I.pressed; I.pressed = {}; const dn = I.down; I.down = {}; try { this.def.update(g, dt); } finally { I.pressed = sv; I.down = dn; } }
@@ -115,7 +125,7 @@
       if (ui.modal) return;
       switch (this.phase) {
         case 'intro':
-          if (I.confirm()) { this.afterIntro(); BPF.audio.sfx('click'); }
+          if (I.confirm()) { BPF.audio.sfx('click'); if (BPF.save.data.best[this.id].plays > 0) this.startReal(); else this.afterIntro(); }
           if (I.key('Escape')) BPF.go('gamecenter');
           return;
         case 'info':
@@ -142,12 +152,13 @@
         case 'practice':
           if (I.key('Escape') || I.key('KeyP')) { this.phase = 'paused'; this.pausedFrom = 'practice'; return; }
           if (I.key('Enter') || I.key('NumpadEnter')) { this.startReal(); return; }
-          if (this.practiceEnd) { this.practiceEnd.t += dt; g.avatar.update(dt); if (this.practiceEnd.t > 2.2) { this.restart('practice'); } return; }
+          if (this.practiceEnd) { this.practiceEnd.t += dt; g.avatar.update(dt); return; }
           this.step(dt, true);
           return;
         case 'count':
-          this.countT += dt; g.avatar.update(dt);
-          if (this.countT >= 1.6) { this.phase = 'play'; g.avatar.setState('thinking'); }
+          { const c0 = Math.floor(this.countT / 0.5); this.countT += dt; const c1 = Math.floor(this.countT / 0.5); if (c1 !== c0 || this.countT === dt) BPF.audio.sfx(c1 >= 3 ? 'go' : 'count'); }
+          g.avatar.update(dt);
+          if (this.countT >= 2) { this.phase = 'play'; g.avatar.setState('thinking'); }
           return;
         case 'paused':
           if (I.key('Escape')) this.phase = this.pausedFrom || 'play';
@@ -173,33 +184,41 @@
       try { def.draw(g, ctx); } catch (e) { console.error(e); }
       if (saved) { I.clicked = saved.c; I.pressedMouse = saved.p; I.released = saved.r; ui.modal = saved.m; }
       ctx.restore();
-      ui.drawParticles(ctx, 1 / 60);
+      ui.drawParticles(ctx);
       this.drawHUD(ctx);
       g.avatar.draw(ctx);
       if (g.flash > 0) { ctx.save(); ctx.globalAlpha = g.flash; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, BPF.W, BPF.H); ctx.restore(); }
       if (this.phase === 'demo') this.drawDemo(ctx);
-      if (this.phase === 'practice') this.drawPracticeBar(ctx);
+      if (g.hurry > 0 && this.phase === 'play') ui.text(ctx, '남은 시간 10초!', 506, 300, { size: 46 + Math.sin(BPF.time * 16) * 3, color: '#ff6b81', outline: '#fff', ow: 10, alpha: Math.min(1, g.hurry * 2) });
+      if (g.comboT > 0 && g.combo >= 3 && !g.over) { // 콤보 배너
+        const k = BPF.back(Math.min(1, (0.9 - g.comboT) * 7)), hot = g.combo >= 8 ? '#ff5fa0' : g.combo >= 5 ? '#ff9a4d' : '#ffd84d';
+        ctx.save(); ctx.translate(890, 100); ctx.rotate(-0.06); ctx.scale(k, k); ctx.globalAlpha = Math.min(1, g.comboT * 4);
+        ui.text(ctx, `${g.combo} COMBO!`, 0, 0, { size: 34 + Math.min(12, g.combo), color: hot, outline: '#3a2a6b', ow: 9 }); ctx.restore();
+      }
       if (BPF.isTouch && def.touchKeys && (this.phase === 'play' || this.phase === 'practice') && !g.over) this.drawTouchKeys(ctx, def.touchKeys);
       if (this.practiceEnd && (this.phase === 'practice' || this.phase === 'demo')) {
         const pe = this.practiceEnd;
-        ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = '#1b1636'; ctx.fillRect(0, 72, 1012, 648); ctx.restore();
-        ui.text(ctx, pe.win ? '연습 성공! 잘했어요' : `연습 종료${pe.reason ? ' — ' + pe.reason : ''}`, 506, 360, { size: 40, color: '#ffe14d', outline: '#3a2a6b', ow: 8 });
-        ui.text(ctx, '잠시 뒤 다시 연습할 수 있어요. 준비되면 [연습 완료 → 실전]!', 506, 410, { size: 20, color: '#fff', outline: '#3a2a6b' });
+        ctx.save(); ctx.globalAlpha = 0.6; ctx.fillStyle = '#1b1636'; ctx.fillRect(0, 72, 1012, 648); ctx.restore();
+        ui.text(ctx, pe.win ? '연습 성공!' : `연습 끝${pe.reason ? ' — ' + pe.reason : ''}`, 506, 300, { size: 46, color: '#ffe9a0', outline: '#3a2a6b', ow: 9, maxW: 940 });
+        if (this.phase === 'practice' && pe.t > 0.4) {
+          if (ui.button(ctx, 246, 380, 250, 68, '한 번 더 연습', { color: '#3fb6d6', size: 24 })) this.restart('practice');
+          else if (ui.button(ctx, 516, 380, 250, 68, '실전 시작! ▶', { color: '#ff5fa0', size: 24, focus: true })) this.startReal();
+        }
       }
       if (this.phase === 'intro') this.drawIntro(ctx);
       else if (this.phase === 'info') this.drawInfo(ctx);
       else if (this.phase === 'count') {
         const n = 3 - Math.floor(this.countT / 0.5);
-        const s = 1 + (this.countT % 0.5) * 1.2;
+        const s = 1.5 - 0.5 * BPF.back(Math.min(1, (this.countT % 0.5) * 5));
         ctx.save(); ctx.fillStyle = 'rgba(20,12,45,.35)'; ctx.fillRect(0, 72, 1012, 648); ctx.restore();
-        ui.text(ctx, '실전!', 506, 250, { size: 40, color: '#ffe14d', outline: '#c2185b', ow: 8 });
-        ui.text(ctx, n > 0 ? String(n) : '시작!', 506, 380, { size: 110 * (n > 0 ? s * 0.8 : 1), color: '#fff', outline: '#7b5cff', ow: 12 });
+        ui.text(ctx, g.ease ? `실전! · 도움 모드 ${g.ease}단계 (목표 -${g.ease * 10}%)` : '실전!', 506, 250, { size: 36, color: '#ffe9a0', outline: '#c2185b', ow: 8 });
+        ui.text(ctx, n > 0 ? String(n) : '시작!', 506, 380, { size: Math.round(120 * s), color: '#fff', outline: '#7b5cff', ow: 14 });
       } else if (this.phase === 'paused') this.drawPause(ctx);
       else if (this.phase === 'ending') {
         const r = this.result;
         ctx.save(); ctx.globalAlpha = Math.min(0.5, this.endT); ctx.fillStyle = '#1b1636'; ctx.fillRect(0, 72, 1012, 648); ctx.restore();
-        const s = BPF.ease(Math.min(1, this.endT * 3));
-        ui.text(ctx, r.win ? '연구 성공!' : (r.reason || '아쉬워요!'), 506, 360, { size: 72 * s, color: r.win ? '#ffd84d' : '#d8d8ff', outline: r.win ? '#c2185b' : '#3a2a6b', ow: 12 });
+        const s = BPF.back(Math.min(1, this.endT * 3));
+        ui.text(ctx, r.win ? '연구 성공!' : (r.reason || '아쉬워요!'), 506, 360, { size: Math.max(8, 72 * s), maxW: 940, color: r.win ? '#ffd84d' : '#d8d8ff', outline: r.win ? '#c2185b' : '#3a2a6b', ow: 12 });
       }
       ui.drawModal(ctx, 1 / 60);
     },
@@ -209,17 +228,21 @@
       ui.round(ctx, 16, 16, 44, 40, 12, meta.color, '#3a2a6b', 3);
       ui.text(ctx, meta.no, 38, 37, { size: 20, color: '#fff', outline: '#3a2a6b' });
       ui.text(ctx, meta.title, 70, 37, { size: 21, align: 'left', color: '#3a2a6b' });
-      const goal = def.hud ? def.hud(g) : '';
-      ui.text(ctx, goal, 300, 37, { size: 17, align: 'left', color: '#7b3fd6' });
-      ui.text(ctx, g.mode === 'real' ? `${g.points.toLocaleString()}점` : (g.mode === 'demo' ? '시범' : '연습'), 742, 37, { size: 22, align: 'right', color: g.mode === 'real' ? '#c2185b' : '#2e8a3a' });
+      const tw = 78 + ui.measure(meta.title, 21), goal = def.hud ? def.hud(g) : '';
+      ui.text(ctx, goal, tw + 16, 37, { size: 18, align: 'left', color: '#7b3fd6', maxW: 640 - tw });
+      // 점수는 부드럽게 올라간다
+      g.showPts = g.showPts == null ? g.points : g.showPts + (g.points - g.showPts) * Math.min(1, BPF.dt * 12); if (Math.abs(g.points - g.showPts) < 1) g.showPts = g.points;
+      if (g.mode === 'real') ui.text(ctx, `${Math.round(g.showPts).toLocaleString()}점`, 744, 37, { size: 22, align: 'right', color: '#c2185b' });
+      else ui.pill(ctx, 706, 36, g.mode === 'demo' ? '시범' : '연습 중', g.mode === 'demo' ? '#ff9a4d' : '#47c46b', { size: 17, h: 34, lw: 3 });
       if (this.phase === 'practice') {
-        if (ui.button(ctx, 752, 14, 178, 44, '연습 완료 → 실전!', { color: '#ff5fa0', size: 16, focus: true })) this.startReal();
+        if (ui.button(ctx, 756, 13, 172, 42, '실전 시작! ▶', { color: '#ff5fa0', size: 19, focus: true, r: 14 })) this.startReal();
       } else if (this.phase === 'demo') {
-        if (ui.button(ctx, 752, 14, 178, 44, '시범 건너뛰기 ▶', { color: '#ff9a4d', size: 16 })) this.startPractice();
-      } else if (def.timeLimit) {
-        ui.gauge(ctx, 756, 22, 170, 30, g.timeLeft, def.timeLimit, g.timeLeft <= 10 ? '#ff5d5d' : '#3fc1ff', `⏱ ${Math.ceil(g.timeLeft)}초`);
-      } else if (def.hudRight) ui.text(ctx, def.hudRight(g), 840, 37, { size: 18, color: '#3a2a6b' });
-      if ((this.phase === 'play' || this.phase === 'practice') && ui.button(ctx, 936, 14, 68, 44, '', { icon: 'btn_pause', color: '#ffb648', r: 14 })) { this.pausedFrom = this.phase; this.phase = 'paused'; }
+        if (ui.button(ctx, 756, 13, 172, 42, '건너뛰기 ▶', { color: '#ff9a4d', size: 18, r: 14 })) this.startPractice();
+      } else if (g.limit) {
+        const low = g.timeLeft <= 10 && g.mode === 'real', b = low ? Math.abs(Math.sin(BPF.time * 7)) * 3 : 0;
+        ui.gauge(ctx, 756 - b, 21 - b, 170 + b * 2, 30 + b * 2, g.timeLeft, g.limit, low ? '#ff5d5d' : '#3fc1ff', `⏱ ${Math.ceil(g.timeLeft)}초`);
+      } else if (def.hudRight) ui.text(ctx, def.hudRight(g), 840, 37, { size: 18, color: '#3a2a6b', maxW: 176 });
+      if ((this.phase === 'play' || this.phase === 'practice') && ui.button(ctx, 938, 13, 64, 42, '', { icon: 'btn_pause', color: '#ffb648', r: 14 })) { this.pausedFrom = this.phase; this.phase = 'paused'; }
     },
     drawIntro(ctx) {
       const meta = this.meta;
@@ -228,13 +251,13 @@
       ui.panel(ctx, x, y, w, h, { title: `${meta.no}  ${meta.title}`, titleColor: meta.color });
       BPF.drawImg(ctx, meta.icon, x + 34, y + 44, 130, 130, { noFallback: true });
       ui.text(ctx, '🎯 게임 방법', x + 190, y + 60, { size: 20, align: 'left', color: '#7b5cff' });
-      ui.wrap(ctx, meta.how, x + 190, y + 84, w - 230, { size: 25, lh: 36, weight: 'bold' });
+      ui.wrap(ctx, meta.how, x + 190, y + 84, w - 230, { size: 24, lh: 36, display: true });
       const rows = [['🎮 조작', meta.keys], ['🏆 목표', meta.goal], ['📖 교과서', meta.page]];
       let yy = y + 200;
       rows.forEach(r => {
         ui.round(ctx, x + 34, yy, w - 68, 44, 14, '#f3edff', '#c9b8ff', 2);
         ui.text(ctx, r[0], x + 54, yy + 23, { size: 18, align: 'left', color: '#3a2a6b' });
-        ui.text(ctx, r[1], x + 170, yy + 23, { size: 18, align: 'left', weight: 'normal' });
+        ui.text(ctx, r[1], x + 170, yy + 23, { size: 18, align: 'left', weight: 'normal', maxW: w - 220 });
         yy += 52;
       });
       const rw = Object.keys(meta.reward)[0];
@@ -243,8 +266,11 @@
       ui.text(ctx, `클리어 보상: 동물 육성 재료 「${RES_NAME[rw]}」 ${meta.reward[rw]}개 (A등급 이상 +1)`, x + 94, yy + 29, { size: 18, align: 'left', color: '#7a4a00' });
       const best = BPF.save.data.best[this.id];
       if (best.score) ui.text(ctx, `개인 최고: ${best.grade}등급 · ${best.points.toLocaleString()}점`, x + w - 40, y + 40, { size: 16, align: 'right', color: '#c2185b' });
-      if (ui.button(ctx, x + w / 2 - 250, y + h - 82, 280, 62, '시범 보고 연습하기 ▶', { color: '#47c46b', focus: true, size: 22 })) { this.afterIntro(); }
-      if (ui.button(ctx, x + w / 2 + 50, y + h - 82, 200, 62, '게임 선택', { color: '#8a7dff', size: 21 })) BPF.go('gamecenter');
+      const played = best.plays > 0;
+      if (this.ease) ui.pill(ctx, x + w / 2, y + h + 26, `도움 모드 ${this.ease}단계: 목표가 ${this.ease * 10}% 쉬워지고 시간이 ${this.ease * 10}% 늘어나요`, '#47c46b', { size: 17, h: 36 });
+      if (ui.button(ctx, x + 40, y + h - 82, 250, 62, played ? '시범·연습 하기' : '시범 보고 연습하기 ▶', { color: played ? '#3fb6d6' : '#47c46b', focus: !played, size: 21 })) this.afterIntro();
+      if (ui.button(ctx, x + 310, y + h - 82, 270, 62, '바로 실전! ▶', { color: played ? '#ff5fa0' : '#ffb648', focus: played, size: 22 })) this.startReal();
+      if (ui.button(ctx, x + w - 240, y + h - 82, 200, 62, '게임 선택', { color: '#8a7dff', size: 21 })) BPF.go('gamecenter');
     },
     // 게임 방법 다음, 시범 전에 보여 줄 큰 설명 카드(def.infoCard)가 있으면 먼저 보여 준다
     afterIntro() { if (this.def.infoCard) this.phase = 'info'; else this.restart('demo'); },
@@ -260,9 +286,10 @@
         ui.round(ctx, cx, cy, cw, ch, 18, ui.lighten(it.color, 0.85), it.color, 4);
         BPF.drawImg(ctx, it.img, cx + 12, cy + 30, 130, 130, { noFallback: true });
         if (it.img2) BPF.drawImg(ctx, it.img2, cx + 12, cy + 150, 130, 64, { noFallback: true });
-        ui.round(ctx, cx + 156, cy + 14, 120, 40, 14, it.color, '#3a2a6b', 3);
-        ui.text(ctx, it.name, cx + 216, cy + 34, { size: 22, color: '#fff', outline: '#3a2a6b' });
-        if (it.tag) ui.text(ctx, it.tag, cx + 290, cy + 34, { size: 15, align: 'left', color: '#5a4a8b' });
+        const lw = Math.min(cw - 170, Math.max(120, ui.measure(it.name, 22) + 36));
+        ui.round(ctx, cx + 156, cy + 14, lw, 40, 14, it.color, '#3a2a6b', 3);
+        ui.text(ctx, it.name, cx + 156 + lw / 2, cy + 34, { size: 22, maxW: lw - 16, color: '#fff', outline: '#3a2a6b' });
+        if (it.tag) ui.text(ctx, it.tag, cx + 166 + lw, cy + 34, { size: 16, align: 'left', maxW: cw - lw - 176, color: '#5a4a8b' });
         ui.fitWrap(ctx, it.desc, cx + 156, cy + 66, cw - 172, 146, { size: 18, lh: 27, weight: 'bold', color: '#2d2350' });
       });
       if (ui.button(ctx, x + w / 2 - 150, y + h - 72, 300, 58, '알겠어요! 시범 보기 ▶', { color: '#47c46b', focus: true, size: 22 })) this.restart('demo');
@@ -270,10 +297,13 @@
     drawDemo(ctx) {
       // 시범 설명은 내 캐릭터가 말풍선으로 해 준다
       this.g.avatar.line = '🎬 시범: ' + this.demoSay;
-      ui.round(ctx, 14, 680, 150, 32, 14, 'rgba(58,42,107,.9)', '#ffe14d', 2);
-      ui.text(ctx, '🎬 시범 중', 89, 697, { size: 16, color: '#fff' });
       // 손가락 포인터
       const p = this.ptr; if (!p) return;
+      // 시범 설명 말풍선: 손가락 가까이에 붙어 따라다닌다
+      { const tw = Math.min(520, ui.measure(this.demoSay, 20) + 44), lines = ui.measure(this.demoSay, 20) + 44 > 520 ? 2 : 1, bh = lines * 28 + 20;
+        const bx = BPF.clamp(p.x - tw / 2 + 20, 14, 1000 - tw), by = p.y > 430 ? Math.max(76, p.y - bh - 46) : Math.min(640, p.y + 96);
+        ui.round(ctx, bx, by + 5, tw, bh, 18, 'rgba(20,10,50,.3)'); ui.round(ctx, bx, by, tw, bh, 18, 'rgba(43,31,92,.95)', '#ffd84d', 3);
+        ui.wrap(ctx, this.demoSay, bx + tw / 2, by + 12, tw - 30, { size: 20, lh: 28, align: 'center', color: '#fff', display: true }); }
       const tap = p.tap > 0 ? 1 - p.tap / 0.25 : 0;
       if (p.tap > 0) { ctx.save(); ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = 5; ctx.globalAlpha = 1 - tap; ctx.beginPath(); ctx.arc(p.x, p.y, 14 + tap * 30, 0, 7); ctx.stroke(); ctx.restore(); }
       const fim = BPF.assets.get('demo_finger');
@@ -294,15 +324,13 @@
         I.vkeys.push({ x: k.x, y: k.y, w: k.w, h: k.h, code: k.code });
       });
     },
-    drawPracticeBar(ctx) {
-      ui.round(ctx, 14, 680, 210, 32, 14, 'rgba(46,138,58,.92)', '#fff', 2);
-      ui.text(ctx, '✏ 연습 중 (점수·보상 없음)', 119, 697, { size: 15, color: '#fff' });
-    },
     drawPause(ctx) {
       ctx.save(); ctx.fillStyle = 'rgba(20,12,45,.6)'; ctx.fillRect(0, 0, BPF.W, BPF.H); ctx.restore();
-      const x = 330, y = 170, w = 360, h = 420, pr = this.pausedFrom === 'practice';
+      const x = 330, y = 150, w = 360, h = 470, pr = this.pausedFrom === 'practice', st = BPF.save.data.settings;
       ui.panel(ctx, x, y, w, h, { title: '일시정지' });
-      if (ui.button(ctx, x + 50, y + 50, w - 100, 64, '계속하기', { color: '#47c46b', focus: true, size: 24 }) || I.confirm()) this.phase = this.pausedFrom || 'play';
+      if (ui.button(ctx, x + 50, y + 392, w - 100, 50, st.mute ? '🔇 소리 꺼짐' : '🔊 소리 켜짐', { color: st.mute ? '#b8b0c8' : '#ff8fb8', size: 19 })) { st.mute = !st.mute; BPF.save.write('settings'); }
+      
+      if (ui.button(ctx, x + 50, y + 50, w - 100, 64, '계속하기', { color: '#47c46b', focus: true, size: 24 }) || (I.confirm() && !I.consumed)) this.phase = this.pausedFrom || 'play';
       if (ui.button(ctx, x + 50, y + 135, w - 100, 64, pr ? '연습 처음부터' : '다시 시작', { color: '#ffb648', size: 24 })) this.restart(pr ? 'practice' : 'real');
       if (pr) { if (ui.button(ctx, x + 50, y + 220, w - 100, 64, '시범 다시 보기', { color: '#3fb6d6', size: 24 })) this.restart('demo'); }
       else if (ui.button(ctx, x + 50, y + 220, w - 100, 64, '마을로', { color: '#3fb6d6', size: 24 })) BPF.go('village');
