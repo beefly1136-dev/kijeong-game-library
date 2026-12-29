@@ -103,7 +103,7 @@
       const n = E.active(G).length; bg(HERO); veil(solo ? '' : 'dark');
       if (solo) swap('lobby', `<div class="title"><h1>${GAME.title}</h1><p>오른쪽 학생 기기로 직접 해 보세요.</p><p class="ais"></p></div>`);
       else { if (!last.qr) { const q = qrcode(0, 'M'); q.addData(HUB.link); q.make(); last.qr = q.createDataURL(8, 0); } swap('lobby', `<div class="lobby"><div class="title"><h1>${GAME.title}</h1><p id="ln"></p><p class="ais"></p><ul id="who" aria-label="들어온 학생"></ul></div><div class="qr"><img src="${last.qr}" alt="입장 QR 코드"><b>${room}</b><small>${esc(HUB.site)}</small></div></div>`); put('#ln', n ? `${n}명이 들어왔습니다` : '기기로 들어오세요'); $('#who').className = n > 40 ? 'xs' : n > 24 ? 'sm' : n > 12 ? 'md' : ''; put('#who', E.active(G).map(p => `<li>${esc(p.name)}</li>`).join('')); }
-      if (GAME.status) put('.ais', esc(GAME.status()));
+      if (GAME.status) put('.ais', esc(GAME.status()) + (GAME.link ? GAME.link() : ''));
     } else if (P === 'brief') return brief(key); else if (P === 'pdone') { bg(HERO); veil(''); swap('pd', line('이제 진짜입니다', GAME.real || '점수를 처음부터 다시 셉니다.')); } frame();
   }
   function brief(key) {

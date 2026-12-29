@@ -117,7 +117,7 @@
   const top = (x) => `<header class="mh"><b>${def.name}</b><span></span>${soundB()}${QR}${x || ''}</header>`, clear = () => { P.V = null; P.seq = -1; P.ui = {}; };
 
   /* 낱말의 뜻을 재는 AI. 판을 진행하는 기기에서만 불러온다. 모르는 말이 나오면 AI가 읽은 뒤에 판에 넘긴다. */
-  const AI = def.ai && role !== 'student' ? window.WordAI : null, aiLine = () => AI ? `<p class="hint ai ${AI.state}">${AI.text()}${AI.state === 'bad' ? ' <button data-a="ai">다시 불러오기</button>' : ''}</p>` : '';
+  const AI = def.ai && role !== 'student' ? window.WordAI : null, aiLine = () => AI ? `<p class="hint ai ${AI.state}">${AI.text()}${AI.state === 'bad' ? ' <button data-a="ai">다시 불러오기</button>' : ''} <button data-wai="1">${AI.linked() ? '제미나이 설정' : '제미나이 연결'}</button></p>` : '';
   if (AI) { AI.on = () => { const e = $('.menu .ai'); if (e) e.outerHTML = aiLine(); }; AI.load(); acts.ai = () => { AI.load(); AI.on(); }; }
   const play1 = (T, i, a, then) => { const w = AI && def.pre(T, i, a), q = T.seq; if (!w) return then(T.act(i, a)); AI.learn(w).then(() => { if (T.seq !== q || T.over) return; const ok = T.act(i, a); T.S.miss = ok ? null : w[0]; T.rev++; then(ok); }); };
 
