@@ -1,6 +1,7 @@
 /* 유사도 AI: 낱말의 뜻을 숫자 묶음으로 바꾸는 작은 언어 모델(e5-small-korean, MIT)을 낱말 놀이에 맞게 다시 가르쳐 이 기기 안에서 바로 돌린다.
-   바깥 서비스에 아무것도 보내지 않는다. 별도 작업자(Worker)에서 돌아 화면이 멈추지 않는다.
-   Words.learn에 결과를 넘기면 그다음부터 Words.sim이 이 뜻을 쓴다. */
+   이 모델은 바깥 서비스에 아무것도 보내지 않는다. 별도 작업자(Worker)에서 돌아 화면이 멈추지 않는다.
+   Words.learn에 결과를 넘기면 그다음부터 Words.sim이 이 뜻을 쓴다.
+   LIVE에 중간 서버(servers/word-live) 주소가 있으면, 점수표에 없는 짝은 먼저 제미나이에게 묻는다. 늦거나, 오류가 나거나, 사용량이 다 차면 저절로 이 기기의 모델로 잰다. */
 (function (root) {
   'use strict';
   function build(buf) {
@@ -44,13 +45,22 @@
   /* 화면 쪽 */
   const here = document.currentScript.src, VER = { v: '5d7eb561', n: 24977632 }, A = root.WordAI = { state: 'off', pct: 0, on: () => {}, load, learn }; let W = null, id = 0, boot = null; const Q = new Map();
   function load() {
+    hello();
     return boot || (boot = new Promise(res => {
       const fail = () => { if (A.state === 'ok') return; A.state = 'bad'; boot = null; for (const f of Q.values()) f(false); Q.clear(); A.on(); res(false); }; A.state = 'load'; A.pct = 0;
       try { W = new Worker(here); } catch (_) { return fail(); } W.onerror = fail;
       W.onmessage = e => { const m = e.data; if (m.p != null) { A.pct = m.p; A.on(); } else if (m.bad) fail(); else if (m.ok) { A.state = 'ok'; A.on(); res(true); } else if (Q.has(m.id)) { const f = Q.get(m.id); Q.delete(m.id); f(m.v); } }; W.postMessage({ url: new URL('word-ai.bin?v=' + VER.v, here).href, size: VER.n });
     }));
   }
-  /* 모르는 낱말을 읽어 Words에 가르친다. 끝나면 true, AI를 쓸 수 없으면 false */
-  A.text = () => A.state === 'ok' ? '유사도 AI가 준비되었습니다. 어떤 말이든 잴 수 있습니다.' : A.state === 'bad' ? '유사도 AI를 불러오지 못했습니다. 사전에 있는 낱말만 잴 수 있습니다.' : `유사도 AI를 준비하는 중입니다${A.pct ? `. ${A.pct}%` : ''}`;
-  function learn(ws) { if (ws.length === 2 && root.Words.table(ws[1], ws[0]) != null) return Promise.resolve(true); const u = [...new Set(ws)].filter(w => w && !root.Words.knows(w)); if (!u.length) return Promise.resolve(true); return load().then(ok => ok && new Promise(res => { const k = ++id; Q.set(k, v => { if (v) u.forEach((w, i) => root.Words.learn(w, v[i])); res(!!v); }); W.postMessage({ id: k, w: u }); setTimeout(() => { if (Q.has(k)) { Q.delete(k); res(false); } }, 20000); })); }
+  /* 제미나이에게 묻기. 거의 동시에 들어온 낱말은 한 번에 모아 묻는다. ask는 점수를 받으면 true, 못 받으면 false를 돌려주고 절대 멈춰 있지 않는다 */
+  const LIVE = root.WORD_LIVE || '', LATE = 3500, rest = { quota: 120000, key: 600000, site: 600000, many: 30000 }; let until = LIVE ? 0 : Infinity, miss = 0; const box = new Map(), sent = new Map();
+  const post = (a, w) => { const c = new AbortController(), t = setTimeout(() => c.abort(), LATE); return fetch(LIVE, { method: 'POST', body: JSON.stringify({ a, w }), signal: c.signal }).then(r => r.json()).catch(() => ({ why: 'slow' })).then(r => { clearTimeout(t); if (r.s) { miss = 0; for (const x in r.s) if (w.includes(x) && r.s[x] >= 0 && r.s[x] < 100) root.Words.live(a, x, Math.round(r.s[x])); } else { miss++; until = Date.now() + (rest[r.why] || (miss > 1 ? 30000 : 0)); A.on(); } }); };
+  const flush = a => { const w = [...box.get(a).w], done = box.get(a).done; box.delete(a); const P = []; for (let i = 0; i < w.length; i += 20) P.push(post(a, w.slice(i, i + 20))); Promise.all(P).then(done); };
+  function ask(a, w) { if (Date.now() < until || !/^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9]{1,12}$/.test(w)) return Promise.resolve(false); const k = a + ' ' + w; if (sent.has(k)) return sent.get(k); let b = box.get(a); if (!b) { b = { w: new Set() }; b.p = new Promise(r => { b.done = r; }); box.set(a, b); setTimeout(flush, 120, a); } b.w.add(w); const p = b.p.then(() => { sent.delete(k); return root.Words.live(a, w) != null; }); sent.set(k, p); return p; }
+  /* 켤 때 한 번, 중간 서버가 준비되었는지 본다. 사용량은 쓰지 않는다 */
+  const hello = () => { if (!LIVE || A.live != null) return; A.live = false; const c = new AbortController(); setTimeout(() => c.abort(), 6000); fetch(LIVE, { signal: c.signal }).then(r => r.json()).then(r => { A.live = !!r.ok; if (!r.ok) until = Date.now() + rest.key; A.on(); }).catch(() => { until = Date.now() + 30000; }); };
+  /* 낱말을 잴 수 있게 한다: 점수표, 제미나이, 이 기기의 모델 차례로. 끝나면 true, 아무것도 쓸 수 없으면 false. ws는 [적은 낱말, 정답] */
+  A.text = () => A.live && Date.now() >= until ? '제미나이가 실시간으로 유사도를 잽니다. 연결이 안 되면 게임 안의 AI가 이어서 잽니다.' : A.state === 'ok' ? '유사도 AI가 준비되었습니다. 어떤 말이든 잴 수 있습니다.' : A.state === 'bad' ? '유사도 AI를 불러오지 못했습니다. 사전에 있는 낱말만 잴 수 있습니다.' : `유사도 AI를 준비하는 중입니다${A.pct ? `. ${A.pct}%` : ''}`;
+  function learn(ws) { const [w, a] = ws; if (ws.length === 2 && w && a && w !== a) { if (root.Words.table(a, w) != null || root.Words.live(a, w) != null) return Promise.resolve(true); if (Date.now() >= until) return ask(a, w).then(ok => ok || local(ws)); } return local(ws); }
+  function local(ws) { const u = [...new Set(ws)].filter(w => w && !root.Words.knows(w)); if (!u.length) return Promise.resolve(true); return load().then(ok => ok && new Promise(res => { const k = ++id; Q.set(k, v => { if (v) u.forEach((w, i) => root.Words.learn(w, v[i])); res(!!v); }); W.postMessage({ id: k, w: u }); setTimeout(() => { if (Q.has(k)) { Q.delete(k); res(false); } }, 20000); })); }
 })(typeof window !== 'undefined' ? window : globalThis);
