@@ -25,15 +25,15 @@
   /* ---------- 판 하나를 그리는 화면 ----------
      V 받은 상태, ui 이 기기에서만 쓰는 고르는 중인 값. ui는 단계가 바뀌면 비운다. */
   const P = { V: null, ui: {}, seq: -1, at: 0, act: null, again: null, tail: null };
-  function U() { const V = P.V, v = V.v; return { me: V.me, n: V.n, k: V.k, can: V.mine && !V.paused, wait: V.wait, ui: P.ui, v, esc, nm: i => V.seats[i] ? esc(V.seats[i].n) : '', seat: i => V.seats[i], act: P.act }; }
+  function U() { const V = P.V, v = V.v; return { me: V.me, n: V.n, k: V.k, can: V.mine && !V.paused && !(def.table && P.sent === V.seq), sent: P.sent === V.seq, df: i => DF[i] ? DF[i].h : '', wait: V.wait, ui: P.ui, v, esc, nm: i => V.seats[i] ? esc(V.seats[i].n) : '', seat: i => V.seats[i], act: P.act }; }
   const left = () => { const V = P.V; return !V || V.paused ? V ? V.left : 0 : Math.max(0, V.left - (now() - P.at)); }, clock = ms => { const s = Math.ceil(ms / 1000); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
   function show(V) {
-    const o = P.V; P.V = V; P.at = now(); const sameQ = o && (def.keep || def.kind === 'race') && JSON.stringify(o.v.q || o.v.C || o.v.grid || 0) === JSON.stringify(V.v.q || V.v.C || V.v.grid || 0);
+    const o = P.V; P.V = V; P.at = now(); if (V.over || V.mine) P.sent = -1; const sameQ = o && (def.keep || def.kind === 'race') && JSON.stringify(o.v.q || o.v.C || o.v.grid || 0) === JSON.stringify(V.v.q || V.v.C || V.v.grid || 0);
     if (V.seq !== P.seq) { P.seq = V.seq; if (!sameQ) P.ui = {}; } if (o && o.v && V.v.lock) V.v.lockAt = now() + V.v.lock;
     const rang = V.fx && o && (!o.fx || o.fx[1] !== V.fx[1]) && FXS.play(V.fx[0]); score(o, V);
     if (rang && !V.over) ; else if (V.over && !(o && o.over)) FX[V.me >= 0 && V.over[0].includes(V.me) ? 'good' : 'pop'](); else if (V.big && (!o || !o.big || o.big.h !== V.big.h)) FX[V.big.tone === 'good' ? 'good' : V.big.tone === 'bad' ? 'bad' : 'pop'](); else if (V.mine && !V.show && !(o && o.mine && o.seq === V.seq)) FX.turn(); draw();
   }
-  function shell() { $('#app').innerHTML = `<div class="table${def.table ? ' poker' : ''}"><header id="hd"></header><div id="bar"><i></i></div><ul id="seats"></ul><div id="note" aria-live="polite"></div><div class="frame"><div id="bd" class="bd"></div></div><form id="ty" hidden><label><span></span><input autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="11"></label><button class="go"></button><p role="alert"></p></form><div id="tail"></div></div><div id="pop" aria-hidden="true"></div>`; $('#ty').onsubmit = say; }
+  function shell() { $('#app').innerHTML = `<div class="table${def.table ? ' poker' : ''}"><header id="hd"></header><div id="bar"><i></i></div><ul id="seats"></ul><div id="note" aria-live="polite"></div><div class="frame"><div id="bd" class="bd${def.table ? ' pkr' : ''}"></div></div><form id="ty" hidden><label><span></span><input autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="11"></label><button class="go"></button><p role="alert"></p></form><div id="tail"></div></div><div id="pop" aria-hidden="true"></div>`; $('#ty').onsubmit = say; }
   /* 자리마다 점수, 벌점, 승, 선을 한눈에 가려 보이는 표로 바꾼다. 점수가 바뀌면 바뀐 만큼이 그 자리에서 떠오른다. */
   const NUMS = [[/^벌점 (−?-?\d+)$/, '벌점', 'bad'], [/^(−?-?\d+)점(?: \(.+\))?$/, '점', 'pt'], [/^(\d+)승$/, '승', 'pt'], [/^(\d+)문제$/, '문제', 'pt'], [/^(\d+)칸$/, '칸', 'pt'], [/^크레딧 (−?-?\d+)$/, '크레딧', 'cr'], [/^목숨 (\d+)$/, '목숨', 'pt'], [/^칩 (\d+)$/, '칩', 'cr']], num = t => { for (const p of String(t).split(', ')) for (const [r, n, c] of NUMS) { const m = r.exec(p); if (m) return [+m[1].replace('−', '-'), n, c]; } return null; };
   const tags = t => String(t).split(', ').map(p => { const m = num(p); if (m) return `<em class="mk ${m[2]}">${m[2] === 'bad' || m[2] === 'cr' ? `<i>${m[1]}</i>${m[0]}` : `${String(m[0]).replace('-', '−')}<i>${m[1]}</i>`}</em>`; if (p === '선' || p === '선공' || p === '출제자') return `<em class="mk lead">${p}</em>`; return p ? `<em class="mt${/탈락|패배|오답/.test(p) ? ' out' : /위$|생존/.test(p) ? ' win' : ''}">${esc(p).replace(/-(\d)/g, '−$1')}</em>` : ''; }).join('');
@@ -52,7 +52,7 @@
   function fit() {
     const e = $('#bd'); if (!e || !P.V) return; const fr = e.parentElement, st = e.style; if (!WIDE.matches) { st.zoom = st.minHeight = ''; st.removeProperty('--pf'); return; }
     const top = fr.getBoundingClientRect().top + scrollY, room = innerHeight - top - 10, pk = e.querySelector('.pk'), hold = e.querySelector('.fence,.symb'), hi = () => fr.getBoundingClientRect().height;
-    if (pk) { st.zoom = ''; st.minHeight = '0'; st.setProperty('--pf', '0px'); const o = Math.ceil(document.documentElement.scrollHeight - innerHeight); if (o > 0) st.setProperty('--pf', Math.min(o, innerHeight * .3) + 'px'); return; }
+    if (pk) { /* 탁자의 크기는 창 크기가 바뀔 때만 다시 잡는다. 단추가 바뀔 때마다 커졌다 작아지면 카드와 칩이 흔들린다 */ const key = innerWidth + 'x' + innerHeight; if (!P.pf || P.pf[0] !== key) { P.pf = [key, 0]; st.zoom = ''; st.minHeight = '0'; } if (st.getPropertyValue('--pf') !== P.pf[1] + 'px') st.setProperty('--pf', P.pf[1] + 'px'); const o = Math.ceil(document.documentElement.scrollHeight - innerHeight); if (o > 0 && P.pf[1] < innerHeight * .3) { P.pf[1] = Math.min(P.pf[1] + o, innerHeight * .3); st.setProperty('--pf', P.pf[1] + 'px'); } return; }
     st.minHeight = '0'; let z = 1; st.zoom = 1; if (!hold) for (let i = 0; i < 6 && hi() > room + 1 && z > .55; i++) { z = Math.max(.55, z * Math.min(.985, (room / hi()) ** .8)); st.zoom = z; } const pad = fr.clientHeight ? parseFloat(getComputedStyle(fr).paddingTop) * 2 : 18; if (hi() < room) st.minHeight = (room - pad) / z + 'px';
   }
   /* 확대·축소한 판의 자리: 옛 브라우저는 줄이기 전의 값을 돌려주므로 바로잡는다 */
@@ -69,7 +69,7 @@
   document.addEventListener('click', e => {
     if (e.target.id === 'sheet') return sheet(''); const b = e.target.closest('[data-a],[data-do],[data-ui],[data-pt]'); if (!b || b.disabled) return;
     if (b.dataset.a) { FX.tap(); if (acts[b.dataset.a]) acts[b.dataset.a](b.dataset.v, b); return; } if (!P.V || P.V.over || !b.closest('#bd')) return;
-    if (b.dataset.do) { if (P.V.mine && !P.V.paused) { FX.tap(); P.act(JSON.parse(b.dataset.do)); } return; }
+    if (b.dataset.do) { if (P.V.mine && !P.V.paused) { const q = P.V.seq; if (def.table) { if (P.sent === q || now() - (P.sentAt || -1e4) < 400) return; P.sent = q; P.sentAt = now(); setTimeout(() => { if (P.sent === q && P.V && P.V.seq === q) { P.sent = -1; draw(); } }, 2500); } FX.tap(); P.act(JSON.parse(b.dataset.do)); if (def.table && P.V && P.V.seq === q) draw(); } return; } /* 포커 게임: 빨리 두 번 눌러도 한 번만 낸다 */
     const u = U(); if (b.dataset.pt) { const r = spot(b), n = +b.dataset.n, vb = b.viewBox.baseVal, s = Math.min(r.width / vb.width, r.height / vb.height), x = Math.round((e.clientX - r.left - (r.width - vb.width * s) / 2) / s + vb.x), y = Math.round((e.clientY - r.top - (r.height - vb.height * s) / 2) / s + vb.y); if (x >= 0 && y >= 0 && x < n && y < n && def.tap[b.dataset.pt]) def.tap[b.dataset.pt](u, `${x},${y}`); }
     else { const f = (def.tap || {})[b.dataset.ui] || gen[b.dataset.ui]; if (!f) return; f(u, b.dataset.v); } FX.tap(); draw();
   });
@@ -114,7 +114,7 @@
   Object.assign(acts, { size: v => { set.size = +v; keepSet(); menu(); }, opt: v => { const [k, i] = v.split('|'), x = def.opts.find(x => x.k === k); set.o[k] = x.v[+i][0]; keepSet(); menu(); } });
   const setO = () => Object.fromEntries((def.opts || []).map(x => [x.k, optv(x)])), seenB = new Set(); /* 이번에 끝까지 본 설명 */
   const table = seats => { const o = {}; for (const x of def.opts || []) o[x.k] = x.many && seats.length === 1 ? undefined : optv(x); return new DP.Table(def.id, seats, o, Math.random, now); };
-  const top = (x) => `<header class="mh"><b>${def.name}</b><span></span>${soundB()}${QR}${x || ''}</header>`, clear = () => { P.V = null; P.seq = -1; P.ui = {}; };
+  const top = (x) => `<header class="mh"><b>${def.name}</b><span></span>${soundB()}${QR}${x || ''}</header>`, clear = () => { P.V = null; P.seq = -1; P.sent = -1; P.ui = {}; };
 
   /* 낱말의 뜻을 재는 AI. 판을 진행하는 기기에서만 불러온다. 모르는 말이 나오면 AI가 읽은 뒤에 판에 넘긴다. */
   const AI = def.ai && role !== 'student' ? window.WordAI : null, aiLine = () => AI ? `<p class="hint ai ${AI.state}">${AI.text()}${AI.state === 'bad' ? ' <button data-a="ai">다시 불러오기</button>' : ''} <button data-wai="1">${AI.linked() ? '제미나이 설정' : '제미나이 연결'}</button></p>` : '';

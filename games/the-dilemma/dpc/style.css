@@ -77,3 +77,6 @@
 @media(max-width:600px){.smb:has(+.step){width:min(100%,calc(100dvh - 560px));min-width:210px;margin-inline:auto}}
 /* 대칭 퍼즐 설명: 세로, 가로, 대각선 */
 .fold3{display:flex;gap:70px;align-items:end;justify-content:center}.fold3>div{display:grid;justify-items:center;gap:20px}.fold3 b{font:900 40px/1 var(--dsp);color:#FFE3A0}
+.hs3.five{gap:18px}.hs3.five .plq2{min-width:172px;padding:26px 16px}.hs3.five .plq2 b{font-size:78px}.hs3.five .lst{margin-left:44px;position:relative}.hs3.five .lst::before{content:'…';position:absolute;left:-46px;top:50%;translate:0 -70%;font:900 46px/1 var(--dsp);color:#D4AA5B}
+.slv li em{margin-left:auto;padding-left:8px;font:900 1.2em/1 var(--dsp);color:#FFE3A0;font-style:normal}
+.slv li span{min-width:0;overflow:hidden;text-overflow:ellipsis}.slv li em{flex:none}.slv ol.many{gap:3px 5px}.slv .many li{font-size:15px;line-height:22px;height:22px;box-sizing:border-box;padding:0 7px;gap:6px}.slv .many li i{font-size:18px;min-width:20px}.slv .many li em{font-size:16px;padding-left:2px}.slv p{margin:8px 0 0;font-size:16px;color:var(--soft)}

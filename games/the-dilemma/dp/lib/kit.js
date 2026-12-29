@@ -10,6 +10,8 @@
   /* 바뀐 곳만 고쳐 그린다. 통째로 다시 그리면 움직임이 끊기고 깜빡인다. data-k가 있으면 같은 물건으로 보고 짝을 맞춘다. */
   function sync(a, b) {
     const key = n => n.nodeType === 1 ? n.getAttribute('data-k') : null, by = {}, free = []; for (const n of a.childNodes) if (key(n)) by[key(n)] = n; else free.push(n);
+    /* 없어질 것부터 뺀다. 남겨 두면 그 뒤의 것들이 모두 자리를 옮긴 셈이 되어, 카드가 덱에서 다시 날아온다 */
+    const next = {}; for (const n of b.childNodes) if (key(n)) next[key(n)] = n.nodeName; for (const k in by) if (next[k] !== by[k].nodeName) { by[k].remove(); delete by[k]; }
     let ref = a.firstChild; const used = new Set();
     for (const n of [...b.childNodes]) {
       const k = key(n); let c = k ? by[k] : free.shift(); if (c && (c.nodeType !== n.nodeType || c.nodeName !== n.nodeName)) c = null;
