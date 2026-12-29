@@ -965,6 +965,15 @@ svg.arrow path{stroke-linecap:butt;stroke-linejoin:miter;filter:none;stroke-widt
 .quiz .rowBtns{justify-content:flex-end}
 .wn{width:min(420px,88vw);padding:12px 16px;text-align:left;position:relative;z-index:101}
 .wn p{margin:6px 0;line-height:1.5;color:#f3e6c6}.wn .wa b{color:#7dff9a}.wn .we{font-size:14px;color:#d9cba8}
+.wn.ok{box-shadow:inset 4px 0 0 #4fd27a}.wn.no{box-shadow:inset 4px 0 0 #ff6b5a}
+.wn .mk{font-size:12px;padding:1px 6px;margin-right:4px}.wn .mk.ok{background:#1f5a32;color:#a8ffc4}.wn .mk.no{background:#6a1f1a;color:#ffc2b8}
+.wn .wo{margin:4px 0 6px;padding-left:22px;font-size:14px;color:#d9cba8;line-height:1.55}.wn .wo li.right{color:#7dff9a;font-weight:700}
+.wn .wp{margin:6px 0;padding-left:18px;font-size:14px;color:#d9cba8;line-height:1.6}.wn .wp b{color:#ffd34d}
+@media (max-width:560px){ [data-bank] span,.tbtn .tl{display:none} .tbtn{white-space:nowrap} }
+.tbtn .tl{font-style:normal}
+.qTabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.qTab{font:inherit;font-size:13px;padding:4px 10px;background:#2a2433;color:#f3e6c6;border:0;box-shadow:inset 0 0 0 2px #5a4a6a;cursor:pointer}
+.qTab.on{background:#ffd34d;color:#2a1a08;box-shadow:inset 0 0 0 2px #fff4c0}.qTab:hover{box-shadow:inset 0 0 0 2px #fff}
 .endBtns{justify-content:center;margin-top:4px}
 @media (max-width:760px),(max-height:560px){
   .quiz{gap:12px;padding:12px}.qCard{--cw:96px}.qOpts{gap:6px}.qOpt{padding:6px 8px}.qMain{gap:7px}
@@ -1052,7 +1061,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <!-- 지도 -->
 <section id="map" class="screen">
   <div class="scene bg-map"></div>
-  <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="mapInfo"></span><button class="tbtn" id="homeBtn" aria-label="저장하고 처음 화면으로" title="저장하고 처음 화면으로"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></button><button class="tbtn" data-snd aria-label="소리 설정" title="소리 설정 (M: 끄기·켜기)"></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-note aria-label="기술 퀴즈 오답 노트" title="기술 퀴즈 · 오답 노트"></button><button class="tbtn" data-codex aria-label="몬스터 도감"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zm18 0h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg></button><button class="tbtn" data-deck></button></div>
+  <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="mapInfo"></span><button class="tbtn" id="homeBtn" aria-label="저장하고 처음 화면으로" title="저장하고 처음 화면으로"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></button><button class="tbtn" data-snd aria-label="소리 설정" title="소리 설정 (M: 끄기·켜기)"></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-bank hidden aria-label="문제 은행" title="수업 모드 · 게임에 나오는 모든 문제를 분야별로 봐요"></button><button class="tbtn" data-note aria-label="지금까지 푼 문제" title="기술 퀴즈 · 지금까지 푼 문제와 오답 노트"></button><button class="tbtn" data-codex aria-label="몬스터 도감"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zm18 0h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg></button><button class="tbtn" data-deck></button></div>
   <div class="relics" id="mapRelics"></div>
   <div class="mapBanner" id="mapBanner" hidden></div>
   <div class="mapArea" id="mapArea"></div>
@@ -1062,7 +1071,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <!-- 전투 -->
 <section id="battle" class="screen">
   <div class="scene" id="battleBg"></div>
-  <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="battleInfo"></span><button class="tbtn" data-snd aria-label="소리 설정" title="소리 설정 (M: 끄기·켜기)"></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-deck></button></div>
+  <div class="topbar"><span class="logo">테크 아르카나</span><span class="tmid" id="battleInfo"></span><button class="tbtn" data-snd aria-label="소리 설정" title="소리 설정 (M: 끄기·켜기)"></button><button class="tbtn fs" data-fs aria-label="전체화면" title="전체화면 (F)"></button><button class="tbtn" data-note aria-label="지금까지 푼 문제" title="기술 퀴즈 · 지금까지 푼 문제와 오답 노트"></button><button class="tbtn" data-deck></button></div>
   <div class="side left"><div class="hero panel" id="heroPanel"></div></div>
   <div class="side right"><div class="piles panel" id="piles"></div></div>
   <div class="hint panel" id="hint"></div>
@@ -1099,7 +1108,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <!-- 결과 -->
 <section id="end" class="screen">
   <div class="scene" id="endBg"></div>
-  <div class="mid"><div class="endSpr" id="endSpr"></div><h2 id="endTitle"></h2><p id="endText"></p><div class="endStats panel" id="endStats"></div><div class="rowBtns endBtns"><button class="btn ghost" id="reportBtn">탐험 보고서</button><button class="btn ghost" id="learnBtn">학습 결과</button><button class="btn ghost" id="noteBtn">오답 노트</button><button class="btn" id="againBtn">다시 탐험하기</button><button class="btn" id="retryBtn" hidden>지역 처음부터 다시</button></div></div>
+  <div class="mid"><div class="endSpr" id="endSpr"></div><h2 id="endTitle"></h2><p id="endText"></p><div class="endStats panel" id="endStats"></div><div class="rowBtns endBtns"><button class="btn ghost" id="reportBtn">탐험 보고서</button><button class="btn ghost" id="learnBtn">학습 결과</button><button class="btn ghost" id="noteBtn">푼 문제</button><button class="btn" id="againBtn">다시 탐험하기</button><button class="btn" id="retryBtn" hidden>지역 처음부터 다시</button></div></div>
 </section>
 
 <div class="overlay" id="reward"></div>
@@ -1147,7 +1156,7 @@ const A = {
 };
 // 실제로 있는 그림 목록(design/make-manifest.py가 채워요). 없는 그림은 아예 요청하지 않아서
 // 화면을 다시 그릴 때마다 실패한 요청이 쌓이며 느려지던 문제를 막아요.
-const HAVE = new Set(/*ASSETS*/["assets/bg/base.webp", "assets/bg/camp.webp", "assets/bg/dump.webp", "assets/bg/end1.webp", "assets/bg/end2.webp", "assets/bg/end3.webp", "assets/bg/end4.webp", "assets/bg/end5.webp", "assets/bg/explore.webp", "assets/bg/factory.webp", "assets/bg/factory2.webp", "assets/bg/factory3.webp", "assets/bg/farm.webp", "assets/bg/farm2.webp", "assets/bg/farm3.webp", "assets/bg/map-factory.webp", "assets/bg/map-farm.webp", "assets/bg/map-net.webp", "assets/bg/map-road.webp", "assets/bg/map-site.webp", "assets/bg/map.webp", "assets/bg/net.webp", "assets/bg/net2.webp", "assets/bg/net3.webp", "assets/bg/plant.webp", "assets/bg/road.webp", "assets/bg/road2.webp", "assets/bg/road3.webp", "assets/bg/site.webp", "assets/bg/site2.webp", "assets/bg/site3.webp", "assets/bg/title.webp", "assets/bg/tower.webp", "assets/cards/analyze.webp", "assets/cards/bash.webp", "assets/cards/blueprint.webp", "assets/cards/boost.webp", "assets/cards/brainstorm.webp", "assets/cards/conveyor.webp", "assets/cards/copy.webp", "assets/cards/crane.webp", "assets/cards/defend.webp", "assets/cards/drone.webp", "assets/cards/finisher.webp", "assets/cards/firewall.webp", "assets/cards/focus.webp", "assets/cards/fx_algae.webp", "assets/cards/fx_angler.webp", "assets/cards/fx_boss.webp", "assets/cards/fx_bot.webp", "assets/cards/fx_concrete.webp", "assets/cards/fx_core.webp", "assets/cards/fx_drought.webp", "assets/cards/fx_fake.webp", "assets/cards/fx_gear.webp", "assets/cards/fx_ice.webp", "assets/cards/fx_jam.webp", "assets/cards/fx_mimic.webp", "assets/cards/fx_mold.webp", "assets/cards/fx_noise.webp", "assets/cards/fx_overheat.webp", "assets/cards/fx_pest.webp", "assets/cards/fx_pipe.webp", "assets/cards/fx_plastic.webp", "assets/cards/fx_sinkhole.webp", "assets/cards/fx_smoke.webp", "assets/cards/fx_tire.webp", "assets/cards/fx_titan.webp", "assets/cards/fx_virus.webp", "assets/cards/heavy.webp", "assets/cards/machine.webp", "assets/cards/overload.webp", "assets/cards/plan.webp", "assets/cards/prepare.webp", "assets/cards/reboot.webp", "assets/cards/recharge.webp", "assets/cards/recycle.webp", "assets/cards/repair.webp", "assets/cards/scatter.webp", "assets/cards/seek.webp", "assets/cards/shieldbash.webp", "assets/cards/smartfarm.webp", "assets/cards/strike.webp", "assets/cards/swap.webp", "assets/cards/sweep.webp", "assets/cards/tuneup.webp", "assets/cards/twin.webp", "assets/cards/vaccine.webp", "assets/cards/wall.webp", "assets/heroes/bio-full.webp", "assets/heroes/bio-portrait.webp", "assets/heroes/cons-full.webp", "assets/heroes/cons-portrait.webp", "assets/heroes/ict-full.webp", "assets/heroes/ict-portrait.webp", "assets/heroes/manu-full.webp", "assets/heroes/manu-portrait.webp", "assets/heroes/tran-full.webp", "assets/heroes/tran-portrait.webp", "assets/monsters/algae.webp", "assets/monsters/angler.webp", "assets/monsters/boss.webp", "assets/monsters/bot.webp", "assets/monsters/concrete.webp", "assets/monsters/core.webp", "assets/monsters/drought.webp", "assets/monsters/fake.webp", "assets/monsters/gear.webp", "assets/monsters/ice.webp", "assets/monsters/jam.webp", "assets/monsters/mimic.webp", "assets/monsters/mold.webp", "assets/monsters/noise.webp", "assets/monsters/overheat.webp", "assets/monsters/pest.webp", "assets/monsters/pipe.webp", "assets/monsters/plastic.webp", "assets/monsters/sinkhole.webp", "assets/monsters/smoke.webp", "assets/monsters/tire.webp", "assets/monsters/titan.webp", "assets/monsters/virus.webp", "assets/ui/aim-head-lock.webp", "assets/ui/aim-head.webp", "assets/ui/aim-seg-lock.webp", "assets/ui/aim-seg.webp", "assets/ui/btn-dark.webp", "assets/ui/btn-endturn.webp", "assets/ui/btn-gold.webp", "assets/ui/campfire.webp", "assets/ui/card-back.webp", "assets/ui/card-frame-attack.webp", "assets/ui/card-frame-power.webp", "assets/ui/card-frame-skill.webp", "assets/ui/chibi-bio.webp", "assets/ui/chibi-cons.webp", "assets/ui/chibi-ict.webp", "assets/ui/chibi-manu.webp", "assets/ui/chibi-tran.webp", "assets/ui/energy-orb.webp", "assets/ui/event-bridge.webp", "assets/ui/event-conveyor.webp", "assets/ui/event-garage.webp", "assets/ui/event-lab.webp", "assets/ui/event-phish.webp", "assets/ui/event-printer.webp", "assets/ui/event-solar.webp", "assets/ui/event-supply.webp", "assets/ui/event-well.webp", "assets/ui/hpbar-frame.webp", "assets/ui/icon-auto.webp", "assets/ui/icon-bolt.webp", "assets/ui/icon-compass.webp", "assets/ui/icon-crown.webp", "assets/ui/icon-deck.webp", "assets/ui/icon-discard.webp", "assets/ui/icon-exhaust.webp", "assets/ui/icon-heart.webp", "assets/ui/icon-horn.webp", "assets/ui/icon-shield.webp", "assets/ui/icon-skull.webp", "assets/ui/icon-str.webp", "assets/ui/icon-sword.webp", "assets/ui/icon-vuln.webp", "assets/ui/icon-weak.webp", "assets/ui/merchant.webp", "assets/ui/node-battle.webp", "assets/ui/node-boss.webp", "assets/ui/node-camp.webp", "assets/ui/node-design.webp", "assets/ui/node-elite.webp", "assets/ui/node-explore.webp", "assets/ui/node-shop.webp", "assets/ui/node-track-factory.webp", "assets/ui/node-track-farm.webp", "assets/ui/node-track-net.webp", "assets/ui/node-track-road.webp", "assets/ui/node-track-site.webp", "assets/ui/pack-rare.webp", "assets/ui/pack.webp", "assets/ui/panel.webp", "assets/ui/relic-backpack.webp", "assets/ui/relic-battery.webp", "assets/ui/relic-crystal.webp", "assets/ui/relic-dna.webp", "assets/ui/relic-goggles.webp", "assets/ui/relic-hbeam.webp", "assets/ui/relic-helmet.webp", "assets/ui/relic-magnet.webp", "assets/ui/relic-oil.webp", "assets/ui/relic-solar.webp", "assets/ui/relic-wheel.webp", "assets/ui/relic-wrench.webp", "assets/ui/supply-box.webp"]/*/ASSETS*/);
+const HAVE = new Set(/*ASSETS*/["assets/bg/base.webp", "assets/bg/camp.webp", "assets/bg/dump.webp", "assets/bg/end1.webp", "assets/bg/end2.webp", "assets/bg/end3.webp", "assets/bg/end4.webp", "assets/bg/end5.webp", "assets/bg/explore.webp", "assets/bg/factory.webp", "assets/bg/factory2.webp", "assets/bg/factory3.webp", "assets/bg/farm.webp", "assets/bg/farm2.webp", "assets/bg/farm3.webp", "assets/bg/map-factory.webp", "assets/bg/map-farm.webp", "assets/bg/map-net.webp", "assets/bg/map-site.webp", "assets/bg/map.webp", "assets/bg/net.webp", "assets/bg/net2.webp", "assets/bg/net3.webp", "assets/bg/plant.webp", "assets/bg/road.webp", "assets/bg/road2.webp", "assets/bg/road3.webp", "assets/bg/site.webp", "assets/bg/site2.webp", "assets/bg/site3.webp", "assets/bg/title.webp", "assets/bg/tower.webp", "assets/cards/analyze.webp", "assets/cards/bash.webp", "assets/cards/blueprint.webp", "assets/cards/boost.webp", "assets/cards/brainstorm.webp", "assets/cards/conveyor.webp", "assets/cards/copy.webp", "assets/cards/crane.webp", "assets/cards/defend.webp", "assets/cards/drone.webp", "assets/cards/finisher.webp", "assets/cards/firewall.webp", "assets/cards/focus.webp", "assets/cards/fx_algae.webp", "assets/cards/fx_angler.webp", "assets/cards/fx_boss.webp", "assets/cards/fx_bot.webp", "assets/cards/fx_concrete.webp", "assets/cards/fx_core.webp", "assets/cards/fx_drought.webp", "assets/cards/fx_fake.webp", "assets/cards/fx_gear.webp", "assets/cards/fx_ice.webp", "assets/cards/fx_jam.webp", "assets/cards/fx_mimic.webp", "assets/cards/fx_mold.webp", "assets/cards/fx_noise.webp", "assets/cards/fx_overheat.webp", "assets/cards/fx_pest.webp", "assets/cards/fx_pipe.webp", "assets/cards/fx_plastic.webp", "assets/cards/fx_sinkhole.webp", "assets/cards/fx_smoke.webp", "assets/cards/fx_tire.webp", "assets/cards/fx_titan.webp", "assets/cards/fx_virus.webp", "assets/cards/heavy.webp", "assets/cards/machine.webp", "assets/cards/overload.webp", "assets/cards/plan.webp", "assets/cards/prepare.webp", "assets/cards/reboot.webp", "assets/cards/recharge.webp", "assets/cards/recycle.webp", "assets/cards/repair.webp", "assets/cards/scatter.webp", "assets/cards/seek.webp", "assets/cards/shieldbash.webp", "assets/cards/smartfarm.webp", "assets/cards/strike.webp", "assets/cards/swap.webp", "assets/cards/sweep.webp", "assets/cards/tuneup.webp", "assets/cards/twin.webp", "assets/cards/vaccine.webp", "assets/cards/wall.webp", "assets/heroes/bio-full.webp", "assets/heroes/bio-portrait.webp", "assets/heroes/cons-full.webp", "assets/heroes/cons-portrait.webp", "assets/heroes/ict-full.webp", "assets/heroes/ict-portrait.webp", "assets/heroes/manu-full.webp", "assets/heroes/manu-portrait.webp", "assets/heroes/tran-full.webp", "assets/heroes/tran-portrait.webp", "assets/monsters/algae.webp", "assets/monsters/angler.webp", "assets/monsters/boss.webp", "assets/monsters/bot.webp", "assets/monsters/concrete.webp", "assets/monsters/core.webp", "assets/monsters/drought.webp", "assets/monsters/fake.webp", "assets/monsters/gear.webp", "assets/monsters/ice.webp", "assets/monsters/jam.webp", "assets/monsters/mimic.webp", "assets/monsters/mold.webp", "assets/monsters/noise.webp", "assets/monsters/overheat.webp", "assets/monsters/pest.webp", "assets/monsters/pipe.webp", "assets/monsters/plastic.webp", "assets/monsters/sinkhole.webp", "assets/monsters/smoke.webp", "assets/monsters/tire.webp", "assets/monsters/titan.webp", "assets/monsters/virus.webp", "assets/ui/aim-head-lock.webp", "assets/ui/aim-head.webp", "assets/ui/aim-seg-lock.webp", "assets/ui/aim-seg.webp", "assets/ui/btn-dark.webp", "assets/ui/btn-endturn.webp", "assets/ui/btn-gold.webp", "assets/ui/campfire.webp", "assets/ui/card-back.webp", "assets/ui/card-frame-attack.webp", "assets/ui/card-frame-power.webp", "assets/ui/card-frame-skill.webp", "assets/ui/chibi-bio.webp", "assets/ui/chibi-cons.webp", "assets/ui/chibi-ict.webp", "assets/ui/chibi-manu.webp", "assets/ui/chibi-tran.webp", "assets/ui/energy-orb.webp", "assets/ui/event-bridge.webp", "assets/ui/event-conveyor.webp", "assets/ui/event-garage.webp", "assets/ui/event-lab.webp", "assets/ui/event-phish.webp", "assets/ui/event-printer.webp", "assets/ui/event-solar.webp", "assets/ui/event-supply.webp", "assets/ui/event-well.webp", "assets/ui/hpbar-frame.webp", "assets/ui/icon-auto.webp", "assets/ui/icon-bolt.webp", "assets/ui/icon-compass.webp", "assets/ui/icon-crown.webp", "assets/ui/icon-deck.webp", "assets/ui/icon-discard.webp", "assets/ui/icon-exhaust.webp", "assets/ui/icon-heart.webp", "assets/ui/icon-horn.webp", "assets/ui/icon-shield.webp", "assets/ui/icon-skull.webp", "assets/ui/icon-str.webp", "assets/ui/icon-sword.webp", "assets/ui/icon-vuln.webp", "assets/ui/icon-weak.webp", "assets/ui/merchant.webp", "assets/ui/node-battle.webp", "assets/ui/node-boss.webp", "assets/ui/node-camp.webp", "assets/ui/node-design.webp", "assets/ui/node-elite.webp", "assets/ui/node-explore.webp", "assets/ui/node-shop.webp", "assets/ui/node-track-factory.webp", "assets/ui/node-track-farm.webp", "assets/ui/node-track-net.webp", "assets/ui/node-track-site.webp", "assets/ui/pack-rare.webp", "assets/ui/pack.webp", "assets/ui/panel.webp", "assets/ui/relic-backpack.webp", "assets/ui/relic-battery.webp", "assets/ui/relic-crystal.webp", "assets/ui/relic-dna.webp", "assets/ui/relic-goggles.webp", "assets/ui/relic-hbeam.webp", "assets/ui/relic-helmet.webp", "assets/ui/relic-magnet.webp", "assets/ui/relic-oil.webp", "assets/ui/relic-solar.webp", "assets/ui/relic-wheel.webp", "assets/ui/relic-wrench.webp", "assets/ui/supply-box.webp"]/*/ASSETS*/);
 // 그림이 불러와지면 임시 그래픽(fb)을 지운다
 const pic = (src, fb, cls='') => HAVE.has(src)
   ? `<span class="pic ${cls}"><span class="fb">${fb}</span><img src="${src}" alt="" draggable="false" decoding="async" onload="this.previousElementSibling&&this.previousElementSibling.remove()" onerror="this.remove()"></span>`
@@ -1524,7 +1533,7 @@ const ENEMIES = {
   overheat_e:{name:'폭주 과열 모터',  img:'overheat', emo:'🔥', hp:[48,52], elite:true, pat:[{atk:5,times:2},{str:3,block:8},{atk:14}]},
   cb_factory:{name:'톱니 골렘 대장',   img:'gear',     emo:'⚙️', hp:[120,120], boss:true, pat:[{atk:10},{block:14,str:2},{atk:5,times:3},{atk:18},{weak:2,atk:6}]},
   cb_site:   {name:'콘크리트 대거인',  img:'concrete', emo:'🗿', hp:[125,125], boss:true, pat:[{block:15,atk:7},{atk:16},{vuln:2,atk:6},{str:2,block:10},{atk:20}]},
-  cb_road:   {name:'과열 모터 대왕',   img:'overheat', emo:'🔥', hp:[110,110], boss:true, pat:[{atk:5,times:3},{str:2,block:8},{atk:16},{weak:2,atk:6},{atk:20}]},
+  cb_road:   {name:'정체 대왕 지네',   img:'jam',      emo:'🐛', hp:[115,115], boss:true, pat:[{atk:5,times:3},{vuln:2,atk:6},{block:14,str:2},{atk:17},{atk:4,times:4}]},
   cb_net:    {name:'심해 피싱 대왕아귀',img:'angler',  emo:'🐟', hp:[115,115], boss:true, pat:[{vuln:2,weak:1},{atk:17},{atk:6,times:3},{block:12,str:2},{atk:20}]},
   cb_farm:   {name:'병해충 여왕',      img:'pest',     emo:'🪲', hp:[115,115], boss:true, pat:[{atk:6,times:2},{weak:2,block:10},{atk:15},{str:2,atk:5},{atk:19}]},
   core:    {name:'오염 코어',          img:'core',     emo:'💠', hp:[180,180], boss:true, cx:'core', pat:[{atk:11},{atk:4,times:3},{block:14,str:1},{vuln:1,weak:1,atk:7},{atk:20}]},
@@ -1538,9 +1547,9 @@ const NEW_FIGHTS = {
 const monReady = k=>HAVE.has(A.mon(ENEMIES[k].img));
 // 수업 모드: 기술 분야(트랙) 하나만 공부해요. 몬스터·문제·설계 퍼즐이 모두 그 분야에서 나와요
 const TRACKS = {
-  factory:{name:'제조 기술',      sub:'기계·로봇',          emo:'⚙️', fights:[['gear'],['mimic','mimic'],['gear','mimic'],['tire'],['tire','mimic'],['gear','tire']], elites:[['gear_e']], boss:'cb_factory'},
+  factory:{name:'제조 기술',      sub:'기계·전기·로봇',      emo:'⚙️', fights:[['gear'],['mimic','mimic'],['gear','mimic'],['overheat'],['overheat','mimic'],['gear','overheat']], elites:[['gear_e'],['overheat_e']], boss:'cb_factory'},
   site:   {name:'건설 기술',      sub:'구조물과 건설',      emo:'🏗️', fights:[['pipe'],['pipe','pipe'],['sinkhole'],['noise'],['algae'],['sinkhole','pipe']], elites:[['concrete']], boss:'cb_site'},
-  road:   {name:'전기·전자 기술', sub:'전기·전자와 자동 제어', emo:'⚡', fights:[['smoke'],['smoke','smoke'],['overheat'],['overheat','smoke']], elites:[['overheat_e']], boss:'cb_road'},
+  road:   {name:'수송 기술',      sub:'수송 수단과 교통',    emo:'🚗', fights:[['smoke'],['smoke','smoke'],['tire'],['ice','ice'],['tire','smoke'],['ice','tire']], elites:[['jam']], boss:'cb_road'},
   net:    {name:'정보 통신 기술', sub:'정보 통신과 인공지능', emo:'📡', fights:[['angler'],['virus','virus'],['fake'],['bot','bot','bot'],['ice','ice'],['angler','virus']], elites:[['angler_e'],['jam']], boss:'cb_net'},
   farm:   {name:'생명 기술',      sub:'생명 기술과 융합',    emo:'🌱', fights:[['pest'],['mold','mold'],['plastic','plastic'],['drought'],['pest','mold']], elites:[['pest_e']], boss:'cb_farm'},
 };
@@ -1557,20 +1566,20 @@ const CODEX = {
   mimic:   {name:'불량품 미믹',         field:'기계·로봇',     prob:'지친 사람이 반복 작업을 하다 보면 규격에 맞지 않는 불량품이 섞여요.', fix:'산업용 로봇과 스마트 공장으로 반복 작업을 정확하게 자동화해요.'},
   pipe:    {name:'누수 파이프 뱀',      field:'건설',     prob:'건물이 낡아 방수막이 손상되고 창틀과 배관으로 물이 새요.', fix:'유지 관리 단계에서 정기 점검과 정밀 안전 진단을 하고 보수해요.'},
   concrete:{name:'균열 콘크리트 거인',  field:'건설',     prob:'콘크리트에 금이 가고 벗겨지면 건물이 무게와 지진을 견디지 못해요.', fix:'철근 콘크리트 구조와 내진·제진·면진 설계로 튼튼하게 지어요.'},
-  smoke:   {name:'매연 연기 정령',      field:'전기·전자',     prob:'연료를 태우는 자동차의 배기가스가 공기를 더럽혀요.', fix:'전동기로 달리고 회생 제동으로 에너지를 다시 쓰는 전기 자동차를 이용해요.'},
-  jam:     {name:'정체 지네',           field:'정보 통신',     prob:'차가 한꺼번에 몰리면 길이 막혀 시간과 에너지가 낭비돼요.', fix:'빅데이터로 교통 체증이 생기는 시간과 장소를 찾아 교통 정책을 세워요.'},
+  smoke:   {name:'매연 연기 정령',      field:'수송',     prob:'연료를 태우는 자동차의 배기가스가 공기를 더럽혀요.', fix:'전동기로 달리고 회생 제동으로 에너지를 다시 쓰는 전기 자동차를 이용해요.'},
+  jam:     {name:'정체 지네',           field:'수송',     prob:'차가 한꺼번에 몰리면 길이 막혀 시간과 에너지가 낭비돼요.', fix:'빅데이터로 교통 체증이 생기는 시간과 장소를 찾아 교통 정책을 세워요.'},
   angler:  {name:'피싱 낚시 아귀',      field:'정보 통신', prob:'피싱으로 개인 정보를 낚아 가 동의 없이 쓰거나 넘겨요.', fix:'지문·얼굴 같은 생체 보안 기술로 본인만 인증하게 해요.'},
   virus:   {name:'악성코드 바이러스 떼',field:'정보 통신', prob:'몰래 기기에 숨어들어 해킹으로 정보를 빼 가요.', fix:'정보를 암호화해 보내고 받는 사람만 키로 복호화하게 해서 정보를 지켜요.'},
   pest:    {name:'병해충 무리',         field:'생명·융합',     prob:'병충해가 작물을 갉아 먹어 수확량이 크게 줄어요.', fix:'스마트 팜에서 드론으로 병충해를 찾아 방제하고, 강한 품종을 개발해요.'},
   mold:    {name:'곰팡이 포자 덩어리',  field:'건설·생명',     prob:'습한 곳에 결로가 생기고 곰팡이가 피면 건물과 먹을거리가 상해요.', fix:'유지 관리로 점검·보수하고, 인공지능으로 환기를 자동 조절해요.'},
   boss:    {name:'폐기물 거대괴수',     field:'지속가능한 기술',     prob:'함부로 쓰고 버린 물건이 쌓이면 땅과 물과 공기가 오염돼요.', fix:'쓰레기를 재활용하고, 바이오 에너지와 생물 정화로 지속가능한 도시를 만들어요.'},
   core:    {name:'오염 코어',           field:'정보 통신·융합', prob:'도시 전체를 한곳에서 제어하는 시스템이 해킹되거나 고장 나면 모든 기술이 한꺼번에 멈춰요.', fix:'보안 수단과 관련 법규를 강화하고, 클라우드에 자료를 백업해 위험을 줄여요.'},
-  overheat:{name:'과열 모터 도깨비',   field:'전기·전자',     prob:'모터를 쉬지 않고 무리하게 돌리면 열이 쌓여 고장 나요.', fix:'센서로 온도를 재서 목표와 비교해 조절하는 피드백 제어를 해요.'},
+  overheat:{name:'과열 모터 도깨비',   field:'제조(전기·전자)',     prob:'모터를 쉬지 않고 무리하게 돌리면 열이 쌓여 고장 나요.', fix:'센서로 온도를 재서 목표와 비교해 조절하는 피드백 제어를 해요.'},
   plastic: {name:'미세 플라스틱 슬라임',field:'생명·융합',    prob:'잘게 부서진 미세 플라스틱이 바다와 흙으로 퍼져 오염시켜요.', fix:'미생물과 식물로 오염을 없애는 생물 정화 기술을 써요.'},
   sinkhole:{name:'싱크홀 두더지',      field:'건설',     prob:'땅을 팔 때 주변 흙이 쓸려 나가면 땅이 갑자기 꺼져요.', fix:'흙막이를 세우고 토공사를 안전하게 해요.'},
   noise:   {name:'소음 굴착 골렘',     field:'건설',     prob:'공사장의 큰 소음과 진동이 주변 사람들의 생활을 해쳐요.', fix:'계획 단계에서 소음 방지를 생각해 건물을 배치해요.'},
-  ice:     {name:'블랙아이스 정령',    field:'인공지능',     prob:'눈에 잘 보이지 않는 얇은 얼음이 도로에 생겨 차가 미끄러져요.', fix:'인공지능과 센서로 도로 상황을 인식해 차를 제어하는 자율주행 기술로 사고를 예방해요.'},
-  tire:    {name:'폐타이어 굴렁쇠',    field:'기계',     prob:'닳은 폐타이어가 굴렁쇠처럼 멈추지 않고 굴러와 부딪쳐요.', fix:'마찰력으로 속도를 줄이고 멈추는 브레이크(제동용 기계요소)로 막아요.'},
+  ice:     {name:'블랙아이스 정령',    field:'수송',     prob:'눈에 잘 보이지 않는 얇은 얼음이 도로에 생겨 차가 미끄러져요.', fix:'인공지능과 센서로 도로 상황을 인식해 차를 제어하는 자율주행 기술로 사고를 예방해요.'},
+  tire:    {name:'폐타이어 굴렁쇠',    field:'수송',     prob:'닳은 폐타이어가 굴렁쇠처럼 멈추지 않고 굴러와 부딪쳐요.', fix:'마찰력으로 속도를 줄이고 멈추는 브레이크(제동용 기계요소)로 막아요.'},
   fake:    {name:'가짜 뉴스 앵무새',   field:'인공지능', prob:'생성형 인공지능으로 만든 그럴듯한 가짜 정보와 치우친 결과를 퍼뜨려요.', fix:'데이터 편향성을 살피고, 인공지능 윤리를 지키며 바르게 활용해요.'},
   bot:     {name:'디도스 좀비 봇',     field:'정보 통신', prob:'해킹된 수많은 기기가 좀비 봇이 되어 정보를 훔치고 악성 댓글을 퍼뜨려요.', fix:'보안 수단과 관련 법규를 강화해 문제를 예방해요.'},
   algae:   {name:'녹조 늪괴물',        field:'건설',     prob:'처리하지 않은 오수가 강으로 흘러들면 물이 오염되고 녹조가 생겨요.', fix:'하수도로 가정과 공장의 오수와 빗물을 모아 처리해요.'},
@@ -2389,10 +2398,11 @@ function showTitle(){ showRecord(); showContinue(); go('title') }
 /* ---------- 이어하기: 지도에 올 때마다 자동 저장 ---------- */
 // 전투·사건 도중에 끄면 그 칸에 들어가기 직전(지도)부터 다시 해요.
 const SAVE_V = 1;
+const QUIZ_V = 2, QUIZ_MOVE = {"road-0":"factory-24","road-1":"factory-25","road-2":"factory-26","road-3":"factory-27","road-4":"factory-28","road-5":"factory-29","road-6":"road-15","road-7":"factory-30","road-8":"factory-31","road-9":"factory-32","road-10":"factory-33","road-11":"factory-34","road-12":"factory-35","road-13":"factory-36","road-14":"factory-37","road-15":"factory-38","road-16":"factory-39","road-17":"factory-40","road-18":"factory-41","road-19":"factory-42","road-20":"factory-43","road-21":"factory-44"};   // 2: 전기·전자 문제를 제조 기술로 옮기고 road는 수송 기술이 됐어요
 function runData(){
   return {v:SAVE_V, hero:G.hero.key, hp:G.hp, maxHp:G.maxHp, gold:G.gold, relics:G.relics,
     deck:G.deck.map(c=>[c.id, c.up?1:0]), mode:G.mode||'story', track:G.track||null, act:G.act, step:G.step, map:G.map, path:G.path,
-    seen:[...G.seen], events:[...G.events], camps:G.camps, stats:G.stats, quiz:G.quiz, relicFrom:G.relicFrom||{}, played:Date.now()-G.t0, at:Date.now()};
+    seen:[...G.seen], events:[...G.events], camps:G.camps, stats:G.stats, quiz:G.quiz, relicFrom:G.relicFrom||{}, played:Date.now()-G.t0, at:Date.now(), qv:QUIZ_V};
 }
 function saveRun(){
   if(!G) return;
@@ -2415,7 +2425,16 @@ function readSave(){
   if(!d || d.v!==SAVE_V || !heroOf(d.hero) || !Array.isArray(d.map) || d.step>=d.map.length) return null;
   return d;
 }
+function migrateQuiz(q, qv){
+  if(!q || (qv||1) >= QUIZ_V) return q;
+  const mv = id=>QUIZ_MOVE[id] || id;
+  q.asked = (q.asked||[]).map(mv); q.wrong = [...new Set((q.wrong||[]).map(mv))];
+  if(q.log) q.log = q.log.map(x=>({...x, id:mv(x.id)}));
+  if(q.by && q.by.road){ const f = q.by.factory = q.by.factory || [0,0]; f[0] += q.by.road[0]; f[1] += q.by.road[1]; delete q.by.road }
+  return q;
+}
 function loadRun(d){
+  migrateQuiz(d.quiz, d.qv); if(d.cp) migrateQuiz(d.cp.quiz, d.cp.qv);
   G = {hero:heroOf(d.hero), hp:d.hp, maxHp:d.maxHp, gold:d.gold, relics:d.relics.filter(k=>RELICS[k]),
        deck:d.deck.filter(([id])=>CARDS[id]).map(([id,up])=>({...mkCard(id), up:!!up})),
        mode:d.mode||'story', track:TRACKS[d.track] ? d.track : null, act:d.act||1, step:d.step, map:widenLinks(d.map), path:d.path, seen:new Set(d.seen), events:new Set(d.events), camps:d.camps||0,
@@ -2482,7 +2501,7 @@ function chooseMode(){
       <h3>어떻게 탐험할까요?</h3>
       <div class="modeOpts">
         <button class="modeOpt" data-m="story"><b>📖 스토리 모드</b><span>테크랜드를 구하는 3지역 원정이에요. 모든 기술 분야를 넘나들며 보스 셋을 물리쳐요.</span></button>
-        <button class="modeOpt" data-m="class"><b>🏫 수업 모드</b><span>제조·건설·전기·전자·정보 통신·생명 기술 중 한 분야를 골라요. 그 분야의 몬스터와 문제만 나오고, 한 지역으로 끝나요.</span></button>
+        <button class="modeOpt" data-m="class"><b>🏫 수업 모드</b><span>제조·건설·수송·정보 통신·생명 기술 중 한 분야를 골라요. 그 분야의 몬스터와 문제만 나오고, 한 지역으로 끝나요.</span></button>
       </div>
       <div class="rowBtns"><button class="btn ghost" id="modeBack">돌아가기</button></div></div>`;
     ov.classList.add('on');
@@ -2621,7 +2640,8 @@ async function newRun(hero, mode='story'){
 }
 
 const deckBtnHTML = ()=>`${icon('deck')} <span>${G.deck.length}</span>`;
-function updateTop(){ $$('[data-deck]').forEach(b=>b.innerHTML=deckBtnHTML()); $$('[data-note]').forEach(b=>b.innerHTML=`<svg class="ic" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="2"/></svg> <span>퀴즈 ${G?G.quiz.ok:0}/${G?G.quiz.n:0}</span>`) }
+function updateTop(){ $$('[data-deck]').forEach(b=>b.innerHTML=deckBtnHTML());
+  $$('[data-bank]').forEach(b=>{ b.hidden = !(G && G.mode==='class'); b.innerHTML = `<svg class="ic" viewBox="0 0 24 24"><path d="M4 4h5v16H4zM10 4h4v16h-4zM15.5 5l4-1 3 15.5-4 1z" fill="currentColor"/></svg> <span>문제 은행</span>` }); $$('[data-note]').forEach(b=>b.innerHTML=`<svg class="ic" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="2"/></svg> <span><i class="tl">퀴즈 </i>${G?G.quiz.ok:0}/${G?G.quiz.n:0}</span>`) }
 
 /* ---------- 지도 ---------- */
 // 세로 화면(휴대폰을 세워 들었을 때)에서는 길이 위 → 아래로 이어지게 가로·세로를 바꿔요
@@ -4003,9 +4023,9 @@ async function defeat(){
    전투에서 이긴 지역의 기술 문제를 맞혀야 고른 카드를 덱에 넣을 수 있어요.
    q: 문제, a: 보기(첫 번째가 정답, 화면에서는 섞어요), e: 풀이 */
 // ---- 퀴즈: 모두 기술·가정② 교과서 126쪽 이후(Ⅳ 구조물과 건설 ~ Ⅶ 생명 기술과 융합 기술) 내용에서 냈어요 ----
-// factory: Ⅴ-1·2·4 기계와 로봇 / road: Ⅴ-3·4 전기·전자와 자동 제어 / site: Ⅳ 건설 / net: Ⅵ 정보 통신·인공지능 / farm: Ⅶ 생명·융합
+// factory: Ⅴ 기계·전기·전자·로봇(전기·전자와 자동 제어 포함) / road: 수송 기술 / site: Ⅳ 건설 / net: Ⅵ 정보 통신·인공지능 / farm: Ⅶ 생명·융합
 const QUIZ = {
-  factory:{field:'기계·로봇', list:[
+  factory:{field:'기계·전기·로봇', list:[
     {q:'여러 부품으로 이루어져, 외부에서 받은 에너지를 전달하거나 바꾸어 주어진 일을 하는 장치는?', a:['기계','재료','구조물','회로도'],
      e:'자동차·선풍기·세탁기처럼 에너지를 받아 전달하거나 변환해서 일을 하는 장치를 기계라고 해요.'},
     {q:'자전거에서 외부로부터 에너지를 받는 「입력 부분」은?', a:['페달','프레임','뒷바퀴','체인'],
@@ -4054,6 +4074,48 @@ const QUIZ = {
      e:'머니퓰레이터 끝에 엔드 이펙터를 달아 물건을 집거나 용접을 해요.'},
     {q:'로봇의 구조 중 센서 정보를 받아 계산하고 동작을 결정하는 「두뇌」는?', a:['제어 장치','액추에이터','머니퓰레이터','엔드 이펙터'],
      e:'제어 장치는 프로그래밍된 소프트웨어에 따라 로봇의 모든 장치를 제어해요.'},
+    {q:'회로에서 전기 에너지를 공급하는 장치는?', a:['전원','부하','도선','스위치'],
+     e:'회로는 전원·부하·스위치를 도선으로 연결해 만들어요.'},
+    {q:'회로에서 전기 에너지를 소비하여 필요한 일을 하는 장치는?', a:['부하','전원','도선','스위치'],
+     e:'전구나 전동기처럼 전기를 써서 일을 하는 것이 부하예요.'},
+    {q:'회로에서 전류를 흐르게 하거나 차단하는 장치는?', a:['스위치','부하','도선','전원'],
+     e:'스위치를 켜면 전류가 흐르고, 끄면 전류가 끊겨요.'},
+    {q:'철심 양쪽에 코일을 다른 횟수로 감아, 전압을 높이거나 낮추는 전기 부품은?', a:['변압기','전동기','발전기','저항기'],
+     e:'스마트폰 충전기 속 변압기는 220 V를 5 V로 낮춰 줘요.'},
+    {q:'자석 사이에 코일을 감은 회전축을 넣어, 전기 에너지를 회전 운동 에너지로 바꾸는 부품은?', a:['전동기','발전기','변압기','콘덴서'],
+     e:'코일에 전류가 흐르면 자석처럼 극이 생겨 밀고 당기는 힘으로 회전해요.'},
+    {q:'외부의 힘으로 코일을 돌려 기계적 에너지를 전기 에너지로 바꾸는 부품은?', a:['발전기','전동기','변압기','저항기'],
+     e:'발전기는 전동기와 구조가 비슷하지만 에너지 변환 방향이 반대예요(전자기 유도).'},
+    {q:'전류의 흐름을 억제하여 전류와 전압을 조절하는 전자 부품은?', a:['저항기','콘덴서','다이오드','변압기'],
+     e:'저항값이 정해진 고정 저항기와 바꿀 수 있는 가변 저항기가 있어요.'},
+    {q:'오디오의 음량이나 조명의 밝기를 조절하는 데 쓰는 부품은?', a:['가변 저항기','고정 저항기','정류 다이오드','변압기'],
+     e:'가변 저항기는 손잡이를 돌려 저항값을 바꿀 수 있어요.'},
+    {q:'아주 적은 양의 전기를 저장했다가 내보내, 전압을 일정하게 하거나 잡신호를 없애는 부품은?', a:['콘덴서','저항기','트랜지스터','전동기'],
+     e:'콘덴서는 충전과 방전을 하며 회로를 안정시켜요.'},
+    {q:'도체와 부도체의 중간 성질을 가져 필요에 따라 전류의 흐름을 제어할 수 있는 물질은?', a:['반도체','절연체','초전도체','자석'],
+     e:'실리콘에 불순물을 넣어 p형·n형 반도체를 만들고, 이것으로 다이오드·트랜지스터를 만들어요.'},
+    {q:'다이오드가 전류를 한쪽 방향으로만 흐르게 하는 작용은?', a:['정류 작용','증폭 작용','충전 작용','발전 작용'],
+     e:'순방향이면 전류가 흐르고 역방향이면 흐르지 않아, 교류를 직류로 바꿀 수 있어요.'},
+    {q:'순방향으로 전류가 흐를 때 빛을 내는 다이오드는?', a:['발광 다이오드(LED)','정류 다이오드','가변 콘덴서','트랜지스터'],
+     e:'LED는 전기 에너지를 빛 에너지로 바꿔요.'},
+    {q:'트랜지스터가 하는 두 가지 작용은?', a:['증폭 작용과 스위칭 작용','정류 작용과 발광 작용','충전 작용과 방전 작용','변압 작용과 발전 작용'],
+     e:'증폭은 라디오·앰프에, 스위칭은 계산기·컴퓨터의 연산 회로에 쓰여요.'},
+    {q:'여러 반도체 부품과 회로를 하나의 칩에 모은 것으로, CPU가 대표적인 것은?', a:['집적 회로(IC)','인쇄 회로 기판','변압기','건전지'],
+     e:'CPU는 작은 면적에 수십억~수백억 개의 부품이 모인 초고밀도 집적 회로예요.'},
+    {q:'빛·소리·온도 같은 외부 자극을 전기 신호로 바꾸는 전자 부품은?', a:['센서','저항기','전동기','변압기'],
+     e:'센서는 기계의 감각 기관이에요. 스마트폰·드론·자율주행 자동차에도 많이 쓰여요.'},
+    {q:'스마트폰에서 인공위성과 통신하여 현재 위치를 확인하는 센서는?', a:['GPS 센서','조도 센서','지문 센서','습도 센서'],
+     e:'GPS 센서는 길 찾기 같은 위치 기반 서비스에 쓰여요.'},
+    {q:'가까운 거리의 물체를 적외선으로 감지하는 센서는?', a:['적외선 센서','소리 센서','빛 센서','온습도 센서'],
+     e:'무인 운반 차량은 적외선 센서로 바닥의 선과 앞의 장애물을 감지해요.'},
+    {q:'신호등·세탁기처럼 미리 정해진 순서에 따라 진행되는 제어는?', a:['시퀀스 제어','피드백 제어','수동 제어','원격 제어'],
+     e:'세탁기는 급수 → 세탁 → 헹굼 → 탈수 순서대로 자동으로 움직여요.'},
+    {q:'센서로 현재 상태를 목표 상태와 비교해 같아지도록 조정하는 제어는?', a:['피드백 제어','시퀀스 제어','순서 제어','수동 조작'],
+     e:'에어컨의 자동 온도 조절, 자동차의 크루즈 컨트롤, 로봇의 자세 제어가 피드백 제어예요.'},
+    {q:'다음 중 피드백 제어가 쓰인 예는?', a:['자동차의 크루즈 컨트롤','신호등의 신호 순서','엘리베이터의 층 이동 순서','세탁기의 세탁 순서'],
+     e:'크루즈 컨트롤은 속도를 계속 재서 목표 속도에 맞추도록 조절해요.'},
+    {q:'피드백 제어를 쓰는 로봇 자동화 시스템의 명령 실행 순서는?', a:['인식 → 제어 → 구동 → 피드백','구동 → 인식 → 피드백 → 제어','제어 → 피드백 → 인식 → 구동','피드백 → 구동 → 제어 → 인식'],
+     e:'센서로 인식하고, 제어 장치가 결정하고, 액추에이터로 구동한 뒤 결과를 확인(피드백)해요.'},
   ]},
   site:{field:'건설', list:[
     {q:'자원을 이용하여 인간이 살아가는 데 필요한 구조물을 만드는 수단이나 방법은?', a:['건설 기술','생명 기술','정보 통신 기술','수송 기술'],
@@ -4097,51 +4159,55 @@ const QUIZ = {
     {q:'건물이 낡을 때 나타나는 노후화 징후로 알맞은 것은?', a:['외벽 균열과 창틀 누수','새로 칠한 페인트','튼튼한 기초','깨끗한 유리창'],
      e:'외벽 균열·방수막 손상·콘크리트 박리·결로와 곰팡이 등이 보이면 점검하고 보수해야 해요.'},
   ]},
-  road:{field:'전기·전자', list:[
-    {q:'회로에서 전기 에너지를 공급하는 장치는?', a:['전원','부하','도선','스위치'],
-     e:'회로는 전원·부하·스위치를 도선으로 연결해 만들어요.'},
-    {q:'회로에서 전기 에너지를 소비하여 필요한 일을 하는 장치는?', a:['부하','전원','도선','스위치'],
-     e:'전구나 전동기처럼 전기를 써서 일을 하는 것이 부하예요.'},
-    {q:'회로에서 전류를 흐르게 하거나 차단하는 장치는?', a:['스위치','부하','도선','전원'],
-     e:'스위치를 켜면 전류가 흐르고, 끄면 전류가 끊겨요.'},
-    {q:'철심 양쪽에 코일을 다른 횟수로 감아, 전압을 높이거나 낮추는 전기 부품은?', a:['변압기','전동기','발전기','저항기'],
-     e:'스마트폰 충전기 속 변압기는 220 V를 5 V로 낮춰 줘요.'},
-    {q:'자석 사이에 코일을 감은 회전축을 넣어, 전기 에너지를 회전 운동 에너지로 바꾸는 부품은?', a:['전동기','발전기','변압기','콘덴서'],
-     e:'코일에 전류가 흐르면 자석처럼 극이 생겨 밀고 당기는 힘으로 회전해요.'},
-    {q:'외부의 힘으로 코일을 돌려 기계적 에너지를 전기 에너지로 바꾸는 부품은?', a:['발전기','전동기','변압기','저항기'],
-     e:'발전기는 전동기와 구조가 비슷하지만 에너지 변환 방향이 반대예요(전자기 유도).'},
+  road:{field:'수송', list:[
+    {q:'사람이나 화물을 한 장소에서 다른 장소로 옮기는 기술은?', a:['수송 기술','건설 기술','제조 기술','생명 기술'],
+     e:'수송 기술은 육상·해상·항공·우주에서 사람과 물건을 안전하고 빠르게 옮기는 기술이에요.'},
+    {q:'자동차와 철도처럼 땅 위에서 사람과 화물을 옮기는 수송은?', a:['육상 수송','해상 수송','항공 수송','우주 수송'],
+     e:'자동차·철도는 육상, 선박은 해상, 비행기는 항공, 로켓·우주선은 우주 수송이에요.'},
+    {q:'수송을 하나의 시스템으로 볼 때 사람·화물·연료 같은 자원이 들어가는 단계는?', a:['투입','과정','산출','되먹임'],
+     e:'수송 시스템은 투입 → 과정(이동) → 산출(목적지 도착) → 되먹임(결과 확인과 개선)으로 이루어져요.'},
+    {q:'배가 물에 뜰 수 있게, 물이 물체를 위로 밀어 올리는 힘은?', a:['부력','양력','추력','마찰력'],
+     e:'선박은 물을 밀어낸 만큼 위로 받는 부력 덕분에 무거워도 물에 떠요.'},
+    {q:'비행기 날개 위아래의 공기 흐름 차이로 생겨 비행기를 위로 띄우는 힘은?', a:['양력','부력','항력','중력'],
+     e:'비행기에는 양력·중력·추력·항력 네 가지 힘이 작용해요. 양력이 중력보다 크면 떠올라요.'},
+    {q:'엔진이나 프로펠러가 만들어 비행기를 앞으로 나아가게 하는 힘은?', a:['추력','항력','양력','중력'],
+     e:'추력이 공기의 저항인 항력보다 크면 비행기가 앞으로 나아가요.'},
+    {q:'연료를 기관 안에서 태워 생긴 열에너지를 기계적 에너지로 바꾸는 동력 장치는?', a:['내연 기관','외연 기관','전동기','변압기'],
+     e:'자동차의 가솔린·디젤 기관이 내연 기관이에요. 증기 기관처럼 기관 밖에서 연료를 태우면 외연 기관이에요.'},
+    {q:'4행정 기관의 작동 순서로 알맞은 것은?', a:['흡입 → 압축 → 폭발(팽창) → 배기','압축 → 흡입 → 배기 → 폭발(팽창)','흡입 → 폭발(팽창) → 압축 → 배기','배기 → 흡입 → 폭발(팽창) → 압축'],
+     e:'피스톤이 두 번 오르내리는 동안(크랭크축 두 바퀴) 흡입·압축·폭발·배기 네 행정이 한 번씩 일어나요.'},
+    {q:'엔진의 동력을 바퀴까지 전하면서 속도와 힘을 바꾸어 주는 장치는?', a:['변속기','조향 장치','현가 장치','제동 장치'],
+     e:'동력 전달 장치는 클러치·변속기·추진축·차동 기어 장치 등으로 이루어져요.'},
+    {q:'자동차가 곡선 도로를 돌 때 양쪽 바퀴의 회전 속도를 다르게 해 주는 장치는?', a:['차동 기어 장치','변속기','클러치','브레이크'],
+     e:'곡선을 돌 때는 바깥쪽 바퀴가 더 많이 돌아야 해요. 차동 기어 장치가 이 차이를 만들어 부드럽게 돌게 해요.'},
+    {q:'운전자가 핸들을 돌려 자동차의 진행 방향을 바꾸는 장치는?', a:['조향 장치','현가 장치','제동 장치','동력 전달 장치'],
+     e:'조향 장치는 핸들의 회전을 앞바퀴의 방향 전환으로 바꾸어 줘요.'},
+    {q:'스프링과 완충기로 노면의 충격을 흡수해 승차감을 좋게 하는 장치는?', a:['현가 장치','조향 장치','제동 장치','변속기'],
+     e:'현가 장치(서스펜션)는 차체와 바퀴 사이에서 흔들림을 줄여 승차감과 안전성을 높여요.'},
+    {q:'달리는 자동차의 속도를 줄이거나 멈추게 하는 장치는?', a:['제동 장치','현가 장치','조향 장치','차동 기어 장치'],
+     e:'브레이크는 마찰로 운동 에너지를 열에너지로 바꾸어 속도를 줄여요.'},
+    {q:'급제동할 때 바퀴가 잠기지 않도록 브레이크를 빠르게 조였다 풀었다 하는 안전장치는?', a:['ABS(잠김 방지 제동 장치)','에어백','크루즈 컨트롤','하이패스'],
+     e:'바퀴가 잠겨 미끄러지지 않으니 급제동 중에도 핸들로 방향을 조종할 수 있어요.'},
+    {q:'충돌하는 순간 부풀어 올라 탑승자의 머리와 가슴을 보호하는 안전장치는?', a:['에어백','범퍼','ABS(잠김 방지 제동 장치)','블랙박스'],
+     e:'에어백은 안전띠를 맨 상태에서 함께 작동할 때 가장 효과가 커요.'},
     {q:'전기 자동차가 감속할 때 모터를 발전기처럼 써서 배터리를 충전하는 시스템은?', a:['회생 제동 시스템','페달 보조 시스템','크루즈 컨트롤','시퀀스 제어'],
      e:'회생 제동은 버려지던 운동 에너지를 전기 에너지로 바꾸어 다시 써요.'},
-    {q:'전류의 흐름을 억제하여 전류와 전압을 조절하는 전자 부품은?', a:['저항기','콘덴서','다이오드','변압기'],
-     e:'저항값이 정해진 고정 저항기와 바꿀 수 있는 가변 저항기가 있어요.'},
-    {q:'오디오의 음량이나 조명의 밝기를 조절하는 데 쓰는 부품은?', a:['가변 저항기','고정 저항기','정류 다이오드','변압기'],
-     e:'가변 저항기는 손잡이를 돌려 저항값을 바꿀 수 있어요.'},
-    {q:'아주 적은 양의 전기를 저장했다가 내보내, 전압을 일정하게 하거나 잡신호를 없애는 부품은?', a:['콘덴서','저항기','트랜지스터','전동기'],
-     e:'콘덴서는 충전과 방전을 하며 회로를 안정시켜요.'},
-    {q:'도체와 부도체의 중간 성질을 가져 필요에 따라 전류의 흐름을 제어할 수 있는 물질은?', a:['반도체','절연체','초전도체','자석'],
-     e:'실리콘에 불순물을 넣어 p형·n형 반도체를 만들고, 이것으로 다이오드·트랜지스터를 만들어요.'},
-    {q:'다이오드가 전류를 한쪽 방향으로만 흐르게 하는 작용은?', a:['정류 작용','증폭 작용','충전 작용','발전 작용'],
-     e:'순방향이면 전류가 흐르고 역방향이면 흐르지 않아, 교류를 직류로 바꿀 수 있어요.'},
-    {q:'순방향으로 전류가 흐를 때 빛을 내는 다이오드는?', a:['발광 다이오드(LED)','정류 다이오드','가변 콘덴서','트랜지스터'],
-     e:'LED는 전기 에너지를 빛 에너지로 바꿔요.'},
-    {q:'트랜지스터가 하는 두 가지 작용은?', a:['증폭 작용과 스위칭 작용','정류 작용과 발광 작용','충전 작용과 방전 작용','변압 작용과 발전 작용'],
-     e:'증폭은 라디오·앰프에, 스위칭은 계산기·컴퓨터의 연산 회로에 쓰여요.'},
-    {q:'여러 반도체 부품과 회로를 하나의 칩에 모은 것으로, CPU가 대표적인 것은?', a:['집적 회로(IC)','인쇄 회로 기판','변압기','건전지'],
-     e:'CPU는 작은 면적에 수십억~수백억 개의 부품이 모인 초고밀도 집적 회로예요.'},
-    {q:'빛·소리·온도 같은 외부 자극을 전기 신호로 바꾸는 전자 부품은?', a:['센서','저항기','전동기','변압기'],
-     e:'센서는 기계의 감각 기관이에요. 스마트폰·드론·자율주행 자동차에도 많이 쓰여요.'},
-    {q:'스마트폰에서 인공위성과 통신하여 현재 위치를 확인하는 센서는?', a:['GPS 센서','조도 센서','지문 센서','습도 센서'],
-     e:'GPS 센서는 길 찾기 같은 위치 기반 서비스에 쓰여요.'},
-    {q:'가까운 거리의 물체를 적외선으로 감지하는 센서는?', a:['적외선 센서','소리 센서','빛 센서','온습도 센서'],
-     e:'무인 운반 차량은 적외선 센서로 바닥의 선과 앞의 장애물을 감지해요.'},
-    {q:'신호등·세탁기처럼 미리 정해진 순서에 따라 진행되는 제어는?', a:['시퀀스 제어','피드백 제어','수동 제어','원격 제어'],
-     e:'세탁기는 급수 → 세탁 → 헹굼 → 탈수 순서대로 자동으로 움직여요.'},
-    {q:'센서로 현재 상태를 목표 상태와 비교해 같아지도록 조정하는 제어는?', a:['피드백 제어','시퀀스 제어','순서 제어','수동 조작'],
-     e:'에어컨의 자동 온도 조절, 자동차의 크루즈 컨트롤, 로봇의 자세 제어가 피드백 제어예요.'},
-    {q:'다음 중 피드백 제어가 쓰인 예는?', a:['자동차의 크루즈 컨트롤','신호등의 신호 순서','엘리베이터의 층 이동 순서','세탁기의 세탁 순서'],
-     e:'크루즈 컨트롤은 속도를 계속 재서 목표 속도에 맞추도록 조절해요.'},
-    {q:'피드백 제어를 쓰는 로봇 자동화 시스템의 명령 실행 순서는?', a:['인식 → 제어 → 구동 → 피드백','구동 → 인식 → 피드백 → 제어','제어 → 피드백 → 인식 → 구동','피드백 → 구동 → 제어 → 인식'],
-     e:'센서로 인식하고, 제어 장치가 결정하고, 액추에이터로 구동한 뒤 결과를 확인(피드백)해요.'},
+    {q:'엔진과 전동기를 함께 써서 연료를 아끼고 배출 가스를 줄이는 자동차는?', a:['하이브리드 자동차','수소 연료 전지 자동차','디젤 자동차','증기 자동차'],
+     e:'하이브리드 자동차는 출발·저속에서는 전동기를, 고속에서는 엔진을 주로 써요.'},
+    {q:'수소와 산소의 화학 반응으로 전기를 만들어 달리고 물만 내보내는 자동차는?', a:['수소 연료 전지 자동차','하이브리드 자동차','가솔린 자동차','LPG 자동차'],
+     e:'연료 전지에서 만든 전기로 전동기를 돌리고, 배출되는 것은 물뿐이라 친환경 수송 수단이에요.'},
+    {q:'카메라·레이더·라이다와 인공지능으로 주변을 인식해 스스로 달리는 자동차는?', a:['자율 주행 자동차','하이브리드 자동차','수소 연료 전지 자동차','캠핑카'],
+     e:'자율 주행 자동차는 인식 → 판단 → 제어 과정을 스스로 반복하며 도로를 달려요.'},
+    {q:'자석이 밀고 당기는 힘으로 선로 위에 떠서 달려 소음과 진동이 적은 열차는?', a:['자기 부상 열차','증기 기관차','디젤 기관차','케이블카'],
+     e:'바퀴와 선로가 닿지 않아 마찰이 거의 없어서 조용하고 빠르게 달려요.'},
+    {q:'공기를 거의 뺀 튜브 속을 캡슐이 초고속으로 달리는 미래 수송 수단은?', a:['하이퍼루프','모노레일','트램','케이블카'],
+     e:'튜브 안의 공기 저항을 크게 줄여 비행기만큼 빠르게 달리는 것을 목표로 해요.'},
+    {q:'사람이 타지 않고 원격 조종이나 자율 비행으로 나는 수송 수단은?', a:['드론','헬리콥터','글라이더','열기구'],
+     e:'드론은 택배 배송, 재난 구조, 도심 항공 교통(UAM) 등으로 쓰임이 넓어지고 있어요.'},
+    {q:'교통 정보를 실시간으로 모아 신호 제어와 길 안내로 교통 체증을 줄이는 시스템은?', a:['지능형 교통 체계(ITS)','풀필먼트 시스템','스마트 팜','시퀀스 제어'],
+     e:'버스 도착 안내, 하이패스, 실시간 내비게이션이 지능형 교통 체계를 활용한 예예요.'},
+    {q:'수송 기술이 환경에 주는 피해를 줄이는 방법으로 알맞은 것은?', a:['대중교통과 친환경 자동차를 이용한다','가까운 거리도 자동차로 이동한다','신호를 기다리며 공회전을 오래 한다','타이어 공기압을 점검하지 않는다'],
+     e:'대중교통·자전거·친환경 자동차를 이용하고 공회전을 줄이면 배출 가스와 에너지 낭비가 줄어요.'},
   ]},
   net:{field:'정보 통신·인공지능', list:[
     {q:'관찰·측정으로 얻은 자료를 유용한 형태로 가공하여 저장한 것은?', a:['정보','자료','통신','매체'],
@@ -4419,6 +4485,7 @@ function markQuiz(qz, ok, review=false){
   const by = G.quiz.by = G.quiz.by || {}, f = by[qz.k] = by[qz.k] || [0,0];
   f[1]++; if(ok) f[0]++;
   if(!ok && !G.quiz.wrong.includes(qz.id)) G.quiz.wrong.push(qz.id);
+  const log = G.quiz.log = quizLog().filter(x=>x.id!==qz.id); log.push({id:qz.id, ok});   // 같은 문제는 마지막 결과만 남겨요
   if(ok && review) G.quiz.wrong = G.quiz.wrong.filter(id=>id!==qz.id);
 }
 // 문제를 풀어요(카드·회복·할인·보스 약점). 맞히면 true
@@ -4502,6 +4569,8 @@ const PUZ_ORDER = [
   {t:'자전거의 동력 전달', s:['페달','크랭크','큰 스프로킷','체인','작은 스프로킷','뒷바퀴']},
   {t:'로봇 자동화의 명령 실행', s:['인식','제어','구동','피드백']},
   {t:'세탁기의 시퀀스 제어', s:['시작','급수','세탁','헹굼','탈수','완료']},
+  {t:'4행정 기관의 작동', s:['흡입','압축','폭발(팽창)','배기']},
+  {t:'수송 시스템의 흐름', s:['투입','과정','산출','되먹임']},
   {t:'음성 인식 과정', s:['음성 입력','음성 인식','자연어 처리','인식 결과 출력']},
   {t:'생명 기술의 발달', s:['세포와 미생물 발견','천연두 백신 개발','유전 법칙 발견','X선 발견','항생제 개발']},
 ];
@@ -4510,6 +4579,8 @@ const PUZ_PAIR = [
   {t:'동력 전달 장치', p:[['평 기어','가깝고 평행한 두 축 사이'],['베벨 기어','직각으로 만나는 두 축 사이'],['웜과 웜 기어','큰 감속비가 필요할 때'],['래크와 피니언','회전을 직선 운동으로 바꾼다']]},
   {t:'로봇의 구조', p:[['제어 장치','사람의 두뇌'],['센서 장치','사람의 감각 기관'],['액추에이터','사람의 근육'],['엔드 이펙터','사람의 손']]},
   {t:'전기·전자 부품', p:[['변압기','전압을 높이거나 낮춘다'],['전동기','전기를 회전 운동으로 바꾼다'],['저항기','전류의 흐름을 억제한다'],['콘덴서','적은 양의 전기를 저장한다']]},
+  {t:'자동차의 주요 장치', p:[['동력 전달 장치','엔진의 힘을 바퀴까지 전한다'],['조향 장치','진행 방향을 바꾼다'],['현가 장치','노면의 충격을 흡수한다'],['제동 장치','속도를 줄이거나 멈춘다']]},
+  {t:'수송 수단을 띄우고 움직이는 힘', p:[['선박','물이 밀어 올리는 부력'],['비행기','날개에서 생기는 양력'],['자기 부상 열차','자석이 밀고 당기는 힘'],['로켓','가스를 뿜는 반작용(추력)']]},
   {t:'건설 관계자', p:[['소유주','구조물의 주인, 땅을 제공한다'],['설계자','도면과 시방서를 만든다'],['시공자','도면대로 공사를 한다'],['감리자','공사 품질을 관리·감독한다']]},
   {t:'정보 통신 기술의 활용', p:[['클라우드 컴퓨팅','컴퓨팅 자원을 인터넷으로 쓴다'],['빅데이터','대량의 데이터를 분석한다'],['사물 인터넷','센서 단 사물이 인터넷에 연결된다'],['증강 현실','현실에 가상 이미지를 겹친다']]},
   {t:'인공지능 기술', p:[['음성 인식','음성을 알맞은 단어로 인식한다'],['이미지 인식','사진 속 물체를 인식한다'],['생성형 인공지능','새로운 글·그림·음악을 만든다'],['데이터 편향성','치우친 데이터로 치우친 결과를 낸다']]},
@@ -4517,8 +4588,8 @@ const PUZ_PAIR = [
   {t:'융합 기술', p:[['스마트 팜','작물을 원격으로 관찰·관리한다'],['스마트 빌딩','냉난방·조명·보안을 통합 관리한다'],['풀필먼트 시스템','수요를 예측해 주문 즉시 배송한다'],['웨어러블 로봇','부족한 근력을 보조한다']]},
 ];
 const PUZ_TRACK = {'건설 구조물의 생애 주기':'site', '건축 구조물의 시공 순서':'site', '자전거의 동력 전달':'factory', '로봇 자동화의 명령 실행':'factory',
-  '세탁기의 시퀀스 제어':'road', '음성 인식 과정':'net', '생명 기술의 발달':'farm', '기계요소의 종류':'factory', '동력 전달 장치':'factory', '로봇의 구조':'factory',
-  '전기·전자 부품':'road', '건설 관계자':'site', '정보 통신 기술의 활용':'net', '인공지능 기술':'net', '의료와 생명 기술':'farm', '융합 기술':'farm'};
+  '세탁기의 시퀀스 제어':'factory', '4행정 기관의 작동':'road', '수송 시스템의 흐름':'road', '자동차의 주요 장치':'road', '수송 수단을 띄우고 움직이는 힘':'road', '음성 인식 과정':'net', '생명 기술의 발달':'farm', '기계요소의 종류':'factory', '동력 전달 장치':'factory', '로봇의 구조':'factory',
+  '전기·전자 부품':'factory', '건설 관계자':'site', '정보 통신 기술의 활용':'net', '인공지능 기술':'net', '의료와 생명 기술':'farm', '융합 기술':'farm'};
 function showDesign(){
   const fit = P=>!G.track || PUZ_TRACK[P.t]===G.track, po = PUZ_ORDER.filter(fit), pp = PUZ_PAIR.filter(fit);
   const order = !pp.length || (po.length && Math.random()<.5), P = order ? pick(po.length ? po : PUZ_ORDER) : pick(pp);
@@ -4874,7 +4945,47 @@ addEventListener('pointerup', lpEnd, true); addEventListener('pointercancel', lp
 addEventListener('click', ev=>{ if(Date.now() < swallowUntil && !ev.target.closest('#cardZoom')){ ev.stopPropagation(); ev.preventDefault() } }, true);
 addEventListener('contextmenu', ev=>{ const c = zoomTarget(ev); if(c){ ev.preventDefault(); if(lp){ clearTimeout(lp.t); lp = null } if(!$('#cardZoom').classList.contains('on')) zoomCard(c) } });
 
-// 오답 노트(전투가 끝난 뒤나 지도에서 볼 수 있어요)
+// 지금까지 푼 문제(퀴즈 버튼): 맞힌 문제·틀린 문제를 모두 보여 줘요. 예전 저장은 물어본 문제 목록으로 만들어요
+const quizLog = ()=>G.quiz.log || (G.quiz.asked||[]).filter(id=>quizOf(id)).map(id=>({id, ok:!G.quiz.wrong.includes(id)}));
+const quizField = k=>TRACKS[k] ? TRACKS[k].name : k==='dx' ? '문제 진단' : QUIZ[k].title || QUIZ[k].field+' 기술';
+function qCard(w, {mark=null, opts=false}={}){
+  const tag = w.k==='dx' && w.m && CODEX[w.m] ? ` · ${CODEX[w.m].name}` : '';
+  return `<div class="wn panel ${mark===true?'ok':mark===false?'no':''}"><small style="color:${quizColor(w.k)}">${mark===true?'<b class="mk ok">✔ 맞힘</b> ':mark===false?'<b class="mk no">✘ 틀림</b> ':''}${quizField(w.k)}${tag}</small>
+    <p>${w.q}</p>${opts ? `<ol class="wo">${w.a.map((t,i)=>`<li class="${i===0?'right':''}">${t}</li>`).join('')}</ol>` : ''}<p class="wa">정답 · <b>${w.a[0]}</b></p><p class="we">${w.e}</p></div>`;
+}
+function openQuizLog(filter='all'){
+  if(!G) return;
+  const all = quizLog().map(x=>({...quizOf(x.id), ok:x.ok})).filter(x=>x.q).reverse();     // 최근에 푼 문제부터
+  const wrongN = all.filter(x=>!x.ok).length, list = filter==='wrong' ? all.filter(x=>!x.ok) : filter==='ok' ? all.filter(x=>x.ok) : all;
+  $('#deckTitle').textContent = `지금까지 푼 문제 · ${all.length}문제`;
+  const tab = (k,t)=>`<button class="qTab ${filter===k?'on':''}" data-f="${k}">${t}</button>`;
+  $('#deckNote').innerHTML = `퀴즈 ${G.quiz.ok}/${G.quiz.n} 정답<div class="qTabs">${tab('all',`전체 ${all.length}`)}${tab('ok',`맞힌 문제 ${all.length-wrongN}`)}${tab('wrong',`틀린 문제(오답 노트) ${wrongN}`)}</div>`;
+  $('#deckGrid').innerHTML = list.length ? list.map(w=>qCard(w, {mark:w.ok})).join('')
+    : `<p class="tagline">${filter==='wrong' ? '틀린 문제가 없어요. 멋져요!' : all.length ? '해당하는 문제가 없어요' : '아직 푼 문제가 없어요. 퀴즈를 풀면 여기에 모여요'}</p>`;
+  $$('#deckNote .qTab').forEach(b=>b.onclick=()=>openQuizLog(b.dataset.f));
+  $('#deckGrid').scrollTop = 0;
+  $('#deckView').classList.add('on');
+}
+// 문제 은행(수업 모드): 게임에 나오는 모든 문제를 분야별로 봐요
+const BANK_TABS = ()=>[...Object.keys(TRACKS).map(k=>({k, t:TRACKS[k].name})), {k:'solve', t:'기술적 문제 해결'}, {k:'dx', t:'문제 진단'}, {k:'boss', t:'보스 약점', keys:['boss','core','titan']}, {k:'ev', t:'탐사 판단'}, {k:'puz', t:'설계 퍼즐'}];
+function openBank(tab){
+  const tabs = BANK_TABS();
+  tab = tab || (G && G.track) || 'factory';
+  const cur = tabs.find(x=>x.k===tab) || tabs[0];
+  const qs = (cur.keys || [cur.k]).flatMap(k=>QUIZ[k] ? QUIZ[k].list.map((x,i)=>({...x, k, id:`${k}-${i}`})) : []);
+  const n = x=>x.k==='puz' ? PUZ_ORDER.length + PUZ_PAIR.length : (x.keys||[x.k]).reduce((s,k)=>s+(QUIZ[k]?QUIZ[k].list.length:0), 0);
+  $('#deckTitle').textContent = `문제 은행 · ${cur.t} ${n(cur)}문제`;
+  $('#deckNote').innerHTML = `게임에 나오는 모든 문제를 분야별로 모았어요. 초록색이 정답이에요.<div class="qTabs">${tabs.map(x=>`<button class="qTab ${x.k===cur.k?'on':''}" data-t="${x.k}">${x.t} ${n(x)}</button>`).join('')}</div>`;
+  if(cur.k==='puz'){
+    const trk = t=>PUZ_TRACK[t] ? TRACKS[PUZ_TRACK[t]].name : '기술적 문제 해결';
+    $('#deckGrid').innerHTML = PUZ_ORDER.map(z=>`<div class="wn panel"><small>순서 맞추기 · ${trk(z.t)}</small><p>${z.t}</p><p class="wa"><b>${z.s.join(' → ')}</b></p></div>`).join('')
+      + PUZ_PAIR.map(z=>`<div class="wn panel"><small>짝 맞추기 · ${trk(z.t)}</small><p>${z.t}</p><ul class="wp">${z.p.map(([a,b])=>`<li><b>${a}</b> — ${b}</li>`).join('')}</ul></div>`).join('');
+  } else $('#deckGrid').innerHTML = qs.map(w=>qCard(w, {opts:true})).join('');
+  $$('#deckNote .qTab').forEach(b=>b.onclick=()=>openBank(b.dataset.t));
+  $('#deckGrid').scrollTop = 0;
+  $('#deckView').classList.add('on');
+}
+// 오답 노트(예전 이름 · 틀린 문제만)
 function openWrongNote(){
   const ws = G.quiz.wrong.map(quizOf).filter(Boolean);
   $('#deckTitle').textContent = `오답 노트 · ${ws.length}문제`;
@@ -5134,10 +5245,11 @@ document.addEventListener('click', e=>{
 }, true);
 $('#homeBtn').onclick = ()=>{ saveRun(); toast('여기까지 저장했어요. 다음에 이어하기로 계속해요'); showTitle() };
 $('#codexBtn').onclick = openCodex;
-$('#noteBtn').onclick = openWrongNote;
+$('#noteBtn').onclick = ()=>openQuizLog();
 $('#learnBtn').onclick = openLearn;
 $('#reportBtn').onclick = ()=>G.report ? showReport(G.report) : writeReport(false);
-$$('[data-note]').forEach(b=>b.onclick=openWrongNote);
+$$('[data-note]').forEach(b=>b.onclick=()=>openQuizLog());
+$$('[data-bank]').forEach(b=>b.onclick=()=>openBank());
 $('#storyBtn').onclick = async ()=>{ await talk(STORY.prologue, 'title'); store.set('sawPrologue', true) };
 $('#backTitle').onclick = showTitle;
 $('#departBtn').onclick = ()=>{ if(chosen) newRun(chosen, chosenMode) };
@@ -5159,7 +5271,7 @@ addEventListener('keydown', e=>{
 showRecord(); showContinue(); updateFsBtns(); updateSndBtns();
 (window.requestIdleCallback || setTimeout)(prefetch, {timeout:2500});
 // 테스트·디버그용
-window.__game = {skipTalk, nextAct, setArrow:k=>{ ARROW_STYLE = k }, TRACKS, startTrack, chooseMode, placeBanner, layoutMap, fitCardBox, AU, cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
+window.__game = {skipTalk, nextAct, markQuiz, openQuizLog, openBank, setArrow:k=>{ ARROW_STYLE = k }, TRACKS, startTrack, chooseMode, placeBanner, layoutMap, fitCardBox, AU, cutscene, writeReport, NEW_FIGHTS, REGIONS, CODEX, ENEMIES, showDesign, actSummary, openLearn, zoomCard, PUZ_ORDER, PUZ_PAIR, bossRage, QUIZ, cardHTML, openReward, quizOf, updateHero, startBattle, get B(){return B}, get G(){return G}, playCard, endTurn, canPlay, alive, CARDS, newRun, HEROES, showEvent, showShop, showCamp, endGame, openCodex, talk, STORY};
 }
 </script>
 </body>
