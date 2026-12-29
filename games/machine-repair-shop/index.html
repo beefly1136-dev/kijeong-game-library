@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>철컥! 만물 수리점</title>
-<meta name="claude:search" content="기계요소를 배우는 수리점 타이쿤 게임의 1일차. 손님의 고장 증상을 듣고 나사, 평행 핀, 테이퍼 핀, 분할 핀 가운데 알맞은 부품을 진단한 뒤 작업대에서 끼워 고친다. 3D 장난감 같은 가게와 인물이 나오는 한 화면 경영 게임.">
+<meta name="claude:search" content="기계요소를 배우는 수리점 타이쿤 게임의 1~2일차. 손님의 고장 증상을 듣고 나사, 핀, 축, 베어링, 스프링 가운데 알맞은 부품을 진단한 뒤 작업대에서 끼워 고친다. 배경 음악과 효과음이 있다. 3D 장난감 같은 가게와 인물이 나오는 한 화면 경영 게임.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,7 +14,7 @@
   <div id="shelf"></div>
   <div id="bench"></div>
   <div id="hud">
-    <div class="pill day"><b>1일차</b><span id="clock">09:00</span><div class="bar"><i id="time"></i></div></div>
+    <div class="pill day"><b id="dayname">1일차</b><span id="clock">09:00</span><div class="bar"><i id="time"></i></div></div>
     <div class="pill cash"><img src="img/ui_coin.webp" alt=""><span id="money">0원</span></div>
     <button id="book" data-act="book"><img src="img/ui_book.webp" alt="">부품 도감</button>
     <p id="tip"></p>
@@ -24,10 +24,13 @@
   <img id="held" alt="">
   <div id="layer"></div>
   <div id="cut"></div>
+  <button id="snd" data-act="snd" data-level="0"><svg viewBox="0 0 34 34" fill="none" stroke="#7a431f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g class="n"><path d="M12 26V8l15-3v17"/><circle cx="8.5" cy="26" r="3.6" fill="#7a431f"/><circle cx="23.5" cy="22" r="3.6" fill="#7a431f"/></g><g class="w"><path d="M5 13h5l8-7v22l-8-7H5z" fill="#7a431f"/><path d="M23 12c2.5 3 2.500 7 0 10M27 8c5 5.500 5 12.500 0 18"/></g><g class="x"><path d="M5 13h5l8-7v22l-8-7H5z" fill="#7a431f"/><path d="M23 13l8 8M31 13l-8 8"/></g></svg><b></b></button>
   <div id="load"><p>가게 문을 여는 중</p><div class="bar"><i></i></div></div>
 </main>
 <p id="turn">휴대전화를 가로로 돌리면 화면이 커져요</p>
 <script src="data.js"></script>
+<script src="sound.js"></script>
+<script src="fx.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

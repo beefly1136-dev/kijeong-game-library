@@ -1,0 +1,26 @@
+[
+ {
+  "out": "mus_day1_11.wav",
+  "prompt": "Cheerful bouncy tycoon shop simulation game music, plucky ukulele strumming, pizzicato strings, marimba and glockenspiel catchy melody, playful clarinet answers, upright bass, light hand claps and shaker, cozy repair workshop, happy and busy, instrumental, no vocals, clean modern studio production, video game soundtrack, seamless steady groove from the first bar, no intro, no outro",
+  "dur": 72,
+  "bpm": 118,
+  "key": "C major",
+  "seed": 11
+ },
+ {
+  "out": "mus_title_11.wav",
+  "prompt": "Warm cozy village morning theme for a casual game, fingerpicked acoustic guitar, gentle accordion melody, soft whistle, celesta sparkles, brushed drums, friendly, heartwarming and optimistic, instrumental, no vocals, clean modern studio production, video game soundtrack, seamless steady groove from the first bar, no intro, no outro",
+  "dur": 60,
+  "bpm": 98,
+  "key": "G major",
+  "seed": 11
+ },
+ {
+  "out": "mus_day2_11.wav",
+  "prompt": "Playful gypsy jazz swing for a busy cartoon workshop, manouche rhythm guitar, clarinet lead melody, vibraphone, walking double bass, brushed snare, muted trumpet accents, witty, energetic and fun, instrumental, no vocals, clean modern studio production, video game soundtrack, seamless steady groove from the first bar, no intro, no outro",
+  "dur": 72,
+  "bpm": 132,
+  "key": "F major",
+  "seed": 11
+ }
+]

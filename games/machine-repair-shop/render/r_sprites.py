@@ -1,10 +1,10 @@
 """물건·부품·단면·소품 스프라이트"""
-import sys; from things import *; import lib
+import sys; from things import *; import lib; from things2 import ITEMS2, part2, cut2; ITEMS.update(ITEMS2)
 def catcher(r=.94):
     o = cyl(r, .02, mat('#8a949e', .5, .3), .005, loc=(0, 0, -.021)); o.is_shadow_catcher = True
 def cam_item(scale=2, w=290, h=280): stage_cam(w, h, (0, 0, .82), w / 100, scale=scale)
 def base(): reset(); lights(.95); area((-2, -9, 3), (0, 0, 1), 3, 110, '#fff4e2')
-N = dict(chain=16, crank=20, wheel=8, stool=1)
+N = dict(chain=16, crank=20, wheel=8, stool=1, mill=8, scooter=12, saddle=12, truck=12)
 def cut(kind):
     """구멍 모양을 보여 주는 단면"""
     g = empty((0, 0, 0), (0, 0, -16)); hot, st_ = C('#ff9a4a'), C('#b9c6d2')
@@ -46,13 +46,13 @@ for a in sys.argv[1:]:
     if k in ITEMS:
         if r == 'run':
             for f in range(N[k]):
-                base(); lib.RUST = 0; catcher(1.12); g = ITEMS[k]('fixed', f / N[k])
+                base(); lib.RUST = 0; lib.RUN = 1; catcher(1.12 if k not in ITEMS2 else 1.3); g = ITEMS[k]('fixed', f / N[k])
                 if k == 'crank': g.location.x = .22   # 페달이 화면 밖으로 나가지 않게
                 if k == 'stool': b = empty((0, 0, 1.5), (0, 0, -14), g); box((.86, .5, .36), paint('#2f6fb5', .3), .05, parent=b, loc=(0, 0, .18)); box((.88, .52, .08), paint('#3f86d2', .3), .03, parent=b, loc=(0, 0, .4)); tube([(-.22, 0, .43), (-.21, 0, .6), (.21, 0, .6), (.22, 0, .43)], .035, dark(), parent=b); [box((.1, .05, .14), brass(), .015, parent=b, loc=(s * .28, -.26, .34)) for s in (-1, 1)]
                 cam_item(1.7 if k != 'stool' else 2); render('run/%s_%02d' % (k, f), 48)
-        else: base(); lib.RUST = 1 if r == 'rusty' else 0; catcher(); ITEMS[k]('fixed' if r == 'fixed' else 'broken'); cam_item(); render('item/%s_%s' % (k, r), 128)
-    elif k == 'part': base(); g = part(r); g.rotation_euler = (math.radians(-14), math.radians(-7), math.radians(-13)); stage_cam(220, 130, (0, 0, 0), 2.2, 0, 20, 3); render('part/' + r, 128)
-    elif k == 'cut': base(); cut(r); stage_cam(300, 200, (0, 0, 0), 3.0, math.radians(14), 20, 2); render('cut/' + r, 128)
+        else: base(); lib.RUST = 1 if r == 'rusty' else 0; catcher(.94 if k not in ITEMS2 else 1.25); ITEMS[k]('fixed' if r == 'fixed' else 'broken'); cam_item(); render('item/%s_%s' % (k, r), 128)
+    elif k == 'part': base(); g = part2(r) if r in ('shaft', 'bearing', 'coil', 'leaf') else part(r); g.rotation_euler = (math.radians(-14), math.radians(-7), math.radians(-13)); stage_cam(220, 130, (0, 0, 0), 2.2, 0, 20, 3); render('part/' + r, 128)
+    elif k == 'cut': base(); (cut2 if r in ITEMS2 else cut)(r); stage_cam(300, 200, (0, 0, 0), 3.0, math.radians(14), 20, 2); render('cut/' + r, 128)
     elif k == 'oil':
         base(); g = oilcan()
         if r == 'pour': g.rotation_euler = (0, math.radians(-38), 0)
