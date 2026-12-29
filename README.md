@@ -40,3 +40,10 @@ GitHub Pages와 GitHub Actions만으로 사이트·게임·이미지·음악을 
 - 학생이 적는 이름은 선생님 브라우저에만 남고 다른 곳에 저장하지 않습니다.
 - 원본은 `claude/exciting-ptolemy-lya0xq` 브랜치의 `standalone/the-dilemma/`입니다. 원본을 고친 뒤 `hub.js`, `shared/`, `games/`의 세 게임 폴더를 다시 복사합니다. `games.js`, `hub.css`, `index.html`은 한계 수심이 들어 있는 사이트 쪽을 고칩니다.
 - 한계 수심의 원본은 `claude/two-keys` 브랜치의 `standalone/deep-limit/`입니다. 원본을 고친 뒤 그 폴더의 `hub.py`로 `games/the-dilemma/games/deep-limit/`를 다시 만듭니다.
+
+## 실시간 연결 게임: 버텨라! 구조물 실험실
+
+- 실행 주소: `games/structure-lab/`. 부재를 3D로 쌓고 무게를 올려 보는 건설 구조 게임입니다. 혼자 하기, 수업 모드, 실시간 대결이 있습니다. 대결은 선생님 브라우저가 방이 되고 학생 기기는 PeerJS로 직접 연결합니다.
+- 학생이 적는 이름은 선생님 브라우저에만 남고 다른 곳에 저장하지 않습니다.
+- 판의 내용, 부재 수, 버티는 무게와 점수 규칙은 `core.js`, 부재 모양은 `pieces.js`, 3D 화면은 `view.js`, 화면 흐름은 `app.js`에 있습니다.
+- 주소 뒤에 `?demo`를 붙이면 인터넷 연결 없이 같은 브라우저의 탭끼리 대결을 연습할 수 있습니다.

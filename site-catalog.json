@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-28T01:44:16.000Z",
+  "updated_at": "2026-12-29T08:00:00.000Z",
   "site_name": "기정T의 기술가정 놀이터",
   "popularity_note": "이전 당시 누적 플레이 횟수 기준",
   "categories": [
@@ -771,6 +771,24 @@
       "is_published": 1,
       "is_featured": 0,
       "sort_order": -5
+    },
+    {
+      "number": 40,
+      "title": "버텨라! 구조물 실험실",
+      "description": "아치, 로마네스크와 고딕 성당, 공포, 여러 가지 다리를 3D로 직접 쌓고 무게를 올려 얼마나 버티는지 실험하는 게임이에요. 열두 판이 있고, 반 전체가 실시간으로 겨룰 수도 있어요.",
+      "how_to": "아래 상자의 부재를 끌어다 놓아 쌓고, 가장 먼저 약해질 곳을 고른 뒤 무게를 하나씩 올려요. 빈 곳을 끌면 돌려 볼 수 있어요. 선생님은 수업 모드에서 한 단계씩 눌러 함께 쌓거나, 실시간 대결 방을 열어 점수판을 띄울 수 있어요.",
+      "tags": "건설 기술,건설 구조,교량,트러스,현수교,아치,로마네스크,고딕,공포,주심포,다포,익공,재하 실험,3D,실시간 대결,수업 모드",
+      "category_id": 6,
+      "category_name": "건설 기술",
+      "game_type": "시뮬레이션",
+      "duration": "long",
+      "people": "group",
+      "play_count": 0,
+      "thumbnail_url": "covers/structure-lab-fa505d39ae63ffbbc09fa0fb.webp",
+      "play_url": "games/structure-lab/index.html",
+      "is_published": 1,
+      "is_featured": 0,
+      "sort_order": -6
     }
   ]
 }
