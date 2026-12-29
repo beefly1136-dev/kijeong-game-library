@@ -8,12 +8,15 @@
   /* 카드 한 장. up이면 앞면이 위로 온다 */
   const card = (k, p, f, x) => { const R = hash(k), t = (x.tag || 'i'); return `<${t} class="pc ${x.up ? 'up' : ''} ${x.c || ''}" data-k="${k}"${x.at || ''} style="${pos(p, f, DECK, 1)};--ox:${r3(x.ox || 0)};--oy:${r3(x.oy || 0)};--r:${r3((R() - .5) * (x.neat ? 3 : 9))}deg;--z:${r3(1 + (x.z || 0) * .6)}px;--d:${x.d || 0}ms;--sp:${Math.round(420 + R() * 260)}deg"><u class="sh"></u><b class="bk"><u class="fr${String(x.t).length > 1 ? ' lo' : ''}">${x.t == null ? '' : x.t}</u><u class="bb"></u></b></${t}>`; };
   /* 더미로 던져진 칩. 먼저 떨어진 칩과 겹치면 그 위에 얹힌다 */
-  const pile = (L, o) => { const put = []; o = Object.assign({ w: 1, h: 1, y: 0, max: 90 }, o); return L.slice(-o.max).map(c => { const R = hash(c.k), a = R() * TAU, m = Math.sqrt(R()), x = Math.cos(a) * m * o.w, y = Math.sin(a) * m * o.h * .6; let z = 0; for (const q of put) if (Math.hypot(q[0] - x, q[1] - y) < .78 && q[2] >= z) z = q[2] + 1; put.push([x, y, z]); const T = c.to; return `<i class="ch v${c.v}${T ? ' won' : ''}" data-k="${c.k}" style="${T ? pos(T, .8, c.p, .86) : `--c:var(--pc);--s:var(--ps);--f:1;--c0:${c.p[0]};--s0:${c.p[1]};--f0:.86`};--ox:${r3(T ? x * .35 : x)};--oy:${r3(T ? y * .35 : y)};--z:${T ? 2 + z * 3 : 1 + z * 5}px;--r:${Math.round(R() * 360)}deg;--d:${c.d || 0}ms;--w:${Math.round(R() * 500)}ms;--h:${Math.round(70 + R() * 60)}px"><u class="sh"></u><b class="bk"></b></i>`; }).join(''); };
+  const pile = (L, o) => { const put = []; o = Object.assign({ w: 1, h: 1, y: 0, max: 48, at: ['var(--pc)', 'var(--ps)'] }, o); return L.slice(-o.max).map(c => { const R = hash(c.k), a = R() * TAU, m = Math.sqrt(R()), x = Math.cos(a) * m * o.w, y = Math.sin(a) * m * o.h * .6; let z = 0; for (const q of put) if (Math.hypot(q[0] - x, q[1] - y) < .78 && q[2] >= z) z = q[2] + 1; put.push([x, y, z]); const T = c.to; return `<i class="ch v${c.v}${T ? ' won' : ''}${c.c ? ' ' + c.c : ''}" data-k="${c.k}" style="${T ? pos(T, .8, c.p, .86) : `--c:${o.at[0]};--s:${o.at[1]};--f:1;--c0:${c.p[0]};--s0:${c.p[1]};--f0:.86`};--ox:${r3(T ? x * .35 : x)};--oy:${r3(T ? y * .35 : y)};--z:${T ? 2 + z * 3 : 1 + z * 5}px;--r:${Math.round(R() * 360)}deg;--d:${c.d || 0}ms;--w:${Math.round(R() * 500)}ms;--h:${Math.round(70 + R() * 60)}px"><u class="sh"></u><b class="bk"></b></i>`; }).join(''); };
   const seat = (k, p, f, x) => `<div class="st ${x.c || ''}" data-k="${k}" style="${pos(p, f)}"><i class="md">${x.i}</i><b>${x.n}</b>${x.t ? `<span>${x.t}</span>` : ''}${x.h || ''}</div>`;
+  /* 가진 칩 더미: 한 겹이 칩 한 개, 한 줄에 열 개. 네 줄이 넘으면 숫자로만 안다 */
+  const stack = n => `<span class="stk" aria-hidden="true">${[0, 1, 2, 3].map(i => Math.max(0, Math.min(10, n - i * 10))).map((k, i) => `<i class="k${i}${k ? '' : ' no'}" style="--n:${k}"></i>`).join('')}</span>`;
+  const count = n => `<i class="cf v1"></i><em class="cn" data-k="c${n}">${n}</em>`;
   const table = (h, c, st) => `<div class="pk ${c || ''}" style="${st || ''}"><div class="ptop"><div class="leg"></div><div class="rail"></div><div class="wood"></div><div class="cloth"><i></i></div>${h}</div></div>`;
   const deck = '<div class="shoe" style="' + pos(DECK, 1) + '"><i></i><i></i><i></i></div>';
   const sign = n => `<div class="sign"><span>한계</span><b>${n == null ? '' : n}</b></div>`;
-  root.PK = { DECK, card, pile, den, seat, table, deck, sign, hash, on: () => true };
+  root.PK = { stack, count, DECK, card, pile, den, seat, table, deck, sign, hash, on: () => true };
 
   /* ---------- 소리: 카드가 스치는 소리, 칩이 부딪는 소리 ---------- */
   if (typeof document === 'undefined') return; let ctx = null, last = 0, buf = null;
@@ -25,4 +28,17 @@
   document.addEventListener('animationstart', e => { if (e.animationName === 'pk-card' && live(e)) gap(flick); }); document.addEventListener('animationend', e => { if (e.animationName === 'pk-toss' && live(e)) gap(clack); });
   document.addEventListener('transitionrun', e => { if (e.propertyName === 'translate' && e.target.classList.contains('won') && live(e)) setTimeout(() => gap(clack), 700 + Math.random() * 500); });
   addEventListener('pointerdown', ac, { passive: true });
+
+  /* ---------- 칩 던지기: 쟁반의 칩을 끌어다 탁자에 놓거나 튕겨 던진다. 그냥 누르면 저절로 날아간다 ---------- */
+  let g = null, eat = 0; const stop = () => { if (g) { g.el.remove(); g.b.classList.remove('up'); g = null; } };
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-chip]'); if (!b || b.disabled || e.button > 0) return; stop(); const r = b.getBoundingClientRect(), el = document.createElement('i'); el.className = `hold v${b.dataset.chip}`; el.style.width = el.style.height = r.width + 'px'; g = { b, el, v: b.dataset.chip, id: e.pointerId, w: r.width, x0: e.clientX, y0: e.clientY, on: false, tr: [[e.clientX, e.clientY, performance.now()]] }; });
+  const at2 = (x, y) => { g.el.style.transform = `translate(${x - g.w / 2}px,${y - g.w / 2 - 8}px) scale(1.18) rotate(${(x - g.x0) * .6}deg)`; };
+  document.addEventListener('pointermove', e => { if (!g || e.pointerId !== g.id) return; if (!g.on) { if (Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 9) return; g.on = true; g.b.classList.add('up'); document.body.append(g.el); } at2(e.clientX, e.clientY); g.tr.push([e.clientX, e.clientY, performance.now()]); if (g.tr.length > 6) g.tr.shift(); });
+  document.addEventListener('pointerup', e => {
+    if (!g || e.pointerId !== g.id) return; if (!g.on) return stop(); eat = performance.now(); const pk = document.querySelector('#bd .pk'), a = g.tr[0], t = Math.max(16, performance.now() - a[2]), vy = (e.clientY - a[1]) / t, v = g.v; stop(); if (!pk) return;
+    const r = pk.getBoundingClientRect(), over = e.clientY < r.bottom && e.clientY > r.top && e.clientX > r.left && e.clientX < r.right; if (!over && vy > -.45) return;
+    const x = (e.clientX - r.left - r.width / 2) / (r.width * .46), y = (e.clientY - r.top - r.height / 2) / (r.height * .46); root.K.tap('chip', `${v}|${r3(x)}|${r3(y)}|${vy < -.45 ? 1 : 0}`);
+  });
+  document.addEventListener('pointercancel', stop); addEventListener('blur', stop);
+  document.addEventListener('click', e => { if (performance.now() - eat < 40 && e.target.closest('[data-chip]')) { eat = 0; e.stopPropagation(); e.preventDefault(); } }, true);
 })(typeof window !== 'undefined' ? window : globalThis);
