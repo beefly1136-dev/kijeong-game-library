@@ -16,7 +16,7 @@ const set = (id, a) => { if (a.length !== Brief[id].length) throw Error(`${id}: 
 
 { const f = src('omok', 2, 1); set('omok', [
   [f(V => V.v.five.length), {}, '.sts .five'],
-  [[f(mine('pick')), { x: 9, y: 8, d: 1 }, '.pt'], [f(mine('pick')), { x: 9, y: 8, d: 2 }, '.pt']],
+  [[f(mine('pick')), { sel: [181] }, '.pt'], [f(mine('pick')), { sel: [181, 163] }, '.pt'], [f(mine('pick')), { sel: [181, 163, 145] }, '.pt']],
   [[f(mine('bid')), { b: [1, 1, 1] }, '.step'], [f(mine('bid')), { b: [6, 3, 1] }, '.step']],
   [f((V, i, F) => V.show && i && V.v.last.length === 3), {}, '.sts .new'],
   [f(mine('bid'), 1), { b: [2, 2, 1] }, '.target,.step+.hint'] ]); }
