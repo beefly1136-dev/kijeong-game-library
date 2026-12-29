@@ -206,7 +206,7 @@ const acts = {
   },
 };
 function paid() {
-  const s = G.test, pay = 1000 + s.bonus + (s.clean ? 200 : 0), [x, y] = TEST; G.money += pay; G.served++; G.test = null; clearRun(); Fx.add('ring', x, y - 90, 1, { r: 170 }); Fx.add('rays', x, y - 90, 1, { r: 190 }); Fx.add('coin', x, y - 70, 10); Fx.add('star', x, y - 100, 14); shout(x, y - 60, '+' + won(pay), '#128a80'); Snd.play('pay', { x }); Snd.play('coins', { x, wait: .25, v: .8 }); Snd.play('happy', { wait: .15, x });
+  const s = G.test, pay = 1000 + s.bonus + (s.clean ? 200 : 0), [x, y] = TEST; G.money += pay; G.served++; G.test = null; clearRun(); Fx.add('ring', x, y - 90, 1, { r: 170 }); Fx.add('rays', x, y - 90, 1, { r: 190 }); Fx.add('coin', x, y - 70, 10); Fx.add('star', x, y - 100, 14); shout(x - 30, y - 22, '+' + won(pay), '#128a80'); Snd.play('pay', { x }); Snd.play('coins', { x, wait: .25, v: .8 }); Snd.play('happy', { wait: .15, x });
   const e = document.createElement('div'); e.className = 'thanks'; e.innerHTML = `<div>${img(`char_${s.face}_happy`)}</div><p>${THANKS[s.face]}</p>`; stage.insertBefore(e, $('#fx')); setTimeout(() => e.remove(), 2300); later(() => Fx.add('heart', 1172, 300, 7), 200); for (let i = 0; i < 3; i++) Snd.play('voice' + (1 + i * 2 % 5), { rate: VOICE[s.face] * 1.12, wait: .3 + i * .13, x });
 }
 stage.addEventListener('click', e => {
@@ -227,7 +227,7 @@ function tick(now) {
     // 할 일이 없으면 다음 손님을 일찍 부른다
     if (!G.line.length && !G.test && G.st.every(s => !s) && G.next < D.length && D[G.next].at - G.t > 1.5) { const d = D[G.next].at - 1.5 - G.t; G.t += d; }
     if (G.wait) for (const g of [...G.line.slice(0, 2)]) if (G.talk?.g !== g && (g.wait -= dt) <= 0) {
-      G.line.splice(G.line.indexOf(g), 1); G.left++; dirty = true; const e = document.getElementById('g' + g.id); if (e) { e.id = ''; e.classList.add('bye'); e.removeAttribute('data-act'); setTimeout(() => e.remove(), 700); } Snd.play('leave', { x: 1000 }); shout(1000, 250, '다음에 올게요', '#7a431f');
+      G.line.splice(G.line.indexOf(g), 1); G.left++; dirty = true; const e = document.getElementById('g' + g.id); if (e) { e.id = ''; e.classList.add('bye'); e.removeAttribute('data-act'); setTimeout(() => e.remove(), 700); } Snd.play('leave', { x: 1000 }); shout(1000, 330, '다음에 올게요', '#7a431f');
     }
     G.st.forEach((s, i) => {
       if (!s) return; const age = G.t - s.at;
