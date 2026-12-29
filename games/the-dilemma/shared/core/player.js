@@ -1,7 +1,7 @@
 /* 학생 화면의 뼈대: 지금 할 일 하나만 보여 준다. 단계별 화면은 games/이름/game.js가 그린다. */
 (function () {
   'use strict';
-  const { $, esc, sg, LS, SS, sheet, acts, put, rules } = App, S = Sound, N = { net: null, tries: 0, last: 0, dead: false, busy: false, wait: 0 }, L = { key: '', at: 0, v: {} }; let s = null, local = false, timer = 0, tok = '';
+  const { $, esc, sg, LS, SS, sheet, acts, put, rules } = App, S = Sound, UN = GAME.unit || '코인', N = { net: null, tries: 0, last: 0, dead: false, busy: false, wait: 0 }, L = { key: '', at: 0, v: {} }; let s = null, local = false, timer = 0, tok = '';
   async function join(room, name, isLocal) {
     local = !!isLocal; N.room = room; N.name = name; N.dead = false; tok = (!local && SS.get('tok')) || Math.random().toString(36).slice(2) + Date.now().toString(36); if (!local) SS.set('tok', tok);
     document.body.className = 'is-player'; $('#app').innerHTML = '<div class="ph"><header id="ph"></header><main id="pm"><div class="mid"><p>들어가는 중입니다</p></div></main></div>'; await dial();
@@ -28,13 +28,13 @@
   function draw() {
     const P = s.phase, flow = Engine.FLOW.includes(P), hide = ['lobby', 'brief', 'pdone'].includes(P) || s.coins == null || (flow && s.in && !timed());
     if (!hide) { if (C.v != null && C.v !== s.coins && C.p === s.prac) { C.d = s.coins - C.v; C.n++; } C.v = s.coins; C.p = s.prac; }   /* 코인이 바뀌면 바뀐 만큼이 그 옆에 떠오른다 */
-    put('#ph', `<span>${esc(s.name)}${s.prac && flow ? ', 연습' : ''}</span><time></time>${hide ? '' : `<b class="coins"><strong>${s.coins}</strong>코인${C.n ? `<u class="${C.d > 0 ? 'up' : 'dn'} k${C.n % 2}">${sg(C.d)}</u>` : ''}</b>`}<button data-a="full">전체 화면</button><button data-a="rules">규칙</button>`);
+    put('#ph', `<span>${esc(s.name)}${s.prac && flow ? ', 연습' : ''}</span><time></time>${hide ? '' : `<b class="coins"><strong>${s.coins}</strong>${UN}${C.n ? `<u class="${C.d > 0 ? 'up' : 'dn'} k${C.n % 2}">${sg(C.d)}</u>` : ''}</b>`}<button data-a="full">전체 화면</button><button data-a="rules">규칙</button>`);
     if (s.rest) return show('rest', mid('쉬는 중', '선생님이 부르면 다시 들어갑니다.')); if (P === 'lobby') return show('lobby', mid('들어왔습니다', '앞 화면을 보세요.', 'hero'));
     if (P === 'brief') { if (!s.ask) return show('look', mid('앞 화면을 보세요', '', 'hero')); if (s.mine != null) return show('ans', mid('골랐습니다', '답은 앞 화면에 나옵니다.')); return show('ask', `<div class="q"><h1>어떻게 될까요?</h1>${s.ask.map((a, i) => `<button class="big" data-a="quiz" data-v="${i}">${a}</button>`).join('')}</div>`); }
     if (P === 'pdone') return show('pd', mid('연습이 끝났습니다', '이제 진짜 승부입니다.', 'hero'));
-    if (P === 'final') return s.wait ? show('fw', mid('앞 화면을 보세요', '', 'hero')) : show('fin', s.rank ? `<div class="mid huge res"><h1 class="${s.rank === 1 ? 'hi' : ''}">${s.rank === 1 ? '우승' : `${s.rank}위`}</h1><p>${s.coins}코인</p>${s.end ? list(s.end) : ''}</div>` : mid('게임이 끝났습니다'));
-    if (P === 'rank') return s.rank ? show('rank', mid(`${s.rank}위`, s.rank === 1 ? '지금 선두입니다' : `바로 위까지 ${s.gap}코인`, 'huge')) : show('new', mid('다음 라운드부터', '함께합니다.'));
-    if (!s.in) return show('out', mid('다음 라운드부터', '함께합니다. 앞 화면을 보세요.')); if (timed()) GAME.stu[P](s, U, past());
+    if (P === 'final') return s.wait ? show('fw', mid('앞 화면을 보세요', '', 'hero')) : show('fin', s.rank ? `<div class="mid huge res"><h1 class="${s.rank === 1 ? 'hi' : ''}">${s.rank === 1 ? '우승' : `${s.rank}위`}</h1><p>${s.coins}${UN}</p>${s.end ? list(s.end) : ''}</div>` : mid('게임이 끝났습니다'));
+    if (P === 'rank') return s.rank ? show('rank', mid(`${s.rank}위`, s.rank === 1 ? '지금 선두입니다' : `바로 위 순위와 ${s.gap}${UN} 차이`, 'huge')) : show('new', mid('다음 라운드부터', '함께합니다.'));
+    if (!s.in) return s.out ? show('out' + s.out[0], mid(s.out[0], s.out[1])) : show('out', mid('다음 라운드부터', '함께합니다. 앞 화면을 보세요.')); if (timed()) GAME.stu[P](s, U, past());
   }
   const list = a => `<ul>${a.map(x => `<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul>`; U.list = list;
   Object.assign(acts, { rules: () => sheet(`${rules()}<button class="go" data-a="close">닫기</button>`), quiz: v => { s.mine = +v; send({ k: 'quiz', b: s.beat, a: +v }); draw(); } }); if (GAME.acts) Object.assign(acts, GAME.acts(U));

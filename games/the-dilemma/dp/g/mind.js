@@ -9,7 +9,7 @@
   DP.add({
     id: 'roulette', name: '러시안 룰렛', line: '총알의 자리를 끝까지 쫓아라', min: 4, max: 6,
     opts: [{ k: 'ms', t: '차례 시간', v: [[30, '30초'], [60, '60초']], d: 60 }],
-    rules: [['약실', '사람 수만큼 약실이 있고, 넷이면 총알 하나, 다섯이나 여섯이면 둘이 들어 있다'], ['조사', '이웃한 약실 두 개를 본다. 공개 조사는 1개로 모두가 보고, 비공개 조사는 2개로 나만 본다'], ['회전', '약실과 총구가 시계 방향으로 한 칸(3개) 또는 두 칸(4개) 돌아간다'], ['조작', '크레딧을 한 번에 3개까지 몰래 넣는다. 모두 합쳐 6개가 차면 채운 사람이 이웃한 약실 두 개를 몰래 맞바꾼다'], ['격발', '정해진 인원의 크레딧이 모두 떨어지면 바로 시작된다. 총알이 있는 약실 앞에 앉은 사람이 진다']],
+    rules: [['약실', '약실은 총알이 들어가는 칸이다. 사람 수만큼 있다. 네 명이면 총알이 한 개, 다섯 명이나 여섯 명이면 두 개다'], ['조사', '나란히 붙은 약실 두 개를 본다. 모두 함께 보면 크레딧 1개, 나 혼자 보면 2개를 쓴다'], ['회전', '약실과 총구를 시계 방향으로 함께 돌린다. 한 칸 돌리면 크레딧 3개, 두 칸 돌리면 4개를 쓴다'], ['조작', '크레딧을 한 번에 3개까지 몰래 넣는다. 모두가 넣은 크레딧이 6개가 되면, 마지막에 넣은 사람이 붙어 있는 약실 두 개를 몰래 맞바꾼다'], ['격발', '크레딧을 다 쓴 사람이 정해진 인원만큼 나오면 바로 방아쇠를 당긴다. 총알이 든 약실 앞에 앉은 사람이 진다']],
     * play(T) {
       const S = T.S, N = T.n; Object.assign(S, { b: T.mix(range(N, i => i < (N === 4 ? 1 : 2))), c: Array(N).fill(16), mz: T.int(N), pot: 0, log: [], fire: null, look: {}, turn: 0, lead: 0, know: range(N, () => Array(N).fill(null)), end: N === 4 ? 2 : 3 });
       const spin = k => { const r = a => { a = a.slice(); for (let q = 0; q < k; q++) a.unshift(a.pop()); return a; }; S.b = r(S.b); S.mz = (S.mz + k) % N; S.know = S.know.map(r); }, log = t => { S.log.unshift(t); S.log = S.log.slice(0, 14); T.say(t); }, broke = () => S.c.filter(x => x <= 0).length >= S.end;
@@ -49,7 +49,7 @@
       const pic = C && (Array.isArray(C.x) ? `<div class="two">${C.x.map(i => `<span><i class="hole"></i>${U.nm(i)}</span>`).join('')}</div>` : C.k === 'r1' || C.k === 'r2' ? `<div class="turn t${C.k[1]}"><img src="obj/cyl${N}.webp" alt=""></div>` : C.k === 'mod' ? `<div class="cr">${'<img src="obj/shell.webp" alt="">'.repeat(C.x)}</div>` : C.k === 'x' ? '<div class="veil"><i></i></div>' : '');
       const choice = C ? `<div class="choice c-${C.k}" data-k="c${C.i}.${v.log.length}.${C.k}"><p>${U.nm(C.i)}${C.i === U.me ? ' (나)' : ''}의 선택</p>${pic}<h1>${W[C.k][0]}</h1><small>${W[C.k][1]}</small></div>` : '';
       const F = v.fire && v.fire.at >= 0 && v.fire.st !== 'end' ? `<div class="shoot ${v.fire.st}" data-k="g${v.fire.at}"><p>${U.nm(v.fire.at)} 앞의 약실</p><div class="gun"><img src="obj/gun.webp" alt=""><i class="fl"></i><i class="sm"></i></div><h1>${v.fire.st === 'bang' ? '탕' : v.fire.st === 'dry' ? '찰칵' : '&nbsp;'}</h1><small>${v.fire.st === 'bang' ? '총알이 있었습니다' : v.fire.st === 'dry' ? '비어 있었습니다' : '방아쇠를 당깁니다'}</small></div>` : '';
-      return `<div class="drum n${N}"><div class="hub" style="transform:rotate(${v.spin * 360 / N}deg)"><img src="obj/cyl${N}.webp" alt=""></div><div class="mzl" style="transform:rotate(${ang(v.mz) - ang(me) + 180}deg)"><i></i></div>${cham}</div>${choice}${F}${v.c != null && !v.fire ? `<p class="cred"><u>내 크레딧<b>${v.c}</b></u><u>총알<b>${v.nb}</b></u><u><b>${v.end}</b> 명이 바닥나면 격발</u></p>` : ''}${act}${v.fire ? '' : `<ul class="log">${v.log.slice(0, 6).map(t => `<li>${t}</li>`).join('')}</ul>`}`;
+      return `<p class="nbar">총알 <b>${v.nb}</b>개<small>약실 ${N}개 가운데</small></p><div class="drum n${N}"><div class="hub" style="transform:rotate(${v.spin * 360 / N}deg)"><img src="obj/cyl${N}.webp" alt=""></div><div class="mzl" style="transform:rotate(${ang(v.mz) - ang(me) + 180}deg)"><i></i></div>${cham}</div>${choice}${F}${v.c != null && !v.fire ? `<p class="cred"><u>내 크레딧<b>${v.c}</b></u><u><b>${v.end}</b> 명이 바닥나면 격발</u></p>` : ''}${act}${v.fire ? '' : `<ul class="log">${v.log.slice(0, 6).map(t => `<li>${t}</li>`).join('')}</ul>`}`;
     },
     tap: { at: (U, a) => { U.ui.at = +a; } }
   });
@@ -58,7 +58,7 @@
   DP.add({
     id: 'piggy', name: '돼지 저금통', line: '동전을 세고, 말을 의심하라', min: 3, max: 4,
     opts: [{ k: 'goal', t: '목표 승점', v: [[3, '3점'], [5, '5점'], [0, '생존']], d: 5 }],
-    rules: [['저금통', '모두 흰 동전 하나, 검은 동전 하나가 든 저금통을 가진다. 선은 하나를 더 가진다'], ['넣고 넘긴다', '저금통이 둘인 사람이 아래 저금통에 동전을 1개에서 5개까지 넣고, 원하는 사람에게 넘긴다. 넣은 동전은 모두가 본다'], ['말한다', '받은 사람은 20초 안에 그 저금통에 든 한 색깔의 개수를 말한다'], ['의심', '10초 안에 버저를 누른 한 사람이 의심한다. 틀린 말이면 의심한 사람 +1, 말한 사람 −1. 맞는 말이면 의심한 사람 −1'], ['초기화', '한 명만 빼고 모두 초기화를 신청하면 저금통이 모두 새것이 된다. 남은 한 명은 모든 개수를 맞히는 도전을 할 수 있다. 성공 +3, 실패 −2']],
+    rules: [['저금통', '모두 흰 동전 하나와 검은 동전 하나가 든 저금통을 가진다. 선은 저금통을 하나 더 가진다'], ['넣고 넘기기', '저금통이 둘인 사람이 아래 저금통에 동전을 1개에서 5개까지 넣고, 원하는 사람에게 넘긴다. 넣은 동전은 모두가 본다'], ['말하기', '받은 사람은 20초 안에, 그 저금통에 흰 동전이나 검은 동전이 몇 개 들었는지 말한다. 한 색만 말한다'], ['의심', '말한 수가 틀렸다고 생각하면 10초 안에 버저를 누른다. 먼저 누른 한 사람만 의심할 수 있다. 정말 틀렸으면 의심한 사람이 1점을 얻고 말한 사람이 1점을 잃는다. 맞았으면 의심한 사람이 1점을 잃는다'], ['초기화', '한 명만 빼고 모두 신청하면 저금통이 처음 상태로 돌아간다. 신청하지 않은 한 명은 모든 저금통의 동전 수를 맞히는 도전을 할 수 있다. 성공하면 3점을 얻고, 실패하면 2점을 잃는다']],
     * play(T) {
       const S = T.S, N = T.n, surv = T.o.goal === 0; Object.assign(S, { pt: Array(N).fill(0), id: 0, bk: {}, low: Array(N).fill(null), up: null, col: 0, say: null, req: new Set(), out: [], open: null, last: null, hist: [], mem: range(N, () => ({})) });
       const live = () => range(N).filter(i => !S.out.includes(i)), nb = () => { const k = ++S.id; S.bk[k] = [1, 1]; return k; }, fresh = L => { S.bk = {}; S.id = 0; S.low = range(N, i => S.out.includes(i) ? null : nb()); S.up = [L, nb()]; S.req = new Set(); S.hist = []; }; let p = T.int(N); fresh(p); T.pop('시작', `선은 ${T.nm(p)}입니다`, ''); yield T.wait(2600); T.pop('');
@@ -97,22 +97,22 @@
 
   /* ---------- 히든워드 ---------- */
   const clean = a => typeof a === 'string' ? (a.normalize('NFC').replace(/\s+/g, '').slice(0, 12).match(/^(?=.*[가-힣a-z0-9]).+$/i) || [''])[0] : '';
-  const GOAL = 95;
+  const GOAL = 95, HMAX = 10;   /* 이만큼 가까우면 정답을 맞힌다. 힌트 열 개 안에 나오지 않으면 AI가 하나 공개한다 */
   DP.add({
     id: 'word', ai: true, name: '히든워드', line: '들키지 않게, 그러나 가깝게', min: 2, max: 6,
     opts: [{ k: 'ms', t: '힌트 시간', v: [[60, '1분'], [120, '2분']], d: 120 }],
-    rules: [['내 단어', '봉투에서 나온 명사 다섯 개 가운데 하나를 라운드마다 골라 숨긴다'], ['힌트', '출제자가 단어를 말하면 AI가 숨긴 단어와 얼마나 가까운지 재서 알려 준다. 95% 이상이 나올 때까지 힌트를 계속 준다. 정답이 들어간 말은 쓸 수 없다'], ['맞힌다', '나머지는 30초 안에 정답을 적어 함께 공개한다. 맞히면 1점이다'], ['아무도 못 맞히면', '출제자가 점수를 받는다. 95% 이상이 아직 나오지 않았으면 다음 차로 가서 힌트를 더 준다. 점수는 1점, 2점, 3점으로 커진다'], ['2라운드', '모든 점수가 두 배다']],
+    rules: [['숨기기', '봉투에서 명사 다섯 개가 나온다. 라운드마다 그 가운데 하나를 골라 숨긴다. 고유명사는 나오지 않는다'], ['힌트', '출제자가 힌트를 말하면 AI가 숨긴 단어와 얼마나 가까운지 알려 준다. 힌트는 명사만 쓸 수 있고, 고유명사도 된다. 정답이 들어간 말은 쓸 수 없다'], ['힌트 10개', '95% 이상이 나오면 바로 정답을 맞힌다. 힌트 10개를 내도 95% 이상이 나오지 않으면, AI가 95% 이상인 힌트를 하나 공개하고 정답 맞히기로 넘어간다'], ['맞히기', '나머지는 30초 안에 정답을 적어 함께 공개한다. 맞힌 사람은 1점을 얻는다'], ['아무도 못 맞히면', '출제자가 점수를 얻는다. 시간이 다 되어 95% 이상이 나오지 않았다면 힌트를 더 준다. 점수는 2점, 3점으로 커진다'], ['2라운드', '모든 점수가 두 배다']],
     * play(T) {
       const S = T.S, N = T.n; Object.assign(S, { pt: Array(N).fill(0), env: Words.envelopes(N, T.rnd), word: Array(N).fill(null), old: Array(N).fill(null), hints: [], stage: 0, who: null, ans: null }); const order = T.mix(range(N));
       for (let r = 0; r < 2; r++) {
         S.round = r + 1; S.who = null; S.hints = []; S.ans = null; T.say(`${r + 1}라운드, 숨길 단어를 고르세요`); const g = yield T.ask({ k: 'pick', ms: 60000, think: [2e3, 6e3], ok: (i, a) => S.env[i].includes(a) && a !== S.old[i], auto: i => S.env[i].find(w => w !== S.old[i]), bot: i => T.pick(S.env[i].filter(w => w !== S.old[i])) }); for (let i = 0; i < N; i++) { S.word[i] = g[i]; S.old[i] = g[i]; }
         for (const p of order) {
-          /* 95% 이상인 힌트가 나올 때까지 힌트가 이어진다. 시간이 다 되면 가까운 단어를 하나 공개하고 맞힌 뒤, 95%가 아직이면 다음 차로 가서 힌트를 더 준다. 3차에도 시간이 다 되면 95% 이상인 단어를 공개한다 */
-          S.who = p; S.hints = []; const w = S.word[p], near = Words.near(w, 200), sims = near.map(x => [x, Words.sim(w, x)]), full = () => S.hints.some(h => h[1] >= GOAL), left = f => sims.filter(([x, s]) => !S.hints.some(h => h[0] === x) && f(s)); let solved = false; for (let st = 1; st <= 6 && !solved && !full(); st++) {
-            S.stage = st; S.ans = null; T.pop(`${st}차 힌트`, `출제자 ${T.nm(p)}`, ''); yield T.wait(2200); T.pop(''); T.say(`${GOAL}% 이상이 나올 때까지 힌트를 줍니다`); const len = 8 + T.int(5); let n = 0;
-            yield T.ask({ k: 'hint', who: [p], ms: T.o.ms * 1000, think: [2200, 4600], ok: (_, a) => { const x = clean(a); return x && !x.includes(w) && !S.hints.some(h => h[0] === x) && Words.sim(w, x) != null ? x : false; },
-              bot: () => { const goal = 42 + 53 * n / len, go = n >= len ? left(s => s >= GOAL) : [], L = go.length ? go : left(s => s < GOAL).map(x => [x[0], Math.abs(x[1] - goal)]).sort((a, b) => a[1] - b[1]).slice(0, 5); return L.length ? T.pick(L)[0] : Words.pick(T.rnd); }, on: (_, a) => { const s = Words.sim(w, a); n++; S.hints.push([a, s, st]); if (s >= GOAL) return 'end'; } });
-            if (!full()) { const z = left(s => st > 2 || s < GOAL)[0]; if (z) { S.hints.push([z[0], z[1], st]); T.say(`시간이 다 되어 가까운 단어 '${z[0]}'가 공개되었습니다`); yield T.wait(2600); } }
+          /* 한 낱말에 힌트는 10개까지이고, 95% 이상이 나오면 바로 맞힌다. 10개를 다 써도 없으면 95% 이상인 단어를 하나 공개하고 맞힌다. 시간이 다 되면 가까운 단어를 하나 공개하고 맞힌 뒤, 95%가 아직이면 다음 차로 가서 힌트를 더 준다. 3차에도 시간이 다 되면 95% 이상인 단어를 공개한다 */
+          S.who = p; S.hints = []; const w = S.word[p], near = Words.near(w, 200), sims = near.map(x => [x, Words.sim(w, x)]), full = () => S.hints.some(h => h[1] >= GOAL), left = f => sims.filter(([x, s]) => !S.hints.some(h => h[0] === x) && f(s)); let solved = false, cnt = 0; S.cnt = 0; for (let st = 1; st <= 6 && !solved && !full(); st++) {
+            S.stage = st; S.ans = null; T.pop(`${st}차 힌트`, `출제자 ${T.nm(p)}`, ''); yield T.wait(2200); T.pop(''); T.say(`${GOAL}% 이상이 나올 때까지, 힌트를 ${HMAX}개까지 줍니다`); const len = 8 + T.int(5); let n = 0;
+            yield T.ask({ k: 'hint', who: [p], ms: T.o.ms * 1000, think: [2200, 4600], ok: (_, a) => { const x = clean(a); return x && Words.noun(x) && !x.includes(w) && !S.hints.some(h => h[0] === x) && Words.sim(w, x) != null ? x : false; },
+              bot: () => { const goal = 42 + 53 * Math.min(1, n / len), go = n >= len ? left(s => s >= GOAL) : [], L = go.length ? go : left(s => s < GOAL).map(x => [x[0], Math.abs(x[1] - goal)]).sort((a, b) => a[1] - b[1]).slice(0, 5); return L.length ? T.pick(L)[0] : Words.pick(T.rnd); }, on: (_, a) => { const s = Words.sim(w, a); n++; S.hints.push([a, s, st]); S.cnt = ++cnt; if (s >= GOAL || cnt >= HMAX) return 'end'; } });
+            if (!full()) { const ten = cnt >= HMAX, z = left(s => ten ? s >= GOAL : st > 2 || s < GOAL)[0]; if (z) { S.hints.push([z[0], z[1], st, 1]); T.say(ten ? `힌트 ${HMAX}개를 모두 썼습니다. AI가 공개한 힌트는 '${z[0]}', ${z[1]}%입니다` : `시간이 끝났습니다. AI가 공개한 힌트는 '${z[0]}', ${z[1]}%입니다`); yield T.wait(3600); } }
             T.say('정답을 적으세요'); const who = range(N).filter(i => i !== p), top = Math.max(...S.hints.map(h => h[1]), 0), a = yield T.ask({ k: 'guess', who, ms: 30000, think: [4e3, 14e3], ok: (i, a) => typeof a === 'string' && a.trim().length > 0 && a.length < 12 ? a.trim() : false, auto: () => '', bot: () => T.rnd() < (top - 40) / 90 ? w : T.pick(near.slice(0, 12)) });
             S.ans = who.map(i => [i, a[i] || '', a[i] === w]); const hit = who.filter(i => a[i] === w), v = (1 + r) * Math.min(st, 3); if (hit.length) { solved = true; for (const i of hit) S.pt[i] += v; } else S.pt[p] += v; T.pop(hit.length ? `정답 '${w}'` : '아무도 맞히지 못했습니다', hit.length ? `${hit.map(i => T.nm(i)).join(', ')} +${v}` : `${T.nm(p)} +${v}`, hit.length ? 'good' : ''); S.show = hit.length || full() || st === 6 ? w : null; yield T.wait(6000); T.pop(''); S.show = null;
           }
@@ -123,14 +123,14 @@
     /* 모르는 말이면 AI가 먼저 읽는다 */
     pre: (T, i, a) => T.req && T.req.k === 'hint' && clean(a) ? [clean(a), T.S.word[i]] : null,
     seat: (T, j) => T.S.pt ? `${T.S.pt[j]}점${T.S.who === j ? ', 출제자' : ''}` : '',
-    view: (T, i) => { const S = T.S; return { env: i >= 0 && S.who == null ? S.env[i] : null, old: i >= 0 ? S.who == null ? S.old[i] : null : null, my: S.word[i] || null, who: S.who, hints: S.hints, st: S.stage, r: S.round, ans: S.ans, show: S.show || null, miss: S.miss || null }; },
+    view: (T, i) => { const S = T.S; return { env: i >= 0 && S.who == null ? S.env[i] : null, old: i >= 0 ? S.who == null ? S.old[i] : null : null, my: S.word[i] || null, who: S.who, hints: S.hints, cnt: S.cnt || 0, st: S.stage, r: S.round, ans: S.ans, show: S.show || null, miss: S.miss || null }; },
     draw(U) {
       const v = U.v, u = U.ui; if (v.who == null) return U.me < 0 || !U.can ? '<p class="hint">숨길 단어를 고르고 있습니다.</p>' : `<div class="env">${v.env.map(w => K.do(w, w, 'big' + (v.old === w ? ' gone' : ''), v.old === w)).join('')}</div><p class="hint">하나는 이번 라운드에, 다른 하나는 다음 라운드에 씁니다.</p>`;
-      const mine = v.who === U.me, bar = v.hints.map(([w, s, st]) => `<li class="${s >= 95 ? 'top' : st === v.st ? '' : 'old'}"><span>${U.esc(w)}</span><i style="--p:${s}%"></i><b>${s}%</b></li>`).reverse().join('');
+      const mine = v.who === U.me, bar = v.hints.map(([w, s, st, ai]) => `<li class="${s >= 95 ? 'top' : st === v.st ? '' : 'old'}"><span>${U.esc(w)}${ai ? '<small>AI</small>' : ''}</span><i style="--p:${s}%"></i><b>${s}%</b></li>`).reverse().join('');
       const wait = U.k === 'hint' && U.can && u.sent && u.sent !== v.miss && !v.hints.some(h => h[0] === u.sent);
-      return `${mine ? `<p class="target">내 단어 <b>${v.my}</b></p>` : v.show ? `<p class="target">정답 <b>${v.show}</b></p>` : `<p class="target">${v.st}차, 맞히면 <b>${Math.min(v.st, 3) * v.r}점</b></p>`}<p class="aih">AI가 잰 유사도</p><ul class="sims">${wait ? `<li class="wait"><span>${U.esc(u.sent)}</span><em>AI가 재고 있습니다</em></li>` : ''}${bar || (wait ? '' : '<li class="none">아직 힌트가 없습니다</li>')}</ul>${mine && v.miss ? `<p class="hint">'${U.esc(v.miss)}'은(는) 지금 잴 수 없습니다. 다른 말을 써 보세요.</p>` : ''}${v.ans ? `<ul class="hands">${v.ans.map(([i, w, ok]) => `<li class="${ok ? 'win' : ''}"><span>${U.nm(i)}</span><b>${U.esc(w) || '쓰지 못함'}</b></li>`).join('')}</ul>` : ''}${U.k === 'hint' ? `<p class="hint">${v.hints.length ? `지금까지 가장 높은 유사도는 ${Math.max(...v.hints.map(h => h[1]))}%입니다. ` : ''}95% 이상이 나올 때까지 힌트가 이어집니다.</p>` : ''}`;
+      return `${mine ? `<p class="target">내 단어 <b>${v.my}</b></p>` : v.show ? `<p class="target">정답 <b>${v.show}</b></p>` : `<p class="target">${v.st}차, 맞히면 <b>${Math.min(v.st, 3) * v.r}점</b></p>`}<p class="aih">AI가 잰 유사도${U.k === 'hint' ? `, 힌트 ${v.cnt}/${HMAX}개` : ''}</p><ul class="sims">${wait ? `<li class="wait"><span>${U.esc(u.sent)}</span><em>AI가 재고 있습니다</em></li>` : ''}${bar || (wait ? '' : '<li class="none">아직 힌트가 없습니다</li>')}</ul>${mine && v.miss ? `<p class="hint">'${U.esc(v.miss)}'은(는) 지금 잴 수 없습니다. 다른 말을 써 보세요.</p>` : ''}${v.ans ? `<ul class="hands">${v.ans.map(([i, w, ok]) => `<li class="${ok ? 'win' : ''}"><span>${U.nm(i)}</span><b>${U.esc(w) || '쓰지 못함'}</b></li>`).join('')}</ul>` : ''}${U.k === 'hint' ? `<p class="hint">${v.hints.length ? `지금까지 가장 높은 유사도는 ${Math.max(...v.hints.map(h => h[1]))}%입니다. ` : ''}95% 이상이 나오거나 힌트 ${HMAX}개를 모두 쓰면 정답을 맞힙니다.</p>` : ''}`;
     },
-    type(U) { return U.can && U.k === 'hint' ? { ph: '힌트로 말할 단어', b: '말하기', bad: '정답이 들어간 말이나 이미 쓴 말은 힌트로 쓸 수 없습니다.', norm: clean, ok: w => w && !w.includes(U.v.my) && !U.v.hints.some(h => h[0] === w) } : U.can && U.k === 'guess' ? { ph: '정답이라고 생각하는 단어', b: '내기', ok: w => w.length > 0 } : null; }
+    type(U) { return U.can && U.k === 'hint' ? { ph: '힌트 (명사만, 고유명사도 됨)', b: '말하기', bad: w => Words.noun(w) ? '정답이 들어간 말이나 이미 쓴 말은 힌트로 쓸 수 없습니다.' : `명사만 쓸 수 있습니다. '${w}'은(는) 명사가 아닙니다.`, norm: clean, ok: w => w && Words.noun(w) && !w.includes(U.v.my) && !U.v.hints.some(h => h[0] === w) } : U.can && U.k === 'guess' ? { ph: '정답이라고 생각하는 단어', b: '내기', ok: w => w.length > 0 } : null; }
   });
 
   /* ---------- 수식 신호등 ---------- */
@@ -144,7 +144,7 @@
   DP.add({
     id: 'light', name: '수식 신호등', line: '세 가지 색으로 상대의 식을 읽어라', min: 2, max: 2,
     opts: [{ k: 'len', t: '칸 수', v: [[7, '7칸'], [9, '9칸']], d: 9 }, { k: 'ms', t: '회차 시간', v: [[1, '1분'], [3, '3분'], [5, '5분']], d: 5 }],
-    rules: [['숨긴다', '숫자와 +, −, ×, ÷, =, 제곱으로 성립하는 식을 3분 안에 만들어 숨긴다'], ['맞힌다', '상대의 식을 짐작해 칸을 모두 채운다. 이때는 성립하지 않는 식이어도 된다'], ['신호등', '초록은 자리까지 맞음, 노랑은 들어 있지만 다른 자리, 빨강은 들어 있지 않음'], ['승부', '먼저 상대의 식을 맞히면 이긴다. 같은 회차에 둘 다 맞히면 새 식으로 다시 겨룬다']],
+    rules: [['숨기기', '숫자와 +, −, ×, ÷, =, 제곱을 써서 계산이 맞는 식을 3분 안에 만들어 숨긴다'], ['맞히기', '상대의 식을 짐작해 칸을 모두 채운다. 이때는 계산이 맞지 않는 식을 써도 된다'], ['신호등', '초록은 숫자와 자리가 모두 맞다는 뜻이다. 노랑은 식에 들어 있지만 자리가 다르다는 뜻이다. 빨강은 식에 들어 있지 않다는 뜻이다'], ['승부', '상대의 식을 먼저 맞히면 이긴다. 같은 회차에 둘 다 맞히면 새 식으로 다시 겨룬다']],
     * play(T) {
       const S = T.S, n = T.o.len; for (let g = 0; g < 20; g++) {
         Object.assign(S, { sec: [null, null], gs: [[], []], round: 0, show: false }); T.pop(''); T.say('숨길 식을 만드세요'); const a = yield T.ask({ k: 'make', ms: 180000, think: [3e3, 9e3], ok: (i, a) => typeof a === 'string' && a.length === n && eqValid(a), auto: () => randEq(n, T.rnd), bot: () => randEq(n, T.rnd) }); S.sec = [a[0], a[1]]; const pool = [null, null];

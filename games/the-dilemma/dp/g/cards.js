@@ -35,11 +35,12 @@ const top = b.cur >= b.cap;
   const anteAll = (T, S, ante) => { S.pot = 0; S.pl = []; for (const i of S.live) { const a = Math.min(ante, S.c[i]); S.c[i] -= a; S.pot += a; S.pl.push([i, a]); } };
 
   /* ---------- 기억 포커 ---------- */
+  let bookOpen = false;   /* 족보를 펼쳐 두었는지. 라운드가 바뀌어도 그대로 둔다 */
   const PV = v => ({ 11: 'J', 12: 'Q', 13: 'K', 14: 'A' })[v] || v;
   DP.add({
     id: 'memory', name: '기억 포커', line: '외운 카드로 가장 높은 조합을', min: 2, max: 8,
     opts: [{ k: 'see', t: '외우는 시간', v: secs([10, 20, 30]), d: 20 }, { k: 'mode', t: '승리 방식', v: [['single', '단판 승부'], ['three', '3선승']], d: 'three' }],
-    rules: [['외운다', '카드 16장이 20초 동안 공개된 뒤 뒤집힌다'], ['공유 카드', '모두가 함께 쓰는 카드 3장이 공개된다'], ['고른다', '외운 자리에서 두 장을 골라 다섯 장의 조합을 만든다'], ['승부', '조합이 가장 높은 사람이 이긴다. 무늬는 견주지 않는다']],
+    rules: [['외우기', '카드 16장이 정해진 시간 동안 공개된 뒤 뒤집힌다. 어느 자리에 어떤 카드가 있는지 외운다'], ['공유 카드', '모두가 함께 쓰는 카드 세 장이 공개된다'], ['두 장 고르기', '외운 자리에서 두 장을 고른다. 공유 카드 세 장과 합쳐 다섯 장이 된다'], ['승부', '다섯 장으로 만든 조합이 가장 높은 사람이 이긴다. 무늬에는 높고 낮음이 없다'], ['족보', '어떤 조합이 높은지는 게임 화면의 「족보 펼치기」를 누르면 예시 카드와 함께 나온다']],
     * play(T) {
       const S = T.S, N = T.n; S.win = Array(N).fill(0); S.round = 0; let who = range(N);
       for (let g = 0; g < 60; g++) {
@@ -55,24 +56,29 @@ const top = b.cur >= b.cap;
     view: (T, i) => { const S = T.S; return { st: S.st, bd: S.st === 'pick' ? null : S.bd, sh: S.st === 'see' ? null : S.sh, pk: S.st === 'open' ? S.pk : i in S.pk ? { [i]: S.pk[i] } : {}, in: S.who.includes(i), left: T.o.see, h: S.h && S.h[i] ? Hands.PN[S.h[i][0]] : '' }; },
     draw(U) {
       const v = U.v, u = U.ui; u.m = u.m || []; const own = v.st === 'open' ? Object.entries(v.pk) : [];
-      return `<div class="shared">${v.sh ? v.sh.map(K.play).join('') : '<i class="pc-back"></i>'.repeat(3)}</div><div class="pk16">${range(16, i => { const w = own.filter(([, p]) => p.includes(i)).map(([j]) => U.nm(+j)); return `<button data-ui="pick" data-v="${i}" class="${u.m.includes(i) && v.st === 'pick' ? 'on' : ''}${w.length ? ' on' : v.st === 'open' ? ' dim' : ''}"${v.st !== 'pick' || !U.can ? ' disabled' : ''}>${v.bd ? K.play(v.bd[i]) : `<i class="pc-back"><b>${i + 1}</b></i>`}${w.length ? `<small>${w.join(', ')}</small>` : ''}</button>`; }).join('')}</div>` + (v.st === 'pick' ? U.can ? K.do('이 두 장으로 하기', u.m, 'go', u.m.length !== 2) : '<p class="hint">골랐습니다. 모두 고르면 공개됩니다.</p>' : v.h ? `<p class="hint">내 조합은 ${v.h}입니다.</p>` : '');
+      if (u.book) return `<div class="mem only">${K.book(true)}</div>`;
+      return `<div class="mem"><div class="side"><div class="shared">${v.sh ? v.sh.map(K.play).join('') : '<i class="pc-back"></i>'.repeat(3)}</div>${v.st === 'pick' ? U.can ? K.do('이 두 장으로 하기', u.m, 'go', u.m.length !== 2) : '<p class="hint">골랐습니다. 모두 고르면 공개됩니다.</p>' : v.h ? `<p class="hint">내 조합은 ${v.h}입니다.</p>` : `<p class="hint">공유 카드 세 장</p>`}${K.book(bookOpen)}</div><div class="pk16">${range(16, i => { const w = own.filter(([, p]) => p.includes(i)).map(([j]) => U.nm(+j)); return `<button data-ui="pick" data-v="${i}" class="${u.m.includes(i) && v.st === 'pick' ? 'on' : ''}${w.length ? ' on' : v.st === 'open' ? ' dim' : ''}"${v.st !== 'pick' || !U.can ? ' disabled' : ''}>${v.bd ? K.play(v.bd[i]) : `<i class="pc-back"><b>${i + 1}</b></i>`}${w.length ? `<small>${w.join(', ')}</small>` : ''}</button>`; }).join('')}</div></div>`;
     },
-    tap: { pick: (U, a) => { const m = U.ui.m, i = m.indexOf(+a); if (i >= 0) m.splice(i, 1); else { if (m.length > 1) m.shift(); m.push(+a); } } }
+    tap: { book: () => { bookOpen = !bookOpen; }, pick: (U, a) => { const m = U.ui.m, i = m.indexOf(+a); if (i >= 0) m.splice(i, 1); else { if (m.length > 1) m.shift(); m.push(+a); } } }
   });
 
   /* ---------- 포커 테이블 ----------
-     나를 아래 가운데에 앉히고 시계 방향으로 둘러앉힌다. 구경하는 화면에서는 첫 자리가 아래로 온다.
+     네모난 탁자를 위에서 내려다본다. 다른 사람은 위쪽에 한 줄로(세워 든 전화기에서는 세 명까지 한 줄), 나는 아래 가운데에 앉는다.
+     공개된 카드는 크게 앞쪽에, 뒷면 카드는 작게 뒤쪽에 둔다. 걸린 칩과 받은 칩은 카드가 없는 옆쪽에만 놓인다.
+     자리의 좌표는 --x, --y(이름표)와 --z(카드)로 적고, 넓은 화면(w)과 세워 든 화면(p)의 값을 따로 둔다(poker.css).
      v.pl은 이번 판에 누가 언제 몇 개를 걸었는지 적은 목록이다. 그대로 칩이 되어 날아간다. */
+  const places = n => { const o = [], row = (a, y, z) => a.map((k, i) => [k, Math.round(((i + .5) / a.length * 2 - 1) * .97 * 1000) / 1000, y, z]), L = range(n - 1, i => i + 1), up = L.length > 3 ? [L.slice(0, Math.ceil(L.length / 2)), L.slice(Math.ceil(L.length / 2))] : [L], add = (t, a) => a.forEach(([k, x, y, z]) => o.push(`--x${k}${t}:${x};--y${k}${t}:${y};--z${k}${t}:${z}`)); add('w', row(L, -.84, -.36)); if (up.length > 1) { add('p', row(up[0], -.92, -.57)); add('p', row(up[1], -.25, .1)); } else add('p', row(L, -.86, -.4)); return o.join(';'); };
   const waits = U => `<p class="hint">${U.wait.length ? U.nm(U.wait[0]) + '의 차례입니다.' : ''}</p>`, tableV = S => ({ pl: S.pl || [], cs: S.c, act: S.act, gone: S.gone, safe: S.safe || [], round: S.round, lead: S.lead });
   function pokerTable(U, o) {
-    const v = U.v, N = U.n, P = PK.spread(N, 1.5), at = j => P[(j - Math.max(0, U.me) + N) % N], R = 'r' + v.round, order = Object.keys(o.H).map(Number), H = o.H, turnA = (p, a) => [Math.round((p[0] * Math.cos(a) - p[1] * Math.sin(a)) * 1000) / 1000, Math.round((p[0] * Math.sin(a) + p[1] * Math.cos(a)) * 1000) / 1000];
+    const v = U.v, N = U.n, sl = j => (j - Math.max(0, U.me) + N) % N, at = j => [`var(--x${sl(j)})`, `var(--y${sl(j)})`], ca = j => [`var(--x${sl(j)})`, `var(--z${sl(j)})`], R = 'r' + v.round, order = Object.keys(o.H).map(Number), H = o.H, seatN = N - 1;
     const cards = order.map((j, q) => {
-      const c = H[j], me = j === U.me, w = me ? Math.min(1.06, 4.4 / c.length) : c.length > 4 ? 2.6 / c.length : .8, muck = !v.live.includes(j) && !me;
-      return c.map((x, k) => PK.card(`${R}-${j}-${k}`, muck ? PK.DECK : at(j), muck ? 1 : me ? .62 : .64, { t: x.t, up: x.up && !muck, c: (muck ? 'muck' : '') + (x.open ? ' open' : '') + (me ? ' my' : '') + (x.sel ? ' sel' : '') + (me && !v.live.includes(j) || o.dim && o.dim(j) ? ' dim' : ''), ox: muck ? 0 : (k - (c.length - 1) / 2) * w, oy: !muck && x.open ? me ? -.12 : -at(j)[1] * .16 : 0, z: k, neat: me, d: k < o.H[order[0]].length && k < 3 ? (k * order.length + q) * 90 : 0, tag: x.btn ? 'button' : 'i', at: x.btn ? ` ${x.btn} aria-label="${x.t}"` : '' })).join('');
+      const c = H[j], bottom = !sl(j), muck = !v.live.includes(j) && j !== U.me, dim = (j === U.me && !v.live.includes(j)) || (o.dim && o.dim(j)), up = c.map((x, k) => k).filter(k => c[k].up), dn = c.map((x, k) => k).filter(k => !c[k].up), all = bottom ? c.length : 0, w = Math.min(1.06, 4.2 / (all || 1)), few = seatN < 4, sc = up.length > 3 ? few ? .85 : .5 : up.length > 2 && !few ? .68 : 1, hid = dn.length ? .5 + (dn.length - 1) * .13 : 0, uw = up.length > 1 ? few ? up.length > 3 ? 2.96 / up.length : .87 : up.length > 2 ? Math.min(.62, 1.74 / up.length) : .87 : 1.05, tot = hid + (dn.length && up.length ? .1 : 0) + uw * up.length;
+      return c.map((x, k) => { const u = up.indexOf(k), d = dn.indexOf(k), ox = bottom ? (k - (all - 1) / 2) * w : u >= 0 ? (-tot / 2 + hid + (dn.length ? .1 : 0) + uw * (u + .5)) / sc : (-tot / 2 + .25 + d * .13) / .5;
+        return PK.card(`${R}-${j}-${k}`, muck ? PK.DECK : bottom ? ['0', 'var(--my)'] : ca(j), 1, { t: x.t, up: x.up && !muck, c: (muck ? 'muck' : '') + (x.open ? ' open' : '') + (bottom ? ' my' : x.up ? ' big' : ' hid') + (bottom ? '' : ' n' + Math.min(4, up.length)) + (x.sel ? ' sel' : '') + (dim ? ' dim' : ''), ox: muck ? 0 : ox, oy: !muck && bottom && x.open ? -.12 : 0, z: x.up ? 4 + k : k, neat: true, d: k < o.H[order[0]].length && k < 3 ? (k * order.length + q) * 90 : 0, tag: x.btn ? 'button' : 'i', at: x.btn ? ` ${x.btn} aria-label="${x.t}"` : '' }); }).join('');
     }).join('');
     let i = 0; const L = []; v.pl.forEach(([j, n], e) => PK.den(n).forEach((d, k) => L.push({ k: `${R}p${e}-${k}`, v: d, p: at(j), d: e < order.length ? e * 110 + k * 90 : k * 110, to: v.win.length ? at(v.win[i++ % v.win.length]) : null })));
-    const seats = range(N, j => { const S = U.seat(j) || {}, out = v.gone.includes(j), safe = v.safe.includes(j), T = o.text(j), bet = v.b && v.b.paid[j]; return PK.seat('s' + j, at(j), 1.08, { c: `${U.wait.includes(j) ? 'on' : ''}${v.win.includes(j) ? ' win' : ''}${safe ? ' safe' : out || !v.live.includes(j) || S.a ? ' off' : ''}${j === U.me ? ' me' : ''}${at(j)[1] < -.5 ? ' far' : ''}${o.bad && o.bad(j) ? ' bad' : ''}`, i: U.esc([...(S.n || '')][0] || ''), n: `${U.nm(j)}${j === U.me ? '<em>나</em>' : ''}`, t: safe ? '생존' : out ? '탈락' : S.a ? '연결 끊김' : `칩 ${v.cs[j]}`, h: T || (!out && v.act[j]) ? `<strong class="sy">${T || v.act[j]}</strong>` : '' }) + (out ? '' : PK.stand('k' + j, turnA(at(j), j === U.me || at(j)[1] > .95 ? N > 4 ? -.6 : -.85 : -.4), .8, v.cs[j])) + (v.lead === j && !out ? PK.puck(turnA(at(j), at(j)[1] > .95 ? N > 4 ? .6 : .85 : .36), .82) : ''); }).join('');
-    return PK.table(`${PK.deck}${o.mid || ''}${PK.pile(L, { w: 1.7, h: 1.6 })}${v.pot && !v.win.length ? `<div class="potl" data-k="pot">걸린 칩<b>${v.pot}</b></div>` : ''}${cards}${seats}`, o.c);
+    const seats = range(N, j => { const S = U.seat(j) || {}, out = v.gone.includes(j), safe = v.safe.includes(j), T = o.text(j); return PK.seat('s' + j, at(j), 1, { c: `${U.wait.includes(j) ? 'on' : ''}${v.win.includes(j) ? ' win' : ''}${safe ? ' safe' : out || !v.live.includes(j) || S.a ? ' off' : ''}${sl(j) ? '' : ' me'}${o.bad && o.bad(j) ? ' bad' : ''}${v.lead === j && !out ? ' lead' : ''}`, i: U.esc([...(S.n || '')][0] || ''), n: `${U.nm(j)}${j === U.me ? '<em>나</em>' : ''}`, t: safe ? '생존' : out ? '탈락' : S.a ? '연결 끊김' : `칩 ${v.cs[j]}`, h: (T || (!out && v.act[j]) ? `<strong class="sy">${T || v.act[j]}</strong>` : '') + (v.lead === j && !out ? '<strong class="ld">선</strong>' : '') }); }).join('');
+    return PK.table(`${PK.deck}${o.mid || ''}${PK.pile(L, { w: 1.3, h: .9 })}${v.pot && !v.win.length ? `<div class="potl" data-k="pot">걸린 칩<b>${v.pot}</b></div>` : ''}${cards}${seats}`, (o.c || '') + (seatN < 4 ? ' few' : ''), places(N));
   }
 
   /* ---------- HIT, STAY ---------- */
@@ -80,7 +86,7 @@ const top = b.cur >= b.cap;
   DP.add({
     id: 'hitstay', table: true, name: 'HIT, STAY', line: '한계를 넘지 말고 끝까지 올려라', min: 4, max: 6,
     opts: [{ k: 'chips', t: '시작 칩', v: [[20, '20개'], [30, '30개'], [50, '50개']], d: 30 }, { k: 'step', t: '기본 베팅 오르는 때', v: [[3, '3라운드마다'], [5, '5라운드마다'], [10, '10라운드마다']], d: 10 }],
-    rules: [['한계 숫자', '라운드마다 5부터 12 사이의 한계 숫자가 정해진다'], ['카드 세 장', '받은 카드 세 장 가운데 하나를 모두에게 공개한다'], ['베팅', '체크, 레이즈, 다이 가운데 하나를 고른다. 앞사람이 레이즈하면 같은 만큼 내는 콜이나 다이를 고른다'], ['HIT 또는 STAY', '한 장 더 받으려면 HIT, 멈추려면 STAY. 더 받은 카드는 모두에게 보인다'], ['승부', '한 번 더 체크, 레이즈, 다이를 고른 뒤 공개한다. 한계를 넘지 않고 합이 가장 큰 사람이 칩을 모두 가져간다'], ['끝', '칩을 모두 잃은 순서대로 탈락한다']],
+    rules: [['한계 숫자', '라운드마다 5부터 12 사이의 한계 숫자가 나온다. 카드의 합이 이 숫자를 넘으면 진다'], ['카드 세 장', '카드 세 장을 받고, 그 가운데 한 장을 골라 모두에게 공개한다'], ['칩 걸기', '체크는 칩을 더 걸지 않는 것, 레이즈는 칩을 더 거는 것, 다이는 이번 판을 포기하는 것이다. 앞사람이 레이즈하면 같은 수의 칩을 내는 콜이나 다이를 고른다'], ['HIT, STAY', '카드를 한 장 더 받으려면 HIT, 그만 받으려면 STAY를 고른다. 더 받은 카드는 모두에게 보인다'], ['승부', '체크, 레이즈, 다이를 한 번 더 고른 뒤 카드를 모두 공개한다. 한계 숫자를 넘지 않고 합이 가장 큰 사람이 걸린 칩을 모두 가져간다'], ['탈락', '칩을 모두 잃으면 탈락한다. 마지막까지 남은 사람이 1위다']],
     * play(T) {
       const S = T.S, N = T.n; Object.assign(S, { c: Array(N).fill(T.o.chips), gone: [], out: [], act: {}, round: 0, lead: T.int(N) });
       for (;;) {
@@ -111,7 +117,7 @@ const top = b.cur >= b.cap;
   DP.add({
     id: 'sniper', table: true, name: '저격 홀덤', line: '상대의 조합을 맞혀 떨어뜨려라', min: 4, max: 6,
     opts: [{ k: 'chips', t: '시작 칩', v: [[40, '40개'], [50, '50개'], [60, '60개']], d: 60 }, { k: 'step', t: '기본 베팅 오르는 때', v: [[3, '3라운드마다'], [5, '5라운드마다'], [10, '10라운드마다']], d: 10 }],
-    rules: [['카드', '1부터 10까지 네 벌을 쓴다. 두 장을 받고 공유 카드 두 장이 공개된다'], ['베팅', '베팅한 뒤 공유 카드가 두 장 더 공개되고 한 번 더 베팅한다'], ['조합', '포카드, 풀 하우스, 스트레이트, 트리플, 투 페어, 원 페어, 하이 카드 순으로 높다'], ['저격', '차례대로 조합 하나를 지목한다. 그 조합을 가진 사람은 가장 낮은 순위가 된다'], ['생존', `칩 ${TW}개를 모으면 내고 순위를 확정한다. 남은 칩은 다른 사람에게 나눠 준다`]],
+    rules: [['카드', '1부터 10까지의 카드를 네 벌 쓴다. 두 장은 나만 보고, 가운데에 공개되는 카드는 모두가 함께 쓴다'], ['칩 걸기', '가운데 카드가 두 장 나왔을 때 한 번, 네 장 나왔을 때 한 번 칩을 건다. 체크, 레이즈, 다이 가운데 하나를 고른다'], ['조합', '포카드, 풀 하우스, 스트레이트, 트리플, 투 페어, 원 페어, 하이 카드 순서로 높다'], ['저격', '상대가 가졌을 것 같은 조합을 차례대로 하나씩 말한다. 그 조합을 가진 사람은 순위가 가장 낮아진다'], ['생존', `칩 ${TW}개를 모은 사람은 그 칩을 내고 순위를 확정한다. 남은 칩은 다른 사람에게 나눠 준다`]],
     * play(T) {
       const S = T.S, N = T.n; Object.assign(S, { c: Array(N).fill(T.o.chips), gone: [], out: [], safe: [], act: {}, round: 0, lead: T.int(N) }); const win = [];
       for (;;) {
@@ -158,7 +164,7 @@ const top = b.cur >= b.cap;
   DP.add({
     id: 'hilow', name: '수식 하이 로우', line: '20에 가깝게, 아니면 1에 가깝게', min: 4, max: 8,
     opts: [{ k: 'chips', t: '시작 칩', v: [[10, '10개'], [20, '20개'], [30, '30개']], d: 20 }, { k: 'end', t: '끝나는 때', v: [[0, '3명이 남으면'], [10, '10라운드'], [30, '30라운드']], d: 0 }],
-    rules: [['카드', '숫자 한 장은 나만 보고, 세 장은 모두에게 공개된다. 기호는 +, −, ÷를 한 장씩 가진다'], ['특별한 기호', '√가 나오면 숫자 하나에 씌운다. ×가 나오면 +, −, × 가운데 하나를 버린다'], ['베팅', '공개 카드 두 장 뒤에 한 번, 세 장 뒤에 한 번 베팅한다'], ['수식', '가진 카드를 모두 써서 90초 안에 식을 만든다. 하이는 20에, 로우는 1에 가까운 쪽을 겨룬다'], ['나누기', '하이의 승자와 로우의 승자가 칩을 반씩 가진다. 둘 다 노리는 스윙은 둘 다 이겨야 한다']],
+    rules: [['카드', '숫자 카드 네 장을 쓴다. 한 장은 나만 보고, 세 장은 모두에게 보인다. 기호 카드는 +, −, ÷를 한 장씩 가진다'], ['특별한 기호', '√ 카드를 받으면 숫자 하나에 √를 씌운다. × 카드를 받으면 +, −, × 가운데 하나를 버린다'], ['칩 걸기', '공개된 숫자 카드가 두 장일 때 한 번, 세 장일 때 한 번 칩을 건다'], ['식 만들기', '가진 카드를 모두 써서 90초 안에 식을 만든다. 하이는 식의 값이 20에 가장 가까운 사람, 로우는 1에 가장 가까운 사람이 이긴다'], ['칩 나누기', '하이에서 이긴 사람과 로우에서 이긴 사람이 칩을 반씩 가진다. 둘 다 노리는 것이 스윙이다. 스윙은 둘 다 이겨야만 칩을 가진다']],
     * play(T) {
       const S = T.S, N = T.n; Object.assign(S, { c: Array(N).fill(T.o.chips), gone: [], out: [], act: {}, round: 0, lead: T.int(N) }); const stop = () => { const a = alive(T, S).length; return T.o.end ? S.round >= T.o.end || a < 2 : a <= Math.min(3, N - 1) || S.round >= 120; };
       while (!stop()) {
@@ -201,7 +207,7 @@ const top = b.cur >= b.cap;
   DP.add({
     id: 'heavy', name: '무거운 13', line: '무너뜨리는 사람이 벌점을 받는다', min: 3, max: 8,
     opts: [{ k: 'rounds', t: '라운드', v: [[7, '7라운드'], [14, '14라운드']], d: 14 }, { k: 'ms', t: '고르는 시간', v: [[1, '1분'], [2, '2분'], [3, '3분']], d: 3 }],
-    rules: [['고른다', '0부터 6까지의 바위 카드 한 장과 색깔 칩 하나를 몰래 낸다. 칩의 색이 바위를 올릴 받침대다'], ['순서', '무지개 칩이 가장 먼저, 다음은 높은 숫자, 같으면 선부터 시계 방향이다. 무지개 칩은 받침대를 고를 수 있다'], ['미루기', '라운드마다 한 번 차례를 미룰 수 있다. 먼저 미룬 사람이 가장 나중에 올린다'], ['13', '내 바위를 올려 합이 13 이상이 되면 먼저 있던 바위 수만큼 벌점을 받는다. 내 바위만 남는다'], ['승부', '벌점이 가장 적은 사람이 이긴다. 같으면 최근에 벌점을 받은 사람이 진다']],
+    rules: [['고르기', '0부터 6까지의 바위 카드 한 장과 색깔 칩 하나를 몰래 낸다. 칩과 같은 색의 받침대에 바위를 올린다'], ['올리는 순서', '무지개 칩을 낸 사람이 가장 먼저 올리고, 받침대도 마음대로 고른다. 그다음은 숫자가 큰 사람부터 올린다. 숫자가 같으면 선부터 시계 방향이다'], ['미루기', '라운드마다 한 번 차례를 뒤로 미룰 수 있다. 가장 먼저 미룬 사람이 가장 마지막에 올린다'], ['벌점', '내 바위를 올려 받침대의 합이 13 이상이 되면 무너진다. 그 받침대에 먼저 있던 바위의 수만큼 벌점을 받고, 받침대에는 내 바위만 남는다'], ['승부', '벌점이 가장 적은 사람이 이긴다. 벌점이 같으면 더 나중에 벌점을 받은 사람이 진다']],
     * play(T) {
       const S = T.S, N = T.n; Object.assign(S, { pt: Array(N).fill(0), rec: Array(N).fill(0), ped: [[], [], []], lead: T.int(N), round: 0, n: [], c: [], tick: 0 });
       for (let r = 0; r < T.o.rounds; r++) {
@@ -236,7 +242,7 @@ const top = b.cur >= b.cap;
   DP.add({
     id: 'gradation', name: '그라데이션', line: '색만 보고 숫자를 읽어라', min: 2, max: 3,
     opts: [{ k: 'put', t: '나눠 담는 시간', v: [[1, '1분'], [3, '3분']], d: 3 }, { k: 'ms', t: '내는 시간', v: secs([30, 60, 90]), d: 60 }],
-    rules: [['통 일곱 개', '검정, 진회색, 연회색, 하양, 연회색, 진회색, 검정 순으로 놓여 있다'], ['담는다', '숫자를 하나씩 담는다. 오른쪽으로 갈수록 같거나 커야 하고, 합은 30을 넘을 수 없다. 같은 숫자는 두 번까지 쓴다'], ['낸다', '선이 먼저 통 하나를 낸다. 상대에게는 통의 색만 보인다'], ['승부', '큰 숫자가 1점이다. 일곱 번 겨뤄 점수가 높으면 이긴다. 셋이 할 때는 두 번 연달아 이겨야 끝난다']],
+    rules: [['통 일곱 개', '검정, 진회색, 연회색, 하양, 연회색, 진회색, 검정 순서로 놓여 있다'], ['숫자 담기', '통마다 숫자를 하나씩 담는다. 오른쪽 통의 숫자는 왼쪽 통의 숫자보다 작으면 안 된다. 일곱 숫자의 합은 30을 넘으면 안 되고, 같은 숫자는 두 번까지 쓸 수 있다'], ['통 내기', '먼저 하는 사람이 통 하나를 낸다. 상대는 통의 색만 볼 수 있고, 숫자는 볼 수 없다'], ['승부', '담긴 숫자가 큰 사람이 1점을 얻는다. 일곱 번 겨루어 점수가 높은 사람이 이긴다'], ['셋이 할 때', '두 번 연달아 이긴 사람이 1위가 된다. 진 사람은 기다리던 사람과 자리를 바꾼다']],
     * play(T) {
       const S = T.S, N = T.n; S.w = Array(N).fill(0);
       const duel = function* (A, B, lead) {

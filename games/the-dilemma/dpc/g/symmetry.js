@@ -23,7 +23,7 @@
       Object.assign(demo(`<div class="turn4">${[0, 1, 2, 3].map(r => svg(Sym.rot(L, r), 0, 74)).join('')}</div>`), { say: '조각은 돌릴 수 있습니다. 하지만 뒤집을 수는 없습니다.', v: 'b2' }),
       Object.assign(demo('<div class="how"><div><b>1</b>판으로 끌어다 놓는다</div><div><b>2</b>고리를 잡고 돌린다</div><div><b>3</b>끌어서 옮긴다</div></div>'), { say: '조각을 판으로 끌어다 놓습니다. 둘레의 고리를 잡고 돌리면, 조각이 돌아갑니다.', v: 'b3' }),
       Object.assign(demo('<div class="hs3"><div class="plq2"><span>1등</span><b>15</b></div><div class="plq2"><span>2등</span><b>14</b></div><div class="plq2"><span>3등</span><b>13</b></div></div>'), { say: '맞히면 10코인. 빨리 맞힌 세 사람은 더 얻습니다. 틀리면 8초 동안 답을 낼 수 없습니다.', v: 'b4' }),
-      Object.assign(demo(show([[0, 0, 0], [1, 0, 0], [1, 1, 0], [2, 1, 1], [2, 2, 1], [3, 2, 1]])), { say: '이 도형은 어느 쪽으로든 접으면 겹칠까요?', v: 'b5', ask: ['겹친다', '겹치지 않는다'], ok: 1 }),
+      Object.assign(demo(show([[0, 0, 0], [1, 0, 0], [1, 1, 0], [2, 1, 1], [2, 2, 1], [3, 2, 1]])), { say: '이 도형을 반으로 접으면 양쪽이 겹칠까요?', v: 'b5', ask: ['겹친다', '겹치지 않는다'], ok: 1 }),
       { say: '겹치지 않습니다. 반 바퀴 돌리면 같아지지만, 접으면 어긋납니다. 접어서 겹쳐야 대칭입니다.', v: 'b6', recap: true, img: D.pic('symmetry') }
     ]
   });

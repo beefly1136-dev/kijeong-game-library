@@ -14,10 +14,10 @@
     brief: () => [
       { say: '금고를 여는 코드는 알파벳 네 글자입니다.', v: 'b0', img: D.pic('code') },
       Object.assign(demo(brd(C0, '')), { say: '카드는 스물여섯 장. A는 1, B는 2, Z는 26입니다. 카드마다 색과 모양이 있습니다.', v: 'b1' }),
-      Object.assign(demo(slots('BEHK') + '<p class="big">2 + 5 + 8 + 11 = 26</p>'), { say: '코드는 알파벳 순서로 놓입니다. B, E, H, K라면 네 숫자의 합은 26입니다.', v: 'b2' }),
+      Object.assign(demo(slots('BEHK') + '<p class="big">2 + 5 + 8 + 11 = 26</p>'), { say: '네 글자는 알파벳 순서로 놓습니다. 글자가 B, E, H, K라면 네 숫자의 합은 26입니다.', v: 'b2' }),
       Object.assign(demo(conds(['네 숫자의 합 = 26', '첫째 + 둘째 = 7', '색은 모두 3가지'])), { say: '조건이 몇 개 나옵니다. 모든 조건에 맞는 코드는 하나뿐입니다.', v: 'b3' }),
       Object.assign(demo('<div class="hs3"><div class="plq2"><span>1등</span><b>15</b></div><div class="plq2"><span>2등</span><b>14</b></div><div class="plq2"><span>3등</span><b>13</b></div></div>'), { say: '맞히면 10코인. 빨리 맞힌 세 사람은 더 얻습니다. 틀리면 8초 동안 답을 낼 수 없습니다.', v: 'b4' }),
-      Object.assign(demo(slots('') + '<p class="big">첫째 + 둘째 = 3</p>'), { say: '첫째와 둘째를 더하면 3입니다. 처음 두 글자를 알 수 있을까요?', v: 'b5', ask: ['A와 B다', '알 수 없다'], ok: 0 }),
+      Object.assign(demo(slots('') + '<p class="big">첫째 + 둘째 = 3</p>'), { say: '첫 번째 글자와 두 번째 글자의 숫자를 더하면 3입니다. 두 글자를 알 수 있을까요?', v: 'b5', ask: ['A와 B다', '알 수 없다'], ok: 0 }),
       { say: 'A와 B입니다. 더해서 3이 되는 두 수는 1과 2뿐입니다. 이렇게 하나씩 좁혀 가면 됩니다.', v: 'b6', recap: true, img: D.pic('code') }
     ]
   });

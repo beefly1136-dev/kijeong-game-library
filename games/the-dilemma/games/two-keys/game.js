@@ -13,18 +13,18 @@
   function swing(T, on) { const el = T.$('.full img'); let i = 0; const f = [...Array(13).keys()].map(k => { const m = new Image(); m.src = `img/gate${k}.webp`; return m; }); const w = setInterval(() => { if (!on() || !el.isConnected || i > 12) return clearInterval(w); el.src = f[i++].src; }, 190); }
   const full = '<div class="full"><img src="img/gate0.webp" alt=""></div>', B = (say, o) => Object.assign({ say }, o);
   const BRIEF = [
-    B('얼어붙은 시설에 갇혔습니다. 나가려면 모두의 문을 열어야 합니다.', { img: 'hero' }),
+    B('얼어붙은 시설에 갇혔습니다. 밖으로 나가는 문 하나를, 모두가 함께 열어야 합니다.', { img: 'hero' }),
     B('모두에게 비밀 열쇠를 하나씩 나눠 줍니다. 금 열쇠, 혹은 은 열쇠입니다.', { img: 'keys' }),
     B('마지막에 문이 열리면 금 열쇠가 코인을 받습니다.', { img: 'exit', fx: 'door', html: full, go: (T, on) => swing(T, on), on: [['금 열쇠 +15', 50, 40, 'dk']] }),
     B('끝까지 닫혀 있으면 은 열쇠가 코인을 받습니다.', { img: 'shut', fx: 'ice', on: [['은 열쇠 +15', 50, 36, 'sil']] }),
     B('은 열쇠를 가진 사람은 반 전체에서 몇 명뿐입니다. 누구인지는 본인만 압니다. 열쇠는 게임이 끝날 때까지 바뀌지 않습니다.', { img: '', crowd: true }),
     B('라운드마다 방이 새로 섞입니다. 방마다 코인 상자가 하나씩 있습니다.', { img: 'crowd' }),
-    B('모두 몰래 고릅니다. 함께 돌릴 것인가, 빼돌릴 것인가.', { img: 'box' }),
-    B('함께 돌리면 상자가 열립니다. 코인을 얻고, 모두의 문도 조금 열립니다.', { img: 'both', fx: 'good', on: [['+4', 88, 36, '']] }),
+    B('모두 몰래 하나를 고릅니다. 상자를 함께 돌리거나, 코인을 혼자 빼돌립니다.', { img: 'box' }),
+    B('함께 돌리면 상자가 열립니다. 4코인을 얻고, 밖으로 나가는 문도 조금 열립니다.', { img: 'both', fx: 'good', on: [['+4', 88, 36, '']] }),
     B('단 한 명이 몰래 빼돌렸습니다. 어떻게 될까요?', { img: 'box', ask: ['상자는 열리고 빼돌린 사람이 두 배를 얻는다', '상자가 잠기고 모두 얻지 못한다'], ok: 0 }),
-    B('상자는 그대로 열립니다. 그리고 빼돌린 사람은 두 배를 얻습니다.', { img: 'take', fx: 'key', on: [['+8', 90, 34, 'hot']] }),
-    B('하지만 두 명이 빼돌리는 순간 상자는 잠깁니다. 아무도 얻지 못하고, 문도 움직이지 않습니다.', { img: 'lost', fx: 'ice', on: [['0', 88, 38, '']] }),
-    B('누가 빼돌렸는지는 모두에게 공개됩니다. 하지만 욕심이었는지, 은 열쇠였는지는 알 수 없습니다.', { img: '', html: `<div class="mini">${rooms([[1, true, ['가온', '나래', '다온', '라온'], 1], [0, true, ['마루', '바다', '새벽', '아라'], 0], [2, false, ['자람', '찬솔', '하늘', '해솔'], 2]], ([t, ok, a, k]) => { const r = res({ t, ok }); return `<ul>${a.map((x, i) => `<li class="${i && i <= k ? 'tk' : ''}">${x}</li>`).join('')}</ul><p class="${r[2]}"><strong>${r[0]}</strong><em>${r[1]}</em></p>`; })}</div>` }),
+    B('상자는 그대로 열립니다. 그리고 빼돌린 사람은 두 배인 8코인을 얻습니다.', { img: 'take', fx: 'key', on: [['+8', 90, 34, 'hot']] }),
+    B('한 방에서 두 명이 빼돌리면 상자는 잠깁니다. 그 방에서는 아무도 코인을 얻지 못하고, 문도 움직이지 않습니다.', { img: 'lost', fx: 'ice', on: [['0', 88, 38, '']] }),
+    B('누가 빼돌렸는지는 모두에게 공개됩니다. 하지만 욕심을 낸 것인지, 은 열쇠라서 문을 막은 것인지는 알 수 없습니다.', { img: '', html: `<div class="mini">${rooms([[1, true, ['가온', '나래', '다온', '라온'], 1], [0, true, ['마루', '바다', '새벽', '아라'], 0], [2, false, ['자람', '찬솔', '하늘', '해솔'], 2]], ([t, ok, a, k]) => { const r = res({ t, ok }); return `<ul>${a.map((x, i) => `<li class="${i && i <= k ? 'tk' : ''}">${x}</li>`).join('')}</ul><p class="${r[2]}"><strong>${r[0]}</strong><em>${r[1]}</em></p>`; })}</div>` }),
     B('게임에서 단 한 번, 같은 방 사람의 열쇠를 몰래 확인할 수 있습니다.', { img: 'pair' }),
     B('게임 중간과 마지막에 모두가 한 사람을 지목합니다. 은 열쇠를 맞히면 코인을 얻습니다.', { img: 'suspect', on: [['맞히면 +4', 50, 13, 's']] }),
     B('가장 많이 지목된 사람은 열쇠를 공개합니다. 은 열쇠였다면 코인의 절반을 잃습니다.', { img: 'vote', fx: 'bad' }),
@@ -34,7 +34,7 @@
 
   window.GAME = {
     key: 'tk', title: '두 개의 열쇠', podium: 'exit', rankImg: 'shut', real: '열쇠를 다시 나눠 드립니다. 이번에는 다른 열쇠일 수 있습니다.', ask: ['누구를 믿었나요?', '욕심과 배신은 어떻게 달랐나요?'], finalVoice: 'final',
-    rules: [['금 열쇠', '마지막에 모두의 문이 열리면 15코인'], ['은 열쇠', '끝까지 닫혀 있으면 15코인. 반에 몇 명뿐이다'], ['상자', '돌리면 4코인, 혼자 빼돌리면 8코인. 두 명이 빼돌리면 잠긴다'], ['지목', '은 열쇠를 맞히면 4코인. 가장 많이 지목된 은 열쇠는 코인 절반을 잃는다']],
+    rules: [['금 열쇠', '마지막에 문이 열리면 15코인을 얻는다'], ['은 열쇠', '문이 끝까지 닫혀 있으면 15코인을 얻는다. 반에 몇 명뿐이다'], ['상자', '함께 돌리면 4코인, 혼자 빼돌리면 8코인을 얻는다. 한 방에서 두 명이 빼돌리면 상자가 잠겨 아무도 얻지 못한다'], ['지목', '은 열쇠를 가진 사람을 맞히면 4코인을 얻는다. 가장 많이 지목된 사람이 은 열쇠라면 코인의 절반을 잃는다']],
     times: [['room', '이야기하고 고르는 시간'], ['vote', '지목하는 시간']], level: ['문 열기', ['쉬움', '보통', '어려움']], auto: '방과 인원이', fine: '은 열쇠의 수는 연습과 1라운드를 시작할 때 정해집니다.', size: (n, s) => `방 ${Engine.rooms(n, s)}개, 은 열쇠 ${Engine.silvers(n, s)}명`,
     nums: [{ k: 'silver', t: '은 열쇠 수', v: (n, s) => s.silver ? Engine.silvers(Math.max(4, n), s) + '명' : `자동 ${Engine.silvers(Math.max(4, n))}명`, to: (n, s, d) => { n = Math.max(4, n); const v = Engine.silvers(n, s) + d, z = Math.max(1, Math.min(Engine.most(n), v)); return z === Engine.silvers(n) ? 0 : z; } }, { k: 'size', t: '한 방 인원', v: (n, s) => `${s.size}명 안팎`, to: (n, s, d) => Math.max(3, Math.min(8, s.size + d)) }],
     brief: G => { BRIEF.forEach(b => { if (b.crowd && G) b.html = crowd(G); }); return BRIEF; }, loud: ['vote', 'name'], dur: G => G.phase === 'name' ? 12500 : plan(G).end + 4600,

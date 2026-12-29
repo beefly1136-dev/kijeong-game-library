@@ -1,6 +1,7 @@
 /* 낱말끼리의 가까움. 자료는 words-data.js에 있다.
    w: 낱말. 앞쪽 n개가 직접 고른 낱말이고 e가 정답이 되는 낱말이다.
    t: 정답마다 사람이 떠올릴 만한 말과 그 점수를 미리 매긴 연상 점수표. 표에 있으면 이 점수를 그대로 쓴다.
+   x: 명사가 아닌 낱말. 저절로 나오는 힌트에 쓰지 않고, 사람이 적어도 받지 않는다.
    v: 앞쪽 z개 낱말의 뜻(AI가 읽은 것), u: 그 낱말이 글에서 함께 쓰이는 버릇(Kiwi). 표에 없는 짝은 둘을 더해 잰다.
    자료에 없는 말은 word-ai.js의 AI가 같은 방식으로 읽어 learn으로 넘기고, 그때는 뜻만으로 잰다. c와 m은 그 값을 0~100으로 바꾸는 눈금이다. */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./words-data.js')); else root.Words = make(root.WordData); })(typeof self !== 'undefined' ? self : this, function (D) {
@@ -22,8 +23,13 @@
   /* 아는 낱말끼리인데 점수표에 없으면 사람이 떠올리지 않은 짝이다. 문장으로 재면 후하게 나오므로 견본을 손으로 매겨 본 만큼 낮춘다 */
   const THIN = [[0, 3], [20, 10], [32, 14], [45, 19], [55, 25], [63, 31], [75, 40], [100, 55]], thin = v => v == null ? null : curve(THIN, v);
   const sim = (a, b) => { if (a === b) return 100; const t = table(a, b); return t != null ? t : has(a) && has(b) ? thin(feel(a, b)) : feel(a, b); };
-  const memo = new Map(), near = (w, n) => { if (!mean(w)) return []; if (memo.has(w)) return memo.get(w).slice(0, n); if (memo.size > 40) memo.clear(); memo.set(w, W.map((y, i) => { if (y.includes(w)) return null; const t = tie(w, y); if (t == null && i >= D.n) return null; const c = has(y) ? feel(w, y) : 50; return [y, (t != null ? t : thin(c)) + c / 100]; }).filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, 200).map(x => x[0])); return memo.get(w).slice(0, n); };
-  const pick = (rnd, not) => { for (let t = 0; t < 500; t++) { const w = W[D.e[Math.floor(rnd() * D.e.length)]]; if (!not || !not.includes(w)) return w; } return W[D.e[0]]; };
+  /* 명사만 받는다. 고유명사도 명사이므로 받는다. 자료에 없는 말은 끝의 꼴로 가린다: 움직임, 달리기처럼 -ㅁ, -기로 끝나면 명사형이다 */
+  const BAD = new Set(D.x.split(' ')), DA = /(바|사이|캐나|르완|우간|소|수|판|람|혼|마쓰|조르|가나|온두라|부|자스민|샤|센)다$/, END = /(하는|되는|있는|없는|스러운|로운|적인|하게|하고|하며|하면|하지만|하여|해서|해요|했어|했다|세요|어요|아요|에요|예요|네요|군요|지요|습니다|입니다|합니다|됩니다|으로|에서|에게|에는|까지|부터|처럼|이랑|면서|지만|니까)$/;
+  const noun = w => !BAD.has(w) && (at.has(w) || !(/다$/.test(w) && w.length > 1 && !DA.test(w)) && !END.test(w));
+  /* 정답으로 쓰지 않는 말: 고유명사로 볼 수 있는 천체와 명절 이름, 한 낱말로 보기 어려운 말 */
+  const OUT = new Set('화성 목성 토성 금성 수성 지구 태양 은하수 설날 추석 하나 한달 일년 지도자감 도장집 분수식 비밀문 숨은그림 귀신의집 곰인형 씨뿌리기 연못가 주인집'.split(' ')), ANS = D.e.filter(i => !OUT.has(W[i]) && !BAD.has(W[i]));
+  const memo = new Map(), near = (w, n) => { if (!mean(w)) return []; if (memo.has(w)) return memo.get(w).slice(0, n); if (memo.size > 40) memo.clear(); memo.set(w, W.map((y, i) => { if (y.includes(w) || BAD.has(y)) return null; const t = tie(w, y); if (t == null && i >= D.n) return null; const c = has(y) ? feel(w, y) : 50; return [y, (t != null ? t : thin(c)) + c / 100]; }).filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, 200).map(x => x[0])); return memo.get(w).slice(0, n); };
+  const pick = (rnd, not) => { for (let t = 0; t < 500; t++) { const w = W[ANS[Math.floor(rnd() * ANS.length)]]; if (!not || !not.includes(w)) return w; } return W[ANS[0]]; };
   const envelopes = (n, rnd) => { const u = []; return Array.from({ length: n }, () => Array.from({ length: 5 }, () => { const w = pick(rnd, u); u.push(w); return w; })); };
-  return { has, knows, sim, near, tie, table, learn, raw: (a, b) => [dot(mean(a), mean(b)), has(a) && has(b) ? habit(at.get(a), at.get(b)) : null], feel, pick, envelopes, size: W.length };
+  return { noun, answers: () => ANS.map(i => W[i]), has, knows, sim, near, tie, table, learn, raw: (a, b) => [dot(mean(a), mean(b)), has(a) && has(b) ? habit(at.get(a), at.get(b)) : null], feel, pick, envelopes, size: W.length };
 });
