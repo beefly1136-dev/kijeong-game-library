@@ -1,109 +1,58 @@
-/* 거짓말 금고의 규칙. 화면과 통신을 모르는 순수한 계산만 있다.
-   라운드마다 모두가 새 상대와 1:1로 만난다. 내 금고에는 보석이나 함정이 있고, 말 한마디를 고른 뒤 상대의 금고를 열지 고른다. */
-(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.Engine = make(); })(typeof self !== 'undefined' ? self : this, function () {
+/* 거짓말 금고의 규칙.
+   모두가 금고의 주인이다. 금고마다 주인이 서너 명 있고, 절반쯤은 보석, 나머지는 함정이다.
+   look: 내 금고를 몰래 들여다보고 "보석입니다", "함정입니다" 가운데 하나를 모두에게 말한다. 누가 무슨 말을 했는지 공개된다.
+   bet : 돌아다니며 묻고 속인다. 한 사람에게만 귓속말을 보낼 수도 있다. 그리고 남의 금고 하나에 코인을 건다.
+   open: 보석이면 건 사람이 건 만큼 더 얻고, 금고에 남은 코인을 주인들이 나눈다. 함정이면 건 코인을 주인들이 모두 나눠 가진다.
+   황금 금고는 얻고 잃는 코인이 두 배다. 주인은 자기 금고에 걸 수 없으므로, 사람이 몰려도 손해를 보거나 혼자 크게 벌지 않게 GOLD 사이에서 받는다.
+   그래서 주인은 보석이면 사람을 쫓고, 함정이면 사람을 불러야 한다. */
+(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('../../shared/base.js')); else root.Engine = make(root.Base); })(typeof self !== 'undefined' ? self : this, function (Base) {
   'use strict';
-  const TIMES = { claim: 15, doubt: 15 }, DEFAULTS = { rounds: 7, all: false, times: TIMES };
-  const STAKES = [1, 3, 5], KEEP = 3, START = 20, REFILL = 5, MIN = 2, MAX = 60;
-  const mix = (a, rnd) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  function create(set) {
-    return { phase: 'lobby', round: 0, practice: false, players: {}, order: [], pairs: [], hand: {}, res: null, ranks: [], last: false, met: {}, seq: 1, endAt: 0, left: 0, paused: false, beat: 0, quiz: {}, step: 0,
-      set: Object.assign({}, DEFAULTS, set || {}, { times: Object.assign({}, TIMES, set && set.times) }) };
-  }
-  const list = G => G.order.map(id => G.players[id]).filter(Boolean);
-  const here = p => !!p && (p.on || p.bot);
-  const active = G => list(G).filter(p => !p.rest && here(p));
-  const stats = () => ({ lie: 0, bait: 0, hit: 0, dodge: 0 });
-  const started = G => !G.practice && !['lobby', 'brief', 'pdone'].includes(G.phase);
-
-  function addPlayer(G, name, bot) {
-    const used = new Set(list(G).map(p => p.name)); let n = name, i = 2; while (used.has(n)) n = name + i++;
-    /* 늦게 온 사람은 지금까지의 가운데 점수에서 시작한다 */
-    const c = list(G).map(p => p.coins).sort((a, b) => a - b), coins = started(G) && c.length ? Math.max(START, c[c.length >> 1]) : START;
-    const p = { id: 'p' + G.seq++, name: n, bot: !!bot, on: true, rest: false, coins, rank: 0, st: stats() };
-    G.players[p.id] = p; G.order.push(p.id); return p;
-  }
-  function removePlayer(G, id) { delete G.players[id]; G.order = G.order.filter(x => x !== id); delete G.hand[id]; G.ranks = G.ranks.filter(r => r.id !== id); if (G.res) delete G.res[id]; }
-  function reset(G) { for (const p of list(G)) Object.assign(p, { coins: START, rank: 0, st: stats() }); G.round = 0; G.res = null; G.ranks = []; G.met = {}; G.last = false; }
-
-  /* 둘씩 짝짓기. 홀수면 한 조만 셋이 돌아가며 맡는다. 아직 만나지 않은 사람부터 만나게 한다. */
-  const key = (a, b) => a < b ? a + '|' + b : b + '|' + a;
-  function pair(G, rnd) {
-    const ids = active(G).map(p => p.id), n = ids.length, met = (a, b) => { const m = G.met[key(a, b)] || 0; return m * m; };
-    const cut = a => { const g = []; let i = 0; if (n % 2) { g.push(a.slice(0, 3)); i = 3; } for (; i < n; i += 2) g.push(a.slice(i, i + 2)); return g; };
-    const cost = g => g.length === 2 ? met(g[0], g[1]) : met(g[0], g[1]) + met(g[1], g[2]) + met(g[2], g[0]);
-    let best = null, bs = Infinity;
-    for (let k = 0; k < 12 && bs > 0; k++) {
-      const gs = cut(mix(ids, rnd)); let sc = gs.reduce((s, g) => s + cost(g), 0);
-      for (let t = 0; t < 2500 && sc > 0 && gs.length > 1; t++) {
-        const a = gs[Math.floor(rnd() * gs.length)], b = gs[Math.floor(rnd() * gs.length)]; if (a === b) continue;
-        const i = Math.floor(rnd() * a.length), j = Math.floor(rnd() * b.length), was = cost(a) + cost(b); [a[i], b[j]] = [b[j], a[i]];
-        const d = cost(a) + cost(b) - was; if (d > 0) [a[i], b[j]] = [b[j], a[i]]; else sc += d;
-      }
-      if (sc < bs) { bs = sc; best = gs.map(g => g.slice()); }
-    }
-    return best;
-  }
-  function startRound(G, practice, rnd) {
-    rnd = rnd || Math.random; if (active(G).length < MIN) return false; G.practice = !!practice;
-    if (!practice) { G.round++; G.last = G.round >= G.set.rounds; for (const p of list(G)) if (p.coins < REFILL) p.coins = REFILL; } else G.last = false;
-    G.pairs = pair(G, rnd); G.hand = {}; G.res = null;
-    for (const g of G.pairs) {
-      g.forEach((id, i) => { G.hand[id] = { gem: rnd() < .5, say: null, of: g[(i + 1) % g.length], by: g[(i + g.length - 1) % g.length], done: false, stake: 0 }; });
-      if (!practice) for (let i = 0; i < g.length; i++) for (let j = 0; j < i; j++) { const k = key(g[i], g[j]); G.met[k] = (G.met[k] || 0) + 1; }
-    }
-    G.phase = 'claim'; return true;
-  }
-  const inRound = G => Object.keys(G.hand).filter(id => G.players[id]);
-  function say(G, id, gem) { const h = G.hand[id]; if (G.phase !== 'claim' || !h || h.say !== null) return false; h.say = !!gem; return true; }
-  function judge(G, id, stake) { const h = G.hand[id]; if (G.phase !== 'doubt' || !h || h.done || (stake && !STAKES.includes(stake))) return false; h.done = true; h.stake = stake || 0; return true; }
-
+  const { mix, cl } = Base, STAKES = [1, 3, 5], UNIT = 6, GOLD = [8, 12], WHISPER = 2, TW = ['count', 'gold', 'flip'];
+  const count = n => cl(Math.round(n / 4), 3, 9), pay = G => G.last ? 2 : 1, times = (G, i) => pay(G) * (i === G.gold ? 2 : 1);
+  let E;
+  const own = (G, i) => G.safes[i].saw.filter(id => G.players[id] && G.hand[id]), view = (G, i, v) => own(G, i).filter(id => G.hand[id].say === v), lies = G => G.safes.reduce((s, x, i) => s + view(G, i, !x.gem).length, 0);
   function settle(G) {
-    const x = G.last ? 2 : 1, R = {}, ids = inRound(G);
-    for (const id of ids) { const h = G.hand[id]; R[id] = { id, gem: h.gem, say: h.say, lie: h.say !== h.gem, of: h.of, by: h.by, stake: h.stake, open: 0, own: 0, hit: 0 }; }
-    for (const id of ids) {
-      const r = R[id], o = R[r.of], b = R[r.by];
-      if (o && r.stake) r.open = (o.gem ? r.stake : -r.stake) * x;                     /* 내가 연 상대의 금고 */
-      if (b) r.own = r.gem ? (b.stake ? 0 : KEEP * x) : b.stake * x;                    /* 상대 앞에 놓인 내 금고 */
+    const R = G.res = { safes: [], who: {} }, ids = E.inRound(G); for (const id of ids) R.who[id] = { got: 0, own: 0, lie: G.hand[id].say !== G.safes[G.hand[id].see].gem };
+    G.safes.forEach((s, i) => {
+      const gold = i === G.gold, x = times(G, i), ow = own(G, i), on = ids.filter(id => G.hand[id].stake && G.hand[id].on === i), sum = on.reduce((a, id) => a + G.hand[id].stake * x, 0), pot = UNIT * Math.max(1, ow.length) * x, r = { i, gem: s.gem, n: on.length, sum, pot, gold, each: 0, bet: [] }; let left = 0;
+      for (const id of on) { const st = G.hand[id].stake * x, v = s.gem ? Math.max(1, sum > pot ? Math.floor(st * pot / sum) : st) : -Math.min(G.players[id].coins, st); R.who[id].got = v; left += s.gem ? 0 : -v; r.bet.push([id, v]); }
+      if (s.gem) left = Math.max(0, pot - sum); r.left = left; r.each = ow.length ? Math.round(left / ow.length) : 0; if (left && !r.each) r.each = 1; if (gold) r.each = cl(r.each, GOLD[0], GOLD[1]); for (const id of ow) R.who[id].own = r.each; r.bet.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])); R.safes.push(r);
+    });
+    for (const id of ids) { const w = R.who[id], p = G.players[id]; w.total = E.pay(G, p, w.got + w.own); if (G.practice) continue; if (w.lie) p.st.bait += w.own; else p.st.truth++; if (w.got > 0) p.st.gem += w.got; }
+    R.safes.sort((a, b) => a.n - b.n || a.i - b.i);
+  }
+  const D = {
+    MIN: 4, START: 20, FLOW: ['look', 'bet', 'open'], TIMES: { look: 20, bet: 75 },
+    fresh: () => ({ st: { bait: 0, gem: 0, truth: 0 } }),
+    twist: G => G.last ? 'last' : G.round < 2 ? '' : TW[(G.round - 2) % 3],
+    open(G, rnd, ids) {
+      const S = count(ids.length), gems = cl(Math.floor(S / 2) + (rnd() < .5 && S % 2 ? 1 : 0), 1, S - 1), kind = mix(Array.from({ length: S }, (_, i) => i < gems), rnd);
+      G.gold = G.tw === 'gold' ? Math.floor(rnd() * S) : -1; G.gems = gems; G.lies = -1; G.safes = kind.map(gem => ({ gem, saw: [] }));
+      const seat = mix(Array.from({ length: S }, (_, i) => i), rnd); for (const [k, id] of ids.entries()) { const p = G.players[id]; if (!G.practice && p.coins < 5) p.coins = 5; const see = seat[k % S]; G.safes[see].saw.push(id); G.hand[id] = { see, say: null, on: -1, stake: 0, sent: [], box: [] }; }
+    },
+    leave: { look(G) { for (const id in G.hand) if (G.hand[id].say === null) G.hand[id].say = G.safes[G.hand[id].see].gem; if (G.tw === 'count') G.lies = lies(G); }, bet: settle },   /* 말하지 않으면 본 대로 말한 것이 된다 */
+    did: (G, h) => G.phase === 'look' ? h.say !== null : h.stake > 0,
+    act(G, p, h, m) {
+      if (m.k === 'say' && (G.phase === 'look' ? h.say === null : G.phase === 'bet' && G.tw === 'flip')) { h.say = m.v === true; return true; }
+      if (G.phase !== 'bet') return false; const i = m.on | 0;
+      if (m.k === 'bet' && G.safes[i] && i !== h.see && STAKES.includes(m.v) && m.v * pay(G) <= p.coins) { h.on = i; h.stake = m.v; return true; }
+      if (m.k === 'tell' && h.sent.length < WHISPER && !h.sent.includes(m.id) && G.players[m.id] && G.hand[m.id] && G.hand[m.id].see !== h.see) { h.sent.push(m.id); G.hand[m.id].box.push({ f: p.id, s: h.see, v: m.v === true }); return true; }
+      return false;
+    },
+    bot(G, p, h, rnd) {
+      const s = G.safes, gem = s[h.see].gem; if (G.phase === 'look') return void D.act(G, p, h, { k: 'say', v: rnd() < (gem ? .6 : .66) ? !gem : gem });
+      if (G.phase !== 'bet') return; const to = E.inRound(G).filter(id => G.hand[id].see !== h.see), real = to.filter(id => !G.players[id].bot);
+      if (to.length && rnd() < .7) D.act(G, p, h, { k: 'tell', id: real.length && rnd() < .4 ? real[Math.floor(rnd() * real.length)] : to[Math.floor(rnd() * to.length)], v: rnd() < .65 ? !gem : gem });
+      let best = -1, bv = -9; s.forEach((x, i) => { if (i === h.see) return; const v = (view(G, i, true).length - view(G, i, false).length) * .1 + h.box.reduce((a, b) => a + (b.s === i ? (b.v ? .4 : -.4) : 0), 0) + (i === G.gold ? .3 : 0) + rnd() * 1.8; if (v > bv) { bv = v; best = i; } });
+      const st = STAKES.filter(x => x * pay(G) <= p.coins); if (st.length) D.act(G, p, h, { k: 'bet', on: best, v: st[Math.floor(rnd() * st.length)] });
+    },
+    api: {
+      STAKES, UNIT, GOLD, WHISPER, TW, count, own, view, pay2: pay, times,
+      awards(G) {
+        const a = E.list(G), top = f => a.filter(p => f(p) > 0).sort((x, y) => f(y) - f(x) || x.rank - y.rank)[0], out = []; let p = top(p => p.st.bait); if (p) out.push(['완벽한 거짓말', p.name, `거짓말한 금고에서 ${p.st.bait}코인`]);
+        p = top(p => p.st.gem); if (p) out.push(['꿰뚫는 눈', p.name, `남의 보석에서 ${p.st.gem}코인`]); p = top(p => p.st.truth); if (p) out.push(['정직한 주인', p.name, `진실 ${p.st.truth}번`]); return out;
+      }
     }
-    for (const id of ids) {
-      const r = R[id], p = G.players[id], was = p.coins; p.coins = Math.max(0, was + r.own + r.open); r.total = p.coins - was; if (G.practice) continue;
-      if (r.own > 0) { if (r.lie) p.st.lie++; else p.st.bait++; } const o = R[r.of]; if (r.open > 0) p.st.hit++; else if (o && !r.stake && !o.gem) p.st.dodge++;
-    }
-    G.res = R; if (!G.practice) rank(G);
-  }
-  function rank(G) {
-    const old = {}; G.ranks.forEach((r, i) => { old[r.id] = { rank: r.rank, i }; }); const at = p => old[p.id] ? old[p.id].i : 999;
-    const a = list(G).sort((x, y) => y.coins - x.coins || at(x) - at(y)); let k = 0;
-    G.ranks = a.map((p, i) => { if (!i || a[i - 1].coins !== p.coins) k = i + 1; p.rank = k; const o = old[p.id]; return { id: p.id, coins: p.coins, rank: k, prev: o ? o.rank : 0 }; });
-  }
-  /* 반 전체의 결과: 거짓말이 몇 번 나왔고 몇 번 통했는지, 그리고 가장 돋보인 한마디 */
-  function digest(G) {
-    const a = Object.values(G.res || {}).filter(r => G.players[r.id]), lies = a.filter(r => r.lie), won = a.filter(r => r.own > 0).sort((x, y) => y.own - x.own || (y.lie ? 1 : 0) - (x.lie ? 1 : 0));
-    return { n: a.length, lies: lies.length, ok: lies.filter(r => r.own > 0).length, top: won[0] || null };
-  }
-  function awards(G) {
-    const a = list(G), top = f => a.filter(p => f(p) > 0).sort((x, y) => f(y) - f(x) || x.rank - y.rank)[0], out = [];
-    let p = top(p => p.st.lie); if (p) out.push(['완벽한 거짓말', p.name, `통한 거짓말 ${p.st.lie}번`]);
-    p = top(p => p.st.hit + p.st.dodge); if (p) out.push(['꿰뚫는 눈', p.name, `옳은 판단 ${p.st.hit + p.st.dodge}번`]);
-    p = top(p => p.st.bait); if (p) out.push(['위험한 진실', p.name, `의심받은 진실 ${p.st.bait}번`]);
-    return out;
-  }
-  function next(G, rnd) {
-    switch (G.phase) {
-      case 'claim': for (const id in G.hand) if (G.hand[id].say === null) G.hand[id].say = G.hand[id].gem; G.phase = 'doubt'; break;   /* 고르지 않으면 진실을 말한 것이 된다 */
-      case 'doubt': settle(G); G.phase = 'reveal'; break;
-      case 'reveal': if (G.practice) { reset(G); G.practice = false; G.phase = 'pdone'; } else G.phase = G.last ? 'final' : 'rank'; break;
-      case 'rank': if (!startRound(G, false, rnd)) return null; break;
-      default: return null;
-    }
-    return G.phase;
-  }
-  function progress(G) {
-    if (G.phase !== 'claim' && G.phase !== 'doubt') return null; const ids = inRound(G).filter(id => here(G.players[id]) && (G.phase === 'claim' || G.players[G.hand[id].of]));
-    return [ids.filter(id => G.phase === 'claim' ? G.hand[id].say !== null : G.hand[id].done).length, ids.length];
-  }
-  /* 가상 학생 */
-  const botSay = (G, id, rnd) => say(G, id, rnd() < .62 ? !G.hand[id].gem : G.hand[id].gem);
-  function botJudge(G, id, rnd) { const o = G.hand[G.hand[id].of], p = o ? (o.say ? .5 : .42) : 0; judge(G, id, rnd() < p ? STAKES[Math.floor(rnd() * 3)] : 0); }
-  return { DEFAULTS, STAKES, KEEP, START, MIN, MAX, create, list, active, inRound, addPlayer, removePlayer, reset, startRound, say, judge, settle, digest, awards, next, progress, botSay, botJudge };
+  };
+  return E = Base.engine(D);
 });
