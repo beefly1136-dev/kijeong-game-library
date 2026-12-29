@@ -129,7 +129,7 @@ const set = (id, a) => { if (a.length !== Brief[id].length) throw Error(`${id}: 
   [[o, { k: 0 }, '.rc.hot'], [o, { k: 1 }, '.rc.hot'], [o, { k: 2 }, '.rc.hot']],
   [[o, { k: 0 }, '.rc.hot'], [o, { k: 3 }, '.rc.hot']], [a, { in: '7' }, '.pad-out,.go'], [f(V => V.v.open, 1), {}, '.ans'] ]); }
 { const f = src('symmetry', 4, 1), s = src('symmetry', 1, 1), a = f(mine('solve')), o = f(V => V.v.open); put = (x, r) => ({ pc: 0, pos: { 0: a.v.q[0].p.map((_, i) => i ? { x: 5, y: 5, r: 0 } : { x: 2, y: 2, r }) } }); set('symmetry', [
-  [[a, put(1, 1), ''], [o, {}, '']], [o, {}, ''], [[a, put(1, 0), ''], [a, put(1, 1), ''], [a, put(1, 2), '']], [a, put(1, 1), '.go'], [s(mine('solve')), {}, '.go'] ]); }
+  [[a, put(1, 1), ''], [o, {}, '']], [[o, { f: 0 }, ''], [o, { f: 1 }, ''], [o, { f: 2 }, '']], [[a, put(1, 0), ''], [a, put(1, 1), ''], [a, put(1, 2), '']], [a, put(1, 1), '.go'], [s(mine('solve')), {}, '.go'] ]); }
 { const f = src('fence', 4, 1), a = f(mine('solve')), A = [...f(V => V.v.open).v.a], part = k => { let c = 0; const n = A.filter(x => x === '1').length; return A.map(x => x === '1' && c++ < n * k ? '1' : '0').join(''); }; set('fence', [
   [f(V => V.v.open), {}, '.trace'], [[a, { e: part(.3) }, '.ln'], [a, { e: part(.6) }, '.ln']], [a, { e: part(.6) }, '.num text'], [f(V => V.v.open), {}, '.trace'], [a, { e: part(.8) }, '.go'], [a, { e: part(.8) }, '.go'] ]); }
 { const f = src('code', 4, 1), s = src('code', 1, 1), a = f(mine('think')), o = f(V => V.v.ans); set('code', [

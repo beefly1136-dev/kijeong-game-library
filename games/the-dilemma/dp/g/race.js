@@ -8,7 +8,7 @@
   function* race(T, d) {
     const S = T.S, N = T.n, win = need(T.o.mode), solo = N === 1; Object.assign(S, { wins: Array(N).fill(0), round: 0, pen: 0, miss: 0 });
     for (;;) {
-      S.round++; Object.assign(S, { q: d.make(), done: [], lock: {}, out: [], open: false, t0: T.now(), wrong: null }); T.say(''); T.pop('');
+      S.round++; Object.assign(S, { q: d.make(), done: [], lock: {}, out: [], open: false, t0: T.now(), wrong: null, why: {} }); T.say(''); T.pop('');
       if (win) { T.pop(`${S.round}번째 문제`, '', ''); yield T.wait(1800); }
       S.t0 = T.now(); let sudden = false;
       yield T.ask({
@@ -19,7 +19,7 @@
             S.done.push(i); S.time = T.now() - S.t0 + S.pen; T.say(solo ? '' : `${T.nm(i)} 정답, ${S.done.length}위`); if (solo || win || S.done.length + S.out.length >= N) return 'end';
             if (T.o.mode === 'sudden' && !sudden) { sudden = true; T.end = Math.min(T.end, T.now() + d.sudden); T.say(`${T.nm(i)} 정답. 남은 사람은 ${clock(d.sudden)} 안에 풀어야 합니다`); } return 'done';
           }
-          S.miss++; if (solo) { S.pen += d.pen; S.wrong = i; T.say(`틀렸습니다. ${d.pen / 1000}초가 더해집니다`); if (d.max && S.miss >= d.max) { S.fail = true; return 'end'; } return; }
+          S.miss++; if (d.why) S.why[i] = d.why(S.q, a.a); if (solo) { S.pen += d.pen; S.wrong = i; T.say(`틀렸습니다. ${d.pen / 1000}초가 더해집니다`); if (d.max && S.miss >= d.max) { S.fail = true; return 'end'; } return; }
           T.say(`${T.nm(i)} 오답`); if (T.o.pen === 'out') { S.out.push(i); if (S.done.length + S.out.length >= N) return 'end'; return 'done'; } S.lock[i] = T.now() + d.lock;
         }
       });
@@ -86,8 +86,8 @@
   function symDraw(U, qs, o) {
     const u = U.ui; u.f = u.f || 0; if (u.pc == null) u.pc = 0; const q = qs[u.f], pos = symUI.get(u, u.f, q), N = symUI.N, sol = o.sol, use = sol ? q.at.map(a => ({ x: a.x + 1, y: a.y + 1, r: a.r })) : pos, at = {}, bad = new Set(); Sym.cells(q, use).forEach(([x, y, i]) => { const k = x + ',' + y; if (at[k] != null) bad.add(k); at[k] = i; }); const n = pos.filter(Boolean).length, me = !sol && pos[u.pc]; let ring = '';
     if (me) { const [w, h] = size(Sym.rot(q.p[u.pc], me.r)), cx = me.x + w / 2, cy = me.y + h / 2, R = Math.hypot(w, h) / 2 + .55, a = Math.atan2(N / 2 - cy, N / 2 - cx) || 0; ring = `<g class="ring" data-ring="1"><circle class="hit" cx="${cx}" cy="${cy}" r="${R}"/><circle class="ln" cx="${cx}" cy="${cy}" r="${R}"/><circle class="kn" cx="${(cx + R * Math.cos(a)).toFixed(2)}" cy="${(cy + R * Math.sin(a)).toFixed(2)}" r=".36"/></g>`; }
-    return `${qs.length > 1 ? `<div class="tabs">${qs.map((_, i) => K.ui(`${i + 1}번`, 'fig', i, `${u.f === i ? 'on' : ''}${!sol && u.pos[i] && u.pos[i].every(Boolean) ? ' full' : ''}`)).join('')}</div>` : ''}<div class="symw col${u.f % 5}"><svg class="symb" viewBox="-.12 -.12 ${N + .24} ${N + .24}"${sol ? '' : ' data-sym="1"'}><g class="ce">${range(N * N, k => `<rect x="${k % N + .03}" y="${(k / N | 0) + .03}" width=".94" height=".94" rx=".08"${sol ? '' : ` data-ui="put" data-v="${k % N},${k / N | 0}"`}/>`).join('')}</g>${use.map((a, i) => a ? `<g class="pz${i === u.pc && !sol ? ' sel' : ''}" data-pz="${i}">${shape(Sym.rot(q.p[i], a.r), i, a.x, a.y)}</g>` : '').join('')}${[...bad].map(k => { const [x, y] = k.split(',').map(Number); return `<rect class="bad" x="${x + .03}" y="${y + .03}" width=".94" height=".94" rx=".1"/>`; }).join('')}${ring}</svg></div>`
-      + (sol ? '' : `<div class="tray col${u.f % 5}">${q.p.map((p, i) => { const r = Sym.rot(p, pos[i] ? pos[i].r : (u.rr || {})[u.f + '.' + i] || 0), [w, h] = size(r), z = Math.max(w, h, 3); return `<button class="pc${u.pc === i ? ' on' : ''}${pos[i] ? ' used' : ''}" data-ui="sel" data-v="${i}" data-tray="${i}" aria-label="조각 ${i + 1}"><svg viewBox="${(w - z) / 2 - .1} ${(h - z) / 2 - .1} ${z + .2} ${z + .2}">${shape(r, i, 0, 0)}</svg></button>`; }).join('')}</div><p class="hint">${n ? '조각을 끌면 옮겨지고, <b>둘레의 고리</b>를 잡고 돌리면 돌아갑니다.' : '조각을 판으로 끌어다 놓으세요.'}</p>`);
+    return `${qs.length > 1 ? `<div class="tabs">${qs.map((_, i) => K.ui(`${i + 1}번`, 'fig', i, `${u.f === i ? 'on' : ''}${!sol && u.pos[i] && u.pos[i].every(Boolean) ? ' full' : ''}`)).join('')}</div>` : ''}<div class="symw col${u.f % 5}"><svg class="symb" viewBox="-.12 -.12 ${N + .24} ${N + .24}"${sol ? '' : ' data-sym="1"'}><g class="ce">${range(N * N, k => `<rect x="${k % N + .03}" y="${(k / N | 0) + .03}" width=".94" height=".94" rx=".08"${sol ? '' : ` data-ui="put" data-v="${k % N},${k / N | 0}"`}/>`).join('')}</g>${use.map((a, i) => a ? `<g class="pz${i === u.pc && !sol ? ' sel' : ''}" data-pz="${i}">${shape(Sym.rot(q.p[i], a.r), i, a.x, a.y)}</g>` : '').join('')}${sol ? `<path class="axs" d="M${Sym.fold(q, 1).join(' ')}"/>` : ''}${[...bad].map(k => { const [x, y] = k.split(',').map(Number); return `<rect class="bad" x="${x + .03}" y="${y + .03}" width=".94" height=".94" rx=".1"/>`; }).join('')}${ring}</svg></div>`
+      + (sol ? '' : `<div class="tray col${u.f % 5}">${q.p.map((p, i) => { const r = Sym.rot(p, pos[i] ? pos[i].r : (u.rr || {})[u.f + '.' + i] || 0), [w, h] = size(r), z = Math.max(w, h, 3); return `<button class="pc${u.pc === i ? ' on' : ''}${pos[i] ? ' used' : ''}" data-ui="sel" data-v="${i}" data-tray="${i}" aria-label="조각 ${i + 1}"><svg viewBox="${(w - z) / 2 - .1} ${(h - z) / 2 - .1} ${z + .2} ${z + .2}">${shape(r, i, 0, 0)}</svg></button>`; }).join('')}</div><p class="hint${o.why ? ' why' : ''}">${o.why ? o.why : n ? '조각을 끌면 옮겨지고, <b>둘레의 고리</b>를 잡고 돌리면 돌아갑니다.' : '조각을 판으로 끌어다 놓으세요.'}</p>`);
   }
   const symFit = (q, i, o) => { const [w, h] = size(Sym.rot(q.p[i], o.r)); return { r: o.r, x: Math.max(0, Math.min(symUI.N - w, o.x)), y: Math.max(0, Math.min(symUI.N - h, o.y)) }; };
   const symTap = qsOf => {
@@ -135,10 +135,10 @@
   DP.add({
     id: 'symmetry', name: '대칭 퍼즐', min: 1, max: 8, kind: 'race',
     opts: [{ k: 'fig', t: '도형 개수', v: [[1, '1개'], [3, '3개'], [5, '5개']], d: 3 }, { k: 'ms', t: '제한 시간', v: mins([10, 20, 30]), d: 20 }, { k: 'lv', t: '난이도', v: [[3, '섞기'], ...LV], d: 3 }, { k: 'mode', t: '승리 방식', v: MODES.slice(0, 2), d: 'single', many: true }],
-    rules: [['붙이기', '같은 색 조각을 모두 써서 한 덩어리로 붙인다'], ['대칭', '만든 모양을 반으로 접었을 때 양쪽이 정확히 겹쳐야 한다. 어느 방향으로 접어도 된다'], ['돌리기', '조각 둘레의 고리를 잡고 돌린다. 조각을 뒤집을 수는 없다'], ['틀리면', '20초 동안 다시 낼 수 없다. 혼자 할 때는 기록에 20초가 더해진다']],
-    play: T => race(T, { make: () => range(T.o.fig, i => Sym.gen(T.o.lv === 3 ? Math.min(2, Math.round(i * 2 / Math.max(1, T.o.fig - 1))) : T.o.lv, T.rnd)), ok: (qs, a) => Array.isArray(a) && a.length === qs.length && qs.every((q, i) => Sym.check(q, a[i])), right: qs => qs.map(q => q.at), ms: T.o.ms * MIN, think: [60e3 * T.o.fig, 170e3 * T.o.fig], lock: 20000, pen: 20000, max: 0, sudden: 120000 }),
-    seat, view: (T, i) => base(T, i, { q: T.S.q.map(q => T.S.open ? { p: q.p, at: q.at } : { p: q.p }) }),
-    draw(U) { const v = U.v, u = U.ui; const h = symDraw(U, v.q, { sol: v.open }), all = !v.open && v.q.map((q, i) => symUI.get(u, i, q)), full = all && all.every(p => p.every(Boolean)); return h + (v.open ? '<p class="hint">이렇게 놓으면 대칭이 됩니다.</p>' : after(U) || (U.me < 0 ? '' : send(U, all, '완성했습니다', !full))); },
+    rules: [['붙이기', '같은 색 조각을 모두 써서 한 덩어리로 붙인다'], ['대칭', '만든 모양을 반으로 접었을 때 양쪽이 정확히 겹쳐야 한다. 세로, 가로, 대각선 어느 쪽으로 접어도 된다'], ['돌리기', '조각 둘레의 고리를 잡고 돌린다. 조각을 뒤집을 수는 없다'], ['틀리면', '20초 동안 다시 낼 수 없다. 혼자 할 때는 기록에 20초가 더해진다']],
+    play: T => race(T, { make: () => { const seen = []; return range(T.o.fig, i => Sym.gen(T.o.lv === 3 ? Math.min(2, Math.round(i * 2 / Math.max(1, T.o.fig - 1))) : T.o.lv, T.rnd, seen)); }, why: (qs, a) => { const w = qs.map((q, i) => a && Sym.check(q, a[i]) ? 0 : i + 1).filter(Boolean); return qs.length > 1 ? `방금 낸 답에서 ${w.join('번, ')}번 도형이 대칭이 아닙니다.` : '방금 낸 도형은 어느 쪽으로 접어도 겹치지 않습니다.'; }, ok: (qs, a) => Array.isArray(a) && a.length === qs.length && qs.every((q, i) => Sym.check(q, a[i])), right: qs => qs.map(q => q.at), ms: T.o.ms * MIN, think: [60e3 * T.o.fig, 170e3 * T.o.fig], lock: 20000, pen: 20000, max: 0, sudden: 120000 }),
+    seat, view: (T, i) => base(T, i, { q: T.S.q.map(q => T.S.open ? { p: q.p, at: q.at, ax: q.ax } : { p: q.p }), why: T.S.open || !T.S.why ? '' : T.S.why[i] || '' }),
+    draw(U) { const v = U.v, u = U.ui; const h = symDraw(U, v.q, { sol: v.open, why: v.why }), all = !v.open && v.q.map((q, i) => symUI.get(u, i, q)), full = all && all.every(p => p.every(Boolean)), k = full ? v.q.findIndex((q, i) => Sym.flaw(q, all[i])) : -1; return h + (v.open ? '<p class="hint">이렇게 놓고 점선으로 접으면 양쪽이 겹칩니다.</p>' : after(U) || (U.me < 0 ? '' : send(U, all, k >= 0 ? `${v.q.length > 1 ? `${k + 1}번 도형의 ` : ''}${Sym.flaw(v.q[k], all[k])}` : '완성했습니다', !full || k >= 0))); },
     tap: symTap(U => U.v.q)
   });
 
