@@ -308,9 +308,9 @@
       this.kick = (this.kick || 0) * 0.92; this.place(now); const sm = this.r.shadowMap; sm.autoUpdate = !this.level; if (this.level) sm.needsUpdate = !!(this.odd = !this.odd); this.r.render(this.scene, this.cam);
     }
     place(now) {
-      const asp = this.w / this.h, tn = this.town, fit = tn ? asp < 1 ? Math.max(0.85, 0.82 / asp) : Math.max(1, 1.72 / asp) : Math.max(asp < 1.55 ? 1.55 / asp : 1, asp > 1 ? this.fit || 1 : 1), d = this.dist * this.zoom * Math.min(fit, tn ? 4 : 2.6) * (1 + (this.punch || 0) * 0.035), t = this.target, k = this.kick > 0.02 ? this.kick * 0.12 : 0;
+      const asp = this.w / this.h, tn = this.town, fit = tn ? asp < 1 ? Math.max(0.85, 0.82 / asp) : Math.max(1, 1.72 / asp) : Math.max(asp < 1 ? 1.76 / asp : asp < 1.55 ? 1.55 / asp : 1, asp > 1 ? this.fit || 1 : 1), d = this.dist * this.zoom * Math.min(fit, tn ? 4 : 3.1) * (1 + (this.punch || 0) * 0.035), t = this.target, k = this.kick > 0.02 ? this.kick * 0.12 : 0;
       this.cam.position.set(t.x + d * Math.sin(this.yaw) * Math.cos(this.pitch), t.y + d * Math.sin(this.pitch) + 0.4 + Math.sin(now * 0.09) * k, t.z + d * Math.cos(this.yaw) * Math.cos(this.pitch));
-      this.cam.lookAt(t.x, t.y - this.shift * d * 0.1, t.z); if (this.side && asp > 1.2) this.cam.translateX(-this.side * 0.61 * asp * d); this.cam.updateMatrixWorld();
+      this.cam.lookAt(t.x, t.y - this.shift * d * 0.1, t.z); if (this.side && asp > 1.2) this.cam.translateX(-this.side * 0.61 * asp * d); if (asp < 1 && !tn) this.cam.translateX(-0.045 * asp * d); this.cam.updateMatrixWorld();
     }
     /* 부재 상자에 쓸 작은 그림 */
     static thumbs(types) {
