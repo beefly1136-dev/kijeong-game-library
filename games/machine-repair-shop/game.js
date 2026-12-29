@@ -4,7 +4,7 @@ const img = (n, c = '') => `<img class="${c}" src="img/${n}.webp" alt="" draggab
 const won = n => n.toLocaleString('ko-KR') + '원', shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
 /* 배경 렌더링 카메라에서 계산한 자리 (render/shop.py 의 stage.json) */
 const STANDS = [[212, 482, .9], [447, 482, .9], [159, 641, .93], [433, 641, .93]], TEST = [1074, 568], OIL = [694, 585];
-const CELLS = { bolt: [170, 212], parallel: [381, 212], taper: [178, 322], split: [386, 322] }, TABS = [103, 211, 320, 428];
+const CELLS = { bolt: [170, 212], parallel: [381, 212], taper: [178, 322], split: [386, 322] }, TABS = [97, 205, 313, 424];
 const FRAMES = { chain: [16, 1.3], crank: [20, 1.7], wheel: [8, .45], stool: [1, 1] };
 const TOOL = { bolt: 'spanner', parallel: 'hammer', taper: 'hammer', split: 'pliers' };
 const QUICK = 8, short = p => PARTS[p].name.replace('(볼트와 너트)', '');
@@ -18,7 +18,7 @@ addEventListener('resize', fit); fit();
 function reset() { G = { on: false, t: 0, money: 0, next: 0, line: [], st: [null, null, null, null], hand: null, test: null, sharp: 0, served: 0, miss: {}, talk: null }; shown = 0; $('#window').innerHTML = ''; }
 
 /* ── 고정된 것들 ── */
-$('#shelf').innerHTML = ['결합용', '축용', '제어용', '전동용'].map((n, i) => `<div class="tab ${i ? 'off' : ''}" style="left:${TABS[i]}px;top:161px">${i ? img('ui_lock') : ''}${n}</div>`).join('')
+$('#shelf').innerHTML = ['결합용', '축용', '제어용', '전동용'].map((n, i) => `<div class="tab ${i ? 'off' : ''}" style="left:${TABS[i]}px;top:163px">${i ? img('ui_lock') : ''}${n}</div>`).join('')
   + Object.entries(CELLS).map(([k, [x, y]]) => `<button class="part" data-act="part" data-id="${k}" aria-label="선반의 부품 ${Object.keys(CELLS).indexOf(k) + 1}" style="left:${x}px;top:${y}px">${img('part_' + k)}</button>`).join('');
 $('#bench').innerHTML = `<button id="test" data-act="test" style="left:${TEST[0]}px;top:${TEST[1]}px"><span>시운전대</span><div id="run"></div></button>
   <button id="oil" data-act="oil" aria-label="기름통" style="left:${OIL[0] - 125}px;top:${OIL[1] - 177}px">${img('item_oil_up')}</button>`

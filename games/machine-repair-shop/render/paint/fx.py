@@ -13,4 +13,5 @@ p=Flux2KleinPipeline.from_pretrained(K,text_encoder=None,tokenizer=None,torch_dt
 for j in jobs:
     kw={}
     if j.get('refs'): kw['image']=[Image.open(r).convert('RGB') for r in j['refs']]
+    if os.path.exists("PAUSE"): break
     im=p(prompt_embeds=emb[j['prompt']],width=j['w'],height=j['h'],num_inference_steps=j.get('steps',4),guidance_scale=1.0,generator=torch.Generator().manual_seed(j.get('seed',1)),**kw).images[0]; im.save(j['name']+'.png'); log(j['name'])

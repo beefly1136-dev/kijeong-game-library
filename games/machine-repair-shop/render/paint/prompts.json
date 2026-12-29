@@ -41,48 +41,6 @@
    ]
   }
  ],
- "j3": [
-  {
-   "name": "b4g",
-   "prompt": "The same little girl from the reference image, identical face, hair, clothes and identical art style. Waist-up portrait, centred, whole head and hair visible with margin, facing the viewer, worried pleading expression with raised inner eyebrows and slightly open mouth as if explaining a problem, both hands held together in front of the chest. Solid flat pure green (#00ff00) background, no shadow on the background, no text.",
-   "w": 640,
-   "h": 704,
-   "seed": 4,
-   "refs": [
-    "r4g.png"
-   ]
-  },
-  {
-   "name": "b3g",
-   "prompt": "The same little girl from the reference image, identical face, hair, clothes and identical art style. Waist-up portrait, centred, whole head and hair visible with margin, facing the viewer, worried pleading expression with raised inner eyebrows and slightly open mouth as if explaining a problem, both hands held together in front of the chest. Solid flat pure green (#00ff00) background, no shadow on the background, no text.",
-   "w": 640,
-   "h": 704,
-   "seed": 4,
-   "refs": [
-    "r3g.png"
-   ]
-  },
-  {
-   "name": "b1g",
-   "prompt": "The same little girl from the reference image, identical face, hair, clothes and identical art style. Waist-up portrait, centred, whole head and hair visible with margin, facing the viewer, worried pleading expression with raised inner eyebrows and slightly open mouth as if explaining a problem, both hands held together in front of the chest. Solid flat pure green (#00ff00) background, no shadow on the background, no text.",
-   "w": 640,
-   "h": 704,
-   "seed": 4,
-   "refs": [
-    "r1g.png"
-   ]
-  },
-  {
-   "name": "b4o",
-   "prompt": "The same grandmother from the reference image, identical face, hair, clothes and identical art style. Waist-up portrait, centred, whole head and hair visible with margin, facing the viewer, worried puzzled expression with raised inner eyebrows, one hand on her cheek. Solid flat pure green (#00ff00) background, no shadow on the background, no text.",
-   "w": 640,
-   "h": 704,
-   "seed": 4,
-   "refs": [
-    "r4o.png"
-   ]
-  }
- ],
  "j4": [
   {
    "name": "bg2",
@@ -92,6 +50,219 @@
    "seed": 6,
    "refs": [
     "bg1.png"
+   ]
+  }
+ ],
+ "j5": [
+  {
+   "name": "t1",
+   "prompt": "Style: premium stylised 3D animated feature film character render, stylised teenage proportions about 4 heads tall with moderately large heads, slimmer defined faces with a clear jawline, expressive medium-large eyes, small natural nose, light natural blush, detailed knitted and stitched fabric, individually groomed glossy hair, soft studio lighting with warm rim light, collectible-quality, appealing and cool, not clay, not toddler-like. Five original characters standing side by side in a row, full body, evenly spaced, not overlapping, facing the viewer. From left to right: (1) the hero, a confident 17-year-old repair-shop mechanic, tousled brown hair, orange newsboy cap with round brass goggles on it, cream work shirt with rolled sleeves under teal denim dungarees, small red neckerchief, brown work boots, holding a steel spanner; (2) a bright 16-year-old high-school student girl with long auburn hair in a low side ponytail tied with a coral ribbon, coral knit cardigan, white blouse with a yellow ribbon tie, navy knee-length pleated skirt, dark socks and brown loafers; (3) a kind elegant Korean grandmother with a silver hair bun, round gold glasses, purple quilted vest over a knitted sweater, long skirt; (4) a 16-year-old high-school student boy with short black hair, plain blue hoodie with yellow sleeve stripes, grey joggers, sneakers, hands in his hoodie pocket; (5) a friendly sturdy farmer in his fifties with a moustache, straw hat, green work shirt, towel around his neck, long dark trousers, rubber boots. Each has a distinct silhouette. Clear readable friendly expressions, correct hands with five fingers. No logos or letters on clothes. Plain flat very light cream background, soft contact shadow, no text. Style: premium stylised 3D animated feature film character render, stylised teenage proportions about 4 heads tall with moderately large heads, slimmer defined faces with a clear jawline, expressive medium-large eyes, small natural nose, light natural blush, detailed knitted and stitched fabric, individually groomed glossy hair, soft studio lighting with warm rim light, collectible-quality, appealing and cool, not clay, not toddler-like. ",
+   "w": 1280,
+   "h": 720,
+   "seed": 5
+  },
+  {
+   "name": "t2",
+   "prompt": "Style: premium stylised 3D animated feature film character render, elegant teenage proportions about 5.5 heads tall, slim defined faces with a clear jawline and cheekbones, expressive natural-sized almond eyes, defined nose and eyebrows, no blush, detailed knitted and stitched fabric, individually groomed glossy hair, soft studio lighting with warm rim light, collectible-quality, appealing and cool, not clay, not toddler-like. Five original characters standing side by side in a row, full body, evenly spaced, not overlapping, facing the viewer. From left to right: (1) the hero, a confident 17-year-old repair-shop mechanic, tousled brown hair, orange newsboy cap with round brass goggles on it, cream work shirt with rolled sleeves under teal denim dungarees, small red neckerchief, brown work boots, holding a steel spanner; (2) a bright 16-year-old high-school student girl with long auburn hair in a low side ponytail tied with a coral ribbon, coral knit cardigan, white blouse with a yellow ribbon tie, navy knee-length pleated skirt, dark socks and brown loafers; (3) a kind elegant Korean grandmother with a silver hair bun, round gold glasses, purple quilted vest over a knitted sweater, long skirt; (4) a 16-year-old high-school student boy with short black hair, plain blue hoodie with yellow sleeve stripes, grey joggers, sneakers, hands in his hoodie pocket; (5) a friendly sturdy farmer in his fifties with a moustache, straw hat, green work shirt, towel around his neck, long dark trousers, rubber boots. Each has a distinct silhouette. Clear readable friendly expressions, correct hands with five fingers. No logos or letters on clothes. Plain flat very light cream background, soft contact shadow, no text. Style: premium stylised 3D animated feature film character render, elegant teenage proportions about 5.5 heads tall, slim defined faces with a clear jawline and cheekbones, expressive natural-sized almond eyes, defined nose and eyebrows, no blush, detailed knitted and stitched fabric, individually groomed glossy hair, soft studio lighting with warm rim light, collectible-quality, appealing and cool, not clay, not toddler-like. ",
+   "w": 1280,
+   "h": 720,
+   "seed": 5
+  }
+ ],
+ "j6": [
+  {
+   "name": "c_boy_worry",
+   "prompt": "Stylised 3D animated film character with mature older-teen proportions: head moderately small relative to wide shoulders, long neck, slim oval face with a defined jawline and chin, normal-sized almond-shaped eyes, straight refined nose, no blush, no red nose, natural skin. Clearly looks 18 years old, not a child. Character: tall slim 18-year-old young man with short black hair, blue hoodie with yellow sleeve stripes, same outfit and hair design as in the reference image. Mildly troubled look: inner eyebrows slightly raised, eyes open, mouth closed; one hand on the back of his neck. Waist-up portrait, centred, whole head and hair visible with a margin above, facing the viewer. Premium feature-film render, soft studio lighting, detailed fabric and hair. Solid flat pure green (#00ff00) background, no shadow on the background, no text, no logos.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "u_boy.png"
+   ]
+  },
+  {
+   "name": "c_girl_worry",
+   "prompt": "Stylised 3D animated film character with mature older-teen proportions: head moderately small relative to wide shoulders, long neck, slim oval face with a defined jawline and chin, normal-sized almond-shaped eyes, straight refined nose, no blush, no red nose, natural skin. Clearly looks 18 years old, not a child. Character: 18-year-old young woman with long auburn side ponytail and coral ribbon, coral knit cardigan, white blouse, yellow ribbon tie, navy skirt, same outfit and hair design as in the reference image. Mildly troubled look: inner eyebrows slightly raised, eyes open, mouth closed; one hand near her chin, thinking. Waist-up portrait, centred, whole head and hair visible with a margin above, facing the viewer. Premium feature-film render, soft studio lighting, detailed fabric and hair. Solid flat pure green (#00ff00) background, no shadow on the background, no text, no logos.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "u_girl.png"
+   ]
+  },
+  {
+   "name": "c_hero_talk",
+   "prompt": "Stylised 3D animated film character with mature older-teen proportions: head moderately small relative to wide shoulders, long neck, slim oval face with a defined jawline and chin, normal-sized almond-shaped eyes, straight refined nose, no blush, no red nose, natural skin. Clearly looks 18 years old, not a child. Character: 19-year-old young man mechanic with tousled brown hair, orange newsboy cap with brass goggles, cream shirt with rolled sleeves, teal denim dungarees, red neckerchief, same outfit and hair design as in the reference image. Confident friendly smile, bright open eyes, mouth slightly open as if speaking, arms relaxed. Waist-up portrait, centred, whole head and hair visible with a margin above, facing the viewer. Premium feature-film render, soft studio lighting, detailed fabric and hair. Solid flat pure green (#00ff00) background, no shadow on the background, no text, no logos.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "u_hero.png"
+   ]
+  },
+  {
+   "name": "c_granny_worry",
+   "prompt": "Stylised 3D animated film character with natural adult proportions, graceful, about 70 years old. Character: kind grandmother with silver hair bun, round gold glasses, purple quilted vest over a grey knitted sweater, same outfit and hair design as in the reference image. Mildly troubled look: inner eyebrows slightly raised, eyes open, mouth closed; one hand resting on her cheek. Waist-up portrait, centred, whole head and hair visible with a margin above, facing the viewer. Premium feature-film render, soft studio lighting, detailed fabric and hair. Solid flat pure green (#00ff00) background, no shadow on the background, no text, no logos.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "u_granny.png"
+   ]
+  },
+  {
+   "name": "c_uncle_worry",
+   "prompt": "Stylised 3D animated film character with natural adult proportions, broad shoulders. Character: sturdy farmer in his fifties with a black moustache, straw hat, green work shirt, white towel around his neck, same outfit and hair design as in the reference image. Mildly troubled look: inner eyebrows slightly raised, eyes open, mouth closed; arms crossed. Waist-up portrait, centred, whole head and hair visible with a margin above, facing the viewer. Premium feature-film render, soft studio lighting, detailed fabric and hair. Solid flat pure green (#00ff00) background, no shadow on the background, no text, no logos.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "u_uncle.png"
+   ]
+  },
+  {
+   "name": "c_hero_happy",
+   "prompt": "Stylised 3D animated film character with mature older-teen proportions: head moderately small relative to wide shoulders, long neck, slim oval face with a defined jawline and chin, normal-sized almond-shaped eyes, straight refined nose, no blush, no red nose, natural skin. Clearly looks 18 years old, not a child. Character: 19-year-old young man mechanic with tousled brown hair, orange newsboy cap with brass goggles, cream shirt with rolled sleeves, teal denim dungarees, red neckerchief, same outfit and hair design as in the reference image. Big happy smile with joyfully closed eyes, giving a thumbs up. Waist-up portrait, centred, whole head and hair visible with a margin above, facing the viewer. Premium feature-film render, soft studio lighting, detailed fabric and hair. Solid flat pure green (#00ff00) background, no shadow on the background, no text, no logos.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "u_hero.png"
+   ]
+  },
+  {
+   "name": "c_hero_wave",
+   "prompt": "Stylised 3D animated film character with mature older-teen proportions: head moderately small relative to wide shoulders, long neck, slim oval face with a defined jawline and chin, normal-sized almond-shaped eyes, straight refined nose, no blush, no red nose, natural skin. Clearly looks 18 years old, not a child. Character: 19-year-old young man mechanic with tousled brown hair, orange newsboy cap with brass goggles, cream shirt with rolled sleeves, teal denim dungarees, red neckerchief, same outfit and hair design as in the reference image. Cheerful confident grin with open eyes, proudly holding up a large steel open-end spanner in one raised hand, other hand on his hip. Thigh-up portrait, centred, whole head and hair visible with a margin above, facing the viewer. Premium feature-film render, soft studio lighting, detailed fabric and hair. Solid flat pure green (#00ff00) background, no shadow on the background, no text, no logos.",
+   "w": 768,
+   "h": 880,
+   "seed": 11,
+   "refs": [
+    "u_hero.png"
+   ]
+  }
+ ],
+ "j7": [
+  {
+   "name": "bg3",
+   "prompt": "The same workshop image, identical camera and identical position, size and shape of every object, enhanced to extremely sharp high-resolution detail. Premium stylised 3D animated film environment, richly textured warm wood, clean brushed steel plates, crisp edges, vivid but natural colours, bright even warm morning light, no overexposed areas, no light streaks. The green sign board in the centre stays completely blank. No people, no text.",
+   "w": 1600,
+   "h": 992,
+   "seed": 3,
+   "refs": [
+    "bgref.png"
+   ]
+  },
+  {
+   "name": "out1",
+   "prompt": "Sunny charming Korean neighbourhood village street seen at eye level, brick houses with tiled roofs, flower pots, green trees, blue sky with soft clouds, premium stylised 3D animated film background, warm morning light, shallow depth of field with softly blurred background, empty street, no people, no text.",
+   "w": 832,
+   "h": 640,
+   "seed": 4
+  }
+ ],
+ "j8": [
+  {
+   "name": "c_boy_talk",
+   "prompt": "Identical image of the same young man: same pose, same position, same size, same clothes, same lighting, same green background. Only one change: the mouth is open, in the middle of speaking.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "c_boy_worry.png"
+   ]
+  },
+  {
+   "name": "c_boy_blink",
+   "prompt": "Identical image of the same young man: same pose, same position, same size, same clothes, same lighting, same green background. Only one change: both eyes are closed, eyelids fully shut.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "c_boy_worry.png"
+   ]
+  },
+  {
+   "name": "c_granny_talk",
+   "prompt": "Identical image of the same grandmother: same pose, same position, same size, same clothes, same lighting, same green background. Only one change: the mouth is open, in the middle of speaking.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "c_granny_worry.png"
+   ]
+  },
+  {
+   "name": "c_granny_blink",
+   "prompt": "Identical image of the same grandmother: same pose, same position, same size, same clothes, same lighting, same green background. Only one change: both eyes are closed, eyelids fully shut.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "c_granny_worry.png"
+   ]
+  },
+  {
+   "name": "c_uncle_talk",
+   "prompt": "Identical image of the same farmer: same pose, same position, same size, same clothes, same lighting, same green background. Only one change: the mouth is open, in the middle of speaking.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "c_uncle_worry.png"
+   ]
+  },
+  {
+   "name": "c_uncle_blink",
+   "prompt": "Identical image of the same farmer: same pose, same position, same size, same clothes, same lighting, same green background. Only one change: both eyes are closed, eyelids fully shut.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "c_uncle_worry.png"
+   ]
+  }
+ ],
+ "j10": [
+  {
+   "name": "c_girl_talk",
+   "prompt": "Identical image of the same young woman: same pose, same position, same size, same clothes, same lighting, same green background. Only one change: the mouth is open, in the middle of speaking.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "c_girl_worry.png"
+   ]
+  },
+  {
+   "name": "c_girl_blink",
+   "prompt": "Identical image of the same young woman: same pose, same position, same size, same clothes, same lighting, same green background. Only one change: both eyes are closed, eyelids fully shut.",
+   "w": 640,
+   "h": 704,
+   "seed": 11,
+   "refs": [
+    "c_girl_worry.png"
+   ]
+  }
+ ],
+ "j11": [
+  {
+   "name": "c_girl31",
+   "prompt": "In exactly the same 3D animated film art style, rendering, lighting, proportions and charm as the reference image, a different character: a pretty, bright 17-year-old high-school student girl with softly wavy shoulder-length auburn hair, wispy see-through bangs and a small coral hair clip, slim face with a gentle jawline, lively brown eyes, small refined nose, clear skin, coral knit cardigan over a white collared blouse with a neat yellow ribbon bow, navy pleated skirt. Clearly a teenager, not a little child. Slightly troubled but likeable look: inner eyebrows a little raised, open eyes looking at the viewer, small closed mouth, one hand near her chin, thinking. Waist-up portrait, centred, whole head and hair visible with a margin above, facing the viewer. Solid flat pure green (#00ff00) background, no text.",
+   "w": 640,
+   "h": 704,
+   "seed": 31,
+   "refs": [
+    "c_hero_talk.png"
+   ]
+  },
+  {
+   "name": "c_girl32",
+   "prompt": "In exactly the same 3D animated film art style, rendering, lighting, proportions and charm as the reference image, a different character: a pretty, bright 17-year-old high-school student girl with softly wavy shoulder-length auburn hair, wispy see-through bangs and a small coral hair clip, slim face with a gentle jawline, lively brown eyes, small refined nose, clear skin, coral knit cardigan over a white collared blouse with a neat yellow ribbon bow, navy pleated skirt. Clearly a teenager, not a little child. Slightly troubled but likeable look: inner eyebrows a little raised, open eyes looking at the viewer, small closed mouth, one hand near her chin, thinking. Waist-up portrait, centred, whole head and hair visible with a margin above, facing the viewer. Solid flat pure green (#00ff00) background, no text.",
+   "w": 640,
+   "h": 704,
+   "seed": 32,
+   "refs": [
+    "c_hero_talk.png"
    ]
   }
  ]
