@@ -1,0 +1,82 @@
+@font-face{font-family:Jua;src:url(jua.woff2) format("woff2");font-display:block}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#174f55;color:#4b2e25;font-family:Jua,"Malgun Gothic",sans-serif;overflow:hidden;touch-action:manipulation;word-break:keep-all;user-select:none;-webkit-user-select:none}
+#fit{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;width:1000px;height:700px;transform-origin:0 0;overflow:hidden;background:#fff0c4}
+#scene{display:block}
+text{font-family:Jua,"Malgun Gothic",sans-serif;fill:#4b2e25}
+[data-act]{cursor:pointer}
+g[data-act]:hover>.lift{transform:translateY(-4px)}
+.lift{transition:transform .12s}
+.pick>.lift{animation:hop .5s infinite alternate}
+#held{position:absolute;left:0;top:0;pointer-events:none;display:none;filter:drop-shadow(0 8px 0 rgba(75,46,37,.25))}
+#tip{position:absolute;left:316px;top:631px;width:250px;height:62px;display:grid;place-items:center;text-align:center;font-size:19px;line-height:1.2;background:#fff8e6;border:4px solid #4b2e25;border-radius:16px;padding:0 10px}
+
+/* 겹쳐 뜨는 창 */
+#layer:empty{display:none}
+#layer{position:absolute;inset:0;background:rgba(40,60,60,.55);display:grid;place-items:center}
+#layer.clear{background:none}
+button{font:inherit;color:inherit;cursor:pointer;border:4px solid #4b2e25;border-radius:16px;background:#fff8e6;box-shadow:0 5px 0 #4b2e25;padding:8px 18px;font-size:23px}
+button:hover{background:#ffe58a}button:active{transform:translateY(4px);box-shadow:0 1px 0 #4b2e25}
+button:focus-visible{outline:5px solid #fff;outline-offset:2px}
+button.go{background:#ffd75a}button.sub{background:#a9ecf0}
+.garage{position:relative;width:760px;padding:84px 0 0}
+.garage>svg.roof{position:absolute;left:-30px;top:0;width:820px;height:110px;z-index:2}
+.room{border:5px solid #4b2e25;border-top:0;background:#ffe3b0;padding:34px 24px 20px;border-radius:0 0 22px 22px;box-shadow:inset 20px 0 0 #c9824a,inset -20px 0 0 #c9824a;padding-inline:44px}
+.row{display:flex;gap:18px;align-items:center;margin-bottom:12px}
+.pic{flex:none;width:122px;height:132px;border:4px solid #4b2e25;border-radius:14px;overflow:hidden;background:#aee3f2}
+.pic.me{background:#ffd75a}.pic svg{display:block;width:100%;height:100%}
+.say{position:relative;flex:1;border:4px solid #4b2e25;border-radius:18px;background:#fffdf4;padding:12px 18px;font-size:25px;line-height:1.32;min-height:132px;display:flex;flex-direction:column;justify-content:center}
+.say.me{background:#e3f7f8}
+.say::after{content:"";position:absolute;top:52px;width:22px;height:22px;background:inherit;border:4px solid #4b2e25;border-left:0;border-bottom:0;right:-15px;transform:rotate(45deg)}
+.say.me::after{right:auto;left:-15px;transform:rotate(225deg)}
+.say b{color:#d2432f;font-weight:400}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px 12px;margin-top:8px}
+.opts button{padding:7px 8px;font-size:22px}
+.opts button[disabled]{opacity:.4;pointer-events:none;box-shadow:none}
+.quick{height:18px;border:3px solid #4b2e25;border-radius:9px;background:#fff;overflow:hidden;margin-top:12px}
+.quick i{display:block;height:100%;width:100%;background:#ff7461;transform-origin:0 0}
+.quick.off{visibility:hidden}
+.foot{display:flex;align-items:center;gap:14px;background:#5ba36b;margin:14px -24px -20px;padding:12px 24px;border-top:4px solid #4b2e25;border-radius:0}
+.foot span{flex:1;color:#fff;font-size:20px}
+.foot button{font-size:21px;padding:6px 14px}
+
+.board{width:860px;background:#fff8e6;border:6px solid #4b2e25;border-radius:28px;padding:22px 30px 26px;position:relative}
+.board h2{font-weight:400;font-size:36px;margin:0 0 12px;text-align:center;color:#d2432f}
+.tabs{display:flex;gap:8px;margin-bottom:-4px;padding-left:14px}
+.tabs span{border:4px solid #4b2e25;border-bottom:0;border-radius:14px 14px 0 0;padding:5px 20px 8px;font-size:21px;background:#d9cbb4}
+.tabs .on{background:#ffd75a}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:4px solid #4b2e25;border-radius:0 18px 18px 18px;background:#ffd75a;padding:14px}
+.card{background:#fffdf4;border:3px solid #4b2e25;border-radius:14px;padding:8px 14px 12px;display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.card svg{width:150px;height:88px}.card h3{margin:0 0 2px;font-size:24px;font-weight:400;color:#1c7f77}.card p{margin:0;font-size:18.5px;line-height:1.3}
+.center{text-align:center;margin-top:16px}
+.sums{display:flex;justify-content:center;gap:16px;margin:4px 0 16px}
+.sums div{background:#ffe58a;border:4px solid #4b2e25;border-radius:18px;padding:8px 24px;text-align:center;font-size:20px;min-width:180px}
+.sums strong{display:block;font-weight:400;font-size:40px;line-height:1.15}
+.board .note{font-size:22px;text-align:center;margin:0 0 6px}
+
+/* 첫 화면 */
+.title{position:absolute;inset:0;background:rgba(255,240,196,.5)}
+.title .me{position:absolute;left:14px;bottom:86px;width:400px;height:470px}
+.title .sign{position:absolute;left:376px;top:74px;width:600px;height:150px}
+.steps{position:absolute;left:424px;top:232px;width:540px;background:#fffdf4;border:5px solid #4b2e25;border-radius:24px;padding:12px 18px 14px}
+.steps div{display:flex;align-items:center;gap:14px;font-size:22px;line-height:1.25;padding:5px 0}
+.steps svg{flex:none;width:92px;height:66px}
+.title .go{position:absolute;left:560px;top:606px;font-size:34px;padding:10px 46px}
+
+/* 움직임 */
+@keyframes hop{to{transform:translateY(-9px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slide{50%{transform:translateX(16px)}}
+@keyframes bounce{50%{transform:translateY(-7px) scaleY(1.04)}}
+@keyframes wob{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-56px)}}
+@keyframes tap{50%{transform:scale(.93)}}
+.spin{animation:spin 1.1s linear infinite}.slide{animation:slide .5s infinite}.bounce{animation:bounce .5s infinite}
+.wob{animation:wob .35s 2}.tapped{animation:tap .16s}
+.rise{animation:rise 1.5s ease-in forwards}
+@media(prefers-reduced-motion:reduce){.pick>.lift,.wob,.tapped{animation:none}}
+
+#turn{display:none}
+@media(orientation:portrait) and (max-width:700px){#turn{display:block;position:fixed;left:16px;right:16px;bottom:12vh;margin:0;text-align:center;color:#fff8e6;font-size:20px}}
