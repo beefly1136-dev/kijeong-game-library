@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>버텨라! 구조물 실험실</title>
-<meta name="description" content="부재를 직접 쌓아 아치, 성당, 공포, 교량을 만들고 무게를 올려 버티는지 확인하는 3D 건설 실험 게임">
-<meta name="theme-color" content="#7cc4e8">
+<meta name="description" content="한밤의 실험실에서 괴물에게 쫓기며 아치, 성당, 공포, 교량을 제대로 쌓아 탈출하는 3D 공포 건설 게임">
+<meta name="theme-color" content="#0b111a">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="world"><canvas id="gl" aria-label="3D 실험대"></canvas></div>
+<div id="world"><canvas id="gl" aria-label="3D 화면"></canvas></div>
 <main id="ui"><div class="scr home boot"><h1><em>버텨라!</em><span>구조물 실험실</span></h1><div class="loadbar" role="status" aria-label="불러오는 중"><i></i></div></div></main>
 <div id="wipe"></div>
+<div id="jaws" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>자바스크립트를 켜야 할 수 있어요.</noscript>
 <script src="three.min.js"></script>
@@ -22,6 +23,7 @@
 <script src="core.js"></script>
 <script src="pieces.js"></script>
 <script src="view.js"></script>
+<script src="story.js"></script>
 <script src="sound.js"></script>
 <script src="net.js"></script>
 <script src="app.js"></script>

@@ -1,5 +1,5 @@
 /* 구조물 자료와 판정. 화면과 무관한 순수 계산이라 학생 기기와 선생님 화면에서 같은 결과가 나와요.
-   좌표: x 좌우, y 높이, z 앞뒤. 무게는 추 개수로만 나타내요. */
+   좌표: x 좌우, y 높이, z 앞뒤. 무게는 돌덩이 개수로만 나타내요. */
 (function (root) {
   'use strict';
   const S = (id, types, p, o) => Object.assign({ id, types: [].concat(types), p, r: [0, 0, 0], need: () => true }, o || {});
@@ -84,7 +84,7 @@
   }
 
   const B = {};
-  const add = b => { B[b.id] = Object.assign({ goal: 8, load: '추', env: [], groundY: 0 }, b); };
+  const add = b => { B[b.id] = Object.assign({ goal: 8, load: '돌덩이', env: [], groundY: 0 }, b); };
 
   /* ───────── 연습. 기둥과 보 ───────── */
   const under = (p, d) => xsOf(p, 'p').filter(x => Math.abs(x - d) <= 4.8);   /* 보 아래에 있는 기둥 */
@@ -280,7 +280,7 @@
     return { cap: clampCap(c), weak: ['deck'], mode: 'bend', cx: mid, w: gap, why: c >= 8 ? '무게가 한계를 넘었어요.' : xs.length < 2 ? '받치는 기둥이 모자랐어요.' : j < 2 ? '얹기만 한 상판이 가운데서 휘었어요.' : '기둥 사이가 너무 넓었어요.' };
   };
   const simple = {
-    ch: 4, limit: 7, set: 'river', load: '트럭', cam: { t: [0, 1.7, 0], d: 14.5 }, tray: [['pierb', 4], ['bdeck', 1], ['joint', 2]],
+    ch: 4, limit: 7, set: 'river', cam: { t: [0, 1.7, 0], d: 14.5 }, tray: [['pierb', 4], ['bdeck', 1], ['joint', 2]],
     env: [{ t: 'bank', p: [-6.7, 0, 0], s: { w: 3, h: 2.4 } }, { t: 'bank', p: [6.7, 0, 0], s: { w: 3, h: 2.4 } }],
     rails: pierRails, slots: [S('deck', 'bdeck', [0, 2.55, 0], { flex: true, s: { w: 10.8 } })], main: 'deck', mainMsg: '상판을 놓아 주세요', loadAt: road(2.72, 0.95), eval: simpleEval,
     paths: p => xsOf(p, 'u').map(x => ({ k: 'push', pts: [[0, 2.55, 0], [x * 0.9, 2.5, 0], [x, 2.2, 0], [x, 0, 0]] }))
@@ -297,7 +297,7 @@
   const grab = m => { const [a, b] = TN[m[1]][1] > TN[m[2]][1] ? [m[1], m[2]] : [m[2], m[1]], k = m[0] === 'barD' ? 0.3 : 0.5; return [TN[a][0] + (TN[b][0] - TN[a][0]) * k, TN[a][1] + (TN[b][1] - TN[a][1]) * k, 0]; };
   const mid = (a, b) => [(TN[a][0] + TN[b][0]) / 2, (TN[a][1] + TN[b][1]) / 2, 0];
   const mId = m => m[1] + m[2];
-  /* 트럭이 가운데, 왼쪽, 오른쪽에 몰린 경우를 모두 따져요 */
+  /* 돌덩이가 가운데, 왼쪽, 오른쪽에 몰린 경우를 모두 따져요 */
   const trussForces = (p, n, only) => {
     const on = TM.filter(m => p[mId(m)]), ix = k => TK.indexOf(k), nodes = TK.map(k => TN[k]), bars = on.map(m => [ix(m[1]), ix(m[2])]);
     const cases = [[[1, 1 / 3], [2, 1 / 3], [3, 1 / 3]], [[1, 0.65], [2, 0.35]], [[3, 0.65], [2, 0.35]]].slice(0, only ? 1 : 3)
@@ -305,7 +305,7 @@
     return { on, mom: Math.max(...cases.map(c => c.mom)), force: on.map((_, i) => cases.map(c => c.force[i]).reduce((a, v) => Math.abs(v) > Math.abs(a) ? v : a, 0)) };
   };
   add({
-    id: 'truss', ch: 4, allFall: true, no: '4-2', pick: '트러스교', name: '트러스교', ask: '막대로 상판을 받치세요', limit: 11, set: 'river', load: '트럭',
+    id: 'truss', ch: 4, allFall: true, no: '4-2', pick: '트러스교', name: '트러스교', ask: '막대로 상판을 받치세요', limit: 11, set: 'river',
     cam: { t: [0, 2.6, 0], d: 13.5 }, tray: [['barH', 2], ['barV', 3], ['barD', 6]],
     env: [{ t: 'bank', p: [-5.8, 0, 0], s: { w: 3, h: 2.3 } }, { t: 'bank', p: [5.8, 0, 0], s: { w: 3, h: 2.3 } }, { t: 'sdeck', p: [0, 2.5, 0], s: { w: 8.9 }, id: 'deck', flex: true }],
     slots: TM.map(m => S(mId(m), m[0], mid(m[1], m[2]), { at: grab(m), r: [0, 0, Math.atan2(TN[m[2]][1] - TN[m[1]][1], TN[m[2]][0] - TN[m[1]][0])], hint: '상판이나 다른 막대에 이어요',
@@ -331,7 +331,7 @@
   const archPath = p => [-1, 1].map(s => ({ k: 'push', pts: [[0, 3.3, 0], ...range(0.4, 4.4, 0.5).map(x => [s * x, ay(x), 0]), [s * 4.7, 0.5, 0]] })).concat(PX.filter(x => p['k' + x]).map(x => ({ k: 'push', pts: [[x, 3.3, 0], [x, ay(x), 0]] })));
   const spanCap = g => clampCap(28.5 / (g * g));
   add({
-    id: 'archbridge', ch: 4, no: '4-2', pick: '아치교', name: '아치교', ask: '아치로 상판을 받치세요', limit: 9, set: 'river', load: '트럭',
+    id: 'archbridge', ch: 4, no: '4-2', pick: '아치교', name: '아치교', ask: '아치로 상판을 받치세요', limit: 9, set: 'river',
     cam: { t: [0, 2, 0], d: 13.5 }, tray: [['rib', 4], ['post', 4], ['bdeck', 1]],
     env: [{ t: 'bank', p: [-6.1, 0, 0], s: { w: 3.2, h: 3.1, seat: 1 } }, { t: 'bank', p: [6.1, 0, 0], s: { w: 3.2, h: 3.1, seat: -1 } }],
     slots: [...archSlots(3.2), S('deck', 'bdeck', [0, 3.35, 0], { flex: true, s: { w: 9.6 }, need: archOn, hint: '아치를 먼저 이어요' })], main: 'deck', mainMsg: '상판을 놓아 주세요', loadAt: road(3.52, 1.2),
@@ -344,7 +344,7 @@
   const HX = [-2, -1, 0, 1, 2], SC = { tx: 3, ty: 4.9, sag: 2.75, ax: 5.9, ay: 2.35 };
   const cabY = x => SC.sag + (SC.ty - SC.sag) * (x / SC.tx) ** 2;
   add({
-    id: 'suspension', ch: 4, no: '4-3', pick: '현수교', name: '현수교', ask: '케이블에 상판을 매다세요', limit: 12, set: 'river', load: '트럭',
+    id: 'suspension', ch: 4, no: '4-3', pick: '현수교', name: '현수교', ask: '케이블에 상판을 매다세요', limit: 12, set: 'river',
     cam: { t: [0, 2.6, 0], d: 14.5 }, tray: [['tower', 4], ['anchor', 2], ['cable', 1], ['hanger', 5]],
     env: [{ t: 'bank', p: [-7, 0, 0], s: { w: 3, h: 2.1 } }, { t: 'bank', p: [7, 0, 0], s: { w: 3, h: 2.1 } }, { t: 'sdeck', p: [0, 2.2, 0], s: { w: 11.4 }, id: 'deck', flex: true }],
     slots: [...[-1, 1].flatMap((s, i) => [S('l' + i, 'tower', [s * 3, 0, 0], { s: { h: 2.45, low: true } }), S('m' + i, 'tower', [s * 3, 2.45, 0], { s: { h: 2.45 }, need: p => p['l' + i], hint: '아래부터 쌓아요' }), S('an' + i, 'anchor', [s * 5.95, 2.1, 0])]),
@@ -365,7 +365,7 @@
   });
   const CX = [1.5, 3, 4.5], CY = { 1.5: 4.3, 3: 4.9, 4.5: 5.4 };
   add({
-    id: 'cablestay', ch: 4, no: '4-3', pick: '사장교', name: '사장교', ask: '주탑에서 상판을 바로 당기세요', limit: 9, set: 'river', load: '트럭',
+    id: 'cablestay', ch: 4, no: '4-3', pick: '사장교', name: '사장교', ask: '주탑에서 상판을 바로 당기세요', limit: 9, set: 'river',
     cam: { t: [0, 2.8, 0], d: 14.5 }, tray: [['tower', 3], ['stay', 6]],
     env: [{ t: 'bank', p: [-7.1, 0, 0], s: { w: 3, h: 2.1 } }, { t: 'bank', p: [7.1, 0, 0], s: { w: 3, h: 2.1 } }, { t: 'sdeck', p: [0, 2.2, 0], s: { w: 11.6 }, id: 'deck', flex: true }],
     slots: [S('c0', 'tower', [0, 0, 0], { s: { h: 2.45, low: true } }), S('c1', 'tower', [0, 2.45, 0], { s: { h: 1.6 }, need: p => p.c0, hint: '아래부터 쌓아요' }), S('c2', 'tower', [0, 4.05, 0], { s: { h: 1.6 }, need: p => p.c1, hint: '아래부터 쌓아요' }),
@@ -387,7 +387,7 @@
   /* ───────── 종합. 자유 건축 ───────── */
   const FC = { tx: 4.6, ty: 5.8, sag: 3.75, ax: 7.1, ay: 3.3 }, FH = [-3.1, -1.6, 0, 1.6, 3.1], fy = x => FC.sag + (FC.ty - FC.sag) * (x / FC.tx) ** 2;
   add({
-    id: 'freebridge', ch: 5, no: '종합', pick: '깊은 계곡 다리', free: true, name: '깊은 계곡 다리', ask: '원하는 방법으로 다리를 놓으세요', limit: 13, set: 'river', load: '트럭',
+    id: 'freebridge', ch: 5, no: '종합', pick: '깊은 계곡 다리', free: true, name: '깊은 계곡 다리', ask: '원하는 방법으로 다리를 놓으세요', limit: 13, set: 'river',
     cam: { t: [0, 2.7, 0], d: 16 }, tray: [['bdeck', 1], ['rib', 4], ['post', 4], ['tower', 4], ['anchor', 2], ['cable', 1], ['hanger', 5]],
     env: [{ t: 'bank', p: [-6.7, 0, 0], s: { w: 4.4, h: 3.1, seat: 1 } }, { t: 'bank', p: [6.7, 0, 0], s: { w: 4.4, h: 3.1, seat: -1 } }],
     slots: [...archSlots(3.2), S('deck', 'bdeck', [0, 3.35, 0], { flex: true, s: { w: 9.6 } }),

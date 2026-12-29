@@ -1,4 +1,4 @@
-/* 3D 무대: 끌어서 쌓기, 무게 올리기, 휘어짐, 무너짐, 힘의 길 */
+/* 3D 무대: 끌어서 쌓기, 괴물의 추격과 공격, 휘어짐, 무너짐, 힘의 길 */
 (function () {
   'use strict';
   const T = THREE, C = CORE, P = PIECE, W = WORLD;
@@ -16,15 +16,15 @@
   }
   class View {
     constructor(canvas, opt) {
-      this.cv = canvas; this.on = Object.assign({ place() {}, remove() {}, tap() {}, miss() {}, land() {} }, opt || {});
+      this.cv = canvas; this.on = Object.assign({ place() {}, remove() {}, tap() {}, miss() {}, land() {}, stomp() {} }, opt || {});
       const r = this.r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
       r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.NoToneMapping;
       r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
-      const s = this.scene = new T.Scene(); W.light(r, s); s.add(W.sky); this.sky(0);
+      const s = this.scene = new T.Scene(); W.light(r, s); s.add(W.sky);
       this.cam = new T.PerspectiveCamera(34, 1, 0.3, 320);
-      const d = this.sun = new T.DirectionalLight('#ffe9c4', 1.72); d.position.set(-7, 13, 9); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.03;
-      Object.assign(d.shadow.camera, { left: -12, right: 12, top: 12, bottom: -8, near: 1, far: 40 }); s.add(d);
-      this.stage = new T.Group(); this.root = new T.Group(); this.fx = new T.Group(); this.air = new T.Group(); s.add(this.stage, this.root, this.fx, this.air); W.clouds(this.air);
+      const d = this.sun = new T.DirectionalLight('#ffd9a6', 1.8); d.position.set(-7, 13, 9); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.03;
+      Object.assign(d.shadow.camera, { left: -12, right: 12, top: 12, bottom: -8, near: 1, far: 40 }); s.add(d); this.rim = new T.DirectionalLight('#6f9cff', 0.8); this.rim.position.set(6, 7, -9); s.add(this.rim);
+      this.stage = new T.Group(); this.root = new T.Group(); this.fx = new T.Group(); this.air = new T.Group(); s.add(this.stage, this.root, this.fx, this.air); W.mist(this.air); this.sky(0);
       this.ray = new T.Raycaster(); this.items = {}; this.env = {}; this.loads = []; this.anims = []; this.bodies = null; this.ghosts = []; this.paths = null;
       this.yaw = 0.42; this.pitch = 0.22; this.zoom = 1; this.t0 = performance.now(); this.enabled = true; this.shift = 0;
       this.bind(); this.resize(); new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
@@ -33,16 +33,18 @@
     resize() { const e = this.cv.parentElement, w = e.clientWidth || 1, h = e.clientHeight || 1; this.w = w; this.h = h; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); if (this.onSize) this.onSize(); }
 
     /* 단원마다 하늘빛이 달라요 */
-    sky(i) { if (this.skyNo === i) return; this.skyNo = i; W.hue(i); }
-    drift(now) { const t = this.cam.position; W.sky.position.copy(t); this.air.visible = !this.town; W.flow(now); this.air.children.forEach(s => { const u = s.userData, a = u.a + now * 0.000006; s.position.set(t.x + u.r * Math.sin(a), u.y, t.z + u.r * Math.cos(a)); }); }
+    sky(i) { if (this.skyNo === i) return; this.skyNo = i; W.hue(i); this.lamp(this.lit || 0); }
+    /* 0 밤, 1 수업(조금 밝게), 2 새벽 */
+    lamp(k) { this.lit = k; if (k === 2) W.bright(3.4, 2.7, 2.1); else W.bright(k ? 1.55 : 1.12); this.sun.intensity = k === 2 ? 2 : k ? 1.95 : 1.8; this.rim.intensity = k === 2 ? 0.3 : 0.8; this.air.children.forEach(o => { o.material.opacity = k === 2 ? 0.2 : 0.5; }); }
+    drift(now) { W.sky.position.copy(this.cam.position); this.air.visible = !this.town && !this.eat; W.flow(now); this.air.children.forEach(o => { const u = o.userData; o.position.set(((u.x + now * 0.001 * u.v + 24) % 48) - 24, u.y + (this.b && this.b.set === 'river' ? 0.4 : 0), u.z); }); }
 
-    /* ───── 마을 지도 ───── 깬 판의 구조물이 하나씩 세워져요 */
+    /* ───── 탈출 지도 ───── 버텨 낸 구조물이 하나씩 남아요 */
     loadTown(list) {
       this.clear({ id: 'town', slots: [], env: [] }); this.town = { spots: [], nodes: [] }; this.sky(6);
       const st = TOWN.map(([x, z], i) => i >= 8 && i < 11 ? [2.75, z + 0.95] : [x, z + (i === 11 ? 2.3 : 1.75)]); this.town.stand = st.map(([x, z], i) => i >= 8 && i < 11 ? [x - 0.4, z] : i === 11 ? [x - 2.7, z + 0.5] : [x + 1.75, z + 0.25]);
       W.place(this.stage, 'town', TOWN.map(([x, z], i) => [x, z, i === 11 ? 1.35 : 1]).filter((_, i) => i < 8 || i > 10));
       TOWN.forEach(([x, z], i) => { const river = i >= 8 && i < 11, big = i === 11 ? 1.35 : 1; const o = list[i]; if (o && !o.hold) this.raise(i, o.id, o.placed); else if (!river) this.site(i, x, z, big); });
-      this.target = V3(-0.1, 0.2, 0.2); this.dist = 27.5; this.yaw = 0; this.pitch = 0.8; this.zoom = 1; this.hero = W.beaver(this.hat); this.hero.scale.setScalar(1.05); this.stage.add(this.hero); this.heroAt(0);
+      this.target = V3(-0.1, 0.2, 0.2); this.dist = 27.5; this.yaw = 0; this.pitch = 0.8; this.zoom = 1; this.hero = W.hero(); this.hero.scale.setScalar(1.05); this.stage.add(this.hero); this.heroAt(0);
     }
     site(i, x, z, big) { const m = P.mats(), g = new T.Group(); [[-1.2, 0.18, 0.5, 0.28, m.stone], [-0.55, 0.18, 0.5, 0.28, m.stone], [-0.88, 0.45, 0.5, 0.28, m.stone]].forEach(([a, b, w, h, k]) => { const o = P.box(w, h, 0.5, k, 0.03); o.position.set(a, b + 0.05, 0.3); g.add(o); }); [0, 1, 2].forEach(k => { const o = P.cyl(0.08, 0.08, 1.3, m.wood2, 8); o.rotation.z = Math.PI / 2; o.position.set(0.85, 0.16 + (k === 2 ? 0.14 : 0), 0.25 + (k === 1 ? 0.18 : k === 2 ? 0.09 : 0)); g.add(o); }); g.position.set(x, 0, z); g.scale.setScalar(big); this.root.add(g); this.town.spots[i] = g; }
     raise(i, id, placed, anim) {
@@ -52,10 +54,12 @@
       const y = bank && river ? -bank.s.h * s + 0.02 : 0.08 - bk.min * s; g.position.set(river ? 5.2 : x, y, z); g.scale.setScalar(s); this.root.add(g); this.town.spots[i] = g;
       if (anim) { g.scale.setScalar(0.001); this.anim(620, t => { const k = t < 1 ? 1 - Math.pow(2, -9 * t) * Math.cos(t * 13) : 1; g.scale.set(s * k, s * Math.max(0.01, k), s * k); }, () => g.scale.setScalar(s)); for (let k = 0; k < 4; k++) this.puff(V3(g.position.x - 1.2 + k * 0.8, 0.3, z + 0.8), 5); }
     }
-    heroAt(i) { const [x, z] = this.town.stand[i], g = this.hero; this.town.at = i; this.look(x); g.position.set(x, 0.02, z); g.userData.x = x; g.userData.y = 0.02; g.userData.r = 0.25; this.act('idle'); }
+    heroAt(i) { const [x, z] = this.town.stand[i], g = this.hero; this.town.at = i; this.look(x); g.position.set(x, 0.02, z); g.userData.x = x; g.userData.y = 0.02; g.userData.r = 0.25; this.act('idle'); this.stalk(i); }
+    /* 지도에서는 한 자리 뒤에서 따라와요 */
+    stalk(i) { const g = W.monster(), st = this.town.stand; if (!g) return; if (!g.parent || g.parent !== this.stage) { this.stage.add(g); this.beast = null; } const [x, z] = st[i], [gx, gz] = i ? st[i - 1] : [x + 1.5, z - 2.6]; g.scale.setScalar(0.5); g.position.set(gx, 0.02, gz); g.rotation.set(0, Math.atan2(x - gx, z - gz), 0); g.userData.veil(0.18); W.mood(g, 'look'); }
     heroGo(i) {
-      const [x, z] = this.town.stand[i], g = this.hero, a = g.userData.x, b = g.position.z, d = Math.hypot(x - a, z - b), hops = Math.max(2, Math.round(d / 1.1)); this.town.at = i; const tn = this.town; g.userData.r = Math.atan2(x - a, z - b); this.act('walk');
-      return new Promise(res => { let done = 0; this.anim(hops * 260, t => { if (this.town !== tn) return; g.userData.x = a + (x - a) * t; this.look(g.userData.x); g.position.z = b + (z - b) * t; const h = Math.floor(t * hops); if (h > done) { done = h; this.on.step && this.on.step(); } }, () => { if (this.town !== tn) return; this.heroAt(i); res(); }); });
+      const [x, z] = this.town.stand[i], g = this.hero, a = g.userData.x, b = g.position.z, d = Math.hypot(x - a, z - b), hops = Math.max(3, Math.round(d / 0.9)); this.town.at = i; const tn = this.town; g.userData.r = Math.atan2(x - a, z - b); this.act('run'); const bz = W.monster(); if (bz) W.mood(bz, 'run'); const ba = bz && bz.position.clone(), bt = i ? this.town.stand[i - 1] : [x + 1.5, z - 2.6];
+      return new Promise(res => { let done = 0; this.anim(hops * 230, t => { if (this.town !== tn) return; g.userData.x = a + (x - a) * t; this.look(g.userData.x); g.position.z = b + (z - b) * t; if (bz) { bz.position.x = ba.x + (bt[0] - ba.x) * t; bz.position.z = ba.z + (bt[1] - ba.z) * t; bz.rotation.y = Math.atan2(g.userData.x - bz.position.x, g.position.z - bz.position.z); } const h = Math.floor(t * hops); if (h > done) { done = h; this.on.step && this.on.step(); } }, () => { if (this.town !== tn) return; this.heroAt(i); res(); }); });
     }
     /* 세로 화면에서는 지도를 크게 두고 옆으로 밀어서 봐요 */
     tall() { return this.w / this.h < 1; }
@@ -65,28 +69,78 @@
 
     /* ───── 판 불러오기 ───── */
     clear(build) {
-      this.b = build; this.town = null; this.hero = null; this.crane = null; this.slowmo = 0; this.punch = 0; this.frame = null; this.placed = {}; this.items = {}; this.env = {}; this.loads = []; this.anims = []; this.bodies = null; this.stressR = 0; this.shake = 0; this.info = null;
+      this.b = build; this.town = null; this.hero = null; this.beast = null; this.eat = null; this.fell = false; this.safe = false; this.onDeck = false; this.slowmo = 0; this.punch = 0; this.frame = null; this.placed = {}; this.items = {}; this.env = {}; this.loads = []; this.anims = []; this.bodies = null; this.stressR = 0; this.shake = 0; this.info = null;
+      [this.root, this.fx].forEach(g => g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }));   /* 판을 오갈 때 그래픽 메모리가 쌓이지 않게 비워요 */
       [this.stage, this.root, this.fx].forEach(g => { while (g.children.length) g.remove(g.children[0]); }); this.ghosts = []; this.paths = null; this.hintG = null;
     }
     load(build, placed) {
-      this.clear(build); this.sky(build.ch);
+      this.clear(build); this.sky(build.ch); this.lamp(this.lit === 2 ? 0 : this.lit || 0);
       this.ground(build.set);
       build.env.forEach((e, i) => { const g = P.make(e.t, e.t === 'bank' ? { ...e.s, side: Math.sign(e.p[0]) } : e.s); g.position.set(...e.p); g.userData.id = e.id || null; g.userData.env = true; g.userData.home = g.position.clone(); this.root.add(g); this.env[e.id || 'env' + i] = g; g.userData.frame = !!e.frame; });
       const c = build.cam; this.yaw = c.yaw === undefined ? 0.42 : c.yaw; this.pitch = c.pitch === undefined ? 0.2 : c.pitch; this.zoom = 1; this.target = V3(...c.t); this.dist = c.d; this.spin = 0;
-      Object.entries(placed || {}).forEach(([id, t]) => this.put(id, t)); this.addHero();
+      Object.entries(placed || {}).forEach(([id, t]) => this.put(id, t)); this.addHero(); this.addBeast();
     }
-    /* 구조물 옆에서 지켜보는 비버 목수 */
+    /* 구조물 옆에 선 주인공 */
     addHero() {
-      const b = this.b, g = this.hero = W.beaver(this.hat), bank = b.env.find(e => e.t === 'bank'), xs = b.slots.map(s => s.p[0] - (s.s && s.s.w ? s.s.w / 2 : 0.5)).concat(b.env.map(e => e.p[0]), (b.rails || []).flatMap(q => q.span ? q.span.map(a => a[0] - 0.4) : [])), s = this.dist / 13.5;
+      const b = this.b, g = this.hero = W.hero(), bank = b.env.find(e => e.t === 'bank'), xs = b.slots.map(s => s.p[0] - (s.s && s.s.w ? s.s.w / 2 : 0.5)).concat(b.env.map(e => e.p[0]), (b.rails || []).flatMap(q => q.span ? q.span.map(a => a[0] - 0.4) : [])), s = this.dist / 13.5;
       if (bank) g.position.set(bank.p[0] + bank.s.w / 2 - 0.75, bank.s.h, 2.3); else if (b.id === 'beam') g.position.set(-6.7, 0, -1.7); else g.position.set(Math.max(-7.4, Math.min(...xs) - 0.9 * s), 0, 2);
-      g.scale.setScalar(1.05 * s); g.rotation.y = 0.75; g.userData.y = g.position.y; g.userData.x = g.position.x; g.userData.r = 0.75; this.stage.add(g); this.act('idle');
+      g.scale.setScalar(1.05 * s); g.rotation.y = 0.75; g.userData.y = g.position.y; g.userData.x = g.position.x; g.userData.r = 0.75; this.stage.add(g); this.home = g.position.clone(); this.act('back');
+    }
+    /* ───── 괴물 ───── 멀리서 다가와 구조물 뒤에 서요 */
+    addBeast() {
+      const b = this.b, g = W.monster(); if (!g) return; const y0 = this.floor, top = (b.loadAt ? b.loadAt(0, this.placed)[1] - y0 || 3 : 3) * (b.set === 'han' ? 1.55 : 1), k = clamp(top / 3.0, 1.35, 2.7) * (1 + (b.ch || 0) * 0.02), w = this.yaw, f = [-Math.sin(w), -Math.cos(w)], r = [Math.cos(w), -Math.sin(w)], q = Math.max(1, k / 1.45), t = this.target;
+      const near = [t.x + f[0] * 6.4 * q + r[0] * 3.1 * q, t.z + f[1] * 6.4 * q + r[1] * 3.1 * q], far = { wood: [-1.5, -24], stone: [0.5, -24], han: [0.6, -11.6], river: [0.6, -27] }[b.set] || [4, -24]; if (b.set === 'river') near[0] = clamp(near[0], -1, 2.2);
+      g.scale.setScalar(k); this.stage.add(g); this.beast = { g, k, u: 0, goal: 0, near, far, y: null, n: 0 }; this.stand(0); W.mood(g, 'look', 0);
+    }
+    /* 땅 높이를 재어 언덕에서도 발이 묻히지 않게 해요 */
+    earth(x, z) { const h = this.stage.children.find(o => o.userData.still); if (!h || !h.children.length || this.b.set === 'river') return this.b.set === 'river' ? this.floor + 0.15 : 0; h.updateMatrixWorld(true); this.ray.set(V3(x, 30, z), V3(0, -1, 0)); const l = this.ray.intersectObject(h, true).filter(q => q.point.y < 6); return l.length ? Math.max(-0.1, Math.min(...l.map(q => q.point.y))) : 0; }
+    way(u) { const o = this.beast; if (!o.y && this.stage.children.some(q => q.userData.still && q.children.length)) o.y = Array.from({ length: 9 }, (_, i) => { const t = i / 8; return i > 5 ? this.floor + (this.b.set === 'river' ? 0.15 : 0) : this.earth(o.far[0] + (o.near[0] - o.far[0]) * t, o.far[1] + (o.near[1] - o.far[1]) * t); }); const t = clamp(u, 0, 1), i = Math.min(7, Math.floor(t * 8)), k = t * 8 - i; return V3(o.far[0] + (o.near[0] - o.far[0]) * t, o.y ? o.y[i] + (o.y[i + 1] - o.y[i]) * k : this.floor, o.far[1] + (o.near[1] - o.far[1]) * t); }
+    stand(u) { const o = this.beast; if (!o) return; o.u = u; const p = this.way(u); o.g.position.copy(p); o.g.rotation.set(0, Math.atan2(this.target.x - p.x, this.target.z - p.z), 0); o.g.userData.veil(this.b.set === 'han' ? 0.55 * (1 - u) : 0.88 * Math.pow(1 - u, 0.8)); }
+    /* 남은 시간만큼 가까워져요. 서서 두리번거리다가 몇 걸음씩 걸어와요 */
+    approach(u) { const o = this.beast; if (o && !o.busy) o.goal = Math.floor(clamp(u, 0, 1) * 9) / 9 * 0.94; }
+    prowl(dt) {
+      const o = this.beast; if (!o) return; const u = o.g.userData; u.mx.update(dt); if (o.busy) return; const L = Math.hypot(o.near[0] - o.far[0], o.near[1] - o.far[1]);
+      if (o.goal > o.u + 0.002) { if (!o.go) { o.go = true; W.mood(o.g, 'walk', 0.25, 1); } this.stand(Math.min(o.goal, o.u + 1.05 * o.k * dt / L)); const st = Math.floor(performance.now() / 625); if (st !== o.st) { o.st = st; this.on.stomp(o.u); } }
+      else { if (!o.y) this.stand(o.u); if (o.go || !u.now) { o.go = false; W.mood(o.g, o.n++ % 2 ? 'idle' : 'look', 0.3); } }
+    }
+    roar(ms) { const o = this.beast; if (!o) return; o.busy = true; W.mood(o.g, 'roar', 0.12); this.quake(900); setTimeout(() => { if (this.beast === o) { o.busy = false; o.go = false; W.mood(o.g, 'idle', 0.3); } }, ms || 2100); }
+    quake(ms) { if (calm || this.soft) return; this.kick = 1; this.kickEnd = performance.now() + ms; }
+    /* 달려와 구조물 뒤에 버티고 서요 */
+    charge() { const o = this.beast; if (!o) return Promise.resolve(); o.busy = true; const u = o.u, ms = 500 + 900 * (1 - u); if (u < 0.97) W.mood(o.g, 'run', 0.12, 1.1); return new Promise(res => this.anim(ms, t => { if (this.beast === o) this.stand(u + (1 - u) * t); }, () => { if (this.beast === o) W.mood(o.g, 'idle', 0.15); res(); })); }
+    /* 돌덩이를 집어 던져요. 닿는 순간에 맞춰 약속이 끝나요 */
+    hurl(i, fast) {
+      const o = this.beast, [x, y, z] = this.b.loadAt(i, this.placed), g = P.load(i), to = V3(x, y, z), k = fast ? 1.75 : 1.15; g.userData.home = to; g.userData.load = true; g.userData.fly = true; g.visible = false; this.root.add(g); this.loads.push(g);
+      if (o) { o.busy = true; W.mood(o.g, 'slam', 0.08, k); } const fly = 380 / (fast ? 1.5 : 1), wind = o ? 470 / k : 60; let from = null; this.landAt = performance.now() + (calm ? Math.min(80, wind) + Math.min(80, fly) : wind + fly);
+      return new Promise(res => this.anim(wind, () => {}, () => {
+        const h = V3(x + 2, y + 5, z - 4); if (o && this.beast === o) { o.g.updateMatrixWorld(true); o.g.userData.hand.getWorldPosition(h); } from = h; g.position.copy(h); g.visible = true;
+        this.anim(fly, t => { g.position.lerpVectors(from, to, t); g.position.y += Math.sin(t * Math.PI) * 1.5 + this.warp(to, true).dy * t; g.rotation.x = t < 1 ? t * 9 : 0; }, () => { g.userData.fly = false; this.punch = 0.6; this.puff(to, 5); res(); });
+      }));
+    }
+    /* 숨을 곳: 기둥과 벽에서 가장 먼 자리 */
+    nook() {
+      const b = this.b, xs = [], own = i => C.slotOf(b, i); b.env.forEach(e => { if (['hcol', 'abut'].includes(e.t)) xs.push(e.p[0]); }); Object.entries(this.placed).forEach(([i, t]) => { const q = own(i).p; if (['pillar', 'thin', 'thick', 'thinw', 'thickw', 'buttress'].includes(t)) xs.push(P.pose(own(i), t).p[0]); else if (t === 'wedge' && q[1] < 1.4) xs.push(q[0]); });
+      let best = 0, bd = -1; for (let x = -3; x <= 3.01; x += 0.25) { const d = Math.min(2, ...xs.map(a => Math.abs(a - x))) - Math.abs(x) * 0.05; if (d > bd) { bd = d; best = x; } } return V3(best, 0, b.set === 'han' ? 0.9 : 0.25);
+    }
+    /* 주인공이 정해진 자리까지 달려가요 */
+    dash(p, ms, then, turn) { const g = this.hero, u = g.userData, a = V3(u.x, u.y, g.position.z), d = Math.hypot(p.x - a.x, p.z - a.z); if (d > 0.05) u.r = Math.atan2(p.x - a.x, p.z - a.z); if (this.mood !== 'run') this.act('run'); return new Promise(res => this.anim(ms || d * 260, t => { if (this.hero !== g || this.fell) return; u.x = a.x + (p.x - a.x) * t; g.position.z = a.z + (p.z - a.z) * t; const y = a.y + (p.y - a.y) * Math.min(1, t * 2.2); u.y = y + (this.info && this.onDeck ? this.warp(V3(u.x, 0, 0), true).dy : 0); }, () => { if (this.hero === g && !this.fell) { if (turn !== undefined) u.r = turn; this.act(then || 'fear'); } res(); })); }
+    /* 다리에서는 버틸 때마다 한 걸음씩 건너요 */
+    deck(t) { const [l, r] = this.b.env.filter(e => e.t === 'bank'), y = this.b.loadAt(0, this.placed)[1] + 0.01, a = l.p[0] + l.s.w / 2 - 0.5, c = r.p[0] - r.s.w / 2 + 0.5; return V3(a + (c - a) * t, y, 0.62); }
+    takeCover() { this.fell = false; this.onDeck = false; if (this.b.set === 'river') return this.dash(this.deck(0), 650, 'fear', 1.2).then(() => { this.onDeck = true; }); return this.dash(this.nook(), 800, 'hide', 0.35); }
+    flee() { this.onDeck = false; this.safe = true; if (this.b.set === 'river') { const r = this.b.env.filter(e => e.t === 'bank')[1]; return this.dash(V3(r.p[0] - r.s.w / 2 + 0.7, r.s.h, 1.5), 700, 'cheer', 0.2); } return this.dash(V3(this.home.x, 0, 3.2), 900, 'cheer', 0.6); }
+    /* 마지막에는 구조물 위로 뛰어올랐다가 함께 무너져요 */
+    leap() { const o = this.beast; if (!o) return Promise.resolve(); o.busy = true; const a = o.g.position.clone(), q = this.b.loadAt(0, this.placed), to = V3(this.b.set === 'river' ? -0.4 : 0, q[1] + 0.1, q[2] * 0.3); W.mood(o.g, 'run', 0.1, 1.2); const r0 = o.g.rotation.y, z0 = this.zoom, s0 = this.shift, z1 = Math.max(z0, 1.12 + 0.13 * o.k + q[1] * 0.04); return new Promise(res => this.anim(620, t => { o.g.position.lerpVectors(a, to, t); o.g.position.y += Math.sin(t * Math.PI) * 3.2; o.g.rotation.y = r0 + (0.3 - r0) * t; this.zoom = z0 + (z1 - z0) * t; this.shift = s0 - Math.min(0.5, 0.05 * q[1]) * t; }, () => { o.top = to; this.quake(500); this.punch = 1; res(); })); }
+    sink() { const o = this.beast; if (!o) return; W.mood(o.g, 'fall', 0.1, 0.8); const a = o.g.position.clone(), wet = this.b.set === 'river', y = this.floor + (wet ? -3.6 : 0.1); this.anim(wet ? 1700 : 750, t => { o.g.position.y = a.y + (y - a.y) * (wet ? t : t * t); }, () => { if (!wet) this.quake(400); }); }
+    /* 잡아먹히는 장면: 괴물이 덮치고 입이 화면을 가려요 */
+    bite() {
+      const o = this.beast, h = this.hero; if (!o) return this.wait(300); o.busy = true; const a = o.g.position.clone(), to = h ? V3(h.userData.x, this.b.set === 'river' && !this.fell ? h.userData.y - 0.4 : this.floor + 0.1, h.position.z) : V3(0, this.floor, 1), dir = Math.atan2(to.x - a.x, to.z - a.z); to.x -= Math.sin(dir) * 2.6 * o.k; to.z -= Math.cos(dir) * 2.6 * o.k; o.g.rotation.y = dir; o.g.userData.veil(0); W.mood(o.g, 'run', 0.08, 1.4);
+      return new Promise(res => this.anim(560, t => { o.g.position.lerpVectors(a, to, t); }, () => { if (this.beast !== o) return res(); W.mood(o.g, 'eat', 0.05); if (!this.soft) this.eat = { t: performance.now() }; if (h) this.act('fear'); this.quake(700); setTimeout(res, 540); }));
     }
     act(m, back) { if (!this.hero) return; this.mood = m; this.moodAt = performance.now(); this.moodBack = back ? [this.moodAt + back[0], back[1]] : null; W.mood(this.hero, m); }
     animHero(now, dt) {
       const g = this.hero; if (!g) return; if (this.moodBack && performance.now() > this.moodBack[0]) this.act(this.moodBack[1]);
       const u = g.userData; g.position.x = u.x; g.position.y = u.y; g.rotation.y = u.r; if (u.mx) { u.mx.update(dt); u.face(); }
     }
-    onHero(x, y) { if (!this.hero) return false; const q = this.project(this.hero.position.clone().add(V3(0, 0.8 * this.hero.scale.y, 0))); if (Math.hypot(q.x - x, q.y - y) > Math.max(34, this.h * 0.085)) return false; this.act('hop', [450, this.mood === 'hop' ? 'idle' : this.mood]); return true; }
+    onHero(x, y) { if (!this.hero) return false; const q = this.project(this.hero.position.clone().add(V3(0, 0.8 * this.hero.scale.y, 0))); if (Math.hypot(q.x - x, q.y - y) > Math.max(34, this.h * 0.085)) return false; this.act('hop', [450, this.mood === 'hop' ? 'back' : this.mood]); return true; }
     ground(set) { this.floor = set === 'river' ? -1.1 : 0; this.water = set === 'river' ? -0.1 : null; W.place(this.stage, set); }
     put(id, type, anim) {
       const s = C.slotOf(this.b, id), g = P.make(type, s.s), q = P.pose(s, type);
@@ -196,7 +250,7 @@
       Object.values({ ...this.items, ...this.env }).forEach(g => { const on = ids && ids.includes(g.userData.id) && g.userData.type !== 'roof'; if (!on && !g.userData.tint) return; g.userData.tint = on;
         g.traverse(o => { if (!o.isMesh) return; if (!o.userData.m0) o.userData.m0 = o.material; if (!on) { o.material = o.userData.m0; return; } if (o.material === o.userData.m0) o.material = o.userData.m0.clone(); const q = Math.min(0.85, (k === undefined ? 0.45 : k) * 1.7); o.material.color.copy(o.userData.m0.color).lerp(lin(color), Math.max(0, q)); }); });
     }
-    showHint(id, type) { this.clearHint(); const s = C.slotOf(this.b, id), g = P.make(type, s.s), q = P.pose(s, type); g.position.set(...q.p); g.rotation.set(...q.r); g.scale.x = q.sx; g.traverse(o => { if (o.isMesh) { o.material = View.snapMat; o.castShadow = false; } }); this.fx.add(g); (this.hintG = this.hintG || []).push(g); }
+    showHint(id, type) { const s = C.slotOf(this.b, id), g = P.make(type, s.s), q = P.pose(s, type); g.position.set(...q.p); g.rotation.set(...q.r); g.scale.x = q.sx; g.traverse(o => { if (o.isMesh) { o.material = View.snapMat; o.castShadow = false; } }); this.fx.add(g); (this.hintG = this.hintG || []).push(g); }
     clearHint() { (this.hintG || []).forEach(g => this.fx.remove(g)); this.hintG = null; }
     showPaths(on) {
       if (this.paths) { this.fx.remove(this.paths); this.paths = null; } if (!on || !this.b.paths) return;
@@ -211,20 +265,8 @@
 
     /* ───── 재하 실험 ───── */
     startTest(info) { this.info = info; this.enabled = false; Object.values(this.env).filter(g => g.userData.frame).forEach(g => { const y = g.position.y; this.anim(700, t => { g.position.y = y - 5 * t * t; }, () => { g.visible = false; }); }); }
-    /* 크레인: 흔들리는 무게를 표시 위에 맞춰 떨어뜨려요 */
-    aim(i) {
-      const [x, y, z] = this.b.loadAt(i, this.placed), g = new T.Group(), w = P.load(this.b.load, i, this.skin), m = P.mats(), rope = P.cyl(0.025, 0.025, 14, m.iron, 6), hook = P.box(0.3, 0.12, 0.2, m.brass, 0.02); rope.position.y = 7.72; hook.position.y = 0.66; rope.castShadow = false; g.add(w, rope, hook);
-      const ring = new T.Mesh(new T.RingGeometry(0.24, 0.36, 28), new T.MeshBasicMaterial({ toneMapped: false, color: lin('#ffb400'), transparent: true, opacity: 0.95, side: T.DoubleSide, depthTest: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + 0.03, z); ring.renderOrder = 9;
-      this.fx.add(g, ring); this.crane = { g, ring, x, y, z, i, A: 1.25, w: 2.3 + Math.min(1.7, i * 0.16), t0: performance.now(), s: Math.random() < 0.5 ? 1 : -1 }; this.swing();
-    }
-    swing() { const c = this.crane; if (!c) return; const t = (performance.now() - c.t0) / 1000, a = c.s * Math.cos(t * c.w); c.dx = c.A * a; c.g.position.set(c.x + c.dx, c.y + 1.55 + 0.1 * a * a, c.z); c.g.rotation.z = -0.1 * a; c.ring.scale.setScalar(1 + 0.08 * Math.sin(t * 7)); c.ring.material.color.copy(lin(Math.abs(c.dx) < 0.3 ? '#17a673' : '#ffb400')); }
-    async dropAim() { const c = this.crane; if (!c) return null; this.crane = null; this.fx.remove(c.g, c.ring); await this.addLoad(c.i, { dx: c.dx, h: 1.6 }); return { dx: c.dx, at: V3(c.x, c.y + 0.5, c.z) }; }
-    addLoad(i, from) {
-      const [x, y, z] = this.b.loadAt(i, this.placed), g = P.load(this.b.load, i, this.skin), fx = from ? from.dx : 0, fh = from ? from.h : 3; g.position.set(x + fx, y + fh, z); g.userData.home = V3(x, y, z); g.userData.load = true; this.root.add(g); this.loads.push(g);
-      return new Promise(res => this.anim(from ? 230 : 300, t => { g.position.x = x + fx * (1 - t * t); g.position.y = y + fh * (1 - t * t) + this.warp(V3(x, y, z), true).dy; g.userData.fly = t < 1; }, () => { g.userData.fly = false; this.punch = 0.5; this.puff(V3(x, y, z), 4); res(); }));
-    }
     /* r = 올린 무게 ÷ 한계. 클수록 크게 휘어요 */
-    stress(r) { const a = this.stressR, b = Math.min(1, r); this.anim(260, t => { this.stressR = a + (b - a) * t; this.applyWarp(); }); this.tint(b >= 0.7 ? this.info.weak : null, '#ff2a10', (b - 0.6) * 0.55); this.shake = b >= 0.7 ? 1 : 0; const m = b >= 0.7 ? 'fear' : 'watch'; if (this.mood !== m) this.act(m); }
+    stress(r) { const a = this.stressR, b = Math.min(1, r); this.anim(260, t => { this.stressR = a + (b - a) * t; this.applyWarp(); }); this.tint(b >= 0.7 ? this.info.weak : null, '#ff2a10', (b - 0.6) * 0.55); this.shake = b >= 0.7 ? 1 : 0; }
     warp(p, isLoad, type) {
       const f = this.info, r = this.stressR * this.stressR, o = { dx: 0, dy: 0, rz: 0, rx: 0 }; if (!f) return o; const m = f.mode;
       const bump = (cx, w, a) => { const u = (p.x - cx) / w; return Math.abs(u) < 0.5 ? -a * Math.cos(Math.PI * u) ** 2 : 0; };
@@ -269,7 +311,7 @@
       }
       if (deckEnv) { const p = deckEnv.position.clone(), w = b.env.find(e => e.id === 'deck').s.w; this.root.remove(deckEnv); delete this.env.deck; breakDeck('sdeck', w, p); }
       this.loads.forEach(g => body(g, V3(S() * 1.6, 0.6 + R(), f.mode === 'droop' ? 1.8 + R() : S() * 1.8), V3(S() * 3, S() * 2, S() * 3), 0.05 + R() * 0.12));
-      this.bodies = list; this.bt = 0; this.act('fear', [1300, 'dizzy']); this.kick = calm ? 0 : 1; this.slowmo = calm ? 0 : 0.42; this.punch = -1.2; const c = this.target.clone(); for (let i = 0; i < 5; i++) this.puff(V3(c.x + S() * 3, this.floor + 0.4 + R() * 2, S()), 7);
+      this.bodies = list; this.bt = 0; if (this.hero && !this.safe) { const g = this.hero, u = g.userData; this.fell = true; if (this.onDeck) { const y = u.y; this.act('fear'); this.anim(900, t => { u.y = y - (y - this.floor + 0.6) * t * t; }); } else this.act('down'); } this.quake(500); this.slowmo = calm ? 0 : 0.42; this.punch = -1.2; const c = this.target.clone(); for (let i = 0; i < 5; i++) this.puff(V3(c.x + S() * 3, this.floor + 0.4 + R() * 2, S()), 7);
       return this.wait(2700);
     }
     half(g) { const q = g.quaternion.clone(); g.quaternion.identity(); g.updateMatrixWorld(true); const s = new T.Box3().setFromObject(g).getSize(V3()).multiplyScalar(0.5); g.quaternion.copy(q); return s; }
@@ -300,14 +342,15 @@
     tick(now) {
       const raw = now - (this.last || now), dt = Math.min(0.033, raw / 1000); this.last = now; this.tune(raw); if (!this.b || this.paused || !this.cv.offsetParent) return;
       for (const a of this.anims.slice()) { if (!this.anims.includes(a)) continue; const t = Math.min(1, (performance.now() - a.s) / a.ms); a.f(t); if (t >= 1) { this.anims.splice(this.anims.indexOf(a), 1); if (a.done) a.done(); } }
-      if (this.bodies) { const k = this.slowmo > 0 ? 0.28 : 1; this.slowmo -= dt; this.simulate(dt * k); } this.swing(); this.animHero(now, dt); this.drift(now); if (this.frame) this.frame(); this.punch = (this.punch || 0) * (1 - Math.min(1, dt * 4));
+      if (this.bodies) { const k = this.slowmo > 0 ? 0.28 : 1; this.slowmo -= dt; this.simulate(dt * k); } this.animHero(now, dt); this.prowl(dt); this.drift(now); if (this.frame) this.frame(); this.punch = (this.punch || 0) * (1 - Math.min(1, dt * 4));
       if (this.shake && !calm && !this.bodies) this.root.position.x = Math.sin(now * 0.05) * 0.012; else this.root.position.x = 0;
       if (this.paths) this.paths.userData.dots.forEach(d => { const beat = 0.05 * (1 + Math.sin(now * 0.004)) / 2, t = d.fix < 0 ? (d.o + now * 0.0009 / Math.max(1, d.len)) % 1 : d.k === 'push' ? (d.fix ? 0.68 - beat : 0.32 + beat) : (d.fix ? 0.68 + beat : 0.32 - beat); const tan = d.cv.getTangentAt(t); if (d.fix >= 0 && (d.fix === 1) === (d.k === 'push')) tan.negate(); d.a.position.copy(d.cv.getPointAt(t)); d.a.quaternion.setFromUnitVectors(V3(0, 1, 0), tan); });
       if (this.hintG) { View.snapMat.opacity = 0.35 + 0.2 * Math.sin(now * 0.005); } else View.snapMat.opacity = 0.55;
       if (this.auto) this.yaw = Math.sin(now * 0.00022) * 0.7;
-      this.kick = (this.kick || 0) * 0.92; this.place(now); const sm = this.r.shadowMap; sm.autoUpdate = !this.level; if (this.level) sm.needsUpdate = !!(this.odd = !this.odd); this.r.render(this.scene, this.cam);
+      this.kick = performance.now() < (this.kickEnd || 0) ? 1 : (this.kick || 0) * 0.9; this.place(now); const sm = this.r.shadowMap; sm.autoUpdate = !this.level; if (this.level) sm.needsUpdate = !!(this.odd = !this.odd); this.r.render(this.scene, this.cam);
     }
     place(now) {
+      if (this.eat && this.beast) { const o = this.beast, h = V3(), t = clamp((performance.now() - this.eat.t) / 560, 0, 1), k = o.k * (4.4 - 3.4 * t * t); o.g.updateMatrixWorld(true); o.g.userData.head.getWorldPosition(h); const r = o.g.rotation.y, j = Math.sin(now * 0.05) * 0.03; h.y += 0.1 * o.k; this.cam.position.set(h.x + Math.sin(r) * k + j, h.y - 0.15 * o.k * t, h.z + Math.cos(r) * k); this.cam.lookAt(h.x, h.y, h.z); this.cam.updateMatrixWorld(); return; }
       const asp = this.w / this.h, tn = this.town, fit = tn ? asp < 1 ? Math.max(0.85, 0.82 / asp) : Math.max(1, 1.72 / asp) : Math.max(asp < 1 ? 1.76 / asp : asp < 1.55 ? 1.55 / asp : 1, asp > 1 ? this.fit || 1 : 1), d = this.dist * this.zoom * Math.min(fit, tn ? 4 : 3.1) * (1 + (this.punch || 0) * 0.035), t = this.target, k = this.kick > 0.02 ? this.kick * 0.12 : 0;
       this.cam.position.set(t.x + d * Math.sin(this.yaw) * Math.cos(this.pitch), t.y + d * Math.sin(this.pitch) + 0.4 + Math.sin(now * 0.09) * k, t.z + d * Math.cos(this.yaw) * Math.cos(this.pitch));
       this.cam.lookAt(t.x, t.y - this.shift * d * 0.1, t.z); if (this.side && asp > 1.2) this.cam.translateX(-this.side * 0.61 * asp * d); if (asp < 1 && !tn) this.cam.translateX(-0.045 * asp * d); this.cam.updateMatrixWorld();
@@ -322,15 +365,10 @@
         cam.position.set(c0.x + d * Math.sin(yaw) * 0.93, c0.y + d * 0.36, c0.z + d * Math.cos(yaw) * 0.93); cam.lookAt(c0); r.render(s, cam); out[t] = c.toDataURL('image/png'); s.remove(g);
       }); r.dispose(); r.forceContextLoss && r.forceContextLoss(); return out;
     }
-    /* 작은 그림: 비버 얼굴과 무게 모양 */
-    static snaps(list) {
-      const c = document.createElement('canvas'), n = 240, r = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true }), s = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 0.1, 100), out = []; r.setSize(n, n, false); r.outputEncoding = T.sRGBEncoding; s.add(new T.HemisphereLight('#f4f8ff', '#b39a78', 0.72)); const l = new T.DirectionalLight('#fff0d4', 1.0); l.position.set(-3, 6, 6); s.add(l);
-      list.forEach(([g, yaw, pose]) => { if (g.userData.mx) { W.mood(g, pose || 'idle', 0); g.userData.mx.update(0.25); g.userData.face(); } s.add(g); const bb = new T.Box3().setFromObject(g), c0 = bb.getCenter(V3()), z = bb.getSize(V3()), me = !!g.userData.mx; if (me) c0.set(0, 1.08, 0); const d = (me ? 0.86 : Math.max(z.x, z.y, z.z) * 0.6) / Math.sin(0.209); cam.position.set(c0.x + d * Math.sin(yaw), c0.y + d * 0.2, c0.z + d * Math.cos(yaw)); cam.lookAt(c0); r.render(s, cam); out.push(c.toDataURL('image/png')); s.remove(g); }); r.dispose(); r.forceContextLoss && r.forceContextLoss(); return out;
-    }
     shot(w, h) { const ow = this.w, oh = this.h; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.w = w; this.h = h; this.place(0); this.r.render(this.scene, this.cam); const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(this.cv, 0, 0, w, h); this.w = ow; this.h = oh; this.resize(); return o; }
   }
-  View.ghostMat = new T.MeshBasicMaterial({ toneMapped: false, color: lin('#2b86d9'), transparent: true, opacity: 0.13, depthWrite: false });
-  View.railMat = new T.MeshBasicMaterial({ color: lin('#ffffff'), transparent: true, opacity: 0.34, depthWrite: false }); View.tickMat = new T.MeshBasicMaterial({ color: lin('#1d5f9c'), transparent: true, opacity: 0.85, depthWrite: false });
+  View.ghostMat = new T.MeshBasicMaterial({ toneMapped: false, color: lin('#8fd0ff'), transparent: true, opacity: 0.15, depthWrite: false });
+  View.railMat = new T.MeshBasicMaterial({ color: lin('#bfe2ff'), transparent: true, opacity: 0.26, depthWrite: false }); View.tickMat = new T.MeshBasicMaterial({ color: lin('#e4f4ff'), transparent: true, opacity: 0.85, depthWrite: false });
   View.snapMat = new T.MeshBasicMaterial({ toneMapped: false, color: lin('#ffb400'), transparent: true, opacity: 0.55, depthWrite: false });
   { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 2, 32, 32, 30); q.addColorStop(0, 'rgba(255,248,232,1)'); q.addColorStop(1, 'rgba(255,248,232,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); View.dust = new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true, opacity: 0.4, depthWrite: false }); }
   window.View = View;

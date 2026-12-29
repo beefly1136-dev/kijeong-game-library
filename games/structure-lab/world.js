@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   const T = THREE, lin = c => new T.Color(c).convertSRGBToLinear(), got = {}, bar = {}, ld = new T.GLTFLoader();
-  const SIZE = { beaver: 663776, river: 1148168 };
-  const show = () => { const i = document.querySelector('.loadbar i'); if (i) i.style.width = 8 + 46 * ((bar.beaver || 0) + (bar.river || 0)) + '%'; };
+  const SIZE = { student: 700000, monster: 700000, stone: 830000 };
+  const show = () => { const i = document.querySelector('.loadbar i'); if (i) i.style.width = 8 + 30 * ((bar.student || 0) + (bar.monster || 0) + (bar.stone || 0)) + '%'; };
   async function pull(n) {
     const r = await fetch('world/' + n + '.glb'); if (!r.ok) throw new Error(n + ' ' + r.status); if (!SIZE[n] || !r.body) return r.arrayBuffer();
     const rd = r.body.getReader(), l = []; let k = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; l.push(value); k += value.length; bar[n] = Math.min(1, k / SIZE[n]); show(); } return new Blob(l).arrayBuffer();
@@ -14,23 +14,35 @@
   /* 구운 색은 sRGB로 담겨 있어 그릴 때만 되돌려요 */
   const baked = new T.MeshBasicMaterial({ vertexColors: true }); baked.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <color_vertex>', 'vColor.xyz = pow(color.xyz, vec3(2.2));'); };
 
-  /* 하늘. 단원마다 빛깔이 조금씩 달라요 */
-  const HUE = [['#3f97e8', '#a9dcf7', '#eaf6f4'], ['#4a9be6', '#b9e0f3', '#fbf1da'], ['#4d8fe2', '#bcdcf6', '#fbeadf'], ['#3f9fd8', '#b4e2ec', '#f8f1da'], ['#3493ea', '#a2dbf8', '#e6f6f2'], ['#5a8fe6', '#c0d8f8', '#ffe9d4'], ['#46a4ee', '#b4e2f8', '#e8f7f6']];
-  const sky = new T.Mesh(new T.SphereGeometry(190, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, toneMapped: false, uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() }, c: { value: new T.Color() } },
+  /* 밤하늘: 달, 별, 흘러가는 구름. 마지막에만 동이 터요 */
+  const HUE = [['#060b18', '#1b2a42', '#182333'], ['#070a17', '#212a44', '#1a2333'], ['#080817', '#262a47', '#1c2235'], ['#0b0a16', '#2b2940', '#1d2231'], ['#040d18', '#152f42', '#152633'], ['#12070f', '#3a2030', '#211d2a'], ['#050a16', '#1a2a40', '#152230']], DAWN = ['#6f8fc0', '#f0b48a', '#ffdcae'];
+  const sky = new T.Mesh(new T.SphereGeometry(190, 48, 32), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, toneMapped: false, uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() }, c: { value: new T.Color() }, m: { value: new T.Vector3(-0.4, 0.2, -0.89).normalize() }, mk: { value: 1 }, t: { value: 0 } },
     vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'uniform vec3 a, b, c; varying vec3 p; void main(){ float h = normalize(p).y; vec3 k = mix(c, b, smoothstep(-.02, .2, h)); gl_FragColor = vec4(mix(k, a, smoothstep(.12, .75, h)), 1.); }' })); sky.renderOrder = -10; sky.frustumCulled = false;
-  const hue = i => ['a', 'b', 'c'].forEach((k, j) => sky.material.uniforms[k].value.set((HUE[i] || HUE[0])[j]));
+    fragmentShader: `uniform vec3 a, b, c, m; uniform float mk, t; varying vec3 p;
+      float h(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
+      float n(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+      float fb(vec2 q){ return n(q) * .5 + n(q * 2.1) * .27 + n(q * 4.3) * .15 + n(q * 8.7) * .08; }
+      void main(){ vec3 d = normalize(p); float y = d.y; vec3 k = mix(c, b, smoothstep(-.02, .16, y)); k = mix(k, a, smoothstep(.10, .62, y));
+        float g = max(dot(d, m), 0.); vec2 u = vec2(atan(d.x, -d.z), y), s = u * 60., i = floor(s); float r = h(i), q = length(fract(s) - .5 - (vec2(h(i + 7.), h(i + 3.)) - .5) * .6);
+        k += mk * vec3(.75, .85, 1.) * step(.955, r) * smoothstep(.10, .0, q) * smoothstep(.08, .3, y) * (.35 + .65 * h(i + 1.));
+        vec3 e = normalize(cross(m, vec3(0, 1, 0))); vec2 w = vec2(dot(d, e), dot(d, cross(e, m))) * 16.;
+        k += mk * (vec3(.30, .38, .52) * pow(g, 40.) * .55 + vec3(.55, .62, .72) * pow(g, 420.) * .5); k = mix(k, vec3(.93, .92, .82) * (.70 + .42 * fb(w * 1.6 + 3.)), smoothstep(.99755, .99785, g) * mk);
+        float v = smoothstep(.46, .78, fb(vec2(u.x * 2.3 + t, y * 9.) + fb(u * vec2(3., 7.)))) * smoothstep(.0, .12, y) * smoothstep(.75, .25, y);
+        k = mix(k, mix(mix(vec3(1., .86, .74), vec3(.035, .05, .085), mk), vec3(.34, .40, .50), pow(g, 14.) * .85 * mk), v * .82); gl_FragColor = vec4(k, 1.); }` })); sky.renderOrder = -10; sky.frustumCulled = false;
+  const hue = i => { ['a', 'b', 'c'].forEach((k, j) => sky.material.uniforms[k].value.set((i === 'dawn' ? DAWN : HUE[i] || HUE[0])[j])); sky.material.uniforms.mk.value = i === 'dawn' ? 0 : 1; };
+  /* 구운 풍경의 밝기. 수업 때와 새벽에는 조금 밝혀요 */
+  const bright = (r, g, b) => baked.color.setRGB(r, g === undefined ? r : g, b === undefined ? r : b);
 
-  /* 구름 */
-  const cm = new T.TextureLoader().load('world/clouds.webp'); cm.encoding = T.sRGBEncoding;
-  function clouds(g) {
-    for (let i = 0; i < 12; i++) { const t = cm.clone(), m = new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false }), s = new T.Sprite(m), k = 30 + (i * 13 % 20); cm.image && (t.needsUpdate = true); t.repeat.set(0.5, 0.5); t.offset.set((i % 2) * 0.5, i % 4 > 1 ? 0 : 0.5); t.wait = 1; s.scale.set(k, k / 2, 1); s.renderOrder = -9; s.userData = { a: i / 12 * 6.283 + (i % 3) * 0.1, y: 30 + (i * 17 % 34), r: 150 }; g.add(s); }
-    const fix = () => { if (!cm.image || !cm.image.width) return setTimeout(fix, 120); g.children.forEach(s => { s.material.map.image = cm.image; s.material.map.needsUpdate = true; }); }; fix();
+  /* 땅에 깔린 안개 */
+  function mist(g) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); let sd = 11; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 34; i++) { const px = 40 + R() * 176, py = 44 + R() * 40, r = 14 + R() * 26, q = x.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, 'rgba(150,176,206,.16)'); q.addColorStop(1, 'rgba(150,176,206,0)'); x.fillStyle = q; x.fillRect(0, 0, 256, 128); }
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; for (let i = 0; i < 9; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, opacity: 0.5 })), k = 13 + (i * 7 % 9); s.scale.set(k, k * 0.3, 1); s.userData = { x: -20 + i * 5, y: 1 + (i % 3) * 0.5, z: -8 - (i * 5 % 13), v: 0.25 + (i % 4) * 0.08 }; s.renderOrder = 6; g.add(s); }
   }
 
   /* 부재에 비치는 하늘빛 */
   function light(r, scene, size) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 128); [[0, '#5f9fdc'], [0.46, '#bcd3dd'], [0.5, '#a9b083'], [1, '#6e7350']].forEach(([a, b]) => q.addColorStop(a, b)); g.fillStyle = q; g.fillRect(0, 0, 256, 128); g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 8; i++) { g.globalAlpha = 0.16; g.beginPath(); g.ellipse(52, 32, 34 - i * 3, 18 - i * 1.6, 0, 0, 7); g.ellipse(180, 30, 26 - i * 2, 20 - i * 2, 0, 0, 7); g.fill(); }
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 128); [[0, '#2c4166'], [0.46, '#435a7a'], [0.5, '#3b3b36'], [1, '#2a2723']].forEach(([a, b]) => q.addColorStop(a, b)); g.fillStyle = q; g.fillRect(0, 0, 256, 128); g.fillStyle = '#ffd9a0'; for (let i = 0; i < 6; i++) { g.globalAlpha = 0.14; g.beginPath(); g.ellipse(70, 40, 20 - i * 3, 12 - i * 1.8, 0, 0, 7); g.fill(); }
     const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.mapping = T.EquirectangularReflectionMapping; const p = new T.PMREMGenerator(r); scene.environment = p.fromEquirectangular(t).texture; p.dispose(); t.dispose();
   }
 
@@ -50,7 +62,7 @@
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return (DT[n] = t);
   }
   function floor(g, n) {
-    const sh = new T.Mesh(new T.PlaneGeometry(n === 'town' ? 31 : 26, n === 'town' ? 18 : 24), new T.ShadowMaterial({ opacity: 0.34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); sh.rotation.x = -Math.PI / 2; sh.position.y = n === 'river' ? -0.09 : n === 'town' ? 0.075 : 0.014; sh.receiveShadow = true; sh.renderOrder = 2; g.add(sh);
+    const sh = new T.Mesh(new T.PlaneGeometry(n === 'town' ? 31 : 26, n === 'town' ? 18 : 24), new T.ShadowMaterial({ opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); sh.rotation.x = -Math.PI / 2; sh.position.y = n === 'river' ? -0.09 : n === 'town' ? 0.075 : 0.014; sh.receiveShadow = true; sh.renderOrder = 2; g.add(sh);
     if (n === 'river') return;
     const mt = new T.MeshBasicMaterial({ map: detail(n === 'town' ? 'pad' : n), blending: T.MultiplyBlending, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     const add = (geo, k, x, y, z) => { const u = geo.attributes.uv, p = geo.attributes.position; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / k, p.getY(i) / k); const o = new T.Mesh(geo, mt); o.rotation.x = -Math.PI / 2; o.position.set(x, y, z); o.renderOrder = 1; g.add(o); };
@@ -63,30 +75,39 @@
   function water(g, n) {
     if (!wn) { const c = document.createElement('canvas'), N = 128; c.width = c.height = N; const x = c.getContext('2d'), d = x.createImageData(N, N), h = (a, b) => { const u = a / N * 6.2832, v = b / N * 6.2832; return Math.sin(u * 2 + Math.sin(v * 3) * 0.9) + Math.sin(v * 3 + Math.cos(u * 2) * 1.1) * 0.8 + Math.sin(u * 5 + v * 4) * 0.35 + Math.sin(u * 3 - v * 6) * 0.3; };
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = (h(i + 1, j) - h(i - 1, j)) * 1.6, b = (h(i, j + 1) - h(i, j - 1)) * 1.6, l = Math.hypot(a, b, 1), k = (j * N + i) * 4; d.data[k] = 127 - a / l * 127; d.data[k + 1] = 127 - b / l * 127; d.data[k + 2] = 127 + 127 / l; d.data[k + 3] = 255; } x.putImageData(d, 0, 0); wn = new T.CanvasTexture(c); wn.wrapS = wn.wrapT = T.RepeatWrapping; }
-    const t = wn.clone(); t.needsUpdate = true; t.repeat.set(n === 'town' ? 40 : 30, n === 'town' ? 40 : 30); const m = new T.MeshStandardMaterial({ color: lin(n === 'town' ? '#2c9fc6' : '#2b93b4'), roughness: 0.14, metalness: 0, normalMap: t, transparent: true, opacity: 0.74 }); m.normalScale.set(0.32, 0.32);
+    const t = wn.clone(); t.needsUpdate = true; t.repeat.set(n === 'town' ? 40 : 30, n === 'town' ? 40 : 30); const m = new T.MeshStandardMaterial({ color: lin('#10283a'), roughness: n === 'town' ? 0.42 : 0.2, metalness: 0, normalMap: t, transparent: true, opacity: 0.86 }); m.normalScale.set(0.32, 0.32);
     const o = new T.Mesh(new T.PlaneGeometry(190, 190), m); o.rotation.x = -Math.PI / 2; o.position.y = n === 'town' ? -0.38 : -0.1; o.receiveShadow = false; o.renderOrder = 1; g.add(o); waters.length = 0; waters.push(t); return o;
   }
-  const flow = now => waters.forEach(t => { t.offset.set(now * 0.000012, now * 0.00005); });
+  const flow = now => { sky.material.uniforms.t.value = now * 0.000012; waters.forEach(t => { t.offset.set(now * 0.000012, now * 0.00005); }); };
 
   /* 풍경을 무대에 놓기. 아직 못 받았으면 받는 대로 나타나요 */
   function place(g, set, list) {
     const n = FILE[set] ? set : 'wood', hold = new T.Group(); hold.userData.still = true; g.add(hold); if (n === 'river' || n === 'town') water(g, n); const f = floor(g, n); if (f && list) f(list);
-    return load(FILE[n]).then(q => { q.scene.traverse(o => { if (o.isMesh) { o.material = baked; o.castShadow = o.receiveShadow = false; } }); hold.add(q.scene); }).catch(() => { const o = new T.Mesh(new T.CircleGeometry(60, 48), new T.MeshBasicMaterial({ color: lin('#8cc45a') })); o.rotation.x = -Math.PI / 2; o.position.y = n === 'river' ? -1.1 : -0.01; hold.add(o); });
+    return load(FILE[n]).then(q => { q.scene.traverse(o => { if (o.isMesh) { o.material = baked; o.castShadow = o.receiveShadow = false; } }); hold.add(q.scene); }).catch(() => { const o = new T.Mesh(new T.CircleGeometry(60, 48), new T.MeshBasicMaterial({ color: lin('#2a3a33') })); o.rotation.x = -Math.PI / 2; o.position.y = n === 'river' ? -1.1 : -0.01; hold.add(o); });
   }
 
-  /* 비버 목수 */
-  let BV = null; const NAMES = { idle: '대기', watch: '지켜보기', hop: '폴짝', cheer: '환호', fear: '겁먹음', dizzy: '어지러움', wave: '손 흔들기', walk: '걷기' };
-  function beaver(hat) {
-    const g = new T.Group(); g.userData.mx = null; if (!BV) return g; const o = BV.scene.clone(true); o.scale.setScalar(0.78); g.add(o); const at = n => o.getObjectByName(n);
-    o.traverse(m => { if (!m.isMesh) return; const p = m.parent.name + m.parent.parent.name; m.castShadow = !/eye|brow|mouth|badge/.test(p); m.receiveShadow = m.castShadow; });
-    at('gat').visible = hat === 'gat'; at('hat').visible = at('badge').visible = hat !== 'gat'; if (hat !== 'gat') at('hat').traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.copy(lin(hat || '#ffb80f')); } });
-    const mx = new T.AnimationMixer(o); g.userData.mx = mx; g.userData.act = {}; Object.entries(NAMES).forEach(([k, n]) => { const c = BV.animations.find(a => a.name === n); if (c) g.userData.act[k] = mx.clipAction(c); }); g.userData.act.hop.setLoop(T.LoopOnce); g.userData.act.hop.clampWhenFinished = true;
+  /* 주인공. 견학 왔다가 혼자 남은 학생 */
+  let ST = null, MO = null; const NAMES = { idle: '대기', watch: '지켜보기', hop: '폴짝', cheer: '환호', fear: '겁먹음', dizzy: '어지러움', wave: '손 흔들기', walk: '걷기', run: '달리기', hide: '웅크리기', back: '뒤돌아보기', down: '쓰러짐' };
+  const clips = (o, list, map) => { const mx = new T.AnimationMixer(o), act = {}; Object.entries(map).forEach(([k, n]) => { const c = list.find(a => a.name === n); if (c) act[k] = mx.clipAction(c); }); return { mx, act }; }, once = (u, l) => l.forEach(k => { if (u.act[k]) { u.act[k].setLoop(T.LoopOnce); u.act[k].clampWhenFinished = true; } });
+  function hero() {
+    const g = new T.Group(); if (!ST) return g; const o = ST.scene.clone(true), at = n => o.getObjectByName(n); o.scale.setScalar(0.8); g.add(o);
+    o.traverse(m => { if (!m.isMesh) return; m.castShadow = !/eye|brow|mouth|badge/.test(m.parent.name + m.parent.parent.name); m.receiveShadow = m.castShadow; });
+    Object.assign(g.userData, clips(o, ST.animations, NAMES)); once(g.userData, ['hop']);
     const f = ['Open', 'Happy', 'X'].flatMap(k => [at('eye' + k + 'R'), at('eye' + k + 'L')]).concat(at('mouthSmile'), at('mouthOpen'), at('mouthOh')); g.userData.face = () => f.forEach(e => { e.visible = e.scale.x > 0.05; }); return g;
   }
-  function mood(g, m, fade) { const u = g.userData; if (!u.mx || !u.act[m] || u.now === u.act[m] && m !== 'hop') return; const a = u.act[m]; a.reset().play(); if (u.now && u.now !== a && fade !== 0) u.now.crossFadeTo(a, fade || 0.14); else if (u.now && u.now !== a) u.now.stop(); u.now = a; }
+  /* 괴물은 늘 하나뿐이라 한 번만 만들어 두고 다시 써요. 멀리 있으면 어둠에 묻히고 눈만 빛나요 */
+  let beast = null; const BEAST = { idle: '숨쉬기', look: '두리번', walk: '걷기', run: '쫓아오기', slam: '내리치기', roar: '포효', eat: '잡아먹기', fall: '쓰러지기' }, dark = lin('#182333');
+  function monster() {
+    if (beast) return beast; if (!MO) return null; const g = new T.Group(), o = MO.scene, skins = []; g.add(o);
+    o.traverse(m => { if (!m.isMesh) return; m.frustumCulled = false; if (m.material.name === 'glow') { m.material = new T.MeshBasicMaterial({ color: lin('#ffe9a0'), toneMapped: false }); return; } m.castShadow = m.receiveShadow = true; if (!skins.includes(m.material)) skins.push(m.material); });
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 1, 32, 32, 31); q.addColorStop(0, 'rgba(255,214,120,.95)'); q.addColorStop(0.3, 'rgba(255,170,60,.35)'); q.addColorStop(1, 'rgba(255,150,40,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); const mt = new T.SpriteMaterial({ map: new T.CanvasTexture(c), blending: T.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }), head = o.getObjectByName('head');
+    [-0.165, 0.165].forEach(e => { const s = new T.Sprite(mt); s.position.set(e, 0.2, 0.64); s.scale.setScalar(0.34); head.add(s); });
+    Object.assign(g.userData, clips(o, MO.animations, BEAST), { head, hand: o.getObjectByName('fiR'), halo: mt, veil(k) { skins.forEach(m => { m.color.setScalar(1 - k); m.emissive.copy(dark).multiplyScalar(k); }); } }); once(g.userData, ['slam', 'roar', 'eat', 'fall']); return (beast = g);
+  }
+  function mood(g, m, fade, speed) { const u = g.userData; if (!u.mx || !u.act[m] || (u.now === u.act[m] && u.now.loop === T.LoopRepeat)) return; const a = u.act[m]; a.reset(); a.timeScale = speed || 1; a.play(); if (u.now && u.now !== a && fade !== 0) u.now.crossFadeTo(a, fade || 0.16); else if (u.now && u.now !== a) u.now.stop(); u.now = a; }
 
-  const ready = load('beaver').then(b => { BV = b; b.scene.traverse(m => { if (m.isMesh) m.geometry.computeBoundingSphere(); }); }).catch(() => {});
+  const ready = Promise.all([load('student').then(b => { ST = b; b.scene.traverse(m => { if (m.isMesh) m.geometry.computeBoundingSphere(); }); }), load('monster').then(b => { MO = b; })]).catch(() => {});
   /* 나머지 풍경은 한가할 때 차례로 받아 둬요 */
-  const rest = () => ['town', 'yard', 'stone', 'han', 'river'].reduce((p, n) => p.then(() => load(n)).catch(() => {}), Promise.resolve());
-  window.WORLD = { sky, hue, clouds, light, place, flow, beaver, mood, ready, rest, load: s => load(FILE[s] || 'yard'), baked };
+  const rest = () => ['town', 'yard', 'han', 'river', 'stone'].reduce((p, n) => p.then(() => load(n)).catch(() => {}), Promise.resolve());
+  window.WORLD = { sky, hue, bright, mist, light, place, flow, hero, monster, mood, ready, rest, load: s => load(FILE[s] || 'yard'), baked };
 })();

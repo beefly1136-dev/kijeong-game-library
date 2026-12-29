@@ -39,12 +39,12 @@
       gold: m({ color: '#e8b64a', roughness: 0.6 }),
       tile: m({ color: '#4a5560', roughness: 0.75 }), tile2: m({ color: '#5d6975', roughness: 0.7 }),
       steel: m({ color: '#d9573a', roughness: 0.45, metalness: 0.25 }), steel2: m({ color: '#e9edf0', roughness: 0.45, metalness: 0.2 }),
+      rock: m({ color: '#8f8a84', flatShading: true, roughness: 0.95 }), rock2: m({ color: '#7b6a60', flatShading: true, roughness: 0.95 }),
       road: m({ color: '#5b6670', roughness: 0.9 }), line: m({ color: '#f4f1e6', roughness: 0.9 }),
       slate: m({ color: '#8b4a3a', roughness: 0.8 }),
       water: new T.MeshStandardMaterial({ color: lin('#3f93b8'), roughness: 0.18, metalness: 0.1, transparent: true, opacity: 0.86 }),
       grass: m({ color: '#8dba6a' }), soil: m({ color: '#a98a64' }), leaf: m({ color: '#5f9a57', flatShading: true }),
-      iron: m({ color: '#4a5561', roughness: 0.5, metalness: 0.15 }), brass: m({ color: '#f0b93a', roughness: 0.5, metalness: 0.1 }), glass: m({ color: '#bfe3ee', roughness: 0.2 }),
-      truck: ['#f2b632', '#3f8fc4', '#e4603f', '#4fa06d'].map(c => m({ color: c, roughness: 0.5 }))
+      iron: m({ color: '#4a5561', roughness: 0.5, metalness: 0.15 }), brass: m({ color: '#f0b93a', roughness: 0.5, metalness: 0.1 }), glass: m({ color: '#bfe3ee', roughness: 0.2 })
     };
     return M;
   }
@@ -168,18 +168,11 @@
     root.traverse(o => { if (!o.isMesh) return; if (o.isInstancedMesh) { if (o.material === mats().tile2) for (let i = 0; i < o.count; i++) { const g = o.geometry.toNonIndexed(), m4 = new T.Matrix4(); o.getMatrixAt(i, m4); g.applyMatrix4(m4).applyMatrix4(o.matrixWorld); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); } return; } const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld); if (o.matrixWorld.determinant() < 0) ['position', 'normal', 'uv'].forEach(k => { const a = g.attributes[k]; if (!a) return; const n = a.itemSize, r = a.array; for (let i = 0; i < r.length; i += n * 3) for (let j = 0; j < n; j++) { const t = r[i + j]; r[i + j] = r[i + n + j]; r[i + n + j] = t; } }); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); });
     return [...by].map(([m, l]) => { const g = new T.BufferGeometry(); [['position', 3], ['normal', 3], ['uv', 2]].forEach(([k, n]) => { const len = l.reduce((s, q) => s + q.attributes.position.count, 0), a = new Float32Array(len * n); let at = 0; l.forEach(q => { if (q.attributes[k]) a.set(q.attributes[k].array, at); at += q.attributes.position.count * n; }); g.setAttribute(k, new T.BufferAttribute(a, n)); }); l.forEach(q => q.dispose()); return [g, m]; });
   }
-  /* 가게에서 바꿀 수 있는 무게 모양. 무게는 모두 같아요 */
-  const SKINS = {
-    melon: () => { const c = document.createElement('canvas'); c.width = 128; c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#4fae4a'; x.fillRect(0, 0, 128, 32); x.fillStyle = '#1f6b35'; for (let i = 0; i < 8; i++) { x.beginPath(); for (let y = 0; y <= 32; y += 4) x.lineTo(i * 16 + 4 + (y % 8 ? 2 : 0), y); for (let y = 32; y >= 0; y -= 4) x.lineTo(i * 16 + 10 + (y % 8 ? 2 : 0), y); x.fill(); } const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; const m = new T.MeshStandardMaterial({ map: t, roughness: 0.4 }); return () => { const o = mesh(new T.SphereGeometry(0.27, 22, 16), m); o.scale.y = 0.93; return grp(at(o, 0, 0.25, 0), at(cyl(0.02, 0.03, 0.08, mats().wood, 6), 0, 0.52, 0)); }; },
-    gold: () => { const m = new T.MeshStandardMaterial({ color: new T.Color('#ffc21a').convertSRGBToLinear(), roughness: 0.25, metalness: 0.35 }); const bar = (x, y, z) => { const o = prism([[-0.13, 0], [0.13, 0], [0.1, 0.15], [-0.1, 0.15]], 0.44, m, 0.012); return at(o, x, y, z); }; return () => grp(bar(-0.14, 0, 0), bar(0.14, 0, 0), at(grp(bar(0, 0, 0)), 0, 0.17, 0)); },
-    piano: () => { const m = mats(), k = new T.MeshStandardMaterial({ color: 0x16191c, roughness: 0.25 }); return () => grp(at(box(0.54, 0.46, 0.22, k, 0.02), 0, 0.23, -0.1), at(box(0.54, 0.08, 0.2, k, 0.015), 0, 0.2, 0.1), at(box(0.48, 0.02, 0.12, m.line, 0), 0, 0.25, 0.12), ...[-3, -2, 0, 1, 2].map(i => at(box(0.03, 0.02, 0.07, k, 0), i * 0.065 + 0.03, 0.265, 0.095)), at(box(0.05, 0.18, 0.05, k, 0), -0.23, 0.09, 0.15), at(box(0.05, 0.18, 0.05, k, 0), 0.23, 0.09, 0.15)); },
-    elephant: () => { const lin = c => new T.Color(c).convertSRGBToLinear(), g = new T.MeshStandardMaterial({ color: lin('#8fa3b5'), roughness: 0.8 }), p = new T.MeshStandardMaterial({ color: lin('#f3a6a0'), roughness: 0.8 }), k = new T.MeshStandardMaterial({ color: 0x15191d, roughness: 0.3 }); const b = (r, m, x, y, z, sx, sy, sz) => { const o = mesh(new T.SphereGeometry(r, 16, 12), m); o.position.set(x, y, z); o.scale.set(sx || 1, sy || 1, sz || 1); return o; };
-      return () => { const o = grp(b(0.21, g, -0.04, 0.29, 0, 1.15, 0.95, 1), ...[-1, 1].flatMap(s => [at(cyl(0.065, 0.07, 0.17, g, 12), -0.15, 0.085, s * 0.1), at(cyl(0.065, 0.07, 0.17, g, 12), 0.08, 0.085, s * 0.1), b(0.13, g, 0.14, 0.37, s * 0.17, 0.35, 1, 0.9), b(0.09, p, 0.165, 0.365, s * 0.175, 0.35, 1, 0.9), b(0.017, k, 0.315, 0.39, s * 0.09)]), b(0.15, g, 0.2, 0.35, 0), tube([[0.31, 0.33, 0], [0.4, 0.25, 0], [0.4, 0.12, 0], [0.47, 0.09, 0]], 0.04, g)); o.rotation.y = -0.5; return grp(o); }; }
-  }, SK = {};
-  function load(kind, i, skin) {
-    const m = mats(); if (SKINS[skin]) return (SK[skin] = SK[skin] || SKINS[skin]())();
-    if (kind === '트럭') { const c = m.truck[i % 4], g = grp(at(box(0.5, 0.36, 0.5, c, 0.03), -0.13, 0.32, 0), at(box(0.26, 0.28, 0.48, m.steel2, 0.03), 0.28, 0.27, 0), at(box(0.04, 0.12, 0.38, m.glass, 0), 0.405, 0.32, 0)); [-0.24, 0.24].forEach(x => [-0.24, 0.24].forEach(z => { const w = cyl(0.1, 0.1, 0.08, m.iron, 12); w.rotation.x = Math.PI / 2; g.add(at(w, x, 0.1, z)); })); return g; }
-    return grp(at(cyl(0.25, 0.27, 0.42, m.iron, 24), 0, 0.21, 0), at(cyl(0.272, 0.272, 0.12, m.brass, 24), 0, 0.22, 0), at(cyl(0.1, 0.13, 0.09, m.iron, 14), 0, 0.455, 0));
+  /* 괴물이 던지는 돌덩이. 생김새는 달라도 무게는 모두 같아요 */
+  const ROCK = [];
+  function load(i) {
+    const k = i % 4; if (!ROCK[k]) { const g = new T.IcosahedronGeometry(0.3, 1), p = g.attributes.position, r = rnd(311 + k * 97), ph = [r() * 6, r() * 6, r() * 6]; for (let j = 0; j < p.count; j++) { const x = p.getX(j), y = p.getY(j), z = p.getZ(j), d = 1 + 0.2 * Math.sin(x * 9 + ph[0]) * Math.sin(y * 8 + ph[1]) + 0.13 * Math.sin(z * 13 + ph[2]); p.setXYZ(j, x * d * 1.08, y * d * 0.86, z * d); } const f = g.toNonIndexed(); f.computeVertexNormals(); ROCK[k] = f; }
+    const o = at(mesh(ROCK[k], k % 2 ? mats().rock2 : mats().rock), 0, 0.24, 0); o.rotation.y = i * 1.7; return grp(o);
   }
   window.PIECE = { make, pose, anchorOf, load, merge, mats, box, cyl, at, grp, mesh };
 })();
