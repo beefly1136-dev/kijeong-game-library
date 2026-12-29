@@ -152,6 +152,7 @@ body.flat #world{visibility:hidden}
  .lobby{grid-template-columns:1fr;justify-items:center;text-align:center;overflow:auto}.lobby .qr{width:44vw}.ask{top:2.7em;max-width:92vw}
  .node b{font-size:.8em}.node>i{font-size:1em}.node.cur>i{font-size:1.25em}.node.lock b{display:none}.notes ol{grid-template-columns:repeat(2,minmax(0,1fr))}.home h1{margin-top:5vh}
 }
+@media(max-aspect-ratio:1/1){.test.two .say{bottom:calc(var(--u)*9.4)}}
 @media(max-height:460px){.res{padding:.6em 1em .7em}.res .row{margin-top:.5em}.part img{height:3em}.say{bottom:calc(var(--u)*5)}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
