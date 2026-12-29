@@ -209,9 +209,23 @@ function paid() {
   const s = G.test, pay = 1000 + s.bonus + (s.clean ? 200 : 0), [x, y] = TEST; G.money += pay; G.served++; G.test = null; clearRun(); Fx.add('ring', x, y - 90, 1, { r: 170 }); Fx.add('rays', x, y - 90, 1, { r: 190 }); Fx.add('coin', x, y - 70, 10); Fx.add('star', x, y - 100, 14); shout(x - 30, y - 22, '+' + won(pay), '#128a80'); Snd.play('pay', { x }); Snd.play('coins', { x, wait: .25, v: .8 }); Snd.play('happy', { wait: .15, x });
   const e = document.createElement('div'); e.className = 'thanks'; e.innerHTML = `<div>${img(`char_${s.face}_happy`)}</div><p>${THANKS[s.face]}</p>`; stage.insertBefore(e, $('#fx')); setTimeout(() => e.remove(), 2300); later(() => Fx.add('heart', 1172, 300, 7), 200); for (let i = 0; i < 3; i++) Snd.play('voice' + (1 + i * 2 % 5), { rate: VOICE[s.face] * 1.12, wait: .3 + i * .13, x });
 }
+/* ── 소리 크기: 열려 있는 동안 게임은 멈춘다 ── */
+const mix = $('#mix'); let inMix = false;
+function mixer(open) {
+  if (open != null && open === mix.hidden) { mix.hidden = !open; $('#snd').setAttribute('aria-expanded', open); Snd.play('click'); }
+  const v = Snd.vol; $('#snd').classList.toggle('off', Snd.muted); mix.classList.toggle('off', v.off); $('#mute').textContent = Snd.muted ? '소리 켜기' : '모두 끄기';
+  mix.querySelectorAll('input').forEach(i => { const n = v[i.dataset.v]; i.value = n; i.style.setProperty('--n', n / 100); i.previousElementSibling.textContent = n || '끔'; });
+}
+mix.addEventListener('input', e => { Snd.set({ [e.target.dataset.v]: +e.target.value, off: false }); mixer(); });
+mix.addEventListener('change', e => e.target.dataset.v === 'sfx' && Snd.play('sort'));   // 놓으면 바뀐 크기로 들려준다
+$('#mute').addEventListener('click', () => { const v = Snd.vol; Snd.set(!Snd.muted ? { off: true } : v.music || v.sfx ? { off: false } : { off: false, music: 50, sfx: 60 }); mixer(); Snd.play('click'); });
+$('#mixok').addEventListener('click', () => mixer(false));
+addEventListener('pointerdown', e => { inMix = mix.contains(e.target); }, true);
+addEventListener('keydown', e => e.key === 'Escape' && !mix.hidden && mixer(false));
 stage.addEventListener('click', e => {
   if (e.clientX || e.clientY) move(e); const b = e.target.closest('[data-act]');
-  if (b?.id === 'snd') { const m = Snd.next(); b.dataset.level = Snd.level; b.setAttribute('aria-label', '소리: ' + m); b.lastElementChild.textContent = m; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); return Snd.play('click'); }
+  if (!mix.hidden) { if (!mix.contains(e.target) && !inMix) mixer(false); inMix = false; return; }
+  if (e.target.closest('#snd')) return mixer(true);
   if (!b) { if (G.hand) { G.hand = null; Snd.play('put'); sync(); } return; }
   if (layer.innerHTML ? !layer.contains(b) : !G.on) return; acts[b.dataset.act](b.dataset.id, b);
 });
@@ -221,7 +235,7 @@ stage.addEventListener('pointermove', move);
 /* ── 시간 ── */
 function tick(now) {
   const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now; Fx.step(dt);
-  if (G.on) {
+  if (G.on && mix.hidden) {
     G.t += dt; let dirty = false; const D = G.D.guests;
     while (G.next < D.length && D[G.next].at <= G.t) { G.line.push({ ...D[G.next], id: G.next++, wait: G.wait }); dirty = true; Snd.play('bell', { x: 1000 }); }
     // 할 일이 없으면 다음 손님을 일찍 부른다
@@ -249,7 +263,7 @@ function tick(now) {
 const files = ['shop', 'outdoor', 'ui_logo', 'ui_awning', 'ui_wood_bg', 'ui_coin', 'ui_book', 'ui_lock', 'ui_hammer', 'ui_spanner', 'ui_pliers', 'item_oil_up', 'item_oil_pour', 'char_hero_wave', 'char_hero_talk', 'char_hero_happy',
   ...Object.keys(PARTS).map(p => 'part_' + p), ...Object.keys(ITEMS).flatMap(k => [`item_${k}_rusty`, `item_${k}_broken`, `item_${k}_fixed`, 'run_' + k, 'cut_' + k]), ...['boy', 'girl', 'granny', 'uncle'].flatMap(f => ['worry', 'talk', 'blink', 'happy', 'upset'].map(m => `char_${f}_${m}`))];
 let n = 0; const hold = window.__img = files.map(f => { const i = new Image(); i.src = `img/${f}.webp`; return i; });
-$('#snd').dataset.level = Snd.level; $('#snd').lastElementChild.textContent = Snd.mode; $('#snd').setAttribute('aria-label', '소리: ' + Snd.mode); title(); sync();
+mixer(); title(); sync();
 Promise.all([document.fonts.load('20px Jua'), ...hold.map(i => i.decode().catch(() => { }).then(() => { $('#load i').style.transform = `scaleX(${++n / files.length})`; }))]).then(() => { $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 420); requestAnimationFrame(t => { last = t; tick(t); }); });
 window.__game = () => G; window.__sync = sync;
 }

@@ -24,7 +24,11 @@
   <img id="held" alt="">
   <div id="layer"></div>
   <div id="cut"></div>
-  <button id="snd" data-act="snd" data-level="0"><svg viewBox="0 0 34 34" fill="none" stroke="#7a431f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g class="n"><path d="M12 26V8l15-3v17"/><circle cx="8.5" cy="26" r="3.6" fill="#7a431f"/><circle cx="23.5" cy="22" r="3.6" fill="#7a431f"/></g><g class="w"><path d="M5 13h5l8-7v22l-8-7H5z" fill="#7a431f"/><path d="M23 12c2.5 3 2.500 7 0 10M27 8c5 5.500 5 12.500 0 18"/></g><g class="x"><path d="M5 13h5l8-7v22l-8-7H5z" fill="#7a431f"/><path d="M23 13l8 8M31 13l-8 8"/></g></svg><b></b></button>
+  <button id="snd" aria-label="소리 크기" aria-expanded="false"><svg viewBox="0 0 34 34" fill="none" stroke="#7a431f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h5l8-7v22l-8-7H5z" fill="#7a431f"/><path class="w" d="M23 12c2.5 3 2.500 7 0 10M27 8c5 5.500 5 12.500 0 18"/><path class="x" d="M23 13l8 8M31 13l-8 8"/></svg></button>
+  <section id="mix" role="dialog" aria-label="소리 크기" hidden><h3>소리 크기</h3>
+    <label>배경 음악<b></b><input type="range" min="0" max="100" step="5" data-v="music"></label>
+    <label>효과음<b></b><input type="range" min="0" max="100" step="5" data-v="sfx"></label>
+    <div><button class="btn sub" id="mute"></button><button class="btn go" id="mixok">닫기</button></div></section>
   <div id="load"><p>가게 문을 여는 중</p><div class="bar"><i></i></div></div>
 </main>
 <p id="turn">휴대전화를 가로로 돌리면 화면이 커져요</p>
