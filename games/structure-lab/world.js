@@ -2,7 +2,13 @@
 (function () {
   'use strict';
   const T = THREE, lin = c => new T.Color(c).convertSRGBToLinear(), got = {}, bar = {}, ld = new T.GLTFLoader();
-  const load = n => got[n] || (got[n] = new Promise((ok, no) => ld.load('world/' + n + '.glb', ok, e => { if (!e.total) return; bar[n] = e.loaded / e.total; const i = document.querySelector('.loadbar i'); if (i) i.style.width = 8 + 46 * ((bar.beaver || 0) + (bar.river || 0)) + '%'; }, no)).catch(e => { delete got[n]; throw e; }));
+  const SIZE = { beaver: 663776, river: 1148168 };
+  const show = () => { const i = document.querySelector('.loadbar i'); if (i) i.style.width = 8 + 46 * ((bar.beaver || 0) + (bar.river || 0)) + '%'; };
+  async function pull(n) {
+    const r = await fetch('world/' + n + '.glb'); if (!r.ok) throw new Error(n + ' ' + r.status); if (!SIZE[n] || !r.body) return r.arrayBuffer();
+    const rd = r.body.getReader(), l = []; let k = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; l.push(value); k += value.length; bar[n] = Math.min(1, k / SIZE[n]); show(); } return new Blob(l).arrayBuffer();
+  }
+  const load = n => got[n] || (got[n] = pull(n).then(b => new Promise((ok, no) => ld.parse(b, '', ok, no))).catch(e => { delete got[n]; throw e; }));
   const FILE = { wood: 'yard', stone: 'stone', han: 'han', river: 'river', town: 'town' };
 
   /* 구운 색은 sRGB로 담겨 있어 그릴 때만 되돌려요 */
