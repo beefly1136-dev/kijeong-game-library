@@ -302,7 +302,7 @@
   function openRank() { sel = Math.max(0, p.jobs.indexOf(p.job)); SND.play('build'); const m = { type: 'rank', t: 0, cur: -1 }; m.items = ['mech', 'arch', 'pilot', 'sig', 'bio'].map((j, i) => ({ j, keep: true, on() { if (touch && m.cur !== i) { m.cur = i; sel = i; SND.play('pop'); return; } menu = null; B.main = j; solved.rank = true; if (p.job !== j) { p.last = p.job; p.job = j; } startScene(j, () => { hint.go = 4; store(); }, true); } })); menu = m; }
   // ───── 마지막 그림 다섯 장 ─────
   const OUT = [{ x: 1900, who: [['seoyun', 1944, 0], ['daon', 1800, 0], ['moru', 1980, 0], ['narae', 1760, 0]] }, { x: WOOD + 1250, who: [['baekhan', WOOD + 1190, 0], ['saebom', WOOD + 1320, 0], ['bio', WOOD + 1360, 0]] }, { x: CITY + 2330, who: [['keeper', CITY + 1940, 0], ['narae', CITY + 2680, 0]] }, { x: 1600, who: [['moru', 1500, 0], ['bio', 1560, 0], ['sig', 1600, 0], ['baekhan', 1660, 0], ['daon', 1700, 0]] }, { x: EAST + 1300, who: [] }];
-  function startOutro() { told.fin = true; solved.fin = true; T0 = T0 || clock; clock = T0; outro = { i: 0, t: 0, x: p.x, y: p.y, camy }; p.hide = true; store(); SND.play('job'); }
+  function startOutro() { told.fin = true; solved.fin = true; T0 = clock; outro = { i: 0, t: 0, x: p.x, y: p.y, camy }; p.hide = true; store(); SND.play('job'); }
   function stepOutro(dt) {
     const o = outro, q = OUT[o.i]; o.t += dt; FX.step(dt); camx = clamp(q.x - vw / 2 + (o.t - 3) * 7, 0, WORLD - vw); camy = 0; if (o.i === 0 && Math.random() < .12) { const [x, y] = slotAt(Math.random() * 5 | 0); FX.add('ring', { x, y, r0: 4, r: 40, th: 6, pal: 'gold', life: .7 }); FX.sparks(x, y, 4, 'gold', 160); } for (const m of movers) { const [x, y] = m.at(now, solved); m.x = x; m.y = y; }
     if (o.i === 4) { p.hide = false; p.x = q.x - 150 + o.t * 46; p.y = 0; p.f = 1; p.vx = 200; p.run = false; p.air = false; p.t += dt; } if (o.t > 7) nextOut();
@@ -336,7 +336,7 @@
   }
   // ───── 앞으로 나아가기: 싸움터, 다리, 갈림길 ─────
   function stepStage(dt) {
-    clock += dt; if (!route) { if (p.y > 150) route = 'down'; else if (p.x > M0 + 220 && p.y <= 0) route = 'up'; }
+    if (!told.fin) clock += dt; if (!route) { if (p.y > 150) route = 'down'; else if (p.x > M0 + 220 && p.y <= 0) route = 'up'; }
     if (!fight) { const f = fights.find(f => !f.done && (f.west ? (f.id === 'king' ? step1 === 'hill' && ores.every(o => o.got) || step1 === 'king' : step1 === 'hill') && p.x < f.x : step1 === 'east' && p.x > f.x && (!f.need || solved[f.need]) && (!f.flat || p.x < f.x1 && Math.abs(p.y - f.y) < 30)) && (!f.route || p.x < f.x + 420 && Math.abs(p.y - f.y) < 90)); if (f && !queue.length) { fight = f; f.n = 0; f.t = 0; if (f.lock) SND.play('warn'); if (f.place) for (const [x, y, k, m] of f.place) spawn(k, m, x, y); } }
     if (fight && fight.flat && !p.air && !p.dead && Math.abs(p.y - fight.y) > 50) { fight = null; mobs = mobs.filter(m => m.dead); }   // 아래로 떨어지면 싸움을 풀어 다시 올라올 수 있게 해요
     if (fight) { const f = fight, live = mobs.filter(m => !m.dead).length; if (f.place) { if (!live || p.x > M1 - 10 || p.y > 100) end(f, !live); } else if (live <= (f.n < f.waves.length ? 1 : 0) && (f.t -= dt) <= 0 && !queue.length) { if (f.n < f.waves.length) { const w = f.waves[f.n++].slice().sort(() => Math.random() - .5), [L, R] = f.lock; f.t = .5; w.forEach(([k, m], i) => { let x = p.x + (i % 3 === 2 ? -1 : 1) * (110 + i * 38); if (x < L + 20 || x > R - 20) x = p.x - (x - p.x); if (k === 'king') x = L + 130; if (KIND[k].big) x = R - 130; spawn(k, m, clamp(x, L + 24 + i * 9, R - 24 - i * 9), f.y, L + 10, R - 10); }); } else end(f, true); } }
