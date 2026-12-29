@@ -19,6 +19,8 @@
     for (let i = 0; i < 46; i++) { g.globalAlpha = 0.08 + r() * 0.2; g.lineWidth = 0.6 + r() * 2.2; const y = r() * s, a = r() * 7; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s * 0.3, y + a, s * 0.6, y - a, s, y); g.stroke(); }
     g.globalAlpha = 1;
   };
+  /* 돌벽: 크기가 다른 돌을 줄눈으로 나눠요 */
+  const ashlar = (g, s, r) => { g.fillStyle = '#8f866f'; g.fillRect(0, 0, s, s); const n = 5, h = s / n; for (let j = 0; j < n; j++) { let x = -(j % 2) * s * 0.12; while (x < s) { const w = s * (0.2 + 0.05 * ((j * 7 + Math.round(x)) % 4)), v = 0.9 + r() * 0.2; g.fillStyle = `rgb(${200 * v | 0},${188 * v | 0},${162 * v | 0})`; g.fillRect(x + 2, j * h + 2, w - 4, h - 4); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(x + 2, j * h + 2, w - 4, 3); g.fillStyle = 'rgba(60,45,20,.18)'; g.fillRect(x + 2, j * h + h - 6, w - 4, 4); x += w; } } for (let i = 0; i < 500; i++) { g.globalAlpha = r() * 0.12; g.fillStyle = r() < 0.5 ? '#5d5238' : '#fff'; g.fillRect(r() * s, r() * s, 1 + r() * 3, 1 + r() * 3); } g.globalAlpha = 1; };
   let M = null;
   function mats() {
     if (M) return M;
@@ -27,6 +29,7 @@
     M = {
       stone: m({ map: tex(speck('#dccfb4', ['#a8977a', '#f4ead6', '#bba987', '#8f8068'], 900), 0.45) }),
       stone2: m({ map: tex(speck('#c9b48f', ['#9a8560', '#e4d3b1', '#87734f'], 900), 0.45) }),
+      wall: m({ map: tex(ashlar, 0.55) }),
       grey: m({ map: tex(speck('#b9bcbb', ['#8d9191', '#dadddc', '#9ea2a1'], 800), 0.4) }),
       wood: m({ map: tex(grain('#c98f52', '#7d4c1e'), 0.5), roughness: 0.7 }),
       wood2: m({ map: tex(grain('#e0b67c', '#a87333'), 0.5), roughness: 0.75 }),
@@ -126,7 +129,7 @@
     hcol: m => grp(at(cyl(0.27, 0.31, 2.2, m.red), 0, 1.1, 0), at(cyl(0.44, 0.5, 0.24, m.grey, 8), 0, 0.12, 0)),
     tie: (m, s) => box(s.w, 0.36, 0.26, m.green, 0.02), plate: (m, s) => grp(at(box(s.w, 0.2, 0.8, m.green, 0.02), 0, 0.06, 0), at(box(s.w - 0.6, 0.26, 0.3, m.red, 0.02), 0, -0.2, 0)),
     pierb: m => grp(box(1, 1.18, 1.8, m.grey, 0.07)), joint: m => prism([[-1.15, 0.02], [-0.5, -0.8], [0.5, -0.8], [1.15, 0.02]], 1.95, m.steel, 0.02),
-    bdeck: (m, s) => grp(strip(s.w, 0.3, 2.2, m.road), strip(s.w, 0.03, 0.08, m.line, 0.16), strip(s.w, 0.24, 0.1, m.steel2, 0.24, 1.05), strip(s.w, 0.24, 0.1, m.steel2, 0.24, -1.05)),
+    bdeck: (m, s) => grp(strip(s.w, 0.3, 2.2, m.road), strip(s.w, 0.03, 0.08, m.line, 0.16), strip(s.w, 0.24, 0.1, m.steel2, 0.24, 1.07), strip(s.w, 0.24, 0.1, m.steel2, 0.24, -1.07)),
     sdeck: (m, s) => grp(strip(s.w, 0.26, 2.0, m.road), strip(s.w, 0.03, 0.08, m.line, 0.14), strip(s.w, 0.3, 0.14, m.steel2, 0.02, 1.02), strip(s.w, 0.3, 0.14, m.steel2, 0.02, -1.02)),
     rib: (m, s) => { const [a, b] = [s.a, s.b], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, xs = Array.from({ length: 9 }, (_, i) => a[0] + (b[0] - a[0]) * i / 8), o = (dy) => xs.map(x => [x - mx, ribY(x) - my + dy]); const f = z => at(prism([...o(-0.34), ...o(0).reverse()], 0.42, m.steel, 0.025), 0, 0, z); return grp(f(0.75), f(-0.75), at(box(0.16, 0.2, 1.5, m.steel), 0, -0.15 + ribY(mx) - my, 0)); },
     post: (m, s) => grp(at(box(0.24, s.h, 0.24, m.steel2, 0.02), 0, 0, 0.75), at(box(0.24, s.h, 0.24, m.steel2, 0.02), 0, 0, -0.75)),
@@ -135,10 +138,11 @@
     cable: (m, s) => { const f = z => [tube(Array.from({ length: 13 }, (_, i) => { const x = -s.tx + 2 * s.tx * i / 12; return [x, s.sag + (s.ty - s.sag) * (x / s.tx) ** 2, z]; }), 0.075, m.iron), rod([s.tx, s.ty, z], [s.ax, s.ay + 0.25, z], 0.075, m.iron), rod([-s.tx, s.ty, z], [-s.ax, s.ay + 0.25, z], 0.075, m.iron)]; return grp(f(1.15), f(-1.15)); },
     hanger: (m, s) => grp(at(cyl(0.045, 0.045, s.h, m.iron, 8), 0, 0, 1.15), at(cyl(0.045, 0.045, s.h, m.iron, 8), 0, 0, -1.15), at(box(0.18, 0.16, 0.18, m.gold, 0.02), 0, -s.h / 2, 1.15), at(box(0.18, 0.16, 0.18, m.gold, 0.02), 0, -s.h / 2, -1.15)),
     stay: (m, s) => grp(rod([s.x, s.y0, 1.12], [0, s.y1, 1.2], 0.05, m.iron), rod([s.x, s.y0, -1.12], [0, s.y1, -1.2], 0.05, m.iron)),
-    bank: (m, s) => {
-      const g = grp(at(box(s.w, s.h + 1.2, 5.4, m.soil, 0.12), 0, (s.h - 1.2) / 2 - 0.02, 0), at(box(s.w + 0.1, 0.2, 5.6, m.grass, 0.08), 0, s.h - 0.1, 0));
-      if (s.seat) g.add(at(box(0.9, 0.9, 2.4, m.grey), s.seat * (s.w / 2 + 0.05), 0.42, 0));
-      [[-0.6, 1.95, 0.9], [0.5, -1.95, 1.15], [0.7, 2.1, 0.7]].forEach(([x, z, k]) => { const t = mesh(new T.IcosahedronGeometry(0.42 * k, 0), m.leaf); g.add(at(t, x, s.h + 0.62 * k, z), at(cyl(0.06, 0.08, 0.5 * k, m.wood, 6), x, s.h + 0.2 * k, z)); }); return g;
+    bank: (m, s) => {   // 돌로 쌓은 강둑과 풀밭까지 내려가는 길
+      const k = s.side || 1, w = s.w, h = s.h, L = 9, y = h - 2.02, g = grp(at(box(w, h + 1.2, 4.4, m.wall, 0.08), 0, (h - 1.2) / 2 - 0.1, 0), at(box(w + 0.16, 0.22, 4.6, m.stone2, 0.05), 0, h - 0.11, 0));
+      const slope = (z, mt, a, b) => { const o = prism([[0, a], [L, a - y], [L, a - y - 0.4], [0, b]], z, mt, 0.02); o.scale.x = k; return at(o, k * w / 2, h, 0); };
+      g.add(slope(4.3, m.wall, -0.03, -h - 0.6), slope(2.3, m.road, 0.015, -0.3), at(box(w + 0.18, 0.05, 2.3, m.road, 0.01), 0, h + 0.005, 0)); [-1, 1].forEach(z => { g.add(at(box(w + 0.18, 0.2, 0.16, m.stone, 0.03), 0, h + 0.07, z * 1.24)); [-0.36, 0.36].forEach(x => g.add(at(cyl(0.05, 0.05, 0.62, m.steel2, 8), x * w, h + 0.3, z * 2.0))); g.add(at(box(w * 0.94, 0.07, 0.07, m.steel, 0.02), 0, h + 0.5, z * 2.0)); });
+      if (s.seat) g.add(at(box(0.9, 0.9, 2.4, m.grey), s.seat * (w / 2 + 0.05), 0.42, 0)); return g;
     },
     abut: m => box(1.7, 1.2, 1.7, m.grey, 0.05),
     center: (m, s) => { const g = grp(prism([...arc(s.r, 0, Math.PI, 24)], 1.2, m.wood2, 0.01)); if (s.legs) g.add(at(box(0.22, s.legs, 0.22, m.wood), -1.2, -s.legs / 2, 0), at(box(0.22, s.legs, 0.22, m.wood), 1.2, -s.legs / 2, 0)); return g; }
@@ -161,25 +165,8 @@
   /* 여러 조각을 재질별로 한 덩어리로 합쳐 가볍게 그려요 */
   function merge(root) {
     root.updateMatrixWorld(true); const by = new Map();
-    root.traverse(o => { if (!o.isMesh) return; const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld); if (o.matrixWorld.determinant() < 0) ['position', 'normal', 'uv'].forEach(k => { const a = g.attributes[k]; if (!a) return; const n = a.itemSize, r = a.array; for (let i = 0; i < r.length; i += n * 3) for (let j = 0; j < n; j++) { const t = r[i + j]; r[i + j] = r[i + n + j]; r[i + n + j] = t; } }); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); });
+    root.traverse(o => { if (!o.isMesh) return; if (o.isInstancedMesh) { if (o.material === mats().tile2) for (let i = 0; i < o.count; i++) { const g = o.geometry.toNonIndexed(), m4 = new T.Matrix4(); o.getMatrixAt(i, m4); g.applyMatrix4(m4).applyMatrix4(o.matrixWorld); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); } return; } const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld); if (o.matrixWorld.determinant() < 0) ['position', 'normal', 'uv'].forEach(k => { const a = g.attributes[k]; if (!a) return; const n = a.itemSize, r = a.array; for (let i = 0; i < r.length; i += n * 3) for (let j = 0; j < n; j++) { const t = r[i + j]; r[i + j] = r[i + n + j]; r[i + n + j] = t; } }); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); });
     return [...by].map(([m, l]) => { const g = new T.BufferGeometry(); [['position', 3], ['normal', 3], ['uv', 2]].forEach(([k, n]) => { const len = l.reduce((s, q) => s + q.attributes.position.count, 0), a = new Float32Array(len * n); let at = 0; l.forEach(q => { if (q.attributes[k]) a.set(q.attributes[k].array, at); at += q.attributes.position.count * n; }); g.setAttribute(k, new T.BufferAttribute(a, n)); }); l.forEach(q => q.dispose()); return [g, m]; });
-  }
-  /* 안전모를 쓴 꼬마 해태. 예부터 건물을 지켜 준다는 상상 속 동물이에요 */
-  let H = null;
-  function mascot(hat) {
-    const lin = c => new T.Color(c).convertSRGBToLinear(), mt = (c, r) => new T.MeshStandardMaterial({ color: lin(c), roughness: r || 0.7 });
-    H = H || { skin: mt('#35a79c'), cream: mt('#fff1d8'), mane: mt('#f08a2c'), dark: mt('#20303a', 0.3), white: mt('#ffffff', 0.3), pink: mt('#f0705a') };
-    const ball = (r, m, x, y, z, sx, sy, sz) => { const o = mesh(r > 0.25 ? new T.SphereGeometry(r, 18, 13) : r > 0.09 ? new T.SphereGeometry(r, 11, 8) : new T.SphereGeometry(r, 9, 6), m); o.position.set(x, y, z); o.scale.set(sx || 1, sy || 1, sz || 1); return o; };
-    const body = grp(ball(0.36, H.skin, 0, 0.42, 0, 1, 1.05, 0.9), ball(0.28, H.cream, 0, 0.4, 0.13, 0.95, 1.05, 0.8), ball(0.13, H.skin, -0.2, 0.09, 0.08, 1, 0.75, 1.35), ball(0.13, H.skin, 0.2, 0.09, 0.08, 1, 0.75, 1.35), ball(0.13, H.mane, 0, 0.36, -0.38), ball(0.1, H.mane, 0, 0.52, -0.47), ball(0.07, H.mane, 0, 0.64, -0.46));
-    const eyes = [-1, 1].map(s => at(grp(ball(0.105, H.white, 0, 0, 0, 1, 1.15, 0.6), ball(0.058, H.dark, -s * 0.012, 0, 0.05, 1, 1.15, 0.6), ball(0.02, H.white, 0.018, 0.03, 0.088)), s * 0.155, 0.08, 0.31));
-    const head = at(grp(ball(0.4, H.skin, 0, 0, 0, 1.08, 0.95, 0.95), ball(0.21, H.cream, 0, -0.11, 0.27, 1.2, 0.75, 0.8), ball(0.065, H.dark, 0, -0.03, 0.44, 1.35, 0.8, 0.8), ball(0.05, H.pink, 0, -0.18, 0.42, 1.5, 0.8, 0.6), ...eyes,
-      ...[-1, 1].flatMap(s => [ball(0.11, H.skin, s * 0.36, 0.16, -0.02, 0.8, 1.1, 0.6), ...[0, 1, 2, 3].map(i => ball(0.125 - i * 0.006, H.mane, s * (0.42 - i * 0.035), 0.0 - i * 0.12, -0.06 - i * 0.04))])), 0, 1.02, 0.02);
-    if (hat === 'gat') { const k = mt('#20262b', 0.55), rope = mt('#d9432a'); head.add(at(cyl(0.72, 0.74, 0.03, k, 36), 0, 0.27, 0), at(cyl(0.27, 0.31, 0.42, k, 24), 0, 0.48, 0), at(cyl(0.315, 0.32, 0.06, rope, 24), 0, 0.32, 0)); }
-    else { const hm = mt(hat || '#f7f4ea', 0.35), dome = mesh(new T.SphereGeometry(0.37, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hm); dome.scale.set(1.04, 0.85, 1); head.add(at(grp(dome, at(cyl(0.45, 0.45, 0.04, hm, 28), 0, 0.01, 0.05), at(box(0.09, 0.07, 0.62, hm, 0.02), 0, 0.31, 0)), 0, 0.2, 0)); }
-    const arm = s => { const g = grp(ball(0.095, H.skin, 0, -0.13, 0, 1, 1.7, 1), ball(0.09, H.cream, 0, -0.29, 0.01)); g.position.set(s * 0.35, 0.6, 0.06); return g; }, L = arm(-1), R = arm(1), g = grp(body, head, L, R);
-    const weld = (o, skip) => { const keep = skip || [], p = o.position.clone(); keep.forEach(k => o.remove(k)); o.position.set(0, 0, 0); const l = merge(o); while (o.children.length) o.remove(o.children[0]); l.forEach(([geo, mt]) => { const q = mesh(geo, mt); q.receiveShadow = false; o.add(q); }); keep.forEach(k => o.add(k)); o.position.copy(p); };
-    eyes.forEach(e => { e.children.forEach(c => { c.castShadow = false; }); weld(e); }); weld(body); weld(head, eyes); weld(L); weld(R);
-    g.userData.parts = { body, head, L, R, eyes }; return g;
   }
   /* 가게에서 바꿀 수 있는 무게 모양. 무게는 모두 같아요 */
   const SKINS = {
@@ -194,5 +181,5 @@
     if (kind === '트럭') { const c = m.truck[i % 4], g = grp(at(box(0.5, 0.36, 0.5, c, 0.03), -0.13, 0.32, 0), at(box(0.26, 0.28, 0.48, m.steel2, 0.03), 0.28, 0.27, 0), at(box(0.04, 0.12, 0.38, m.glass, 0), 0.405, 0.32, 0)); [-0.24, 0.24].forEach(x => [-0.24, 0.24].forEach(z => { const w = cyl(0.1, 0.1, 0.08, m.iron, 12); w.rotation.x = Math.PI / 2; g.add(at(w, x, 0.1, z)); })); return g; }
     return grp(at(cyl(0.25, 0.27, 0.42, m.iron, 24), 0, 0.21, 0), at(cyl(0.272, 0.272, 0.12, m.brass, 24), 0, 0.22, 0), at(cyl(0.1, 0.13, 0.09, m.iron, 14), 0, 0.455, 0));
   }
-  window.PIECE = { make, pose, anchorOf, load, mascot, merge, mats, box, cyl, at, grp, mesh };
+  window.PIECE = { make, pose, anchorOf, load, merge, mats, box, cyl, at, grp, mesh };
 })();

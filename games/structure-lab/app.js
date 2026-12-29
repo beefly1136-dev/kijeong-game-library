@@ -7,13 +7,14 @@
   const icon = (n, label, act) => `<button class="icon" data-a="${act || n}" aria-label="${label}"><svg viewBox="0 0 24 24">${I[n]}</svg></button>`;
   const stars = n => `<span class="stars" aria-label="별 ${n}개">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
   const img = id => `assets/${id}.webp`;
-  let store = { best: {}, why: {}, town: {}, open: {}, fail: {}, coin: 0, own: { base: 1, white: 1 }, skin: 'base', hat: 'white' }; try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
+  let store = { best: {}, why: {}, town: {}, open: {}, fail: {}, coin: 0, own: { base: 1, yellow: 1 }, skin: 'base', hat: 'yellow' }; try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (_) {} };
 
   /* 무게 모양과 안전모. 모으는 재미일 뿐, 무게와 점수는 같아요 */
-  const SKIN = [['base', '기본', 0], ['melon', '수박', 30], ['gold', '금괴', 60], ['piano', '피아노', 90], ['elephant', '코끼리', 150]], HAT = [['white', '하양', 0, '#f7f4ea'], ['yellow', '노랑', 20, '#ffcf24'], ['blue', '파랑', 20, '#3b8ae6'], ['pink', '분홍', 40, '#ff7da6'], ['gat', '갓', 120, 'gat']];
+  const SKIN = [['base', '기본', 0], ['melon', '수박', 30], ['gold', '금괴', 60], ['piano', '피아노', 90], ['elephant', '코끼리', 150]], HAT = [['yellow', '노랑', 0, '#ffb80f'], ['white', '하양', 20, '#fbf8f0'], ['blue', '파랑', 20, '#3b8ae6'], ['pink', '분홍', 40, '#ff7da6'], ['gat', '갓', 120, 'gat']];
   const hatOf = () => (HAT.find(h => h[0] === store.hat) || HAT[0])[3], RANK = [[0, '견습'], [6, '목수'], [14, '반장'], [22, '소장'], [30, '명장']];
   const total = () => ROUNDS.reduce((n, r) => n + bestOf(r), 0), rankOf = n => RANK.filter(k => n >= k[0]).pop()[1];
+  Object.entries(store.town).forEach(([i, o]) => { if (!B[o.id] || !C.valid(B[o.id], o.placed)) delete store.town[i]; }); store.own.yellow = 1; if (!store.v2) { store.v2 = 1; if (store.hat === 'white') store.hat = 'yellow'; }
   ROUNDS.forEach(r => { if (store.town[r.i]) return; const id = r.ids.find(i => (store.best[i] || {}).stars > 1 && B[i].good && C.isReady(B[i], B[i].good)); if (id) store.town[r.i] = { id, placed: B[id].good }; });
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -24,7 +25,7 @@
 
   /* 화면 바꾸기 */
   function screen(html, a, o) {
-    epoch++; o = o || {}; document.body.classList.toggle('flat', !!o.flat); view.paused = !!o.flat; view.auto = !!o.auto; view.shift = o.shift === undefined ? 0 : o.shift; view.side = o.side || 0; view.tapOnly = !!o.tapOnly; view.enabled = !!o.edit; if (view.armed) view.arm(null); if (view.held) view.drop();
+    epoch++; o = o || {}; document.body.classList.toggle('flat', !!o.flat); view.paused = !!o.flat; view.auto = !!o.auto; view.shift = o.shift === undefined ? 0 : o.shift; view.fit = 1; view.side = o.side || 0; view.tapOnly = !!o.tapOnly; view.enabled = !!o.edit; if (view.armed) view.arm(null); if (view.held) view.drop();
     Object.assign(cbs, { place() {}, remove() {}, tap() {}, miss() {} }); keys = o.keys || null; acts = a || {}; ui.innerHTML = html; view.frame = null;
     MUS.play(o.mus || 'main'); MUS.fast(false); MUS.level(me ? 0 : o.lv === undefined ? 1 : o.lv); /* 대결 중인 학생 기기는 음악을 끄고, 선생님 화면에서만 나와요 */
     const root = ui.firstElementChild, t = root.querySelector('.tl') || root.querySelector('.bar') || root.querySelector('.tr'); if (t) { const b = document.createElement('button'); b.className = 'icon snd'; b.onclick = () => { SFX.toggle(); draw(); toast(['소리를 켰어요', '음악만 껐어요', '모두 껐어요'][SFX.mode()]); }; const draw = () => { b.innerHTML = `<svg viewBox="0 0 24 24">${I[['sound', 'nomus', 'mute'][SFX.mode()]]}</svg>`; b.setAttribute('aria-label', '소리 바꾸기'); }; draw(); t.appendChild(b); }
@@ -47,9 +48,10 @@
 
   /* ───────── 첫 화면 ───────── */
   const FULL = () => { const d = document; d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen && d.documentElement.requestFullscreen().catch(() => {}); };
+  let homeNo = 0;
   function home() {
-    const show = ['suspension', 'dapo', 'arch', 'gothic'], id = show[Math.floor(Math.random() * show.length)]; leaveNet(); me = null; view.hat = hatOf();
-    view.load(B[id], B[id].good); view.zoom = 1.12; Object.values(view.env).forEach(g => { if (g.userData.frame) g.visible = false; }); view.act('cheer', [2600, 'idle']);
+    const show = ['suspension', 'dapo', 'arch', 'gothic'], id = show[homeNo++ % show.length]; leaveNet(); me = null; view.hat = hatOf();
+    view.load(B[id], B[id].good); view.zoom = 1.12; Object.values(view.env).forEach(g => { if (g.userData.frame) g.visible = false; }); view.act('wave', [3200, 'idle']);
     screen(`<div class="scr home"><h1><em>버텨라!</em><span>구조물 실험실</span></h1><div class="tr"></div>
       <div class="row"><button class="btn" data-a="join">대결 참가</button><button class="btn main go" data-a="solo">${Object.keys(store.town).length ? '이어 하기' : '게임 시작'}</button><button class="btn" data-a="teach">선생님</button></div></div>`,
     { solo: () => wipe(() => rounds()), join: () => join(), teach }, { auto: true, shift: 0.1 });
@@ -84,10 +86,10 @@
   /* 가게 */
   let pics = null;
   function shop() {
-    if (!pics) { const a = View.snaps([...SKIN.map(k => [PIECE.load('추', 1, k[0]), 0.5]), ...HAT.map(h => [PIECE.mascot(h[3]), 0.35])]); pics = a; }
+    if (!pics) { const a = View.snaps([...SKIN.map(k => [PIECE.load('추', 1, k[0]), 0.5]), ...HAT.map(h => [WORLD.beaver(h[3]), 0.35])]); pics = a; }
     const item = (kind, l, off) => l.map(([k, n, c], i) => { const on = store[kind] === k, own = store.own[k]; return `<button class="ware ${on ? 'on' : own ? 'own' : store.coin < c ? 'poor' : ''}" data-a="${kind}" data-v="${k}"><img src="${pics[off + i]}" alt=""><b>${n}</b><span>${on ? '쓰는 중' : own ? '쓰기' : `<span class="coin"><i></i>${c}</span>`}</span></button>`; }).join('');
     const take = (kind, l) => k => { const c = l.find(q => q[0] === k)[2]; if (!store.own[k]) { if (store.coin < c) { SFX.no(); return toast('동전이 모자라요'); } store.coin -= c; store.own[k] = 1; SFX.good(); confetti(24); } store[kind] = k; view.hat = hatOf(); save(); shop(); };
-    screen(`<div class="scr pickpage shop"><div class="bar">${icon('back', '뒤로')}<h2>가게</h2><span class="chip">${coins()}</span></div><h3>올릴 무게</h3><div class="wares">${item('skin', SKIN, 0)}</div><h3>해태 모자</h3><div class="wares">${item('hat', HAT, SKIN.length)}</div></div>`, { back: () => rounds(), skin: take('skin', SKIN), hat: take('hat', HAT) }, { flat: true });
+    screen(`<div class="scr pickpage shop"><div class="bar">${icon('back', '뒤로')}<h2>가게</h2><span class="chip">${coins()}</span></div><h3>올릴 무게</h3><div class="wares">${item('skin', SKIN, 0)}</div><h3>비버 모자</h3><div class="wares">${item('hat', HAT, SKIN.length)}</div></div>`, { back: () => rounds(), skin: take('skin', SKIN), hat: take('hat', HAT) }, { flat: true });
   }
   function variants(r, done, back) {
     screen(`<div class="scr pickpage"><div class="bar">${icon('back', '뒤로')}<h2>하나를 고르세요</h2></div><div class="tiles c${r.ids.length}">${r.ids.map(i => tile('go', i, i, B[i].name, done ? '' : stars((store.best[i] || {}).stars || 0))).join('')}</div></div>`,
@@ -114,6 +116,8 @@
       <div class="side">${icon('undo', '되돌리기')}<button class="btn main" data-a="test">실험하기</button></div></div>${keep || ctx.count ? '' : `<div class="mission"><small>${ctx.no}판</small><b>${esc(b.name)}</b><span>${b.load} ${b.goal}개를 버텨라!</span></div>`}</div>`,
     { back: ctx.back, undo: () => { for (let i = order.length - 1; i >= 0; i--) if (view.placed[order[i]] && C.canRemove(b, view.placed, order[i])) { view.take(order[i]); order.splice(i, 1); break; } sync(); },
       test: () => { if (!C.isReady(b, view.placed)) { SFX.no(); return toast(b.mainMsg); } predict(id, ctx, { ...view.placed }); } }, { edit: true, shift: 0.5 });
+    /* 부재 상자에 구조물이 가리지 않게 낮은 화면에서는 조금 물러나요 */
+    const fit = () => { if (root.isConnected) { const h = innerHeight || 1; view.fit = Math.max(1, Math.min(1.45, 0.77 / Math.max(0.3, root.querySelector('.tray').getBoundingClientRect().top / h - 0.11))); } }; fit(); view.onSize = fit;
     if (ctx.tick) ctx.tick(); if (ctx.count) { ctx.count = false; count3(root, false); }
     const parts = [...root.querySelectorAll('.part')], mark = t => parts.forEach(p => p.classList.toggle('on', p.dataset.t === t));
     const sync = () => { parts.forEach(p => { const n = left(p.dataset.t); p.querySelector('i').textContent = n; p.classList.toggle('out', n < 1); }); root.querySelector('[data-a=test]').disabled = !Object.keys(view.placed).length; };
@@ -337,5 +341,6 @@
   }
 
   window.APP = { home, solo, rounds, shop, get store() { return store; }, lesson, play, get view() { return view; }, get room() { return room; }, get me() { return me; } };
-  if (params.get('room')) join(); else home();
+  const e0 = epoch, boot = () => { setTimeout(WORLD.rest, 2500); if (e0 !== epoch) return; if (params.get('room')) join(); else home(); };
+  Promise.race([Promise.all([WORLD.ready, WORLD.load('river')]).catch(() => {}), new Promise(r => setTimeout(r, 15000))]).then(boot);
 })();
