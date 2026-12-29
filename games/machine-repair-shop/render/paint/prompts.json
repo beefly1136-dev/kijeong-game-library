@@ -1,0 +1,98 @@
+{
+ "j1": [
+  {
+   "name": "s1",
+   "prompt": "Style: top-tier casual mobile tycoon game character art, polished 2D digital illustration, big-head cute proportions about 2.5 heads tall, clean tapered dark-brown linework, rich soft cel shading with warm rim light and glossy hair highlights, vivid warm palette, professional character designer quality. Five original characters standing side by side in a row, full body, evenly spaced, not overlapping, facing the viewer. From left to right: (1) the hero, a cheerful young repair-shop mechanic about 13 years old, messy brown hair, orange newsboy cap with round brass goggles on it, cream long-sleeve shirt, teal dungarees, small red neckerchief, brown boots, proudly holding a steel spanner; (2) a lively girl about 9 with auburn twin pigtails and coral ribbons, coral cardigan, white blouse with a yellow bow, navy pleated skirt, white socks and red shoes; (3) a kind Korean grandmother with a silver hair bun, round gold glasses, purple quilted vest over a knitted sweater, long skirt; (4) a middle-school boy with short black hair, blue hoodie with yellow stripes, grey joggers, sneakers, a bicycle helmet under his arm; (5) a friendly sturdy farmer uncle with a thick moustache, straw hat, green work shirt, towel around his neck, rubber boots. Each has a distinct silhouette, height and personality. Appealing, charming faces with clear readable expressions, anatomically correct hands with five fingers. Plain flat very light cream background, soft contact shadow, no text, no logo, no frame. ",
+   "w": 1280,
+   "h": 720,
+   "seed": 3
+  },
+  {
+   "name": "s2",
+   "prompt": "Style: premium stylised 3D animated feature film character render, about 3 heads tall, expressive large eyes, detailed fabric weave, stitched denim, individually groomed soft hair, subtle subsurface skin, soft cinematic studio lighting, extremely appealing, physically based render, not clay, not plastic. Five original characters standing side by side in a row, full body, evenly spaced, not overlapping, facing the viewer. From left to right: (1) the hero, a cheerful young repair-shop mechanic about 13 years old, messy brown hair, orange newsboy cap with round brass goggles on it, cream long-sleeve shirt, teal dungarees, small red neckerchief, brown boots, proudly holding a steel spanner; (2) a lively girl about 9 with auburn twin pigtails and coral ribbons, coral cardigan, white blouse with a yellow bow, navy pleated skirt, white socks and red shoes; (3) a kind Korean grandmother with a silver hair bun, round gold glasses, purple quilted vest over a knitted sweater, long skirt; (4) a middle-school boy with short black hair, blue hoodie with yellow stripes, grey joggers, sneakers, a bicycle helmet under his arm; (5) a friendly sturdy farmer uncle with a thick moustache, straw hat, green work shirt, towel around his neck, rubber boots. Each has a distinct silhouette, height and personality. Appealing, charming faces with clear readable expressions, anatomically correct hands with five fingers. Plain flat very light cream background, soft contact shadow, no text, no logo, no frame. ",
+   "w": 1280,
+   "h": 720,
+   "seed": 3
+  },
+  {
+   "name": "s3",
+   "prompt": "Style: modern high-end remake of a mid-2000s Korean flash cooking-shop game, super-deformed 2-heads-tall chibi, bold confident dark outlines, simple charming faces with big sparkling eyes and rosy cheeks, flat bright candy colours with crisp two-tone shading, sticker-like clarity readable at small size. Five original characters standing side by side in a row, full body, evenly spaced, not overlapping, facing the viewer. From left to right: (1) the hero, a cheerful young repair-shop mechanic about 13 years old, messy brown hair, orange newsboy cap with round brass goggles on it, cream long-sleeve shirt, teal dungarees, small red neckerchief, brown boots, proudly holding a steel spanner; (2) a lively girl about 9 with auburn twin pigtails and coral ribbons, coral cardigan, white blouse with a yellow bow, navy pleated skirt, white socks and red shoes; (3) a kind Korean grandmother with a silver hair bun, round gold glasses, purple quilted vest over a knitted sweater, long skirt; (4) a middle-school boy with short black hair, blue hoodie with yellow stripes, grey joggers, sneakers, a bicycle helmet under his arm; (5) a friendly sturdy farmer uncle with a thick moustache, straw hat, green work shirt, towel around his neck, rubber boots. Each has a distinct silhouette, height and personality. Appealing, charming faces with clear readable expressions, anatomically correct hands with five fingers. Plain flat very light cream background, soft contact shadow, no text, no logo, no frame. ",
+   "w": 1280,
+   "h": 720,
+   "seed": 3
+  }
+ ],
+ "j2": [
+  {
+   "name": "s4",
+   "prompt": "Style: premium stylised 3D animated feature film character render of adorable chibi characters, exactly 2.5 heads tall with large round heads, short small bodies and small hands, huge sparkling expressive eyes, tiny nose, soft rosy cheeks, detailed knitted and stitched fabric, individually groomed glossy soft hair, soft studio lighting with warm rim light, collectible-quality, extremely cute and appealing, not clay. Five original characters standing side by side in a row, full body, evenly spaced, not overlapping, facing the viewer. From left to right: (1) the hero, a cheerful young repair-shop mechanic about 13 years old, messy brown hair, orange newsboy cap with round brass goggles on it, cream long-sleeve shirt under teal denim dungarees, small red neckerchief, brown boots, proudly holding a steel spanner; (2) a lively girl about 9 with auburn twin pigtails and coral ribbons, coral cardigan, white blouse with a yellow bow, navy pleated skirt, white socks and red shoes; (3) a kind Korean grandmother with a silver hair bun, round gold glasses, purple quilted vest over a knitted sweater, long skirt; (4) a middle-school boy with short black hair, blue hoodie with yellow stripes, grey joggers, sneakers, hands in his hoodie pocket; (5) a friendly sturdy farmer uncle with a thick moustache, straw hat, green work shirt, towel around his neck, rubber boots. Each has a distinct silhouette, height and personality. Appealing, charming faces with clear readable expressions, anatomically correct hands with five fingers. Plain flat very light cream background, soft contact shadow, no text, no logo, no frame. ",
+   "w": 1280,
+   "h": 720,
+   "seed": 5
+  },
+  {
+   "name": "bg1",
+   "prompt": "Repaint this game background as a premium, highly detailed stylised 3D animated film environment of a cosy Korean neighbourhood machine repair workshop. Keep the exact same camera and the exact same position and size of every object: wooden two-by-two part shelf with four empty cubbies at the upper left, tool pegboard in the middle, serving window with red and white striped awning at the upper right showing the sunny village street, green cutting mat with four round steel plates at the lower left, round red-rimmed test turntable at the lower right, blue toolbox. Richly textured aged wood, brushed steel reflections, warm afternoon sunlight with soft volumetric rays, gentle depth, tiny charming details. No people, no text.",
+   "w": 1280,
+   "h": 800,
+   "seed": 2,
+   "refs": [
+    "shop_ref.png"
+   ]
+  }
+ ],
+ "j3": [
+  {
+   "name": "b4g",
+   "prompt": "The same little girl from the reference image, identical face, hair, clothes and identical art style. Waist-up portrait, centred, whole head and hair visible with margin, facing the viewer, worried pleading expression with raised inner eyebrows and slightly open mouth as if explaining a problem, both hands held together in front of the chest. Solid flat pure green (#00ff00) background, no shadow on the background, no text.",
+   "w": 640,
+   "h": 704,
+   "seed": 4,
+   "refs": [
+    "r4g.png"
+   ]
+  },
+  {
+   "name": "b3g",
+   "prompt": "The same little girl from the reference image, identical face, hair, clothes and identical art style. Waist-up portrait, centred, whole head and hair visible with margin, facing the viewer, worried pleading expression with raised inner eyebrows and slightly open mouth as if explaining a problem, both hands held together in front of the chest. Solid flat pure green (#00ff00) background, no shadow on the background, no text.",
+   "w": 640,
+   "h": 704,
+   "seed": 4,
+   "refs": [
+    "r3g.png"
+   ]
+  },
+  {
+   "name": "b1g",
+   "prompt": "The same little girl from the reference image, identical face, hair, clothes and identical art style. Waist-up portrait, centred, whole head and hair visible with margin, facing the viewer, worried pleading expression with raised inner eyebrows and slightly open mouth as if explaining a problem, both hands held together in front of the chest. Solid flat pure green (#00ff00) background, no shadow on the background, no text.",
+   "w": 640,
+   "h": 704,
+   "seed": 4,
+   "refs": [
+    "r1g.png"
+   ]
+  },
+  {
+   "name": "b4o",
+   "prompt": "The same grandmother from the reference image, identical face, hair, clothes and identical art style. Waist-up portrait, centred, whole head and hair visible with margin, facing the viewer, worried puzzled expression with raised inner eyebrows, one hand on her cheek. Solid flat pure green (#00ff00) background, no shadow on the background, no text.",
+   "w": 640,
+   "h": 704,
+   "seed": 4,
+   "refs": [
+    "r4o.png"
+   ]
+  }
+ ],
+ "j4": [
+  {
+   "name": "bg2",
+   "prompt": "Repaint this game background as a bright, cheerful, premium stylised 3D animated film environment of a cosy neighbourhood repair workshop on a sunny morning. Keep the exact same camera and the exact same position and size of every object. Bright cream plaster wall, warm honey-coloured polished wood, vivid saturated colours, clean brushed steel plates, evenly lit high-key soft daylight without dark shadows, crisp highlights, blue sky with a cute village street outside the window. No people, no text.",
+   "w": 1280,
+   "h": 800,
+   "seed": 6,
+   "refs": [
+    "bg1.png"
+   ]
+  }
+ ]
+}
