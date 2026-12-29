@@ -23,7 +23,7 @@
       Object.assign(demo('<div id="fx" class="fbig"></div>'), { say: '앞 화면에 국기 열 개가 지나갑니다. 같은 순서로 두 번 나옵니다.', v: 'b1', go(T, on) { let k = 0; const f = () => { const e = T.$('#fx'); if (!on() || !e) return; e.innerHTML = F(S0[k++ % S0.length], 'in'); T.S.play('tick'); setTimeout(f, 900); }; f(); } }),
       Object.assign(demo(`<div class="fgrid sm5">${S0.slice(0, 10).map((i, k) => `<div class="${[1, 4, 7].includes(k) ? 'ok' : ''}">${Flags.svg(i)}</div>`).join('')}</div>`), { say: '기기에 국기 스물다섯 개가 나옵니다. 그 가운데 방금 본 것은 다섯 개입니다. 그것을 고르세요.', v: 'b2' }),
       Object.assign(demo('<div class="hs3"><div class="plq2"><span>한 개</span><b>3</b></div><div class="plq2"><span>세 개</span><b>9</b></div><div class="plq2"><span>다섯 개</span><b>20</b></div></div>'), { say: '하나 맞힐 때마다 3코인. 다섯 개를 모두 맞히면 20코인입니다.', v: 'b3' }),
-      Object.assign(demo(`<div class="pair">${F(byName('이탈리아'))}${F(byName('프랑스'))}</div>`), { say: '세로 줄 세 개. 이 가운데 어느 쪽이 이탈리아일까요?', v: 'b4', ask: ['왼쪽', '오른쪽'], ok: 0 }),
+      Object.assign(demo(`<div class="pair">${F(byName('이탈리아'))}${F(byName('프랑스'))}</div>`), { say: '세로 줄이 세 개인 국기입니다. 어느 쪽이 이탈리아 국기일까요?', v: 'b4', ask: ['왼쪽', '오른쪽'], ok: 0 }),
       { say: '왼쪽입니다. 닮은 국기가 많습니다. 색의 순서까지 보아야 합니다.', v: 'b5', recap: true, img: D.pic('flags') }
     ],
     dur: G => G.phase === 'show' ? X0 + pace(G) * 10 * REP + 400 : 14000,

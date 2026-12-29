@@ -38,7 +38,7 @@
   DP.add({
     id: 'cube', name: '큐브 세기', line: '보이지 않는 큐브까지 세어라', min: 1, max: 8, kind: 'race',
     opts: [{ k: 'lv', t: '난이도', v: LV, d: 1 }, { k: 'mode', t: '승리 방식', v: MODES, d: 'single', many: true }],
-    rules: [['센다', '큐브가 모두 몇 개인지 센다. 더미는 천천히 저절로 돌아간다'], ['숨은 큐브', '보이지 않는 곳도 바닥까지 채워져 있다. 속이 빈 곳은 없다'], ['오답', '틀리면 20초 동안 답을 낼 수 없다. 혼자 할 때는 20초가 더해지고 세 번 틀리면 끝난다'], ['순위', '먼저 맞힌 순서대로 앞선다']],
+    rules: [['세기', '큐브가 모두 몇 개인지 센다. 더미는 천천히 저절로 돌아간다'], ['숨은 큐브', '보이지 않는 곳에도 바닥까지 큐브가 채워져 있다. 속이 빈 곳은 없다'], ['틀리면', '20초 동안 답을 낼 수 없다. 혼자 할 때는 기록에 20초가 더해지고, 세 번 틀리면 끝난다'], ['순위', '먼저 맞힌 사람이 앞선다']],
     play: T => race(T, { make: () => Cubes.gen([5, 7, 10][T.o.lv], T.rnd), ok: (q, a) => a === q.count, right: q => q.count, ms: [10, 20, 99][T.o.lv] * MIN, think: [[35e3, 100e3], [80e3, 240e3], [180e3, 600e3]][T.o.lv], lock: 20000, pen: 20000, max: 3, sudden: 60000 }),
     seat, view: (T, i) => base(T, i, { q: { n: T.S.q.n, h: T.S.q.h }, count: T.S.open ? T.S.q.count : null }),
     draw(U) {
@@ -62,7 +62,7 @@
   DP.add({
     id: 'rect', name: '네모세기', line: '합이 맞는 네모를 모두 찾아라', min: 1, max: 8, kind: 'race',
     opts: [{ k: 'count', t: '문제 수', v: [[5, '5문제'], [7, '7문제'], [10, '10문제']], d: 5 }, { k: 'ms', t: '한 문제 시간', v: mins([3, 5, 7]), d: 5 }, { k: 'lv', t: '난이도', v: LV, d: 1 }],
-    rules: [['네모', '판에서 그릴 수 있는 직사각형 가운데, 안에 든 숫자의 합이 목표에 맞는 것이 몇 개인지 센다'], ['한 칸도 네모', '숫자가 있는 한 칸도 네모다. 빈칸은 0으로 센다'], ['한 번뿐인 답', '문제마다 답은 한 번만 낼 수 있다'], ['순위', '많이 맞힌 사람이 이긴다. 같으면 재대결에서 먼저 맞힌 사람이 앞선다']],
+    rules: [['찾기', '판 위에 그릴 수 있는 네모 가운데, 안에 든 숫자를 모두 더한 값이 목표 숫자와 같은 것을 찾는다. 그런 네모가 몇 개인지 센다'], ['한 칸도 네모', '숫자가 있는 한 칸도 네모다. 빈칸은 0으로 센다'], ['답은 한 번', '문제마다 답은 한 번만 낼 수 있다'], ['순위', '많이 맞힌 사람이 이긴다. 맞힌 수가 같으면 다시 겨루어 먼저 맞힌 사람이 앞선다']],
     * play(T) {
       const S = T.S, N = T.n; S.pt = Array(N).fill(0); S.t = 0; S.round = 0;
       const one = function* (who, tie) { Object.assign(S, { q: makeRect(T.o.lv, T.rnd, S.round), open: false, got: {}, who, tie }); S.round++; const order = []; yield T.ask({ k: 'solve', who, ms: T.o.ms * MIN, quiet: true, think: [45e3, 130e3], ok: (i, a) => Number.isInteger(a) && a >= 0 && a < 1000, bot: () => T.rnd() < .7 ? S.q.hit.length : S.q.hit.length + 1 + T.int(2), on: (i, a) => { S.got[i] = a; if (a === S.q.hit.length) { order.push(i); if (tie) return 'end'; } return 'done'; } }); S.open = true; return order; };
@@ -135,7 +135,7 @@
   DP.add({
     id: 'symmetry', name: '대칭 퍼즐', line: '돌리되, 뒤집지는 마라', min: 1, max: 8, kind: 'race',
     opts: [{ k: 'fig', t: '도형 개수', v: [[1, '1개'], [3, '3개'], [5, '5개']], d: 3 }, { k: 'ms', t: '제한 시간', v: mins([10, 20, 30]), d: 20 }, { k: 'lv', t: '난이도', v: [[3, '섞기'], ...LV], d: 3 }, { k: 'mode', t: '승리 방식', v: MODES.slice(0, 2), d: 'single', many: true }],
-    rules: [['맞춘다', '같은 색 조각을 모두 써서 한 덩어리로 붙인다'], ['대칭', '접었을 때 양쪽이 정확히 겹치는 모양이어야 한다. 접는 방향은 자유다'], ['돌리기만', '조각 둘레의 고리를 잡고 돌리면 돌아간다. 뒤집을 수는 없다'], ['오답', '틀리면 20초 동안 다시 낼 수 없다. 혼자 할 때는 20초가 더해진다']],
+    rules: [['붙이기', '같은 색 조각을 모두 써서 한 덩어리로 붙인다'], ['대칭', '만든 모양을 반으로 접었을 때 양쪽이 정확히 겹쳐야 한다. 어느 방향으로 접어도 된다'], ['돌리기', '조각 둘레의 고리를 잡고 돌린다. 조각을 뒤집을 수는 없다'], ['틀리면', '20초 동안 다시 낼 수 없다. 혼자 할 때는 기록에 20초가 더해진다']],
     play: T => race(T, { make: () => range(T.o.fig, i => Sym.gen(T.o.lv === 3 ? Math.min(2, Math.round(i * 2 / Math.max(1, T.o.fig - 1))) : T.o.lv, T.rnd)), ok: (qs, a) => Array.isArray(a) && a.length === qs.length && qs.every((q, i) => Sym.check(q, a[i])), right: qs => qs.map(q => q.at), ms: T.o.ms * MIN, think: [60e3 * T.o.fig, 170e3 * T.o.fig], lock: 20000, pen: 20000, max: 0, sudden: 120000 }),
     seat, view: (T, i) => base(T, i, { q: T.S.q.map(q => T.S.open ? { p: q.p, at: q.at } : { p: q.p }) }),
     draw(U) { const v = U.v, u = U.ui; const h = symDraw(U, v.q, { sol: v.open }), all = !v.open && v.q.map((q, i) => symUI.get(u, i, q)), full = all && all.every(p => p.every(Boolean)); return h + (v.open ? '<p class="hint">이렇게 놓으면 대칭이 됩니다.</p>' : after(U) || (U.me < 0 ? '' : send(U, all, '완성했습니다', !full))); },
@@ -196,7 +196,7 @@
   DP.add({
     id: 'code', name: '비밀코드', line: '조건을 모두 만족하는 네 글자', min: 1, max: 4, kind: 'race',
     opts: [{ k: 'lv', t: '난이도', v: [[4, '단계별'], [3, '무작위'], ...LV], d: 4 }, { k: 'win', t: '승리 조건', v: [['order', '선착순 점수'], ['first', '선승제']], d: 'order', many: true }, { k: 'rounds', t: '라운드', v: [[3, '3라운드'], [5, '5라운드'], [7, '7라운드']], d: 3 }, { k: 'ms', t: '풀이 시간', v: mins([5, 10]), d: 10 }],
-    rules: [['카드 26장', 'A는 1, B는 2, Z는 26이다. 카드마다 색과 모양이 있다'], ['코드', '알파벳 순서로 놓인 네 글자다. 모든 조건에 맞는 코드는 하나뿐이다'], ['버저', '먼저 누른 사람만 10초 안에 답할 수 있다. 틀리면 이번 문제에는 다시 답할 수 없다'], ['점수', '맞힌 순서대로 점수를 받는다']],
+    rules: [['카드 26장', 'A는 1, B는 2, Z는 26이다. 카드마다 색과 모양이 있다'], ['코드', '조건을 모두 만족하는 네 글자를 찾아 알파벳 순서로 놓는다. 모든 조건에 맞는 답은 하나뿐이다'], ['버저', '버저를 먼저 누른 사람만 10초 안에 답할 수 있다. 틀리면 이번 문제에는 다시 답할 수 없다'], ['점수', '먼저 맞힐수록 점수를 많이 얻는다']],
     * play(T) {
       const S = T.S, N = T.n, solo = N === 1, lvOf = r => T.o.lv === 4 ? Math.min(2, Math.round(r * 2 / Math.max(1, T.o.rounds - 1))) : T.o.lv === 3 ? T.int(3) : T.o.lv; S.pt = Array(N).fill(0); S.pen = 0; const target = Math.ceil(T.o.rounds / 2) + (T.o.rounds > 3 ? 0 : 0);
       for (let r = 0; r < (solo ? 1 : T.o.rounds); r++) {
@@ -228,7 +228,7 @@
   DP.add({
     id: 'flags', name: '만국기', line: '스쳐 간 국기를 기억하라', min: 1, max: 4, kind: 'race',
     opts: [{ k: 'rounds', t: '라운드', v: [[3, '3라운드'], [5, '5라운드']], d: 3, many: true }, { k: 'lv', t: '난이도', v: [[4, '단계별'], ...LV], d: 4 }],
-    rules: [['본다', '국기 10개가 1초씩 지나간다. 같은 순서로 세 번 반복된다'], ['찾는다', '국기 25개 가운데 방금 본 것 5개를 60초 안에 고른다'], ['점수', '맞힌 국기 하나에 1점이다'], ['혼자 할 때', '목숨 5개로 시작한다. 하나 놓칠 때마다 목숨을 하나 잃는다']],
+    rules: [['보기', '국기 10개가 1초씩 지나간다. 같은 순서로 세 번 반복된다'], ['찾기', '국기 25개 가운데 방금 본 것 5개를 60초 안에 고른다'], ['점수', '맞힌 국기 하나에 1점을 얻는다'], ['혼자 할 때', '목숨 5개로 시작한다. 국기 하나를 놓칠 때마다 목숨을 하나 잃는다']],
     * play(T) {
       const S = T.S, N = T.n, solo = N === 1; Object.assign(S, { pt: Array(N).fill(0), life: 5, used: [], round: 0, q: null, pick: {} });
       for (let r = 0; solo ? S.life > 0 && r < 40 : r < T.o.rounds; r++) {

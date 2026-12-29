@@ -21,6 +21,7 @@
     for (const n of [...a.childNodes]) if (!used.has(n)) n.remove();
   }
   const morph = (el, h) => { if (!el || el._h === h) return false; el._h = h; const t = el.cloneNode(false); t.innerHTML = h; sync(el, t); return true; };
+  const BOOK = [['스트레이트 플러시', '무늬가 모두 같고, 숫자가 차례로 이어진 다섯 장', [[9, 0], [8, 0], [7, 0], [6, 0], [5, 0]], 5], ['포카드', '같은 숫자 네 장', [[12, 0], [12, 1], [12, 2], [12, 3], [4, 0]], 4], ['풀 하우스', '같은 숫자 세 장과, 다른 같은 숫자 두 장', [[10, 0], [10, 1], [10, 3], [6, 2], [6, 0]], 5], ['플러시', '무늬가 모두 같은 다섯 장', [[14, 1], [11, 1], [8, 1], [6, 1], [3, 1]], 5], ['스트레이트', '숫자가 차례로 이어진 다섯 장', [[8, 1], [7, 0], [6, 3], [5, 2], [4, 0]], 5], ['트리플', '같은 숫자 세 장', [[7, 0], [7, 1], [7, 2], [13, 3], [2, 0]], 3], ['투 페어', '같은 숫자 두 장이 두 쌍', [[13, 1], [13, 0], [9, 3], [9, 2], [5, 0]], 4], ['원 페어', '같은 숫자 두 장이 한 쌍', [[14, 0], [14, 2], [10, 3], [6, 1], [3, 0]], 2], ['하이 카드', '위의 조합이 하나도 없을 때. 가장 높은 숫자로 견준다', [[14, 3], [11, 1], [8, 0], [5, 2], [3, 3]], 1]];
   root.K = {
     morph,
     /* 게임마다 다른 천의 색 */
@@ -34,6 +35,8 @@
     pad: f => `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button data-ui="${f}" data-v="${n}">${n}</button>`).join('')}<button class="w" data-ui="${f}" data-v="<">지우기</button></div>`,
     step: (t, v, m, p) => `<div class="step"><span>${t}</span><button class="sq" data-ui="inc" data-v="${m}" aria-label="${t} 줄이기">−</button><b>${v}</b><button class="sq" data-ui="inc" data-v="${p}" aria-label="${t} 늘리기">+</button></div>`,
     cd: (t, c) => `<i class="cd ${c || ''}">${t}</i>`,
+    /* 포커 족보. 높은 조합부터 예시 카드와 함께 보인다. 조합을 이루는 카드는 밝고 나머지는 어둡다. [이름, 설명, 카드, 조합을 이루는 장수] */
+    book: open => `<div class="book"><button data-ui="book" aria-expanded="${!!open}">족보 ${open ? '접기' : '펼치기'}</button>${open ? `<ol>${BOOK.map(([n, d, c, k], i) => `<li><b>${i + 1}</b><div><strong>${n}</strong><span>${d}</span></div><p>${c.map((x, j) => root.K.play(x).replace('class="cd', `class="${j < k ? '' : 'no '}cd`)).join('')}</p></li>`).join('')}</ol>` : ''}</div>`,
     play: c => `<i class="cd play ${c[1] === 1 || c[1] === 2 ? 'red' : ''}"><b>${RK[c[0]] || c[0]}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SUIT[c[1]]}"/></svg></i>`,
     pig: () => '<svg viewBox="0 0 88 66" aria-hidden="true"><ellipse cx="42" cy="61" rx="32" ry="4" fill="#0007"/><path class="b" d="M15 31C15 17 28 9 43 9c7 0 13 2 18 5 2-4 6-7 11-7-1 4-1 8-2 12 2 3 4 6 5 9h5c2 0 3 1 3 3v8c0 2-1 3-3 3h-5c-2 4-5 7-9 9l-1 9H53l-1-6c-6 1-13 1-19 0l-1 6H20l-1-10C16 47 14 40 15 31z"/><path class="hi" d="M22 27c3-9 13-13 22-13 5 0 9 1 13 3-12-1-27 0-35 10z"/><path class="tl" d="M15 30c-6 0-9-4-7-8 2-3 6-1 4 2"/><path class="sl" d="M35 13.500c6-1.500 12-1.500 18 0v3c-6-1.500-12-1.500-18 0z"/><circle class="sl" cx="67" cy="27" r="2.300"/><circle class="sl" cx="79" cy="33" r="1.300"/><circle class="sl" cx="79" cy="38" r="1.300"/></svg>'
   };
