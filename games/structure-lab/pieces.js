@@ -158,10 +158,41 @@
   const BASE_H = { roof: 1, gongpo: 0.6, minigong: 0.6, gable: 2, round: 1.4, pointed: 1.8, flying: 0.2, anchor: 0.3 };
   function anchorOf(slot, type) { if (slot.at) return slot.at; const q = pose(slot, type).p; q[1] += type === 'tower' || type === 'buttress' ? slot.s.h / 2 : BASE_H[type] || 0; if (type === 'flying') q[0] -= slot.flip * 1.1; return q; }
 
-  function load(kind, i) {
-    const m = mats();
+  /* 여러 조각을 재질별로 한 덩어리로 합쳐 가볍게 그려요 */
+  function merge(root) {
+    root.updateMatrixWorld(true); const by = new Map();
+    root.traverse(o => { if (!o.isMesh) return; const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld); if (o.matrixWorld.determinant() < 0) ['position', 'normal', 'uv'].forEach(k => { const a = g.attributes[k]; if (!a) return; const n = a.itemSize, r = a.array; for (let i = 0; i < r.length; i += n * 3) for (let j = 0; j < n; j++) { const t = r[i + j]; r[i + j] = r[i + n + j]; r[i + n + j] = t; } }); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); });
+    return [...by].map(([m, l]) => { const g = new T.BufferGeometry(); [['position', 3], ['normal', 3], ['uv', 2]].forEach(([k, n]) => { const len = l.reduce((s, q) => s + q.attributes.position.count, 0), a = new Float32Array(len * n); let at = 0; l.forEach(q => { if (q.attributes[k]) a.set(q.attributes[k].array, at); at += q.attributes.position.count * n; }); g.setAttribute(k, new T.BufferAttribute(a, n)); }); l.forEach(q => q.dispose()); return [g, m]; });
+  }
+  /* 안전모를 쓴 꼬마 해태. 예부터 건물을 지켜 준다는 상상 속 동물이에요 */
+  let H = null;
+  function mascot(hat) {
+    const lin = c => new T.Color(c).convertSRGBToLinear(), mt = (c, r) => new T.MeshStandardMaterial({ color: lin(c), roughness: r || 0.7 });
+    H = H || { skin: mt('#35a79c'), cream: mt('#fff1d8'), mane: mt('#f08a2c'), dark: mt('#20303a', 0.3), white: mt('#ffffff', 0.3), pink: mt('#f0705a') };
+    const ball = (r, m, x, y, z, sx, sy, sz) => { const o = mesh(r > 0.25 ? new T.SphereGeometry(r, 18, 13) : r > 0.09 ? new T.SphereGeometry(r, 11, 8) : new T.SphereGeometry(r, 9, 6), m); o.position.set(x, y, z); o.scale.set(sx || 1, sy || 1, sz || 1); return o; };
+    const body = grp(ball(0.36, H.skin, 0, 0.42, 0, 1, 1.05, 0.9), ball(0.28, H.cream, 0, 0.4, 0.13, 0.95, 1.05, 0.8), ball(0.13, H.skin, -0.2, 0.09, 0.08, 1, 0.75, 1.35), ball(0.13, H.skin, 0.2, 0.09, 0.08, 1, 0.75, 1.35), ball(0.13, H.mane, 0, 0.36, -0.38), ball(0.1, H.mane, 0, 0.52, -0.47), ball(0.07, H.mane, 0, 0.64, -0.46));
+    const eyes = [-1, 1].map(s => at(grp(ball(0.105, H.white, 0, 0, 0, 1, 1.15, 0.6), ball(0.058, H.dark, -s * 0.012, 0, 0.05, 1, 1.15, 0.6), ball(0.02, H.white, 0.018, 0.03, 0.088)), s * 0.155, 0.08, 0.31));
+    const head = at(grp(ball(0.4, H.skin, 0, 0, 0, 1.08, 0.95, 0.95), ball(0.21, H.cream, 0, -0.11, 0.27, 1.2, 0.75, 0.8), ball(0.065, H.dark, 0, -0.03, 0.44, 1.35, 0.8, 0.8), ball(0.05, H.pink, 0, -0.18, 0.42, 1.5, 0.8, 0.6), ...eyes,
+      ...[-1, 1].flatMap(s => [ball(0.11, H.skin, s * 0.36, 0.16, -0.02, 0.8, 1.1, 0.6), ...[0, 1, 2, 3].map(i => ball(0.125 - i * 0.006, H.mane, s * (0.42 - i * 0.035), 0.0 - i * 0.12, -0.06 - i * 0.04))])), 0, 1.02, 0.02);
+    if (hat === 'gat') { const k = mt('#20262b', 0.55), rope = mt('#d9432a'); head.add(at(cyl(0.72, 0.74, 0.03, k, 36), 0, 0.27, 0), at(cyl(0.27, 0.31, 0.42, k, 24), 0, 0.48, 0), at(cyl(0.315, 0.32, 0.06, rope, 24), 0, 0.32, 0)); }
+    else { const hm = mt(hat || '#f7f4ea', 0.35), dome = mesh(new T.SphereGeometry(0.37, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hm); dome.scale.set(1.04, 0.85, 1); head.add(at(grp(dome, at(cyl(0.45, 0.45, 0.04, hm, 28), 0, 0.01, 0.05), at(box(0.09, 0.07, 0.62, hm, 0.02), 0, 0.31, 0)), 0, 0.2, 0)); }
+    const arm = s => { const g = grp(ball(0.095, H.skin, 0, -0.13, 0, 1, 1.7, 1), ball(0.09, H.cream, 0, -0.29, 0.01)); g.position.set(s * 0.35, 0.6, 0.06); return g; }, L = arm(-1), R = arm(1), g = grp(body, head, L, R);
+    const weld = (o, skip) => { const keep = skip || [], p = o.position.clone(); keep.forEach(k => o.remove(k)); o.position.set(0, 0, 0); const l = merge(o); while (o.children.length) o.remove(o.children[0]); l.forEach(([geo, mt]) => { const q = mesh(geo, mt); q.receiveShadow = false; o.add(q); }); keep.forEach(k => o.add(k)); o.position.copy(p); };
+    eyes.forEach(e => { e.children.forEach(c => { c.castShadow = false; }); weld(e); }); weld(body); weld(head, eyes); weld(L); weld(R);
+    g.userData.parts = { body, head, L, R, eyes }; return g;
+  }
+  /* 가게에서 바꿀 수 있는 무게 모양. 무게는 모두 같아요 */
+  const SKINS = {
+    melon: () => { const c = document.createElement('canvas'); c.width = 128; c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#4fae4a'; x.fillRect(0, 0, 128, 32); x.fillStyle = '#1f6b35'; for (let i = 0; i < 8; i++) { x.beginPath(); for (let y = 0; y <= 32; y += 4) x.lineTo(i * 16 + 4 + (y % 8 ? 2 : 0), y); for (let y = 32; y >= 0; y -= 4) x.lineTo(i * 16 + 10 + (y % 8 ? 2 : 0), y); x.fill(); } const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; const m = new T.MeshStandardMaterial({ map: t, roughness: 0.4 }); return () => { const o = mesh(new T.SphereGeometry(0.27, 22, 16), m); o.scale.y = 0.93; return grp(at(o, 0, 0.25, 0), at(cyl(0.02, 0.03, 0.08, mats().wood, 6), 0, 0.52, 0)); }; },
+    gold: () => { const m = new T.MeshStandardMaterial({ color: new T.Color('#ffc21a').convertSRGBToLinear(), roughness: 0.25, metalness: 0.35 }); const bar = (x, y, z) => { const o = prism([[-0.13, 0], [0.13, 0], [0.1, 0.15], [-0.1, 0.15]], 0.44, m, 0.012); return at(o, x, y, z); }; return () => grp(bar(-0.14, 0, 0), bar(0.14, 0, 0), at(grp(bar(0, 0, 0)), 0, 0.17, 0)); },
+    piano: () => { const m = mats(), k = new T.MeshStandardMaterial({ color: 0x16191c, roughness: 0.25 }); return () => grp(at(box(0.54, 0.46, 0.22, k, 0.02), 0, 0.23, -0.1), at(box(0.54, 0.08, 0.2, k, 0.015), 0, 0.2, 0.1), at(box(0.48, 0.02, 0.12, m.line, 0), 0, 0.25, 0.12), ...[-3, -2, 0, 1, 2].map(i => at(box(0.03, 0.02, 0.07, k, 0), i * 0.065 + 0.03, 0.265, 0.095)), at(box(0.05, 0.18, 0.05, k, 0), -0.23, 0.09, 0.15), at(box(0.05, 0.18, 0.05, k, 0), 0.23, 0.09, 0.15)); },
+    elephant: () => { const lin = c => new T.Color(c).convertSRGBToLinear(), g = new T.MeshStandardMaterial({ color: lin('#8fa3b5'), roughness: 0.8 }), p = new T.MeshStandardMaterial({ color: lin('#f3a6a0'), roughness: 0.8 }), k = new T.MeshStandardMaterial({ color: 0x15191d, roughness: 0.3 }); const b = (r, m, x, y, z, sx, sy, sz) => { const o = mesh(new T.SphereGeometry(r, 16, 12), m); o.position.set(x, y, z); o.scale.set(sx || 1, sy || 1, sz || 1); return o; };
+      return () => { const o = grp(b(0.21, g, -0.04, 0.29, 0, 1.15, 0.95, 1), ...[-1, 1].flatMap(s => [at(cyl(0.065, 0.07, 0.17, g, 12), -0.15, 0.085, s * 0.1), at(cyl(0.065, 0.07, 0.17, g, 12), 0.08, 0.085, s * 0.1), b(0.13, g, 0.14, 0.37, s * 0.17, 0.35, 1, 0.9), b(0.09, p, 0.165, 0.365, s * 0.175, 0.35, 1, 0.9), b(0.017, k, 0.315, 0.39, s * 0.09)]), b(0.15, g, 0.2, 0.35, 0), tube([[0.31, 0.33, 0], [0.4, 0.25, 0], [0.4, 0.12, 0], [0.47, 0.09, 0]], 0.04, g)); o.rotation.y = -0.5; return grp(o); }; }
+  }, SK = {};
+  function load(kind, i, skin) {
+    const m = mats(); if (SKINS[skin]) return (SK[skin] = SK[skin] || SKINS[skin]())();
     if (kind === '트럭') { const c = m.truck[i % 4], g = grp(at(box(0.5, 0.36, 0.5, c, 0.03), -0.13, 0.32, 0), at(box(0.26, 0.28, 0.48, m.steel2, 0.03), 0.28, 0.27, 0), at(box(0.04, 0.12, 0.38, m.glass, 0), 0.405, 0.32, 0)); [-0.24, 0.24].forEach(x => [-0.24, 0.24].forEach(z => { const w = cyl(0.1, 0.1, 0.08, m.iron, 12); w.rotation.x = Math.PI / 2; g.add(at(w, x, 0.1, z)); })); return g; }
     return grp(at(cyl(0.25, 0.27, 0.42, m.iron, 24), 0, 0.21, 0), at(cyl(0.272, 0.272, 0.12, m.brass, 24), 0, 0.22, 0), at(cyl(0.1, 0.13, 0.09, m.iron, 14), 0, 0.455, 0));
   }
-  window.PIECE = { make, pose, anchorOf, load, mats, box, cyl, at, grp, mesh };
+  window.PIECE = { make, pose, anchorOf, load, mascot, merge, mats, box, cyl, at, grp, mesh };
 })();

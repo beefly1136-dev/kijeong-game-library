@@ -3,23 +3,43 @@
   'use strict';
   const C = CORE, { B, ROUNDS, CHAPTERS, PIECES } = C, ui = document.getElementById('ui'), KEY = 'structure-lab-v1';
   const params = new URLSearchParams(location.search), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const I = { back: '<path d="M15 5l-7 7 7 7"/>', undo: '<path d="M9 7L4 12l5 5M4 12h10a5 5 0 010 10"/>', sound: '<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6"/>', mute: '<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>', full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>' };
+  const I = { back: '<path d="M15 5l-7 7 7 7"/>', undo: '<path d="M9 7L4 12l5 5M4 12h10a5 5 0 010 10"/>', sound: '<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6"/>', mute: '<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>', nomus: '<path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.500" cy="15" r="2.5"/><path d="M4 4l16 17"/>', save: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', lock: '<path d="M7 11V8a5 5 0 0110 0v3M5.500 11h13v9h-13z"/>', full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>' };
   const icon = (n, label, act) => `<button class="icon" data-a="${act || n}" aria-label="${label}"><svg viewBox="0 0 24 24">${I[n]}</svg></button>`;
   const stars = n => `<span class="stars" aria-label="별 ${n}개">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
   const img = id => `assets/${id}.webp`;
-  let store = { best: {}, why: {} }; try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
+  let store = { best: {}, why: {}, town: {}, open: {}, fail: {}, coin: 0, own: { base: 1, white: 1 }, skin: 'base', hat: 'white' }; try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (_) {} };
 
-  let view = null, acts = {}, keys = null, epoch = 0;
-  const cbs = { place() {}, remove() {}, tap() {}, miss() {}, land() { SFX.put(); }, thud() { SFX.thud(); } };
+  /* 무게 모양과 안전모. 모으는 재미일 뿐, 무게와 점수는 같아요 */
+  const SKIN = [['base', '기본', 0], ['melon', '수박', 30], ['gold', '금괴', 60], ['piano', '피아노', 90], ['elephant', '코끼리', 150]], HAT = [['white', '하양', 0, '#f7f4ea'], ['yellow', '노랑', 20, '#ffcf24'], ['blue', '파랑', 20, '#3b8ae6'], ['pink', '분홍', 40, '#ff7da6'], ['gat', '갓', 120, 'gat']];
+  const hatOf = () => (HAT.find(h => h[0] === store.hat) || HAT[0])[3], RANK = [[0, '견습'], [6, '목수'], [14, '반장'], [22, '소장'], [30, '명장']];
+  const total = () => ROUNDS.reduce((n, r) => n + bestOf(r), 0), rankOf = n => RANK.filter(k => n >= k[0]).pop()[1];
+  ROUNDS.forEach(r => { if (store.town[r.i]) return; const id = r.ids.find(i => (store.best[i] || {}).stars > 1 && B[i].good && C.isReady(B[i], B[i].good)); if (id) store.town[r.i] = { id, placed: B[id].good }; });
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let chain = 0, view = null, acts = {}, keys = null, epoch = 0;
+  const cbs = { place() {}, remove() {}, tap() {}, miss() {}, land() { SFX.put(chain); }, thud() { SFX.thud(); }, step() { SFX.hop(); }, hero() { SFX.hop(); } };
   try { view = new View(document.getElementById('gl'), Object.fromEntries(Object.keys(cbs).map(k => [k, (...a) => cbs[k](...a)]))); }
   catch (e) { ui.innerHTML = '<div class="scr join"><div class="wait"><h2>3D 화면을 열 수 없어요</h2><p>크롬이나 웨일 최신 버전에서 다시 열어 주세요.</p></div></div>'; return; }
 
   /* 화면 바꾸기 */
   function screen(html, a, o) {
     epoch++; o = o || {}; document.body.classList.toggle('flat', !!o.flat); view.paused = !!o.flat; view.auto = !!o.auto; view.shift = o.shift === undefined ? 0 : o.shift; view.side = o.side || 0; view.tapOnly = !!o.tapOnly; view.enabled = !!o.edit; if (view.armed) view.arm(null); if (view.held) view.drop();
-    Object.assign(cbs, { place() {}, remove() {}, tap() {}, miss() {} }); keys = o.keys || null; acts = a || {}; ui.innerHTML = html; return ui.firstElementChild;
+    Object.assign(cbs, { place() {}, remove() {}, tap() {}, miss() {} }); keys = o.keys || null; acts = a || {}; ui.innerHTML = html; view.frame = null;
+    MUS.play(o.mus || 'main'); MUS.fast(false); MUS.level(me ? 0 : o.lv === undefined ? 1 : o.lv); /* 대결 중인 학생 기기는 음악을 끄고, 선생님 화면에서만 나와요 */
+    const root = ui.firstElementChild, t = root.querySelector('.tl') || root.querySelector('.bar') || root.querySelector('.tr'); if (t) { const b = document.createElement('button'); b.className = 'icon snd'; b.onclick = () => { SFX.toggle(); draw(); toast(['소리를 켰어요', '음악만 껐어요', '모두 껐어요'][SFX.mode()]); }; const draw = () => { b.innerHTML = `<svg viewBox="0 0 24 24">${I[['sound', 'nomus', 'mute'][SFX.mode()]]}</svg>`; b.setAttribute('aria-label', '소리 바꾸기'); }; draw(); t.appendChild(b); }
+    return root;
   }
+  /* 공사장 가림막이 닫혔다 열려요 */
+  let wiping = false;
+  function wipe(f) { if (wiping) return; if (calm) return f(); wiping = true; const w = document.getElementById('wipe'), e = epoch; w.className = 'in'; SFX.whoosh(); setTimeout(() => { wiping = false; try { if (alive(e)) f(); } finally { setTimeout(() => { w.className = 'out'; }, 90); } }, 330); }
+  function pop(text, x, y, c) { const p = document.createElement('div'); p.className = 'pop ' + (c || ''); p.textContent = text; p.style.left = x + 'px'; p.style.top = y + 'px'; ui.appendChild(p); setTimeout(() => p.remove(), 1000); }
+  function banner(text, sub, c, ms) { const b = document.createElement('div'); b.className = 'banner ' + (c || ''); b.innerHTML = `<b>${esc(text)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`; b.style.animationDuration = (ms || 1500) + 'ms'; ui.appendChild(b); setTimeout(() => b.remove(), ms || 1500); }
+  function confetti(n) { if (calm) return; const b = document.createElement('div'); b.className = 'confetti'; ui.appendChild(b); const col = ['#ffc233', '#e4573d', '#2f8ee0', '#35b28a', '#fff', '#ff8fb0'];
+    for (let i = 0; i < n; i++) { const p = document.createElement('i'), s = i % 2 ? 1 : -1, x0 = s < 0 ? 8 : 92, dx = -s * (10 + Math.random() * 60), up = 45 + Math.random() * 45; p.style.cssText = `left:${x0}%;top:70%;background:${col[i % 6]};${i % 3 ? '' : 'border-radius:50%;'}`; b.appendChild(p); p.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${dx * 0.6}vw,${-up}vh) rotate(${400 * s}deg)`, offset: 0.35, easing: 'ease-in' }, { transform: `translate(${dx}vw,45vh) rotate(${1100 * s}deg)` }], { duration: 1900 + Math.random() * 1200, delay: Math.random() * 160, easing: 'cubic-bezier(.1,.8,.4,1)', fill: 'both' }); }
+    setTimeout(() => b.remove(), 3500); }
+  /* 셋, 둘, 하나 */
+  function count3(root, loud, f) { const d = document.createElement('div'); d.className = 'three'; root.appendChild(d); let n = 3; const e = epoch, go = () => { if (!alive(e)) return; if (n) { d.innerHTML = `<b>${n}</b>`; if (loud) SFX.tick(); n--; setTimeout(go, 800); } else { d.innerHTML = '<b>시작!</b>'; d.classList.add('go'); if (loud) SFX.go(); f && f(); setTimeout(() => d.remove(), 600); } }; go(); }
   ui.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; SFX.unlock(); const f = acts[b.dataset.a]; if (f) { SFX.pick(); f(b.dataset.v, b); } });
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.repeat) return; if (keys && keys[e.key]) { e.preventDefault(); keys[e.key](); } });
   let tt; const toast = m => { if (!m) return; const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1900); };
@@ -28,11 +48,11 @@
   /* ───────── 첫 화면 ───────── */
   const FULL = () => { const d = document; d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen && d.documentElement.requestFullscreen().catch(() => {}); };
   function home() {
-    const show = ['suspension', 'dapo', 'arch', 'gothic'], id = show[Math.floor(Math.random() * show.length)]; leaveNet();
-    view.load(B[id], B[id].good); view.zoom = 1.12; Object.values(view.env).forEach(g => { if (g.userData.frame) g.visible = false; });
-    screen(`<div class="scr home"><h1><em>버텨라!</em> 구조물 실험실</h1><div class="tr">${icon(SFX.muted() ? 'mute' : 'sound', '소리', 'snd')}</div>
-      <div class="row"><button class="btn main" data-a="solo">혼자 하기</button><button class="btn" data-a="join">대결 참가</button><button class="btn" data-a="teach">선생님</button></div></div>`,
-    { solo: () => rounds(), join: () => join(), teach, snd: () => { SFX.toggle(); home(); } }, { auto: true, shift: 0.1 });
+    const show = ['suspension', 'dapo', 'arch', 'gothic'], id = show[Math.floor(Math.random() * show.length)]; leaveNet(); me = null; view.hat = hatOf();
+    view.load(B[id], B[id].good); view.zoom = 1.12; Object.values(view.env).forEach(g => { if (g.userData.frame) g.visible = false; }); view.act('cheer', [2600, 'idle']);
+    screen(`<div class="scr home"><h1><em>버텨라!</em><span>구조물 실험실</span></h1><div class="tr"></div>
+      <div class="row"><button class="btn" data-a="join">대결 참가</button><button class="btn main go" data-a="solo">${Object.keys(store.town).length ? '이어 하기' : '게임 시작'}</button><button class="btn" data-a="teach">선생님</button></div></div>`,
+    { solo: () => wipe(() => rounds()), join: () => join(), teach }, { auto: true, shift: 0.1 });
   }
   function teach() {
     screen(`<div class="scr pickpage"><div class="bar">${icon('back', '뒤로')}<h2>선생님</h2>${icon('full', '전체 화면')}</div><div class="tiles c2">
@@ -43,19 +63,43 @@
   /* ───────── 판 고르기 ───────── */
   const tile = (a, v, id, name, extra) => `<button class="tile" data-a="${a}" data-v="${v}"><img src="${img(id)}" alt="" loading="lazy"><b>${esc(name)}${extra || ''}</b></button>`;
   const bestOf = r => Math.max(0, ...r.ids.map(i => (store.best[i] || {}).stars || 0));
-  function rounds() {
-    const any = Object.keys(store.best).length;
-    screen(`<div class="scr pickpage"><div class="bar">${icon('back', '뒤로')}<h2>무엇을 쌓을까요?</h2>${any ? '<button class="btn" data-a="rec" style="font-size:1em">기록 저장</button>' : ''}</div><div class="tiles">${ROUNDS.map(r => tile('go', r.i, r.ids[0], r.name, stars(bestOf(r)))).join('')}</div></div>`,
-      { back: home, rec: saveRecord, go: i => { const r = ROUNDS[i]; r.ids.length > 1 ? variants(r) : solo(r.ids[0], r.i); } }, { flat: true });
+  const cleared = i => !!store.town[i], opened = i => i === 0 || cleared(i) || cleared(i - 1) || !!store.open[i] || (store.fail[i - 1] || 0) > 2, front = () => { const r = ROUNDS.find(q => !cleared(q.i)); return r ? r.i : 11; };
+  const coins = () => `<span class="coin"><i></i>${store.coin}</span>`;
+  /* 마을 지도 */
+  async function rounds(o) {
+    o = o || {}; const any = Object.keys(store.best).length, cur = front(), built = o.built, at = built !== undefined ? built : Math.min(11, store.at === undefined ? cur : store.at); view.hat = hatOf();
+    view.loadTown(ROUNDS.map(r => store.town[r.i] && { ...store.town[r.i], hold: built === r.i })); view.heroAt(at);
+    const start = i => { store.at = i; save(); const r = ROUNDS[i]; r.ids.length > 1 ? variants(r) : wipe(() => solo(r.ids[0], i)); };
+    const go = i => { i = +i; if (opened(i)) return start(i); SFX.no(); ask(`앞 판을 깨면 열려요`, [['그래도 열기', () => { store.open[i] = 1; start(i); }], ['닫기', null]]); };
+    const root = screen(`<div class="scr map"><div class="tl">${icon('back', '뒤로')}</div><div class="tr">${any ? icon('save', '기록 저장', 'rec') : ''}<span class="chip rank">${rankOf(total())}</span><button class="chip" data-a="shop" aria-label="가게, 동전 ${store.coin}개">${coins()}</button></div>
+      ${ROUNDS.map(r => { const s = bestOf(r), op = opened(r.i); return `<button class="node ${op ? cleared(r.i) ? 'done' : 'open' : 'lock'} ${r.i === cur ? 'cur' : ''}" data-a="go" data-v="${r.i}" aria-label="${r.i + 1}판 ${esc(r.name)}${op ? '' : ' 잠김'}"><i>${op ? r.i + 1 : `<svg viewBox="0 0 24 24">${I.lock}</svg>`}</i><b>${esc(r.name)}</b>${cleared(r.i) ? stars(s) : ''}</button>`; }).join('')}</div>`,
+    { back: home, rec: saveRecord, shop, go }, {}); const e = epoch, nodes = [...root.querySelectorAll('.node')];
+    view.frame = () => nodes.forEach((n, i) => { const q = view.spot(i); n.style.transform = `translate(-50%,-30%) translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`; }); view.place(0); view.frame();
+    cbs.tap = (sid, x, y) => { let b = -1, bd = Math.max(40, view.h * 0.1); for (let i = 0; i < 12; i++) { const q = view.mid(i), d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; b = i; } } if (b >= 0) go(b); };
+    if (built !== undefined) { nodes[built].classList.add('wait'); await view.wait(750); if (!alive(e)) return; const t = store.town[built]; view.raise(built, t.id, t.placed, true); SFX.crane(); view.act('cheer', [1300, 'idle']); nodes[built].classList.remove('wait'); nodes[built].classList.add('new'); await view.wait(1300); if (!alive(e)) return; }
+    if (cur !== view.town.at && (built !== undefined || !cleared(cur)) && opened(cur)) { store.at = cur; save(); await view.heroGo(cur); }
+  }
+  /* 짧은 물음 */
+  function ask(t, l) { const d = document.createElement('div'); d.className = 'askbox'; d.innerHTML = `<div><h2>${esc(t)}</h2><div class="row">${l.map((o, i) => `<button class="btn ${i === l.length - 1 ? 'main' : ''}">${o[0]}</button>`).join('')}</div></div>`; d.querySelectorAll('button').forEach((b, i) => { b.onclick = () => { SFX.pick(); d.remove(); l[i][1] && l[i][1](); }; }); d.onclick = e => { if (e.target === d) d.remove(); }; ui.appendChild(d); }
+  /* 가게 */
+  let pics = null;
+  function shop() {
+    if (!pics) { const a = View.snaps([...SKIN.map(k => [PIECE.load('추', 1, k[0]), 0.5]), ...HAT.map(h => [PIECE.mascot(h[3]), 0.35])]); pics = a; }
+    const item = (kind, l, off) => l.map(([k, n, c], i) => { const on = store[kind] === k, own = store.own[k]; return `<button class="ware ${on ? 'on' : own ? 'own' : store.coin < c ? 'poor' : ''}" data-a="${kind}" data-v="${k}"><img src="${pics[off + i]}" alt=""><b>${n}</b><span>${on ? '쓰는 중' : own ? '쓰기' : `<span class="coin"><i></i>${c}</span>`}</span></button>`; }).join('');
+    const take = (kind, l) => k => { const c = l.find(q => q[0] === k)[2]; if (!store.own[k]) { if (store.coin < c) { SFX.no(); return toast('동전이 모자라요'); } store.coin -= c; store.own[k] = 1; SFX.good(); confetti(24); } store[kind] = k; view.hat = hatOf(); save(); shop(); };
+    screen(`<div class="scr pickpage shop"><div class="bar">${icon('back', '뒤로')}<h2>가게</h2><span class="chip">${coins()}</span></div><h3>올릴 무게</h3><div class="wares">${item('skin', SKIN, 0)}</div><h3>해태 모자</h3><div class="wares">${item('hat', HAT, SKIN.length)}</div></div>`, { back: () => rounds(), skin: take('skin', SKIN), hat: take('hat', HAT) }, { flat: true });
   }
   function variants(r, done, back) {
     screen(`<div class="scr pickpage"><div class="bar">${icon('back', '뒤로')}<h2>하나를 고르세요</h2></div><div class="tiles c${r.ids.length}">${r.ids.map(i => tile('go', i, i, B[i].name, done ? '' : stars((store.best[i] || {}).stars || 0))).join('')}</div></div>`,
-      { back: back || rounds, go: id => done ? done(id) : solo(id, r.i) }, { flat: true });
+      { back: back || (() => rounds()), go: id => done ? done(id) : wipe(() => solo(id, r.i)) }, { flat: true });
   }
   function solo(id, ri, keep) {
-    const next = ROUNDS[ri + 1];
-    play(id, { back: rounds, done(res) { const o = store.best[id]; if (!o || res.stars > o.stars || (res.stars === o.stars && res.held > o.held)) store.best[id] = { stars: res.stars, held: res.held }; save(); },
-      next: next ? () => (next.ids.length > 1 ? variants(next) : solo(next.ids[0], next.i)) : rounds, nextName: next ? '다음 판' : '판 고르기' }, keep);
+    let fresh = false;
+    play(id, { no: ri + 1, back: () => wipe(() => rounds()), done(res, placed, x) {
+      const o = store.best[id] || { stars: 0, held: 0 }, was = rankOf(total()), had = !!store.best[id]; let c = x.perfect * 2 + x.pot; const out = { rec: had && res.held > o.held };
+      if (res.ok) { fresh = !store.town[ri]; store.town[ri] = { id, placed: { ...placed } }; c += fresh ? 30 : 5; } else { store.fail[ri] = (store.fail[ri] || 0) + 1; c += 3; if (store.fail[ri] === 3 && !cleared(ri) && ri < 11 && !store.open[ri + 1]) out.open = true; }
+      c += Math.max(0, res.stars - o.stars) * 10; store.best[id] = { stars: Math.max(res.stars, o.stars), held: Math.max(res.held, o.held) }; store.coin += c; save(); out.coin = c; const now = rankOf(total()); if (now !== was) out.rank = now; return out; },
+      next: () => wipe(() => rounds(fresh ? { built: ri } : {})), nextName: '마을로' }, keep);
   }
 
   /* ───────── 쌓기 → 예상 → 실험 → 결과 ───────── */
@@ -63,18 +107,18 @@
   function play(id, ctx, keep) {
     const b = B[id], order = Object.keys(keep || {}), need = b.tray.map(t => t[0]).filter(t => !thumbs[t]);
     if (need.length) Object.assign(thumbs, View.thumbs(need.map(t => [t, b])));
-    view.load(b, keep);
+    view.hat = hatOf(); view.skin = ctx.lesson ? null : store.skin; view.load(b, keep); chain = 0; let combo = 0;
     const left = t => b.tray.find(o => o[0] === t)[1] - Object.values(view.placed).filter(v => v === t).length;
     const root = screen(`<div class="scr"><div class="tl">${ctx.back ? icon('back', '나가기') : ''}</div><div class="ask">${esc(b.ask)}</div><div class="tr">${ctx.clock ? '<span class="pill" id="clk"></span>' : ''}</div>
       <div class="tray"><div class="parts">${b.tray.map(([t]) => `<div class="part tap" role="button" tabindex="0" data-t="${t}" aria-label="${PIECES[t]}"><img src="${thumbs[t]}" alt="" draggable="false"><span>${PIECES[t]}</span><i></i></div>`).join('')}</div>
-      <div class="side">${icon('undo', '되돌리기')}<button class="btn main" data-a="test">실험하기</button></div></div></div>`,
+      <div class="side">${icon('undo', '되돌리기')}<button class="btn main" data-a="test">실험하기</button></div></div>${keep || ctx.count ? '' : `<div class="mission"><small>${ctx.no}판</small><b>${esc(b.name)}</b><span>${b.load} ${b.goal}개를 버텨라!</span></div>`}</div>`,
     { back: ctx.back, undo: () => { for (let i = order.length - 1; i >= 0; i--) if (view.placed[order[i]] && C.canRemove(b, view.placed, order[i])) { view.take(order[i]); order.splice(i, 1); break; } sync(); },
       test: () => { if (!C.isReady(b, view.placed)) { SFX.no(); return toast(b.mainMsg); } predict(id, ctx, { ...view.placed }); } }, { edit: true, shift: 0.5 });
-    if (ctx.tick) ctx.tick();
+    if (ctx.tick) ctx.tick(); if (ctx.count) { ctx.count = false; count3(root, false); }
     const parts = [...root.querySelectorAll('.part')], mark = t => parts.forEach(p => p.classList.toggle('on', p.dataset.t === t));
     const sync = () => { parts.forEach(p => { const n = left(p.dataset.t); p.querySelector('i').textContent = n; p.classList.toggle('out', n < 1); }); root.querySelector('[data-a=test]').disabled = !Object.keys(view.placed).length; };
     const stop = () => { view.arm(null); mark(null); };
-    cbs.place = sid => { order.push(sid); sync(); hideHand(); }; cbs.remove = sid => { const i = order.indexOf(sid); if (i >= 0) order.splice(i, 1); sync(); }; cbs.miss = why => { sync(); if (why) { SFX.no(); toast(why); } };
+    cbs.place = sid => { order.push(sid); chain = combo++; sync(); hideHand(); if (combo % 5 === 0) { const q = view.project(view.anchor(sid)); pop(combo + '연속!', q.x, q.y - 30, 'gold'); view.act('cheer', [900, 'idle']); } }; cbs.remove = sid => { const i = order.indexOf(sid); if (i >= 0) order.splice(i, 1); sync(); }; cbs.miss = why => { sync(); if (why) { combo = 0; SFX.no(); toast(why); } else SFX.drop(); };
     view.onArmed = t => { left(t) > 0 ? view.arm(t) : stop(); };
     parts.forEach(p => {
       const t = p.dataset.t; let drag = false, sx, sy;
@@ -103,31 +147,38 @@
   function predict(id, ctx, placed) {
     const b = B[id]; screen(`<div class="scr"><div class="tl">${icon('back', '쌓기로')}</div><div class="ask">가장 먼저 약해질 곳을 누르세요</div><div class="tr">${ctx.clock ? '<span class="pill" id="clk"></span>' : ''}</div></div>`, { back: () => play(id, ctx, placed) }, { shift: 0.1, edit: true, tapOnly: true });
     if (ctx.tick) ctx.tick(); let done = false;
-    cbs.tap = sid => { if (!sid || done) return; done = true; SFX.pick(); view.tint([sid], '#ffb400', 0.5); const e = epoch; setTimeout(() => { if (alive(e)) { view.tint(null); test(id, ctx, placed, sid); } }, 520); };
+    cbs.tap = sid => { if (!sid || done) return; done = true; SFX.star(0); view.tint([sid], '#ffb400', 0.5); view.act('watch'); const e = epoch; setTimeout(() => { if (alive(e)) { view.tint(null); test(id, ctx, placed, sid); } }, 520); };
   }
 
   async function test(id, ctx, placed, guess) {
-    const b = B[id], r = C.judge(b, placed, guess); let n = 0, busy = true; ctx.begin && ctx.begin(r, placed);
-    const root = screen(`<div class="scr"><div class="count"><b>0</b><small>/ ${b.goal}개</small></div><div class="tr">${ctx.clock ? '<span class="pill" id="clk"></span>' : ''}</div><div class="foot"><button class="btn main" data-a="up">${b.load} 올리기</button></div></div>`, { up: () => add() }, { shift: 0.22, keys: { ' ': () => add(), Enter: () => add() } });
-    const e = epoch; if (ctx.tick) ctx.tick(); view.startTest(r); await view.wait(750); if (!alive(e)) return; busy = false;
+    const b = B[id], r = C.judge(b, placed, guess), solo = !ctx.score; let n = 0, busy = true, perfect = 0, streak = 0, pot = 0; ctx.begin && ctx.begin(r, placed);
+    const root = screen(`<div class="scr test"><div class="danger"></div><div class="tl"></div><div class="count"><b>0</b><small>/ ${b.goal}개</small></div><div class="gauge"><i></i></div><div class="tr">${ctx.clock ? '<span class="pill" id="clk"></span>' : ''}</div><div class="foot"><button class="btn stop" data-a="stop" hidden></button><button class="btn main" data-a="up">떨어뜨리기</button></div></div>`, { up: () => add(), stop: () => halt() }, { shift: 0.22, tapOnly: true, mus: 'test', keys: { ' ': () => add(), Enter: () => add() } });
+    const e = epoch, foot = root.querySelector('.foot'), stopB = root.querySelector('.stop'), danger = root.querySelector('.danger'); let heart = 0; cbs.tap = () => add(); if (ctx.tick) ctx.tick(); view.zoom = Math.max(view.zoom, 1.14); view.startTest(r); view.act('watch'); await view.wait(750); if (!alive(e)) return; view.aim(0); busy = false; if (!store.drop) toast('초록불일 때 누르세요');
+    const beat = k => { clearTimeout(heart); if (k < 0.7) return; const go = () => { if (!alive(e) || !root.isConnected) return; SFX.beat(); heart = setTimeout(go, 1150 - 500 * k); }; go(); };
     async function add() {
-      if (busy) return; busy = true; const k = n; n++; SFX.load(k); await view.addLoad(k); if (!alive(e)) return;
-      if (n > r.held) { root.querySelector('.foot').remove(); view.stress(1); SFX.creak(); await view.wait(420); if (!alive(e)) return; SFX.crash(); await view.collapse(); if (alive(e)) result(id, ctx, placed, r); return; }
-      const c = root.querySelector('.count'); c.querySelector('b').textContent = n; view.stress(n / Math.max(1, r.held + 0.4)); if (n / (r.held + 0.4) >= 0.7) SFX.creak();
-      if (n === b.goal) { c.classList.add('ok'); SFX.good(); } busy = false;
+      if (busy) return; busy = true; SFX.drop(); const k = n, d = await view.dropAim(); if (!alive(e)) return; n++; SFX.load(k); store.drop = 1;
+      if (n > r.held) { foot.remove(); clearTimeout(heart); danger.style.opacity = 1; view.stress(1); SFX.creak(); await view.wait(520); if (!alive(e)) return; danger.style.opacity = 0; SFX.crash(); banner('와르르!', '', 'bad', 1700); await view.collapse(); if (alive(e)) result(id, ctx, placed, r, { perfect, pot: 0, lost: pot }); return; }
+      const q = view.project(d.at), hit = Math.abs(d.dx) < 0.3; if (hit) { perfect++; streak++; SFX.perfect(streak); pop(streak > 1 ? '완벽! x' + streak : '완벽!', q.x, q.y - 40, 'gold'); } else streak = 0;
+      const c = root.querySelector('.count'), f = n / (r.held + 0.4); c.querySelector('b').textContent = n; c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); root.querySelector('.gauge i').style.width = Math.min(1, n / b.goal) * 100 + '%'; view.stress(f); MUS.tense(f); danger.style.opacity = f < 0.7 ? 0 : (f - 0.5) * 1.5; beat(f); if (f >= 0.7) SFX.creak();
+      if (n === b.goal) { c.classList.add('ok'); root.querySelector('.gauge').classList.add('ok'); SFX.good(); confetti(40); banner('목표 달성!', solo ? '더 올리면 보너스, 무너지면 꽝' : '', '', 1500); view.act('cheer', [1200, 'watch']); }
+      if (n >= b.goal && solo) { pot = (n - b.goal) * 4; stopB.hidden = false; stopB.innerHTML = pot ? `그만 <span class="coin"><i></i>+${pot}</span>` : '그만'; root.querySelector('[data-a=up]').textContent = '하나 더!'; }
+      view.aim(n); busy = false;
     }
+    /* 무너지기 전에 멈추면 보너스 동전을 지켜요 */
+    function halt() { if (busy || n < b.goal) return; clearTimeout(heart); const top = n === r.held; result(id, ctx, placed, { ...r, held: n, pts: r.pts }, { perfect, pot: pot + (top ? 10 : 0), top, stop: true }); }
   }
 
-  function result(id, ctx, placed, r) {
-    const b = B[id]; ctx.done && ctx.done(r, placed);
-    view.load(b, placed); Object.values(view.env).forEach(g => { if (g.userData.frame) g.visible = false; }); view.info = r; view.zoom = 1.22; const weak = r.weak.some(i => view.placed[i] && view.placed[i] !== 'roof'); view.tint(r.weak, '#ff2a10', 0.4); view.showPaths(true);
-    const kinds = view.kinds(), real = r.ok && b.real;
-    screen(`<div class="scr">${kinds.length || weak ? `<div class="ask legend">${kinds.includes('push') ? '<span>누르는 힘</span>' : ''}${kinds.includes('pull') ? '<span class="pull">당기는 힘</span>' : ''}${weak ? '<span class="weak">가장 약한 곳</span>' : ''}</div>` : ''}<div class="tr">${ctx.clock ? '<span class="pill" id="clk"></span>' : ''}</div>
-      <div class="res"><div class="top">${r.held}개 ${r.ok ? '성공' : '버팀'} ${ctx.score ? `<span>${r.pts}점</span>` : stars(r.stars)}</div><p>${esc(r.ok ? b.idea || `부재 ${r.used}개로 ${r.held}개를 버텼어요` : r.style || r.why)}</p>${real ? `<p class="sm">${esc(real[0])} · ${esc(real[1])}</p>` : ''}
+  function result(id, ctx, placed, r, x) {
+    const b = B[id], got = ctx.done && ctx.done(r, placed, x) || {};
+    view.load(b, placed); Object.values(view.env).forEach(g => { if (g.userData.frame) g.visible = false; }); view.info = r; view.zoom = 1.22; const weak = r.weak.some(i => view.placed[i] && view.placed[i] !== 'roof'); view.tint(r.weak, '#ff2a10', 0.4); view.showPaths(true); view.act(r.ok ? 'cheer' : 'dizzy');
+    const kinds = view.kinds(), real = r.ok && b.real, tags = [x.top && '한계까지 딱!', got.rec && '신기록', x.lost && '보너스 놓침', got.open && '다음 판 열림'].filter(Boolean);
+    screen(`<div class="scr"><div class="tl"></div>${kinds.length || weak ? `<div class="ask legend">${kinds.includes('push') ? '<span>누르는 힘</span>' : ''}${kinds.includes('pull') ? '<span class="pull">당기는 힘</span>' : ''}${weak ? '<span class="weak">가장 약한 곳</span>' : ''}</div>` : ''}<div class="tr">${ctx.clock ? '<span class="pill" id="clk"></span>' : `<span class="chip">${coins()}</span>`}</div>
+      <div class="res ${r.ok ? 'win' : ''}"><div class="top">${r.held}개 ${r.ok ? '성공' : '버팀'} ${ctx.score ? `<span>${r.pts}점</span>` : stars(r.stars)}${got.coin ? `<span class="coin gain"><i></i>+${got.coin}</span>` : ''}</div>${tags.length ? `<div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>` : ''}<p>${esc(r.ok ? b.idea || `부재 ${r.used}개로 ${r.held}개를 버텼어요` : r.style || r.why)}</p>${real ? `<p class="sm">${esc(real[0])} · ${esc(real[1])}</p>` : ''}
       ${b.free && r.ok && !ctx.score ? `<input id="why" maxlength="60" placeholder="이 구조를 고른 까닭" value="${esc(store.why[id] || '')}">` : ''}
-      <div class="row"><button class="btn ${r.ok ? '' : 'main'}" data-a="again">고쳐 쌓기</button>${ctx.next ? `<button class="btn ${r.ok ? 'main' : ''}" data-a="next">${ctx.nextName}</button>` : ''}</div></div></div>`,
-    { again: () => play(id, ctx, placed), next: ctx.next }, { shift: 0.95 });
-    if (ctx.tick) ctx.tick(); if (r.ok) [0, 1, 2].slice(0, r.stars).forEach(i => setTimeout(() => SFX.star(i), 150 + i * 160));
+      <div class="row"><button class="btn ${r.ok ? '' : 'main'}" data-a="again">${r.ok ? '고쳐 쌓기' : '다시 도전'}</button>${ctx.next ? `<button class="btn ${r.ok ? 'main' : ''}" data-a="next">${ctx.nextName}</button>` : ''}</div></div></div>`,
+    { again: () => play(id, ctx, placed), next: ctx.next }, { shift: 0.95 }); const e = epoch;
+    if (ctx.tick) ctx.tick(); if (r.ok) { SFX.win(); confetti(70); banner('성공!', '', '', 1300); [0, 1, 2].slice(0, r.stars).forEach(i => setTimeout(() => alive(e) && SFX.star(i), 1150 + i * 170)); } else SFX.sad();
+    if (got.coin) setTimeout(() => alive(e) && SFX.coin(), 1750); if (got.rank) setTimeout(() => { if (alive(e)) { SFX.good(); banner('승급!', got.rank, 'rankup', 2000); } }, 2100);
     const w = document.getElementById('why'); if (w) w.addEventListener('input', () => { store.why[id] = w.value; save(); });
   }
 
@@ -144,37 +195,37 @@
   const CLS = CHAPTERS.map((c, i) => ({ ...c, i })).filter(c => c.lessons.length);
   function classHome() {
     screen(`<div class="scr pickpage"><div class="bar">${icon('back', '뒤로')}<h2>수업 모드</h2>${icon('full', '전체 화면')}</div><div class="tiles c5">${CLS.map(c => tile('go', c.i, c.lessons[c.lessons.length - 1], c.name)).join('')}</div></div>`,
-      { back: teach, full: FULL, go: i => classList(+i) }, { flat: true });
+      { back: teach, full: FULL, go: i => classList(+i) }, { flat: true, lv: 0.45 });
   }
   function classList(i) {
     const c = CHAPTERS[i]; if (c.lessons.length === 1) return lesson(c.lessons[0], classHome);
     screen(`<div class="scr pickpage"><div class="bar">${icon('back', '뒤로')}<h2>${c.name}</h2>${icon('full', '전체 화면')}</div><div class="tiles c${Math.min(3, c.lessons.length)}">${c.lessons.map(id => tile('go', id, id, B[id].name.replace('단순교와 ', ''))).join('')}</div></div>`,
-      { back: classHome, full: FULL, go: id => lesson(id, () => classList(i)) }, { flat: true });
+      { back: classHome, full: FULL, go: id => lesson(id, () => classList(i)) }, { flat: true, lv: 0.45 });
   }
   function lesson(id, back) {
     const b = B[id], steps = b.say.flatMap(([ids, t]) => ids.map(s => [s, t])); let k = 0;
     const draw = () => {
       const st = steps[k];
       screen(`<div class="scr"><div class="tl">${icon('back', '나가기')}</div><div class="ask">${esc(b.name.replace('단순교와 ', ''))}</div><div class="say">${esc(st[1])}</div><div class="foot">${icon('undo', '하나 빼기')}<button class="btn main" data-a="next">쌓기</button></div></div>`,
-        { back, next: go, undo }, { shift: 0.85, edit: true, tapOnly: true, keys: { ' ': go, Enter: go, ArrowRight: go, PageDown: go, ArrowLeft: undo, PageUp: undo } });
+        { back, next: go, undo }, { shift: 0.85, edit: true, tapOnly: true, lv: 0.35, keys: { ' ': go, Enter: go, ArrowRight: go, PageDown: go, ArrowLeft: undo, PageUp: undo } });
       cbs.tap = go; view.clearHint(); view.showHint(st[0], b.good[st[0]]);
     };
-    const go = () => { if (k >= steps.length) return; const [s] = steps[k]; view.clearHint(); view.put(s, b.good[s], 'fly'); k++; if (k < steps.length) { const same = steps[k][1] === steps[k - 1][1]; if (same) { view.showHint(steps[k][0], b.good[steps[k][0]]); } else draw(); } else setTimeout(() => lessonTest(id, back, false), 620); };
+    const go = () => { if (k >= steps.length) return; const [s] = steps[k]; view.clearHint(); chain = k; view.put(s, b.good[s], 'fly'); k++; if (k < steps.length) { const same = steps[k][1] === steps[k - 1][1]; if (same) { view.showHint(steps[k][0], b.good[steps[k][0]]); } else draw(); } else setTimeout(() => lessonTest(id, back, false), 620); };
     const undo = () => { if (!k) return; k--; view.take(steps[k][0]); draw(); };
-    view.load(b); view.zoom = 1.22; draw();
+    view.hat = hatOf(); view.skin = null; view.load(b); view.zoom = 1.22; draw();
   }
   function lessonTest(id, back, weak) {
     const b = B[id], pl = weak ? b.alt : b.good, r = C.judge(b, pl); let n = 0, busy = false, over = false, path = false;
     if (weak || view.bodies || Object.keys(view.placed).length !== Object.keys(pl).length || view.loads.length) view.load(b, pl); view.zoom = b.ch === 2 ? 1.4 : 1.22;
-    const root = screen(`<div class="scr"><div class="tl">${icon('back', '나가기')}</div><div class="count"><b>0</b><small>개</small></div><div class="say">${esc(weak ? b.altName + '. 얼마나 버틸까요?' : b.idea)}</div>
+    const root = screen(`<div class="scr test two"><div class="tl">${icon('back', '나가기')}</div><div class="count"><b>0</b><small>개</small></div><div class="say">${esc(weak ? b.altName + '. 얼마나 버틸까요?' : b.idea)}</div>
       <div class="foot"><button class="btn" data-a="path">힘의 길</button><button class="btn main" data-a="up">${b.load} 올리기</button><button class="btn" data-a="alt">${weak ? '처음 구조로' : esc(b.altName)}</button></div></div>`,
-    { back, up: () => add(), alt: () => lessonTest(id, back, !weak), path: () => { path = !path; view.showPaths(path && !view.bodies); legend(); } }, { shift: 0.8, keys: { ' ': () => add(), Enter: () => add(), ArrowRight: () => add(), PageDown: () => add() } });
+    { back, up: () => add(), alt: () => lessonTest(id, back, !weak), path: () => { path = !path; view.showPaths(path && !view.bodies); legend(); } }, { shift: 0.8, lv: 0.35, keys: { ' ': () => add(), Enter: () => add(), ArrowRight: () => add(), PageDown: () => add() } });
     const e = epoch, say = root.querySelector('.say'), base = say.textContent, legend = () => { const q = view.kinds(); if (path) say.innerHTML = `<div class="legend">${q.includes('push') ? '<span>누르는 힘</span>' : ''}${q.includes('pull') ? '<span class="pull">당기는 힘</span>' : ''}</div>`; else say.textContent = base; };
     view.startTest(r);
     async function add() {
       if (busy) return; if (over) return lessonTest(id, back, weak); busy = true; const i = n; n++; SFX.load(i); await view.addLoad(i); if (!alive(e)) return;
       if (n > r.held) { view.showPaths(false); path = false; view.stress(1); SFX.creak(); await view.wait(420); if (!alive(e)) return; SFX.crash(); say.textContent = (r.held ? r.held + '개까지 버텼어요. ' : '하나도 버티지 못했어요. ') + r.why; await view.collapse(); if (!alive(e)) return; over = true; busy = false; root.querySelector('[data-a=up]').textContent = '다시 하기'; root.querySelector('[data-a=path]').disabled = true; return; }
-      root.querySelector('.count b').textContent = n; view.stress(n / Math.max(1, r.held + 0.4)); if (n / (r.held + 0.4) >= 0.7) SFX.creak(); busy = false;
+      const c = root.querySelector('.count'); c.querySelector('b').textContent = n; c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); view.stress(n / Math.max(1, r.held + 0.4)); if (n / (r.held + 0.4) >= 0.7) SFX.creak(); busy = false;
     }
   }
 
@@ -210,7 +261,7 @@
     }
   }
   const ranks = () => order(p => p.done ? p.pts : -1).forEach((p, i) => { p.rank = i + 1; if (p.done) tell(p, { k: 'rank', rank: p.rank, n: room.players.size, pts: p.pts }); });
-  const startMsg = () => ({ k: 'start', build: room.build, round: room.n, ms: Math.max(0, room.ends - Date.now()) });
+  const startMsg = go => ({ k: 'start', go: !!go, build: room.build, round: room.n, ms: Math.max(0, room.ends - Date.now()) });
   const refresh = () => { if (room && room.draw) room.draw(); };
 
   function lobby() {
@@ -225,7 +276,7 @@
       { back: lobby, min: m => { room.mins = +m; show(); }, go: i => { const r = ROUNDS[i]; r.ids.length > 1 ? variants(r, startRound, hostPick) : startRound(r.ids[0]); } }, { flat: true }); show();
   }
   function startRound(id) {
-    Object.assign(room, { build: id, state: 'live', n: room.n + 1, ends: Date.now() + room.mins * 60000 + 800 }); room.players.forEach(p => Object.assign(p, { pts: 0, held: 0, done: false, ok: false, placed: null, at: 0, tries: 0 })); keepHost(); tellAll(startMsg()); live();
+    Object.assign(room, { build: id, state: 'live', n: room.n + 1, ends: Date.now() + room.mins * 60000 + 3000 }); room.players.forEach(p => Object.assign(p, { pts: 0, held: 0, done: false, ok: false, placed: null, at: 0, tries: 0 })); keepHost(); tellAll(startMsg(true)); live(true);
   }
   /* 점수판. 순위가 바뀌면 줄이 움직여요 */
   function board(root, score, label) {
@@ -239,18 +290,18 @@
     };
   }
   const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  function live() {
-    const root = screen(`<div class="scr board"><div class="bar"><h2>${esc(B[room.build].name)}</h2><span class="clock"></span><button class="btn" data-a="stop" style="font-size:1em">끝내기</button></div><div class="rows"></div></div>`, { stop: finish }, { flat: true });
-    room.draw = board(root, p => p.done ? p.pts : -1, '쌓는 중'); refresh(); const c = root.querySelector('.clock');
-    const t = () => { if (!room) return; const ms = room.ends - Date.now(); c.textContent = mmss(Math.min(ms, room.mins * 60000)); c.classList.toggle('hot', ms < 30000); if (ms <= 0) finish(); }; clearInterval(timer); timer = setInterval(t, 250); t();
+  function live(first) {
+    const root = screen(`<div class="scr board"><div class="bar"><h2>${esc(B[room.build].name)}</h2><span class="clock"></span><button class="btn" data-a="stop" style="font-size:1em">끝내기</button></div><div class="rows"></div></div>`, { stop: finish }, { flat: true, mus: 'battle' }); if (first) count3(root, true);
+    const paint = board(root, p => p.done ? p.pts : -1, '쌓는 중'); let lead = null; room.draw = () => { paint(); const l = order(p => p.done ? p.pts : -1)[0]; if (l && l.done && l.uid !== lead) { lead = l.uid; SFX.star(2); banner(l.name, '1위!', 'lead', 1500); } }; refresh(); const c = root.querySelector('.clock');
+    const t = () => { if (!room) return; const ms = room.ends - Date.now(); c.textContent = mmss(Math.min(ms, room.mins * 60000)); c.classList.toggle('hot', ms < 30000); MUS.fast(ms < 30000); const s = Math.ceil(ms / 1000); if (s <= 5 && s > 0 && s !== last) { last = s; SFX.tick(); } if (ms <= 0) finish(); }; let last = 0; clearInterval(timer); timer = setInterval(t, 250); t();
   }
   async function finish() {
     if (!room || room.state !== 'live') return; clearInterval(timer); room.state = 'end'; room.draw = null; const l = order(p => p.done ? p.pts : -1);
-    l.forEach((p, i) => { p.total += p.done ? p.pts : 0; tell(p, { k: 'end', rank: p.done ? i + 1 : 0, n: l.length, pts: p.done ? p.pts : 0 }); }); keepHost(); SFX.good();
-    const b = B[room.build], w = l.find(p => p.done && p.placed), top = l.filter(p => p.done).slice(0, 3); view.load(b, w ? w.placed : {}); view.zoom = 1.3;
-    const root = screen(`<div class="scr"><div class="ask">${w ? esc(w.name) + '의 구조물' : '아직 점수가 없어요'}</div><div class="podium">${top.map((p, i) => `<div><span>${i + 1}</span>${esc(p.name)}<small>${p.pts}</small></div>`).join('')}</div>${w ? '<div class="count" style="top:auto;bottom:1.5em"><b>0</b><small>개</small></div>' : ''}
-      <div class="foot"><button class="btn" data-a="all">전체 순위</button><button class="btn main" data-a="next">다음 판</button></div></div>`, { all: totals, next: hostPick }, { shift: 0.55, side: 0.16 }); const e = epoch; if (!w) return;
-    const r = C.judge(b, w.placed); await view.wait(900); if (!alive(e)) return; view.startTest(r); await view.wait(700);
+    l.forEach((p, i) => { p.total += p.done ? p.pts : 0; tell(p, { k: 'end', rank: p.done ? i + 1 : 0, n: l.length, pts: p.done ? p.pts : 0 }); }); keepHost();
+    const b = B[room.build], w = l.find(p => p.done && p.placed), top = l.filter(p => p.done).slice(0, 3); view.skin = null; view.hat = hatOf(); view.load(b, w ? w.placed : {}); view.zoom = 1.3;
+    const root = screen(`<div class="scr"><div class="tl"></div><div class="ask">${w ? esc(w.name) + '의 구조물' : '아직 점수가 없어요'}</div><div class="podium">${top.map((p, i) => `<div style="animation-delay:${1000 + (top.length - 1 - i) * 550}ms"><span>${i + 1}</span>${esc(p.name)}<small>${p.pts}</small></div>`).join('')}</div>${w ? '<div class="count" style="top:auto;bottom:1.5em"><b>0</b><small>개</small></div>' : ''}
+      <div class="foot"><button class="btn" data-a="all">전체 순위</button><button class="btn main" data-a="next">다음 판</button></div></div>`, { all: totals, next: hostPick }, { shift: 0.55, side: 0.16 }); const e = epoch; if (!w) { SFX.end(); return; }
+    SFX.drum(); const r = C.judge(b, w.placed); await view.wait(1000 + top.length * 550); if (!alive(e)) return; SFX.win(); confetti(110); view.act('cheer'); await view.wait(1700); if (!alive(e)) return; view.startTest(r); await view.wait(700);
     for (let i = 0; i <= r.held; i++) { if (!alive(e)) return; SFX.load(i); await view.addLoad(i); if (!alive(e)) return; if (i < r.held) { root.querySelector('.count b').textContent = i + 1; view.stress((i + 1) / (r.held + 0.4)); await view.wait(160); } }
     view.stress(1); await view.wait(400); if (alive(e)) { SFX.crash(); view.collapse(); }
   }
@@ -279,12 +330,12 @@
     if (m.k === 'ok') { me.name = m.name; if (me.state === 'lobby') wait(m.name, '선생님 화면을 보세요'); }
     else if (m.k === 'full') bye('방이 가득 찼어요'); else if (m.k === 'kick') bye('방에서 나왔어요'); else if (m.k === 'bye') bye('대결이 끝났어요');
     else if (m.k === 'start') {
-      if (!B[m.build]) return; me.ends = Date.now() + m.ms; clearInterval(timer); timer = setInterval(tickStudent, 250); if (me.round === m.round && me.state === 'live') return tickStudent(); me.state = 'live'; me.round = m.round; me.rank = 0; me.shown = false;
-      play(m.build, { clock: true, score: true, tick: tickStudent, begin(r, placed) { me.shown = false; me.rank = 0; net && net.send({ k: 'try', round: me.round, placed, guess: r.guess }); }, done() { if (me) { me.shown = true; if (me.rank) toast(`지금 ${me.rank}등`); } } });
+      if (!B[m.build]) return; const go = m.go && me.round !== m.round; me.ends = Date.now() + m.ms; clearInterval(timer); timer = setInterval(tickStudent, 250); if (me.round === m.round && me.state === 'live') return tickStudent(); me.state = 'live'; me.round = m.round; me.rank = 0; me.shown = false;
+      play(m.build, { clock: true, count: go, no: m.round, score: true, tick: tickStudent, begin(r, placed) { me.shown = false; me.rank = 0; net && net.send({ k: 'try', round: me.round, placed, guess: r.guess }); }, done() { if (me) { me.shown = true; if (me.rank) toast(`지금 ${me.rank}등`); } return { coin: 0 }; } });
     } else if (m.k === 'rank') { const ch = m.rank !== me.rank; me.rank = m.rank; if (me.shown && ch) toast(`지금 ${m.rank}등`); }
     else if (m.k === 'end') { clearInterval(timer); me.state = 'lobby'; SFX.end(); wait(m.rank ? `${m.rank}등` : '시간이 끝났어요', m.rank ? `${m.pts}점 · 다음 판을 기다려요` : '다음 판에 다시 도전해요'); }
   }
 
-  window.APP = { home, solo, lesson, play, get view() { return view; }, get room() { return room; }, get me() { return me; } };
+  window.APP = { home, solo, rounds, shop, get store() { return store; }, lesson, play, get view() { return view; }, get room() { return room; }, get me() { return me; } };
   if (params.get('room')) join(); else home();
 })();
