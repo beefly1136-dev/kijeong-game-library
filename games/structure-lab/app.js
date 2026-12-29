@@ -52,10 +52,10 @@
     screen(`<div class="scr pickpage"><div class="bar">${icon('back', '뒤로')}<h2>하나를 고르세요</h2></div><div class="tiles c${r.ids.length}">${r.ids.map(i => tile('go', i, i, B[i].name, done ? '' : stars((store.best[i] || {}).stars || 0))).join('')}</div></div>`,
       { back: back || rounds, go: id => done ? done(id) : solo(id, r.i) }, { flat: true });
   }
-  function solo(id, ri) {
+  function solo(id, ri, keep) {
     const next = ROUNDS[ri + 1];
     play(id, { back: rounds, done(res) { const o = store.best[id]; if (!o || res.stars > o.stars || (res.stars === o.stars && res.held > o.held)) store.best[id] = { stars: res.stars, held: res.held }; save(); },
-      next: next ? () => (next.ids.length > 1 ? variants(next) : solo(next.ids[0], next.i)) : rounds, nextName: next ? '다음 판' : '판 고르기' });
+      next: next ? () => (next.ids.length > 1 ? variants(next) : solo(next.ids[0], next.i)) : rounds, nextName: next ? '다음 판' : '판 고르기' }, keep);
   }
 
   /* ───────── 쌓기 → 예상 → 실험 → 결과 ───────── */

@@ -18,7 +18,7 @@ h1,h2,.big{font-family:var(--head);font-weight:400;line-height:1.1;text-wrap:bal
 .icon{width:2.5em;height:2.5em;display:grid;place-items:center;border-radius:.7em;background:var(--paper);box-shadow:0 .12em 0 #b9cbd2}
 .icon svg{width:1.4em;height:1.4em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .icon:active{transform:translateY(.08em)}
-.scr{position:absolute;inset:0;animation:in .22s ease-out}
+.scr{position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);animation:in .22s ease-out}
 @keyframes in{from{opacity:0}}
 .tl{position:absolute;left:.8em;top:.8em}.tr{position:absolute;right:.8em;top:.8em;display:flex;gap:.6em;align-items:center}
 
