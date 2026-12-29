@@ -3,22 +3,17 @@
 (function (root) {
   'use strict';
   const TAU = Math.PI * 2, r3 = x => Math.round(x * 1000) / 1000, hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
-  /* 타원 둘레를 같은 길이로 나눈 각도. 첫 자리가 아래 가운데이고 시계 방향으로 돈다. q는 가로와 세로의 비 */
-  const memo = {}, spread = (n, q) => memo[n + '_' + q] || (memo[n + '_' + q] = (() => { const N = 720, L = [0]; for (let i = 1; i <= N; i++) { const a = TAU * (i - .5) / N; L.push(L[i - 1] + Math.hypot(q * Math.sin(a), Math.cos(a))); } const T = L[N], at = d => { let i = 0; while (L[i + 1] < d) i++; return TAU * (i + (d - L[i]) / (L[i + 1] - L[i])) / N; }, b = T / 4; return Array.from({ length: n }, (_, k) => { const a = at((b + T * k / n) % T); return [r3(Math.cos(a)), r3(Math.sin(a))]; }); })());
   const pos = (p, f, p0, f0) => `--c:${p[0]};--s:${p[1]};--f:${r3(f)}` + (p0 ? `;--c0:${p0[0]};--s0:${p0[1]};--f0:${r3(f0)}` : ''), DECK = ['var(--dc)', 'var(--ds)'];
   const den = n => { const o = []; for (const v of [25, 10, 5, 1]) while (n >= v) { o.push(v); n -= v; } return o; };
   /* 카드 한 장. up이면 앞면이 위로 온다 */
   const card = (k, p, f, x) => { const R = hash(k), t = (x.tag || 'i'); return `<${t} class="pc ${x.up ? 'up' : ''} ${x.c || ''}" data-k="${k}"${x.at || ''} style="${pos(p, f, DECK, 1)};--ox:${r3(x.ox || 0)};--oy:${r3(x.oy || 0)};--r:${r3((R() - .5) * (x.neat ? 3 : 9))}deg;--z:${r3(1 + (x.z || 0) * .6)}px;--d:${x.d || 0}ms;--sp:${Math.round(420 + R() * 260)}deg"><u class="sh"></u><b class="bk"><u class="fr${String(x.t).length > 1 ? ' lo' : ''}">${x.t == null ? '' : x.t}</u><u class="bb"></u></b></${t}>`; };
   /* 더미로 던져진 칩. 먼저 떨어진 칩과 겹치면 그 위에 얹힌다 */
   const pile = (L, o) => { const put = []; o = Object.assign({ w: 1, h: 1, y: 0, max: 90 }, o); return L.slice(-o.max).map(c => { const R = hash(c.k), a = R() * TAU, m = Math.sqrt(R()), x = Math.cos(a) * m * o.w, y = Math.sin(a) * m * o.h * .6; let z = 0; for (const q of put) if (Math.hypot(q[0] - x, q[1] - y) < .78 && q[2] >= z) z = q[2] + 1; put.push([x, y, z]); const T = c.to; return `<i class="ch v${c.v}${T ? ' won' : ''}" data-k="${c.k}" style="${T ? pos(T, .8, c.p, .86) : `--c:var(--pc);--s:var(--ps);--f:1;--c0:${c.p[0]};--s0:${c.p[1]};--f0:.86`};--ox:${r3(T ? x * .35 : x)};--oy:${r3(T ? y * .35 : y)};--z:${T ? 2 + z * 3 : 1 + z * 5}px;--r:${Math.round(R() * 360)}deg;--d:${c.d || 0}ms;--w:${Math.round(R() * 500)}ms;--h:${Math.round(70 + R() * 60)}px"><u class="sh"></u><b class="bk"></b></i>`; }).join(''); };
-  /* 자리 앞에 세워 둔 칩 기둥 */
-  const stacks = n => { const o = []; for (const v of [25, 10, 5, 1]) { let k = Math.floor(n / v); n -= k * v; if (v === 25 && k > 8) k = 8; if (k) o.push([v, k]); } return `<span class="sts">${o.map(([v, k]) => `<i class="v${v}" style="--n:${k}"></i>`).join('')}</span>`; };
   const seat = (k, p, f, x) => `<div class="st ${x.c || ''}" data-k="${k}" style="${pos(p, f)}"><i class="md">${x.i}</i><b>${x.n}</b>${x.t ? `<span>${x.t}</span>` : ''}${x.h || ''}</div>`;
-  const stand = (k, p, f, n) => `<div class="sk" data-k="${k}" style="${pos(p, f)}">${stacks(n)}</div>`, puck = (p, f) => `<div class="puck" data-k="lead" style="${pos(p, f)}"><b>선</b></div>`;
   const table = (h, c, st) => `<div class="pk ${c || ''}" style="${st || ''}"><div class="ptop"><div class="leg"></div><div class="rail"></div><div class="wood"></div><div class="cloth"><i></i></div>${h}</div></div>`;
   const deck = '<div class="shoe" style="' + pos(DECK, 1) + '"><i></i><i></i><i></i></div>';
   const sign = n => `<div class="sign"><span>한계</span><b>${n == null ? '' : n}</b></div>`;
-  root.PK = { DECK, spread, card, pile, den, stacks, stand, puck, seat, table, deck, sign, hash, on: () => true };
+  root.PK = { DECK, card, pile, den, seat, table, deck, sign, hash, on: () => true };
 
   /* ---------- 소리: 카드가 스치는 소리, 칩이 부딪는 소리 ---------- */
   if (typeof document === 'undefined') return; let ctx = null, last = 0, buf = null;

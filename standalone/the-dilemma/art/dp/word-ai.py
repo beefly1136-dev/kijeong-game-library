@@ -65,9 +65,10 @@ for (a, x), s in FIX.items():
     if x in ES: have.setdefault(x, {})[at[a]] = s
 tie = collections.defaultdict(list, {a: list(o.items()) for a, o in have.items()}); print('손으로 채운 짝', add, '올린 짝', lift, '확정한 짝', len(FIX))
 # 히든워드는 95 이상이 나올 때까지 이어진다. 그런 말이 없는 정답은 가장 가까운 말을 95로 올린다
+BAD = {w for w in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'not-noun.txt')).read().split('\n', 1)[1].split() if w in at}  # 명사가 아닌 낱말
 up = 0
 for a in E:
-    L = [(s, j) for j, s in tie[a] if a not in W[j]]
+    L = [(s, j) for j, s in tie[a] if a not in W[j] and W[j] not in BAD]
     if L and max(L)[0] < 95: b = max(L); up += 1; tie[a] = [(j, 95 if j == b[1] else s) for j, s in tie[a]]
 print('95로 올린 정답', up)
 t = bytearray(); n = 0
@@ -75,7 +76,7 @@ for a in E:
     L = sorted(tie[a]); n += len(L); t += bytes((len(L) & 255, len(L) >> 8))
     for i, s in L: t += bytes((i & 255, i >> 8, s))
 b64 = lambda x: base64.b64encode(bytes(x)).decode()
-open(LIB + 'words-data.js', 'w').write('/* 히든워드 낱말 자료. art/dp/word-ai.py가 만든다. 쓰임은 words.js에 적었다 */\n(typeof self!=="undefined"?self:globalThis).WordData=' + json.dumps({'d': K, 'n': N, 's': round(sc, 8), 'c': C['ai'], 'm': C['mix'], 'b': C['b'], 'k': KD, 'z': DN, 'w': ' '.join(W), 'e': [at[w] for w in E], 't': b64(t), 'v': b64(Q[:DN].tobytes()), 'u': KW['v']}, ensure_ascii=False, separators=(',', ':')) + ';\nif(typeof module==="object"&&module.exports)module.exports=(typeof self!=="undefined"?self:globalThis).WordData;\n')
+open(LIB + 'words-data.js', 'w').write('/* 히든워드 낱말 자료. art/dp/word-ai.py가 만든다. 쓰임은 words.js에 적었다 */\n(typeof self!=="undefined"?self:globalThis).WordData=' + json.dumps({'d': K, 'n': N, 's': round(sc, 8), 'c': C['ai'], 'm': C['mix'], 'b': C['b'], 'k': KD, 'z': DN, 'w': ' '.join(W), 'x': ' '.join(sorted(BAD, key=lambda w: at[w])), 'e': [at[w] for w in E], 't': b64(t), 'v': b64(Q[:DN].tobytes()), 'u': KW['v']}, ensure_ascii=False, separators=(',', ':')) + ';\nif(typeof module==="object"&&module.exports)module.exports=(typeof self!=="undefined"?self:globalThis).WordData;\n')
 meta, blob, off = {}, [], 0
 def add(n, a, t):
     global off

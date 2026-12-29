@@ -55,15 +55,16 @@ const set = (id, a) => { if (a.length !== Brief[id].length) throw Error(`${id}: 
   [[f((V, i) => i === 0), {}, ''], [p, {}, '.pk16']],
   [p, {}, '.shared'],
   [[p, { m: [5] }, '.on,.shared'], [p, { m: [5, 10] }, '.on,.shared']],
+  [p, { book: 1 }, ''],
   [f(V => V.big && /스트레이트|풀 하우스|트리플/.test(V.big.p)), {}, '.on,.shared'] ]); }
-{ const f = src('hitstay', 4, 2); set('hitstay', [
-  [f(big('승리')), {}, ''],
+{ const f = src('hitstay', 4, 2); cmp = V => V.v.show && V.v.win.length === 1 && V.v.live.length > 2 && Object.values(V.v.h).every(h => h.length < 6); set('hitstay', [
+  [f(cmp), {}, ''],
   [f(mine('reveal')), {}, '.sign'],
   [f(mine('reveal')), { c: 0 }, '=.pc.my'],
   [f(V => V.k === 'bet' && V.mine && !V.v.b.cur), {}, '.three'],
   [f(V => V.k === 'bet' && V.mine && V.v.b.paid[V.me] === 0 && V.v.b.cur > 1 && V.v.b.cur < 6), {}, '.three'],
   [f(mine('hit')), {}, '.hand'],
-  [f(V => V.v.show && !big('무승부')(V) && V.big), {}, ''],
+  [f(cmp), {}, ''],
   [f(V => V.seats.some(s => /탈락/.test(s.t))), {}, ''] ]); }
 { const f = src('sniper', 4, 1); set('sniper', [
   [f(big('생존')), {}, ''],
@@ -111,6 +112,7 @@ const set = (id, a) => { if (a.length !== Brief[id].length) throw Error(`${id}: 
   [f(big("정답 '")), {}, '.win'],
   [f(mine('pick')), {}, '.env'],
   [[h, {}, '.sims li'], [f(mine('hint'), 5), {}, '.sims li']],
+  [f(V => V.v.hints.length > 9 && V.k !== 'hint'), {}, '.sims .top'],
   [f(mine('guess')), {}, '.sims'],
   [f(big('아무도 맞히지')), {}, '.hands,.sims'],
   [f(V => V.v.r === 2 && V.k === 'hint'), {}, '.target'] ]); }
@@ -126,8 +128,8 @@ const set = (id, a) => { if (a.length !== Brief[id].length) throw Error(`${id}: 
 { const f = src('rect', 4, 1), a = f(mine('solve')), o = f(V => V.v.open); set('rect', [
   [[o, { k: 0 }, '.rc.hot'], [o, { k: 1 }, '.rc.hot'], [o, { k: 2 }, '.rc.hot']],
   [[o, { k: 0 }, '.rc.hot'], [o, { k: 3 }, '.rc.hot']], [a, { in: '7' }, '.pad-out,.go'], [f(V => V.v.open, 1), {}, '.ans'] ]); }
-{ const f = src('symmetry', 4, 1), s = src('symmetry', 1, 1), a = f(mine('solve')), o = f(V => V.v.open); set('symmetry', [
-  [[a, {}, ''], [o, {}, '']], [o, {}, ''], [a, {}, ''], [a, {}, '.go'], [s(mine('solve')), {}, '.go'] ]); }
+{ const f = src('symmetry', 4, 1), s = src('symmetry', 1, 1), a = f(mine('solve')), o = f(V => V.v.open); put = (x, r) => ({ pc: 0, pos: { 0: a.v.q[0].p.map((_, i) => i ? { x: 5, y: 5, r: 0 } : { x: 2, y: 2, r }) } }); set('symmetry', [
+  [[a, put(1, 1), ''], [o, {}, '']], [o, {}, ''], [[a, put(1, 0), ''], [a, put(1, 1), ''], [a, put(1, 2), '']], [a, put(1, 1), '.go'], [s(mine('solve')), {}, '.go'] ]); }
 { const f = src('fence', 4, 1), a = f(mine('solve')), A = [...f(V => V.v.open).v.a], part = k => { let c = 0; const n = A.filter(x => x === '1').length; return A.map(x => x === '1' && c++ < n * k ? '1' : '0').join(''); }; set('fence', [
   [f(V => V.v.open), {}, '.trace'], [[a, { e: part(.3) }, '.ln'], [a, { e: part(.6) }, '.ln']], [a, { e: part(.6) }, '.num text'], [f(V => V.v.open), {}, '.trace'], [a, { e: part(.8) }, '.go'], [a, { e: part(.8) }, '.go'] ]); }
 { const f = src('code', 4, 1), s = src('code', 1, 1), a = f(mine('think')), o = f(V => V.v.ans); set('code', [

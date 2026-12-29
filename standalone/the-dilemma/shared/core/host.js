@@ -4,7 +4,7 @@
   const { $, esc, LS, toast, sheet, acts, put, rules } = App, E = Engine, S = Sound, now = () => Date.now();
   const NAMES = ['가온', '나래', '다온', '라온', '마루', '바다', '새벽', '아라', '자람', '찬솔', '하늘', '해솔', '보람', '이든', '윤슬', '도담', '슬기', '한결', '가람', '누리', '은별', '소담', '예솔', '태오', '시우', '채운', '하람', '미르', '단비', '초롱'];
   let G, net, room = '', solo = false, dirty = false, saveAt = 0, saveKey = '', tab = 0, last = {}, flat = ''; const conns = new Map(), sent = new Map(), tok = {}, bots = {};
-  const inFlow = () => E.FLOW.includes(G.phase), FIN = GAME.finals || [], HERO = GAME.hero || 'hero';
+  const inFlow = () => E.FLOW.includes(G.phase), FIN = GAME.finals || [], HERO = GAME.hero || 'hero', UN = GAME.unit || '코인';
 
   async function open(sv, isSolo) {
     if (GAME.load) GAME.load(() => { dirty = true; }); solo = !!isSolo; $('#app').innerHTML = '<main class="wait"><p>문을 여는 중입니다</p></main>'; room = sv ? sv.room : (window.HUB && HUB.room) || ''; net = Net.host(solo); net.onMessage(onMsg); net.onLeave(k => { const c = conns.get(k); conns.delete(k); sent.delete(k); if (c) away(c.pid); dirty = true; }); await net.open(room);
@@ -71,6 +71,7 @@
   function forPlayer(id) {
     const p = G.players[id], h = G.hand[id], s = { phase: G.phase, round: G.round, prac: G.practice, last: G.last, tw: G.tw, name: p.name, coins: p.coins, rest: p.rest, paused: G.paused, in: !!h };
     if (G.phase === 'brief') { const b = GAME.brief(G)[G.beat]; s.beat = G.beat; if (b.ask) { s.ask = b.ask; s.mine = (G.quiz[G.beat] || {})[id]; } }
+    if (!h && inFlow() && GAME.out) s.out = GAME.out(G, p);
     if (h && inFlow()) GAME.mine(G, p, h, s);
     if (G.phase === 'final' && G.step < FIN.length) { s.coins = null; s.wait = true; return s; }
     if ((G.phase === 'rank' || G.phase === 'final') && G.ranks.length) { const i = G.ranks.findIndex(r => r.id === id), r = G.ranks[i]; if (r) { const up = G.ranks.slice(0, i).reverse().find(x => x.coins > r.coins); s.rank = r.rank; s.gap = up ? up.coins - r.coins : 0; if (G.phase === 'final' && GAME.mineEnd) s.end = GAME.mineEnd(G, p); } }
@@ -94,7 +95,7 @@
   const nm = id => G.players[id] ? esc(G.players[id].name) : '', T = { $, esc, put, bg, veil, line, swap, once, nm, S, E, passed, sg: App.sg };
   function top() {
     const P = G.phase, pr = E.progress(G), cnt = pr ? `<span class="cnt">${pr[0]} / ${pr[1]}명</span>` : '';
-    put('#top', `<span>${P === 'brief' ? '게임 설명' : inFlow() || P === 'rank' ? (G.practice ? '연습' : G.last ? '마지막 라운드' : `${G.round} / ${G.set.rounds} 라운드`) : ''}</span>${cnt}${E.timed(G) && (G.endAt || G.paused) ? '<span class="clk"><button data-a="minus" aria-label="남은 시간 10초 줄이기">−</button><time></time><button data-a="plus" aria-label="남은 시간 10초 늘리기">+</button></span>' : ''}`);
+    put('#top', `<span>${P === 'brief' ? '게임 설명' : inFlow() || P === 'rank' ? (G.practice ? '연습' : G.tie ? '동점자 재대결' : G.last ? '마지막 라운드' : `${G.round} / ${G.set.rounds} 라운드`) : ''}</span>${cnt}${E.timed(G) && (G.endAt || G.paused) ? '<span class="clk"><button data-a="minus" aria-label="남은 시간 10초 줄이기">−</button><time></time><button data-a="plus" aria-label="남은 시간 10초 늘리기">+</button></span>' : ''}`);
   }
   function render() {
     const P = G.phase; document.body.dataset.p = P; top(); bar(); const key = P + G.round + G.practice + G.beat + '.' + G.step; if (last.key !== key) { last.key = key; if (P !== 'brief') { speak(); if (P === 'pdone') S.play('beat'); } }
@@ -109,20 +110,26 @@
     const all = GAME.brief(G), b = all[G.beat], prev = all[G.beat - 1], pq = G.quiz[G.beat - 1]; if (last.br === key && last.sub === null) return frame(); last.br = key; last.sub = null; last.did = 0; S.play(b.fx || (b.ask ? 'ask' : 'beat')); Dub.say(b.v); if (all[G.beat + 1]) Dub.ready([all[G.beat + 1].v]);
     let res = ''; if (prev && prev.ask && pq) { const v = Object.values(pq); if (v.length) res = `<small>${v.length}명 중 ${v.filter(x => x === prev.ok).length}명이 맞혔습니다</small>`; }
     bg(b.img || ''); veil(b.recap ? 'dark' : b.veil || 'low'); const s = $('#scene'); s._h = null; s.className = ''; void s.offsetWidth; s.className = 'in';
-    s.innerHTML = `${b.recap ? rules() : ''}${b.html || ''}${(b.on || []).map(([t, x, y, k]) => `<b class="ov ${k}" style="left:${x}%;top:${y}%">${t}</b>`).join('')}<div class="cap${b.ask ? ' ask' : ''}">${res}<p>${b.say.split(/(?<=[.?]) /).map(x => `<span>${x}</span>`).join(' ')}</p></div>`; if (b.go) b.go(T, () => last.br === key && G.phase === 'brief'); frame();
+    s.innerHTML = `${b.recap ? rules() : ''}${b.html || ''}${(b.on || []).map(([t, x, y, k]) => `<b class="ov ${k}" style="left:${x}%;top:${y}%">${t}</b>`).join('')}<div class="cap${b.ask ? ' ask' : ''}">${res}<p>${b.say.split(/(?<=[.?]) /).map(x => `<span>${x}</span>`).join(' ')}</p></div>`; fitCap(s, b); if (b.go) b.go(T, () => last.br === key && G.phase === 'brief'); frame();
+  }
+  /* 설명 문장이 길면 글자를 조금씩 줄여 그림과 겹치지 않게 한다. 크기는 화면 너비에 대한 비율로 적는다 */
+  function fitCap(s, b) {
+    const c = s.querySelector('.cap'), p = c && c.querySelector('p'), st = $('.stage'), W = st.clientWidth, H = st.clientHeight, r = b.recap && s.querySelector('.rules'); if (!p || !W) return; const size = e => parseFloat(getComputedStyle(e).fontSize) / W * 100, lim = H * (b.recap ? .17 : b.html ? .165 : .32);
+    let z = size(p); while (p.offsetHeight > lim && z > 1.9) { z -= .1; p.style.fontSize = z + 'cqw'; }
+    if (r) { let k = 1; const it = [...r.querySelectorAll('b,span')].map(e => [e, size(e)]), g = parseFloat(getComputedStyle(r).rowGap) / W * 100; while (r.offsetTop + r.offsetHeight > c.offsetTop - H * .02 && k > .6) { k -= .03; it.forEach(([e, v]) => { e.style.fontSize = v * k + 'cqw'; }); r.style.gap = g * k * k + 'cqw'; } }
   }
   /* 시간에 따라 바뀌는 장면 */
   function frame() {
     const t = $('#top time'), sec = Math.ceil(leftMs() / 1000), tx = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; if (t && t.textContent !== tx) { t.textContent = tx; t.className = sec <= 5 && !G.paused ? 'hot' : G.paused ? 'pz' : ''; if (sec <= 5 && sec > 0 && !G.paused) S.play('tick'); }
     if (inFlow()) GAME.tv[G.phase](G, passed(), T); else if (G.phase === 'rank') ranks(); else if (G.phase === 'final') final();
   }
-  const row = (r, k) => { const mv = r.prev ? r.prev - r.rank : 0; return `<li class="${r.rank === 1 ? 'one' : ''}" style="--i:${k}"><i>${r.rank}</i><b>${nm(r.id)}</b><em class="${mv > 0 ? 'up' : ''}">${mv ? `${Math.abs(mv)}계단 ${mv > 0 ? '상승' : '하락'}` : ''}</em><strong>${r.coins}</strong></li>`; };
+  const row = (r, k) => { const mv = r.prev ? r.prev - r.rank : 0; return `<li class="${r.rank === 1 ? 'one' : ''}" style="--i:${k}"><i>${r.rank}</i><b>${nm(r.id)}</b><em class="${mv > 0 ? 'up' : ''}">${mv ? `${Math.abs(mv)}계단 ${mv > 0 ? '상승' : '하락'}` : ''}</em><strong>${r.coins}${UN === '코인' ? '' : `<small>${UN}</small>`}</strong></li>`; };
   function ranks() {
     bg(GAME.rankImg || HERO); veil('dark'); const all = G.set.all, pg = all ? Math.min(pages() - 1, Math.floor(passed() / 4000)) : 0, a = all ? G.ranks.slice(pg * 10, pg * 10 + 10) : G.ranks.slice(0, 5); swap('r' + pg, `<div class="board${all ? ' wide' : ''}"><h1>${G.round}라운드까지의 순위</h1><ol>${a.map(row).join('')}</ol></div>`, 'rank');
   }
   function final() {
     const i = G.step - FIN.length; if (i < 0) return FIN[G.step](G, T);
-    if (i === 0) { bg(GAME.podium); veil('low'); const W = G.ranks.slice(0, 3); swap('f' + G.step, `<div class="pod">${[1, 0, 2].map(k => W[k] ? `<div class="s${k}"><b>${nm(W[k].id)}</b><span>${W[k].coins}코인</span></div>` : '').join('')}</div>`, 'win'); }
+    if (i === 0) { bg(GAME.podium); veil('low'); const W = G.ranks.slice(0, 3); swap('f' + G.step, `<div class="pod">${[1, 0, 2].map(k => W[k] ? `<div class="s${k}"><b>${nm(W[k].id)}</b><span>${W[k].coins}${UN}</span></div>` : '').join('')}</div>`, 'win'); }
     else if (i === 1) { bg(GAME.podium); veil('dark'); swap('f' + G.step, `<div class="aw">${E.awards(G).map(x => `<div><span>${x[0]}</span><b>${esc(x[1])}</b><small>${x[2]}</small></div>`).join('')}</div>`, 'rank'); }
     else { bg(HERO); veil(''); swap('f' + G.step, line(GAME.ask[0], GAME.ask[1]), 'ask'); }
   }
@@ -134,7 +141,7 @@
   /* ---------- 아래쪽 조작 줄 ---------- */
   function bar() {
     const P = G.phase, no = P === 'lobby' && E.active(G).length < E.MIN, b = (a, t, c) => `<button data-a="${a}"${c || ''}>${t}</button>`, all = GAME.brief(G).length;
-    const nx = P === 'lobby' ? '게임 설명 시작' : P === 'brief' ? (G.beat === all - 1 ? '연습 시작' : '다음') : P === 'pdone' ? '1라운드 시작' : P === 'rank' ? '다음 라운드' : P === 'final' ? (G.step === FIN.length + 2 ? '처음으로' : '다음') : E.timed(G) ? '바로 다음' : G.last ? '최종 결과' : '건너뛰기';
+    const nx = P === 'lobby' ? '게임 설명 시작' : P === 'brief' ? (G.beat === all - 1 ? '연습 시작' : '다음') : P === 'pdone' ? '1라운드 시작' : P === 'rank' ? '다음 라운드' : P === 'final' ? (G.step === FIN.length + 2 ? '처음으로' : '다음') : E.timed(G) ? '바로 다음' : P === 'tie' ? '재대결 시작' : G.last && !GAME.out ? '최종 결과' : '다음';
     put('#bar', `${b('set', '인원과 설정')}${b('leave', '게임 고르기')}${solo ? '' : b('qr', 'QR 코드')}${b('full', '전체 화면')}${b('mute', S.isOn() ? '소리 끄기' : '소리 켜기')}${window.Music ? b('music', Music.isOn() ? '음악 끄기' : '음악 켜기') : ''}${b('voice', Dub.live() ? '더빙 끄기' : '더빙 켜기')}<span></span>${P === 'brief' ? b('skip', G.beat === all - 1 ? '연습 없이 시작' : '설명 건너뛰기') + b('back', '이전 설명', ` class="prev"${G.beat ? '' : ' disabled'}`) : ''}${G.practice && P !== 'pdone' ? b('skip', '연습 건너뛰기') : ''}${G.practice || P === 'pdone' ? b('review', '설명 다시 보기', ' class="prev"') : ''}${G.paused || G.endAt ? b('pause', G.paused ? '계속' : '멈추기') : ''}${b('next', nx, ` class="go"${no ? ' disabled' : ''}`)}`);
   }
   function idle() { let t; const f = () => { document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => document.body.classList.add('idle'), 4000); }; ['pointermove', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, f)); f(); }
