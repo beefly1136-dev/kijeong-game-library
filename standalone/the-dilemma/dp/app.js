@@ -104,7 +104,7 @@
   addEventListener('keydown', e => { if (!B.on || !B.o.nav || !$('#sheet').hidden) return; if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); if (B.i < B.L.length - 1) move(1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); move(-1); } });
   if (window.PK) PK.on = () => snd;
   K.tap = (k, v) => { if (!P.V || P.V.over || B.on) return; const f = (def.tap || {})[k]; if (f) { f(U(), String(v)); FX.tap(); draw(); } };
-  const rules = () => `<div class="rule"><div class="pic" style="background-image:url(img/${def.id}.webp)"></div><h2>${def.line}</h2></div>`, reB = () => { const V = P.V; brief(beats(V ? V.n : set.size, setO()), 0, { nav: true, voice: role !== 'student', last: '닫기', quit: '닫기', end: () => {}, leave: () => {} }); };
+  const rules = () => `<div class="rule"><div class="pic" style="background-image:url(img/${def.id}.webp)"></div></div>`, reB = () => { const V = P.V; brief(beats(V ? V.n : set.size, setO()), 0, { nav: true, voice: role !== 'student', last: '닫기', quit: '닫기', end: () => {}, leave: () => {} }); };
   Object.assign(acts, { rules: () => sheet(`<h1>${def.name}</h1><dl>${def.rules.map(([t, s]) => `<dt>${t}</dt><dd>${s}.</dd>`).join('')}</dl><div class="row"><button class="go" data-a="close">닫기</button><button data-a="reb">그림으로 다시 보기</button></div>`), close: () => sheet(''), snd: () => { snd = !snd; try { sessionStorage.setItem('mc.dpsnd', snd ? '1' : '0'); } catch (_) {} wake(); Music.sync(); if (snd) setTimeout(FX.turn, 60); if (B.on) { relabel(); speak(); } else if ($('#hd')) { draw(); } else menu(); }, dub: () => { if (!snd) { cfg.dub = true; acts.snd(); } else { cfg.dub = cfg.dub === false; } post({ t: 'dub', v: cfg.dub !== false }); if (B.on) { relabel(); speak(); } else if (!$('#hd')) menu(); }, mus: () => { Music.toggle(); if (B.on) relabel(); else if ($('#hd')) draw(); else menu(); }, reb: () => { sheet(''); reB(); }, bprev: () => move(-1), bnext: () => move(1), bskip: () => { if (B.on && B.o.nav) move(B.L.length - B.i); }, bquit: () => { const f = B.o.leave; closeBrief(); f(); }, full: () => { try { parent.Hub.full(); } catch (_) {} }, qr: () => { try { parent.Hub.qr(); } catch (_) {} } });
   let menu = () => {};
 
@@ -114,7 +114,7 @@
   Object.assign(acts, { size: v => { set.size = +v; keepSet(); menu(); }, opt: v => { const [k, i] = v.split('|'), x = def.opts.find(x => x.k === k); set.o[k] = x.v[+i][0]; keepSet(); menu(); } });
   const setO = () => Object.fromEntries((def.opts || []).map(x => [x.k, optv(x)])), seenB = new Set(); /* 이번에 끝까지 본 설명 */
   const table = seats => { const o = {}; for (const x of def.opts || []) o[x.k] = x.many && seats.length === 1 ? undefined : optv(x); return new DP.Table(def.id, seats, o, Math.random, now); };
-  const top = (x) => `<header class="mh"><b>${def.name}</b><span>${def.line}</span>${soundB()}${QR}${x || ''}</header>`, clear = () => { P.V = null; P.seq = -1; P.ui = {}; };
+  const top = (x) => `<header class="mh"><b>${def.name}</b><span></span>${soundB()}${QR}${x || ''}</header>`, clear = () => { P.V = null; P.seq = -1; P.ui = {}; };
 
   /* 낱말의 뜻을 재는 AI. 판을 진행하는 기기에서만 불러온다. 모르는 말이 나오면 AI가 읽은 뒤에 판에 넘긴다. */
   const AI = def.ai && role !== 'student' ? window.WordAI : null, aiLine = () => AI ? `<p class="hint ai ${AI.state}">${AI.text()}${AI.state === 'bad' ? ' <button data-a="ai">다시 불러오기</button>' : ''}</p>` : '';

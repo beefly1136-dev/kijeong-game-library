@@ -104,3 +104,5 @@
 /* 설명 화면: 족보만 펼쳐서 보여 주고, 힌트 목록은 끝까지 보여 준다 */
 .bd .mem.only{grid-template-columns:1fr!important}.bd .mem.only .book>button{display:none}@media(min-width:960px) and (orientation:landscape){.bd .mem.only .book ol{grid-template-columns:1fr 1fr;gap:8px}}#brf .sims{max-height:none}
 .bd .book .cd{animation:none}.bd .mem.only .book li:last-child:nth-child(odd){grid-column:1/-1}.bd .sims small{display:inline-block;margin-left:.45em;padding:1px 7px;border-radius:99px;background:#7A1D12;color:#FFE9BE;font-size:.72rem;font-weight:800;vertical-align:.1em}
+/* 포인트 오목: 이어서 누를 수 있는 점 */
+.bd .omok .can{fill:#FFD75E;stroke:#7A4A08;stroke-width:.06}

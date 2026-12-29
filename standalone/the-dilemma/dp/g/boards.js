@@ -4,15 +4,18 @@
   const { range, ranks, sum, cl } = DP, secs = a => a.map(s => [s, s + '초']), D4 = [[1, 0], [0, 1], [-1, 0], [0, -1]], turnOf = U => `<p class="hint">${U.wait.length ? U.nm(U.wait[0]) + '의 차례입니다.' : ''}</p>`;
 
   /* ---------- 포인트 오목 ---------- */
-  const L4 = [[1, 0], [0, 1], [1, 1], [1, -1]], LN = ['가로', '세로', '내림 대각선', '오름 대각선'];
+  const L4 = [[1, 0], [0, 1], [1, 1], [1, -1]];
   const trio = (b, N, a) => { if (!a || ![a.x, a.y, a.d].every(Number.isInteger) || a.d < 0 || a.d > 3) return null; const [dx, dy] = L4[a.d], c = range(3, k => [a.x + dx * (k - 1), a.y + dy * (k - 1)]); return c.every(([x, y]) => x >= 0 && y >= 0 && x < N && y < N && b[y * N + x] < 0) ? c.map(([x, y]) => y * N + x) : null; };
+  /* 한 점씩 눌러 고르기: 지금까지 고른 점에 이어서 누를 수 있는 점들. 세 점이 나란히 이어질 수 있는 점만 남는다 */
+  const lines = (b, N, sel) => { const o = []; for (let i = 0; i < N * N; i++) for (let d = 0; d < 4; d++) { const t = trio(b, N, { x: i % N, y: i / N | 0, d }); if (t && sel.every(s => t.includes(s))) o.push([t, d]); } return o; };
+  const nextTo = (b, N, sel) => sel.length > 2 ? [] : [...new Set(lines(b, N, sel).flatMap(([t]) => t))].filter(c => !sel.includes(c) && (!sel.length || sel.some(s => Math.max(Math.abs(s % N - c % N), Math.abs((s / N | 0) - (c / N | 0))) === 1)));
   const run = (b, N, i, o, d) => { const [dx, dy] = L4[d], f = s => { let k = 0, x = i % N + dx * s, y = (i / N | 0) + dy * s; while (x >= 0 && y >= 0 && x < N && y < N && b[y * N + x] === o) { k++; x += dx * s; y += dy * s; } return [k, x >= 0 && y >= 0 && x < N && y < N && b[y * N + x] < 0]; }; const p = f(1), q = f(-1); return [1 + p[0] + q[0], p[1] + q[1]]; };
   function fives(b, N, o) { const seen = []; for (let i = 0; i < N * N; i++) if (b[i] === o) for (let d = 0; d < 4; d++) { const [dx, dy] = L4[d], x = i % N - dx, y = (i / N | 0) - dy; if (x >= 0 && y >= 0 && x < N && y < N && b[y * N + x] === o) continue; if (run(b, N, i, o, d)[0] === 5) seen.push(range(5, k => i + k * (dx + dy * N))); } return seen; }
   const worth = (b, N, i, o) => { let s = 0; for (let d = 0; d < 4; d++) { const [n, op] = run(b, N, i, o, d); s += n === 5 ? 1000 : n > 5 ? 0 : [0, 1, 6, 30, 160][n] * (op === 2 ? 1 : op === 1 ? .4 : 0); } return s; };
   DP.add({
-    id: 'omok', name: '포인트 오목', line: '좋은 자리는 값을 치르고 산다', min: 2, max: 2,
+    id: 'omok', name: '포인트 오목', min: 2, max: 2,
     opts: [{ k: 'ms', t: '생각하는 시간', v: secs([60, 90]), d: 90 }],
-    rules: [['선공과 후공', '라운드마다 선공과 후공이 바뀐다. 선공이 나란히 이어진 빈 점 세 개를 고른다. 후공은 고를 수 없다'], ['포인트 걸기', '라운드마다 10포인트를 받아 세 점에 나누어 건다. 한 점에 적어도 1포인트는 걸어야 한다. 얼마를 걸었는지는 공개되지 않는다'], ['돌 놓기', '점마다 더 많이 건 사람의 돌이 놓인다. 건 포인트가 같으면 후공의 돌이 놓인다'], ['남긴 포인트', '쓰지 않고 남긴 포인트는 절반만 다음 라운드로 넘어간다'], ['승부', '돌 다섯 개를 먼저 나란히 이으면 이긴다. 여섯 개가 이어지면 오목이 아니다']],
+    rules: [['선공과 후공', '라운드마다 선공과 후공이 바뀐다. 선공이 나란히 이어진 빈 점 세 개를 하나씩 눌러 고른다. 가로, 세로, 대각선 모두 된다. 후공은 고를 수 없다'], ['포인트 걸기', '라운드마다 10포인트를 받아 세 점에 나누어 건다. 한 점에 적어도 1포인트는 걸어야 한다. 얼마를 걸었는지는 공개되지 않는다'], ['돌 놓기', '점마다 더 많이 건 사람의 돌이 놓인다. 건 포인트가 같으면 후공의 돌이 놓인다'], ['남긴 포인트', '쓰지 않고 남긴 포인트는 절반만 다음 라운드로 넘어간다'], ['승부', '돌 다섯 개를 먼저 나란히 이으면 이긴다. 여섯 개가 이어지면 오목이 아니다']],
     * play(T) {
       const S = T.S, N = 19; Object.assign(S, { b: Array(N * N).fill(-1), sel: T.int(2), carry: [0, 0], round: 0, trio: null, last: [], five: [] });
       for (let r = 0; r < 140; r++) {
@@ -26,13 +29,14 @@
     seat: (T, j) => `${j ? '흰' : '검은'} 돌${T.S.sel == null ? '' : T.S.sel === j ? ', 선공' : ', 후공'}`, tint: (T, j) => 's' + j,
     view: (T, i) => { const S = T.S; return { b: S.b.map(x => x < 0 ? '.' : x).join(''), trio: S.trio, sel: S.sel, have: i >= 0 && S.have ? S.have[i] : null, last: S.last, five: S.five, r: S.round }; },
     draw(U) {
-      const v = U.v, u = U.ui, N = 19, b = [...v.b].map(c => c === '.' ? -1 : +c); let act = '', pts = v.trio || []; const pick = U.k === 'pick' && U.can;
-      if (pick) { u.d = u.d == null ? 0 : +u.d; const t = u.x != null && trio(b, N, { x: u.x, y: u.y, d: u.d }), [dx, dy] = L4[u.d]; if (u.x != null) pts = range(3, k => [u.x + dx * (k - 1), u.y + dy * (k - 1)]).filter(([x, y]) => x >= 0 && y >= 0 && x < N && y < N).map(([x, y]) => y * N + x); act = `<div class="chipset">${LN.map((t, i) => K.ui(t, 'set', 'd|' + i, u.d === i ? 'on' : '')).join('')}</div>${u.x == null ? '<p class="hint">판을 눌러 가운데 점을 정하세요.</p>' : `<div class="nud">${[['왼쪽', '-1,0'], ['위', '0,-1'], ['아래', '0,1'], ['오른쪽', '1,0']].map(([t, a]) => K.ui(t, 'nud', a)).join('')}</div>`}${K.do(t || u.x == null ? '이 세 점으로 하기' : '빈 점 세 개여야 합니다', { x: u.x, y: u.y, d: u.d }, 'go', !t)}`; }
+      const v = U.v, u = U.ui, N = 19, b = [...v.b].map(c => c === '.' ? -1 : +c); let act = '', pts = v.trio || [], can = []; const pick = U.k === 'pick' && U.can;
+      if (pick) { pts = u.sel = (u.sel || []).filter(c => b[c] < 0); can = pts.length ? nextTo(b, N, pts) : []; const L = pts.length === 3 && lines(b, N, pts)[0], m = L ? L[0][1] : 0; act = `<p class="hint">${!pts.length ? '빈 점을 하나 누르세요.' : L ? '고른 점을 다시 누르면 빠집니다.' : '노란 점 가운데 하나를 이어서 누르세요.'}</p>${K.do(L ? '이 세 점으로 하기' : `세 점 가운데 ${pts.length}개를 골랐습니다`, L ? { x: m % N, y: m / N | 0, d: L[1] } : null, 'go', !L)}${K.ui('처음부터 고르기', 'clr', '1', '', !pts.length)}`; }
       else if (U.k === 'bid' && U.can) { u.b = u.b || [1, 1, 1]; const left = v.have - sum(u.b); act = `<p class="target">남은 포인트 <b>${left}</b></p>${[0, 1, 2].map(k => `<div class="step"><span>${k + 1}번 점</span>${K.ui('−', 'bid', k + '|-1', 'sq', u.b[k] < 2)}<b>${u.b[k]}</b>${K.ui('+', 'bid', k + '|1', 'sq', left < 1)}</div>`).join('')}${left > 1 ? `<p class="hint">남긴 포인트는 ${Math.floor(left / 2)}포인트가 되어 넘어갑니다.</p>` : ''}${K.do('이대로 걸기', u.b, 'go')}`; } else act = U.k === 'bid' && U.me >= 0 ? '<p class="hint">걸었습니다. 상대를 기다립니다.</p>' : turnOf(U);
       const ln = range(N, i => `<path d="M0 ${i}H${N - 1}M${i} 0V${N - 1}"/>`).join(''), st = b.map((o, i) => o < 0 ? '' : `<circle data-k="${i}" class="s${o}${v.last.includes(i) ? ' new' : ''}${v.five.includes(i) ? ' five' : ''}" cx="${i % N}" cy="${i / N | 0}" r=".43"/>`).join('');
-      return `<svg class="omok" viewBox="-.7 -.7 ${N + .4} ${N + .4}" data-pt="at" data-n="${N}"><g class="ln">${ln}${[3, 9, 15].flatMap(y => [3, 9, 15].map(x => `<circle cx="${x}" cy="${y}" r=".11"/>`)).join('')}</g><g class="sts">${st}</g>${pts.map((i, k) => `<g class="pt" transform="translate(${i % N} ${i / N | 0})"><circle r=".46"/><text y=".2">${k + 1}</text></g>`).join('')}</svg>${act}`;
+      return `<svg class="omok" viewBox="-.7 -.7 ${N + .4} ${N + .4}" data-pt="at" data-n="${N}"><g class="ln">${ln}${[3, 9, 15].flatMap(y => [3, 9, 15].map(x => `<circle cx="${x}" cy="${y}" r=".11"/>`)).join('')}</g><g class="sts">${st}</g>${can.map(i => `<circle class="can" cx="${i % N}" cy="${i / N | 0}" r=".3"/>`).join('')}${pts.map((i, k) => `<g class="pt" transform="translate(${i % N} ${i / N | 0})"><circle r=".46"/>${pick ? '' : `<text y=".2">${k + 1}</text>`}</g>`).join('')}</svg>${act}`;
     },
-    tap: { at: (U, a) => { if (U.k !== 'pick' || !U.can) return; const [x, y] = a.split(',').map(Number); U.ui.x = cl(x, 0, 18); U.ui.y = cl(y, 0, 18); }, nud: (U, a) => { const [x, y] = a.split(',').map(Number); U.ui.x = cl(U.ui.x + x, 0, 18); U.ui.y = cl(U.ui.y + y, 0, 18); }, bid: (U, a) => { const [k, d] = a.split('|').map(Number), b = U.ui.b; if (b[k] + d >= 1 && sum(b) + d <= U.v.have) b[k] += d; } }
+    tap: { at: (U, a) => { if (U.k !== 'pick' || !U.can) return; const [x, y] = a.split(',').map(Number), N = 19, c = cl(y, 0, 18) * N + cl(x, 0, 18), s = U.ui.sel || [], b = [...U.v.b].map(q => q === '.' ? -1 : +q); if (s.includes(c)) { U.ui.sel = s.filter(q => q !== c); return; } const n = nextTo(b, N, s), far = q => Math.hypot(q % N - x, (q / N | 0) - y), z = n.includes(c) ? c : s.length ? n.filter(q => far(q) < 1.5).sort((p, q) => far(p) - far(q))[0] : null; if (z != null) U.ui.sel = [...s, z]; },   /* 손가락이 조금 빗나가도 이어지는 가장 가까운 점을 고른다 */
+      clr: U => { U.ui.sel = []; }, bid: (U, a) => { const [k, d] = a.split('|').map(Number), b = U.ui.b; if (b[k] + d >= 1 && sum(b) + d <= U.v.have) b[k] += d; } }
   });
 
   /* ---------- 벽바둑 2 ----------
@@ -48,7 +52,7 @@
   const wgDist = (P, W, o) => { const d = Array(49).fill(99), q = []; for (const p of P) if (p.o === o) { d[p.y * 7 + p.x] = 0; q.push(p.y * 7 + p.x); } for (let h = 0; h < q.length; h++) { const x = q[h] % 7, y = q[h] / 7 | 0; for (let k = 0; k < 4; k++) { const X = x + D4[k][0], Y = y + D4[k][1]; if (inB(X, Y) && d[Y * 7 + X] > 98 && !(wkey(x, y, k) in W)) { d[Y * 7 + X] = d[q[h]] + 1; q.push(Y * 7 + X); } } } return d; };
   const wgEval = (P, W, me, who) => { const D = who.map(o => wgDist(P, W, o)), m = who.indexOf(me); let s = 0; for (let i = 0; i < 49; i++) { const a = D[m][i], b = Math.min(...D.filter((_, k) => k !== m).map(x => x[i])); if (a > 98 && b > 98) continue; s += b > 98 ? 1.5 : a > 98 ? -1.5 : a < b ? 1 : a > b ? -1 : 0; } return s; };
   DP.add({
-    id: 'wall', name: '벽바둑 2', line: '벽을 세워 가장 넓은 땅을', min: 2, max: 3,
+    id: 'wall', name: '벽바둑 2', min: 2, max: 3,
     opts: [{ k: 'ms', t: '차례 시간', v: secs([60, 90, 120]), d: 90 }],
     rules: [['말', '사각 말은 한 방향으로 1칸이나 2칸 간다. 둥근 말은 1칸 간 뒤 옆으로 꺾어 1칸 더 갈 수 있다'], ['벽 세우기', '말을 옮긴 뒤, 그 말을 둘러싼 네 면 가운데 한 곳에 벽을 세운다'], ['벽 부수기', '셋이 할 때는 한 사람이 한 번씩, 길을 막은 벽을 부수고 지나갈 수 있다'], ['끝나는 때', '모두의 땅이 벽으로 완전히 나뉘면 끝난다. 내 말이 있는 땅의 칸 수를 세어 가장 넓은 사람이 이긴다'], ['2위 결정전', '셋이 할 때는 1위가 정해진 뒤 남은 두 사람이 한 번 더 겨룬다']],
     * play(T) {
@@ -92,7 +96,7 @@
   function jmoves(P, o, c) { const r = []; P.forEach((p, i) => { if (p.o !== o || p.x < 0) return; for (const [dx, dy] of AM[c]) { const x = p.x + dx, y = p.y + dy; if (x < 0 || y < 0 || x > 5 || y > 4 || P.some(q => q.o === o && q.x === x && q.y === y)) continue; if ((c === 2 || c === 3) && Math.max(Math.abs(dx), Math.abs(dy)) === 2 && P.some(q => q.x === p.x + dx / 2 && q.y === p.y + dy / 2)) continue; r.push({ p: i, x, y }); } }); return r; }
   const jplay = (P, m) => P.map((q, i) => i === m.p ? { ...q, x: m.x, y: m.y } : q.x === m.x && q.y === m.y ? { ...q, x: -9, y: -9 } : q), jwin = P => { for (const o of [0, 1]) { const b = P.find(p => p.o === o && p.big), e = P.find(p => p.o !== o && p.big); if (e.x < 0 || (b.x === BIG[1 - o][0] && b.y === BIG[1 - o][1])) return o; } return -1; }, animal = c => `<svg class="an" viewBox="0 0 5 5">${range(25, i => { const x = i % 5 - 2, y = (i / 5 | 0) - 2, m = AM[c].some(d => d[0] === x && d[1] === y); return `<rect x="${i % 5 + .06}" y="${(i / 5 | 0) + .06}" width=".88" height=".88" class="${!x && !y ? 'me' : m ? 'to' : ''}"/>`; }).join('')}</svg>`;
   DP.add({
-    id: 'janggi', name: '카드 장기', line: '다섯 수를 미리 놓고 두는 장기', min: 2, max: 2,
+    id: 'janggi', name: '카드 장기', min: 2, max: 2,
     opts: [{ k: 'ms', t: '차례 시간', v: secs([60, 90, 120]), d: 90 }, { k: 'win', t: '승리', v: [[1, '단판'], [2, '2승'], [3, '3승']], d: 2 }],
     rules: [['말', '한 사람이 큰 말 하나와 작은 말 셋을 가진다'], ['카드 순서', '쥐, 원숭이, 코끼리, 기린, 말 카드의 순서를 정해 뒤집어 놓는다. 맨 앞 한 장만 상대에게 보인다'], ['움직이기', '맨 앞 카드에 그려진 방법으로 말 하나를 옮긴다. 상대 말이 있는 칸으로 가면 그 말을 잡는다'], ['다시 놓기', '카드를 모두 쓰면 순서를 새로 정한다. 나중에 시작한 사람은 첫 번째에만 카드를 네 장 쓴다'], ['승부', '상대의 큰 말을 잡으면 이긴다. 상대의 큰 말이 처음에 있던 칸에 내 큰 말이 들어가도 이긴다']],
     * play(T) {
@@ -138,7 +142,7 @@
   }
   const linkOk = (b, a) => { if (!a || typeof a !== 'object') return false; const col = {}; b.forEach((c, i) => { if (c >= 0) (col[c] = col[c] || []).push(i); }); const used = new Set(); for (const c of Object.keys(col)) { const p = a[c]; if (!Array.isArray(p) || p.length < 6) return false; for (let k = 0; k < p.length; k++) { const i = p[k]; if (!Number.isInteger(i) || i < 0 || i > 48 || used.has(i) || (k && !nb7[p[k - 1]].includes(i)) || (b[i] >= 0 && b[i] !== +c)) return false; used.add(i); } const [s, e] = col[c], h = p[0], z = p[p.length - 1]; if (e == null ? h !== s && z !== s : !((h === s && z === e) || (h === e && z === s))) return false; } return true; };
   DP.add({
-    id: 'link', name: '컬러 링크', line: '이을 수 있다고 끝까지 우겨라', min: 2, max: 2,
+    id: 'link', name: '컬러 링크', min: 2, max: 2,
     opts: [{ k: 'ms', t: '놓는 시간', v: [[1, '1분'], [2, '2분'], [3, '3분']], d: 3 }, { k: 'win', t: '승리', v: [[2, '2점'], [3, '3점']], d: 3 }],
     rules: [['말 놓기', '처음 하는 사람은 말을 하나 놓는다. 그다음부터는 색이 다른 말을 두 개씩 놓는다. 같은 색 말은 두 개씩 있다'], ['길', '같은 색 말 두 개를 길 하나로 이어야 한다. 길은 말이 있는 칸까지 세어 6칸 이상이어야 하고, 다른 길과 겹치면 안 된다'], ['불가능 선언', '상대가 말을 놓은 뒤, 모든 길을 이을 수는 없다고 생각하면 불가능을 선언한다'], ['증명', '마지막에 말을 놓은 사람이 5분 안에 모든 길을 이어 보인다. 다 이으면 그 사람이 1점, 못 이으면 선언한 사람이 1점을 얻는다'], ['다음 순서', '라운드에서 진 사람이 다음 라운드를 누가 먼저 시작할지 정한다']],
     * play(T) {
@@ -181,7 +185,7 @@
   /* d번 만에 만들 수 있고 그보다 적게는 안 되는 문제를 만든다 */
   function towerQ(Q, B, d, rnd) { for (let t = 0; t < 900; t++) { let R = Q; const path = []; for (let k = 0; k < d; k++) { const M = tmoves(R), m = M[Math.floor(rnd() * M.length)]; path.push(m); R = tmove(R, m); } const c = R.map((x, i) => [x.length, tval(x, B), i]).filter(([l, v]) => l >= 3 && l <= 6 && Number.isInteger(v) && v >= 0 && v <= 120); if (!c.length) continue; const [L, G] = c[Math.floor(rnd() * c.length)]; if (!near(Q, B, L, G, Math.min(2, d - 1))) return { L, G, path }; } return null; }
   DP.add({
-    id: 'tower', name: '수식의 탑', line: '가장 적은 이동으로 탑을 세워라', min: 1, max: 6,
+    id: 'tower', name: '수식의 탑', min: 1, max: 6,
     opts: [{ k: 'goal', t: '목표 승점', v: [[3, '3점'], [5, '5점'], [7, '7점']], d: 5 }],
     rules: [['블록', '숫자가 적힌 블록 열여섯 개가 네 곳에 쌓여 있다. 기호가 없는 것, +, −, ×가 붙은 것이 네 개씩이다'], ['목표', '목표 숫자와 목표 층수가 나온다. 탑을 위에서 아래로 읽어 계산한 값과 층수가 모두 목표와 같아야 한다. 맨 위에는 기호가 없는 숫자가 와야 하고, ×를 먼저 계산한다'], ['옮기기', '탑의 맨 위에서부터 원하는 만큼 한꺼번에 들어 옮기면 한 번이다. 뒤집어 놓아도 되고, 제자리에서 뒤집어도 한 번이다'], ['횟수 말하기', '3분 안에 버저를 누르고 몇 번 옮겨서 만들 수 있는지 말한다. 다른 사람은 1분 동안 더 적은 횟수를 말할 수 있다'], ['점수', '가장 적은 횟수를 말한 사람이 1분 안에 정확히 그만큼 옮겨 완성한다. 버저를 누른 사람은 성공하면 1점을 얻고 실패하면 1점을 잃는다. 더 적은 횟수를 말한 사람은 2점을 얻거나 잃는다']],
     * play(T) {
