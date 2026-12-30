@@ -19,5 +19,5 @@ for k in ('chain', 'crank', 'wheel', 'stool', 'mill', 'scooter', 'saddle', 'truc
     if not glob.glob(f'{OUT}/run/{k}_*.png'): continue
     f = [base(Image.open(p).convert('RGBA')) for p in sorted(glob.glob(f'{OUT}/run/{k}_*.png'))]; w, h = f[0].size; c = min(4, len(f)); r = -(-len(f) // c); im = Image.new('RGBA', (w * c, h * r))
     for i, a in enumerate(f): im.paste(a, (i % c * w, i // c * h))
-    save(im, 'run_' + k, 86)
+    save(im, 'run_' + k, 72 if len(f) > 20 else 86)
 print(sum(os.path.getsize(p) for p in glob.glob(D + '/*')) // 1024, 'KB', len(os.listdir(D)))
