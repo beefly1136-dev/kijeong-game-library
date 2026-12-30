@@ -196,3 +196,5 @@ body.flat #world{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.fp::after,.hunt .dread,.err .pg{animation:none}}
 .cap.sys{font-family:Pretendard,sans-serif;font-size:1.15em}
 .tiles.a6{grid-template-columns:repeat(3,minmax(0,1fr));max-width:74em;margin:0 auto}.home .btn.sub{position:absolute;left:.9em;top:.8em;font-size:1.05em}.leaves .pics img{max-width:min(19em,44vh)}.leaves{gap:.7em}.leaves .pg{gap:.5em}@media(max-width:700px){.tiles.a6{grid-template-columns:1fr 1fr}.home .btn.sub{top:auto;left:auto;position:static}}
+.home{transition:background-color 1.4s}.home.dim{background-color:#05070a}
+@media(orientation:landscape){.home:not(.fin){align-items:flex-start;padding:7vh 4vw 6vh 5vw;background-image:linear-gradient(90deg,#05070ae0,#05070a80 38%,#05070a00 62%)}.home:not(.fin) h1{margin-top:4vh;text-align:left}.home:not(.fin) .btn.sub{position:static;order:1;margin-bottom:.8em}.home:not(.fin) .row{order:2}.home:not(.fin) h1{margin-bottom:auto}.home:not(.fin) .row .go{order:-1}}
