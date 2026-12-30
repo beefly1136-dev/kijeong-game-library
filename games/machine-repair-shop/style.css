@@ -161,8 +161,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px;border-radius:14p
 @keyframes wipeout{from{clip-path:polygon(0 0,140% 0,100% 100%,-40% 100%)}to{clip-path:polygon(140% 0,140% 0,100% 100%,100% 100%)}}
 @keyframes dots{to{transform:translate(34px,34px)}}@keyframes strip{from{transform:rotate(-3.5deg) translateX(-110%)}}@keyframes hero{from{opacity:0;transform:translateX(320px)}}@keyframes tx{from{opacity:0;transform:translateX(-160px)}}
 /* 수업 모드 고르기 */
-.kinds{display:grid;grid-template-columns:1fr 1fr;gap:18px}.kinds>button{position:relative;height:218px;border-radius:20px;padding:14px 20px;color:#fff;text-align:left;background:linear-gradient(115deg,var(--c),var(--d));box-shadow:0 0 0 4px #7a431f,0 10px 0 1px #7a431f;transition:transform .1s;display:block}.kinds>button:not([disabled]):hover{transform:translateY(-4px)}.kinds>button:active{transform:translateY(4px)}
-.kinds h3{display:flex;gap:6px;align-items:center;font-size:33px}.kinds h3 img{width:34px}.kinds p{font-size:20px;opacity:.95}.kinds>button>div{display:flex;gap:6px;margin-top:10px;height:112px;border-radius:14px;background:#fff6e0;color:var(--ink);align-items:center;justify-content:space-evenly}.kinds figure{margin:0;width:112px;text-align:center;font-size:19px}.kinds figure img{width:112px}
+.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.kinds>button{position:relative;height:218px;border-radius:20px;padding:14px 20px;color:#fff;text-align:left;background:linear-gradient(115deg,var(--c),var(--d));box-shadow:0 0 0 4px #7a431f,0 10px 0 1px #7a431f;transition:transform .1s;display:block}.kinds>button:not([disabled]):hover{transform:translateY(-4px)}.kinds>button:active{transform:translateY(4px)}
+.kinds h3{display:flex;gap:6px;align-items:center;font-size:33px}.kinds h3 img{width:34px}.kinds p{font-size:20px;opacity:.95}.kinds>button>div{display:flex;gap:2px;margin-top:10px;height:112px;border-radius:14px;background:#fff6e0;color:var(--ink);align-items:center;justify-content:space-evenly}.kinds figure{margin:0;width:104px;text-align:center;font-size:19px}.kinds figure img{width:100px}
 .kinds small{position:absolute;right:18px;top:20px;background:#fff6e0;color:var(--ink);border-radius:14px;padding:5px 12px 2px;font-size:18px}.kinds [disabled]{--c:#a89c8c;--d:#7d7164;cursor:default}.kinds em{font-style:normal;font-size:25px;color:#75614d}.kinds+.mid{margin-top:26px}
 .minis.many{gap:7px 10px}.minis.many div{height:51px;line-height:1.12}.minis.many img{width:74px}
 #quit{width:100%;margin-top:22px}.home #quit{display:none}
@@ -211,5 +211,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px;border-radius:14p
 @keyframes band{0%{clip-path:inset(0 100% 0 0)}14%,84%{clip-path:inset(-20px -20px)}100%{clip-path:inset(0 0 0 100%)}}
 @keyframes slide-in{from{transform:skewY(4deg) translateX(-300px)}}
 @keyframes stamp{from{opacity:0;transform:scale(2.4)}}
+.three{position:absolute;left:30px;top:130px;width:490px;height:280px;pointer-events:none}.part.six{width:134px}.part.six img{left:5px;top:4px;width:124px}
+.kinds .six{gap:0;justify-content:space-around}.kinds .six figure,.kinds .six img{width:70px}.kinds .six figcaption{font-size:17px;margin-top:6px}
+#scene .six{left:40px;top:468px;gap:0}#scene .six figure,#scene .six img{width:120px}#scene .six figure{font-size:20px;line-height:1.1;white-space:normal;text-wrap:balance}
+.cards.six{gap:9px;padding:11px 14px}.six .card{min-height:112px;padding:7px 12px 7px 8px;grid-template-columns:150px 1fr;gap:12px}.six .card div{height:96px}.six .card div img{width:146px}.six .card h3{font-size:23px}.six .card p{font-size:18px;line-height:1.24;margin-top:1px}
+.minis.all{grid-template-columns:repeat(4,1fr);gap:8px}.minis.all div{height:72px;flex-direction:column;gap:0;padding:2px 2px 4px;font-size:18px;line-height:1.1}.minis.all img{width:84px;margin-bottom:-2px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}#cut{animation-duration:1.2s!important}.say-up{animation-duration:1.2s!important}}
-.kinds figcaption{white-space:nowrap;letter-spacing:-.8px;font-size:18px}
+.kinds figcaption{white-space:nowrap;letter-spacing:-.8px;font-size:17px}

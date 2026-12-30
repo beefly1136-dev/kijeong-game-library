@@ -15,7 +15,7 @@ if os.path.exists(os.path.join(OUT, 'shop.png')):
 for d in ('item', 'part', 'cut', 'char', 'ui'):
     for p in sorted(glob.glob(f'{OUT}/{d}/*.png')):
         im = Image.open(p).convert('RGBA'); save(base(im) if d == 'item' else im, d + '_' + os.path.basename(p)[:-4])
-for k in ('chain', 'crank', 'wheel', 'stool', 'mill', 'scooter', 'saddle', 'truck', 'bike', 'moto'):
+for k in ('chain', 'crank', 'wheel', 'stool', 'mill', 'scooter', 'saddle', 'truck', 'bike', 'moto', 'cake', 'clock', 'fan', 'rear', 'puppet', 'wiper'):
     if not glob.glob(f'{OUT}/run/{k}_*.png'): continue
     f = [base(Image.open(p).convert('RGBA')) for p in sorted(glob.glob(f'{OUT}/run/{k}_*.png'))]; w, h = f[0].size; c = min(4, len(f)); r = -(-len(f) // c); im = Image.new('RGBA', (w * c, h * r))
     for i, a in enumerate(f): im.paste(a, (i % c * w, i // c * h))
