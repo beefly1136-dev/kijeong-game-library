@@ -6,4 +6,5 @@ cd "$(dirname "$0")"; ./run.sh shop.py outdoor
 wait
 # 축용, 제어용
 ./run.sh r_sprites.py part:{shaft,bearing,coil,leaf} cut:{mill,scooter,saddle,truck} {mill,scooter,saddle,truck}:{rusty,broken,fixed} {mill,scooter,saddle,truck}:run
+./run.sh r_sprites.py part:{block,disc} cut:{bike,moto} {bike,moto}:{rusty,broken,fixed} {bike,moto}:run
 echo ALLDONE

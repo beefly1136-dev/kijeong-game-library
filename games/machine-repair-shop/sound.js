@@ -1,6 +1,6 @@
 /* 소리: 배경 음악과 효과음. Snd.play(이름, {v 크기, rate 빠르기, x 화면 위치, wait 초}), Snd.music(이름), Snd.set({music 0~100, sfx 0~100, off}) */
 const Snd = (() => {
-  const SFX = 'click pick1 pick2 put can pour steam rust ready spanner1 spanner2 spanner3 hammer1 hammer2 hammer3 pliers1 pliers2 pliers3 spring1 spring2 spring3 fix good bad sharp wrong book page close bell pop whoosh drawer stamp coins coin1 coin2 pay happy warn leave tick shutter open end sort combo run_chain run_crank run_wheel run_stool run_mill run_scooter run_saddle run_truck voice1 voice2 voice3 voice4 voice5'.split(' ');
+  const SFX = 'click pick1 pick2 put can pour steam rust ready spanner1 spanner2 spanner3 hammer1 hammer2 hammer3 pliers1 pliers2 pliers3 spring1 spring2 spring3 fix good bad sharp wrong book page close bell pop whoosh drawer stamp coins coin1 coin2 pay happy warn leave tick shutter open end sort combo run_chain run_crank run_wheel run_stool run_mill run_scooter run_saddle run_truck run_bike run_moto voice1 voice2 voice3 voice4 voice5'.split(' ');
   const KEY = 'machine-repair-shop:sound', AC = window.AudioContext || window.webkitAudioContext, buf = {}, last = {};
   let vol = { music: 50, sfx: 60, off: false }, ctx, bus, mus, sfx, want = null, now = null, rate = 1, loops = {};
   try { const o = JSON.parse(localStorage.getItem(KEY)), n = v => Math.max(0, Math.min(100, +v || 0)); if (o === 1) vol.music = 0; else if (o === 2) vol.off = true; else if (o) vol = { music: n(o.music), sfx: n(o.sfx), off: !!o.off }; } catch { }

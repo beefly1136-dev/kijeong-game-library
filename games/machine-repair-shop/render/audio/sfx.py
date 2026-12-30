@@ -68,4 +68,9 @@ out('run_mill', mix((loop(L('water_flow-2', 1), D), 0, 0), (hits(L('160-water-po
 out('run_scooter', mix((hits(L('mechanical-ratchet-light', b=.05, st=7), 17.5, g=(0, -3, -6)), -4, 0), (loop(L('foley-plastic-slide', lp=2200), D), 0, 0)), -23, .05, .01)
 out('run_saddle', hits(mix((L('spring-4', b=.45, st=-3), 0, 0), (L('foley-fabric-touch'), -8, .1)), 1.6667, g=(0, -3)), -20, .08, .01)
 out('run_truck', mix((loop(L('car_start-1', b=2.9), D), 0, 0), (amp(loop(L('engineCircular_001', lp=700), D), 12.5, .3, 1), -9, 0), (hits(L('impactWood_medium_003', lp=1500), 1.6667, g=(0, -4)), -9, 0), (hits(L('spring-3', lp=3000), 1.6667), -15, .08)), -19, .06, .01)
+# 달리다가(1.1초) 브레이크를 잡고(0.8초) 멈춘다. game.js 의 GRIP, HALT 와 맞춘다
+def slow(x, hz, d=1.1, h=.8): return mix(*[(x, -3 * (i % 3), s) for i, s in enumerate([k / hz for k in range(int(d * hz))] + [d + h * (1 - (1 - q) ** .5) for q in np.arange(0, 1, 2 / hz / h)])])
+def squeal(n, d, **k): x = L(n, **k); x = np.tile(x, (1, 1 + int(d * SR) // x.shape[1]))[:, :int(d * SR)]; return env(x * np.linspace(1, .45, x.shape[1]), .03, .25)
+out('run_bike', mix((slow(L('mechanical-ratchet-light', b=.05, st=6), 20), -5, 0), (env(loop(L('foley-plastic-slide', lp=2600), 1.2), .1, .15), -7, 0), (L('metalLatch'), -6, 1.06), (squeal('174-tire-screech', .72, hp=900, lp=6500), -7, 1.12), (L('impactMetal_light_002'), -9, 1.88)), -20, .1)
+out('run_moto', mix((env(loop(L('engineCircular_001', lp=1400), 1.35), .06, .3), -3, 0), (slow(L('mechanical-ratchet-light', b=.05, st=-2), 14), -10, 0), (L('mechanical-latch-heavy'), -5, 1.05), (squeal('tire_skid-2', .78, hp=350), -5, 1.12), (L('impactMetal_heavy_001', lp=3500), -7, 1.88)), -19, .1)
 for i, f in enumerate(((780, 1250, 2700), (480, 1900, 2600), (430, 850, 2500), (330, 2250, 3000), (360, 800, 2400)), 1): out(f'voice{i}', vowel(210, f, .1 if i % 2 else .085), -23, .04, .02)

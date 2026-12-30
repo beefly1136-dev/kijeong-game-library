@@ -6,8 +6,10 @@ const short = p => PARTS[p].name.replace(/\(.*/, ''), eun = p => (short(p).slice
 /* 배경 렌더링 카메라에서 계산한 자리 (render/shop.py 의 stage.json) */
 const STANDS = [[212, 482, .9], [447, 482, .9], [159, 641, .93], [433, 641, .93]], TEST = [1074, 568], OIL = [694, 585];
 const CELLS = [[170, 212], [381, 212], [178, 322], [386, 322]], TABS = [97, 205, 313, 424];
-const FRAMES = { chain: [16, 1.3], crank: [20, 1.7], wheel: [8, .45], stool: [1, 1], mill: [8, .5], scooter: [12, .5], saddle: [12, .6], truck: [12, .6] };
-const TOOL = { bolt: 'spanner', parallel: 'hammer', taper: 'hammer', split: 'pliers', shaft: 'hammer', bearing: 'hammer', coil: 'pliers', leaf: 'spanner' }, HIT = { ...TOOL, coil: 'spring' };
+const FRAMES = { chain: [16, 1.3], crank: [20, 1.7], wheel: [8, .45], stool: [1, 1], mill: [8, .5], scooter: [12, .5], saddle: [12, .6], truck: [12, .6], bike: [16, 0], moto: [16, 0] };   // 0: 달리다가 멈춘다 (brake)
+const TOOL = { bolt: 'spanner', parallel: 'hammer', taper: 'hammer', split: 'pliers', shaft: 'hammer', bearing: 'hammer', coil: 'pliers', leaf: 'spanner', block: 'spanner', disc: 'pliers' }, HIT = { ...TOOL, coil: 'spring' };
+/* 시운전 t초의 그림 번호: 앞 여덟 장은 도는 바퀴, 뒤 여덟 장은 브레이크를 잡은 바퀴 */
+const GRIP = 1.1, HALT = .8, brake = t => { const u = Math.min(HALT, Math.max(0, t - GRIP)); return (Math.floor((Math.min(t, GRIP) + u - u * u / HALT / 2) * 3.4 * 8 + .01) % 8) + (t < GRIP ? 0 : 8); };
 const VOICE = { boy: 1, girl: 1.42, granny: 1.18, uncle: .72, hero: 1.12 }, THANKS = { boy: '고마워요!', girl: '정말 고마워요!', granny: '고맙구나!', uncle: '고맙습니다!' };
 const QUICK = 8, KEY = 'machine-repair-shop:save';
 let G, scale = 1, last = 0, shown = 0, save = { wallet: 0, up: {}, done: {} };
@@ -84,8 +86,8 @@ function live(dt) {   // 매 프레임 바뀌는 것
     if (s.state === 'done' && Math.random() < dt * 3) Fx.add('star', STANDS[i][0], STANDS[i][1] - 80, 1);
   });
   if (G.test) {
-    const [n, d] = FRAMES[G.test.item], f = Math.floor((G.t / d % 1) * n), c = Math.min(4, n), r = Math.ceil(n / c), e = $('#run'); e.style.backgroundPosition = `${c > 1 ? f % c / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(f / c) / (r - 1) * 100 : 0}%`;
-    const [x, y] = TEST, k = G.test.item; if (k === 'mill' && Math.random() < dt * 34) Fx.add('water', x, y - 38, 1); if (k === 'truck' && Math.random() < dt * 11) Fx.add('dust', x + 105, y + 4, 1, { vx: 70, vy: -16, r: 14 }); if (Math.random() < dt * 5) Fx.add('star', x, y - 100, 1);
+    const [n, d] = FRAMES[G.test.item], run = G.t - G.test.end + 2.6, f = d ? Math.floor((G.t / d % 1) * n) : brake(run), c = Math.min(4, n), r = Math.ceil(n / c), e = $('#run'); e.style.backgroundPosition = `${c > 1 ? f % c / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(f / c) / (r - 1) * 100 : 0}%`;
+    const [x, y] = TEST, k = G.test.item; if (k === 'mill' && Math.random() < dt * 34) Fx.add('water', x, y - 38, 1); if (k === 'truck' && Math.random() < dt * 11) Fx.add('dust', x + 105, y + 4, 1, { vx: 70, vy: -16, r: 14 }); if (!d && run >= GRIP && !G.test.grip) { G.test.grip = true; shout(x - 60, y - 235, '끼익!'); quake(3, 200); } if (!d && run >= GRIP && run < GRIP + HALT && Math.random() < dt * 26) Fx.add('spark', ...{ bike: [x - 36, y - 128], moto: [x - 40, y - 85] }[k], 1); if (Math.random() < dt * 5) Fx.add('star', x, y - 100, 1);
   }
   G.line.slice(0, 2).forEach(g => { const e = document.getElementById('g' + g.id); if (!e || !G.wait) return; const v = Math.max(0, g.wait / G.wait); e.lastChild.style.setProperty('--v', v); e.lastChild.style.setProperty('--h', Math.round(v * 130)); const up = v < .38; if (up !== !!g.up) { g.up = up; e.classList.toggle('upset', up); e.firstChild.src = `img/char_${g.face}_${up ? 'upset' : 'worry'}.webp`; if (up) Snd.play('warn', { x: 1000 }); } });
   const h = Math.min(600, G.story ? (G.step + Math.min(1, G.t / G.D.len)) / ORDER.length * 600 : G.t / G.D.len * 600), m = Math.floor(h / 10) * 10; $('#clock').textContent = `${String(9 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; $('#time').style.transform = `scaleX(${Math.max(0, 1 - G.t / G.D.len)})`;
