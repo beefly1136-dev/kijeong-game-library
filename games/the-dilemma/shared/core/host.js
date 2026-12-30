@@ -27,7 +27,7 @@
   const dur = () => E.timed(G) ? G.set.times[G.phase] * 1000 : inFlow() ? GAME.dur(G) : G.phase === 'rank' ? (G.set.all ? pages() * 4000 + 3000 : 7000) : 0;
   function arm() { const d = dur(); G.paused = G.hold = false; G.left = 0; G.span = d; G.endAt = d ? now() + d : 0; G.step = 0; }
   function beat() {
-    const t = now(); for (const [k, c] of conns) if (!solo && t - c.last > 13000) { conns.delete(k); sent.delete(k); net.drop(k); away(c.pid); dirty = true; }
+    const t = now(); for (const [k, c] of conns) if (!solo && t - c.last > (window.HUB ? 60000 : 30000)) { conns.delete(k); sent.delete(k); net.drop(k); away(c.pid); dirty = true; }
     if (!G.paused && E.timed(G)) for (const id of E.inRound(G)) {
       if (!G.players[id].bot) continue; const key = G.phase + G.round + G.practice + id; if (!bots[key]) bots[key] = t + (GAME.botms ? GAME.botms(G) : 1500 + Math.random() * Math.min(9000, G.span * .5)); if (bots[key] < 0 || t < bots[key]) continue; bots[key] = -1; E.bot(G, id); dirty = true;
     }

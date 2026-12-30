@@ -4,9 +4,9 @@ const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),pat
 const root=process.env.SITE||path.join(__dirname,'..'),N=+process.argv[2]||8,ONLY=(process.argv[3]||'two-keys,lie-vault,falling-bridge').split(','),SEED=[...ONLY.join("")].reduce((a,c)=>a+c.charCodeAt(0),0)%900+N,PT=9200+SEED,HP=8200+SEED,out=process.env.SHOTS,mt={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.mp3':'audio/mpeg'};
 http.createServer((q,r)=>{let p=path.join(root,q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{r.writeHead(e?404:200,{'content-type':mt[path.extname(p)]||'x/x'});r.end(d)})}).listen(HP);PeerServer({port:PT,host:'127.0.0.1',path:'/'});
 const nm='김하늘 이도윤 박서준 최지우 정예린 강민재 조수아 윤시우 장하윤 임도현 한지민 오유진 서건우 신채원 권태민 황나연 안지호 송은서 류현우 전소율 홍준서 고아린 문성민 양다은 손재윤 배수빈 백승현 허윤아 남기훈 심가은'.split(' ');
-(async()=>{const b=await chromium.launch({args:['--disable-features=WebRtcHideLocalIpsWithMdns']}),errs=[],bad=[],U=`http://localhost:${HP}/`,K=`peerhost=127.0.0.1:${PT}`;
+(async()=>{const b=await chromium.launch({args:['--disable-features=WebRtcHideLocalIpsWithMdns']}),errs=[],bad=[],U=`http://localhost:${HP}/`,far=process.env.FAR&&await require('./relay.js')(PT+3000),K=`peerhost=127.0.0.1:${PT}`+(far?`&relay=ws://127.0.0.1:${PT+3000}`:'');
 const ok=(n,v,x)=>{console.log(v?'통과':'실패',n,x??'');if(!v)bad.push(n)};
-const mk=async(w,h)=>{const x=await b.newContext({viewport:{width:w,height:h}}),p=await x.newPage();p.setDefaultTimeout(9000);if(!out)await p.route(/fonts\.g/,r=>r.abort());p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>r.status()>=400&&errs.push(r.url()));p.on('dialog',d=>d.accept().catch(()=>{}));return p};
+const mk=async(w,h)=>{const x=await b.newContext({viewport:{width:w,height:h}}),p=await x.newPage();if(process.env.FAR)await p.addInitScript(()=>sessionStorage.setItem('mc.far','1'));p.setDefaultTimeout(9000);if(!out)await p.route(/fonts\.g/,r=>r.abort());p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>r.status()>=400&&errs.push(r.url()));p.on('dialog',d=>d.accept().catch(()=>{}));return p};
 const T=await mk(1280,720),w=x=>T.waitForTimeout(x),shot=(p,n)=>out&&p.screenshot({path:`${out}/${n.replace('/','-')}.png`}),until=async(n,f,ms=15000)=>{const e=Date.now()+ms;for(;;){let v=false;try{v=await f()}catch(_){}if(v)return ok(n,true);if(Date.now()>e)return ok(n,false);await w(120)}};
 await T.goto(U+'?'+K);await w(500);await shot(T,'home');await T.click('[data-a=setup]');for(let i=0;i<40&&+(await T.innerText('.opts .st b')).replace('명','')>N;i++)await T.click('[data-a=cap][data-v="-1"]');for(let i=0;i<40&&+(await T.innerText('.opts .st b')).replace('명','')<N;i++)await T.click('[data-a=cap][data-v="1"]');await shot(T,'setup');
 await T.click('[data-a=host]');await T.waitForSelector('.num');const room=await T.innerText('.num');await w(300);await shot(T,'empty');
@@ -42,4 +42,5 @@ for(const g of ONLY){
 }
 await T.click('[data-a=people]');await T.click('.ros [data-a=kick]');await until('내보내기',async()=>(await T.innerText('.cnt b'))===String(N-1));await shot(T,'people');await T.click('.paper .go');
 await T.click('[data-a=quit]');await T.click('[data-a=shut]');await until('방을 닫으면 학생도 첫 화면으로',async()=>(await Promise.all(st.map(p=>p.locator('#f').count()))).every(Boolean));
+if(process.env.FAR)console.log('돌아서 오간 것',far());
 console.log('문제',bad.length,bad,'오류',[...new Set(errs)]);await b.close();process.exit(bad.length||errs.length?1:0)})().catch(e=>{console.log('멈춤',e.message.slice(0,600));process.exit(1)});

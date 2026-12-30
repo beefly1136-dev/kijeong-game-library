@@ -29,6 +29,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--go);outline-off
 .is-room #app{min-height:100dvh;display:grid;grid-template-rows:1fr 68px}
 #room{display:grid;grid-template-columns:clamp(220px,23vw,430px) 1fr;gap:clamp(20px,3.4vw,64px);padding:clamp(20px,3.2vw,60px) clamp(20px,3.4vw,64px) 8px;align-items:stretch}.solo #room{grid-template-columns:1fr}
 #room aside{display:grid;align-content:start;gap:2px}#room aside img{width:100%;background:#fff;padding:7%;image-rendering:pixelated}#room aside p{color:var(--mut);font-size:clamp(1rem,1.3vw,1.6rem);margin-top:clamp(8px,1.2vw,22px)}.num{font:400 clamp(4rem,8.2vw,10rem)/.95 var(--dsp);letter-spacing:.02em}#room .cnt b{font:400 clamp(1.6rem,2.6vw,3.2rem)/1 var(--dsp);color:var(--ink)}
+#room aside .sig{color:var(--red);font-size:1rem;line-height:1.4;margin-top:8px}
 #room section{display:grid;grid-template-rows:auto auto 1fr;gap:clamp(12px,1.4vw,26px)}.solo #room section{grid-template-rows:auto 1fr}#rh{display:grid;gap:clamp(4px,.6vw,12px)}
 #room .names{min-height:clamp(96px,17vh,260px);max-height:40vh;overflow:auto;font-size:clamp(1.05rem,1.45vw,2rem);font-weight:600}#room .many{font-size:clamp(.95rem,1.15vw,1.6rem);gap:6px}#room .many span{padding:2px 9px}#room h1{font-size:clamp(2rem,3.7vw,4.6rem);line-height:1.1}#room .lead{font-size:clamp(1rem,1.35vw,1.7rem)}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(10px,1.2vw,24px);min-height:clamp(220px,34vh,700px)}
@@ -59,3 +60,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--go);outline-off
 /* 낮은 화면: 이름과 게임 카드가 함께 한 화면에 들어오게 줄인다 */
 @media(min-width:861px) and (max-height:820px){#room{row-gap:10px}#room h1{font-size:min(3.4vw,6vh)}#room .lead{font-size:min(1.35vw,2.6vh)}#room .names{min-height:44px;font-size:min(1.25vw,2.3vh)}#room .names span{padding:2px 10px}#room .cards{min-height:200px;gap:10px 14px}.cards .card>button:first-child{padding:7px 16px;gap:0}.cards strong{font-size:1.55rem}.cards span,.cards small{line-height:1.3}.cards .card>.try{min-height:34px;padding:2px 12px}}
 @media(min-width:861px) and (min-height:821px){#room .names{min-height:clamp(60px,13vh,220px)}}
+/* 연결 점검 */
+.home .chk{justify-self:start;background:none;border:0;color:var(--mut);text-decoration:underline;text-underline-offset:4px;padding:10px 0;font-size:1rem;min-height:44px}
+.ck{list-style:none;margin:14px 0;padding:0;font-size:1.15rem}.ck li{display:flex;justify-content:space-between;gap:24px;padding:10px 0;border-bottom:1px solid var(--line,#8884)}.ck .y{color:#5FD08A}.ck .n{color:var(--red)}

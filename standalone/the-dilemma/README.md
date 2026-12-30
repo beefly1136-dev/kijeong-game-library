@@ -59,7 +59,7 @@
 
 ## 구조
 
-- `index.html`, `hub.js`, `hub.css`, `peer.js`, `games.js`: 방, 입장, 게임 고르기, 연결(PeerJS, WebRTC). 방의 상태는 선생님 브라우저에만 있고 서버에 저장하지 않습니다.
+- `index.html`, `hub.js`, `hub.css`, `peer.js`, `games.js`: 방, 입장, 게임 고르기, 연결(PeerJS, WebRTC). 방의 상태는 선생님 브라우저에만 있고 서버에 저장하지 않습니다. 신호 서버(PeerJS)는 기기를 소개만 하고, 이어진 뒤에는 끊겨도 상관없습니다. 기기끼리 바로 이어지지 않는 와이파이에서는 4초 뒤 공개 MQTT 중계 서버(broker.emqx.io, broker.hivemq.com)를 거칩니다. 내용은 두 기기만 아는 열쇠로 암호화합니다. 공개 서버라 늘 열려 있다는 보장은 없습니다. 첫 화면의 「연결 점검」에서 지금 인터넷에 어느 길이 열리는지 볼 수 있습니다.
 - `shared/base.js`: 세 게임의 규칙이 함께 쓰는 뼈대. `shared/core/`: 진행 화면, 학생 화면, 소리의 뼈대. `pre.js`, `net.js`, `boot.js`: 게임을 로비에 잇는 부분.
 - `games/이름/`: `engine.js`(규칙), `game.js`(장면과 설명), `style.css`, `img/`, `voice/`.
 - `devil.js`: 데블스 플랜 탭의 게임 목록. `dp/core.js`, `dp/g/`: 규칙, `dp/lib/`: 문제 만들기, `dp/app.js`: 화면과 판 나누기. `dpc/g/`: 반 전체용 규칙과 장면, `dpc/puzzle.js`: 풀이 게임 셋의 공통 틀.
@@ -81,6 +81,7 @@
 - `NODE_PATH=peer가_설치된_node_modules:$NODE_PATH node test/room.js 24 two-keys`: 실제 연결로 여러 기기
 - `node test/dp.js`, `node test/dpui.js all`: 원작 규칙 게임의 규칙과 화면. `W=1280 H=720`을 붙이면 넓은 화면
 - `node test/dpc-sim.js all 30`, `node test/dpc-ui.js cube,code 28`: 반 전체용 게임의 규칙과 화면
+- `node test/drop.js`, `node test/drop.js game`: 신호가 끊기거나, 화면이 꺼지거나, 기기끼리 막힌 와이파이일 때. `FAR=1 node test/room.js 8 dpc/cube`는 모든 학생을 중계로 붙입니다(aedes, ws 필요)
 - `node test/dproom.js roulette 7`, `node test/room.js 6 dpc/roulette`: 데블스 플랜 탭을 실제 연결로
 
 ## 사용한 라이브러리
