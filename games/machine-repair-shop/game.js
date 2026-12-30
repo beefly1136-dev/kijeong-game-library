@@ -240,6 +240,17 @@ function paid() {
   const s = G.test, pay = G.lv.pay + s.bonus + (s.clean ? 200 : 0), [x, y] = TEST; G.money += pay; G.served++; G.test = null; clearRun(); Fx.add('ring', x, y - 90, 1, { r: 170 }); Fx.add('rays', x, y - 90, 1, { r: 190 }); Fx.add('coin', x, y - 70, 10); Fx.add('star', x, y - 100, 14); shout(x - 30, y - 22, '+' + won(pay), '#128a80'); Snd.play('pay', { x }); Snd.play('coins', { x, wait: .25, v: .8 }); Snd.play('happy', { wait: .15, x });
   const e = document.createElement('div'); e.className = 'thanks'; e.innerHTML = `<div>${img(`char_${s.face}_happy`)}</div><p>${THANKS[s.face]}</p>`; stage.insertBefore(e, $('#fx')); setTimeout(() => e.remove(), 2300); later(() => Fx.add('heart', 1172, 300, 7), 200); for (let i = 0; i < 3; i++) Snd.play('voice' + (1 + i * 2 % 5), { rate: VOICE[s.face] * 1.12, wait: .3 + i * .13, x });
 }
+/* ── 전체 화면: 지원하지 않는 기기(아이폰 사파리 등)에서는 단추를 숨긴다 ── */
+const root = document.documentElement, askFull = root.requestFullscreen || root.webkitRequestFullscreen, isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+$('#full').hidden = !askFull || !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+async function screenFull() {
+  Snd.play('click');
+  try {
+    if (isFull()) return await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    await askFull.call(root); await screen.orientation?.lock?.('landscape').catch(() => { });   // 휴대전화는 가로로
+  } catch { tip('이 기기에서는 전체 화면을 켤 수 없어요'); }
+}
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { const on = isFull(); $('#full').classList.toggle('on', on); $('#full').setAttribute('aria-pressed', on); $('#full').setAttribute('aria-label', on ? '전체 화면 끄기' : '전체 화면'); fit(); setTimeout(fit, 300); });
 /* ── 소리 크기: 열려 있는 동안 게임은 멈춘다 ── */
 const mix = $('#mix'); let inMix = false;
 function mixer(open) {
@@ -258,7 +269,7 @@ stage.addEventListener('click', e => {
   if (performance.now() - dropped < 80) return;
   if (e.clientX || e.clientY) move(e); const b = e.target.closest('[data-act]');
   if (!mix.hidden) { if (!mix.contains(e.target) && !inMix) mixer(false); inMix = false; return; }
-  if (e.target.closest('#snd')) return mixer(true);
+  if (e.target.closest('#snd')) return mixer(true); if (e.target.closest('#full')) return screenFull();
   if (!b) { if (G.hand) { G.hand = null; Snd.play('put'); sync(); } return; }
   if (layer.innerHTML ? !layer.contains(b) : !G.on) return; acts[b.dataset.act](b.dataset.id, b);
 });
