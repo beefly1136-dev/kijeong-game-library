@@ -57,7 +57,9 @@
       return `<svg viewBox="0 0 1000 480" preserveAspectRatio="none"><defs><linearGradient id="tf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2a"/><stop offset=".22" stop-color="#b99a62"/><stop offset=".6" stop-color="#e4d5a8"/><stop offset="1" stop-color="#f7efd4"/></linearGradient><linearGradient id="tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1a12"/><stop offset="1" stop-color="#7d6a48"/></linearGradient><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12060a"/><stop offset=".65" stop-color="#4d1a22"/><stop offset="1" stop-color="#7a2f35"/></linearGradient></defs>${back}${front}${gum}</svg>`; };
     jaws.innerHTML = row(1) + row(0);
   }
-  const shut = on => { jaws.className = on ? 'on' : ''; };
+  const shut = (on, slow) => { jaws.className = on ? slow ? 'on slow' : 'on' : ''; };
+  /* 덜 무섭게에서는 갑자기 지르는 소리 대신 낮게 그르렁거려요 */
+  const howl = (v, p) => { if (store.soft) SFX.growl(0.45 * (v || 1), p); else SFX.roar(v, p); }, sting = v => { if (!store.soft) SFX.sting(v); };
 
   /* 이야기 한 장씩. 눌러서 넘기고, 건너뛸 수 있어요 */
   function story(lines, then, o) {
@@ -121,7 +123,7 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
   async function explore(ai, si, o) {
     o = o || {}; const a = AR[ai]; Object.assign(store, { area: ai, stage: si }); save(); const w = walker(), soft = !!store.soft; if (o.built) store.here = 1; save();
     const hold = screen('<div class="scr load"><div class="loadbar"><i></i></div></div>', {}, { flat: true, mus: 'amb' }), e = epoch; let still = !!w.map && w.area.key === 'a' + ai && w.stage === si && !o.fresh;
-    const opt = { has: k => !!store.got[k], stage: si, soft, at: o.at || (store.here ? 'site' : ''), wake: i => (soft ? 60 : i || ai ? 34 : 48) };
+    const opt = { has: k => !!store.got[k], stage: si, soft, at: o.at || (store.here ? 'site' : '') };
     await new Promise(r => setTimeout(r, 30)); if (!alive(e)) return; if (still) { w.o = opt; w.enter(si, true); } else { try { await w.build(areaCfg(ai), opt); } catch (err) { if (!alive(e)) return; hold.innerHTML = '<div class="wait"><h2>불러오지 못했어요</h2><button class="btn main" data-a="re">다시 시도</button></div>'; acts = { re: () => explore(ai, si, { ...o, fresh: true }) }; return; } if (!alive(e)) return; }
     const ri = () => a.rounds[w.stage]; if (store.here && !w.sites[si].done) { const t = store.town[ri()]; if (t) { w.raise(si, t.id, t.placed); w.peace = true; } else store.here = 0; }
     roam(w, {
@@ -145,23 +147,23 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
       near(f) { if (!alive(e)) return; if (f && f.kind === 'site' && !w.seen) { w.seen = true; say(q.line()); goal(); } const t = !f ? '' : f.kind === 'site' ? q.ready() ? '쌓기' : '막힌 길' : LB[f.kind]; useB.innerHTML = t ? (coarse ? '' : '<kbd>E</kbd>') + t : ''; useB.classList.toggle('on', !!t); },
       use(f) {
         if (!alive(e) || w.frozen) return; if (f.kind === 'site') { if (!q.ready()) { SFX.no(); return say('설계도가 있어야 쌓을 수 있다.'); } return q.build(); } if (f.kind === 'gate') { hold(true); return q.gate(root); }
-        w.take(f); SFX.pick(); const [h, c] = q.note(f); hold(true); sheet(root, h, c, () => { hold(false); goal(); if (f.kind === 'plan') say('화살표가 새로 번진다. 출구 쪽이다.'); if (f.kind === 'plan' && w.state === 'off') { w.wake = w.t + 2.5; } });
+        w.take(f); SFX.pick(); const [h, c] = q.note(f); hold(true); let tm = 0; const sh = sheet(root, h, c, () => { clearTimeout(tm); hold(false); goal(); if (f.kind === 'plan') say('화살표가 새로 번진다. 출구 쪽이다.'); }); tm = setTimeout(() => { if (alive(e) && sh.isConnected) { SFX.growl(0.5); sh.click(); say('더 머물면 잡힌다. 움직여!'); } }, 45000);
       },
-      wake() { SFX.roar(0.75, Math.random() < 0.5 ? -0.8 : 0.8); say('녀석이 냄새를 맡았다.'); }, chase(on) { if (!alive(e)) return; if (on) { SFX.sting(); SFX.roar(1, 0); root.classList.add('hunt'); MUS.play('test'); MUS.level(1); MUS.tense(1); if (!store.hid) say('도망쳐! 장롱에 숨거나 막힌 길로 가.'); } else { root.classList.remove('hunt'); MUS.play('amb'); SFX.growl(0.5); } },
+      wake() { SFX.growl(0.6); say('뒤에서 발소리가 따라온다. 멈추지 마.'); }, idle(hid) { if (!alive(e)) return; SFX.growl(0.55); say(hid ? '들켰다. 어서 나가!' : '멈추면 잡힌다. 움직여!'); }, chase(on) { if (!alive(e)) return; if (on) { sting(); howl(1, 0); root.classList.add('hunt'); MUS.play('test'); MUS.level(1); MUS.tense(1); if (!store.hid) say('도망쳐! 장롱에 숨거나 막힌 길로 가.'); } else { root.classList.remove('hunt'); MUS.play('amb'); SFX.growl(0.5); } },
       stage(i) { SFX.door(); w.peace = false; q.stage && q.stage(i); root.classList.remove('hunt'); goal(); say('뒤에서 문이 내려왔다. 돌아갈 수 없다.'); }, foot(run) { SFX.walk(run); }, stomp(d, p) { const v = Math.pow(Math.max(0, 1 - d / 26), 1.6); if (v > 0.03) SFX.stomp(v, p * 0.8); },
-      scare(k) { if (k === 'cross') { setTimeout(() => SFX.sting(0.75), 120); } else if (k === 'dark') { SFX.buzz(); setTimeout(() => { SFX.breath(1.2); SFX.growl(0.5, 0.7); }, 1500); } else if (k === 'whisper') SFX.whisper(Math.random() < 0.5 ? -0.9 : 0.9); else if (k === 'metal') { SFX.metal(-0.6); setTimeout(() => SFX.growl(0.35, 0.6), 1500); } else if (k === 'eyes') { SFX.metal(0.3); } else if (k === 'gone') SFX.whisper(0); },
+      scare(k) { if (k === 'dark') { SFX.buzz(); setTimeout(() => { SFX.breath(1.2); SFX.growl(0.5, 0.7); }, 1500); } else if (k === 'whisper') SFX.whisper(Math.random() < 0.5 ? -0.9 : 0.9); else if (k === 'metal') { SFX.metal(-0.6); setTimeout(() => SFX.growl(0.35, 0.6), 1500); } },
       hide(on) { root.classList.toggle('hid', on); SFX.latch(); if (on && !store.hid) { store.hid = 1; save(); } },
       stick(x, y, dx, dy) { if (!stick) return; stick.classList.toggle('on', x !== null); if (x === null) return; stick.style.transform = `translate(${x}px,${y}px)`; stick.firstChild.style.transform = `translate(${dx}px,${dy}px)`; },
-      hud(o) { const now = performance.now(), d = o.mdist(), hot = o.state === 'chase' || o.state === 'roam' || o.state === 'seek', k = hot ? Math.max(0, Math.min(1, 1 - d / 15)) : 0; if (Math.abs(o.stam - lastS) > 0.02 || (o.stam === 1 && lastS !== 1)) { lastS = o.stam; stam.style.transform = `scaleX(${lastS})`; stam.parentNode.classList.toggle('on', lastS < 0.99); stam.parentNode.classList.toggle('low', !!o.tired); } if (Math.abs(k - lastD) > 0.03) { lastD = k; dread.style.opacity = k * 0.7; } if (k > 0.25 && now - beat > 1150 - 650 * k) { beat = now; SFX.beat(); } if ((o.stam < 0.45 || (o.hid && hot)) && now - br > 1700) { br = now; SFX.breath(o.stam < 0.45 ? 1 : 0.6); } },
-      caught() { SFX.sting(); SFX.roar(1.1); MUS.level(0.3); setTimeout(() => { if (alive(e)) { shut(true); SFX.bite(); } }, 760); setTimeout(() => { if (alive(e)) q.eaten(); }, 1560); }
+      hud(o) { const now = performance.now(), d = o.mdist(), hot = o.state !== 'off', k = hot ? Math.max(0, Math.min(1, 1 - d / (o.state === 'chase' ? 15 : 11))) : 0; if (Math.abs(o.stam - lastS) > 0.02 || (o.stam === 1 && lastS !== 1)) { lastS = o.stam; stam.style.transform = `scaleX(${lastS})`; stam.parentNode.classList.toggle('on', lastS < 0.99); stam.parentNode.classList.toggle('low', !!o.tired); } if (Math.abs(k - lastD) > 0.03) { lastD = k; dread.style.opacity = k * 0.7; } if (k > 0.25 && now - beat > 1150 - 650 * k) { beat = now; SFX.beat(); } if ((o.stam < 0.45 || (o.hid && hot)) && now - br > 1700) { br = now; SFX.breath(o.stam < 0.45 ? 1 : 0.6); } },
+      caught(c, slow) { root.classList.remove('hid', 'hunt'); root.classList.add('eaten'); MUS.level(0.3); if (slow) SFX.growl(0.5); else { sting(); howl(1.1); } setTimeout(() => { if (alive(e)) { shut(true, slow); SFX.bite(slow ? 0.5 : 1); } }, c.bite * 1000); setTimeout(() => { if (alive(e)) q.eaten(); }, c.end * 1000); }
     });
-    goal(); if (q.start) { if (!store.howto) { store.howto = 1; save(); say(coarse ? '왼쪽을 밀어 걷고, 오른쪽을 밀어 둘러봐요.' : 'W A S D로 걷고, 마우스로 둘러봐요. Shift를 누르면 뛰어요.', 7500); } else say('' + (store.soft ? '화살표를 따라가 보자.' : '피로 그린 화살표다. 따라가 보자.') + ''); } return root;
+    goal(); if (q.start) { if (!store.howto) { store.howto = 1; save(); w.wake = 15; say(coarse ? '왼쪽을 밀어 걷고, 오른쪽을 밀어 둘러봐요.' : 'W A S D로 걷고, 마우스로 둘러봐요. Shift를 누르면 뛰어요.', 7500); } else say('' + (store.soft ? '화살표를 따라가 보자.' : '피로 그린 화살표다. 따라가 보자.') + ''); } return root;
   }
   function gameOver(then) { const over = screen('<div class="scr over"><h1>게임 오버</h1><p>괴물에게 먹혔다</p></div>', {}, { flat: true, lv: 0.4 }), e = epoch; SFX.sad(); shut(false); let gone = false; const go = () => { if (gone || !alive(e)) return; gone = true; then(); }; setTimeout(() => { over.addEventListener('click', go); keys = { Enter: go, ' ': go }; }, 500); setTimeout(go, 2600); }
   /* 모양 자물쇠: 설명에 맞는 모양을 골라야 문이 열려요 */
   function lockBox(root, list, open) {
     let k = 0; const d = document.createElement('div'); d.className = 'sheet lockb'; root.appendChild(d); const draw = () => { const [t, l] = list[k], o = l.map((v, i) => [v, i]).sort(() => Math.random() - 0.5); d.innerHTML = `<div class="pg"><div class="lamps">${list.map((x, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</div><h2>${esc(t)}</h2><div class="opts">${o.map(([v, i]) => `<button data-i="${i}"><img src="${img(v)}" alt="${esc(B[v] ? nameOf(v) : '모형')}"></button>`).join('')}</div></div>`; }; draw();
-    d.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b || d.classList.contains('wait')) return; d.classList.add('wait'); if (b.dataset.i === '0') { b.classList.add('ok'); SFX.latch(); SFX.star(k); k++; setTimeout(() => { d.classList.remove('wait'); if (k < list.length) draw(); else open(); }, 750); } else { b.classList.add('bad'); SFX.buzz(); SFX.roar(0.6); d.classList.add('err'); setTimeout(() => { d.classList.remove('wait', 'err'); b.classList.remove('bad'); }, 1300); } };
+    d.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b || d.classList.contains('wait')) return; d.classList.add('wait'); if (b.dataset.i === '0') { b.classList.add('ok'); SFX.latch(); SFX.star(k); k++; setTimeout(() => { d.classList.remove('wait'); if (k < list.length) draw(); else open(); }, 750); } else { b.classList.add('bad'); SFX.buzz(); howl(0.6); d.classList.add('err'); setTimeout(() => { d.classList.remove('wait', 'err'); b.classList.remove('bad'); }, 1300); } };
   }
   /* 막힌 길 앞에서 쌓기 */
   function solo(id, ri, keep) {
@@ -213,16 +215,16 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
     });
     sync(); let hand = null; const hideHand = () => { if (hand) { hand.remove(); hand = null; store.seen = 1; save(); } };
     const begin = () => { if (!alive(e)) return; if (!store.seen && !order.length && !ctx.peek) handHint(root, parts.find(p => view.openSlots(p.dataset.t).length), h => { hand = h; }); if (ctx.peek) { ctx.peek = false; Object.keys(b.good || {}).filter(s => !view.placed[s]).forEach(s => view.showHint(s, b.good[s])); toast('설계도를 외우세요'); setTimeout(() => { if (alive(e)) { view.clearHint(); chase && chase.go(); } }, 3600); return; } chase && chase.go(); };
-    begin(); if (ctx.chase && !keep) { view.roar(); SFX.roar(0.8); }
+    begin(); if (ctx.chase && !keep) { view.roar(); howl(0.8); }
   }
   /* 쫓기는 시계. 남은 시간이 괴물과의 거리예요. 잘못 놓으면 소리를 듣고 더 빨리 와요 */
   function hunt(root, id, ctx) {
     APP.run = ctx; const b = B[id], e = epoch, need = b.good ? Object.keys(b.good).length : 12, far = root.querySelector('.far'), num = far.querySelector('b'), dg = root.querySelector('.danger');
-    if (!ctx.full) { ctx.full = Math.round((60 + 8 * need) * (1 + 0.2 * Math.min(3, ctx.fails ? ctx.fails() : 0)) * (store.soft ? 1.5 : 1)) * 1000; ctx.left = ctx.full; }
-    let last = 0, beat = 0, half = ctx.left < ctx.full / 2, on = false; const draw = () => { const k = ctx.left / ctx.full; num.textContent = Math.max(1, Math.ceil(ctx.left / 1000 * 0.5)); far.classList.toggle('hot', k < 0.3); dg.style.opacity = k < 0.3 ? (0.3 - k) * 2.6 : 0; view.approach(1 - k); MUS.tense(1 - k); };
+    if (!ctx.full) { ctx.full = Math.round((60 + 8 * need) * (1 + 0.2 * Math.min(3, ctx.fails ? ctx.fails() : 0))) * 1000; ctx.left = ctx.full; }
+    let last = 0, beat = 0, act = 0, lazy = false, half = ctx.left < ctx.full / 2, on = false; const draw = () => { const k = ctx.left / ctx.full; num.textContent = Math.max(1, Math.ceil(ctx.left / 1000 * 0.5)); far.classList.toggle('hot', lazy || k < 0.3); dg.style.opacity = k < 0.3 ? (0.3 - k) * 2.6 : 0; view.approach(1 - k); MUS.tense(1 - k); };
     if (view.beast) { view.stand(Math.floor((1 - ctx.left / ctx.full) * 9) / 9 * 0.94); } draw();
-    const tick = () => { if (!alive(e)) return clearInterval(chaseT); const now = performance.now(), dt = Math.min(1000, now - last); last = now; if (document.hidden || root.querySelector('.askbox')) return; ctx.left -= dt; const k = ctx.left / ctx.full; if (!half && k < 0.5) { half = true; view.roar(); SFX.roar(0.9); } if (k < 0.3 && now - beat > 620 + 1500 * k) { beat = now; SFX.beat(); } draw(); if (ctx.left <= 0) { clearInterval(chaseT); caught(id, ctx, { ...view.placed }, { held: 0, ok: false, stars: 0, weak: [], used: 0, why: '녀석이 먼저 도착했어요.', late: true }); } };
-    return { go() { if (on || !alive(e)) return; on = true; last = performance.now(); clearInterval(chaseT); chaseT = setInterval(tick, 200); }, noise() { if (!on) return; ctx.left = Math.max(1500, ctx.left - 3000); far.classList.remove('hit'); void far.offsetWidth; far.classList.add('hit'); SFX.growl(0.5); draw(); } };
+    const tick = () => { if (!alive(e)) return clearInterval(chaseT); const now = performance.now(), dt = Math.min(1000, now - last); last = now; if (document.hidden || document.querySelector('.askbox')) { act = now; return; } const z = now - act > 18000; if (z && !lazy) { SFX.growl(0.6); toast('멈추면 더 빨리 와요'); } if (z !== lazy) { lazy = z; far.classList.toggle('hot', z); } ctx.left -= z ? dt * 6 : dt; const k = ctx.left / ctx.full; if (!half && k < 0.5) { half = true; view.roar(); howl(0.9); } if (k < 0.3 && now - beat > 620 + 1500 * k) { beat = now; SFX.beat(); } draw(); if (ctx.left <= 0) { clearInterval(chaseT); caught(id, ctx, { ...view.placed }, { held: 0, ok: false, stars: 0, weak: [], used: 0, why: '녀석이 먼저 도착했어요.', late: true }); } };
+    return { go() { if (on || !alive(e)) return; on = true; last = act = performance.now(); ['pointerdown', 'pointerup', 'keydown'].forEach(t => root.addEventListener(t, () => { act = performance.now(); }, true)); const po = view.cv; po.addEventListener('pointerdown', function f() { if (!alive(e)) return po.removeEventListener('pointerdown', f); act = performance.now(); }); clearInterval(chaseT); chaseT = setInterval(tick, 200); }, noise() { if (!on) return; ctx.left = Math.max(1500, ctx.left - 3000); far.classList.remove('hit'); void far.offsetWidth; far.classList.add('hit'); SFX.growl(0.5); draw(); } };
   }
   /* 처음 한 번만: 끌어다 놓는 손 */
   function handHint(root, part, set) {
@@ -235,7 +237,7 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
   function predict(id, ctx, placed) {
     const b = B[id];
     screen(`<div class="scr"><div class="tl">${icon('back', '쌓기로')}</div><div class="ask">${esc(b.q)}</div><div class="tr"></div></div>`, { back: () => play(id, ctx, placed) }, { shift: 0.1, edit: true, tapOnly: true, mus: 'battle' });
-    let done = false;
+    let done = false; if (ctx.chase) { const e = epoch; setTimeout(() => { if (!alive(e) || done) return; done = true; SFX.growl(0.6); toast('녀석이 왔다'); setTimeout(() => { if (alive(e)) test(id, ctx, placed); }, 1200); }, 25000); }
     cbs.tap = sid => { if (!sid || done) return; done = true; const e = epoch, ok = b.key(sid, placed[sid]), all = Object.keys(placed).filter(i => b.key(i, placed[i])); if (ok) { SFX.star(0); toast('맞았어요'); } else { SFX.no(); toast(all.length ? '노란 곳이에요' : '이 구조에는 없어요'); } view.tint(ok ? [sid] : all, '#ffb400', 0.6); setTimeout(() => { if (alive(e)) { view.tint(null); test(id, ctx, placed, sid); } }, ok ? 650 : 1500); };
   }
 
@@ -246,7 +248,7 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
     const e = epoch, foot = root.querySelector('.foot'), danger = root.querySelector('.danger'), c = root.querySelector('.count'); cbs.tap = () => tap(); view.zoom = Math.max(view.zoom, 1.1);
     /* 돌이 닿는 순간에 맞춰 누르면 침착함이 올라요. 틀려도 불리하지 않아요 */
     function tap() { if (over || hit || !view.landAt) return; const d = performance.now() - view.landAt; if (Math.abs(d) < 190) { hit = true; calmN++; store.calm = 1; SFX.perfect(calmN); const q = view.project(view.hero.position.clone().add(new THREE.Vector3(0, 1.9, 0))); pop('침착해!', q.x, q.y, 'gold'); } }
-    view.startTest(r); view.takeCover(); SFX.roar(); view.charge(); if (view.beast) setTimeout(() => alive(e) && view.quake(500), 900); await view.wait(1500); if (!alive(e)) return; if (!store.calm) toast('돌이 닿는 순간에 누르세요');
+    view.startTest(r); view.takeCover(); howl(); view.charge(); if (view.beast) setTimeout(() => alive(e) && view.quake(500), 900); await view.wait(1500); if (!alive(e)) return; if (!store.calm) toast('돌이 닿는 순간에 누르세요');
     const total = r.held + 1;
     while (n < total) {
       const k = n, fast = n >= b.goal, end = k === r.held; if (r.ok && end && n >= b.goal) break; hit = false; await view.hurl(k, fast); if (!alive(e)) return; n++; SFX.rock(); view.quake(fast ? 160 : 260);
@@ -257,13 +259,13 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
       else await view.wait(fast ? 60 : 330); if (!alive(e)) return;
     }
     /* 구조물은 끝까지 버티다가 괴물이 올라탄 순간 함께 무너져요 */
-    over = true; danger.style.opacity = 0; SFX.roar(); await view.leap(); if (!alive(e)) return; SFX.rock(); view.stress(1); await view.wait(260); if (!alive(e)) return; SFX.crash(); view.sink(); await view.collapse(); if (alive(e)) result(id, ctx, placed, r, { calm: calmN >= Math.ceil(b.goal * 0.75) });
+    over = true; danger.style.opacity = 0; howl(); await view.leap(); if (!alive(e)) return; SFX.rock(); view.stress(1); await view.wait(260); if (!alive(e)) return; SFX.crash(); view.sink(); await view.collapse(); if (alive(e)) result(id, ctx, placed, r, { calm: calmN >= Math.ceil(b.goal * 0.75) });
   }
 
   /* 먹힘 → 게임 오버 */
   async function caught(id, ctx, placed, r) {
     const root = screen('<div class="scr"><div class="tl"></div></div>', {}, { shift: 0.16, tapOnly: true, mus: 'test', lv: 0.5 }), e = epoch; if (r.late) { view.info = null; view.act('fear'); }
-    SFX.roar(); await view.bite(); if (!alive(e)) return; shut(true); SFX.bite(); await view.wait(900); if (!alive(e)) return;
+    const slow = !!store.soft || calm; if (slow) SFX.growl(0.6); else SFX.roar(); await view.bite(slow); if (!alive(e)) return; shut(true, slow); SFX.bite(slow ? 0.5 : 1); await new Promise(q => setTimeout(q, slow ? 1500 : 900)); if (!alive(e)) return;
     const over = screen('<div class="scr over"><h1>게임 오버</h1><p>괴물에게 먹혔다</p></div>', { }, { flat: true, lv: 0.4 }), e2 = epoch; SFX.sad(); shut(false); let gone = false; const go = () => { if (gone || !alive(e2)) return; gone = true; result(id, ctx, placed, r, {}); }; over.addEventListener('click', go); keys = { Enter: go, ' ': go }; setTimeout(go, 2300);
   }
 

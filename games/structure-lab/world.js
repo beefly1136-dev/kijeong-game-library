@@ -104,10 +104,12 @@
     [-0.165, 0.165].forEach(e => { const s = new T.Sprite(mt); s.position.set(e, 0.2, 0.64); s.scale.setScalar(0.34); head.add(s); });
     Object.assign(g.userData, clips(o, MO.animations, BEAST), { head, hand: o.getObjectByName('fiR'), halo: mt, veil(k) { skins.forEach(m => { m.color.setScalar(1 - k); m.emissive.copy(dark).multiplyScalar(k); }); } }); once(g.userData, ['slam', 'roar', 'eat', 'fall']); return (beast = g);
   }
+  /* 먹히는 장면: 벽이나 물건에 가리지 않게 괴물만 앞에 한 번 더 그려요 */
+  function front(r, s, c, o) { s.traverse(q => { if (q.isLight) q.layers.enable(1); }); o.traverse(q => q.layers.enable(1)); const bg = s.background, m = r.shadowMap, au = m.autoUpdate, ac = r.autoClear; s.background = null; r.autoClear = m.autoUpdate = m.needsUpdate = false; r.clearDepth(); c.layers.set(1); r.render(s, c); c.layers.set(0); s.background = bg; r.autoClear = ac; m.autoUpdate = au; }
   function mood(g, m, fade, speed) { const u = g.userData; if (!u.mx || !u.act[m] || (u.now === u.act[m] && u.now.loop === T.LoopRepeat)) return; const a = u.act[m]; a.reset(); a.timeScale = speed || 1; a.play(); if (u.now && u.now !== a && fade !== 0) u.now.crossFadeTo(a, fade || 0.16); else if (u.now && u.now !== a) u.now.stop(); u.now = a; }
 
   const ready = Promise.all([load('student').then(b => { ST = b; b.scene.traverse(m => { if (m.isMesh) m.geometry.computeBoundingSphere(); }); }), load('monster').then(b => { MO = b; })]).catch(() => {});
   /* 나머지 풍경은 한가할 때 차례로 받아 둬요 */
   const rest = () => ['yard', 'han', 'river', 'stone'].reduce((p, n) => p.then(() => load(n)).catch(() => {}), Promise.resolve());
-  window.WORLD = { sky, hue, water, bright, mist, light, place, flow, hero, monster, mood, ready, rest, load: s => load(FILE[s] || 'yard'), baked };
+  window.WORLD = { sky, hue, water, bright, mist, light, place, flow, hero, monster, mood, front, ready, rest, load: s => load(FILE[s] || 'yard'), baked };
 })();
