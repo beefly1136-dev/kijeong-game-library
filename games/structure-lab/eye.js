@@ -12,10 +12,24 @@
     float vein(vec2 p){ vec2 w = p + .35 * vec2(fb(p * 1.7), fb(p * 1.7 + 9.)); float r = 1. - abs(2. * n(w * vec2(1., 3.2)) - 1.); return pow(r, 9.) + .7 * pow(1. - abs(2. * n(w * vec2(2.1, 7.) + 4.) - 1.), 12.); }
     float up(float x){ float a = clamp(1. - x * x, 0., 1.); return op * (.62 * pow(a, .72) * (1. - .12 * x) - .13 * a * smoothstep(-.9, .9, x) * smoothstep(.0, .5, op)) + .05 * x; }
     float lo(float x){ float a = clamp(1. - x * x, 0., 1.); return -op * .40 * pow(a, .85) * (1. + .16 * x) + .05 * x; }
-    float ht(vec2 p, float d){ float k = exp(-d * 2.1); vec2 q = vec2(atan(p.y, p.x) * 1.7, d); float r = .52 * sin(d * 30. / (1. + d * 2.2) + fb(p * 3.) * 5.) * k; return r * .5 + fb(p * 5.) * .55 + smoothstep(.0, .11, ck(p * 5.5 + fb(p * 3.) * .8)) * .32 + smoothstep(0., .16, ck(p * 15.)) * .13; }
+    /* 눈꺼풀 선까지의 거리와 방향 */
+    vec3 lid(vec2 p){ float s = step(.05 * clamp(p.x, -1., 1.), p.y), b = 9.; vec2 q = vec2(-1., -.05), n = vec2(1., 0.); for (int i = 1; i < 11; i++) { float x = -cos(float(i) * .314159); vec2 r = vec2(x, s > .5 ? up(x) : lo(x)), e = r - q, v = p - q; v -= e * clamp(dot(v, e) / max(dot(e, e), 1e-6), 0., 1.); float l = dot(v, v); if (l < b) { b = l; n = v; } q = r; } b = sqrt(b); return vec3(b, n / max(b, 1e-4)); }
+    /* 살갗 높이: 눈을 감싸는 굵은 주름, 처진 살, 잔주름, 땀구멍, 혹 */
+    float ridge(float v){ v = abs(fract(v) - .5) * 2.; return 1. - v * v; }
+    float bump(vec2 p, float s, float r){ vec2 q = p * s, i = floor(q), f = fract(q); float o = 0.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(x, y), c = h2(i + g); if (c.x > .52) continue; float d = length(g + .2 + .6 * c - f) / (r * (.5 + c.y)); o = max(o, 1. - smoothstep(0., 1., d)); } return o; }
+    float ht(vec2 p, float d){
+      vec2 w = p + .16 * vec2(fb(p * 1.3 + 2.), fb(p * 1.3 + 8.)); float ang = atan(w.y, abs(w.x) + .02), top = smoothstep(-.1, .25, p.y), side = smoothstep(.75, 1.5, abs(p.x));
+      float warp = fb(p * 2.1) * 1.1 + .25 * sin(ang * 3. + p.x), big = ridge(pow(d + .02, .72) * 3.1 - warp * .55), k = exp(-d * 1.25);
+      float o = .62 * smoothstep(.0, 1., big) * k * (.65 + .5 * side + .25 * top);
+      o += .55 * exp(-pow((d - .20 - .05 * sin(p.x * 2.4)) * 9., 2.)) * (1. - .55 * top);              /* 눈 밑 처진 살 */
+      o += .75 * smoothstep(.30, .78, p.y - .10 * p.x * p.x + .10 * fb(p * 2.)) * (1. - .5 * smoothstep(.9, 1.5, p.y));   /* 눈두덩 뼈 */
+      float crow = ridge(ang * 5.5 + fb(p * 3.) * 1.6 + d * .8); o += .30 * pow(crow, 3.) * side * exp(-max(d - .1, 0.) * 1.1);   /* 눈꼬리 주름 */
+      vec2 a = vec2(ang * 1.7 + p.x * 1.5, d * 9.); o += .20 * fb(a * vec2(1.3, 1.7) + warp) + .035 * fb(a * vec2(4., 6.));                    /* 눈을 따라 도는 잔주름 */
+      o += .34 * fb(p * 1.9 + 4.) + .06 * n(p * 34.) - .055 * bump(p, 26., .34) + .26 * bump(p + 3., 3.1, .30) + .10 * bump(p + 9., 9., .36);
+      return o; }
     void main(){
       vec2 p = (uv - .5) * vec2(R.x / R.y, 1.) * 2.25 / zm; p += sh * vec2(sin(t * 71.), cos(t * 83.)) * .03; p = mat2(.995, .10, -.10, .995) * p; if (R.x < R.y) p *= 1. ;
-      float u = up(p.x), l = lo(p.x), inn = min(u - p.y, p.y - l), dx = max(abs(p.x) - 1., 0.); float d = abs(p.x) < 1. ? max(-inn, 0.) : length(vec2(dx, p.y - .05 * sign(p.x)));
+      float u = up(p.x), l = lo(p.x), inn = min(u - p.y, p.y - l);
       vec3 c;
       if (abs(p.x) < 1. && inn > 0.) {
         vec2 e = p - vec2(0., .06), q = e - G; float rr = length(e) / 1.08, z = sqrt(max(0., 1. - rr * rr)); vec3 N = normalize(vec3(e * .9, z + .15));
@@ -28,9 +42,17 @@
         c *= .30 + .85 * pow(max(dot(N, normalize(vec3(-.25, .35, .9))), 0.), 1.2); c *= 1. - .82 * exp(-(u - p.y) * 7.5); c *= 1. - .5 * exp(-(p.y - l) * 13.); c *= 1. - .5 * smoothstep(.72, 1., abs(p.x));
         vec2 s1 = e - vec2(-.17, .2) - G * .35; float gl = smoothstep(.085, .05, length(s1 * vec2(1., 1.25)) + .02 * n(s1 * 40.)); gl += .35 * smoothstep(.035, .015, length(e - vec2(.21, -.13) - G * .35)); gl += .22 * smoothstep(.03, .0, abs(p.y - l - .028)) * fb(vec2(p.x * 20., 1.)); c += vec3(1., .93, .78) * gl * smoothstep(.02, .10, u - p.y); c *= 1.25;
       } else {
-        float e = .006; float a = ht(p, d), b = ht(p + vec2(e, 0.), d + e * sign(p.x) * .4), g = ht(p + vec2(0., e), d + e * sign(p.y)); vec3 N = normalize(vec3((a - b) / e * .05, (a - g) / e * .05, 1.)); float df = max(dot(N, normalize(vec3(-.35, .55, .65))), 0.);
-        c = mix(vec3(.105, .10, .11), vec3(.20, .165, .15), fb(p * 2.3)) * (.25 + 1.25 * df); c = mix(c, vec3(.16, .045, .035) * (.5 + df), exp(-d * 9.) * .75); c *= .35 + .75 * smoothstep(.1, .55, a); c += vec3(.55, .5, .45) * pow(df, 22.) * .30 * (.4 + n(p * 30.)); float rim = smoothstep(.045, .0, d); c = mix(c, vec3(.30, .085, .06) * (.7 + .6 * n(p * vec2(26., 9.))), rim * .8); c += vec3(1., .85, .7) * smoothstep(.012, .0, abs(d - .02)) * .22 * n(vec2(p.x * 24., 3.)); float cr = exp(-max(p.y - u, 0.) * 6.) * step(0., p.y); c *= 1. - .35 * smoothstep(.10, .0, abs(d - .17 - .03 * sin(p.x * 3.)));
-        c *= mix(.62, .10, smoothstep(.35, 1.35, length(p * vec2(.85, 1.15)))); c *= .7 + .6 * smoothstep(.3, .7, fb(p * 1.4 + 5.));
+        /* 핏기 없는 잿빛 살. 얇은 눈꺼풀은 붉고, 살 속으로 핏줄이 비치고, 땀에 젖어 번들거려요 */
+        vec3 L = lid(p); float d = L.x, e = .005, a = ht(p, d), b = ht(p + vec2(e, 0.), d + e * L.y), g = ht(p + vec2(0., e), d + e * L.z);
+        vec3 N = normalize(vec3((a - b) / e * .15, (a - g) / e * .15, 1.)), Ld = normalize(vec3(-.45, .62, .62)); float df = max(dot(N, Ld), 0.), wrap = max((dot(N, Ld) + .35) / 1.35, 0.), sp = pow(max(dot(N, normalize(Ld + vec3(0., 0., 1.))), 0.), 46.), cav = smoothstep(.15, .95, a);
+        float mot = fb(p * 2.6 + 1.), v2 = vein(p * vec2(1.1, .8) + 2.) * .8 + vein(p.yx * vec2(1.3, .9) + 6.) * .6;
+        c = mix(vec3(.30, .29, .305), vec3(.46, .415, .39), mot); c = mix(c, vec3(.20, .235, .235), smoothstep(.45, .75, fb(p * 1.5 + 11.)) * .6); c = mix(c, vec3(.36, .20, .17), smoothstep(.56, .74, fb(p * 5. + 3.)) * .45);
+        c = mix(c, vec3(.17, .06, .15), clamp(v2 * (.60 + .5 * exp(-d * 2.)), 0., .62)); c = mix(c, vec3(.45, .10, .075), exp(-d * 6.5) * .72); c = mix(c, vec3(.17, .10, .13), .55 * exp(-pow((d - .24) * 5.5, 2.)));
+        c = mix(c, vec3(.13, .09, .075), .6 * bump(p + 9., 9., .24)); c *= mix(vec3(.30, .16, .16), vec3(1.), cav);
+        c = c * (.12 + 1.5 * mix(vec3(df), vec3(wrap, wrap * .82, wrap * .8), .6)); c += vec3(.75, .8, .85) * sp * (.10 + .34 * n(p * 19.)) * (.4 + .9 * exp(-d * 1.8));
+        float rim = smoothstep(.05, .0, d); c = mix(c, vec3(.42, .11, .085) * (.45 + .8 * df + .35 * n(p * vec2(30., 9.))), rim * .85); c += vec3(1., .86, .78) * smoothstep(.013, .0, abs(d - .019)) * .30 * n(vec2(p.x * 24., 3.));
+        c *= 1. - .62 * exp(-pow((p.y - u - .13 - .05 * p.x * p.x) * 13., 2.)) * smoothstep(1.15, .7, abs(p.x)) * step(0., p.y);   /* 쌍꺼풀처럼 접힌 깊은 골 */
+        c *= mix(1.05, .16, smoothstep(.55, 2.0, length(p * vec2(.74, 1.0) - vec2(-.10, .10))));
       }
       float vg = smoothstep(1.75, .25, length((uv - .5) * vec2(R.x / R.y, 1.) * 1.7)); c *= vg * lt; c += (h(uv * R + t) - .5) * .012 * lt; gl_FragColor = vec4(pow(max(c, 0.), vec3(1. / 2.2)), 1.);
     }`;
