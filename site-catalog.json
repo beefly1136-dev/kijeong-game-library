@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-28T01:44:16.000Z",
+  "updated_at": "2026-12-30T07:10:50.000Z",
   "site_name": "기정T의 기술가정 놀이터",
   "popularity_note": "이전 당시 누적 플레이 횟수 기준",
   "categories": [
@@ -771,6 +771,24 @@
       "is_published": 1,
       "is_featured": 0,
       "sort_order": -5
+    },
+    {
+      "number": 40,
+      "title": "철컥! 만물 수리 타이쿤",
+      "description": "동네 수리점 사장이 되어 고장 난 물건을 고치는 타이쿤 게임이에요. 손님의 말을 듣고 나사, 핀, 베어링, 스프링, 브레이크, 기어, 벨트, 캠처럼 알맞은 기계요소를 골라 끼워요.",
+      "how_to": "손님을 눌러 어떤 고장인지, 무엇이 필요한지 듣고 알맞은 부품을 골라요. 작업대에서 기름을 부어 녹을 풀고, 선반의 부품을 끼운 뒤 시운전대로 옮기면 수리비를 받아요. 스토리 모드는 쉬움·보통·어려움 가운데 고르고, 수업 모드는 결합용·축용·제어용·전동용 가운데 배울 종류를 골라요. 최고 기록은 이 기기에 저장돼요.",
+      "tags": "기계요소,동력 전달,결합용 기계요소,축용 기계요소,제어용 기계요소,전동용 기계요소,나사,핀,베어링,스프링,브레이크,기어,타이쿤",
+      "category_id": 5,
+      "category_name": "제조 기술",
+      "game_type": "시뮬레이션",
+      "duration": "long",
+      "people": "solo",
+      "play_count": 0,
+      "thumbnail_url": "covers/machine-repair-shop-a8f757deaca4f08a8753fc2e.webp",
+      "play_url": "games/machine-repair-shop/index.html",
+      "is_published": 1,
+      "is_featured": 0,
+      "sort_order": -6
     }
   ]
 }
