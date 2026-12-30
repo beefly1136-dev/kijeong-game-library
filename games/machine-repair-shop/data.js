@@ -60,41 +60,41 @@ const ITEMS = {
 };
 /* 기계요소 종류별 손님. 수업 모드는 하나만 골라서 하고, 스토리 모드는 네 종류의 손님을 모두 섞는다 (아래 DAY).
   
-   손님은 부품 이름을 말하지 않는다. at: 문을 연 뒤 몇 초에 오는지, opts: 정답과 함께 고를 부품, sort: 문 열기 전에 서랍에 넣을 부품, wait: 손님이 기다리는 시간(초) */
+   손님은 부품 이름을 말하지 않는다. say: 어떤 상황에서 어떻게 고장 났는지, need: 어떤 부품이 필요한지. at: 문을 연 뒤 몇 초에 오는지, opts: 정답과 함께 고를 부품, sort: 문 열기 전에 서랍에 넣을 부품, wait: 손님이 기다리는 시간(초) */
 const COURSE = {
   결합용: { color: ['#f59a2b', '#d2521c'], tune: 'day1', len: 170, guests: [
-    { at: 1, face: 'boy', item: 'chain', say: '달리다가 자전거 체인이 끊어졌어요! 빠진 핀을 봤는데, 굵기가 처음부터 끝까지 똑같았어요.' },
-    { at: 9, face: 'granny', item: 'stool', say: '의자 다리가 떨어졌구나. 두 부품을 딱 붙여서 돌려 조여 주면 좋겠는데.' },
-    { at: 30, face: 'uncle', item: 'wheel', say: '손수레 바퀴의 너트가 자꾸 풀려요. 뭔가 끼우고 끝을 벌려서 못 빠지게 막아 주세요.' },
-    { at: 46, face: 'girl', item: 'crank', say: '페달이 크랭크에서 빠졌어요. 둘을 잇던 핀은 끝으로 갈수록 가늘어지는 모양이었어요.' },
-    { at: 66, face: 'granny', item: 'chain', say: '손주 자전거 체인에서 핀이 하나 빠졌단다. 앞뒤 굵기가 같은 동그란 막대였어.' },
-    { at: 82, face: 'boy', item: 'wheel', say: '너트를 아무리 조여도 풀려요. 끝이 두 갈래인 핀으로 막으면 된다던데, 그게 뭐예요?' },
+    { at: 1, face: 'boy', item: 'chain', say: '학교에 가다가 자전거 체인이 끊어졌어요. 체인 마디를 잇던 핀이 빠져 버렸어요.', need: '처음부터 끝까지 굵기가 똑같은 핀으로 마디를 다시 이어 주세요.' },
+    { at: 9, face: 'granny', item: 'stool', say: '앉으려는데 의자 다리가 뚝 떨어졌구나. 다리와 앉는 판이 떨어져서 앉을 수가 없어.', need: '두 부품을 돌려서 조여 단단히 결합하는 부품이 필요해.' },
+    { at: 30, face: 'uncle', item: 'wheel', say: '손수레를 끌면 바퀴의 너트가 자꾸 풀려요. 이러다 바퀴가 빠지겠어요.', need: '볼트 구멍에 끼우고 끝을 양쪽으로 벌려서, 너트를 막아 주는 핀이 필요해요.' },
+    { at: 46, face: 'girl', item: 'crank', say: '자전거를 타는데 페달이 크랭크에서 쑥 빠졌어요. 둘을 잇던 핀이 없어졌어요.', need: '끝으로 갈수록 가늘어지는 핀을 박아서 꽉 고정해 주세요.' },
+    { at: 66, face: 'granny', item: 'chain', say: '손주 자전거의 체인이 툭 끊어졌단다. 마디를 잇던 핀 하나가 사라졌어.', need: '앞뒤 굵기가 똑같은 핀을 끼워서 체인을 이어 다오.' },
+    { at: 82, face: 'boy', item: 'wheel', say: '수레를 밀 때마다 바퀴의 너트가 돌아서 빠져요. 세게 조여도 또 풀려요.', need: '두 갈래로 갈라진 핀을 꽂고 끝을 벌려서, 너트가 못 빠지게 막아 주세요.' },
   ] },
   축용: { color: ['#1fb5a4', '#0c6a64'], tune: 'day2', len: 175, wait: 48, sort: ['shaft', 'bearing', 'bolt', 'parallel'], guests: [
-    { at: 1, face: 'granny', item: 'mill', opts: ['bearing', 'parallel', 'bolt'], say: '물레방아 바퀴가 통째로 빠졌구나. 바퀴 한가운데를 꿰어서 중심을 잡아 주던 게 부러졌단다.' },
-    { at: 12, face: 'boy', item: 'scooter', opts: ['shaft', 'taper', 'bolt'], say: '킥보드 바퀴가 돌긴 도는데 뻑뻑해요. 마찰을 줄여서 매끄럽게 돌게 해 주세요!' },
-    { at: 38, face: 'girl', item: 'mill', opts: ['bearing', 'split', 'taper'], say: '과학실 물레방아 모형이 안 돌아요. 도는 바퀴의 중심을 고정하는 부품이 없어졌어요.' },
-    { at: 54, face: 'uncle', item: 'scooter', opts: ['shaft', 'split', 'parallel'], say: '아이 킥보드 바퀴에서 끼익 소리가 나요. 고리 사이에 구슬이 든 부품이 다 닳았대요.' },
-    { at: 78, face: 'granny', item: 'scooter', opts: ['shaft', 'bolt', 'parallel'], say: '손녀 킥보드가 밀어도 금방 멈춘단다. 바퀴를 받치면서 매끄럽게 돌려 주던 게 망가졌대.' },
+    { at: 1, face: 'granny', item: 'mill', opts: ['bearing', 'parallel', 'bolt'], say: '물레방아가 돌다가 바퀴가 통째로 빠졌구나. 바퀴를 꿰고 있던 막대가 부러졌단다.', need: '바퀴 한가운데를 꿰어 중심을 고정하는 긴 막대가 필요해.' },
+    { at: 12, face: 'boy', item: 'scooter', opts: ['shaft', 'taper', 'bolt'], say: '킥보드를 밀어도 바퀴가 뻑뻑해서 잘 안 굴러가요. 바퀴가 가운데 막대에 쓸려요.', need: '바퀴와 막대 사이의 마찰을 줄여서, 매끄럽게 돌게 하는 부품이 필요해요.' },
+    { at: 38, face: 'girl', item: 'mill', opts: ['bearing', 'split', 'taper'], say: '과학실 물레방아 모형에 물을 부어도 바퀴가 덜렁거리기만 해요. 바퀴의 중심이 안 잡혀요.', need: '바퀴 가운데와 양쪽 기둥을 한 번에 꿰어, 중심을 고정하는 부품이 필요해요.' },
+    { at: 54, face: 'uncle', item: 'scooter', opts: ['shaft', 'split', 'parallel'], say: '아이 킥보드를 밀면 바퀴에서 끼익 소리가 나요. 바퀴 안쪽의 구슬이 다 닳았어요.', need: '두 고리 사이에 구슬이 들어 있어서, 마찰을 줄여 주는 부품이 필요해요.' },
+    { at: 78, face: 'granny', item: 'scooter', opts: ['shaft', 'bolt', 'parallel'], say: '손녀 킥보드는 힘껏 밀어도 금방 멈춘단다. 바퀴 안쪽이 서로 쓸려서 뻑뻑해졌어.', need: '바퀴를 받치면서 마찰을 줄여, 매끄럽게 돌게 하는 부품이 필요해.' },
   ] },
   제어용: { color: ['#5b93e6', '#2a4c9e'], tune: 'day1', len: 205, wait: 48, sort: ['coil', 'block', 'bearing', 'leaf', 'disc'], guests: [
-    { at: 1, face: 'girl', item: 'saddle', opts: ['leaf', 'block', 'split'], say: '자전거를 타면 엉덩이가 쿵쿵 울려요. 안장 밑에서 충격을 줄여 주던, 나선으로 꼬인 부품이 부러졌어요.' },
-    { at: 12, face: 'boy', item: 'bike', opts: ['disc', 'coil', 'bearing'], say: '자전거가 안 멈춰요! 바퀴 양옆을 꽉 밀어붙이던 고무 토막이 다 닳았어요.' },
-    { at: 36, face: 'uncle', item: 'truck', opts: ['coil', 'disc', 'shaft'], say: '짐을 싣고 달리면 트럭이 심하게 덜컹거려요. 금속판을 여러 장 겹친 부품이 부러졌대요.' },
-    { at: 52, face: 'girl', item: 'moto', opts: ['block', 'leaf', 'bearing'], say: '오토바이가 잘 안 멈춰요. 바퀴와 같이 도는 원판은 멀쩡한데, 그걸 눌러 줄 게 닳았어요.' },
-    { at: 78, face: 'granny', item: 'bike', opts: ['disc', 'leaf', 'bolt'], say: '손주 자전거가 내리막에서 안 멈춘단다. 바퀴 테를 양쪽에서 직접 밀어붙이는 게 필요하대.' },
-    { at: 94, face: 'boy', item: 'saddle', opts: ['leaf', 'shaft', 'disc'], say: '안장이 푹 꺼져서 안 올라와요. 눌렸다가 다시 펴지는, 돌돌 감긴 부품이 망가졌어요.' },
-    { at: 116, face: 'uncle', item: 'moto', opts: ['block', 'coil', 'shaft'], say: '브레이크를 잡아도 오토바이가 쭉 미끄러져요. 원판을 양쪽에서 눌러서 멈추는 방식이에요.' },
+    { at: 1, face: 'girl', item: 'saddle', opts: ['leaf', 'block', 'split'], say: '자전거로 울퉁불퉁한 길을 달리면 엉덩이가 쿵쿵 울려요. 안장 밑의 부품이 부러졌어요.', need: '나선으로 꼬여 있고, 눌렸다가 펴지면서 충격을 줄여 주는 부품이 필요해요.' },
+    { at: 12, face: 'boy', item: 'bike', opts: ['disc', 'coil', 'bearing'], say: '브레이크를 잡아도 자전거가 안 멈춰요! 바퀴 테를 누르던 고무 토막이 다 닳았어요.', need: '바퀴 테를 양옆에서 직접 밀어붙여서 멈추는 부품이 필요해요.' },
+    { at: 36, face: 'uncle', item: 'truck', opts: ['coil', 'disc', 'shaft'], say: '짐을 싣고 달리면 트럭이 심하게 덜컹거려요. 차체를 받치던 부품이 부러졌어요.', need: '금속판을 여러 장 겹쳐서, 무거운 차체의 충격을 줄여 주는 부품이 필요해요.' },
+    { at: 52, face: 'girl', item: 'moto', opts: ['block', 'leaf', 'bearing'], say: '오토바이의 브레이크를 잡아도 바로 안 멈춰요. 원판을 잡아 주던 패드가 닳았어요.', need: '함께 도는 원판을 양쪽에서 눌러서 멈추는 부품이 필요해요.' },
+    { at: 78, face: 'granny', item: 'bike', opts: ['disc', 'leaf', 'bolt'], say: '손주 자전거가 내리막길에서 안 멈춰서 큰일 날 뻔했단다. 바퀴 테를 눌러 주는 게 닳았어.', need: '바퀴 테의 양옆에 토막을 직접 밀어붙여서 멈추는 부품이 필요해.' },
+    { at: 94, face: 'boy', item: 'saddle', opts: ['leaf', 'shaft', 'disc'], say: '자전거 안장에 앉으면 푹 꺼져서 다시 안 올라와요. 안장을 받치던 부품이 망가졌어요.', need: '돌돌 감겨 있고, 눌러도 다시 펴지는 부품이 필요해요.' },
+    { at: 116, face: 'uncle', item: 'moto', opts: ['block', 'coil', 'shaft'], say: '브레이크를 잡아도 오토바이가 쭉 미끄러져요. 원판을 누르던 마찰 패드가 닳았어요.', need: '바퀴 테가 아니라, 바퀴와 함께 도는 원판을 눌러서 멈추는 부품이 필요해요.' },
   ] },
   전동용: { color: ['#a77be0', '#5a349c'], tune: 'day2', len: 235, wait: 52, sort: ['gear', 'bearing', 'belt', 'cam', 'disc', 'link'], guests: [
-    { at: 1, face: 'granny', item: 'clock', opts: ['friction', 'belt', 'cam'], say: '시계가 자꾸 틀리는구나. 바로 옆에 붙은 두 축이 이와 이를 맞물려서 정확하게 돌아야 한단다.' },
-    { at: 14, face: 'boy', item: 'rear', opts: ['belt', 'gear', 'link'], say: '페달을 밟아도 뒷바퀴가 안 돌아요! 멀리 있는 바퀴까지, 이에 걸어서 이어 주던 게 끊어졌어요.' },
-    { at: 38, face: 'girl', item: 'cake', opts: ['gear', 'chain', 'cam'], say: '케이크 진열대가 안 돌아요. 매끈한 바퀴 두 개가 서로 맞닿아서 살살 돌려 주던 거예요.' },
-    { at: 54, face: 'uncle', item: 'fan', opts: ['chain', 'gear', 'friction'], say: '환풍기 날개가 멈췄어요. 멀리 있는 전동기와 띠로 이어 주세요. 조용한 게 좋아요.' },
-    { at: 80, face: 'girl', item: 'puppet', opts: ['gear', 'link', 'friction'], say: '손잡이를 돌리면 병아리가 콩콩 뛰던 상자예요. 도는 걸 오르내리는 움직임으로 바꿔 주던 게 빠졌어요.' },
-    { at: 96, face: 'uncle', item: 'wiper', opts: ['cam', 'chain', 'shaft'], say: '비가 오는데 와이퍼가 안 움직여요. 전동기는 도는데, 막대들을 핀으로 이은 부분이 빠졌대요.' },
-    { at: 122, face: 'granny', item: 'cake', opts: ['gear', 'belt', 'coil'], say: '가벼운 떡을 올려 돌리는 진열대란다. 이가 없는 바퀴끼리 맞대어, 마찰력으로 돌리던 거야.' },
-    { at: 138, face: 'boy', item: 'fan', opts: ['chain', 'friction', 'leaf'], say: '환풍기에서 띠가 툭 끊어졌어요. 바퀴 두 개에 걸려서 마찰력으로 돌던 거예요.' },
+    { at: 1, face: 'granny', item: 'clock', opts: ['friction', 'belt', 'cam'], say: '탁상시계가 자꾸 늦게 가는구나. 바로 옆에 붙은 두 축 사이에서 바퀴가 미끄러진단다.', need: '이와 이가 맞물려서, 미끄러지지 않고 정확하게 돌리는 부품이 필요해.' },
+    { at: 14, face: 'boy', item: 'rear', opts: ['belt', 'gear', 'link'], say: '페달을 힘껏 밟아도 뒷바퀴가 안 돌아요! 페달과 멀리 있는 뒷바퀴를 잇던 게 끊어졌어요.', need: '멀리 떨어진 두 축을 바퀴의 이에 걸어서, 미끄러지지 않게 잇는 부품이 필요해요.' },
+    { at: 38, face: 'girl', item: 'cake', opts: ['gear', 'chain', 'cam'], say: '케이크 진열대가 안 돌아요. 전동기는 도는데, 바로 옆에 있는 진열대 축이 그대로예요.', need: '이가 없는 매끈한 바퀴 두 개가 맞닿아, 살살 돌려 주는 부품이 필요해요.' },
+    { at: 54, face: 'uncle', item: 'fan', opts: ['chain', 'gear', 'friction'], say: '식당 환풍기의 날개가 멈췄어요. 전동기는 도는데, 날개는 멀리 떨어져 있어요.', need: '멀리 떨어진 두 축에 띠를 걸어서, 조용하게 돌려 주는 부품이 필요해요.' },
+    { at: 80, face: 'girl', item: 'puppet', opts: ['gear', 'link', 'friction'], say: '손잡이를 돌리면 병아리가 콩콩 뛰던 상자예요. 이제는 돌려도 병아리가 가만히 있어요.', need: '축과 함께 돌면서 막대를 밀어 올려, 병아리를 오르내리게 하는 부품이 필요해요.' },
+    { at: 96, face: 'uncle', item: 'wiper', opts: ['cam', 'chain', 'shaft'], say: '비가 오는데 버스 와이퍼가 안 움직여요. 전동기는 도는데, 와이퍼까지 이어지지 않아요.', need: '막대 여러 개를 핀으로 이어서, 와이퍼를 왔다 갔다 하게 하는 부품이 필요해요.' },
+    { at: 122, face: 'granny', item: 'cake', opts: ['gear', 'belt', 'coil'], say: '떡을 올려 돌리는 진열대가 멈췄단다. 떡이 가벼워서 바퀴가 조금 미끄러져도 괜찮아.', need: '바로 옆의 두 축을 매끈한 바퀴끼리 맞대어, 마찰력으로 돌리는 부품이 필요해.' },
+    { at: 138, face: 'boy', item: 'fan', opts: ['chain', 'friction', 'leaf'], say: '교실 환풍기에서 띠가 툭 끊어지더니 날개가 멈췄어요. 전동기와 날개는 멀리 떨어져 있어요.', need: '먼 바퀴 두 개에 매끈한 띠를 걸어서, 마찰력으로 돌리는 부품이 필요해요.' },
   ] },
 };
 /* 스토리 모드의 하루. 시간대마다 네 종류의 손님이 섞여 온다. 손님과 정리할 부품의 순서는 할 때마다 새로 섞는다 (game.js 의 mixed) */

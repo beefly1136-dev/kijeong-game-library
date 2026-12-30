@@ -126,7 +126,7 @@ function drawTalk(open) {
   const k = G.talk, { g } = k, it = ITEMS[g.item]; layer.className = '';
   layer.innerHTML = `<section class="booth" ${open ? '' : 'style="animation:none"'} role="dialog" aria-label="고장 진단">${img('ui_awning', 'aw')}<h2>고장 진단</h2>
     <div class="view">${img(`char_${g.face}_${k.reply ? 'worry' : 'talk'}`, 'who')}<div class="sill">고장 난 물건: ${it.name}</div></div>
-    <div class="ask"><div class="say">${k.look ? img('cut_' + g.item) + `<small>${it.look}</small>` : `<span>${g.say}</span>`}</div>
+    <div class="ask"><div class="say">${k.look ? img('cut_' + g.item) + `<small>${it.look}</small>` : `<div class="tell"><em>고장</em><span>${g.say}</span></div><div class="tell need"><em>필요한 것</em><span>${g.need}</span></div>`}</div>
       <div class="mine"><div class="ava">${img('char_hero_talk')}</div><div class="reply">${k.reply || '이 고장에 필요한 부품은?'}</div>
         <div class="opts">${g.opts2.map(p => `<button class="btn" data-act="diag" data-id="${p}" ${g.out.includes(p) ? 'disabled' : ''}>${PARTS[p].name}</button>`).join('')}</div></div>
       <div class="foot"><div class="quick">${g.hurt ? '손님의 말과 물건의 빈 자리에서 단서를 찾아봐요' : G.streak ? `<b>연속 정답 ${G.streak}번!</b>${G.streak % 3 === 2 ? '이번에도 한 번에 맞히면 명진단, 보너스 300원' : `틀리지 않고 ${3 - G.streak % 3}명 더 맞히면 명진단!`}` : '틀리지 않고 세 명 연속으로 맞히면 명진단!'}</div><button class="btn sub" data-act="look">${k.look ? '다시 듣기' : '살펴보기'}</button><button class="btn" data-act="later">나중에</button></div></div></section>`;
@@ -321,10 +321,12 @@ function tick(now) {
 }
 
 /* ── 그림을 모두 불러온 뒤 시작 ── */
-const files = ['shop', 'shelf3', 'outdoor', 'ui_logo', 'ui_awning', 'ui_wood_bg', 'ui_coin', 'ui_book', 'ui_lock', 'ui_hammer', 'ui_spanner', 'ui_pliers', 'item_oil_up', 'item_oil_pour', 'char_hero_wave', 'char_hero_talk', 'char_hero_happy',
+const files = ['cover', 'shop', 'shelf3', 'outdoor', 'ui_logo', 'ui_awning', 'ui_wood_bg', 'ui_coin', 'ui_book', 'ui_lock', 'ui_hammer', 'ui_spanner', 'ui_pliers', 'item_oil_up', 'item_oil_pour', 'char_hero_wave', 'char_hero_talk', 'char_hero_happy',
   ...Object.keys(PARTS).map(p => 'part_' + p), ...Object.keys(ITEMS).flatMap(k => [`item_${k}_rusty`, `item_${k}_broken`, `item_${k}_fixed`, 'run_' + k, 'cut_' + k]), ...['boy', 'girl', 'granny', 'uncle'].flatMap(f => ['worry', 'talk', 'blink', 'happy', 'upset'].map(m => `char_${f}_${m}`))];
 let n = 0; const hold = window.__img = files.map(f => { const i = new Image(); i.src = `img/${f}.webp`; return i; });
 mixer(); title(); sync();
-Promise.all([document.fonts.load('20px Jua').catch(() => { }), ...hold.map((i, k) => (files[k].startsWith('run_') ? new Promise(ok => { i.complete ? ok() : i.onload = i.onerror = ok; }) : i.decode().catch(() => { })).then(() => { $('#load i').style.transform = `scaleX(${++n / files.length})`; }))]).then(() => { $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 420); requestAnimationFrame(t => { last = t; tick(t); }); });
+/* 표지: 맨 처음 한 번만 보이고, 누르면 첫 화면으로 넘어간다 */
+{ const c = $('#cover'), go = e => { if ($('#load')) return; e.stopPropagation(); if (c.classList.contains('out')) return; c.classList.add('out'); title(); Snd.play('whoosh'); setTimeout(() => { c.remove(); removeEventListener('click', go, true); }, 600); }; addEventListener('click', go, true); }
+Promise.all([document.fonts.load('20px Jua').catch(() => { }), ...hold.map((i, k) => (files[k].startsWith('run_') ? new Promise(ok => { i.complete ? ok() : i.onload = i.onerror = ok; }) : i.decode().catch(() => { })).then(() => { $('#load i').style.transform = `scaleX(${++n / files.length})`; }))]).then(() => { $('#load').style.opacity = 0; setTimeout(() => { $('#load').remove(); $('#cover')?.focus({ preventScroll: true }); }, 420); requestAnimationFrame(t => { last = t; tick(t); }); });
 window.__game = () => G; window.__sync = sync;
 }
