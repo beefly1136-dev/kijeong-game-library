@@ -117,7 +117,7 @@ function drawTalk(open) {
     <div class="ask"><div class="say">${k.look ? img('cut_' + g.item) + `<small>${it.look}</small>` : `<span>${g.say}</span>`}</div>
       <div class="mine"><div class="ava">${img('char_hero_talk')}</div><div class="reply">${k.reply || '이 고장에 필요한 부품은?'}</div>
         <div class="opts ${g.opts2.length % 2 ? 'odd' : ''}">${g.opts2.map(p => `<button class="btn" data-act="diag" data-id="${p}" ${g.out.includes(p) ? 'disabled' : ''}>${PARTS[p].name}</button>`).join('')}</div></div>
-      <div class="foot"><div class="quick">${g.hurt ? '손님의 말과 물건의 빈 자리에서 단서를 찾아봐요' : G.streak ? `<b>연속 정답 ${G.streak}번!</b>이번에도 한 번에 맞히면 명진단, 보너스 300원` : '한 번에 맞히기를 연속으로 성공하면 명진단!'}</div><button class="btn sub" data-act="look">${k.look ? '다시 듣기' : '살펴보기'}</button><button class="btn" data-act="later">나중에</button></div></div></section>`;
+      <div class="foot"><div class="quick">${g.hurt ? '손님의 말과 물건의 빈 자리에서 단서를 찾아봐요' : G.streak ? `<b>연속 정답 ${G.streak}번!</b>${G.streak % 3 === 2 ? '이번에도 한 번에 맞히면 명진단, 보너스 300원' : `틀리지 않고 ${3 - G.streak % 3}명 더 맞히면 명진단!`}` : '틀리지 않고 세 명 연속으로 맞히면 명진단!'}</div><button class="btn sub" data-act="look">${k.look ? '다시 듣기' : '살펴보기'}</button><button class="btn" data-act="later">나중에</button></div></div></section>`;
   clearInterval(k.lip); if (!k.reply && !k.look) { let n = 0; const e = layer.querySelector('.who'); k.lip = setInterval(() => { if (n > 13 || !e.isConnected || G.talk !== k) return clearInterval(k.lip); e.src = `img/char_${g.face}_${n++ % 2 ? 'talk' : 'worry'}.webp`; if (n % 2 || Math.random() < .5) Snd.play('voice' + (1 + Math.random() * 5 | 0), { rate: VOICE[g.face] * (.92 + Math.random() * .2), v: .9 }); }, 125); }
 }
 function diagnose(p) {
@@ -126,7 +126,7 @@ function diagnose(p) {
     g.out.push(p); G.streak = 0; G.miss[it.part] = (G.miss[it.part] || 0) + 1; g.hurt = true; if (G.wait) g.wait = Math.max(6, g.wait - G.wait * .15); Snd.play('bad');
     k.reply = `<b>${PARTS[p].name}</b>${eun(p)} ${PARTS[p].say} 이 고장과는 안 맞네요.`; drawTalk(); layer.querySelector('.mine').classList.add('shake2'); return;
   }
-  const free = G.st.indexOf(null), sharp = !g.hurt && ++G.streak > 1, [x, y] = STANDS[free];   // 명진단: 틀리지 않고 두 명 이상 연속으로 맞혔을 때
+  const free = G.st.indexOf(null), sharp = !g.hurt && ++G.streak % 3 === 0, [x, y] = STANDS[free];   // 명진단: 틀리지 않고 세 명 연속으로 맞힐 때마다
   G.st[free] = { uid: g.id, item: g.item, face: g.face, state: 'rusty', at: G.t, bonus: sharp ? 300 : 0, clean: !g.hurt, taps: 0 };
   G.line.splice(G.line.indexOf(g), 1); close();
   Snd.play('stamp', { x, wait: .16 }); later(() => { Fx.add('dust', x, y, 12); quake(3, 140); }, 190);
