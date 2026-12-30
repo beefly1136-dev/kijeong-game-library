@@ -22,14 +22,15 @@ function fit() {
   stage.style.transform = `translate(${(w - 1280 * scale) / 2}px,${(h - 800 * scale) / 2}px) scale(${scale})`;
 }
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); fit(); stage.addEventListener('scroll', () => stage.scrollTo(0, 0));
+const best = (mode, lv) => lv === '보통' ? mode : `${mode}:${lv}`;   // 최고 기록은 난이도마다 따로 남긴다
 const ORDER = Object.keys(COURSE), full = c => c + ' 기계요소';
-function reset(mode = ORDER[0]) {   // mode: 'story' 또는 기계요소 종류
-  if (G) clearRun(); G = { mode, story: mode === 'story', on: false, money: 0, sharp: 0, served: 0, left: 0, miss: {}, talk: null, soak: save.up.oil ? 3 : 5, fresh: 14 };
+function reset(mode = ORDER[0], level = '보통') {   // mode: 'story' 또는 기계요소 종류
+  if (G) clearRun(); G = { mode, level, lv: LEVELS[level], story: mode === 'story', on: false, money: 0, sharp: 0, served: 0, left: 0, miss: {}, talk: null, soak: save.up.oil ? 3 : 5, fresh: LEVELS[level].fresh };
   shown = 0; chapter(G.story ? ORDER[0] : mode);
 }
 function chapter(c) {   // 종류 하나를 새로 시작한다. 번 돈과 기록은 이어진다
-  const D = COURSE[c]; clearRun(); Object.assign(G, { D, key: c, cls: c, step: ORDER.indexOf(c), open: ORDER.slice(0, ORDER.indexOf(c) + 1), t: 0, next: 0, line: [], st: [null, null, null, null], hand: null, test: null, late: false, end: 0, sec: 0, wait: D.wait && D.wait * (save.up.chair ? 1.4 : 1) });
-  $('#window').innerHTML = ''; $('#dayname').textContent = c; $('#memo').textContent = D.memo; $('.day').classList.remove('late'); shelf();
+  const C = COURSE[c], v = G.lv, D = { ...C, len: Math.round(C.len * v.len), wait: v.wait === 1 ? C.wait : (C.wait || 48) * v.wait, guests: C.guests.map(g => ({ ...g, at: g.at * v.pace })) }; clearRun(); Object.assign(G, { D, key: c, cls: c, step: ORDER.indexOf(c), open: ORDER.slice(0, ORDER.indexOf(c) + 1), t: 0, next: 0, line: [], st: [null, null, null, null], hand: null, test: null, late: false, end: 0, sec: 0, wait: D.wait && D.wait * (save.up.chair ? 1.4 : 1) });
+  $('#window').innerHTML = ''; $('#dayname').textContent = c; $('#memo').textContent = D.wait ? '오래 기다리면 돌아가요' : '한 번에 맞히면 팁 200원'; $('.day').classList.remove('late'); shelf();
 }
 function clearRun() { $('#run').style.backgroundImage = ''; $('#shine').hidden = true; G.sound?.stop(); G.sound = null; }
 
@@ -37,7 +38,7 @@ function clearRun() { $('#run').style.backgroundImage = ''; $('#shine').hidden =
 function shelf(slide) {
   const on = c => G.open.includes(c), L = of(G.cls), six = L.length > 4, at = six ? SIX : CELLS;
   $('#shelf').innerHTML = (six ? img('shelf3', 'three') : '') + Object.keys(CLASSES).map((c, i) => `<button class="tab ${c === G.cls ? 'now' : ''}" ${on(c) ? `data-act="drawer" data-id="${c}"` : 'disabled'} style="left:${TABS[i]}px;top:163px">${on(c) ? '' : img('ui_lock')}${c}</button>`).join('')
-    + L.map((k, i) => `<button class="part ${six ? 'six' : ''} ${slide ? 'in' : ''}" data-act="part" data-id="${k}" aria-label="선반의 부품 ${i + 1}" style="left:${at[i][0]}px;top:${at[i][1]}px;animation-delay:${i * 50}ms">${img('part_' + k)}</button>`).join('');
+    + L.map((k, i) => `<button class="part ${six ? 'six' : ''} ${slide ? 'in' : ''}" data-act="part" data-id="${k}" aria-label="선반의 부품 ${i + 1}" style="left:${at[i][0]}px;top:${at[i][1]}px;animation-delay:${i * 50}ms">${img('part_' + k)}${G.lv.names ? `<span>${tag(k)}</span>` : ''}</button>`).join('');
 }
 $('#bench').innerHTML = `<button id="test" data-act="test" style="left:${TEST[0]}px;top:${TEST[1]}px"><i id="shine" hidden></i><span>시운전대</span><div id="run"></div></button>
   <button id="oil" data-act="oil" aria-label="기름통" style="left:${OIL[0] - 125}px;top:${OIL[1] - 177}px">${img('item_oil_up')}</button>`
@@ -65,7 +66,7 @@ function sync() {
     if (b.dataset.key !== key) {
       const fixed = s.state === 'done', drop = !b.dataset.key; b.dataset.key = key;
       b.innerHTML = `<div class="it ${drop ? 'drop' : ''}" style="transform:scale(${TALL.includes(s.item) ? k * .82 : k})">${img(`item_${s.item}_${fixed ? 'fixed' : 'broken'}`)}${fixed ? '' : img(`item_${s.item}_rusty`, 'rust')}</div>`
-        + (s.state === 'work' ? img('part_' + p, 'fit') + img('ui_' + TOOL[p], 'tool') : '') + `<span class="stat ${s.state}"><b>${tag(p)}</b><span><i></i><em>${LABEL[s.state] || PARTS[p].work}</em></span></span>`;
+        + (s.state === 'work' ? img('part_' + p, 'fit') + img('ui_' + TOOL[p], 'tool') : '') + `<span class="stat ${s.state}"><b>${G.lv.blind ? ITEMS[s.item].name : tag(p)}</b><span><i></i><em>${LABEL[s.state] || PARTS[p].work}</em></span></span>`;
     }
     const hot = (s.state === 'rusty' && G.hand?.type === 'oil') || (s.state === 'ready' && G.hand?.type === 'part');
     b.className = `stand ${s.state} ${hot ? 'hot' : ''} ${G.hand?.type === 'done' && G.hand.i === i ? 'lift' : ''}`;
@@ -107,7 +108,7 @@ Fx.onCoin = () => { const c = $('.cash'); c.classList.remove('bump'); void c.off
 /* ── 고장 진단 ── */
 function talk(i) {
   const g = G.line[i]; if (!g) return; if (!G.st.includes(null)) return no('작업대가 꽉 찼어요. 먼저 고쳐 주세요');
-  G.hand = null; g.opts2 ||= shuffle([ITEMS[g.item].part, ...(g.opts || of(G.key).filter(p => p !== ITEMS[g.item].part))]); g.out ||= [];
+  G.hand = null; g.opts2 ||= shuffle([ITEMS[g.item].part, ...(g.opts || shuffle(of(G.key).filter(p => p !== ITEMS[g.item].part))).slice(0, G.lv.opts - 1)]); g.out ||= [];
   G.talk = { g, at: G.t, first: !g.seen, look: false, reply: '' }; g.seen = true; Snd.play('pop'); Snd.play('whoosh', { v: .7 }); drawTalk(true); sync();
 }
 function drawTalk(open) {
@@ -116,7 +117,7 @@ function drawTalk(open) {
     <div class="view">${img(`char_${g.face}_${k.reply ? 'worry' : 'talk'}`, 'who')}<div class="sill">고장 난 물건: ${it.name}</div></div>
     <div class="ask"><div class="say">${k.look ? img('cut_' + g.item) + `<small>${it.look}</small>` : `<span>${g.say}</span>`}</div>
       <div class="mine"><div class="ava">${img('char_hero_talk')}</div><div class="reply">${k.reply || '이 고장에 필요한 부품은?'}</div>
-        <div class="opts">${g.opts2.map(p => `<button class="btn" data-act="diag" data-id="${p}" ${g.out.includes(p) ? 'disabled' : ''}>${PARTS[p].name}</button>`).join('')}</div></div>
+        <div class="opts ${g.opts2.length % 2 ? 'odd' : ''}">${g.opts2.map(p => `<button class="btn" data-act="diag" data-id="${p}" ${g.out.includes(p) ? 'disabled' : ''}>${PARTS[p].name}</button>`).join('')}</div></div>
       <div class="foot"><div class="quick">${fast ? '빨리 맞히면 명진단! 보너스 300원<div class="bar"><i id="qbar"></i></div>' : '손님의 말과 물건의 빈 자리에서 단서를 찾아봐요'}</div><button class="btn sub" data-act="look">${k.look ? '다시 듣기' : '살펴보기'}</button><button class="btn" data-act="later">나중에</button></div></div></section>`;
   clearInterval(k.lip); if (!k.reply && !k.look) { let n = 0; const e = layer.querySelector('.who'); k.lip = setInterval(() => { if (n > 13 || !e.isConnected || G.talk !== k) return clearInterval(k.lip); e.src = `img/char_${g.face}_${n++ % 2 ? 'talk' : 'worry'}.webp`; if (n % 2 || Math.random() < .5) Snd.play('voice' + (1 + Math.random() * 5 | 0), { rate: VOICE[g.face] * (.92 + Math.random() * .2), v: .9 }); }, 125); }
 }
@@ -147,7 +148,11 @@ function wrong(s, p, x) {
 /* ── 첫 화면, 영업 준비, 정산, 가게 꾸미기 ── */
 function title() {
   reset(); layer.className = 'title'; stage.className = 'intro home'; Snd.music('title'); const st = (n, t, c = '') => `<div>${img(n, c)}<span>${t}</span></div>`;
-  layer.innerHTML = `${img('char_hero_wave', 'me')}${img('ui_logo', 'logo')}<div class="steps">${st('char_girl_worry', '손님의 말을 듣고 필요한 부품 맞히기', 'top')}${st('item_oil_pour', '기름을 붓고 녹이 풀리기를 기다리기')}${st('part_taper', '생김새를 보고 부품을 골라 끼우기')}${st('item_wheel_fixed', '시운전대에서 움직여 보고 수리비 받기')}</div><div class="days"><button class="btn go" data-act="start" data-id="story">스토리 모드<small>${save.done.story ? `최고 ${won(save.done.story)}` : '결합용부터 순서대로 쭉'}</small></button><button class="btn sub" data-act="pick">수업 모드<small>종류를 골라서 배우기</small></button></div>`;
+  layer.innerHTML = `${img('char_hero_wave', 'me')}${img('ui_logo', 'logo')}<div class="steps">${st('char_girl_worry', '손님의 말을 듣고 필요한 부품 맞히기', 'top')}${st('item_oil_pour', '기름을 붓고 녹이 풀리기를 기다리기')}${st('part_taper', '생김새를 보고 부품을 골라 끼우기')}${st('item_wheel_fixed', '시운전대에서 움직여 보고 수리비 받기')}</div><div class="days"><button class="btn go" data-act="levels">스토리 모드<small>결합용부터 순서대로 쭉</small></button><button class="btn sub" data-act="pick">수업 모드<small>종류를 골라서 배우기</small></button></div>`;
+}
+function levels() {   // 스토리 모드: 난이도 고르기
+  layer.className = ''; stage.className = 'intro home';
+  layer.innerHTML = `<section class="board" role="dialog" aria-label="난이도"><div class="sheet"><h2>스토리 모드: 난이도를 골라요</h2><div class="lvs">${Object.entries(LEVELS).map(([k, v], i) => { const top = save.done[best('story', k)]; return `<button data-act="start" data-id="story" data-level="${k}" style="--c:${v.color[0]};--d:${v.color[1]}"><h3>${k}</h3><div>${img('ui_spanner').repeat(i + 1)}</div><ul>${v.text.map(t => `<li>${t}</li>`).join('')}</ul><small>${top ? `최고 ${won(top)}` : '아직 기록이 없어요'}</small></button>`; }).join('')}</div><div class="mid"><button class="btn" data-act="home">처음 화면</button></div></div></section>`;
 }
 function pick() {   // 수업 모드: 종류 고르기
   layer.className = ''; stage.className = 'intro home';
@@ -158,7 +163,7 @@ const GEAR = (() => { let d = ''; const n = 12; for (let i = 0; i < n; i++) [[-.
 function scene() {
   const c = G.key, [a, b] = G.D.color, e = document.createElement('div'); e.id = 'scene'; e.style.cssText = `--c:${a};--d:${b}`; layer.innerHTML = ''; layer.className = ''; stage.className = 'intro'; sync(); live(0); $('#scene')?.remove();
   e.innerHTML = `<i class="dots"></i><i class="band"></i><div class="gear g1">${GEAR}</div><div class="gear g2">${GEAR}</div>${img(['char_hero_wave', 'char_hero_happy', 'char_hero_talk'][G.step % 3], 'me')}
-    <div class="tx"><span>${G.story ? `스토리 모드 ${G.step + 1}/${ORDER.length}` : '수업 모드'}</span><h2>${full(c)}</h2><p>${CLASSES[c]}</p></div><div class="ps ${of(c).length < 3 ? 'few' : of(c).length > 4 ? 'six' : ''}">${of(c).map((k, i) => `<figure style="animation-delay:${.75 + i * .13}s">${img('part_' + k)}<figcaption>${short(k)}</figcaption></figure>`).join('')}</div>
+    <div class="tx"><span>${G.story ? `스토리 모드 ${G.step + 1}/${ORDER.length}` : '수업 모드'}</span>${G.story ? `<span style="background:${G.lv.color[1]}">${G.level}</span>` : ''}<h2>${full(c)}</h2><p>${CLASSES[c]}</p></div><div class="ps ${of(c).length < 3 ? 'few' : of(c).length > 4 ? 'six' : ''}">${of(c).map((k, i) => `<figure style="animation-delay:${.75 + i * .13}s">${img('part_' + k)}<figcaption>${short(k)}</figcaption></figure>`).join('')}</div>
     ${G.story ? `<ol>${ORDER.map((k, i) => `<li class="${i < G.step ? 'did' : i === G.step ? 'now' : ''}">${k}</li>`).join('')}</ol><small>화면을 누르면 바로 넘어가요</small>` : '<button class="btn go">시작하기</button>'}`;
   stage.insertBefore(e, $('#snd')); Snd.music(G.D.tune); Snd.duck(1.9, .25); Snd.play('whoosh'); Snd.play('combo', { wait: .4 }); of(c).forEach((k, i) => Snd.play(i % 2 ? 'pick2' : 'pick1', { wait: .8 + i * .13 }));
   let gone = false; const me = G, go = () => { if (gone || !e.isConnected) return; gone = true; if (G !== me) return e.remove(); e.classList.add('out'); setTimeout(() => e.remove(), 520); Snd.play('whoosh', { rate: .85 }); if (G.D.sort) { G.stock = { list: shuffle(G.D.sort), i: 0 }; stock(); } else open(); };
@@ -182,10 +187,10 @@ function over() {   // 종류 하나가 끝났을 때: 스토리 모드면 다�
 }
 function finish() {
   stop(); sync(); const what = G.story ? '스토리 모드' : full(G.key), bad = Object.entries(G.miss).sort((a, b) => b[1] - a[1]).map(([p]) => p); layer.className = '';
-  save.wallet += G.money; save.done[G.mode] = Math.max(save.done[G.mode] || 0, G.money); keep(); Snd.play('end', { v: .5 }); Snd.duck(2.6, .15); Snd.music('title');
+  save.wallet += G.money; const r = best(G.mode, G.level); save.done[r] = Math.max(save.done[r] || 0, G.money); keep(); Snd.play('end', { v: .5 }); Snd.duck(2.6, .15); Snd.music('title');
   const own = G.story ? ORDER.flatMap(of) : of(G.key), list = [...own, ...bad.filter(p => !own.includes(p))].slice(0, G.story ? 16 : 8);
-  layer.innerHTML = `<section class="board" role="dialog" aria-label="정산"><div class="sheet"><h2>${what} 끝!</h2><div class="sum"><div class="pose">${img('char_hero_happy')}</div><div><div class="nums"><div>오늘 수입<strong>${won(G.money)}</strong></div><div>고친 물건<strong>${G.served}개</strong></div><div>명진단<strong>${G.sharp}번</strong></div></div>
-    <p class="miss">${bad.length ? '노란 테두리 부품이 오늘 헷갈렸어요. 다시 볼까요?' : G.served ? '오늘은 헷갈린 부품이 하나도 없어요!' : '손님을 눌러 고장부터 들어 봐요'}${G.left ? `<br>고치지 못한 손님 ${G.left}명` : ''}</p><div class="minis ${list.length > 8 ? 'all' : list.length > 4 ? 'many' : ''}">${list.map(k => `<div class="${bad.includes(k) ? 'x' : ''}">${img('part_' + k)}<span>${list.length > 8 ? tag(k) : `${short(k)}<br><small>${PARTS[k].brief}</small>`}</span></div>`).join('')}</div></div></div><div class="mid"><button class="btn" data-act="start" data-id="${G.mode}">다시 하기</button><button class="btn go" data-act="shop">가게 꾸미기</button></div></div></section>`;
+  layer.innerHTML = `<section class="board" role="dialog" aria-label="정산"><div class="sheet"><h2>${what} 끝!${G.story ? `<small style="background:${G.lv.color[1]}">${G.level}</small>` : ''}</h2><div class="sum"><div class="pose">${img('char_hero_happy')}</div><div><div class="nums"><div>오늘 수입<strong>${won(G.money)}</strong></div><div>고친 물건<strong>${G.served}개</strong></div><div>명진단<strong>${G.sharp}번</strong></div></div>
+    <p class="miss">${bad.length ? '노란 테두리 부품이 오늘 헷갈렸어요. 다시 볼까요?' : G.served ? '오늘은 헷갈린 부품이 하나도 없어요!' : '손님을 눌러 고장부터 들어 봐요'}${G.left ? `<br>고치지 못한 손님 ${G.left}명` : ''}</p><div class="minis ${list.length > 8 ? 'all' : list.length > 4 ? 'many' : ''}">${list.map(k => `<div class="${bad.includes(k) ? 'x' : ''}">${img('part_' + k)}<span>${list.length > 8 ? tag(k) : `${short(k)}<br><small>${PARTS[k].brief}</small>`}</span></div>`).join('')}</div></div></div><div class="mid"><button class="btn" data-act="${G.story ? 'levels' : 'start'}" data-id="${G.mode}">다시 하기</button><button class="btn go" data-act="shop">가게 꾸미기</button></div></div></section>`;
   Fx.add('bit', 420, 250, 70); Fx.add('bit', 860, 250, 70); later(() => Fx.add('bit', 640, 180, 60), 350);
 }
 function shop() {
@@ -196,7 +201,7 @@ function shop() {
 
 /* ── 조작: 집을 것을 누르고 놓을 곳을 누른다. 끌어다 놓아도 된다 ── */
 const acts = {
-  start(m) { reset(m); scene(); }, pick() { Snd.play('click'); pick(); }, open: begin, home() { Snd.play('click'); title(); }, shop() { Snd.play('click'); shop(); },
+  start(m, b) { reset(m, b.dataset.level); scene(); }, levels() { Snd.play('click'); levels(); }, pick() { Snd.play('click'); pick(); }, open: begin, home() { Snd.play('click'); title(); }, shop() { Snd.play('click'); shop(); },
   buy(k) { const g = GOODS[k]; if (save.up[k] || save.wallet < g.cost) return; save.wallet -= g.cost; save.up[k] = 1; keep(); Snd.play('pay'); Snd.play('happy', { wait: .3 }); shop(); Fx.add('star', 640, 380, 26); },
   sort(c, b) {
     const s = G.stock, k = s.list[s.i]; if (!k || s.lock) return; if (PARTS[k].cls !== c) { s.bad = c; s.msg = `${short(k)}${eun(k)} ${PARTS[k].say}`; Snd.play('bad'); stock(); s.bad = ''; return; }
@@ -232,7 +237,7 @@ const acts = {
   },
 };
 function paid() {
-  const s = G.test, pay = 1000 + s.bonus + (s.clean ? 200 : 0), [x, y] = TEST; G.money += pay; G.served++; G.test = null; clearRun(); Fx.add('ring', x, y - 90, 1, { r: 170 }); Fx.add('rays', x, y - 90, 1, { r: 190 }); Fx.add('coin', x, y - 70, 10); Fx.add('star', x, y - 100, 14); shout(x - 30, y - 22, '+' + won(pay), '#128a80'); Snd.play('pay', { x }); Snd.play('coins', { x, wait: .25, v: .8 }); Snd.play('happy', { wait: .15, x });
+  const s = G.test, pay = G.lv.pay + s.bonus + (s.clean ? 200 : 0), [x, y] = TEST; G.money += pay; G.served++; G.test = null; clearRun(); Fx.add('ring', x, y - 90, 1, { r: 170 }); Fx.add('rays', x, y - 90, 1, { r: 190 }); Fx.add('coin', x, y - 70, 10); Fx.add('star', x, y - 100, 14); shout(x - 30, y - 22, '+' + won(pay), '#128a80'); Snd.play('pay', { x }); Snd.play('coins', { x, wait: .25, v: .8 }); Snd.play('happy', { wait: .15, x });
   const e = document.createElement('div'); e.className = 'thanks'; e.innerHTML = `<div>${img(`char_${s.face}_happy`)}</div><p>${THANKS[s.face]}</p>`; stage.insertBefore(e, $('#fx')); setTimeout(() => e.remove(), 2300); later(() => Fx.add('heart', 1172, 300, 7), 200); for (let i = 0; i < 3; i++) Snd.play('voice' + (1 + i * 2 % 5), { rate: VOICE[s.face] * 1.12, wait: .3 + i * .13, x });
 }
 /* ── 소리 크기: 열려 있는 동안 게임은 멈춘다 ── */

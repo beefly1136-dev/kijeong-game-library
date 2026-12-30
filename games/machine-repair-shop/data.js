@@ -61,7 +61,7 @@ const ITEMS = {
 /* 기계요소 종류별 차례. 스토리 모드는 위에서부터 쭉 가고, 수업 모드는 하나만 골라서 한다.
    손님은 부품 이름을 말하지 않는다. at: 문을 연 뒤 몇 초에 오는지, opts: 정답과 함께 고를 부품, sort: 문 열기 전에 서랍에 넣을 부품, wait: 손님이 기다리는 시간(초) */
 const COURSE = {
-  결합용: { color: ['#f59a2b', '#d2521c'], tune: 'day1', len: 170, memo: '한 번에 맞히면 팁 200원', guests: [
+  결합용: { color: ['#f59a2b', '#d2521c'], tune: 'day1', len: 170, guests: [
     { at: 1, face: 'boy', item: 'chain', say: '달리다가 자전거 체인이 끊어졌어요! 빠진 핀을 봤는데, 굵기가 처음부터 끝까지 똑같았어요.' },
     { at: 9, face: 'granny', item: 'stool', say: '의자 다리가 떨어졌구나. 두 부품을 딱 붙여서 돌려 조여 주면 좋겠는데.' },
     { at: 30, face: 'uncle', item: 'wheel', say: '손수레 바퀴의 너트가 자꾸 풀려요. 뭔가 끼우고 끝을 벌려서 못 빠지게 막아 주세요.' },
@@ -69,14 +69,14 @@ const COURSE = {
     { at: 66, face: 'granny', item: 'chain', say: '손주 자전거 체인에서 핀이 하나 빠졌단다. 앞뒤 굵기가 같은 동그란 막대였어.' },
     { at: 82, face: 'boy', item: 'wheel', say: '너트를 아무리 조여도 풀려요. 끝이 두 갈래인 핀으로 막으면 된다던데, 그게 뭐예요?' },
   ] },
-  축용: { color: ['#1fb5a4', '#0c6a64'], tune: 'day2', len: 175, wait: 48, memo: '오래 기다리면 돌아가요', sort: ['shaft', 'bearing', 'bolt', 'parallel'], guests: [
+  축용: { color: ['#1fb5a4', '#0c6a64'], tune: 'day2', len: 175, wait: 48, sort: ['shaft', 'bearing', 'bolt', 'parallel'], guests: [
     { at: 1, face: 'granny', item: 'mill', opts: ['bearing', 'parallel', 'bolt'], say: '물레방아 바퀴가 통째로 빠졌구나. 바퀴 한가운데를 꿰어서 중심을 잡아 주던 게 부러졌단다.' },
     { at: 12, face: 'boy', item: 'scooter', opts: ['shaft', 'taper', 'bolt'], say: '킥보드 바퀴가 돌긴 도는데 뻑뻑해요. 마찰을 줄여서 매끄럽게 돌게 해 주세요!' },
     { at: 38, face: 'girl', item: 'mill', opts: ['bearing', 'split', 'taper'], say: '과학실 물레방아 모형이 안 돌아요. 도는 바퀴의 중심을 고정하는 부품이 없어졌어요.' },
     { at: 54, face: 'uncle', item: 'scooter', opts: ['shaft', 'split', 'parallel'], say: '아이 킥보드 바퀴에서 끼익 소리가 나요. 고리 사이에 구슬이 든 부품이 다 닳았대요.' },
     { at: 78, face: 'granny', item: 'scooter', opts: ['shaft', 'bolt', 'parallel'], say: '손녀 킥보드가 밀어도 금방 멈춘단다. 바퀴를 받치면서 매끄럽게 돌려 주던 게 망가졌대.' },
   ] },
-  제어용: { color: ['#5b93e6', '#2a4c9e'], tune: 'day1', len: 205, wait: 48, memo: '오래 기다리면 돌아가요', sort: ['coil', 'block', 'bearing', 'leaf', 'disc'], guests: [
+  제어용: { color: ['#5b93e6', '#2a4c9e'], tune: 'day1', len: 205, wait: 48, sort: ['coil', 'block', 'bearing', 'leaf', 'disc'], guests: [
     { at: 1, face: 'girl', item: 'saddle', opts: ['leaf', 'block', 'split'], say: '자전거를 타면 엉덩이가 쿵쿵 울려요. 안장 밑에서 충격을 줄여 주던, 나선으로 꼬인 부품이 부러졌어요.' },
     { at: 12, face: 'boy', item: 'bike', opts: ['disc', 'coil', 'bearing'], say: '자전거가 안 멈춰요! 바퀴 양옆을 꽉 밀어붙이던 고무 토막이 다 닳았어요.' },
     { at: 36, face: 'uncle', item: 'truck', opts: ['coil', 'disc', 'shaft'], say: '짐을 싣고 달리면 트럭이 심하게 덜컹거려요. 금속판을 여러 장 겹친 부품이 부러졌대요.' },
@@ -85,7 +85,7 @@ const COURSE = {
     { at: 94, face: 'boy', item: 'saddle', opts: ['leaf', 'shaft', 'disc'], say: '안장이 푹 꺼져서 안 올라와요. 눌렸다가 다시 펴지는, 돌돌 감긴 부품이 망가졌어요.' },
     { at: 116, face: 'uncle', item: 'moto', opts: ['block', 'coil', 'shaft'], say: '브레이크를 잡아도 오토바이가 쭉 미끄러져요. 원판을 양쪽에서 눌러서 멈추는 방식이에요.' },
   ] },
-  전동용: { color: ['#a77be0', '#5a349c'], tune: 'day2', len: 235, wait: 52, memo: '오래 기다리면 돌아가요', sort: ['gear', 'bearing', 'belt', 'cam', 'disc', 'link'], guests: [
+  전동용: { color: ['#a77be0', '#5a349c'], tune: 'day2', len: 235, wait: 52, sort: ['gear', 'bearing', 'belt', 'cam', 'disc', 'link'], guests: [
     { at: 1, face: 'granny', item: 'clock', opts: ['friction', 'belt', 'cam'], say: '시계가 자꾸 틀리는구나. 바로 옆에 붙은 두 축이 이와 이를 맞물려서 정확하게 돌아야 한단다.' },
     { at: 14, face: 'boy', item: 'rear', opts: ['belt', 'gear', 'link'], say: '페달을 밟아도 뒷바퀴가 안 돌아요! 멀리 있는 바퀴까지, 이에 걸어서 이어 주던 게 끊어졌어요.' },
     { at: 38, face: 'girl', item: 'cake', opts: ['gear', 'chain', 'cam'], say: '케이크 진열대가 안 돌아요. 매끈한 바퀴 두 개가 서로 맞닿아서 살살 돌려 주던 거예요.' },
@@ -95,6 +95,13 @@ const COURSE = {
     { at: 122, face: 'granny', item: 'cake', opts: ['gear', 'belt', 'coil'], say: '가벼운 떡을 올려 돌리는 진열대란다. 이가 없는 바퀴끼리 맞대어, 마찰력으로 돌리던 거야.' },
     { at: 138, face: 'boy', item: 'fan', opts: ['chain', 'friction', 'leaf'], say: '환풍기에서 띠가 툭 끊어졌어요. 바퀴 두 개에 걸려서 마찰력으로 돌던 거예요.' },
   ] },
+};
+/* 스토리 모드의 난이도. 수업 모드는 늘 보통이다. pace: 손님이 오는 간격, len: 영업 시간, wait: 손님이 기다리는 시간 (모두 보통의 몇 배인지, wait 0 은 돌아가지 않음)
+   fresh: 기름이 마르는 시간(초), opts: 진단에서 고를 부품 수, names: 선반의 이름표, blind: 작업대에 부품 이름을 보여 주지 않음, pay: 수리비 */
+const LEVELS = {
+  쉬움: { color: ['#8ccf52', '#3f8f2c'], text: ['선반에 부품 이름표가 있어요', '진단할 때 부품 3개 중에 골라요', '손님이 돌아가지 않아요'], pace: 1.15, len: 1.5, wait: 0, fresh: 1e9, opts: 3, names: true, pay: 1000 },
+  보통: { color: ['#f5a63a', '#d8701c'], text: ['생김새를 보고 부품을 골라요', '진단할 때 부품 4개 중에 골라요', '오래 기다린 손님은 돌아가요'], pace: 1, len: 1, wait: 1, fresh: 14, opts: 4, pay: 1000 },
+  어려움: { color: ['#ee6a4c', '#b02a22'], text: ['진단한 부품을 기억해야 해요', '손님이 자주 오고 금방 돌아가요', '수리비를 1.5배로 받아요'], pace: .6, len: .8, wait: .5, fresh: 8, opts: 4, blind: true, pay: 1500 },
 };
 /* 번 돈으로 사는 것 */
 const GOODS = {

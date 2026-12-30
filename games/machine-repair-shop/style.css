@@ -167,6 +167,13 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px;border-radius:14p
 .kinds h3{display:flex;gap:6px;align-items:center;font-size:33px}.kinds h3 img{width:34px}.kinds p{font-size:20px;opacity:.95}.kinds>button>div{display:flex;gap:2px;margin-top:10px;height:112px;border-radius:14px;background:#fff6e0;color:var(--ink);align-items:center;justify-content:space-evenly}.kinds figure{margin:0;width:104px;text-align:center;font-size:19px}.kinds figure img{width:100px}
 .kinds small{position:absolute;right:18px;top:20px;background:#fff6e0;color:var(--ink);border-radius:14px;padding:5px 12px 2px;font-size:18px}.kinds [disabled]{--c:#a89c8c;--d:#7d7164;cursor:default}.kinds em{font-style:normal;font-size:25px;color:#75614d}.kinds+.mid{margin-top:26px}
 .minis.many{gap:7px 10px}.minis.many div{height:51px;line-height:1.12}.minis.many img{width:74px}
+/* 난이도 */
+.lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.lvs button{height:400px;border-radius:22px;padding:18px 18px 16px;color:#fff;background:linear-gradient(160deg,var(--c),var(--d));box-shadow:0 0 0 4px #7a431f,0 10px 0 1px #7a431f;transition:transform .1s;display:flex;flex-direction:column;align-items:center}.lvs button:hover{transform:translateY(-4px)}.lvs button:active{transform:translateY(4px)}
+.lvs h3{font-size:44px;line-height:1.15;text-shadow:0 3px 0 rgba(60,20,0,.35)}.lvs div{display:flex;justify-content:center;height:92px;margin:4px 0 10px}.lvs img{width:92px;margin:0 -8px;filter:drop-shadow(0 5px 3px rgba(40,10,0,.45))}
+.lvs ul{list-style:none;margin:0;padding:12px 6px;width:100%;flex:1;border-radius:14px;background:#fff6e0;color:var(--ink);font-size:20.5px;line-height:1.25;display:grid;align-content:space-evenly;text-align:center}.lvs small{font-size:20px;margin-top:12px}
+.part span{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#fff6e0;color:var(--ink);border-radius:9px;padding:3px 10px 1px;font-size:17px;line-height:1.15;white-space:nowrap;box-shadow:0 2px 4px rgba(30,10,0,.5)}
+.opts.odd .btn:last-child{grid-column:1/-1}.board h2 small{display:inline-block;vertical-align:5px;margin-left:14px;background:var(--teal);color:#fff;border-radius:14px;padding:5px 16px 2px;font-size:23px;line-height:1.2}
+#scene .tx span+span{margin-left:12px;box-shadow:0 0 0 3px #fff6e0}
 #quit{width:100%;margin-top:22px}.home #quit{display:none}
 
 /* 첫 화면 */
