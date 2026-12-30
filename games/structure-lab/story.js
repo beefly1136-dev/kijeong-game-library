@@ -4,11 +4,11 @@
   window.STORY = {
     start: ['현장 학습 버스에서 내린 것까지는 기억난다.', '눈을 떠 보니 밤 열두 시.\n폐쇄된 구조물 실험실에 나 혼자였다.', '벽에 글씨가 있었다.\n“녀석은 무너진 것을 먹고 자란다.”', '그 아래 한 줄 더.\n“제대로 쌓아라. 그래야 산다.”'],
     areas: [
-      { name: '지하 실험동', theme: 'lab', seed: 4242, pic: 'frame', rounds: [0, 1, 2], open: '손전등 하나가 떨어져 있다.\n멀리서 돌 씹는 소리가 난다.',
+      { name: '폐쇄된 실험동', theme: 'lab', seed: 4242, pic: 'frame', rounds: [0, 1, 2], open: '손전등 하나가 떨어져 있다.\n멀리서 돌 씹는 소리가 난다.',
         scares: [['metal'], ['dark'], ['whisper']], lock: [['철근과 콘크리트로 만든 것은?', ['rc', 'beam', 'frame']], ['여러 사람이 함께 쓰는 토목 구조물은?', ['x-tunnel', 'x-apt', 'hut']]] },
       { name: '옛집 전시관', theme: 'old', seed: 7331, pic: 'hut', rounds: [3, 4], open: '흙냄새가 난다.\n전시된 집들이 전부 무너져 있다.',
         scares: [['whisper'], ['metal', 'dark']], lock: [['땅을 파고 지붕을 덮은 집은?', ['hut', 'jusimpo', 'x-apt']], ['방바닥을 데우는 장치는?', ['ondol', 'aqueduct', 'rc']]] },
-      { name: '돌 지하도', theme: 'stone', seed: 5150, pic: 'arch', rounds: [5, 6, 7], open: '물 떨어지는 소리.\n그리고 나보다 한 걸음 늦은 발소리.',
+      { name: '돌의 유적', theme: 'stone', seed: 5150, pic: 'arch', rounds: [5, 6, 7], open: '물 떨어지는 소리.\n그리고 나보다 한 걸음 늦은 발소리.',
         scares: [['metal'], ['whisper'], ['dark']], lock: [['아치를 한 바퀴 돌린 모양은?', ['dome', 'arch', 'aqueduct']], ['아치를 옆으로 줄지어 이은 모양은?', ['aqueduct', 'roman', 'dome']]] },
       { name: '무너진 성당', theme: 'holy', seed: 9091, pic: 'gothic', rounds: [8, 9], open: '석상들이 모두 이쪽을 보고 있다.\n아까는 아니었다.',
         scares: [['whisper'], ['metal', 'dark']], lock: [['끝이 뾰족한 아치를 쓴 것은?', ['gothic', 'roman', 'arch']], ['두꺼운 벽이 둥근 천장을 받치는 것은?', ['roman', 'gothic', 'jusimpo']]] },
