@@ -18,10 +18,10 @@ const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } ca
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, quake = (p = 6, t = 200) => calm || !stage.animate || stage.animate({ translate: ['0 0', `${p}px ${-p * .6}px`, `${-p * .8}px ${p * .5}px`, `${p * .4}px ${p * .3}px`, '0 0'] }, t);
 
 function fit() {
-  scale = Math.min(innerWidth / 1280, innerHeight / 800);
-  stage.style.transform = `translate(${(innerWidth - 1280 * scale) / 2}px,${(innerHeight - 800 * scale) / 2}px) scale(${scale})`;
+  const { clientWidth: w, clientHeight: h } = document.body; scale = Math.min(w / 1280, h / 800);   // innerWidth 는 휴대전화에서 화면보다 크게 나올 수 있다
+  stage.style.transform = `translate(${(w - 1280 * scale) / 2}px,${(h - 800 * scale) / 2}px) scale(${scale})`;
 }
-addEventListener('resize', fit); fit(); stage.addEventListener('scroll', () => stage.scrollTo(0, 0));
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); fit(); stage.addEventListener('scroll', () => stage.scrollTo(0, 0));
 const ORDER = Object.keys(COURSE), full = c => c + ' 기계요소';
 function reset(mode = ORDER[0]) {   // mode: 'story' 또는 기계요소 종류
   if (G) clearRun(); G = { mode, story: mode === 'story', on: false, money: 0, sharp: 0, served: 0, left: 0, miss: {}, talk: null, soak: save.up.oil ? 3 : 5, fresh: 14 };
@@ -115,7 +115,7 @@ function drawTalk(open) {
   layer.innerHTML = `<section class="booth" ${open ? '' : 'style="animation:none"'} role="dialog" aria-label="고장 진단">${img('ui_awning', 'aw')}<h2>고장 진단</h2>
     <div class="view">${img(`char_${g.face}_${k.reply ? 'worry' : 'talk'}`, 'who')}<div class="sill">고장 난 물건: ${it.name}</div></div>
     <div class="ask"><div class="say">${k.look ? img('cut_' + g.item) + `<small>${it.look}</small>` : `<span>${g.say}</span>`}</div>
-      <div class="mine"><div class="ava">${img('char_hero_talk')}</div><div class="reply">${k.reply || '이 고장에 필요한 부품은…'}</div>
+      <div class="mine"><div class="ava">${img('char_hero_talk')}</div><div class="reply">${k.reply || '이 고장에 필요한 부품은?'}</div>
         <div class="opts">${g.opts2.map(p => `<button class="btn" data-act="diag" data-id="${p}" ${g.out.includes(p) ? 'disabled' : ''}>${PARTS[p].name}</button>`).join('')}</div></div>
       <div class="foot"><div class="quick">${fast ? '빨리 맞히면 명진단! 보너스 300원<div class="bar"><i id="qbar"></i></div>' : '손님의 말과 물건의 빈 자리에서 단서를 찾아봐요'}</div><button class="btn sub" data-act="look">${k.look ? '다시 듣기' : '살펴보기'}</button><button class="btn" data-act="later">나중에</button></div></div></section>`;
   clearInterval(k.lip); if (!k.reply && !k.look) { let n = 0; const e = layer.querySelector('.who'); k.lip = setInterval(() => { if (n > 13 || !e.isConnected || G.talk !== k) return clearInterval(k.lip); e.src = `img/char_${g.face}_${n++ % 2 ? 'talk' : 'worry'}.webp`; if (n % 2 || Math.random() < .5) Snd.play('voice' + (1 + Math.random() * 5 | 0), { rate: VOICE[g.face] * (.92 + Math.random() * .2), v: .9 }); }, 125); }
@@ -133,15 +133,15 @@ function diagnose(p) {
   if (sharp) { G.sharp++; Snd.play('sharp'); Snd.duck(1.3); const c = $('#cut'); c.innerHTML = ''; void c.offsetWidth; c.innerHTML = '<i></i>' + img('char_hero_talk') + '<p>명진단!<small>보너스 300원</small></p>'; setTimeout(() => c.innerHTML = '', 1350); later(() => { quake(9, 260); Fx.add('star', 1000, 390, 16); }, 180); }
   else { Snd.play('good'); shout(x, y - 170, '접수!', '#128a80'); }
 }
-function close() { layer.innerHTML = ''; layer.className = ''; if (G.talk) clearInterval(G.talk.lip); G.talk = null; sync(); }
+function close() { layer.innerHTML = ''; layer.className = ''; G.read = false; if (G.talk) clearInterval(G.talk.lip); G.talk = null; sync(); }
 const card = (k, p, use) => `<div class="card"><div>${img('part_' + k)}</div><section><h3>${p.name}</h3><p>${p.look}${use ? '<br>' + p.use : ''}</p></section></div>`;
 function book(c = G.cls) {
-  G.hand = null; sync(); layer.className = '';
-  layer.innerHTML = `<section class="board" ${G.book ? 'style="animation:none"' : ''} role="dialog" aria-label="부품 도감"><div class="sheet"><h2>부품 도감</h2><div class="tabs">${Object.keys(CLASSES).map(k => of(k).length ? `<button data-act="page" data-id="${k}" class="${k === c ? 'on' : ''}">${k}</button>` : `<span>${k}: 준비 중</span>`).join('')}</div><div class="cards ${of(c).length > 4 ? 'six' : ''}"><p>${CLASSES[c]}</p>${of(c).map(k => card(k, PARTS[k], true)).join('')}</div><div class="mid"><button class="btn go" data-act="later">도감 덮기</button></div></div></section>`; G.book = true;
+  G.hand = null; G.read = true; sync(); layer.className = '';
+  layer.innerHTML = `<section class="board" ${G.book ? 'style="animation:none"' : ''} role="dialog" aria-label="부품 도감"><div class="sheet"><h2>부품 도감</h2><div class="tabs">${Object.keys(CLASSES).map(k => of(k).length ? `<button data-act="page" data-id="${k}" class="${k === c ? 'on' : ''}">${k}</button>` : `<span>${k}: 준비 중</span>`).join('')}<em>보는 동안 시간이 멈춰요</em></div><div class="cards ${of(c).length > 4 ? 'six' : ''}"><p>${CLASSES[c]}</p>${of(c).map(k => card(k, PARTS[k], true)).join('')}</div><div class="mid"><button class="btn go" data-act="later">도감 덮기</button></div></div></section>`; G.book = true;
 }
 function wrong(s, p, x) {
-  const r = ITEMS[s.item].part, w = ITEMS[s.item].wrong; G.miss[r] = (G.miss[r] || 0) + 1; s.clean = false; G.money = Math.max(0, G.money - 100); G.hand = null; sync(); layer.className = ''; Snd.play('wrong', { x }); Snd.duck(1, .4); quake(5, 220);
-  layer.innerHTML = `<section class="board" style="width:820px" role="dialog" aria-label="맞지 않는 부품"><div class="sheet"><h2>어라, 맞지 않아요!</h2><div class="oops">${img(`item_${s.item}_broken`, 'a')}<i></i>${img('part_' + p, 'b')}</div><p class="why">${w[p] || w._}</p><p class="cost">부품값 100원이 나갔어요</p><div class="mid"><button class="btn go" data-act="later">다시 고르기</button></div></div></section>`;
+  const r = ITEMS[s.item].part, w = ITEMS[s.item].wrong; G.miss[r] = (G.miss[r] || 0) + 1; s.clean = false; const cost = Math.min(100, G.money); G.money -= cost; G.hand = null; G.read = true; sync(); layer.className = ''; Snd.play('wrong', { x }); Snd.duck(1, .4); quake(5, 220);
+  layer.innerHTML = `<section class="board" style="width:820px" role="dialog" aria-label="맞지 않는 부품"><div class="sheet"><h2>어라, 맞지 않아요!</h2><div class="oops">${img(`item_${s.item}_broken`, 'a')}<i></i>${img('part_' + p, 'b')}</div><p class="why">${w[p] || w._}</p><p class="cost">${cost ? `부품값 ${cost}원이 나갔어요` : '다시 고르면 돼요'}</p><div class="mid"><button class="btn go" data-act="later">다시 고르기</button></div></div></section>`;
 }
 
 /* ── 첫 화면, 영업 준비, 정산, 가게 꾸미기 ── */
@@ -162,7 +162,7 @@ function scene() {
     ${G.story ? `<ol>${ORDER.map((k, i) => `<li class="${i < G.step ? 'did' : i === G.step ? 'now' : ''}">${k}</li>`).join('')}</ol><small>화면을 누르면 바로 넘어가요</small>` : '<button class="btn go">시작하기</button>'}`;
   stage.insertBefore(e, $('#snd')); Snd.music(G.D.tune); Snd.duck(1.9, .25); Snd.play('whoosh'); Snd.play('combo', { wait: .4 }); of(c).forEach((k, i) => Snd.play(i % 2 ? 'pick2' : 'pick1', { wait: .8 + i * .13 }));
   let gone = false; const me = G, go = () => { if (gone || !e.isConnected) return; gone = true; if (G !== me) return e.remove(); e.classList.add('out'); setTimeout(() => e.remove(), 520); Snd.play('whoosh', { rate: .85 }); if (G.D.sort) { G.stock = { list: shuffle(G.D.sort), i: 0 }; stock(); } else open(); };
-  later(() => { e.onclick = go; }, 500); if (G.story) later(go, 4600);
+  later(() => { e.onclick = go; }, 500); const auto = () => mix.hidden ? go() : later(auto, 800); if (G.story) later(auto, 4600);
 }
 function stock() {   // 새 부품을 분류에 맞는 서랍에 넣는다
   const s = G.stock, p = PARTS[s.list[s.i]]; layer.className = ''; stage.className = 'intro'; const done = !p;
@@ -176,16 +176,16 @@ function begin() {
   const e = document.createElement('div'); e.id = 'shutter'; e.innerHTML = `<b>영업 시작!</b>`; stage.insertBefore(e, $('#load')); setTimeout(() => e.remove(), 1700); Snd.play('shutter');
   stage.className = ''; layer.innerHTML = ''; layer.className = ''; sync(); live(0); later(() => { G.on = true; Snd.play('open'); }, 950);
 }
-function stop() { G.on = false; G.hand = null; clearRun(); G.test = null; if (G.talk) clearInterval(G.talk.lip); G.talk = null; G.book = false; }
+function stop() { G.on = false; G.hand = null; clearRun(); G.test = null; if (G.talk) clearInterval(G.talk.lip); G.talk = null; G.book = G.read = false; }
 function over() {   // 종류 하나가 끝났을 때: 스토리 모드면 다음 종류로 넘어간다
-  const n = G.story && ORDER[G.step + 1]; if (!n) return finish(); stop(); chapter(n); scene();
+  G.left += G.line.length + G.st.filter(Boolean).length; const n = G.story && ORDER[G.step + 1]; if (!n) return finish(); stop(); chapter(n); scene();
 }
 function finish() {
   stop(); sync(); const what = G.story ? '스토리 모드' : full(G.key), bad = Object.entries(G.miss).sort((a, b) => b[1] - a[1]).map(([p]) => p); layer.className = '';
-  save.wallet += G.money; save.done[G.mode] = Math.max(save.done[G.mode] || 0, G.money); keep(); Snd.play('end', { v: .7 }); Snd.duck(2.6, .15); Snd.music('title');
+  save.wallet += G.money; save.done[G.mode] = Math.max(save.done[G.mode] || 0, G.money); keep(); Snd.play('end', { v: .5 }); Snd.duck(2.6, .15); Snd.music('title');
   const own = G.story ? ORDER.flatMap(of) : of(G.key), list = [...own, ...bad.filter(p => !own.includes(p))].slice(0, G.story ? 16 : 8);
   layer.innerHTML = `<section class="board" role="dialog" aria-label="정산"><div class="sheet"><h2>${what} 끝!</h2><div class="sum"><div class="pose">${img('char_hero_happy')}</div><div><div class="nums"><div>오늘 수입<strong>${won(G.money)}</strong></div><div>고친 물건<strong>${G.served}개</strong></div><div>명진단<strong>${G.sharp}번</strong></div></div>
-    <p class="miss">${bad.length ? '노란 테두리 부품이 오늘 헷갈렸어요. 다시 볼까요?' : G.served ? '오늘은 헷갈린 부품이 하나도 없어요!' : '손님을 눌러 고장부터 들어 봐요'}${G.left ? `<br>기다리다 돌아간 손님 ${G.left}명` : ''}</p><div class="minis ${list.length > 8 ? 'all' : list.length > 4 ? 'many' : ''}">${list.map(k => `<div class="${bad.includes(k) ? 'x' : ''}">${img('part_' + k)}<span>${list.length > 8 ? tag(k) : `${short(k)}<br><small>${PARTS[k].brief}</small>`}</span></div>`).join('')}</div></div></div><div class="mid"><button class="btn" data-act="start" data-id="${G.mode}">다시 하기</button><button class="btn go" data-act="shop">가게 꾸미기</button></div></div></section>`;
+    <p class="miss">${bad.length ? '노란 테두리 부품이 오늘 헷갈렸어요. 다시 볼까요?' : G.served ? '오늘은 헷갈린 부품이 하나도 없어요!' : '손님을 눌러 고장부터 들어 봐요'}${G.left ? `<br>고치지 못한 손님 ${G.left}명` : ''}</p><div class="minis ${list.length > 8 ? 'all' : list.length > 4 ? 'many' : ''}">${list.map(k => `<div class="${bad.includes(k) ? 'x' : ''}">${img('part_' + k)}<span>${list.length > 8 ? tag(k) : `${short(k)}<br><small>${PARTS[k].brief}</small>`}</span></div>`).join('')}</div></div></div><div class="mid"><button class="btn" data-act="start" data-id="${G.mode}">다시 하기</button><button class="btn go" data-act="shop">가게 꾸미기</button></div></div></section>`;
   Fx.add('bit', 420, 250, 70); Fx.add('bit', 860, 250, 70); later(() => Fx.add('bit', 640, 180, 60), 350);
 }
 function shop() {
@@ -194,7 +194,7 @@ function shop() {
     <div class="mid"><button class="btn" data-act="home">처음 화면</button>${G.story ? '<button class="btn go" data-act="pick">수업 모드로 복습하기</button>' : n ? `<button class="btn go" data-act="start" data-id="${n}">다음: ${full(n)}</button>` : '<button class="btn go" data-act="pick">다른 종류 고르기</button>'}</div></div></section>`;
 }
 
-/* ── 조작: 집을 것을 누르고, 놓을 곳을 누른다 ── */
+/* ── 조작: 집을 것을 누르고 놓을 곳을 누른다. 끌어다 놓아도 된다 ── */
 const acts = {
   start(m) { reset(m); scene(); }, pick() { Snd.play('click'); pick(); }, open: begin, home() { Snd.play('click'); title(); }, shop() { Snd.play('click'); shop(); },
   buy(k) { const g = GOODS[k]; if (save.up[k] || save.wallet < g.cost) return; save.wallet -= g.cost; save.up[k] = 1; keep(); Snd.play('pay'); Snd.play('happy', { wait: .3 }); shop(); Fx.add('star', 640, 380, 26); },
@@ -216,7 +216,7 @@ const acts = {
       Snd.play('pour', { x, wait: .1 }); Snd.play('steam', { x, wait: .5 }); later(() => Fx.add('drop', x + 4, y - 142, 18), 180); later(() => { Fx.add('puff', x, y - 60, 16); shout(x, y - 170, '치익!', '#128a80'); }, 520);
     } else if (h?.type === 'part') {
       if (s.state === 'rusty' || s.state === 'soak') no('녹이 풀린 뒤에 끼울 수 있어요');
-      else if (s.state === 'ready') { if (h.id !== ITEMS[s.item].part) return wrong(s, h.id, x); s.state = 'work'; G.msg = null; s.taps = 0; G.hand = null; Snd.play('sort', { x, v: .8 }); Fx.add('ring', x, y - 70, 1, { r: 80 }); }
+      else if (s.state === 'ready') { if (h.id !== ITEMS[s.item].part) return wrong(s, h.id, x); s.state = 'work'; hold[files.indexOf('run_' + s.item)].decode().catch(() => { }); G.msg = null; s.taps = 0; G.hand = null; Snd.play('sort', { x, v: .8 }); Fx.add('ring', x, y - 70, 1, { r: 80 }); }
     } else if (s.state === 'work') {
       if (s.taps >= 3) return; const p = ITEMS[s.item].part; s.taps++; b.classList.remove('shake'); sync(); void b.offsetWidth; b.classList.add('shake'); const t = b.querySelector('.tool'); t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit');
       Snd.play(HIT[p] + s.taps, { x, rate: .97 + Math.random() * .06 }); Fx.add('spark', x, y - 70, 16 + s.taps * 5); Fx.add('ring', x, y - 70, 1, { r: 52 + s.taps * 16 }); quake(2 + s.taps, 130); shout(x + (s.taps - 2) * 30, y - 170, ['톡!', '톡톡!', '철컥!'][s.taps - 1]);
@@ -227,7 +227,7 @@ const acts = {
   },
   test() {
     const h = G.hand; if (h?.type !== 'done') return no('다 고친 물건을 집어 와요'); if (G.test) return no('시운전이 끝나면 올려요');
-    G.test = { ...G.st[h.i], end: G.t + 2.6 }; G.st[h.i] = null; G.hand = null; const [n] = FRAMES[G.test.item], c = Math.min(4, n), e = $('#run'); e.style.backgroundImage = `url(img/run_${G.test.item}.webp)`; e.style.backgroundSize = `${c * 100}% ${Math.ceil(n / c) * 100}%`; $('#shine').hidden = false;
+    G.test = { ...G.st[h.i], end: G.t + 2.6 }; G.st[h.i] = null; G.hand = null; const [n] = FRAMES[G.test.item], c = Math.min(4, n), e = $('#run'); e.style.backgroundImage = `url(img/run_${G.test.item}.webp)`; e.style.backgroundSize = `${c * 100}% ${Math.ceil(n / c) * 100}%`; $('#shine').hidden = false; e.className = G.test.item === 'stool' ? 'thud' : '';
     Snd.play('put', { x: 1074, v: 1.2 }); G.sound = Snd.play('run_' + G.test.item, { x: 1074, wait: .1 }); Fx.add('dust', TEST[0], TEST[1] + 6, 14); quake(3, 140); sync();
   },
 };
@@ -250,19 +250,26 @@ $('#quit').addEventListener('click', () => { mixer(false); stop(); $('#scene')?.
 addEventListener('pointerdown', e => { inMix = mix.contains(e.target); }, true);
 addEventListener('keydown', e => e.key === 'Escape' && !mix.hidden && mixer(false));
 stage.addEventListener('click', e => {
+  if (performance.now() - dropped < 80) return;
   if (e.clientX || e.clientY) move(e); const b = e.target.closest('[data-act]');
   if (!mix.hidden) { if (!mix.contains(e.target) && !inMix) mixer(false); inMix = false; return; }
   if (e.target.closest('#snd')) return mixer(true);
   if (!b) { if (G.hand) { G.hand = null; Snd.play('put'); sync(); } return; }
   if (layer.innerHTML ? !layer.contains(b) : !G.on) return; acts[b.dataset.act](b.dataset.id, b);
 });
+/* 누른 채 끌어다 놓아도 된다 */
+let drag = null, dropped = 0;
+stage.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act]'); drag = b && G.on && !layer.innerHTML && mix.hidden && !G.hand && (/^(part|oil)$/.test(b.dataset.act) || G.st[b.dataset.id]?.state === 'done' && b.dataset.act === 'stand') ? { b, x: e.clientX, y: e.clientY } : null; });
+stage.addEventListener('pointermove', e => { if (!drag || drag.on || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 14) return; drag.on = true; if (G.on && !layer.innerHTML) acts[drag.b.dataset.act](drag.b.dataset.id, drag.b); });
+stage.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d?.on) return; dropped = performance.now(); if (!G.on || layer.innerHTML || !G.hand) return; const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-act]'); if (t && t !== d.b && /^(stand|test)$/.test(t.dataset.act)) acts[t.dataset.act](t.dataset.id, t); else if (t !== d.b) { G.hand = null; Snd.play('put'); sync(); } });
+stage.addEventListener('pointercancel', () => { drag = null; });
 function move(e) { const r = stage.getBoundingClientRect(); held.style.transform = `translate(${(e.clientX - r.left) / scale}px,${(e.clientY - r.top) / scale}px) translate(-50%,-62%)`; }
 stage.addEventListener('pointermove', move);
 
 /* ── 시간 ── */
 function tick(now) {
   const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now; Fx.step(dt);
-  if (G.on && mix.hidden) {
+  if (G.on && mix.hidden && !G.read) {   // 도감이나 틀린 까닭을 읽는 동안에는 시간이 멈춘다
     G.t += dt; let dirty = false; const D = G.D.guests;
     while (G.next < D.length && D[G.next].at <= G.t) { G.line.push({ ...D[G.next], id: G.next++, wait: G.wait }); dirty = true; Snd.play('bell', { x: 1000 }); }
     // 할 일이 없으면 다음 손님을 일찍 부른다
@@ -291,6 +298,6 @@ const files = ['shop', 'shelf3', 'outdoor', 'ui_logo', 'ui_awning', 'ui_wood_bg'
   ...Object.keys(PARTS).map(p => 'part_' + p), ...Object.keys(ITEMS).flatMap(k => [`item_${k}_rusty`, `item_${k}_broken`, `item_${k}_fixed`, 'run_' + k, 'cut_' + k]), ...['boy', 'girl', 'granny', 'uncle'].flatMap(f => ['worry', 'talk', 'blink', 'happy', 'upset'].map(m => `char_${f}_${m}`))];
 let n = 0; const hold = window.__img = files.map(f => { const i = new Image(); i.src = `img/${f}.webp`; return i; });
 mixer(); title(); sync();
-Promise.all([document.fonts.load('20px Jua'), ...hold.map(i => i.decode().catch(() => { }).then(() => { $('#load i').style.transform = `scaleX(${++n / files.length})`; }))]).then(() => { $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 420); requestAnimationFrame(t => { last = t; tick(t); }); });
+Promise.all([document.fonts.load('20px Jua').catch(() => { }), ...hold.map((i, k) => (files[k].startsWith('run_') ? new Promise(ok => { i.complete ? ok() : i.onload = i.onerror = ok; }) : i.decode().catch(() => { })).then(() => { $('#load i').style.transform = `scaleX(${++n / files.length})`; }))]).then(() => { $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 420); requestAnimationFrame(t => { last = t; tick(t); }); });
 window.__game = () => G; window.__sync = sync;
 }

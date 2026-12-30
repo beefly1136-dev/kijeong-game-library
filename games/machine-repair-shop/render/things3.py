@@ -37,7 +37,7 @@ def part3(kind):
 # ── 물건: t 앞 절반은 브레이크를 놓고 도는 모습, 뒤 절반은 잡은 모습. 각각 72도를 8장으로 나눈다 ──
 def bike(state='fixed', t=0):
     """자전거 앞바퀴: 테를 미는 브레이크 블록이 떨어졌다"""
-    fx = state == 'fixed'; turn = (t * 2 % 1) * 72; hold = t >= .5; g = empty((.05, 0, 0), (0, 0, -30)); g.scale = (.88,) * 3; gr = paint('#1f9e8f'); c = .8
+    fx = state == 'fixed'; turn = -(t * 2 % 1) * 72; hold = t >= .5; g = empty((.05, 0, 0), (0, 0, -30)); g.scale = (.88,) * 3; gr = paint('#1f9e8f'); c = .8
     w = empty((0, 0, c), (0, turn, 0), g); torus(.7, .085, rub('#2d3036'), 96, parent=w, rot=(90, 0, 0)); al = steel()
     lathe([(.52, -.055), (.56, -.075), (.63, -.075), (.65, -.05), (.65, .05), (.63, .075), (.56, .075), (.52, .055), (.52, -.055)], al, 96, parent=w, rot=(90, 0, 0))
     for i in range(20):
@@ -56,7 +56,7 @@ def bike(state='fixed', t=0):
     return g
 def moto(state='fixed', t=0):
     """오토바이 앞바퀴: 디스크를 눌러 줄 패드가 없다"""
-    fx = state == 'fixed'; turn = (t * 2 % 1) * 72; hold = t >= .5; g = empty((-.04, 0, 0), (0, 0, -24)); g.scale = (.88,) * 3; c = .78; w = empty((0, 0, c), (0, turn, 0), g); gold = mat('#e8a72c', .3, 1)
+    fx = state == 'fixed'; turn = -(t * 2 % 1) * 72; hold = t >= .5; g = empty((-.04, 0, 0), (0, 0, -24)); g.scale = (.88,) * 3; c = .78; w = empty((0, 0, c), (0, turn, 0), g); gold = mat('#e8a72c', .3, 1)
     lathe([(.52, -.15), (.6, -.19), (.69, -.17), (.76, -.09), (.78, 0), (.76, .09), (.69, .17), (.6, .19), (.52, .15), (.52, -.15)], rub('#2b2e34'), 96, parent=w, rot=(90, 0, 0))
     for i in range(20): e = empty((0, 0, 0), (0, i * 18, 0), w); [box((.05, .11, .03), rub('#1b1d21'), .008, parent=e, loc=(0, q * .11, .745), rot=(q * 30, 0, q * 25)) for q in (-1, 1)]
     lathe([(.46, -.14), (.54, -.16), (.55, -.13), (.55, .13), (.54, .16), (.46, .14), (.46, -.14)], gold, 96, parent=w, rot=(90, 0, 0))

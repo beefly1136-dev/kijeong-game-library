@@ -6,6 +6,10 @@ def base(im):
     a = np.asarray(im).astype('f') / 255; al = a[..., 3]; dark = (a[..., :3].max(-1) * al < .035) & (al > .03) & (al < .8)
     if dark.sum() < 400: return im
     a0 = float(np.percentile(al[dark], 35)); a = a.copy(); a[..., 3] = np.clip((al - a0) / (1 - a0), 0, 1); return Image.fromarray((a * 255 + .5).astype('u1'), 'RGBA')
+def soft(im, n=70):
+    """그림 테두리에서 잘린 그림자 끝을 흐린다"""
+    a = np.asarray(im).astype('f'); h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w]; e = np.clip(np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) / n, 0, 1); k = e * e * (3 - 2 * e)
+    dark = a[..., :3].max(-1) < 40; a[..., 3] *= np.where(dark, k, 1); return Image.fromarray(a.astype('u1'), 'RGBA')
 def save(im, name, q=88): im.save(os.path.join(D, name + '.webp'), quality=q, method=6, alpha_quality=92)
 def load(p): return Image.open(os.path.join(OUT, p))
 if os.path.exists(os.path.join(OUT, 'shop.png')):
@@ -14,7 +18,7 @@ if os.path.exists(os.path.join(OUT, 'shop.png')):
     save(load('outdoor.png').convert('RGB').filter(ImageFilter.GaussianBlur(3)), 'outdoor', 82)
 for d in ('item', 'part', 'cut', 'char', 'ui'):
     for p in sorted(glob.glob(f'{OUT}/{d}/*.png')):
-        im = Image.open(p).convert('RGBA'); save(base(im) if d == 'item' else im, d + '_' + os.path.basename(p)[:-4])
+        im = Image.open(p).convert('RGBA'); save(soft(base(im)) if d == 'item' else im, d + '_' + os.path.basename(p)[:-4])
 for k in ('chain', 'crank', 'wheel', 'stool', 'mill', 'scooter', 'saddle', 'truck', 'bike', 'moto', 'cake', 'clock', 'fan', 'rear', 'puppet', 'wiper'):
     if not glob.glob(f'{OUT}/run/{k}_*.png'): continue
     f = [base(Image.open(p).convert('RGBA')) for p in sorted(glob.glob(f'{OUT}/run/{k}_*.png'))]; w, h = f[0].size; c = min(4, len(f)); r = -(-len(f) // c); im = Image.new('RGBA', (w * c, h * r))

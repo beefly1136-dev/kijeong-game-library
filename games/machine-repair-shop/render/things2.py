@@ -67,18 +67,18 @@ def mill(state='fixed', t=0):
     return g
 def scooter(state='fixed', t=0):
     """킥보드 앞부분: 바퀴와 축 사이의 베어링이 없다"""
-    g = empty((-.3, 0, 0)); fx = state == 'fixed'; bl = paint('#2f7fd0'); bk = mat('#30343b', .45); c = (-.38, 0, .72); w = empty(c, (0, 0, 0) if fx else (0, 0, 7), g); s = empty((0, 0, 0), (0, t * 72, 0), w)
+    g = empty((-.3, 0, 0)); fx = state == 'fixed'; bl = paint('#2f7fd0'); bk = mat('#30343b', .45); c = (-.38, 0, .72); w = empty(c, (0, 0, 0) if fx else (0, 0, 7), g); s = empty((0, 0, 0), (0, -t * 72, 0), w)   # 왼쪽으로 달린다
     lathe([(.5, -.13), (.62, -.14), (.69, -.1), (.71, 0), (.69, .1), (.62, .14), (.5, .13), (.5, -.13)], mat('#ff8a2a', .3, coat=.5), 96, parent=s, rot=(90, 0, 0))
     lathe([(.47, -.115), (.52, -.115), (.52, .115), (.47, .115), (.47, -.115)], mat('#fff2d8', .3, coat=.6), 96, parent=s, rot=(90, 0, 0)); lathe([(.35, -.15), (.4, -.15), (.415, -.13), (.415, .13), (.4, .15), (.35, .15), (.35, -.15)], mat('#fff2d8', .3, coat=.6), 96, parent=s, rot=(90, 0, 0))
     for i in range(5): e = empty((0, 0, 0), (0, i * 72, 0), s); box((.13, .16, .1), mat('#fff2d8', .3, coat=.6), .02, parent=e, loc=(0, 0, .44))
     for i in range(5): tube([(.615 * math.cos(math.radians(i * 72 + d)), -.128, .615 * math.sin(math.radians(i * 72 + d))) for d in range(-16, 17, 4)], .034, paint('#fff4d6'), False, 10, parent=s)   # 도는 것이 보이게 하는 무늬
-    if fx: bearing(empty((0, -.02, 0), (-90, 0, 0), w), .45, t * 72, 9)
+    if fx: bearing(empty((0, -.02, 0), (-90, 0, 0), w), .45, -t * 72, 9)
     else: cyl(.35, .02, mat('#17110e', .95), .002, parent=w, loc=(0, .0, 0), rot=(90, 0, 0)); [tube([(.2 * math.cos(a), -.03, .2 * math.sin(a)), (.27 * math.cos(a + .35), -.03, .27 * math.sin(a + .35))], .008, mat('#b9552a', .8), False, 8, parent=w) for a in np.arange(9) * .7]
     cyl(.1, .5, steel(), .02, parent=g, loc=(c[0], .3, c[2]), rot=(90, 0, 0)); hexnut(.1, .06, 0, brass(), 40, parent=g, loc=(c[0], -.2, c[2]), rot=(90, 0, 0))
     # 베어링이 보이도록 바퀴를 잡는 포크는 뒤쪽 한 가지만 둔다
     top = (.1, 0, 1.62)
     tube([(c[0], .25, c[2]), (-.2, .25, 1.2), (top[0] - .06, .12, top[2] - .1)], [.09, .08, .08], bl, parent=g, squash=.6)
-    tube([(.0, 0, 1.36), (.34, 0, 2.3)], .085, steel(), False, parent=g); tube([(.03, 0, 1.44), (.18, 0, 1.86)], .125, bl, False, parent=g)
+    tube([(.0, 0, 1.36), (.3, 0, 2.19)], .085, steel(), False, parent=g); tube([(.03, 0, 1.44), (.18, 0, 1.86)], .125, bl, False, parent=g)
     tube([(.14, 0, 1.66), (.5, 0, 1.28), (.68, 0, .62), (1.0, 0, .42)], [.1, .1, .1, .09], bl, parent=g)
     box((.86, .52, .1), bk, .045, parent=g, loc=(.98, 0, .42)); box((.78, .44, .03), rub('#4a4f58'), .012, parent=g, loc=(.98, 0, .478))
     for i in range(4): box((.05, .4, .02), mat('#ffb23a', .5), .006, parent=g, loc=(.72 + i * .17, 0, .497))

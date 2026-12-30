@@ -231,7 +231,7 @@ def cut4(kind):
         axis(-.32, -.05); axis(.32, -.05); twoway(p, (-.2, -.05), (.2, -.05), bl, .1); disc_(.0, .0, o, parent=p) if 0 else 0
         for i in range(12): a = i * tau / 12; box((.09, .04, .03), mat('#fff6e0', .5), .004, parent=empty((-.32 + .72 * math.cos(a), -.05 + .72 * math.sin(a), -.03), (0, 0, i * 30), p))
         for L, r, d, c in ((.42, .045, 150, '#3a2418'), (.62, .035, 90, '#d8372a')): prism([(-.09, -r), (L * .8, -r * 1.2), (L, 0), (L * .8, r * 1.2), (-.09, r)], .03, paint(c), .005, parent=empty((-.32, -.05, .3), (0, 0, d), p))
-        turnarrow(p, .32, -.05, .42, 110, -90, ar)
+        turnarrow(p, .32, -.05, .42, -110, 90, ar)   # 바늘과 반대로 돈다
     if kind == 'fan':
         A, B = (-.88, -.42), (.8, .3); axis(*A); axis(*B); twoway(p, (-.68, -.335), (.6, .215), bl, .1); w = empty((B[0], B[1], -.02), (0, 0, 10), p)
         for i in range(5): e = empty((0, 0, 0), (0, 0, i * 72), w); prism([(.14, -.06), (.34, -.13), (.46, -.1), (.46, .08), (.3, .1), (.14, .05)], .03, paint('#ffb52e'), .008, parent=e)
