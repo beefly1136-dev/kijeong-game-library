@@ -34,9 +34,10 @@ const ITEMS = {
   truck: { part: 'leaf', name: '짐 트럭', look: '양 끝을 거는 고리가 <b>멀리 떨어져</b> 있어요. 길고 납작한 부품이 들어갈 자리예요.',
     wrong: { coil: '자리에 맞지 않아서 차체가 기울어져요. 금속판을 여러 장 겹친 스프링이 필요해요.', shaft: '딱딱한 막대라서 충격이 그대로 전해져요. 탄성이 있는 부품이 필요해요.', _: '트럭이 여전히 심하게 덜컹거려요. 차체의 충격을 줄여 주는 부품이 필요해요.' } },
 };
-/* 손님은 부품 이름을 말하지 않는다. at: 문을 연 뒤 몇 초에 오는지, opts: 정답과 함께 고를 부품 */
-const DAYS = {
-  1: { fresh: ['bolt', 'parallel', 'taper', 'split'], open: ['결합용'], first: '결합용', len: 170, about: '결합용 부품', memo: '한 번에 맞히면 팁 200원', guests: [
+/* 기계요소 종류별 차례. 스토리 모드는 위에서부터 쭉 가고, 수업 모드는 하나만 골라서 한다.
+   손님은 부품 이름을 말하지 않는다. at: 문을 연 뒤 몇 초에 오는지, opts: 정답과 함께 고를 부품, sort: 문 열기 전에 서랍에 넣을 부품, wait: 손님이 기다리는 시간(초) */
+const COURSE = {
+  결합용: { color: ['#f59a2b', '#d2521c'], tune: 'day1', len: 170, memo: '한 번에 맞히면 팁 200원', guests: [
     { at: 1, face: 'boy', item: 'chain', say: '달리다가 자전거 체인이 끊어졌어요! 빠진 핀을 봤는데, 굵기가 처음부터 끝까지 똑같았어요.' },
     { at: 9, face: 'granny', item: 'stool', say: '의자 다리가 떨어졌구나. 두 부품을 딱 붙여서 돌려 조여 주면 좋겠는데.' },
     { at: 30, face: 'uncle', item: 'wheel', say: '손수레 바퀴의 너트가 자꾸 풀려요. 뭔가 끼우고 끝을 벌려서 못 빠지게 막아 주세요.' },
@@ -44,14 +45,19 @@ const DAYS = {
     { at: 66, face: 'granny', item: 'chain', say: '손주 자전거 체인에서 핀이 하나 빠졌단다. 앞뒤 굵기가 같은 동그란 막대였어.' },
     { at: 82, face: 'boy', item: 'wheel', say: '너트를 아무리 조여도 풀려요. 끝이 두 갈래인 핀으로 막으면 된다던데, 그게 뭐예요?' },
   ] },
-  2: { fresh: ['shaft', 'bearing', 'coil', 'leaf'], open: ['결합용', '축용', '제어용'], first: '축용', len: 230, wait: 48, about: '축용·제어용 부품', memo: '오래 기다리면 돌아가요', guests: [
-    { at: 1, face: 'granny', item: 'mill', opts: ['bearing', 'coil', 'parallel'], say: '물레방아 바퀴가 통째로 빠졌구나. 바퀴 한가운데를 꿰어서 중심을 잡아 주던 게 부러졌단다.' },
-    { at: 12, face: 'boy', item: 'scooter', opts: ['shaft', 'coil', 'bolt'], say: '킥보드 바퀴가 돌긴 도는데 뻑뻑해요. 마찰을 줄여서 매끄럽게 돌게 해 주세요!' },
-    { at: 38, face: 'girl', item: 'saddle', opts: ['leaf', 'bearing', 'split'], say: '자전거를 타면 엉덩이가 쿵쿵 울려요. 안장 밑에서 충격을 줄여 주던, 나선으로 꼬인 부품이 부러졌어요.' },
-    { at: 56, face: 'uncle', item: 'truck', opts: ['coil', 'shaft', 'bolt'], say: '짐을 싣고 달리면 트럭이 심하게 덜컹거려요. 금속판을 여러 장 겹친 부품이 부러졌대요.' },
-    { at: 78, face: 'girl', item: 'crank', opts: ['parallel', 'split', 'shaft'], say: '동생 자전거 페달이 빠졌어요. 크랭크와 이어 주는 핀인데, 한쪽 끝이 더 가늘었어요.' },
-    { at: 96, face: 'uncle', item: 'scooter', opts: ['shaft', 'leaf', 'coil'], say: '손주 킥보드 바퀴에서 끼익 소리가 나요. 고리 사이에 구슬이 든 부품이 다 닳았대요.' },
-    { at: 118, face: 'boy', item: 'mill', opts: ['bearing', 'leaf', 'taper'], say: '과학실 물레방아 모형이 안 돌아요. 도는 바퀴의 중심을 고정하는 부품이 없어졌어요.' },
+  축용: { color: ['#1fb5a4', '#0c6a64'], tune: 'day2', len: 175, wait: 48, memo: '오래 기다리면 돌아가요', sort: ['shaft', 'bearing', 'bolt', 'parallel'], guests: [
+    { at: 1, face: 'granny', item: 'mill', opts: ['bearing', 'parallel', 'bolt'], say: '물레방아 바퀴가 통째로 빠졌구나. 바퀴 한가운데를 꿰어서 중심을 잡아 주던 게 부러졌단다.' },
+    { at: 12, face: 'boy', item: 'scooter', opts: ['shaft', 'taper', 'bolt'], say: '킥보드 바퀴가 돌긴 도는데 뻑뻑해요. 마찰을 줄여서 매끄럽게 돌게 해 주세요!' },
+    { at: 38, face: 'girl', item: 'mill', opts: ['bearing', 'split', 'taper'], say: '과학실 물레방아 모형이 안 돌아요. 도는 바퀴의 중심을 고정하는 부품이 없어졌어요.' },
+    { at: 54, face: 'uncle', item: 'scooter', opts: ['shaft', 'split', 'parallel'], say: '아이 킥보드 바퀴에서 끼익 소리가 나요. 고리 사이에 구슬이 든 부품이 다 닳았대요.' },
+    { at: 78, face: 'granny', item: 'scooter', opts: ['shaft', 'bolt', 'parallel'], say: '손녀 킥보드가 밀어도 금방 멈춘단다. 바퀴를 받치면서 매끄럽게 돌려 주던 게 망가졌대.' },
+  ] },
+  제어용: { color: ['#5b93e6', '#2a4c9e'], tune: 'day1', len: 175, wait: 46, memo: '오래 기다리면 돌아가요', sort: ['coil', 'leaf', 'bearing', 'taper'], guests: [
+    { at: 1, face: 'girl', item: 'saddle', opts: ['leaf', 'bearing', 'split'], say: '자전거를 타면 엉덩이가 쿵쿵 울려요. 안장 밑에서 충격을 줄여 주던, 나선으로 꼬인 부품이 부러졌어요.' },
+    { at: 12, face: 'uncle', item: 'truck', opts: ['coil', 'shaft', 'bolt'], say: '짐을 싣고 달리면 트럭이 심하게 덜컹거려요. 금속판을 여러 장 겹친 부품이 부러졌대요.' },
+    { at: 38, face: 'boy', item: 'saddle', opts: ['leaf', 'shaft', 'parallel'], say: '안장이 푹 꺼져서 안 올라와요. 눌렸다가 다시 펴지는, 돌돌 감긴 부품이 망가졌어요.' },
+    { at: 54, face: 'granny', item: 'truck', opts: ['coil', 'bearing', 'taper'], say: '트럭이 덜컹거려서 실어 온 감이 다 멍들었구나. 차체를 받치던 휘어진 금속판 묶음이 부러졌대.' },
+    { at: 78, face: 'uncle', item: 'saddle', opts: ['leaf', 'bearing', 'bolt'], say: '안장이 딱딱해서 허리가 아파요. 나선으로 감겨서 충격을 줄여 주던 게 끊어졌어요.' },
   ] },
 };
 /* 번 돈으로 사는 것 */

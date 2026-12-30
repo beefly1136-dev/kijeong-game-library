@@ -20,15 +20,20 @@ function fit() {
   stage.style.transform = `translate(${(innerWidth - 1280 * scale) / 2}px,${(innerHeight - 800 * scale) / 2}px) scale(${scale})`;
 }
 addEventListener('resize', fit); fit(); stage.addEventListener('scroll', () => stage.scrollTo(0, 0));
-function reset(day = 1) {
-  const D = DAYS[day]; if (G) clearRun(); G = { day, D, on: false, t: 0, money: 0, next: 0, line: [], st: [null, null, null, null], hand: null, test: null, sharp: 0, served: 0, left: 0, miss: {}, talk: null, cls: D.first, soak: save.up.oil ? 3 : 5, fresh: 14, wait: D.wait && D.wait * (save.up.chair ? 1.4 : 1) };
-  shown = 0; $('#window').innerHTML = ''; $('#dayname').textContent = day + '일차'; $('#memo').textContent = D.memo; $('.day').classList.remove('late'); shelf();
+const ORDER = Object.keys(COURSE), full = c => c + ' 기계요소';
+function reset(mode = ORDER[0]) {   // mode: 'story' 또는 기계요소 종류
+  if (G) clearRun(); G = { mode, story: mode === 'story', on: false, money: 0, sharp: 0, served: 0, left: 0, miss: {}, talk: null, soak: save.up.oil ? 3 : 5, fresh: 14 };
+  shown = 0; chapter(G.story ? ORDER[0] : mode);
+}
+function chapter(c) {   // 종류 하나를 새로 시작한다. 번 돈과 기록은 이어진다
+  const D = COURSE[c]; clearRun(); Object.assign(G, { D, key: c, cls: c, step: ORDER.indexOf(c), open: ORDER.slice(0, ORDER.indexOf(c) + 1), t: 0, next: 0, line: [], st: [null, null, null, null], hand: null, test: null, late: false, end: 0, sec: 0, wait: D.wait && D.wait * (save.up.chair ? 1.4 : 1) });
+  $('#window').innerHTML = ''; $('#dayname').textContent = c; $('#memo').textContent = D.memo; $('.day').classList.remove('late'); shelf();
 }
 function clearRun() { $('#run').style.backgroundImage = ''; $('#shine').hidden = true; G.sound?.stop(); G.sound = null; }
 
 /* ── 선반과 작업대 ── */
 function shelf(slide) {
-  const on = c => G.D.open.includes(c);
+  const on = c => G.open.includes(c);
   $('#shelf').innerHTML = Object.keys(CLASSES).map((c, i) => `<button class="tab ${c === G.cls ? 'now' : ''}" ${on(c) ? `data-act="drawer" data-id="${c}"` : 'disabled'} style="left:${TABS[i]}px;top:163px">${on(c) ? '' : img('ui_lock')}${c}</button>`).join('')
     + of(G.cls).map((k, i) => `<button class="part ${slide ? 'in' : ''}" data-act="part" data-id="${k}" aria-label="선반의 부품 ${i + 1}" style="left:${CELLS[i][0]}px;top:${CELLS[i][1]}px;animation-delay:${i * 50}ms">${img('part_' + k)}</button>`).join('');
 }
@@ -83,7 +88,7 @@ function live(dt) {   // 매 프레임 바뀌는 것
     const [x, y] = TEST, k = G.test.item; if (k === 'mill' && Math.random() < dt * 34) Fx.add('water', x, y - 38, 1); if (k === 'truck' && Math.random() < dt * 11) Fx.add('dust', x + 105, y + 4, 1, { vx: 70, vy: -16, r: 14 }); if (Math.random() < dt * 5) Fx.add('star', x, y - 100, 1);
   }
   G.line.slice(0, 2).forEach(g => { const e = document.getElementById('g' + g.id); if (!e || !G.wait) return; const v = Math.max(0, g.wait / G.wait); e.lastChild.style.setProperty('--v', v); e.lastChild.style.setProperty('--h', Math.round(v * 130)); const up = v < .38; if (up !== !!g.up) { g.up = up; e.classList.toggle('upset', up); e.firstChild.src = `img/char_${g.face}_${up ? 'upset' : 'worry'}.webp`; if (up) Snd.play('warn', { x: 1000 }); } });
-  const h = Math.min(600, G.t / G.D.len * 600), m = Math.floor(h / 10) * 10; $('#clock').textContent = `${String(9 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; $('#time').style.transform = `scaleX(${Math.max(0, 1 - G.t / G.D.len)})`;
+  const h = Math.min(600, G.story ? (G.step + Math.min(1, G.t / G.D.len)) / ORDER.length * 600 : G.t / G.D.len * 600), m = Math.floor(h / 10) * 10; $('#clock').textContent = `${String(9 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; $('#time').style.transform = `scaleX(${Math.max(0, 1 - G.t / G.D.len)})`;
   if (shown !== G.money) { const d = G.money - shown; shown = Math.abs(d) < 12 ? G.money : Math.round(shown + d * .14); } $('#money').textContent = won(shown);
   const q = $('#qbar'); if (q && G.talk) q.style.transform = `scaleX(${Math.max(0, 1 - (G.t - G.talk.at) / QUICK)})`;
 }
@@ -91,7 +96,7 @@ function tip(msg) {
   if (msg) { G.msg = [msg, performance.now() + 2600]; const e = $('#tip'); e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); }
   const h = G.hand?.type, has = s => G.st.some(x => x?.state === s);
   $('#tip').textContent = G.msg && performance.now() < G.msg[1] ? G.msg[0] : h === 'oil' ? '녹슨 물건에 기름을 부어요' : h === 'part' ? '부품을 끼울 물건을 눌러요' : h === 'done' ? '시운전대를 눌러요'
-    : has('work') ? '물건을 톡톡 눌러 작업해요' : has('done') ? '고친 물건을 시운전대로 옮겨요' : has('ready') ? (G.D.open.length > 1 ? '어느 서랍의 부품인지 떠올려요' : '선반에서 알맞은 부품을 골라요') : has('rusty') ? '기름통을 들고 녹슨 물건에 부어요' : G.line.length ? '손님을 눌러 증상을 들어요' : '다음 손님을 기다려요';
+    : has('work') ? '물건을 톡톡 눌러 작업해요' : has('done') ? '고친 물건을 시운전대로 옮겨요' : has('ready') ? (G.open.length > 1 ? '어느 서랍의 부품인지 떠올려요' : '선반에서 알맞은 부품을 골라요') : has('rusty') ? '기름통을 들고 녹슨 물건에 부어요' : G.line.length ? '손님을 눌러 증상을 들어요' : '다음 손님을 기다려요';
 }
 function no(msg) { Snd.play('put', { rate: .8 }); tip(msg); }
 function shout(x, y, txt, c = '#dc3f2a') { const e = document.createElement('div'); e.className = 'say-up'; e.textContent = txt; e.style.cssText = `left:${x}px;top:${y}px;--c:${c}`; stage.insertBefore(e, held); setTimeout(() => e.remove(), 1250); }
@@ -100,7 +105,7 @@ Fx.onCoin = () => { const c = $('.cash'); c.classList.remove('bump'); void c.off
 /* ── 고장 진단 ── */
 function talk(i) {
   const g = G.line[i]; if (!g) return; if (!G.st.includes(null)) return no('작업대가 꽉 찼어요. 먼저 고쳐 주세요');
-  G.hand = null; g.opts2 ||= shuffle([ITEMS[g.item].part, ...(g.opts || G.D.fresh.filter(p => p !== ITEMS[g.item].part))]); g.out ||= [];
+  G.hand = null; g.opts2 ||= shuffle([ITEMS[g.item].part, ...(g.opts || of(G.key).filter(p => p !== ITEMS[g.item].part))]); g.out ||= [];
   G.talk = { g, at: G.t, first: !g.seen, look: false, reply: '' }; g.seen = true; Snd.play('pop'); Snd.play('whoosh', { v: .7 }); drawTalk(true); sync();
 }
 function drawTalk(open) {
@@ -128,10 +133,9 @@ function diagnose(p) {
 }
 function close() { layer.innerHTML = ''; layer.className = ''; if (G.talk) clearInterval(G.talk.lip); G.talk = null; sync(); }
 const card = (k, p, use) => `<div class="card"><div>${img('part_' + k)}</div><section><h3>${p.name}</h3><p>${p.look}${use ? '<br>' + p.use : ''}</p></section></div>`;
-const WHEN = { 결합용: 1, 축용: 2, 제어용: 2, 전동용: 4 };
 function book(c = G.cls) {
   G.hand = null; sync(); layer.className = '';
-  layer.innerHTML = `<section class="board" ${G.book ? 'style="animation:none"' : ''} role="dialog" aria-label="부품 도감"><div class="sheet"><h2>부품 도감</h2><div class="tabs">${Object.keys(CLASSES).map(k => G.D.open.includes(k) ? `<button data-act="page" data-id="${k}" class="${k === c ? 'on' : ''}">${k}</button>` : `<span>${k}: ${WHEN[k]}일차</span>`).join('')}</div><div class="cards"><p>${CLASSES[c]}</p>${of(c).map(k => card(k, PARTS[k], true)).join('')}</div><div class="mid"><button class="btn go" data-act="later">도감 덮기</button></div></div></section>`; G.book = true;
+  layer.innerHTML = `<section class="board" ${G.book ? 'style="animation:none"' : ''} role="dialog" aria-label="부품 도감"><div class="sheet"><h2>부품 도감</h2><div class="tabs">${Object.keys(CLASSES).map(k => of(k).length ? `<button data-act="page" data-id="${k}" class="${k === c ? 'on' : ''}">${k}</button>` : `<span>${k}: 준비 중</span>`).join('')}</div><div class="cards"><p>${CLASSES[c]}</p>${of(c).map(k => card(k, PARTS[k], true)).join('')}</div><div class="mid"><button class="btn go" data-act="later">도감 덮기</button></div></div></section>`; G.book = true;
 }
 function wrong(s, p, x) {
   const r = ITEMS[s.item].part, w = ITEMS[s.item].wrong; G.miss[r] = (G.miss[r] || 0) + 1; s.clean = false; G.money = Math.max(0, G.money - 100); G.hand = null; sync(); layer.className = ''; Snd.play('wrong', { x }); Snd.duck(1, .4); quake(5, 220);
@@ -140,37 +144,57 @@ function wrong(s, p, x) {
 
 /* ── 첫 화면, 영업 준비, 정산, 가게 꾸미기 ── */
 function title() {
-  reset(1); layer.className = 'title'; stage.className = 'intro'; Snd.music('title'); const st = (n, t, c = '') => `<div>${img(n, c)}<span>${t}</span></div>`;
-  layer.innerHTML = `${img('char_hero_wave', 'me')}${img('ui_logo', 'logo')}<div class="steps">${st('char_girl_worry', '손님의 말을 듣고 필요한 부품 맞히기', 'top')}${st('item_oil_pour', '기름을 붓고 녹이 풀리기를 기다리기')}${st('part_taper', '생김새를 보고 부품을 골라 끼우기')}${st('item_wheel_fixed', '시운전대에서 움직여 보고 수리비 받기')}</div><div class="days">${Object.entries(DAYS).map(([d, D]) => `<button class="btn go" data-act="day" data-id="${d}">${d}일차 시작<small>${D.about}${save.done[d] ? ` · 최고 ${won(save.done[d])}` : ''}</small></button>`).join('')}</div>`;
+  reset(); layer.className = 'title'; stage.className = 'intro home'; Snd.music('title'); const st = (n, t, c = '') => `<div>${img(n, c)}<span>${t}</span></div>`;
+  layer.innerHTML = `${img('char_hero_wave', 'me')}${img('ui_logo', 'logo')}<div class="steps">${st('char_girl_worry', '손님의 말을 듣고 필요한 부품 맞히기', 'top')}${st('item_oil_pour', '기름을 붓고 녹이 풀리기를 기다리기')}${st('part_taper', '생김새를 보고 부품을 골라 끼우기')}${st('item_wheel_fixed', '시운전대에서 움직여 보고 수리비 받기')}</div><div class="days"><button class="btn go" data-act="start" data-id="story">스토리 모드<small>${save.done.story ? `최고 ${won(save.done.story)}` : '결합용부터 순서대로 쭉'}</small></button><button class="btn sub" data-act="pick">수업 모드<small>종류를 골라서 배우기</small></button></div>`;
+}
+function pick() {   // 수업 모드: 종류 고르기
+  layer.className = ''; stage.className = 'intro home';
+  layer.innerHTML = `<section class="board" role="dialog" aria-label="수업 모드"><div class="sheet"><h2>수업 모드: 어떤 기계요소를 배울까요?</h2><div class="kinds">${Object.entries(CLASSES).map(([c, d]) => { const D = COURSE[c]; return `<button data-act="start" data-id="${c}" ${D ? `style="--c:${D.color[0]};--d:${D.color[1]}"` : 'disabled'}><h3>${D ? '' : img('ui_lock')}${full(c)}</h3><p>${d}</p><div>${D ? of(c).map(k => `<figure>${img('part_' + k)}<figcaption>${short(k)}</figcaption></figure>`).join('') : '<em>준비 중이에요</em>'}</div>${save.done[c] ? `<small>최고 ${won(save.done[c])}</small>` : ''}</button>`; }).join('')}</div><div class="mid"><button class="btn" data-act="home">처음 화면</button></div></div></section>`;
+}
+/* 지금 어떤 기계요소를 하는지 알려 주는 화면 전환 컷 */
+const GEAR = (() => { let d = ''; const n = 12; for (let i = 0; i < n; i++) [[-.3, 78], [-.2, 98], [.2, 98], [.3, 78]].forEach(([o, r]) => { const a = (i + o) / n * 6.2832; d += `${d ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; }); return `<svg viewBox="-100 -100 200 200"><path fill-rule="evenodd" d="${d}ZM34 0A34 34 0 1 0 -34 0A34 34 0 1 0 34 0Z"/></svg>`; })();
+function scene() {
+  const c = G.key, [a, b] = G.D.color, e = document.createElement('div'); e.id = 'scene'; e.style.cssText = `--c:${a};--d:${b}`; layer.innerHTML = ''; layer.className = ''; stage.className = 'intro'; sync(); live(0); $('#scene')?.remove();
+  e.innerHTML = `<i class="dots"></i><i class="band"></i><div class="gear g1">${GEAR}</div><div class="gear g2">${GEAR}</div>${img(['char_hero_wave', 'char_hero_happy', 'char_hero_talk'][G.step % 3], 'me')}
+    <div class="tx"><span>${G.story ? `스토리 모드 ${G.step + 1}/${ORDER.length}` : '수업 모드'}</span><h2>${full(c)}</h2><p>${CLASSES[c]}</p></div><div class="ps ${of(c).length < 3 ? 'few' : ''}">${of(c).map((k, i) => `<figure style="animation-delay:${.75 + i * .13}s">${img('part_' + k)}<figcaption>${short(k)}</figcaption></figure>`).join('')}</div>
+    ${G.story ? `<ol>${ORDER.map((k, i) => `<li class="${i < G.step ? 'did' : i === G.step ? 'now' : ''}">${k}</li>`).join('')}</ol><small>화면을 누르면 바로 넘어가요</small>` : '<button class="btn go">시작하기</button>'}`;
+  stage.insertBefore(e, $('#snd')); Snd.music(G.D.tune); Snd.duck(1.9, .25); Snd.play('whoosh'); Snd.play('combo', { wait: .4 }); of(c).forEach((k, i) => Snd.play(i % 2 ? 'pick2' : 'pick1', { wait: .8 + i * .13 }));
+  let gone = false; const me = G, go = () => { if (gone || !e.isConnected) return; gone = true; if (G !== me) return e.remove(); e.classList.add('out'); setTimeout(() => e.remove(), 520); Snd.play('whoosh', { rate: .85 }); if (G.D.sort) { G.stock = { list: shuffle(G.D.sort), i: 0 }; stock(); } else open(); };
+  later(() => { e.onclick = go; }, 500); if (G.story) later(go, 4600);
 }
 function stock() {   // 새 부품을 분류에 맞는 서랍에 넣는다
   const s = G.stock, p = PARTS[s.list[s.i]]; layer.className = ''; stage.className = 'intro'; const done = !p;
-  layer.innerHTML = `<section class="board stock" ${s.i || s.msg ? 'style="animation:none"' : ''} role="dialog" aria-label="영업 준비"><div class="sheet"><h2>${done ? '서랍 정리 끝!' : '영업 준비: 새 부품을 서랍에 넣어요'}</h2>
+  layer.innerHTML = `<section class="board stock" ${s.i || s.msg ? 'style="animation:none"' : ''} role="dialog" aria-label="영업 준비"><div class="sheet"><h2>${done ? '서랍 정리 끝!' : '영업 준비: 부품을 알맞은 서랍에 넣어요'}</h2>
     <div class="new">${done ? `<div class="all">${s.list.map(k => `<figure>${img('part_' + k)}<figcaption>${short(k)}<small>${PARTS[k].cls}</small></figcaption></figure>`).join('')}</div>` : `<div class="pic">${img('part_' + s.list[s.i])}</div><section><h3>${p.name}</h3><p>${p.look}</p><p>${p.use}</p><p class="hint">${s.msg || `어느 서랍에 넣을까요? (${s.i + 1}/${s.list.length})`}</p></section>`}</div>
-    ${done ? '' : `<div class="drawers">${Object.entries(CLASSES).map(([c, t]) => `<button data-act="sort" data-id="${c}" class="${s.bad === c ? 'bad' : ''}" ${G.D.open.includes(c) ? '' : 'disabled'}><b>${G.D.open.includes(c) ? '' : img('ui_lock')}${c}</b><span>${t}</span><i></i></button>`).join('')}</div>`}
+    ${done ? '' : `<div class="drawers">${Object.entries(CLASSES).map(([c, t]) => `<button data-act="sort" data-id="${c}" class="${s.bad === c ? 'bad' : ''}" ${G.open.includes(c) ? '' : 'disabled'}><b>${G.open.includes(c) ? '' : img('ui_lock')}${c}</b><span>${t}</span><i></i></button>`).join('')}</div>`}
     ${done ? '<div class="mid"><button class="btn go" data-act="open">문 열기</button></div>' : ''}</div></section>`;
 }
+function open() { stage.className = ''; layer.innerHTML = ''; layer.className = ''; sync(); live(0); later(() => { G.on = true; Snd.play('open'); }, 600); }
 function begin() {
-  const G0 = G; stage.className = ''; layer.innerHTML = ''; layer.className = ''; sync(); live(0); Snd.play('shutter'); Snd.music('day' + G.day); const e = document.createElement('div'); e.id = 'shutter'; e.innerHTML = `<b>${G.day}일차 영업 시작!</b>`; stage.insertBefore(e, $('#load')); setTimeout(() => e.remove(), 1700);
-  later(() => { if (G === G0) { G.on = true; Snd.play('open'); } }, 950);
+  const e = document.createElement('div'); e.id = 'shutter'; e.innerHTML = `<b>영업 시작!</b>`; stage.insertBefore(e, $('#load')); setTimeout(() => e.remove(), 1700); Snd.play('shutter');
+  stage.className = ''; layer.innerHTML = ''; layer.className = ''; sync(); live(0); later(() => { G.on = true; Snd.play('open'); }, 950);
+}
+function stop() { G.on = false; G.hand = null; clearRun(); G.test = null; if (G.talk) clearInterval(G.talk.lip); G.talk = null; G.book = false; }
+function over() {   // 종류 하나가 끝났을 때: 스토리 모드면 다음 종류로 넘어간다
+  const n = G.story && ORDER[G.step + 1]; if (!n) return finish(); stop(); chapter(n); scene();
 }
 function finish() {
-  G.on = false; G.hand = null; clearRun(); G.test = null; if (G.talk) clearInterval(G.talk.lip); G.talk = null; sync(); const bad = Object.entries(G.miss).sort((a, b) => b[1] - a[1]).map(([p]) => p); layer.className = '';
-  save.wallet += G.money; save.done[G.day] = Math.max(save.done[G.day] || 0, G.money, 1); keep(); Snd.play('end', { v: .7 }); Snd.duck(2.6, .15); Snd.music('title');
-  const list = [...G.D.fresh, ...bad.filter(p => !G.D.fresh.includes(p))].slice(0, 6);
-  layer.innerHTML = `<section class="board" role="dialog" aria-label="${G.day}일차 정산"><div class="sheet"><h2>${G.day}일차 영업 끝!</h2><div class="sum"><div class="pose">${img('char_hero_happy')}</div><div><div class="nums"><div>오늘 수입<strong>${won(G.money)}</strong></div><div>고친 물건<strong>${G.served}개</strong></div><div>명진단<strong>${G.sharp}번</strong></div></div>
-    <p class="miss">${bad.length ? '노란 테두리 부품이 오늘 헷갈렸어요. 다시 볼까요?' : G.served ? '오늘은 헷갈린 부품이 하나도 없어요!' : '손님을 눌러 고장부터 들어 봐요'}${G.left ? `<br>기다리다 돌아간 손님 ${G.left}명` : ''}</p><div class="minis">${list.map(k => `<div class="${bad.includes(k) ? 'x' : ''}">${img('part_' + k)}<span>${short(k)}<br><small>${PARTS[k].brief}</small></span></div>`).join('')}</div></div></div><div class="mid"><button class="btn" data-act="day" data-id="${G.day}">다시 하기</button><button class="btn go" data-act="shop">가게 꾸미기</button></div></div></section>`;
+  stop(); sync(); const what = G.story ? '스토리 모드' : full(G.key), bad = Object.entries(G.miss).sort((a, b) => b[1] - a[1]).map(([p]) => p); layer.className = '';
+  save.wallet += G.money; save.done[G.mode] = Math.max(save.done[G.mode] || 0, G.money); keep(); Snd.play('end', { v: .7 }); Snd.duck(2.6, .15); Snd.music('title');
+  const own = G.story ? ORDER.flatMap(of) : of(G.key), list = [...own, ...bad.filter(p => !own.includes(p))].slice(0, G.story ? 8 : 6);
+  layer.innerHTML = `<section class="board" role="dialog" aria-label="정산"><div class="sheet"><h2>${what} 끝!</h2><div class="sum"><div class="pose">${img('char_hero_happy')}</div><div><div class="nums"><div>오늘 수입<strong>${won(G.money)}</strong></div><div>고친 물건<strong>${G.served}개</strong></div><div>명진단<strong>${G.sharp}번</strong></div></div>
+    <p class="miss">${bad.length ? '노란 테두리 부품이 오늘 헷갈렸어요. 다시 볼까요?' : G.served ? '오늘은 헷갈린 부품이 하나도 없어요!' : '손님을 눌러 고장부터 들어 봐요'}${G.left ? `<br>기다리다 돌아간 손님 ${G.left}명` : ''}</p><div class="minis ${list.length > 6 ? 'many' : ''}">${list.map(k => `<div class="${bad.includes(k) ? 'x' : ''}">${img('part_' + k)}<span>${short(k)}<br><small>${PARTS[k].brief}</small></span></div>`).join('')}</div></div></div><div class="mid"><button class="btn" data-act="start" data-id="${G.mode}">다시 하기</button><button class="btn go" data-act="shop">가게 꾸미기</button></div></div></section>`;
   Fx.add('bit', 420, 250, 70); Fx.add('bit', 860, 250, 70); later(() => Fx.add('bit', 640, 180, 60), 350);
 }
 function shop() {
-  const n = G.day + 1; layer.className = '';
+  const n = ORDER[G.step + 1]; layer.className = '';
   layer.innerHTML = `<section class="board" style="width:900px" role="dialog" aria-label="가게 꾸미기"><div class="sheet"><h2>가게 꾸미기</h2><p class="purse">${img('ui_coin')}모은 돈 ${won(save.wallet)}</p><div class="goods">${Object.entries(GOODS).map(([k, g]) => `<div class="${save.up[k] ? 'got' : ''}"><div>${img(g.img)}</div><h3>${g.name}</h3><p>${g.text}</p><button class="btn ${save.up[k] ? '' : 'sub'}" data-act="buy" data-id="${k}" ${save.up[k] || save.wallet < g.cost ? 'disabled' : ''}>${save.up[k] ? '샀어요' : won(g.cost)}</button></div>`).join('')}</div>
-    <div class="mid"><button class="btn" data-act="home">처음 화면</button>${DAYS[n] ? `<button class="btn go" data-act="day" data-id="${n}">${n}일차로</button>` : `<span class="soonday">${n}일차는 준비 중이에요</span>`}</div></div></section>`;
+    <div class="mid"><button class="btn" data-act="home">처음 화면</button>${G.story ? '<button class="btn go" data-act="pick">수업 모드로 복습하기</button>' : n ? `<button class="btn go" data-act="start" data-id="${n}">다음: ${full(n)}</button>` : '<button class="btn go" data-act="pick">다른 종류 고르기</button>'}</div></div></section>`;
 }
 
 /* ── 조작: 집을 것을 누르고, 놓을 곳을 누른다 ── */
 const acts = {
-  day(d) { reset(+d); if (G.day === 1) return begin(); G.stock = { list: shuffle(G.D.fresh), i: 0 }; Snd.play('whoosh'); stock(); }, open: begin, home() { Snd.play('click'); title(); }, shop() { Snd.play('click'); shop(); },
+  start(m) { reset(m); scene(); }, pick() { Snd.play('click'); pick(); }, open: begin, home() { Snd.play('click'); title(); }, shop() { Snd.play('click'); shop(); },
   buy(k) { const g = GOODS[k]; if (save.up[k] || save.wallet < g.cost) return; save.wallet -= g.cost; save.up[k] = 1; keep(); Snd.play('pay'); Snd.play('happy', { wait: .3 }); shop(); Fx.add('star', 640, 380, 26); },
   sort(c, b) {
     const s = G.stock, k = s.list[s.i]; if (!k || s.lock) return; if (PARTS[k].cls !== c) { s.bad = c; s.msg = `${short(k)}${eun(k)} ${PARTS[k].say}`; Snd.play('bad'); stock(); s.bad = ''; return; }
@@ -220,6 +244,7 @@ mix.addEventListener('input', e => { Snd.set({ [e.target.dataset.v]: +e.target.v
 mix.addEventListener('change', e => e.target.dataset.v === 'sfx' && Snd.play('sort'));   // 놓으면 바뀐 크기로 들려준다
 $('#mute').addEventListener('click', () => { const v = Snd.vol; Snd.set(!Snd.muted ? { off: true } : v.music || v.sfx ? { off: false } : { off: false, music: 50, sfx: 60 }); mixer(); Snd.play('click'); });
 $('#mixok').addEventListener('click', () => mixer(false));
+$('#quit').addEventListener('click', () => { mixer(false); stop(); $('#scene')?.remove(); $('#shutter')?.remove(); title(); });
 addEventListener('pointerdown', e => { inMix = mix.contains(e.target); }, true);
 addEventListener('keydown', e => e.key === 'Escape' && !mix.hidden && mixer(false));
 stage.addEventListener('click', e => {
@@ -249,12 +274,12 @@ function tick(now) {
       else if (s.state === 'ready' && age >= G.fresh) { s.state = 'rusty'; dirty = true; Snd.play('rust', { x: STANDS[i][0] }); tip('기름이 말라 다시 녹슬었어요'); }
     });
     if (G.test && G.t >= G.test.end) { paid(); dirty = true; }
-    if (!G.end && G.served + G.left >= D.length) G.end = G.t + 2;
-    const rest = G.D.len - G.t; if (rest < 25 && rest > 0 && !G.end) { if (!G.late) { G.late = true; $('.day').classList.add('late'); Snd.music('day' + G.day, 1.07); tip('곧 문 닫을 시간이에요!'); } if (Math.ceil(rest) !== G.sec) { G.sec = Math.ceil(rest); Snd.play('tick', { v: rest < 10 ? 1 : .55, rate: G.sec % 2 ? 1 : .88 }); } }
+    if (!G.end && G.next >= D.length && !G.line.length && !G.test && G.st.every(s => !s)) G.end = G.t + 2;
+    const rest = G.D.len - G.t; if (rest < 25 && rest > 0 && !G.end) { if (!G.late) { G.late = true; $('.day').classList.add('late'); Snd.music(G.D.tune, 1.07); tip(G.story && ORDER[G.step + 1] ? '곧 다음 종류로 넘어가요!' : '곧 문 닫을 시간이에요!'); } if (Math.ceil(rest) !== G.sec) { G.sec = Math.ceil(rest); Snd.play('tick', { v: rest < 10 ? 1 : .55, rate: G.sec % 2 ? 1 : .88 }); } }
     if (dirty) sync(); live(dt); if (Math.floor(G.t * 2) !== Math.floor((G.t - dt) * 2)) tip();
     // 손님 눈 깜빡임
     if (Math.random() < dt * .6) { const l = G.line[Math.random() * Math.min(2, G.line.length) | 0], g = l && !l.up && document.querySelector(`#g${l.id} img`); if (g) { g.src = `img/char_${l.face}_blink.webp`; setTimeout(() => { if (!l.up) g.src = `img/char_${l.face}_worry.webp`; }, 130); } }
-    if ((G.t >= G.D.len && !G.test) || G.t >= G.end) finish();
+    if ((G.t >= G.D.len && !G.test) || (G.end && G.t >= G.end)) over();
   }
   requestAnimationFrame(tick);
 }

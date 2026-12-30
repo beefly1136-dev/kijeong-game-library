@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>철컥! 만물 수리점</title>
-<meta name="claude:search" content="기계요소를 배우는 수리점 타이쿤 게임의 1~2일차. 손님의 고장 증상을 듣고 나사, 핀, 축, 베어링, 스프링 가운데 알맞은 부품을 진단한 뒤 작업대에서 끼워 고친다. 배경 음악과 효과음이 있다. 3D 장난감 같은 가게와 인물이 나오는 한 화면 경영 게임.">
+<meta name="claude:search" content="기계요소를 배우는 수리점 타이쿤 게임. 결합용, 축용, 제어용 기계요소를 순서대로 가는 스토리 모드와 종류별로 고르는 수업 모드가 있다. 손님의 고장 증상을 듣고 나사, 핀, 축, 베어링, 스프링 가운데 알맞은 부품을 진단한 뒤 작업대에서 끼워 고친다. 배경 음악과 효과음이 있다. 3D 장난감 같은 가게와 인물이 나오는 한 화면 경영 게임.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,7 +14,7 @@
   <div id="shelf"></div>
   <div id="bench"></div>
   <div id="hud">
-    <div class="pill day"><b id="dayname">1일차</b><span id="clock">09:00</span><div class="bar"><i id="time"></i></div></div>
+    <div class="pill day"><b id="dayname">결합용</b><span id="clock">09:00</span><div class="bar"><i id="time"></i></div></div>
     <div class="pill cash"><img src="img/ui_coin.webp" alt=""><span id="money">0원</span></div>
     <button id="book" data-act="book"><img src="img/ui_book.webp" alt="">부품 도감</button>
     <p id="tip"></p>
@@ -28,7 +28,7 @@
   <section id="mix" role="dialog" aria-label="소리 크기" hidden><h3>소리 크기</h3>
     <label>배경 음악<b></b><input type="range" min="0" max="100" step="5" data-v="music"></label>
     <label>효과음<b></b><input type="range" min="0" max="100" step="5" data-v="sfx"></label>
-    <div><button class="btn sub" id="mute"></button><button class="btn go" id="mixok">닫기</button></div></section>
+    <div><button class="btn sub" id="mute"></button><button class="btn go" id="mixok">닫기</button></div><button class="btn" id="quit">그만하고 처음 화면으로</button></section>
   <div id="load"><p>가게 문을 여는 중</p><div class="bar"><i></i></div></div>
 </main>
 <p id="turn">휴대전화를 가로로 돌리면 화면이 커져요</p>
