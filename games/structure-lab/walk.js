@@ -115,7 +115,7 @@
 
     /* ───── 구역 짓기 ───── */
     async build(area, o) {
-      this.clear(); const th = this.th = THEME[area.theme], m = this.map = plan(area); this.area = area; this.o = o; const [wa, wb, fl, ce] = await Promise.all([surf(th.wall[0], 0.42, th.tint), surf(th.wall[1], 0.42, th.tint), surf(th.floor, 0.12, th.tint), th.ceil ? surf(th.ceil, 0.6, th.tint) : null]);
+      if (document.fonts && document.fonts.load && !BT) await Promise.race([document.fonts.load('80px "East Sea Dokdo"', '쪽지안내설계도출구').catch(() => {}), new Promise(r => setTimeout(r, 1500))]); this.clear(); const th = this.th = THEME[area.theme], m = this.map = plan(area); this.area = area; this.o = o; const [wa, wb, fl, ce] = await Promise.all([surf(th.wall[0], 0.42, th.tint), surf(th.wall[1], 0.42, th.tint), surf(th.floor, 0.12, th.tint), th.ceil ? surf(th.ceil, 0.6, th.tint) : null]);
       const pm = patch(new T.MeshStandardMaterial({ vertexColors: true, map: grime(), roughness: 0.8 }), 0.5), gm = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); gm.onBeforeCompile = s => { s.uniforms.uL = uL; s.fragmentShader = 'uniform float uL;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= .12 + .88 * uL;'); }; this.gm = gm;
       this.scene.fog = new T.FogExp2(lin(th.fog), th.dens); this.scene.background = lin(th.fog); this.hemi.color.copy(lin(th.amb[0])); this.hemi.groundColor.copy(lin(th.amb[1])); this.hemi.intensity = 1.15; this.sky.visible = !th.ceil; W.hue(th.sky); this.solids = []; this.items = []; this.hides = []; this.events = []; this.lamps = []; this.groups = []; this.sites = [];
       m.segs.forEach(g => this.lampsFor(g)); m.segs.forEach(g => this.segment(g, { wa, wb, fl, ce, pm })); this.stage = o.stage || 0; this.enter(this.stage, true);
@@ -202,6 +202,7 @@
         if (x === undefined) { const q = []; Object.entries(placed).forEach(([s, t]) => { if (t === 'pillar') q.push(+s.slice(1)); if (t === 'brace' && s[2] === '0') q.push(s[1] === '0' ? -1.53 : 1.53); }); if (id === 'frame') q.push(-3.06, 0, 3.06); let bd = -1; x = 0; for (let u = -2.6; u <= 2.61; u += 0.1) { const d = Math.min(...q.map(v => Math.abs(v - u))); if (d > bd + 0.01) { bd = d; x = u; } } }
         else if (id === 'dapo' || id === 'freeeave') x = 2; st.x = x; const w = 0.62, D = 1.9; this.solids.push([st.L, x - w, st.z - D, st.z + D, i], [x + w, st.R, st.z - D, st.z + D, i]);
       } G.add(o); st.obj = o;
+      if (i === this.stage && this.seg) this.trail();
     }
     /* 쪽지, 설계도, 숨을 곳, 문 */
     props(G, g, r) {
@@ -240,10 +241,22 @@
     face(a, q) { const m = this.map, o = [[a + 1, q, 0], [a, q - 1, Math.PI / 2], [a, q + 1, -Math.PI / 2]].find(([y, x]) => m.open(a, q, y, x)); return o ? o[2] : 0; }
     /* 지나온 길은 셔터가 내려와 막혀요 */
     door(g) { const z = cz(g.r0) + S / 2, q = new Geo(this.lit(g)); for (let i = 0; i < 9; i++) q.box(0, 0.2 + i * 0.44, z, 4, 0.4, 0.1, i % 2 ? '#454c50' : '#3a4145'); q.box(0, 0.06, z, 4, 0.12, 0.2, '#c98a22'); const o = q.mesh(this.pm); this.groups[g.i].add(o); this.solids.push([-2.1, 2.1, z - 0.2, z + 0.2, g.i]); return o; }
-    /* 소장이 남긴 분필 화살표 */
-    trail() {
-      if (this.marks) this.marks.forEach(o => o.parent && o.parent.remove(o)); this.marks = []; if (this.area.short || !this.seg.plan) return; const g = this.seg, has = g.free || this.o.has(g.pk), G = this.groups[g.i], seq = has ? [g.plan, [g.r1, g.out]] : [[g.r0, 2], g.plan], p = this.path(seq[0][0], seq[0][1], seq[1][0], seq[1][1]); if (!p) return; let [a, q] = seq[0];
-      p.forEach(([b, c], i) => { if (i % 2 === 0) { const o = new T.Mesh(new T.PlaneGeometry(0.95, 0.95), chalk()); o.rotation.set(-Math.PI / 2, 0, Math.atan2(-(c - q), b - a)); o.position.set((cx(a * 0 + q) + cx(c)) / 2 * 0.7 + cx(q) * 0.3, 0.012, (cz(a) + cz(b)) / 2 * 0.7 + cz(a) * 0.3); G.add(o); this.marks.push(o); } a = b; q = c; });
+    /* 피로 그린 화살표: 어느 칸에 서 있어도 다음에 갈 곳을 가리켜요. 덜 무섭게에서는 흰 페인트로 바뀌어요 */
+    trail(fade) {
+      if (this.marks) this.marks.forEach(o => { if (o.parent) o.parent.remove(o); o.geometry.dispose(); }); this.marks = []; const g = this.seg, st = this.sites[this.stage]; if (!st) return;
+      const P = [], U = [], Nn = [], I = [], quad = (c, r, u, w, h, t, flip, n) => { const b = P.length / 3; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, v]) => { P.push(c[0] + r[0] * a * w / 2 + u[0] * v * h / 2, c[1] + r[1] * a * w / 2 + u[1] * v * h / 2, c[2] + r[2] * a * w / 2 + u[2] * v * h / 2); U.push(t[0] + t[2] * ((flip ? -a : a) + 1) / 2, 1 - t[1] - t[3] * (1 - v) / 2); Nn.push(...n); }); I.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+      const floor = (x, z, fx, fz, k, t) => { const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l; quad([x, 0.014, z], [-fz, 0, fx], [fx, 0, fz], k, k * 1.55, t, false, [0, 1, 0]); }, soft = !!this.o.soft;
+      const used = this.items.filter(o => o.seg === g.i && !o.gone && o.kind !== 'site' && o.kind !== 'gate'), wall = (a, q, d, dir, label, any) => { const x = cx(q) + d[0] * 1.8, z = cz(a) + d[1] * 1.8; const by = used.filter(o => rowOf(o.z) === a && colOf(o.x) === q && Math.hypot(o.x - x, o.z - z) < 1.3); if (by.some(o => o.kind !== 'hide') || (by.length && !any)) return false; const r = [-d[1], 0, d[0]], n = [-d[0], 0, -d[1]], back = dir[0] * r[0] + dir[1] * r[2] < 0; if (by.length) { quad([cx(q) + d[0] * 0.995, 1.42, cz(a) + d[1] * 0.995], r, [0, 1, 0], 0.98, 0.8, TL.wall[0], back, n); return true; } quad([x, 1.3, z], r, [0, 1, 0], 1.9, 1.42, TL.wall[(a + q) % 2], back, n); if (label && TL[label]) quad([x, 2.06, z], r, [0, 1, 0], 0.95, 0.95, TL[label], false, n); return true; };
+      if (st.done) { this.want = 'out'; const x = st.x === undefined ? (st.pas && st.pas.x) || 0 : st.x; floor(x, st.z + ((st.pas && st.pas.gap) || 1.2) + 1.7, 0, -1, 1.7, TL.floor[0]); floor(0, cz(g.r2) + S / 2 + 1.3, 0, -1, 1.5, TL.floor[1]); }
+      else {
+        const me = [clamp(rowOf(this.pos.z), g.r0, g.r1), colOf(this.pos.x)], d0 = this.dist(me[0], me[1]), m = this.map, near = l => l.map(o => [d0[m.key(o.cell[0], o.cell[1])], o]).filter(o => o[0] !== undefined).sort((a, b) => a[0] - b[0])[0], plan = used.filter(o => o.kind === 'plan'), rest = used.filter(o => o.kind === 'note' || o.kind === 'leaf'), to = plan.length ? near(rest) || near(plan) : null, it = to && to[1]; this.want = it ? it.kind : 'site';
+        const end = it ? it.cell : [g.r1, g.out], d = this.dist(end[0], end[1]), way = [me, ...(this.path(me[0], me[1], end[0], end[1]) || [])], on = new Set(way.map(c => c.join())), step = (a, q) => [[a + 1, q], [a, q - 1], [a, q + 1], [a - 1, q]].find(([u, v]) => m.open(a, q, u, v) && d[m.key(u, v)] === d[m.key(a, q)] - 1);
+        for (let a = g.r0; a < g.r1; a++) for (let q = 0; q < N; q++) { const k = d[m.key(a, q)]; if (!k) continue; const t = step(a, q); if (!t) continue; const hit = on.has(a + ',' + q), f = [t[1] - q, a - t[0]]; floor(cx(q) + f[0] * 0.35, cz(a) + f[1] * 0.35, f[0], f[1], hit ? 1.75 : 1.15, hit ? TL.floor[(a + q) % 2] : TL.dry); }
+        if (it) floor(it.x * 0.45 + cx(end[1]) * 0.55, it.z * 0.45 + cz(end[0]) * 0.55, it.x - cx(end[1]), it.z - cz(end[0]), 1.2, TL.floor[0]); else floor(cx(g.out), cz(g.r1), -cx(g.out) * 0.8, st.z - cz(g.r1), 1.75, TL.floor[0]);
+        let last = -9, din = [Math.round(-Math.sin(this.yaw)), Math.round(-Math.cos(this.yaw))]; const label = this.want === 'site' ? 'exit' : this.want;
+        way.forEach((c, i) => { const n = way[i + 1]; if (!n || c[0] >= g.r1) return; const dir = [n[1] - c[1], c[0] - n[0]], sd = this.sides(c[0], c[1]), turn = dir[0] !== din[0] || dir[1] !== din[1], side = sd.filter(o => o[0] * dir[0] + o[1] * dir[1] === 0), front = side.find(o => o[0] === din[0] && o[1] === din[1]); if (turn ? true : i - last > 1) { const l = (front ? [front] : []).concat(side.filter(o => o !== front)), put = any => l.find(o => wall(c[0], c[1], o, dir, turn || last < 0 ? label : '', any)), w = (front && turn && wall(c[0], c[1], front, dir, label, true) && front) || put(false) || put(true); if (w) last = i; } din = dir; });
+      }
+      if (!P.length) return; const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(Nn, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); G.setIndex(I); const mt = blood(soft), o = new T.Mesh(G, mt); o.receiveShadow = true; o.renderOrder = 1; this.groups[g.i].add(o); this.marks.push(o); this.ink = { m: mt, t: fade && !calm ? 0 : 1 }; mt.opacity = this.ink.t;
     }
 
     /* ───── 조작 ───── */
@@ -277,7 +290,7 @@
       for (const i of this.items) { if (i.seg !== this.stage || i.gone) continue; if (i.kind === 'site' && this.sites[i.seg].done) continue; if (i.kind === 'gate' && !this.sites[i.seg].done) continue; const dx = i.x - this.pos.x, dz = i.z - this.pos.z, d = i.wide ? Math.abs(dz) + Math.max(0, Math.abs(dx) - 6) : Math.hypot(dx, dz); if (d > i.r) continue; const c = i.wide ? -fz : d < 0.7 ? 1 : (dx * fx + dz * fz) / d; if (c < 0.35) continue; const s = d - c; if (s < bd) { bd = s; b = i; } } return b;
     }
     use() { const f = this.focus(); if (!f || this.dead) return; if (f.kind === 'out') { this.hid = null; this.pos.set(this.back[0], 1.62, this.back[1]); if (this.on.hide) this.on.hide(false); return; } if (f.kind === 'hide') { const seen = this.state === 'chase' && this.sees(); this.back = [f.x, f.z]; this.hid = f; this.pos.set(f.at[0] + Math.sin(f.at[2]) * 0.52, 1.55, f.at[1] + Math.cos(f.at[2]) * 0.52); this.yaw = f.at[2] + Math.PI; this.pitch = 0; if (seen && this.mdist() < 9) this.found = this.t + 1.6; else { this.found = 0; if (this.state === 'chase') this.lose(); } if (this.on.hide) this.on.hide(true); return; } if (this.on.use) this.on.use(f); }
-    take(f) { f.gone = true; if (f.obj) f.obj.visible = false; if (f.kind === 'plan') this.trail(); }
+    take(f) { f.gone = true; if (f.obj) f.obj.visible = false; if (f.obj) this.trail(true); }
 
     /* ───── 괴물 ───── */
     mdist() { return this.mo && this.mo.parent ? Math.hypot(this.mo.position.x - this.pos.x, this.mo.position.z - this.pos.z) : 99; }
@@ -330,7 +343,7 @@
     }
     push(R) { const p = this.pos; for (const s of this.solids) { if (s[4] !== this.stage && s[4] !== this.stage + 1) continue; const nx = clamp(p.x, s[0], s[1]), nz = clamp(p.z, s[2], s[3]), dx = p.x - nx, dz = p.z - nz, d = Math.hypot(dx, dz); if (d >= R) continue; if (d > 1e-5) { p.x = nx + dx / d * R; p.z = nz + dz / d * R; } else { const a = [p.x - s[0], s[1] - p.x, p.z - s[2], s[3] - p.z], i = a.indexOf(Math.min(...a)); if (i === 0) p.x = s[0] - R; else if (i === 1) p.x = s[1] + R; else if (i === 2) p.z = s[2] - R; else p.z = s[3] + R; } } p.x = clamp(p.x, -9.6, 9.6); }
     tick(now, dt) {
-      if (!this.map || !this.seg) return; const live = !this.frozen && !this.dead; if (live) { this.t += dt; this.move(dt); }
+      if (!this.map || !this.seg) return; const live = !this.frozen && !this.dead; if (live) { this.t += dt; this.move(dt); if (this.ink && this.ink.t < 1) { this.ink.t = Math.min(1, this.ink.t + dt / 1.8); this.ink.m.opacity = this.ink.t; } }
       const g = this.seg, a = rowOf(this.pos.z), q = colOf(this.pos.x);
       if (live) {
         const next = this.map.segs[this.stage + 1]; this.groups.forEach((G, i) => { G.visible = i === this.stage || (i === this.stage + 1 && this.sites[this.stage].done); });
@@ -355,13 +368,30 @@
       const sm = this.v.r.shadowMap; sm.autoUpdate = !this.v.level; if (this.v.level) sm.needsUpdate = !!(this.odd = !this.odd); this.torch.castShadow = (this.v.level || 0) < 3; this.v.r.render(this.scene, c);
     }
   }
-  /* 종이와 빛무리, 분필 자국 */
+  /* 종이와 빛무리, 핏자국 */
   const SH = {}, sheet = k => { if (SH[k]) return SH[k]; const c = document.createElement('canvas'), w = k === 'plan' ? 256 : 160, h = k === 'plan' ? 176 : 220; c.width = w; c.height = h; const g = c.getContext('2d'), r = rng(k.length * 97); g.fillStyle = k === 'plan' ? '#1f4f86' : k === 'leaf' ? '#c9d8c4' : '#cdbb92'; g.fillRect(0, 0, w, h);
     if (k === 'plan') { g.strokeStyle = 'rgba(200,225,255,.25)'; for (let i = 0; i < w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } g.strokeStyle = '#e6f2ff'; g.lineWidth = 4; g.beginPath(); g.arc(w / 2, h * 0.72, 56, Math.PI, 0); g.moveTo(w / 2 + 78, h * 0.72); g.arc(w / 2, h * 0.72, 78, 0, Math.PI, true); g.moveTo(24, h * 0.72); g.lineTo(w - 24, h * 0.72); g.stroke(); } else { g.strokeStyle = k === 'leaf' ? '#2c4a3a' : '#3a2616'; g.lineWidth = 3; for (let y = 34; y < h - 24; y += 20) { g.beginPath(); g.moveTo(18, y); for (let x = 18; x < w - 18 - r() * 50; x += 9) g.lineTo(x, y + (r() - 0.5) * 7); g.stroke(); } }
     for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(40,25,10,${r() * 0.12})`; g.beginPath(); g.arc(r() * w, r() * h, r() * 22, 0, 7); g.fill(); } const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return (SH[k] = t); };
   const HL = {}, halo = col => { if (HL[col]) return HL[col]; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 1, 32, 32, 31); q.addColorStop(0, col + 'aa'); q.addColorStop(0.35, col + '44'); q.addColorStop(1, col + '00'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return (HL[col] = new T.SpriteMaterial({ map: new T.CanvasTexture(c), blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.7 })); };
   const glow = (G, x, y, z, k) => { const o = new T.Sprite(halo(GLOW)); o.position.set(x, y, z); o.scale.setScalar(k); G.add(o); }, GLOW = '#ffcf8a';
-  let CK = null; const chalk = () => { if (CK) return CK; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = rng(17); g.strokeStyle = '#fff'; g.lineCap = 'round'; for (let k = 0; k < 5; k++) { g.globalAlpha = 0.4; g.lineWidth = 7; const j = () => (r() - 0.5) * 5; g.beginPath(); g.moveTo(64 + j(), 108 + j()); g.lineTo(64 + j(), 24 + j()); g.moveTo(34 + j(), 54 + j()); g.lineTo(64 + j(), 22 + j()); g.lineTo(94 + j(), 54 + j()); g.stroke(); } g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; for (let i = 0; i < 420; i++) { g.beginPath(); g.arc(r() * 128, r() * 128, r() * 2.4, 0, 7); g.fill(); } const t = new T.CanvasTexture(c); return (CK = new T.MeshStandardMaterial({ map: t, transparent: true, opacity: 0.8, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, emissive: lin('#ffffff'), emissiveMap: t, emissiveIntensity: 0.05 })); };
+  /* 피 그림 한 장: 바닥 화살표 둘, 마른 화살표, 벽 화살표 둘, 글씨 넷 */
+  const A = (x, y, w, h) => [x / 1024, y / 1024, w / 1024, h / 1024], TL = { floor: [A(0, 0, 340, 340), A(342, 0, 340, 340)], dry: A(684, 0, 340, 340), wall: [A(0, 344, 512, 384), A(512, 344, 512, 384)], note: A(0, 768, 256, 256), leaf: A(256, 768, 256, 256), plan: A(512, 768, 256, 256), exit: A(768, 768, 256, 256) };
+  let BT = null; const BM = {}, blood = soft => {
+    if (!BT) {
+      const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), r = rng(4711), R = (a, b) => a + r() * (b - a); g.lineCap = g.lineJoin = 'round';
+      /* 손가락으로 문지른 획 */
+      const stroke = (x0, y0, x1, y1, w, al) => { const n = 26, L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L; if (al > 0.5) { g.strokeStyle = 'rgba(190,190,190,1)'; g.lineWidth = w * 0.86; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - ux * w * 0.3, y1 - uy * w * 0.3); g.stroke(); } for (let k = 0; k < n; k++) { const o = (k / (n - 1) - 0.5) * w, a = R(-0.03, 0.05) * L, b = R(-0.12, 0.05) * L, v = Math.floor(R(110, 255)); g.strokeStyle = `rgba(${v},${v},${v},${al * R(0.5, 1)})`; g.lineWidth = R(w * 0.06, w * 0.2); g.beginPath(); g.moveTo(x0 + ux * a - uy * o, y0 + uy * a + ux * o); g.quadraticCurveTo((x0 + x1) / 2 - uy * o + R(-5, 5), (y0 + y1) / 2 + ux * o + R(-5, 5), x1 + ux * b - uy * o, y1 + uy * b + ux * o); g.stroke(); } };
+      const spat = (x, y, d, n, al) => { for (let k = 0; k < n; k++) { const a = r() * 6.28, q = Math.pow(r(), 1.6) * d, s = R(0.8, 5.5) * (1 - q / d * 0.6), v = Math.floor(R(170, 255)); g.fillStyle = `rgba(${v},${v},${v},${al})`; g.beginPath(); g.ellipse(x + Math.cos(a) * q, y + Math.sin(a) * q, s * R(1, 1.8), s, a, 0, 6.29); g.fill(); } };
+      const drip = (x, y, l, w) => { const v = Math.floor(R(180, 245)), q = g.createLinearGradient(0, y, 0, y + l); q.addColorStop(0, `rgba(${v},${v},${v},.95)`); q.addColorStop(1, `rgba(${v},${v},${v},.8)`); g.strokeStyle = g.fillStyle = q; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x + R(-1.5, 1.5), y + l); g.stroke(); g.beginPath(); g.ellipse(x, y + l, w * 0.8, w * 1.25, 0, 0, 6.29); g.fill(); };
+      const box = (x, y, w, h, f) => { g.save(); g.beginPath(); g.rect(x + 3, y + 3, w - 6, h - 6); g.clip(); g.translate(x, y); f(); g.restore(); };
+      const up = (al, w) => () => { stroke(170, 312, 170 + R(-8, 8), 60, w, al); stroke(56, 158, 176, 34, w * 0.92, al); stroke(284, 158, 164, 34, w * 0.92, al); spat(170, 170, 160, al > 0.5 ? 70 : 24, al); };
+      box(0, 0, 340, 340, up(0.95, 44)); box(342, 0, 340, 340, up(0.95, 40)); box(684, 0, 340, 340, up(0.42, 34));
+      [0, 512].forEach(x => box(x, 344, 512, 384, () => { stroke(36, 130, 462, 122 + R(-10, 10), 46, 0.95); stroke(334, 28, 476, 120, 42, 0.95); stroke(334, 220, 476, 124, 42, 0.95); spat(300, 130, 190, 90, 0.9); for (let k = 0; k < 11; k++) drip(R(50, 440), 142, Math.pow(r(), 1.7) * 190 + 18, R(4, 9)); drip(350, 214, R(60, 130), 9); drip(472, 128, R(90, 190), 8); }));
+      [['쪽지', 0], ['안내지', 256], ['설계도', 512], ['출구', 768]].forEach(([t, x]) => box(x, 768, 256, 256, () => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${t.length > 2 ? 118 : 150}px "East Sea Dokdo","Do Hyeon",sans-serif`; g.lineWidth = 5; for (let k = 0; k < 3; k++) { g.fillStyle = g.strokeStyle = `rgba(240,240,240,.7)`; g.fillText(t, 128 + R(-2, 2), 118 + R(-2, 2)); g.strokeText(t, 128, 118); } spat(128, 120, 120, 34, 0.85); for (let k = 0; k < 5; k++) drip(R(50, 206), 150, R(14, 78), R(3, 6)); }));
+      BT = new T.CanvasTexture(c); BT.anisotropy = 4;
+    }
+    const k = soft ? 1 : 0; return BM[k] || (BM[k] = new T.MeshPhongMaterial({ map: BT, color: lin(soft ? '#b9b4a6' : '#7a0805'), specular: 0x000000, emissive: lin(soft ? '#8f8c82' : '#a00a05'), emissiveMap: BT, emissiveIntensity: soft ? 0.12 : 0.3, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+  };
 
   /* 쌓기 화면의 어두운 방. 같은 벽과 바닥으로 지어, 막힌 길 앞에 서 있는 느낌을 이어 가요 */
   const rooms = {};
