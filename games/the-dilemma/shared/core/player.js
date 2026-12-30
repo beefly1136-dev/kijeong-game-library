@@ -8,9 +8,10 @@
   }
   const hello = () => N.net.send({ k: 'join', name: N.name, tok }), send = m => N.net && N.net.send(m);
   async function dial() { if (N.busy || N.dead) return; N.busy = true; if (N.net) N.net.dispose(); const n = N.net = Net.client(local); n.onMessage(got); n.onClose(again); try { await n.connect(N.room); N.tries = 0; N.last = Date.now(); hello(); link(''); N.busy = false; } catch (e) { N.busy = false; N.tries++; again(); } }
-  function again() { if (N.dead || N.wait) return; link('다시 연결하는 중입니다'); N.wait = setTimeout(() => { N.wait = 0; dial(); }, Math.min(6000, 1000 + N.tries * 1000)); }
+  function again() { if (N.dead || N.wait) return; if (!window.HUB) link('다시 연결하는 중입니다');   /* 로비 안에서는 연결도 안내도 로비가 맡는다 */
+    N.wait = setTimeout(() => { N.wait = 0; dial(); }, Math.min(6000, 1000 + N.tries * 1000)); }
   function link(t) { let e = $('#link'); if (!e) { e = document.createElement('div'); e.id = 'link'; document.body.append(e); } e.textContent = t; e.hidden = !t; }
-  setInterval(() => { if (!N.net || N.dead || local) return; if (N.net.connected()) { send({ k: 'pi' }); if (N.last && Date.now() - N.last > 14000) { N.last = 0; N.net.dispose(); again(); } } }, 4000);
+  setInterval(() => { if (!N.net || N.dead || local) return; if (N.net.connected()) { N.pi = (N.pi || 0) + 1; if (!window.HUB || N.pi % 4 === 0) send({ k: 'pi' }); if (!window.HUB && N.last && Date.now() - N.last > 24000) { N.last = 0; N.net.dispose(); again(); } } }, 4000);
   addEventListener('pagehide', () => { if (N.net && !N.dead && !local) send({ k: 'bye' }); }); addEventListener('pageshow', e => { if (e.persisted && N.net && N.net.connected()) hello(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && N.net && !N.dead && !N.busy && !N.net.connected()) { clearTimeout(N.wait); N.wait = 0; dial(); } });
   function got(m) {
