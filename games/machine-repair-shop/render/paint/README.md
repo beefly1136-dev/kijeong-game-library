@@ -7,3 +7,4 @@
 - `shelf3.py img폴더`: 가게 그림의 선반을 이어 붙여 전동용에 쓰는 세 칸짜리 선반을 만든다.
 - `prompts.json`: 프롬프트와 시드. 여학생은 j11의 c_girl32를 c_girl_worry로 쓴다.
 - 부품과 기계는 모양이 정확해야 하므로 `../things.py`의 3D 모델을 렌더링해 쓴다.
+- `hand_draft.py`, `hand_put.py`: 주인공 손가락을 다섯 개로 고친다. `sign.py`: 가게 그림의 간판만 새 이름으로 바꾼다.
