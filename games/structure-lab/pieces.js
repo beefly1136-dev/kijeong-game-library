@@ -21,6 +21,7 @@
   };
   /* 돌벽: 크기가 다른 돌을 줄눈으로 나눠요 */
   const ashlar = (g, s, r) => { g.fillStyle = '#8f866f'; g.fillRect(0, 0, s, s); const n = 5, h = s / n; for (let j = 0; j < n; j++) { let x = -(j % 2) * s * 0.12; while (x < s) { const w = s * (0.2 + 0.05 * ((j * 7 + Math.round(x)) % 4)), v = 0.9 + r() * 0.2; g.fillStyle = `rgb(${200 * v | 0},${188 * v | 0},${162 * v | 0})`; g.fillRect(x + 2, j * h + 2, w - 4, h - 4); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(x + 2, j * h + 2, w - 4, 3); g.fillStyle = 'rgba(60,45,20,.18)'; g.fillRect(x + 2, j * h + h - 6, w - 4, 4); x += w; } } for (let i = 0; i < 500; i++) { g.globalAlpha = r() * 0.12; g.fillStyle = r() < 0.5 ? '#5d5238' : '#fff'; g.fillRect(r() * s, r() * s, 1 + r() * 3, 1 + r() * 3); } g.globalAlpha = 1; };
+  const turn = t => { t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; return t; };
   let M = null;
   function mats() {
     if (M) return M;
@@ -44,6 +45,7 @@
       slate: m({ color: '#8b4a3a', roughness: 0.8 }),
       water: new T.MeshStandardMaterial({ color: lin('#3f93b8'), roughness: 0.18, metalness: 0.1, transparent: true, opacity: 0.86 }),
       grass: m({ color: '#8dba6a' }), soil: m({ color: '#a98a64' }), leaf: m({ color: '#5f9a57', flatShading: true }),
+      rust: m({ color: '#a4532c', roughness: 0.75, metalness: 0.2 }), straw: m({ map: turn(tex(grain('#b8954e', '#5f4517'), 1.6)) }), straw2: m({ map: turn(tex(grain('#99783a', '#4c3712'), 1.6)) }), slab2: m({ color: '#7f7a72', roughness: 0.95 }), paper: m({ color: '#d9b463', roughness: 0.5 }), soot: m({ color: '#17120f' }), fire: new T.MeshBasicMaterial({ color: lin('#ff9a3c'), toneMapped: false }),
       iron: m({ color: '#4a5561', roughness: 0.5, metalness: 0.15 }), brass: m({ color: '#f0b93a', roughness: 0.5, metalness: 0.1 }), glass: m({ color: '#bfe3ee', roughness: 0.2 })
     };
     return M;
@@ -85,6 +87,10 @@
 
   const ribY = x => 0.8 + 2.4 * (1 - (x / 4.4) ** 2);
   const roofY = z => 0.1 + 1.6 * Math.pow(Math.max(0, 1 - Math.abs(z) / 2.55), 1.35);
+
+  /* 앞면을 향해(+z) 놓인 단면을 좌우로 벌려 만든 쐐기 */
+  function hexa(q, w, m) { const v = [-1, 1].flatMap(k => q.map(([r, y]) => [k * w(r), y, r])), f = [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], a = [], u = []; f.forEach(([i, j, k, l]) => { [i, j, k, i, k, l].forEach(n => { a.push(...v[n]); u.push((v[n][0] + v[n][2]) * 0.5, v[n][1] * 0.5); }); }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.computeVertexNormals(); return mesh(g, m); }
+  function drum(s, th, mt, m) { const g = grp(), n = 6, q = Math.PI / 2 / n; for (let j = 0; j < 4; j++) for (let i = 0; i < n; i++) { if (s.door && (i === 2 || i === 3) && j < 3) continue; const a = (i + 0.5) * q + Math.PI / 4, o = hexa([[2.4, j * 0.6], [2.4 + th, j * 0.6], [2.4 + th, j * 0.6 + 0.585], [2.4, j * 0.6 + 0.585]], r => r * Math.tan(q / 2) * 0.985, (i + j) % 3 ? mt : m.stone); o.rotation.y = Math.PI / 2 - a; g.add(o); } return g; }
 
   const MAKE = {
     pillar: m => box(0.62, 2.4, 1.3, m.wood), beam: m => grp(strip(9.6, 0.38, 1.6, m.wood2)),
@@ -144,6 +150,37 @@
       g.add(slope(4.3, m.wall, -0.03, -h - 0.6), slope(2.3, m.road, 0.015, -0.3), at(box(w + 0.18, 0.05, 2.3, m.road, 0.01), 0, h + 0.005, 0)); [-1, 1].forEach(z => { g.add(at(box(w + 0.18, 0.2, 0.16, m.stone, 0.03), 0, h + 0.07, z * 1.24)); [-0.36, 0.36].forEach(x => g.add(at(cyl(0.05, 0.05, 0.62, m.steel2, 8), x * w, h + 0.3, z * 2.0))); g.add(at(box(w * 0.94, 0.07, 0.07, m.steel, 0.02), 0, h + 0.5, z * 2.0)); });
       if (s.seat) g.add(at(box(0.9, 0.9, 2.4, m.grey), s.seat * (w / 2 + 0.05), 0.42, 0)); return g;
     },
+    /* ── 새 구조물: 철근 콘크리트, 철골, 움집, 온돌, 돔 ── */
+    foot: m => grp(at(box(1.7, 0.4, 1.7, m.grey), 0, 0.2, 0), at(box(1.1, 0.16, 1.1, m.grey, 0.02), 0, 0.46, 0)),
+    rebar: m => { const g = grp(), a = 0.27; [-a, 0, a].forEach(x => [-a, 0, a].forEach(z => { if (x || z) g.add(at(cyl(0.035, 0.035, 2.75, m.rust, 6), x, 0, z)); })); for (let i = 0; i < 9; i++) { const y = -1.1 + i * 0.275; [-1, 1].forEach(k => g.add(at(box(0.62, 0.035, 0.035, m.rust, 0), 0, y, k * 0.3), at(box(0.035, 0.035, 0.62, m.rust, 0), k * 0.3, y, 0))); } return g; },
+    form: m => { const g = grp(); [[0, 0.5, 0], [0, -0.5, 0], [0.5, 0, 1], [-0.5, 0, 1]].forEach(([x, z, r]) => { const o = at(box(1.06, 2.5, 0.07, m.wood2, 0.01), x, 0, z); if (r) o.rotation.y = Math.PI / 2; g.add(o); }); [-0.8, 0, 0.8].forEach(y => { [-1, 1].forEach(k => g.add(at(box(1.34, 0.12, 0.1, m.wood, 0.01), 0, y, k * 0.6), at(box(0.1, 0.12, 1.34, m.wood, 0.01), k * 0.6, y, 0))); }); return g; },
+    /* 앞쪽 한 귀퉁이를 열어 속의 철근이 보이게 했어요 */
+    pour: m => grp(at(box(0.88, 1.35, 0.88, m.grey, 0.03), 0, -0.55, 0), at(box(0.88, 1.15, 0.5, m.grey, 0.03), 0, 0.68, -0.19), at(box(0.44, 1.15, 0.4, m.grey, 0.03), -0.22, 0.68, 0.24)),
+    rcslab: (m, s) => grp(at(box(s.w, 0.34, 2.4, m.grey), 0, 0.17, 0), at(box(s.w - 0.5, 0.3, 0.6, m.grey), 0, -0.12, 0), ...[-0.9, -0.45, 0, 0.45, 0.9].map(z => { const c = cyl(0.035, 0.035, s.w + 0.5, m.rust, 6); c.rotation.z = Math.PI / 2; return at(c, 0, 0.12, z); })),
+    scol: m => { const g = grp(at(box(0.44, 2.2, 0.07, m.steel, 0.01), 0, 0, 0.19), at(box(0.44, 2.2, 0.07, m.steel, 0.01), 0, 0, -0.19), box(0.07, 2.2, 0.36, m.steel, 0), at(box(0.62, 0.07, 0.62, m.iron, 0.01), 0, -1.08, 0)); return g; },
+    sbeam: m => grp(at(box(3.02, 0.07, 0.4, m.steel2, 0.01), 0, 0.17, 0), at(box(3.02, 0.07, 0.4, m.steel2, 0.01), 0, -0.17, 0), box(3.02, 0.3, 0.07, m.steel2, 0), at(box(0.1, 0.36, 0.42, m.iron, 0.01), 1.46, 0, 0), at(box(0.1, 0.36, 0.42, m.iron, 0.01), -1.46, 0, 0)),
+    brace: m => grp([1, -1].flatMap(k => { const L = Math.hypot(2.7, 1.9), o = box(L, 0.16, 0.1, m.brass, 0.01); o.rotation.z = k * Math.atan2(1.9, 2.7); return [at(o, 0, 0, k * 0.07)]; }).concat([[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => at(box(0.34, 0.34, 0.06, m.iron, 0.01), a * 1.3, b * 0.9, 0)), at(box(0.42, 0.42, 0.24, m.iron, 0.02), 0, 0, 0))),
+    pit: m => { const g = grp(), n = 22; for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n; if (Math.abs(a - Math.PI / 2) < 0.32) continue; const o = box(0.98, 0.42 + 0.1 * Math.sin(i * 2.3), 0.72, m.soil, 0.12); o.rotation.y = -a + Math.PI / 2; g.add(at(o, 3.2 * Math.cos(a), 0.1, 3.2 * Math.sin(a))); } const f = cyl(3.1, 3.1, 0.06, m.soil, 36); g.add(at(f, 0, 0.02, 0)); return g; },
+    hearth: m => { const g = grp(); for (let i = 0; i < 9; i++) { const a = i * 0.698, o = box(0.3, 0.26, 0.22, i % 2 ? m.rock : m.grey, 0.05); o.rotation.y = -a; g.add(at(o, 0.52 * Math.cos(a), 0.13, 0.52 * Math.sin(a))); } [0, 1, 2].forEach(i => { const c = cyl(0.06, 0.07, 0.8, m.wood, 7); c.rotation.z = 1.35; c.rotation.y = i * 1.05; g.add(at(c, 0, 0.12 + i * 0.05, 0)); }); g.add(at(cyl(0.02, 0.22, 0.5, m.fire, 7), 0, 0.4, 0)); return g; },
+    hpost: m => grp(cyl(0.11, 0.15, 2.0, m.wood, 9), at(box(0.42, 0.14, 0.2, m.wood, 0.02), 0, 0.97, 0)),
+    hring: m => grp([-1.12, 1.12].map(z => { const c = cyl(0.1, 0.1, 2.56, m.wood2, 9); c.rotation.z = Math.PI / 2; return at(c, 0, 0, z); }), [-1.12, 1.12].map(x => { const c = cyl(0.1, 0.1, 2.56, m.wood2, 9); c.rotation.x = Math.PI / 2; return at(c, x, 0.18, 0); })),
+    rafter: (m, s) => { const g = grp(); for (const a of s.door ? [-0.7, -0.46, 0.46, 0.7] : [-0.62, -0.31, 0, 0.31, 0.62]) { g.add(rod([3.25 * Math.sin(a), 0.12, 3.25 * Math.cos(a)], [0.16 * Math.sin(a), 4.05, 0.16 * Math.cos(a)], 0.075, m.wood2)); } return g; },
+    thatchA: (m, s) => MAKE.thatch(m, s), thatchB: (m, s) => MAKE.thatch(m, s),
+    thatch: (m, s) => { const g = grp(), n = 30, [r0, y0, r1, y1] = s.b; for (let k = 0; k < 3; k++) { const t0 = k / 3, t1 = (k + 1) / 3; for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n, da = Math.abs(a - Math.PI / 2); if (s.door && da < 0.36) continue; const R0 = r0 + (r1 - r0) * t0 + 0.14, R1 = r0 + (r1 - r0) * t1 + 0.02, Y0 = y0 + (y1 - y0) * t0 - 0.05 * (i % 2), Y1 = y0 + (y1 - y0) * t1 + 0.1, w0 = 2 * Math.PI * R0 / n * 0.56, w1 = 2 * Math.PI * R1 / n * 0.56, L = Math.hypot(R0 - R1, Y1 - Y0), o = prism([[-w0, 0], [w0, 0], [w1, L], [-w1, L]], 0.12, i % 3 ? m.straw : m.straw2, 0.02), h = grp(o); o.rotation.x = -Math.atan2(R0 - R1, Y1 - Y0); h.rotation.y = Math.PI / 2 - a; g.add(at(h, R0 * Math.cos(a), Y0, R0 * Math.sin(a))); } } if (s.top) g.add(at(cyl(0.05, 0.5, 0.5, m.straw2, 12), 0, y1 + 0.2, 0)); return g; },
+    agungi: m => { const f = prism([[-0.75, -0.85], [-0.42, -0.85], ...arc(0.42, Math.PI, 0, 10, 0, -0.35), [0.42, -0.85], [0.75, -0.85], [0.75, 0.55], [-0.75, 0.55]], 1.8, m.wall, 0.03); f.rotation.y = 0; return grp(f, at(box(1.7, 0.18, 2.0, m.stone2, 0.03), 0, 0.62, 0), at(box(0.8, 0.9, 0.1, m.soot, 0), 0, -0.4, -0.7), at(cyl(0.03, 0.26, 0.6, m.fire, 7), 0, -0.55, 0.1), at(cyl(0.34, 0.24, 0.26, m.iron, 16), 0, 0.82, 0)); },
+    gorae: m => grp(at(box(0.42, 0.36, 2.0, m.rock, 0.06), 0, -0.27, 0), at(box(0.38, 0.34, 1.9, m.grey, 0.06), 0, 0.08, 0), at(box(0.46, 0.2, 2.0, m.rock, 0.05), 0, 0.35, 0)),
+    gudeul: m => grp(at(box(1.62, 0.17, 0.98, m.slab2, 0.05), 0, 0, 0.52), at(box(1.6, 0.17, 1.0, m.slab2, 0.05), 0.02, 0, -0.52)),
+    jangpan: (m, s) => grp(at(box(s.w, 0.12, 2.14, m.soil, 0.02), 0, 0.06, 0), at(box(s.w - 0.04, 0.05, 2.1, m.paper, 0.01), 0, 0.145, 0), at(box(0.12, 0.34, 2.2, m.wood, 0.01), -s.w / 2, 0.1, 0), at(box(0.12, 0.34, 2.2, m.wood, 0.01), s.w / 2, 0.1, 0)),
+    chimney: m => { const g = grp(at(box(1.1, 0.5, 1.4, m.wall, 0.04), 0, 0.25, 0)); for (let i = 0; i < 5; i++) g.add(at(box(0.86 - i * 0.03, 0.44, 0.86 - i * 0.03, i % 2 ? m.wall : m.stone2, 0.03), 0, 0.72 + i * 0.44, 0)); g.add(at(box(1.1, 0.1, 1.1, m.tile, 0.02), 0, 2.76, 0), at(box(0.5, 0.36, 0.5, m.tile2, 0.03), 0, 2.98, 0), at(box(1.0, 0.1, 1.0, m.tile, 0.02), 0, 3.2, 0)); return g; },
+    drumq: (m, s) => drum(s, 0.95, m.stone2, m), drumt: (m, s) => drum(s, 0.32, m.stone, m),
+    shell: m => { const g = grp(), n = 6, q = Math.PI / 2 / n; for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) { const p0 = k * 0.27, p1 = p0 + 0.262, a = (i + 0.5) * q + Math.PI / 4, R = 2.4, th = 0.46 - k * 0.06, P = (r, p) => [r * Math.cos(p), r * Math.sin(p)], w = f => f * Math.tan(q / 2) * 0.985; const [x0, y0] = P(R, p0), [x1, y1] = P(R, p1), [X0, Y0] = P(R + th, p0), [X1, Y1] = P(R + th, p1); const o = hexa([[x0, y0], [X0, Y0], [X1, Y1], [x1, y1]], w, k % 2 ? m.stone : m.stone2); o.rotation.y = Math.PI / 2 - a; const h = grp(o); g.add(h); } return g; },
+    crown: m => { const g = grp(), n = 24, q = 2 * Math.PI / n; [[1.085, 1.29], [1.29, 1.45]].forEach(([p0, p1], k) => { for (let i = 0; i < n; i++) { const R = 2.4, th = 0.24, P = (r, p) => [r * Math.cos(p), r * Math.sin(p) - 2.1], o = hexa([P(R, p0), P(R + th, p0), P(R + th, p1), P(R, p1)], f => f * Math.tan(q / 2) * 0.99, k ? m.stone : m.stone2); o.rotation.y = i * q; if (k && p1 > 1.4) { } g.add(o); } }); return g; },
+    /* 모양 자물쇠와 전시대에 쓰는 작은 모형 */
+    mTunnel: m => { const hill = prism([[-4.6, 0], [-1.5, 0], ...arc(1.5, Math.PI, 0, 16, 0, 0.6), [1.5, 0], [4.6, 0], [3.4, 2.0], [1.6, 3.5], [-0.8, 3.9], [-3.0, 2.4]], 3.4, m.leaf, 0.1), ring = prism([[-1.9, 0], ...arc(1.9, Math.PI, 0, 18, 0, 0.6), [1.9, 0], [1.5, 0], ...arc(1.5, 0, Math.PI, 18, 0, 0.6), [-1.5, 0]], 0.6, m.stone2, 0.03); return grp(hill, at(ring, 0, 0, 1.6), at(box(2.9, 0.08, 5, m.road, 0.01), 0, 0.02, 1.2), at(box(0.1, 0.02, 4.8, m.line, 0), 0, 0.08, 1.3), at(box(3, 3, 0.1, m.soot, 0), 0, 1.2, -1.6)); },
+    mDam: m => { const w = prism([[-1.2, 0], [0.5, 0], [0.5, 3.2], [0, 3.2]], 7.4, m.grey, 0.04); w.rotation.y = -Math.PI / 2; const g = grp(w, at(box(2.2, 3.9, 3.4, m.rock, 0.3), -4.5, 1.7, -0.2), at(box(2.2, 3.9, 3.4, m.rock, 0.3), 4.5, 1.7, -0.2), at(box(7.4, 2.6, 2.6, m.water, 0), 0, 1.35, -1.7)); [-2, 0, 2].forEach(x => g.add(at(box(0.8, 0.9, 0.2, m.iron, 0.02), x, 2.6, 0.42), at(box(0.7, 2.4, 0.12, m.steel2, 0.02), x, 1.2, 1.15))); g.add(at(box(7.4, 0.5, 2, m.water, 0), 0, 0.1, 2.2)); return g; },
+    mApt: m => { const g = grp(); [-1.7, 1.7].forEach((x, k) => { const h = k ? 5.2 : 4.2; g.add(at(box(2.6, h, 1.5, m.stone, 0.03), x, h / 2, 0)); for (let j = 0; j < h / 0.5 - 1; j++) for (let i = 0; i < 4; i++) g.add(at(box(0.42, 0.26, 0.06, (i * 7 + j * 3) % 5 ? m.iron : m.brass, 0), x - 0.93 + i * 0.62, 0.45 + j * 0.5, 0.76)); }); return g; },
+    mSky: m => { const g = grp(); [[2.2, 2.6], [1.8, 2.4], [1.35, 2.2], [0.85, 1.6]].reduce((y, [w, h], k) => { g.add(at(box(w, h, w, m.glass, 0.02), 0, y + h / 2, 0)); for (let i = 1; i < h / 0.35; i++) g.add(at(box(w + 0.05, 0.05, w + 0.05, m.iron, 0), 0, y + i * 0.35, 0)); [-1, 1].forEach(a => [-1, 1].forEach(b => g.add(at(box(0.12, h, 0.12, m.steel2, 0), a * w / 2, y + h / 2, b * w / 2)))); return y + h; }, 0); g.add(at(cyl(0.03, 0.07, 1.6, m.steel2, 8), 0, 9.5, 0)); return g; },
+    mPort: m => { const g = grp(at(box(7, 0.8, 2.6, m.grey, 0.04), 0, 0.4, -0.9), at(box(7, 0.4, 2.6, m.water, 0), 0, 0.15, 1.7), at(prism([[-2.4, 1], [2.6, 1], [3.2, 1.9], [-2.6, 1.9]].map(([x, y]) => [x, y - 0.75]), 1.2, m.steel, 0.04), 0.1, 0.1, 1.5)); [['steel', -1.4], ['brass', -0.4], ['green', 0.6], ['steel2', 1.6]].forEach(([k, x], i) => g.add(at(box(0.9, 0.5 + (i % 2) * 0.45, 0.8, m[k], 0.02), x + 0.1, 1.45 + (i % 2) * 0.2, 1.5))); [-1.9, 1.9].forEach(x => { g.add(at(box(0.14, 3, 0.14, m.brass, 0), x - 0.5, 2.2, -0.9), at(box(0.14, 3, 0.14, m.brass, 0), x + 0.5, 2.2, -0.9), at(box(0.2, 0.2, 4.2, m.brass, 0), x, 3.7, 0.2), at(box(1.2, 0.2, 0.2, m.brass, 0), x, 3.7, -0.9)); }); return g; },
     abut: m => box(1.7, 1.2, 1.7, m.grey, 0.05),
     center: (m, s) => { const g = grp(prism([...arc(s.r, 0, Math.PI, 24)], 1.2, m.wood2, 0.01)); if (s.legs) g.add(at(box(0.22, s.legs, 0.22, m.wood), -1.2, -s.legs / 2, 0), at(box(0.22, s.legs, 0.22, m.wood), 1.2, -s.legs / 2, 0)); return g; }
   };
@@ -159,7 +196,7 @@
     const p = slot.p.slice(); if (slot.edge) p[0] += slot.edge * (type === 'thickw' ? 0.7 : 0.3);
     return { p, r: slot.r || [0, 0, 0], sx: slot.flip ? slot.flip : 1 };
   }
-  const BASE_H = { roof: 1, gongpo: 0.6, minigong: 0.6, gable: 2, round: 1.4, pointed: 1.8, flying: 0.2, anchor: 0.3 };
+  const BASE_H = { foot: 0.3, rcslab: 0.2, hearth: 0.25, thatch: 0, chimney: 1.6, jangpan: 0.1, roof: 1, gongpo: 0.6, minigong: 0.6, gable: 2, round: 1.4, pointed: 1.8, flying: 0.2, anchor: 0.3 };
   function anchorOf(slot, type) { if (slot.at) return slot.at; const q = pose(slot, type).p; q[1] += type === 'tower' || type === 'buttress' ? slot.s.h / 2 : BASE_H[type] || 0; if (type === 'flying') q[0] -= slot.flip * 1.1; return q; }
 
   /* 여러 조각을 재질별로 한 덩어리로 합쳐 가볍게 그려요 */

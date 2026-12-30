@@ -89,7 +89,7 @@
   /* ───────── 연습. 기둥과 보 ───────── */
   const under = (p, d) => xsOf(p, 'p').filter(x => Math.abs(x - d) <= 4.8);   /* 보 아래에 있는 기둥 */
   add({
-    id: 'beam', ch: 0, no: '연습', name: '기둥과 보', ask: '보를 튼튼하게 받치세요', goal: 6, limit: 5, set: 'wood',
+    id: 'beam', ch: 0, no: '연습', name: '기둥과 보', ask: '기둥을 세우고 보를 얹으세요', goal: 6, limit: 5, set: 'wood',
     cam: { t: [0, 1.7, 0], d: 13 }, tray: [['pillar', 4], ['beam', 1]],
     slots: [], rails: [{ k: 'p', types: ['pillar'], y: 1.2, span: [[-6, 6]], gap: 0.7, hint: '기둥끼리 너무 붙었어요' },
       { k: 'd', types: ['beam'], y: 2.6, span: [[-2, 2]], gap: 99, o: { flex: true }, need: (p, x) => { const a = under(p, x); return a.some(v => v < x) && a.some(v => v > x); }, hint: '양쪽에서 받쳐야 해요' }],
@@ -114,7 +114,7 @@
     return o;
   })();
   add({
-    id: 'arch', ch: 1, no: '1-1', name: '반원 아치', ask: '돌로 아치를 쌓으세요', limit: 8, set: 'stone',
+    id: 'arch', ch: 1, no: '1-1', name: '반원 아치', ask: '쐐기 모양 돌로 반원을 만드세요', limit: 8, set: 'stone',
     cam: { t: [0, 2.6, 0], d: 13 }, tray: [['wedge', 7], ['block', 4], ['slab', 1]],
     env: [{ t: 'abut', p: [-2.6, 0.6, 0], id: 'e1' }, { t: 'abut', p: [2.6, 0.6, 0], id: 'e2' }, { t: 'center', p: [0, 1.2, 0], s: { r: 1.76 }, frame: true }],
     slots: [...stoneSlots, S('deck', 'slab', [0, 1.2 + 2.7 * Math.cos(Math.PI / 14) + 0.15, 0], { need: p => p.s2 && p.s4, hint: '돌을 더 쌓아야 해요' })],
@@ -160,7 +160,7 @@
   const tops = p => p.wL2 && p.wR2;
   const wallWeak = (r, extra) => (r.both ? ['L', 'R'] : [r.side]).flatMap(s => [0, 1, 2].map(i => 'w' + s + i)).concat(extra || []);
   add({
-    id: 'roman', ch: 2, no: '2-1', name: '로마네스크 성당', ask: '둥근 천장을 벽으로 받치세요', limit: 10, set: 'stone',
+    id: 'roman', ch: 2, no: '2-1', name: '로마네스크 성당', ask: '둥근 천장과 두꺼운 벽을 쌓으세요', limit: 10, set: 'stone',
     cam: { t: [0, 4.0, 0], d: 17.5 }, tray: [['thinw', 6], ['thickw', 6], ['vault', 3], ['gable', 1]],
     env: [{ t: 'center', p: [0, 3.9, 0], s: { r: 1.96, legs: 3.9 }, frame: true }],
     slots: [...walls(2, 1.3),
@@ -190,7 +190,7 @@
   };
   const shareOf = (p, sd) => p['hi' + sd] ? 0.86 : p['lo' + sd] ? 0.45 : 0;
   add({
-    id: 'gothic', ch: 2, no: '2-2', name: '고딕 성당', ask: '얇고 높은 벽으로 버티세요', limit: 12, set: 'stone',
+    id: 'gothic', ch: 2, no: '2-2', name: '고딕 성당', ask: '뾰족한 천장과 플라잉 버트레스를 만드세요', limit: 12, set: 'stone',
     cam: { t: [0, 5, 0], d: 22 }, tray: [['thinw', 6], ['round', 1], ['pointed', 1], ['gable', 1], ['buttress', 2], ['flying', 2]],
     slots: gothicSlots(1.8, 1.6, { w: 5, cut: 0, h: 4.4, pointed: 1.8 }, ['round', 'pointed']).map(s => { if (s.id[0] === 'w') s.types = ['thinw']; return s; }),
     main: 'deck', mainMsg: '지붕을 올려 주세요', loadAt: stack(9.2, 3),
@@ -218,7 +218,7 @@
   const lv = p => [0, 1, 2, 3].find(k => p['roof' + k]) ?? -1;
   const bracketPath = (cols, k) => cols.flatMap(x => [-1, 1].map(s => ({ k: 'push', pts: [[x, lvY(k) + 0.25, s * 2], [x, lvY(k) - 0.05, s * 1.3], [x, T0 + 0.5, s * 0.35], [x, T0, 0], [x, 0, 0]] })));
   add({
-    id: 'jusimpo', ch: 3, no: '3-1', name: '주심포', ask: '기둥 위에 쌓아 처마를 받치세요', limit: 7, set: 'han',
+    id: 'jusimpo', ch: 3, no: '3-1', name: '주심포', ask: '기둥 위에만 공포를 쌓으세요', limit: 7, set: 'han',
     cam: { t: [0, 2.3, 0], d: 13, yaw: 0.75, pitch: 0.16 }, tray: [['dugong', 2], ['armS', 2], ['armL', 2], ['roof', 1]],
     env: [{ t: 'hcol', p: [-2, 0, 0], id: 'e1' }, { t: 'hcol', p: [2, 0, 0], id: 'e2' }, { t: 'tie', p: [0, 1.85, 0], s: { w: 4 } }],
     slots: [...tiers([-2, 2], ['dugong', ['armS', 'armL'], ['armS', 'armL']]), ...roofSlots([-2, 2], 3, { w: 6.4 })],
@@ -238,7 +238,7 @@
   const gongRail = types => ({ k: 'g', types, y: 2.5, span: [[-4.4, 4.4]], gap: 0.8, need: p => !p.deck, base: () => true, hint: '서로 겹치지 않게 놓아요' });
   const trib = xs => { const a = [...xs].sort((m, n) => m - n); return a.map((x, i) => ({ x, t: (i ? (x - a[i - 1]) / 2 : x + 4.5) + (i < a.length - 1 ? (a[i + 1] - x) / 2 : 4.5 - x) })); };
   add({
-    id: 'dapo', ch: 3, no: '3-2', name: '다포', ask: '무거운 지붕을 나누어 받치세요', limit: 8, set: 'han',
+    id: 'dapo', ch: 3, no: '3-2', name: '다포', ask: '기둥 사이에도 공포를 놓으세요', limit: 8, set: 'han',
     cam: { t: [0, 2.6, 0], d: 16, yaw: 0.5, pitch: 0.14 }, tray: [['gongpo', 8], ['roof', 1]],
     env: [-4, 0, 4].map((x, i) => ({ t: 'hcol', p: [x, 0, 0], id: 'e' + i })).concat({ t: 'plate', p: [0, 2.35, 0], s: { w: 9.4 } }),
     rails: [gongRail(['gongpo'])], slots: [S('deck', 'roof', [0, 3.75, 0], { s: { w: 10.4, big: true }, need: p => xsOf(p, 'g').some(x => x <= -3) && xsOf(p, 'g').some(x => x >= 3), hint: '양쪽 끝을 먼저 받쳐요' })],
@@ -253,7 +253,7 @@
     idea: '공포가 기둥 사이에도 있어요', real: ['경복궁 근정전', '조선 시대 다포 양식 건물이에요']
   });
   add({
-    id: 'ikgong', ch: 3, no: '3-3', name: '익공', ask: '새 날개 부재로 서원을 지으세요', goal: 6, limit: 7, set: 'han',
+    id: 'ikgong', ch: 3, no: '3-3', name: '익공', ask: '새 날개 모양 부재를 끼우세요', goal: 6, limit: 7, set: 'han',
     cam: { t: [0, 2.1, 0], d: 13.5, yaw: 0.7, pitch: 0.16 }, tray: [['dugong', 3], ['wing', 3], ['armS', 3], ['roof', 1]],
     env: [-3, 0, 3].map((x, i) => ({ t: 'hcol', p: [x, 0, 0], id: 'e' + i })).concat({ t: 'tie', p: [0, 1.85, 0], s: { w: 6 } }),
     slots: [...tiers([-3, 0, 3], ['dugong', ['wing', 'armS']]), ...roofSlots([-3, 0, 3], 2, { w: 8 })],
@@ -286,7 +286,7 @@
     paths: p => xsOf(p, 'u').map(x => ({ k: 'push', pts: [[0, 2.55, 0], [x * 0.9, 2.5, 0], [x, 2.2, 0], [x, 0, 0]] }))
   };
   const simpleGood = { 'q-2.5': 'pierb', 'u-2.5': 'pierb', 'q2.5': 'pierb', 'u2.5': 'pierb', deck: 'bdeck' };
-  add({ ...simple, id: 'rahmen', no: '4-1', name: '단순교와 라멘교', ask: '가운데 기둥 없이 버티세요', good: { ...simpleGood, 'j-2.5': 'joint', 'j2.5': 'joint' }, alt: simpleGood, altName: '이음 빼기',
+  add({ ...simple, id: 'rahmen', no: '4-1', name: '단순교와 라멘교', ask: '기둥과 상판을 한 몸으로 이으세요', good: { ...simpleGood, 'j-2.5': 'joint', 'j2.5': 'joint' }, alt: simpleGood, altName: '이음 빼기',
     say: [[['q-2.5', 'u-2.5', 'q2.5', 'u2.5'], '기둥을 세워요'], [['deck'], '상판을 얹어요'], [['j-2.5', 'j2.5'], '기둥과 상판을 하나로 이어요']], idea: '하나로 이으면 덜 휘어요', real: ['라멘교', '상판과 기둥을 하나로 이은 다리예요'] });
   add({ ...simple, id: 'simple', lessonOnly: true, goal: 4, no: '', name: '단순교', ask: '상판을 얹으세요', good: simpleGood, alt: { deck: 'bdeck' }, altName: '기둥 빼기',
     say: [[['q-2.5', 'u-2.5', 'q2.5', 'u2.5'], '기둥을 세워요'], [['deck'], '상판을 얹기만 해요']], idea: '얹기만 해서 만들기 쉬워요', real: ['단순교', '기둥 위에 상판을 얹은 가장 단순한 다리예요'] });
@@ -305,7 +305,7 @@
     return { on, mom: Math.max(...cases.map(c => c.mom)), force: on.map((_, i) => cases.map(c => c.force[i]).reduce((a, v) => Math.abs(v) > Math.abs(a) ? v : a, 0)) };
   };
   add({
-    id: 'truss', ch: 4, allFall: true, no: '4-2', pick: '트러스교', name: '트러스교', ask: '막대로 상판을 받치세요', limit: 11, set: 'river',
+    id: 'truss', ch: 4, allFall: true, no: '4-2', pick: '트러스교', name: '트러스교', ask: '막대를 삼각형으로 이으세요', limit: 11, set: 'river',
     cam: { t: [0, 2.6, 0], d: 13.5 }, tray: [['barH', 2], ['barV', 3], ['barD', 6]],
     env: [{ t: 'bank', p: [-5.8, 0, 0], s: { w: 3, h: 2.3 } }, { t: 'bank', p: [5.8, 0, 0], s: { w: 3, h: 2.3 } }, { t: 'sdeck', p: [0, 2.5, 0], s: { w: 8.9 }, id: 'deck', flex: true }],
     slots: TM.map(m => S(mId(m), m[0], mid(m[1], m[2]), { at: grab(m), r: [0, 0, Math.atan2(TN[m[2]][1] - TN[m[1]][1], TN[m[2]][0] - TN[m[1]][0])], hint: '상판이나 다른 막대에 이어요',
@@ -360,7 +360,7 @@
     paths: p => HX.filter(x => p['h' + x]).map(x => ({ k: 'pull', pts: [[x, 2.3, 1], [x, cabY(x), 1]] })).concat(p.cable ? [-1, 1].flatMap(s => [{ k: 'pull', pts: range(0, 3, 0.5).map(x => [s * x, cabY(x), 1]).concat([[s * SC.ax, SC.ay, 1]]) }, { k: 'push', pts: [[s * 3, 4.8, 1], [s * 3, 0, 1]] }]) : []),
     good: { l0: 'tower', m0: 'tower', l1: 'tower', m1: 'tower', an0: 'anchor', an1: 'anchor', cable: 'cable', 'h-2': 'hanger', 'h-1': 'hanger', h0: 'hanger', h1: 'hanger', h2: 'hanger' },
     alt: { l0: 'tower', m0: 'tower', l1: 'tower', m1: 'tower', cable: 'cable', 'h-2': 'hanger', 'h-1': 'hanger', h0: 'hanger', h1: 'hanger', h2: 'hanger' }, altName: '땅에 묶지 않기',
-    say: [[['l0', 'l1', 'm0', 'm1'], '주탑을 세워요'], [['an0', 'an1'], '땅에 묶을 곳을 만들어요'], [['cable'], '주케이블을 걸어요'], [['h-2', 'h-1', 'h0', 'h1', 'h2'], '줄로 상판을 매달아요']],
+    say: [[['l0', 'l1', 'm0', 'm1'], '주탑을 세워요'], [['an0', 'an1'], '케이블 끝을 묶을 앵커를 놓아요'], [['cable'], '주케이블을 걸어요'], [['h-2', 'h-1', 'h0', 'h1', 'h2'], '행어 케이블로 상판을 매달아요']],
     idea: '큰 케이블에 상판을 매달아요', real: ['현수교', '주케이블에 상판을 매단 긴 다리예요']
   });
   const CX = [1.5, 3, 4.5], CY = { 1.5: 4.3, 3: 4.9, 4.5: 5.4 };
@@ -382,6 +382,93 @@
     good: { c0: 'tower', c1: 'tower', c2: 'tower', 'y-1.5': 'stay', 'y1.5': 'stay', 'y-3': 'stay', y3: 'stay', 'y-4.5': 'stay', 'y4.5': 'stay' }, alt: { c0: 'tower', c1: 'tower', c2: 'tower', 'y-1.5': 'stay', 'y-3': 'stay', 'y-4.5': 'stay' }, altName: '한쪽 케이블 빼기',
     say: [[['c0', 'c1', 'c2'], '주탑을 세워요'], [['y-1.5', 'y1.5'], '양쪽을 똑같이 당겨요'], [['y-3', 'y3'], '더 멀리 당겨요'], [['y-4.5', 'y4.5'], '끝까지 당겨요']],
     idea: '주탑에서 상판을 바로 당겨요', real: ['사장교', '주탑과 상판을 케이블로 바로 이은 다리예요']
+  });
+
+  /* ───────── 뼈대. 철근 콘크리트와 철골 ───────── */
+  const two = f => [0, 1].flatMap(f);
+  add({
+    id: 'rc', ch: 0, no: '1-2', name: '철근 콘크리트', ask: '철근을 세우고 콘크리트를 부으세요', limit: 9, set: 'wood',
+    cam: { t: [0, 1.9, 0], d: 14, yaw: 0.36 }, tray: [['foot', 2], ['rebar', 2], ['form', 2], ['pour', 2], ['rcslab', 1]],
+    slots: [...two(i => { const x = i ? 2.2 : -2.2; return [S('f' + i, 'foot', [x, 0, 0]),
+      S('r' + i, 'rebar', [x, 1.9, 0], { need: p => p['f' + i] && !p['m' + i], base: p => !!p['f' + i], hint: '기초 위에, 거푸집보다 먼저 세워요' }),
+      S('m' + i, 'form', [x, 1.79, 0], { need: p => p['f' + i], hint: '기초를 먼저 놓아요' }), S('c' + i, 'pour', [x, 1.79, 0], { need: p => p['m' + i], hint: '거푸집이 있어야 부을 수 있어요' })]; }),
+      S('deck', 'rcslab', [0, 3.36, 0], { s: { w: 6.6 }, need: p => p.c0 && p.c1, hint: '기둥 두 개를 먼저 만들어요' })],
+    main: 'deck', mainMsg: '바닥판을 올려 주세요', loadAt: row(3.71, 0.9),
+    eval(p) { const no = [0, 1].filter(i => !p['r' + i]); return no.length ? { cap: no.length > 1 ? 2 : 4, weak: no.map(i => 'c' + i), mode: 'drop', why: '속에 철근이 없어 기둥이 갈라졌어요.' } : { cap: 11, weak: ['c0', 'c1'], mode: 'drop', why: '무게가 한계를 넘었어요.' }; },
+    paths: () => [-2.2, 2.2].map(x => ({ k: 'push', pts: [[x * 0.4, 3.5, 0.4], [x * 0.9, 3.4, 0.4], [x, 2.9, 0.4], [x, 0, 0.4]] })),
+    good: { f0: 'foot', f1: 'foot', r0: 'rebar', r1: 'rebar', m0: 'form', m1: 'form', c0: 'pour', c1: 'pour', deck: 'rcslab' }, alt: { f0: 'foot', f1: 'foot', m0: 'form', m1: 'form', c0: 'pour', c1: 'pour', deck: 'rcslab' }, altName: '철근 빼기',
+    say: [[['f0', 'f1'], '기초를 놓아요'], [['r0', 'r1'], '철근 뼈대를 세워요'], [['m0', 'm1'], '거푸집으로 감싸요'], [['c0', 'c1'], '콘크리트를 부어 굳혀요'], [['deck'], '바닥판을 올려요']],
+    idea: '콘크리트 속에 철근 뼈대가 들어 있어요', real: ['철근 콘크리트 구조', '아파트와 학교를 이렇게 지어요']
+  });
+  const FX = [-3.06, 0, 3.06];
+  add({
+    id: 'frame', ch: 0, no: '1-3', name: '철골 구조', ask: '철골 뼈대를 짜고 빗막대로 묶으세요', limit: 13, set: 'wood',
+    cam: { t: [0, 2.3, 0], d: 15.5, yaw: 0.34 }, tray: [['scol', 6], ['sbeam', 4], ['brace', 4]],
+    slots: [0, 1].flatMap(k => [...FX.map((x, i) => S('c' + i + k, 'scol', [x, 1.1 + 2.2 * k, 0], { need: p => !k || p['c' + i + '0'], hint: '아래층 기둥부터 세워요' })),
+      ...FX.slice(1).map((x, j) => S('b' + j + k, 'sbeam', [x - 1.53, 2.0 + 2.2 * k, 0], { need: p => p['c' + j + k] && p['c' + (j + 1) + k], hint: '양쪽 기둥이 먼저예요' })),
+      ...FX.slice(1).map((x, j) => S('x' + j + k, 'brace', [x - 1.53, 0.95 + 2.2 * k, 0], { need: p => p['b' + j + k], hint: '기둥과 보로 네모를 먼저 만들어요' }))]),
+    main: p => !!(p.b01 && p.b11), mainMsg: '위층 보까지 올려 주세요', loadAt: row(4.41, 1.1),
+    eval(p) {
+      const n = [0, 1].map(k => +!!p['x0' + k] + +!!p['x1' + k]), w = [0, 1].filter(k => !n[k]);
+      return { cap: w.length > 1 ? 3 : w.length ? 5 : 10, weak: (w.length ? w : [0]).flatMap(k => ['c0', 'c1', 'c2', 'b0', 'b1'].map(q => q + k)), mode: 'sway', y0: w[0] === 1 && w.length === 1 ? 2.2 : 0, H: 4.4, why: w.length ? '빗막대가 없는 층의 네모가 옆으로 찌그러졌어요.' : '무게가 한계를 넘었어요.' };
+    },
+    paths: p => FX.map(x => ({ k: 'push', pts: [[x, 4.3, 0.4], [x, 0, 0.4]] })).concat([0, 1].flatMap(k => [0, 1].filter(j => p['x' + j + k]).map(j => ({ k: 'pull', pts: [[FX[j] + 0.2, 0.05 + 2.2 * k, 0.4], [FX[j + 1] - 0.2, 1.85 + 2.2 * k, 0.4]] })))),
+    good: { c00: 'scol', c10: 'scol', c20: 'scol', b00: 'sbeam', b10: 'sbeam', x00: 'brace', c01: 'scol', c11: 'scol', c21: 'scol', b01: 'sbeam', b11: 'sbeam', x11: 'brace' },
+    alt: { c00: 'scol', c10: 'scol', c20: 'scol', b00: 'sbeam', b10: 'sbeam', c01: 'scol', c11: 'scol', c21: 'scol', b01: 'sbeam', b11: 'sbeam' }, altName: '빗막대 빼기',
+    say: [[['c00', 'c10', 'c20'], '철골 기둥을 세워요'], [['b00', 'b10'], '보로 이어 네모를 만들어요'], [['x00'], '빗막대로 삼각형을 만들어요'], [['c01', 'c11', 'c21'], '한 층 더 올려요'], [['b01', 'b11'], '위층 보를 이어요'], [['x11'], '위층도 빗막대로 묶어요']],
+    idea: '네모 뼈대에 빗막대를 대면 삼각형이 생겨요', real: ['철골 구조와 내진 설계', '빗막대는 지진에 흔들릴 때 뼈대를 잡아 줘요']
+  });
+
+  /* ───────── 옛집. 움집과 온돌 ───────── */
+  const Q90 = Math.PI / 2, QA = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+  add({
+    id: 'hut', ch: 6, no: '2-1', name: '움집', ask: '움집을 지어 몸을 숨기세요', limit: 12, set: 'wood',
+    cam: { t: [0, 1.7, 0], d: 15, yaw: 0.5, pitch: 0.3 }, tray: [['hearth', 1], ['hpost', 4], ['hring', 1], ['rafter', 4], ['thatchA', 1], ['thatchB', 1]],
+    env: [{ t: 'pit', p: [0, 0, 0] }],
+    slots: [S('h', 'hearth', [0, 0.05, 0], { need: p => !p.ta, base: () => true, hint: '지붕을 덮기 전에 놓아요' }), ...[[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b], i) => S('p' + i, 'hpost', [a * 1.12, 1.0, b * 1.12], { need: p => !p.ta, base: () => true })),
+      S('g', 'hring', [0, 2.06, 0], { need: p => p.p0 && p.p1 && p.p2 && p.p3, hint: '기둥 네 개가 먼저예요' }),
+      ...QA.map(([a, b], i) => S('r' + i, 'rafter', [0, 0, 0], { r: [0, i * Q90, 0], s: { door: i === 0 }, at: [a * 2.3, 1.3, b * 2.3], need: p => !p.ta, base: () => true, hint: '지붕을 덮기 전에 세워요' })),
+      S('ta', 'thatchA', [0, 0, 0], { s: { b: [3.36, 0.1, 1.76, 2.15], door: 1 }, at: [0, 1.1, 2.4], need: p => p.r0 && p.r1 && p.r2 && p.r3, hint: '서까래를 빙 둘러 세워요' }), S('tb', 'thatchB', [0, 0, 0], { s: { b: [1.78, 2.12, 0.26, 4.02], top: 1 }, at: [0, 3.0, 0.8], need: p => p.ta, hint: '아래쪽부터 덮어요' })],
+    main: 'tb', mainMsg: '이엉을 끝까지 덮어 주세요', loadAt: i => { const r = [1.5, 1.9, 2.3][i % 3], a = 0.4 + (i * 2.4) % 2.4; return [r * Math.cos(a), 0.36 + (3.5 - r) / 0.786, r * Math.sin(a)]; },
+    eval(p) {
+      if (!p.g) return { cap: 2, weak: ['r0', 'r1', 'r2', 'r3'], mode: 'drop', why: '기둥과 도리가 없어 서까래가 주저앉았어요.' };
+      if (!p.h) return { cap: 6, weak: ['ta'], mode: 'drop', why: '한가운데 화덕이 빠져 움집이 아니에요.' };
+      return { cap: 10, weak: ['r0', 'r1', 'r2', 'r3'], mode: 'drop', why: '무게가 한계를 넘었어요.' };
+    },
+    paths: () => [0.5, 1.8, 3.4, 4.6, 5.8].map(a => ({ k: 'push', pts: [[0.2 * Math.cos(a), 4, 0.2 * Math.sin(a)], [3.4 * Math.cos(a), 0, 3.4 * Math.sin(a)]] })),
+    good: { h: 'hearth', p0: 'hpost', p1: 'hpost', p2: 'hpost', p3: 'hpost', g: 'hring', r0: 'rafter', r1: 'rafter', r2: 'rafter', r3: 'rafter', ta: 'thatchA', tb: 'thatchB' }, alt: { h: 'hearth', r0: 'rafter', r1: 'rafter', r2: 'rafter', r3: 'rafter', ta: 'thatchA', tb: 'thatchB' }, altName: '기둥 빼기',
+    say: [[['h'], '땅을 파고 가운데에 화덕을 놓아요'], [['p0', 'p1', 'p2', 'p3'], '기둥 네 개를 세워요'], [['g'], '기둥 위를 도리로 이어요'], [['r0', 'r1', 'r2', 'r3'], '서까래를 빙 둘러 세워요'], [['ta', 'tb'], '이엉을 덮어요']],
+    idea: '땅을 파고 서까래를 둥글게 세워 이엉을 덮었어요', real: ['신석기 시대 움집', '한곳에 머물러 살면서 지은 집이에요']
+  });
+  const GX = [-2.55, -0.85, 0.85, 2.55];
+  add({
+    id: 'ondol', ch: 6, no: '2-2', name: '온돌', ask: '불길이 지나갈 온돌을 놓으세요', limit: 10, set: 'han',
+    cam: { t: [0, 1.0, 0], d: 13, yaw: 0.36, pitch: 0.24 }, tray: [['agungi', 1], ['gorae', 4], ['gudeul', 3], ['jangpan', 1], ['chimney', 1]],
+    slots: [S('a', 'agungi', [-3.95, 0.85, 0]), ...GX.map((x, i) => S('s' + i, 'gorae', [x, 0.45, 0])), ...[0, 1, 2].map(i => S('g' + i, 'gudeul', [GX[i] + 0.85, 0.985, 0], { need: p => p['s' + i] && p['s' + (i + 1)], hint: '양쪽에 고임돌이 있어야 해요' })),
+      S('deck', 'jangpan', [0, 1.07, 0], { s: { w: 5.3 }, need: p => p.g0 && p.g1 && p.g2, hint: '구들장을 빈틈없이 깔아요' }), S('z', 'chimney', [3.9, 0, 0])],
+    main: 'deck', mainMsg: '방바닥을 덮어 주세요', loadAt: row(1.24, 0.85),
+    eval(p) {
+      if (!p.a || !p.z) return { cap: 4, weak: ['g0', 'g1', 'g2', 'deck'], mode: 'drop', why: p.a ? '굴뚝이 없어 연기가 방으로 들어왔어요.' : '아궁이가 없어 불을 땔 수 없어요.' };
+      return { cap: 10, weak: ['g1', 'deck'], mode: 'drop', why: '무게가 한계를 넘었어요.' };
+    },
+    flow: '더운 공기', nook: [1.6, 0, 2.1], paths: () => [-0.55, 0.55].map(z => ({ k: 'pull', pts: [[-4.9, 0.35, z], [-3.6, 0.4, z], [-1.7, 0.72, z], [0, 0.66, z], [1.7, 0.72, z], [3.3, 0.5, z * 0.4], [3.9, 1.0, 0], [3.9, 3.6, 0]] })),
+    good: { a: 'agungi', s0: 'gorae', s1: 'gorae', s2: 'gorae', s3: 'gorae', g0: 'gudeul', g1: 'gudeul', g2: 'gudeul', deck: 'jangpan', z: 'chimney' }, alt: { a: 'agungi', s0: 'gorae', s1: 'gorae', s2: 'gorae', s3: 'gorae', g0: 'gudeul', g1: 'gudeul', g2: 'gudeul', deck: 'jangpan' }, altName: '굴뚝 빼기',
+    say: [[['a'], '불을 때는 아궁이를 만들어요'], [['s0', 's1', 's2', 's3'], '고임돌로 불길을 내요'], [['g0', 'g1', 'g2'], '구들장을 깔아요'], [['deck'], '흙을 바르고 장판을 깔아요'], [['z'], '연기가 나갈 굴뚝을 세워요']],
+    idea: '아궁이의 더운 공기가 구들장 밑을 지나 굴뚝으로 나가요', real: ['온돌', '방바닥 전체를 데우는 우리나라 난방이에요']
+  });
+
+  /* ───────── 돔 ───────── */
+  add({
+    id: 'dome', ch: 1, no: '3-3', name: '돔', ask: '둥근 벽 위에 돔을 올리세요', limit: 9, set: 'stone',
+    cam: { t: [0, 2.3, 0], d: 15, yaw: 0.42, pitch: 0.3 }, tray: [['drumq', 4], ['drumt', 4], ['shell', 4], ['crown', 1]],
+    slots: [...QA.map(([a, b], i) => S('d' + i, ['drumq', 'drumt'], [0, 0, 0], { r: [0, i * Q90, 0], s: { door: i % 2 === 0 }, at: [a * 2.8, 1.2, b * 2.8] })), ...QA.map(([a, b], i) => S('s' + i, 'shell', [0, 2.4, 0], { r: [0, i * Q90, 0], at: [a * 2.1, 3.6, b * 2.1], need: p => p['d' + i], hint: '둥근 벽을 먼저 쌓아요' })),
+      S('deck', 'crown', [0, 4.5, 0], { need: p => p.s0 && p.s1 && p.s2 && p.s3, hint: '돔을 한 바퀴 이어요' })],
+    main: 'deck', mainMsg: '꼭대기까지 올려 주세요', loadAt: i => { const r = [1.7, 2.1, 2.4][i % 3], a = 0.5 + (i * 2.4) % 2.2; return [r * Math.cos(a), 2.55 + Math.sqrt(Math.max(0.1, 2.75 ** 2 - r * r)), r * Math.sin(a)]; },
+    eval(p) { const t = [0, 1, 2, 3].filter(i => p['d' + i] === 'drumt'); return { cap: t.length > 1 ? 2 : t.length ? 4 : 11, weak: t.length ? t.map(i => 'd' + i) : ['deck', 's0'], mode: 'drop', why: t.length ? '돔이 사방으로 밀어 얇은 벽이 벌어졌어요.' : '무게가 한계를 넘었어요.' }; },
+    paths: () => [0.3, 1.2, 2.0, 2.9].map(a => ({ k: 'push', pts: [[0.9, 5.0], [1.7, 4.45], [2.35, 3.5], [2.65, 2.4], [2.8, 0]].map(([r, y]) => [r * Math.cos(a), y, r * Math.sin(a)]) })),
+    good: { d0: 'drumq', d1: 'drumq', d2: 'drumq', d3: 'drumq', s0: 'shell', s1: 'shell', s2: 'shell', s3: 'shell', deck: 'crown' }, alt: { d0: 'drumt', d1: 'drumt', d2: 'drumt', d3: 'drumt', s0: 'shell', s1: 'shell', s2: 'shell', s3: 'shell', deck: 'crown' }, altName: '벽을 얇게',
+    say: [[['d0', 'd1', 'd2', 'd3'], '두꺼운 벽을 둥글게 쌓아요'], [['s0', 's1', 's2', 's3'], '돌을 안쪽으로 기울여 올려요'], [['deck'], '꼭대기에 둥근 창을 남겨요']],
+    idea: '아치를 한 바퀴 돌린 둥근 지붕이에요', real: ['로마 판테온', '꼭대기의 둥근 창으로 빛이 들어와요']
   });
 
   /* ───────── 종합. 자유 건축 ───────── */
@@ -426,6 +513,34 @@
     paths: p => xsOf(p, 'g').map(x => ({ k: 'push', pts: [[x, 4.0, 1.9], [x, 3.4, 1], [x, 2.6, 0], [x, 2.35, 0], [Math.round(x / 4) * 4, 2.2, 0], [Math.round(x / 4) * 4, 0, 0]] }))
   });
 
+  /* ───────── 모양 ───────── q 특징이 되는 부재 찾기, key 정답, tags 이름표, idea 모양 한 줄 */
+  const re = x => (id, t) => x.test(id), off = id => { const x = +id.slice(1); return id[0] === 'g' && Math.min(...[-4, 0, 4].map(c => Math.abs(x - c))) > 0.6; };
+  const SHAPE = {
+    beam: ['가로로 누운 보를 누르세요', re(/^d/), [['p', '기둥'], ['d', '보']], '세로로 선 기둥이 가로로 누운 보를 받쳐요'],
+    rc: ['콘크리트를 부을 틀, 거푸집을 누르세요', re(/^m/), [['c1', '콘크리트'], ['r1', '철근'], ['f0', '기초']]],
+    frame: ['비스듬한 빗막대를 누르세요', re(/^x/), [['c01', '기둥'], ['b1', '보'], ['x', '빗막대']]],
+    hut: ['지붕을 덮은 이엉을 누르세요', re(/^t/), [['tb', '이엉'], ['r1', '서까래'], ['h', '화덕']]],
+    ondol: ['돌판, 구들장을 누르세요', re(/^g/), [['a', '아궁이'], ['g1', '구들장'], ['z', '굴뚝']]],
+    arch: ['꼭대기에 끼운 쐐기돌을 누르세요', re(/^s3$/), [['s3', '쐐기돌'], ['deck', '상판']], '쐐기 모양 돌이 맞물려 반원을 이뤄요'],
+    aqueduct: ['반원 모양 아치를 누르세요', re(/^v/), [['v1', '아치'], ['deck', '물길'], ['b0', '기둥']], '똑같은 아치를 옆으로 줄지어 이은 모양이에요'],
+    dome: ['둥근 지붕, 돔을 누르세요', re(/^(s\d|deck)/), [['deck', '둥근 창'], ['s1', '돔'], ['d1', '두꺼운 벽']]],
+    roman: ['굵고 두꺼운 벽을 누르세요', re(/^w/), [['c1', '반원 천장'], ['wL1', '두꺼운 벽']], '반원 모양 천장을 두꺼운 벽이 받쳐요'],
+    gothic: ['플라잉 버트레스를 누르세요', re(/^(hi|lo)/), [['ceil', '뾰족 아치'], ['hiR', '플라잉 버트레스'], ['loR', '플라잉 버트레스'], ['wL1', '얇고 높은 벽']], '아치가 뾰족하고, 벽을 밖에서 받쳐요'],
+    jusimpo: ['기둥 위의 공포를 누르세요', re(/^t/), [['t11', '공포'], ['roof', '지붕']], '공포가 기둥 위에만 있어요'],
+    dapo: ['기둥 사이에 놓인 공포를 누르세요', off, [['g', '공포']], '공포가 기둥 사이에도 있어요'],
+    ikgong: ['새 날개 모양 부재를 누르세요', re(/^t.1/), [['t21', '익공']], '새 날개 모양 부재가 기둥 위에 있어요'],
+    rahmen: ['한 몸으로 이은 곳을 누르세요', re(/^j/), [['j', '한 몸으로 이음'], ['deck', '상판'], ['q', '기둥']], '기둥과 상판이 한 몸으로 이어진 모양이에요'],
+    simple: ['', re(/^deck/), [['deck', '상판'], ['u', '기둥']], '기둥 위에 상판을 얹기만 한 모양이에요'],
+    truss: ['비스듬한 빗막대를 누르세요', (id, t) => t === 'barD', [['L2TL', '삼각형 뼈대'], ['deck', '상판']], '곧은 막대를 삼각형으로 이은 모양이에요'],
+    archbridge: ['상판을 받치는 아치를 누르세요', re(/^g/), [['g1', '아치'], ['deck', '상판'], ['k3.1', '세로 받침']], '둥근 아치가 상판을 아래에서 받쳐요'],
+    suspension: ['굽은 주케이블을 누르세요', re(/^cable/), [['m0', '주탑'], ['cable', '주케이블'], ['h1', '행어 케이블'], ['an1', '앵커']], '굽은 주케이블에 세로 줄로 상판을 매달아요'],
+    cablestay: ['주탑에서 뻗은 케이블을 누르세요', re(/^y/), [['c2', '주탑'], ['y3', '케이블']], '주탑에서 뻗은 빗줄이 상판을 바로 당겨요'],
+    freebridge: ['상판을 받치거나 매다는 것을 누르세요', re(/^(g|k|cable|h)/), [['cable', '주케이블'], ['g1', '아치'], ['deck', '상판']]],
+    freehall: ['천장을 받치는 것을 누르세요', re(/^(w|pier|hi|lo)/), [['ceil', '천장'], ['hiR', '플라잉 버트레스'], ['wL1', '벽']]],
+    freeeave: ['지붕을 받치는 공포를 누르세요', re(/^g/), [['g', '공포']]]
+  };
+  Object.entries(SHAPE).forEach(([i, [q, key, tags, idea]]) => Object.assign(B[i], { q, key, tags }, idea ? { idea } : {}));
+
   /* ───────── 공통 규칙 ───────── */
   const slotOf = (b, id) => b.slots.find(s => s.id === id) || railSlot(b, id);
   const railsOf = (b, t) => (b.rails || []).filter(r => r.types.includes(t));
@@ -455,20 +570,22 @@
     return standing(b, p).length === Object.keys(p).length && isReady(b, p);
   }
   function judge(b, p, guess) {
-    const r = b.eval(p), used = usedOf(b, p), ok = r.cap >= b.goal && !r.style, hit = !!guess && r.weak.includes(guess), lean = ok && used <= b.limit;
+    const r = b.eval(p), used = usedOf(b, p), ok = r.cap >= b.goal && !r.style, hit = !!guess && !!p[guess] && !!b.key(guess, p[guess]), lean = ok && used <= b.limit;
     const pts = b.free ? (r.cap >= b.goal ? Math.round(r.cap * 100 / used) : r.cap * 5) + (hit ? 20 : 0) : r.cap * 10 + (ok ? 5 * Math.max(0, b.limit - used) : 0) + (hit ? 20 : 0);
     return { ...r, guess: guess || '', held: r.cap, used, ok, hit, stars: (ok ? 1 : 0) + (lean ? 1 : 0) + (ok && hit ? 1 : 0), pts };
   }
 
   const CHAPTERS = [
-    { name: '기둥과 보', lessons: ['beam'] }, { name: '아치', lessons: ['arch', 'aqueduct'] }, { name: '성당', lessons: ['roman', 'gothic'] },
-    { name: '공포', lessons: ['jusimpo', 'dapo', 'ikgong'] }, { name: '교량', lessons: ['simple', 'rahmen', 'truss', 'archbridge', 'suspension', 'cablestay'] }, { name: '자유 건축', lessons: [] }
+    { name: '기둥과 뼈대', lessons: ['beam', 'rc', 'frame'] }, { name: '아치와 돔', lessons: ['arch', 'aqueduct', 'dome'] }, { name: '성당', lessons: ['roman', 'gothic'] },
+    { name: '공포', lessons: ['jusimpo', 'dapo', 'ikgong'] }, { name: '교량', lessons: ['simple', 'rahmen', 'truss', 'archbridge', 'suspension', 'cablestay'] }, { name: '자유 건축', lessons: [] }, { name: '옛집', lessons: ['hut', 'ondol'] }
   ];
-  /* 열두 판. 여러 개가 묶인 판은 시작할 때 하나를 골라요 */
-  const ROUNDS = [['beam'], ['arch'], ['aqueduct'], ['roman'], ['gothic'], ['jusimpo'], ['dapo'], ['ikgong'], ['rahmen'], ['truss', 'archbridge'], ['suspension', 'cablestay'], ['freebridge', 'freehall', 'freeeave']]
-    .map((ids, i) => ({ i, ids, no: B[ids[0]].no, ch: B[ids[0]].ch, name: ids.length > 1 ? (i === 11 ? '자유 건축' : B[ids[0]].name + '·' + B[ids[1]].name) : B[ids[0]].name }));
-  const PIECES = { pillar: '기둥', beam: '보', wedge: '쐐기돌', block: '네모돌', slab: '상판', thin: '좁은 돌', thick: '넓은 돌', archunit: '아치', channel: '물길', thinw: '얇은 벽', thickw: '두꺼운 벽', vault: '둥근 천장', gable: '지붕', round: '둥근 천장', pointed: '뾰족 천장', buttress: '버팀 기둥', flying: '플라잉 버트레스', dugong: '받침', armS: '짧은 팔', armL: '긴 팔', wing: '새 날개', roof: '지붕', gongpo: '공포', minigong: '작은 공포', pierb: '기둥돌', bdeck: '상판', joint: '이음', barH: '가로 막대', barV: '세로 막대', barD: '빗막대', rib: '아치', post: '세로 받침', tower: '주탑', anchor: '땅 묶음', cable: '주케이블', hanger: '매단 줄', stay: '케이블' };
+  /* 열일곱 판. 여러 개가 묶인 판은 시작할 때 하나를 골라요 */
+  const ROUNDS = [['beam'], ['rc'], ['frame'], ['hut'], ['ondol'], ['arch'], ['aqueduct'], ['dome'], ['roman'], ['gothic'], ['jusimpo'], ['dapo'], ['ikgong'], ['rahmen'], ['truss', 'archbridge'], ['suspension', 'cablestay'], ['freebridge', 'freehall', 'freeeave']]
+    .map((ids, i, all) => ({ i, ids, ch: B[ids[0]].ch, name: i === all.length - 1 ? '자유 건축' : ids.length > 1 ? B[ids[0]].name + '·' + B[ids[1]].name : B[ids[0]].name }));
+  const PIECES = { pillar: '기둥', beam: '보', wedge: '쐐기돌', block: '네모돌', slab: '상판', thin: '좁은 돌', thick: '넓은 돌', archunit: '아치', channel: '물길', thinw: '얇은 벽', thickw: '두꺼운 벽', vault: '둥근 천장', gable: '지붕', round: '둥근 천장', pointed: '뾰족 천장', buttress: '버팀 기둥', flying: '플라잉 버트레스', dugong: '받침', armS: '짧은 팔', armL: '긴 팔', wing: '새 날개', roof: '지붕', gongpo: '공포', minigong: '작은 공포', pierb: '기둥돌', bdeck: '상판', joint: '이음', barH: '가로 막대', barV: '세로 막대', barD: '빗막대', rib: '아치', post: '세로 받침', tower: '주탑', anchor: '앵커', cable: '주케이블', hanger: '행어 케이블', stay: '케이블',
+    foot: '기초', rebar: '철근', form: '거푸집', pour: '콘크리트', rcslab: '바닥판', scol: '철골 기둥', sbeam: '철골 보', brace: '빗막대', hearth: '화덕', hpost: '기둥', hring: '도리', rafter: '서까래', thatchA: '아래 이엉', thatchB: '위 이엉', agungi: '아궁이', gorae: '고임돌', gudeul: '구들장', jangpan: '장판', chimney: '굴뚝', drumq: '두꺼운 벽', drumt: '얇은 벽', shell: '돔', crown: '둥근 창' };
 
-  const api = { B, xsOf, railsOf, openFor, anySlot, CHAPTERS, ROUNDS, PIECES, slotOf, usedOf, costOf, isReady, canPlace, canRemove, standing, valid, judge, cabY, solveTruss };
+  const TEMP = { form: 1 }; /* 다 지으면 떼어 내는 부재 */
+  const api = { TEMP, B, xsOf, railsOf, openFor, anySlot, CHAPTERS, ROUNDS, PIECES, slotOf, usedOf, costOf, isReady, canPlace, canRemove, standing, valid, judge, cabY, solveTruss };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CORE = api;
 })(typeof self !== 'undefined' ? self : this);

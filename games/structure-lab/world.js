@@ -9,7 +9,7 @@
     const rd = r.body.getReader(), l = []; let k = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; l.push(value); k += value.length; bar[n] = Math.min(1, k / SIZE[n]); show(); } return new Blob(l).arrayBuffer();
   }
   const load = n => got[n] || (got[n] = pull(n).then(b => new Promise((ok, no) => ld.parse(b, '', ok, no))).catch(e => { delete got[n]; throw e; }));
-  const FILE = { wood: 'yard', stone: 'stone', han: 'han', river: 'river', town: 'town' };
+  const FILE = { wood: 'yard', stone: 'stone', han: 'han', river: 'river' };
 
   /* 구운 색은 sRGB로 담겨 있어 그릴 때만 되돌려요 */
   const baked = new T.MeshBasicMaterial({ vertexColors: true }); baked.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <color_vertex>', 'vColor.xyz = pow(color.xyz, vec3(2.2));'); };
@@ -108,6 +108,6 @@
 
   const ready = Promise.all([load('student').then(b => { ST = b; b.scene.traverse(m => { if (m.isMesh) m.geometry.computeBoundingSphere(); }); }), load('monster').then(b => { MO = b; })]).catch(() => {});
   /* 나머지 풍경은 한가할 때 차례로 받아 둬요 */
-  const rest = () => ['town', 'yard', 'han', 'river', 'stone'].reduce((p, n) => p.then(() => load(n)).catch(() => {}), Promise.resolve());
-  window.WORLD = { sky, hue, bright, mist, light, place, flow, hero, monster, mood, ready, rest, load: s => load(FILE[s] || 'yard'), baked };
+  const rest = () => ['yard', 'han', 'river', 'stone'].reduce((p, n) => p.then(() => load(n)).catch(() => {}), Promise.resolve());
+  window.WORLD = { sky, hue, water, bright, mist, light, place, flow, hero, monster, mood, ready, rest, load: s => load(FILE[s] || 'yard'), baked };
 })();
