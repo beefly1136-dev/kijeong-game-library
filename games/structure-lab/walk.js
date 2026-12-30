@@ -115,15 +115,15 @@
 
     /* ───── 구역 짓기 ───── */
     async build(area, o) {
-      if (document.fonts && document.fonts.load && !BT) await Promise.race([document.fonts.load('80px "East Sea Dokdo"', '쪽지안내설계도출구').catch(() => {}), new Promise(r => setTimeout(r, 1500))]); this.clear(); const th = this.th = THEME[area.theme], m = this.map = plan(area); this.area = area; this.o = o; const [wa, wb, fl, ce] = await Promise.all([surf(th.wall[0], 0.42, th.tint), surf(th.wall[1], 0.42, th.tint), surf(th.floor, 0.12, th.tint), th.ceil ? surf(th.ceil, 0.6, th.tint) : null]);
+      if (document.fonts && document.fonts.load && !BT) await Promise.race([Promise.all([document.fonts.load('80px "East Sea Dokdo"', '쪽지안내설계도출구'), document.fonts.load('84px "Do Hyeon"', '쪽지안내설계도')]).catch(() => {}), new Promise(r => setTimeout(r, 1500))]); this.clear(); const th = this.th = THEME[area.theme], m = this.map = plan(area); this.area = area; this.o = o; const [wa, wb, fl, ce] = await Promise.all([surf(th.wall[0], 0.42, th.tint), surf(th.wall[1], 0.42, th.tint), surf(th.floor, 0.12, th.tint), th.ceil ? surf(th.ceil, 0.6, th.tint) : null]);
       const pm = patch(new T.MeshStandardMaterial({ vertexColors: true, map: grime(), roughness: 0.8 }), 0.5), gm = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); gm.onBeforeCompile = s => { s.uniforms.uL = uL; s.fragmentShader = 'uniform float uL;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= .12 + .88 * uL;'); }; this.gm = gm;
-      this.scene.fog = new T.FogExp2(lin(th.fog), th.dens); this.scene.background = lin(th.fog); this.hemi.color.copy(lin(th.amb[0])); this.hemi.groundColor.copy(lin(th.amb[1])); this.hemi.intensity = 1.15; this.sky.visible = !th.ceil; W.hue(th.sky); this.solids = []; this.items = []; this.hides = []; this.events = []; this.lamps = []; this.groups = []; this.sites = [];
+      this.scene.fog = new T.FogExp2(lin(th.fog), th.dens); this.scene.background = lin(th.fog); this.hemi.color.copy(lin(th.amb[0])); this.hemi.groundColor.copy(lin(th.amb[1])); this.hemi.intensity = 1.15; this.sky.visible = !th.ceil; W.hue(th.sky); this.solids = []; this.items = []; this.hides = []; this.events = []; this.lamps = []; this.groups = []; this.sites = []; this.shut = 0; m.segs.forEach(g => this.spots(g));
       m.segs.forEach(g => this.lampsFor(g)); m.segs.forEach(g => this.segment(g, { wa, wb, fl, ce, pm })); this.stage = o.stage || 0; this.enter(this.stage, true);
     }
     /* 등: 미로에는 띄엄띄엄, 빈터에는 작업등 */
     lampsFor(g) {
       const th = this.th, r = rng(77 + g.r0 * 13), c = lin(th.lamp), add = (x, y, z, k, R, kind) => this.lamps.push({ x, y, z, k, R, c: [c.r * k, c.g * k, c.b * k], kind, seg: g.i });
-      for (let a = g.r0; a < g.r1; a++) for (let q = 0; q < N; q++) if (r() < 0.2 || (a === g.r1 - 1 && q === g.out)) { const w = this.sides(a, q); if (th.ceil && this.area.theme === 'lab') add(cx(q), th.h - 0.32, cz(a), 0.85, 7.5, 'tube'); else if (w.length) { const s = w[Math.floor(r() * w.length)]; add(cx(q) + s[0] * 1.62, this.area.theme === 'han' ? 2.45 : 2.3, cz(a) + s[1] * 1.62, 0.95, 7.5, 'torch'); } }
+      for (let a = g.r0; a < g.r1; a++) for (let q = 0; q < N; q++) if (r() < 0.2 || (a === g.r1 - 1 && q === g.out)) { const w = this.sides(a, q).filter(d => !g.pins.some(p => p.a === a && p.q === q && p.d[0] === d[0] && p.d[1] === d[1])); if (th.ceil && this.area.theme === 'lab') add(cx(q), th.h - 0.32, cz(a), 0.85, 7.5, 'tube'); else if (w.length) { const s = w[Math.floor(r() * w.length)]; add(cx(q) + s[0] * 1.62, this.area.theme === 'han' ? 2.45 : 2.3, cz(a) + s[1] * 1.62, 0.95, 7.5, 'torch'); } }
       [-1, 1].forEach(s => add(s * 7.6, 3.1, cz(g.r1) + 0.4, 1.5, 17, 'flood')); this.o.ready;
     }
     sides(a, q) { const m = this.map, o = []; if (m.hw[m.key(a, q)]) o.push([0, 1]); if (m.hw[m.key(a + 1, q)]) o.push([0, -1]); if (m.vw[m.key(a, q)]) o.push([-1, 0]); if (m.vw[m.key(a, q + 1)]) o.push([1, 0]); return o; }
@@ -141,7 +141,7 @@
       const wall = (x0, z0, x1, z1, nx, nz, h, k) => { const w = k ? wb : wa, len = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(len)), e = s => { const a = s * len, q = Math.min(a, len - a); return 0.45 + 0.55 * clamp(q / 0.9, 0, 1); }; w.pane([x0, 0, z0], [x1 - x0, 0, z1 - z0], [0, h, 0], [nx, 0, nz], n * 1, Math.round(h), (s, t) => [s * len / 4 * (nx + nz > 0 ? 1 : -1), t * h / 4], (s, t) => e(s) * (0.5 + 0.5 * clamp(t * h / 0.8, 0, 1)) * (th.ceil ? 0.6 + 0.4 * clamp((1 - t) * h / 0.8, 0, 1) : 1)); };
       const H = a => a >= g.r1 ? th.hall : th.h, solid = (x, z, w, d) => this.solids.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2, g.i]);
       const cap = (x, z, w, d, h) => { if (th.ceil) return; if (this.area.theme === 'han') { pr.box(x, h + 0.1, z, w + (w > d ? 0 : 0.7), 0.16, d + (w > d ? 0.7 : 0), '#2a3036'); pr.box(x, h + 0.26, z, w + (w > d ? 0 : 0.3), 0.2, d + (w > d ? 0.3 : 0), '#39424a'); for (let i = 0; i < 8; i++) { const t = -1.75 + i * 0.5, q = w > d; [-1, 1].forEach(s => pr.cyl(x + (q ? t : s * 0.32), h + 0.2, z + (q ? s * 0.32 : t), 0.07, 0.62, '#434d55', 1, q ? s * 1.35 : 0, q ? 0 : -s * 1.35, 6)); } } else pr.box(x, h + 0.06, z, w + 0.12, 0.14, d + 0.12, '#4c4a46'); };
-      for (let a = g.r0; a <= g.r2; a++) for (let c = 0; c < N; c++) if (m.hw[m.key(a, c)] && (a > g.r0 || !g.i)) {   /* 가로 벽 */
+      for (let a = g.r0; a <= g.r2; a++) for (let c = 0; c < N; c++) if (m.hw[m.key(a, c)]) {   /* 가로 벽. 구역은 따로 보이므로 둘째 구역부터도 출발하는 쪽 벽을 직접 지어요 */
         const x = cx(c), z = cz(a) + S / 2, k = (a * 3 + c * 5) % 3 === 1, h0 = a > g.r1 ? th.hall : th.h, h1 = a >= g.r1 && a < g.r2 ? th.hall : th.h; const big = Math.max(h0, h1); if (a > g.r0 || !g.i) wall(x - 2, z + D, x + 2, z + D, 0, 1, a === g.r1 ? th.h : h0, k); if (a < g.r2) wall(x - 2, z - D, x + 2, z - D, 0, -1, h1, k); solid(x, z, S + 0.3, 0.3); cap(x, z, S + 0.3, 0.3, big);
       }
       for (let c = 0; c < N; c++) if (!m.hw[m.key(g.r1, c)] && th.hall > th.h) { const x = cx(c), z = cz(g.r1) + S / 2 - D; wa.pane([x - 2, th.h, z], [4, 0, 0], [0, th.hall - th.h, 0], [0, 0, -1], 4, 3, (s, t) => [s, (t * (th.hall - th.h) + th.h) / 4], () => 0.8); }
@@ -167,7 +167,7 @@
         else if (th === 'han') { const s = Math.sign(Math.round((l.x - cx(colOf(l.x))) * 10)) || 0; gw.cyl(l.x, l.y, l.z, 0.2, 0.42, '#ff8a48', 1, 0, 0, 12); pr.cyl(l.x, l.y + 0.25, l.z, 0.21, 0.09, '#1c3a5e', 0.8, 0, 0, 12); pr.cyl(l.x, l.y - 0.25, l.z, 0.17, 0.08, '#7c1d18', 1, 0, 0, 12); pr.cyl(l.x, l.y - 0.5, l.z, 0.03, 0.4, '#a5281f', 2.2, 0, 0, 8); }
         else { pr.cyl(l.x, l.y - 0.32, l.z, 0.05, 0.6, '#4a3420', 1.4, 0, 0, 8); pr.cyl(l.x, l.y - 0.04, l.z, 0.09, 0.1, '#2b2a2a', 1.3, 0, 0, 10); gw.cyl(l.x, l.y + 0.16, l.z, 0.09, 0.34, '#ffb24e', 0.1, 0, 0, 8); gw.cyl(l.x, l.y + 0.1, l.z, 0.05, 0.2, '#fff1b0', 0.2, 0, 0, 8); }
       });
-      const used = new Set(), place = (a, q, f) => { const s = this.sides(a, q); if (!s.length) return; const w = s[Math.floor(r() * s.length)], k = a + '_' + q + w; if (used.has(k)) return; used.add(k); f(cx(q) + w[0] * 1.38, cz(a) + w[1] * 1.38, Math.atan2(-w[0], -w[1]), w); };
+      const used = new Set(g.pins.map(p => p.a + '_' + p.q + p.d)), place = (a, q, f) => { const s = this.sides(a, q); if (!s.length) return; const w = s[Math.floor(r() * s.length)], k = a + '_' + q + w; if (used.has(k)) return; used.add(k); f(cx(q) + w[0] * 1.38, cz(a) + w[1] * 1.38, Math.atan2(-w[0], -w[1]), w); };
       const kit = kits(th, pr, gw, r, solid);
       for (let a = g.r0; a < g.r1; a++) for (let q = 0; q < N; q++) { if (a === g.r0 && q === 2) continue; if (r() < 0.55) place(a, q, kit[Math.floor(r() * kit.length)]); if (r() < 0.3) for (let i = 0; i < 4; i++) pr.rock(cx(q) + (r() - 0.5) * 3, 0.04, cz(a) + (r() - 0.5) * 3, 0.05 + r() * 0.1, '#6d675c', i); }
       if (th === 'lab') for (let a = g.r0; a < g.r1; a++) [0, 1].forEach(k => { pr.cyl(-6 + k * 12 + 1.5 * (k ? -1 : 1), 3.72, cz(a), 0.09, 4, k ? '#7b3a22' : '#59635f', 1, Math.PI / 2, 0, 8); });
@@ -184,13 +184,13 @@
     }
     /* 막힌 길. 구조물을 지으면 가운데 더미가 사라지고 길이 열려요 */
     site(G, g, pas, pr, r) {
-      const st = { g, pas, done: false, block: null, z: g.mid }; this.sites[g.i] = st; const heap = (geo, x0, x1, hi, dz) => { const c = { lab: ['#77786f', '#5f605a', '#8a8b83'], old: ['#5e5141', '#4b4033', '#75654f'], stone: ['#857d6c', '#6a6457', '#9a917d'], holy: ['#7f7c74', '#646159', '#95928a'], han: ['#6d5a48', '#4c3a2e', '#3c454d'], river: ['#5d6265', '#474c50', '#70665a'] }[this.area.theme]; for (let x = x0; x < x1; x += 0.55) for (let k = 0; k < 5; k++) { const h = hi * (0.6 + 0.4 * Math.sin(x * 1.7 + g.i)) * (1 - k * 0.17); geo.rock(x + r() * 0.5, h * (0.12 + 0.2 * k) * 1.05, st.z + (r() - 0.5) * dz * (1 - k * 0.16), 0.42 + r() * 0.42 - k * 0.04, c[Math.floor(r() * 3)], Math.floor(r() * 4), 0.75); } for (let i = 0; i < (x1 - x0) / 1.6; i++) { const x = x0 + (i + 0.5) * 1.6; geo.box(x, hi * 0.6, st.z + (r() - 0.5) * 1.4, 0.32, 0.3, 2.6 + r() * 1.4, c[2], r() * 3, 0.5 + r() * 0.5, r()); if (r() < 0.7) geo.cyl(x, hi * 0.95, st.z, 0.025, 1.6, '#8a4526', 1, r() - 0.5, r() - 0.5, 5); } };
-      const D = 1.9; if (pas.gap) { st.block = new T.Group(); this.solids.push(st.solid = [-1.9, 1.9, st.z - pas.gap, st.z + pas.gap + 0.1, g.i]); const q = new Geo(this.lit(g)); [-1.2, 0.1, 1.3].forEach((x, i) => q.box(x, 0.5, st.z + pas.gap + 0.35, 1.25, 0.24, 0.06, i % 2 ? '#d8d2c2' : '#b5301f', 0.1 * (i - 1))); st.block.userData.geo = q; G.add(st.block); }
+      const st = { g, pas, done: false, block: null, z: g.mid }; this.sites[g.i] = st; const shutter = q => { if (g.i === this.map.segs.length - 1) return; const z = cz(g.r2) + S / 2, h = this.th.hall; for (let i = 0, n = Math.ceil(h / 0.44); i < n; i++) q.box(0, 0.2 + i * 0.44, z, 4, 0.4, 0.1, i % 2 ? '#454c50' : '#3a4145'); q.box(0, 0.06, z, 4, 0.12, 0.2, '#c98a22'); }; const heap = (geo, x0, x1, hi, dz) => { const c = { lab: ['#77786f', '#5f605a', '#8a8b83'], old: ['#5e5141', '#4b4033', '#75654f'], stone: ['#857d6c', '#6a6457', '#9a917d'], holy: ['#7f7c74', '#646159', '#95928a'], han: ['#6d5a48', '#4c3a2e', '#3c454d'], river: ['#5d6265', '#474c50', '#70665a'] }[this.area.theme]; for (let x = x0; x < x1; x += 0.55) for (let k = 0; k < 5; k++) { const h = hi * (0.6 + 0.4 * Math.sin(x * 1.7 + g.i)) * (1 - k * 0.17); geo.rock(x + r() * 0.5, h * (0.12 + 0.2 * k) * 1.05, st.z + (r() - 0.5) * dz * (1 - k * 0.16), 0.42 + r() * 0.42 - k * 0.04, c[Math.floor(r() * 3)], Math.floor(r() * 4), 0.75); } for (let i = 0; i < (x1 - x0) / 1.6; i++) { const x = x0 + (i + 0.5) * 1.6; geo.box(x, hi * 0.6, st.z + (r() - 0.5) * 1.4, 0.32, 0.3, 2.6 + r() * 1.4, c[2], r() * 3, 0.5 + r() * 0.5, r()); if (r() < 0.7) geo.cyl(x, hi * 0.95, st.z, 0.025, 1.6, '#8a4526', 1, r() - 0.5, r() - 0.5, 5); } };
+      const D = 1.9; if (pas.gap) { st.block = new T.Group(); this.solids.push(st.solid = [-1.9, 1.9, st.z - pas.gap, st.z + pas.gap + 0.1, g.i]); const q = new Geo(this.lit(g)); [-1.2, 0.1, 1.3].forEach((x, i) => q.box(x, 0.5, st.z + pas.gap + 0.35, 1.25, 0.24, 0.06, i % 2 ? '#d8d2c2' : '#b5301f', 0.1 * (i - 1))); shutter(q); st.block.userData.geo = q; G.add(st.block); }
       else {
         const o = pas.off || 0, L = o - pas.w, R = o + pas.w; if (pas.turn) { heap(pr, -9.8, L - 0.6, 3.2, 3); } else heap(pr, -9.8, L - 0.1, 3.6, 3.2);
         const keep = pas.off ? pas.x + 1.7 : R + 0.2; heap(pr, keep, 9.8, 3.6, 3.2); this.solids.push([-10, L, st.z - D, st.z + D, g.i], [keep - 0.3, 10, st.z - D, st.z + D, g.i]); st.block = new T.Group(); st.L = L; st.R = pas.off ? keep - 0.3 : R; const q = new Geo(this.lit(g));
         if (pas.ice) { st.ice = 1; for (let x = L; x < keep - 0.3; x += 0.8) for (let k = 0; k < 3; k++) q.rock(x + r() * 0.4, 0.5 + k * 0.95, st.z + (r() - 0.5) * 0.7, 0.75 + r() * 0.3, ['#9ec4d6', '#7da9c2', '#c4dde6'][k], k + 1, 1.2); } else heap(q, L, pas.off ? keep : R, 3.1, 3.0);
-        st.block.userData.geo = q; G.add(st.block); this.solids.push(st.solid = [L, st.R, st.z - D, st.z + D, g.i]);
+        shutter(q); st.block.userData.geo = q; G.add(st.block); this.solids.push(st.solid = [L, st.R, st.z - D, st.z + D, g.i]);
       }
     }
     /* 막힌 길에 완성한 구조물을 세워요 */
@@ -204,15 +204,24 @@
       } G.add(o); st.obj = o;
       if (i === this.stage && this.seg) this.trail();
     }
+    /* 쪽지와 설계도를 붙일 벽을 먼저 정해요. 들어오면서 바로 보이는 벽을 고르고, 그 앞은 비워 둬요 */
+    spots(g) {
+      const st = this.area.stages[g.i], far = this.dist(g.r0, 2), D = (a, q) => far[this.map.key(a, q)] || 0, cells = []; g.pins = []; g.cells = cells; for (let a = g.r0; a < g.r1; a++) for (let q = 0; q < N; q++) if (!(a === g.r0 && q === 2) && !(a === g.r1 - 1 && q === g.out)) cells.push([a, q, g.ends.some(e => e[0] === a && e[1] === q) ? 5 : 0]); cells.sort((a, b) => D(b[0], b[1]) + b[2] - D(a[0], a[1]) - a[2]); if (this.area.short) return;
+      const open = cells.filter(([a, q]) => this.sides(a, q).length), free = c => !g.pins.some(p => p.a === c[0] && p.q === c[1]), wide = c => !g.pins.some(p => Math.abs(p.a - c[0]) + Math.abs(p.q - c[1]) < 2);
+      ['P', ...(st.notes || [])].forEach(k => { const c = open.find(o => free(o) && wide(o)) || open.find(free), w = this.path(g.r0, 2, c[0], c[1]) || [], f = w.length > 1 ? w[w.length - 2] : [g.r0, 2], go = [c[1] - f[1], f[0] - c[0]], l = this.sides(c[0], c[1]); g.pins.push({ key: k, a: c[0], q: c[1], d: l.find(o => o[0] === go[0] && o[1] === go[1]) || l.find(o => o[0] !== -go[0] || o[1] !== -go[1]) || l[0] }); });
+    }
     /* 쪽지, 설계도, 숨을 곳, 문 */
     props(G, g, r) {
-      const st = this.area.stages[g.i], far = this.dist(g.r0, 2), D = (a, q) => far[this.map.key(a, q)] || 0, cells = []; for (let a = g.r0; a < g.r1; a++) for (let q = 0; q < N; q++) if (!(a === g.r0 && q === 2) && !(a === g.r1 - 1 && q === g.out)) cells.push([a, q, g.ends.some(e => e[0] === a && e[1] === q) ? 5 : 0]); cells.sort((a, b) => D(b[0], b[1]) + b[2] - D(a[0], a[1]) - a[2]);
+      const st = this.area.stages[g.i], far = this.dist(g.r0, 2), D = (a, q) => far[this.map.key(a, q)] || 0, cells = g.cells;
       const site = this.sites[g.i]; const mt = new T.Mesh(new T.BufferGeometry(), this.pm); if (site.block.userData.geo) { const o = site.block.userData.geo.mesh(site.ice ? new T.MeshStandardMaterial({ color: lin('#bfe6f5'), roughness: 0.12, transparent: true, opacity: 0.8 }) : this.pm); site.block.add(o); }
       this.items.push({ kind: 'site', seg: g.i, x: 0, z: site.pas.gap ? site.z + site.pas.gap + 0.9 : site.z + 2.6, r: 3.4, wide: 1 });
-      if (this.area.short) return; const taken = []; const spot = i => { const c = cells.find(([a, q]) => !taken.some(([b, p]) => b === a && p === q) && !this.o.skip && !taken.some(([b, p]) => Math.abs(b - a) + Math.abs(p - q) < (i ? 2 : 0))) || cells.find(([a, q]) => !taken.some(([b, p]) => b === a && p === q)); taken.push(c); return c; };
-      const pin = (a, q, kind, key, color, w, h) => { const s = this.sides(a, q), d = s.length ? s[Math.floor(r() * s.length)] : [0, 1], o = new T.Group(), m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: sheet(kind), roughness: 0.9, emissive: lin(color), emissiveIntensity: 0.05, side: T.DoubleSide })), hl = new T.Sprite(halo(color)); hl.scale.setScalar(1.7); o.add(m, hl); hl.position.z = 0.12; m.rotation.z = (r() - 0.5) * 0.12; o.position.set(cx(q) + d[0] * 1.8, 1.55, cz(a) + d[1] * 1.8); o.rotation.y = Math.atan2(-d[0], -d[1]); G.add(o); this.items.push({ kind, key, seg: g.i, x: o.position.x - d[0] * 0.3, z: o.position.z - d[1] * 0.3, r: 2.1, obj: o, cell: [a, q] }); };
-      const [pa, pq] = spot(0); if (!g.free && !this.o.has(g.pk)) pin(pa, pq, 'plan', g.pk, '#5fa8ff', 0.95, 0.66); g.plan = [pa, pq];
-      (st.notes || []).forEach((k, i) => { const [a, q] = spot(i + 1); if (!this.o.has(k)) pin(a, q, k[0] === 'L' ? 'leaf' : 'note', k, k[0] === 'L' ? '#8affc0' : '#ffd98a', 0.44, 0.6); });
+      if (this.area.short) return; const taken = g.pins.map(p => [p.a, p.q]);
+      const pin = ({ a, q, d }, kind, key, color, w, h) => {
+        const o = new T.Group(), tx = sheet(kind), m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: tx, color: lin({ leaf: '#8dffc4', note: '#ffdf9a', plan: '#ffffff' }[kind]), roughness: 0.9, emissive: lin(color), emissiveMap: tx, emissiveIntensity: 0.45 })), hl = new T.Sprite(halo(color)), nm = new T.Sprite(tag(kind, color)); hl.scale.setScalar(3); hl.position.z = 0.02; hl.renderOrder = 2; m.position.z = 0.06; m.renderOrder = 3; m.material.transparent = true; m.material.depthWrite = true; nm.scale.set(2.1, 0.7, 1); nm.position.set(0, h / 2 + 0.46, 0.25); m.rotation.z = (r() - 0.5) * 0.08; o.add(m, hl, nm);
+        const fl = new T.Mesh(new T.PlaneGeometry(2.6, 2.6), pool(color)); fl.rotation.x = -Math.PI / 2; fl.position.set(0, -1.51, 0.95); o.add(fl); o.position.set(cx(q) + d[0] * 1.8, 1.55, cz(a) + d[1] * 1.8); o.rotation.y = Math.atan2(-d[0], -d[1]); G.add(o); this.items.push({ kind, key, seg: g.i, x: o.position.x - d[0] * 0.3, z: o.position.z - d[1] * 0.3, r: 2.4, obj: o, hl, nm, ny: nm.position.y, cell: [a, q] });
+      };
+      const [p0, ...ps] = g.pins; if (!g.free && !this.o.has(g.pk)) pin(p0, 'plan', g.pk, '#5fa8ff', 1.35, 0.94); g.plan = [p0.a, p0.q];
+      ps.forEach(p => { if (!this.o.has(p.key)) pin(p, p.key[0] === 'L' ? 'leaf' : 'note', p.key, p.key[0] === 'L' ? '#5dffa6' : '#ffd070', 0.72, 0.98); });
       /* 숨을 수 있는 장 */
       const lock = new Geo(this.lit(g)); let n = 0; for (const [a, q] of cells.slice().reverse()) { if (n >= 2) break; if (taken.some(([b, p]) => b === a && p === q)) continue; const s = this.sides(a, q); if (!s.length || D(a, q) < 2) continue; const d = s[s.length - 1], x = cx(q) + d[0] * 1.42, z = cz(a) + d[1] * 1.42, y = Math.atan2(-d[0], -d[1]), c = { lab: '#3f5a52', old: '#4a3823', stone: '#3d3427', holy: '#3a2418', han: '#4a1f17', river: '#2f4a5c' }[this.area.theme]; if (this.solids.some(o => o[0] < x + 0.2 && o[1] > x - 0.2 && o[2] < z + 0.2 && o[3] > z - 0.2 && o[1] - o[0] < 1.5 && o[3] - o[2] < 1.5)) continue; n++;
         const bx = (u, v, w, W_, H_, D_, k) => lock.box(x + Math.cos(y) * u + Math.sin(y) * w, v, z - Math.sin(y) * u + Math.cos(y) * w, W_, H_, D_, k, y); bx(0, 1.1, 0, 1.05, 2.2, 0.75, c); bx(-0.255, 1.1, 0.385, 0.48, 2.05, 0.04, c); bx(0.255, 1.1, 0.385, 0.48, 2.05, 0.04, c); for (let i = 0; i < 6; i++) [-0.255, 0.255].forEach(u => bx(u, 1.45 + i * 0.085, 0.41, 0.34, 0.03, 0.02, '#0a0a0a')); bx(0.05, 1.05, 0.42, 0.04, 0.2, 0.04, '#b9a66a'); this.solids.push([x - 0.5, x + 0.5, z - 0.5, z + 0.5, g.i]); this.items.push({ kind: 'hide', seg: g.i, x: x - d[0] * 0.75, z: z - d[1] * 0.75, r: 1.8, at: [x, z, y], cell: [a, q] }); }
@@ -228,18 +237,18 @@
 
     /* ───── 길 찾기 ───── */
     gapAt(r) { const s = this.map && this.map.segs.find(g => r >= g.r1 && r < g.r2); return !!s && this.sites[s.i] && r >= s.r1 + Math.floor(s.h / 2) - (this.sites[s.i].pas.gap ? 1 : 0); }
-    path(a, q, b, p) { const m = this.map, d = this.dist(b, p), o = []; let k = d[m.key(a, q)]; if (k === undefined) return null; while (k > 0) { const n = [[a - 1, q], [a + 1, q], [a, q - 1], [a, q + 1]].find(([u, v]) => m.open(a, q, u, v) && d[m.key(u, v)] === k - 1); if (!n) return null; [a, q] = n; o.push(n); k--; } return o; }
+    path(a, q, b, p, by) { const m = this.map, d = by || this.dist(b, p), o = []; let k = d[m.key(a, q)]; if (k === undefined) return null; while (k > 0) { const n = [[a - 1, q], [a + 1, q], [a, q - 1], [a, q + 1]].find(([u, v]) => m.open(a, q, u, v) && d[m.key(u, v)] === k - 1); if (!n) return null; [a, q] = n; o.push(n); k--; } return o; }
 
     /* ───── 들어가기 ───── */
     enter(i, first) {
-      this.stage = i; const g = this.map.segs[i]; this.seg = g; this.shut = i ? g.r0 : 0; this.groups.forEach((G, k) => { G.visible = k === i; }); this.state = 'off'; this.t = 0; this.stam = 1; this.hid = null; this.power = 1; this.fired = new Set(); this.dead = false; this.found = 0; this.outage = 0; this.anc = null; this.idle = 0; this.been = new Set(); this.hidT = 0; this.away = 0; this.warned = false; this.lured = false; this.peace = this.sites[i].done; this.seen = false; this.fo = undefined; this.wake = i || this.area.i ? 3 : 7; this.rushAt = i || this.area.i ? 34 : 48; this.pos.y = 1.62; this.py = 0; this.shake = 0;
+      this.stage = i; const g = this.map.segs[i]; this.seg = g; this.shut = i ? g.r0 : 0; this.groups.forEach((G, k) => { G.visible = k === i; }); this.state = 'off'; this.t = 0; this.stam = 1; this.hid = null; this.power = 1; this.fired = new Set(); this.dead = false; this.found = 0; this.outage = 0; this.anc = null; this.idle = 0; this.been = new Set(); this.hidT = 0; this.away = 0; this.warned = false; this.limit = 10; this.told = false; this.peace = this.sites[i].done; this.seen = false; this.fo = undefined; this.wake = i || this.area.i ? 3 : 7; this.rushAt = i || this.area.i ? 34 : 48; this.pos.y = 1.62; this.py = 0; this.shake = 0;
       if (first) { const s = this.o.at === 'site' ? this.sites[i] : null; this.pos.set(s ? 0 : 0, 1.62, s ? s.z + (s.pas.gap || 1.9) + 3 : cz(g.r0) + (i ? 0.4 : 0.6)); if (this.area.short) this.pos.z = cz(g.r0) + 0.6; this.yaw = s ? 0 : this.face(g.r0, 2); this.pitch = 0; this.aim.setFromEuler(new T.Euler(0, this.yaw, 0, 'YXZ')); }
       if (i && !g.door) g.door = this.door(g); const mo = W.monster(); if (mo && mo.parent) mo.parent.remove(mo); this.mo = mo; this.vel = 0; this.trail();
     }
     /* 벽을 보지 않고 트인 쪽을 보게 해요 */
     face(a, q) { const m = this.map, o = [[a + 1, q, 0], [a, q - 1, Math.PI / 2], [a, q + 1, -Math.PI / 2]].find(([y, x]) => m.open(a, q, y, x)); return o ? o[2] : 0; }
     /* 지나온 길은 셔터가 내려와 막혀요 */
-    door(g) { const z = cz(g.r0) + S / 2, q = new Geo(this.lit(g)); for (let i = 0; i < 9; i++) q.box(0, 0.2 + i * 0.44, z, 4, 0.4, 0.1, i % 2 ? '#454c50' : '#3a4145'); q.box(0, 0.06, z, 4, 0.12, 0.2, '#c98a22'); const o = q.mesh(this.pm); this.groups[g.i].add(o); this.solids.push([-2.1, 2.1, z - 0.2, z + 0.2, g.i]); return o; }
+    door(g) { const z = cz(g.r0) + S / 2, q = new Geo(this.lit(g)); for (let i = 0, n = Math.ceil(this.th.h / 0.44); i < n; i++) q.box(0, 0.2 + i * 0.44, z, 4, 0.4, 0.1, i % 2 ? '#454c50' : '#3a4145'); q.box(0, 0.06, z, 4, 0.12, 0.2, '#c98a22'); const o = q.mesh(this.pm); this.groups[g.i].add(o); this.solids.push([-2.1, 2.1, z - 0.2, z + 0.2, g.i]); return o; }
     /* 벽에 피로 그린 화살표: 갈림길과 꺾이는 곳에만 드문드문 있어요. 길에서 벗어나면 그 자리부터 다시 그려요. 덜 무섭게에서는 흰 페인트예요 */
     trail(fade) {
       if (this.marks) this.marks.forEach(o => { if (o.parent) o.parent.remove(o); o.geometry.dispose(); }); this.marks = []; const g = this.seg, st = this.sites[this.stage]; if (!st) return;
@@ -298,7 +307,7 @@
       for (const i of this.items) { if (i.seg !== this.stage || i.gone) continue; if (i.kind === 'site' && this.sites[i.seg].done) continue; if (i.kind === 'gate' && !this.sites[i.seg].done) continue; const dx = i.x - this.pos.x, dz = i.z - this.pos.z, d = i.wide ? Math.abs(dz) + Math.max(0, Math.abs(dx) - 6) : Math.hypot(dx, dz); if (d > i.r) continue; const c = i.wide ? -fz : d < 0.7 ? 1 : (dx * fx + dz * fz) / d; if (c < 0.35) continue; const s = d - c; if (s < bd) { bd = s; b = i; } } return b;
     }
     use() { const f = this.focus(); if (!f || this.dead) return; if (f.kind === 'out') { this.hid = null; this.found = 0; this.anc = null; this.idle = 0; this.pos.set(this.back[0], 1.62, this.back[1]); if (this.on.hide) this.on.hide(false); return; } if (f.kind === 'hide') { const seen = this.state === 'chase' && this.sees(); this.hidT = 0; this.warned = false; this.back = [f.x, f.z]; this.hid = f; this.pos.set(f.at[0] + Math.sin(f.at[2]) * 0.52, 1.55, f.at[1] + Math.cos(f.at[2]) * 0.52); this.yaw = f.at[2] + Math.PI; this.pitch = 0; if (seen && this.mdist() < 9) this.found = this.t + 1.6; else { this.found = 0; this.lose(); } if (this.on.hide) this.on.hide(true); return; } if (this.on.use) this.on.use(f); }
-    take(f) { f.gone = true; if (f.obj) f.obj.visible = false; if (f.obj) this.trail(true); this.anc = null; this.idle = 0; if (this.state === 'chase') this.lose(); if (this.state === 'stalk') { this.look(); if (this.ahead && !this.sees()) this.slip(); } }
+    take(f) { f.gone = true; if (f.obj) f.obj.visible = false; if (f.obj) this.trail(true); this.anc = null; this.idle = 0; if (this.state === 'chase') this.lose(); if (this.state === 'stalk') { this.look(); if (this.ahead || this.front) this.slip(); } }
 
     /* ───── 괴물 ───── */
     mdist() { return this.mo && this.mo.parent ? Math.hypot(this.mo.position.x - this.pos.x, this.mo.position.z - this.pos.z) : 99; }
@@ -309,55 +318,57 @@
     me() { return [rowOf(this.pos.z), colOf(this.pos.x)]; }
     /* 학생이 갈 길과 괴물까지의 길을 다시 재요. ahead: 괴물이 학생이 갈 길 위에 있어요 */
     look() {
-      const [pr, pc] = this.me(), p = this.mo.position, a = rowOf(p.z), q = colOf(p.x), t = this.mark, key = this.map.key; this.way = [[pr, pc], ...(this.path(pr, pc, t[0], t[1]) || [])]; this.route = this.path(a, q, pr, pc);
-      this.off = this.flood(this.way.slice(1).length ? this.way.slice(1) : this.way); this.ahead = this.way.length > 1 && this.off[key(a, q)] < 1; const n = this.route ? this.route.length : 0, d = this.mdist(); this.gap = !this.route ? 99 : n < 2 ? d : Math.max(d, n * S - 2); const m = this.flood([[a, q]]); this.tail = this.way.length > 3 && this.way.slice(1, 6).every((c, i) => m[key(c[0], c[1])] >= n + i + 1);
+      const [pr, pc] = this.me(), p = this.mo.position, a = rowOf(p.z), q = colOf(p.x), t = this.mark, key = this.map.key; this.way = [[pr, pc], ...(this.path(pr, pc, t[0], t[1]) || [])]; const w1 = this.way[1], all = this.dist(pr, pc), rear = w1 ? this.flood([[pr, pc]], key(w1[0], w1[1])) : all; this.route = this.path(a, q, pr, pc, rear[key(a, q)] === all[key(a, q)] ? rear : all);
+      this.off = this.flood(this.way.slice(1).length ? this.way.slice(1) : this.way); this.ahead = this.way.length > 1 && this.off[key(a, q)] < 1; this.front = this.ahead || (!!this.route && this.route.some(c => (c[0] !== pr || c[1] !== pc) && this.way.slice(1).some(v => v[0] === c[0] && v[1] === c[1]))); const n = this.route ? this.route.length : 0, d = this.mdist(); this.gap = !this.route ? 99 : n < 2 ? d : Math.max(d, n * S - 2); const m = this.flood([[a, q]]); this.tail = this.way.length > 3 && this.way.slice(1, 6).every((c, i) => m[key(c[0], c[1])] >= n + i + 1);
     }
-    /* 안 보이는 뒤쪽 칸 가운데 가장 가까운 곳 */
+    /* 학생이 갈 쪽을 막고 재서, 등 뒤로만 이어지는 안 보이는 칸을 골라요. 없으면 null */
     lair() {
-      const [pr, pc] = this.me(), d = this.dist(pr, pc), g = this.seg, t = this.mark, way = [[pr, pc], ...(this.path(pr, pc, t[0], t[1]) || [])], off = this.flood(way.slice(1).length ? way.slice(1) : way); let best = null, bs = -1e9;
-      for (let a = g.r0; a < g.r1; a++) for (let q = 0; q < N; q++) { const k = d[this.map.key(a, q)]; if (k === undefined || k < 2 || this.clearLine(cx(q), cz(a), this.pos.x, this.pos.z)) continue; const o = off[this.map.key(a, q)] || 0, s = -Math.abs(k - 3) + 3 * Math.min(2, o) + (this.been.has(a * N + q) ? 1.5 : 0); if (s > bs) { bs = s; best = [a, q]; } } return best;
+      const [pr, pc] = this.me(), key = this.map.key, d = this.dist(pr, pc), g = this.seg, t = this.mark, way = [[pr, pc], ...(this.path(pr, pc, t[0], t[1]) || [])], n = way[1], back = this.flood([[pr, pc]], n && key(n[0], n[1])), off = this.flood(way.slice(1).length ? way.slice(1) : way); let best = null, bs = -1e9;
+      for (let a = g.r0; a < g.r1; a++) for (let q = 0; q < N; q++) { const k = back[key(a, q)]; if (k === undefined || k < 2 || k > d[key(a, q)] || off[key(a, q)] < 1 || this.clearLine(cx(q), cz(a), this.pos.x, this.pos.z)) continue; const s = -Math.abs(k - 3) + (this.been.has(a * N + q) ? 2 : 0); if (s > bs) { bs = s; best = [a, q]; } } return best;
     }
-    slip() { const c = this.lair(); if (!c) return false; this.mo.position.set(cx(c[1]), 0, cz(c[0])); this.goal = null; this.look(); return true; }
+    /* 등 뒤로 자리를 옮겨요. 마땅한 곳이 없으면 잠시 사라졌다가 뒤에서 다시 나타나요 */
+    slip() { const c = this.lair(); if (!c) { this.world.remove(this.mo); if (this.state === 'chase') this.lose(); this.state = 'off'; this.wake = this.t + 0.6; return false; } this.mo.position.set(cx(c[1]), 0, cz(c[0])); this.look(); return true; }
     /* 지나온 길 뒤쪽, 보이지 않는 곳에서 따라오기 시작해요 */
-    spawn() { const c = this.mo && this.lair(); if (!c) return false; this.mo.scale.setScalar(1); this.mo.position.set(cx(c[1]), 0, cz(c[0])); this.mo.rotation.y = 0; this.mo.userData.veil(0.15); this.world.add(this.mo); this.state = 'stalk'; this.think = 0; this.goal = null; this.look(); this.gait('look', 0); return true; }
+    spawn() { const c = this.mo && this.lair(); if (!c) return false; this.mo.scale.setScalar(1); this.mo.position.set(cx(c[1]), 0, cz(c[0])); this.mo.rotation.y = 0; this.mo.userData.veil(0.15); this.world.add(this.mo); this.state = 'stalk'; this.think = 0; this.look(); this.gait('look', 0); return true; }
     chase() { if (this.state === 'chase' || !this.mo.parent) return; this.state = 'chase'; this.until = this.t + 6.5; this.think = 0; if (this.on.chase) this.on.chase(true); }
     /* 놓치면 한동안 멀찍이 떨어져요 */
     lose() { const was = this.state; this.away = this.t + 9; this.rushAt = this.t + 26 + Math.random() * 10; if (was !== 'chase') return; this.state = 'stalk'; if (this.on.chase) this.on.chase(false); }
     gait(m, sp) { const u = this.mo.userData; W.mood(this.mo, m, 0.22); if (u.now && sp) u.now.timeScale = m === 'run' ? clamp(sp / 4.3, 0.7, 1.15) : clamp(sp / 1.9, 0.6, 1.7); }
-    /* 늘 뒤에서 거리를 두고 따라와요. 멈춰 있으면 다가와 먹고, 가끔 달려들어요. 갈 길 위에 있으면 비켜서요 */
+    /* 늘 뒤에서 거리를 두고 따라와요. 멈춰 있으면 다가와 먹고, 가끔 달려들어요. 앞길에는 서지 않아요 */
     beast(dt) {
       const o = this.mo; if (!o || !o.parent) return; o.userData.mx.update(dt); if (this.dead) return; const p = o.position, d = this.mdist(), see = this.sees();
       if (this.found && this.t > this.found) { this.found = 0; return this.caught(); } this.think -= dt; if (this.think <= 0) { this.think = 0.2; this.look(); }
       if (this.hid) {   /* 장롱: 앞까지 왔다가 돌아가요. 너무 오래 있으면 들켜요 */
         this.hidT += dt; if (this.found) return this.go(this.pos.x, this.pos.z, 3.4, dt, 2.2); if (this.hidT > 11) { if (!this.warned) { this.warned = true; if (this.on.idle) this.on.idle(true); } if (d < 3 && see) return this.caught(); return this.follow(3.1, dt); }
-        return this.hidT < 5 ? (this.gap > 6.5 ? this.follow(2.2, dt) : this.rest(dt)) : this.gap < 10 ? this.retreat(2.4, dt) : this.rest(dt);
+        return this.hidT < 5 ? (this.gap > 6.5 ? this.follow(2.2, dt) : this.rest(dt)) : !see ? void (this.front && this.slip()) : this.gap < 10 ? this.retreat(2.4, dt) : this.rest(dt);
       }
-      if (d < 1.6 && see) return this.caught(); const slow = this.idle > 5.5;
-      if (this.state === 'chase') { if (this.t > this.until || d > 15) this.lose(); else return this.follow(4.05 + 0.06 * (this.area.i || 0), dt); }
-      if (this.idle > 4 && !this.warned) { this.warned = true; if (this.on.idle) this.on.idle(false); } if (this.idle < 1) this.warned = false;
-      if (slow) { if (d < 3.3 && see) return this.caught(); return this.follow(this.idle > 14 ? 4 : 2.7, dt); }
-      if (this.ahead) { if (!see && this.slip()) return; return this.retreat(clamp(this.vel + 0.7, 3, 4.3), dt); }
+      if (d < 2.6 && see) return this.caught();   /* 마주치면 끝 */
+      if (this.state === 'chase') { if (this.t > this.until || d > 15) this.lose(); else return this.follow(this.t < this.until - 5.7 ? 1.6 : 3.8 + 0.05 * (this.area.i || 0), dt); }
+      if (this.front && !see && (this.ahead || this.gap < 7)) return void this.slip();
+      if (this.ahead || (d < 3.7 && this.nearing > 1)) if (see && d < 14) return this.chase();   /* 눈앞에서 만나면 달려들어요 */
+      if (this.idle > this.limit - 4.5 && !this.front) { if (d < 3.3 && see) return this.caught(); return this.follow(this.idle > this.limit + 2 ? 4 : 2.7, dt); }
+      if (this.front && this.off[this.map.key(rowOf(p.z), colOf(p.x))] < 2) return this.retreat(3, dt);   /* 돌아 나올 길목은 비워 둬요 */
       const want = this.t < this.away ? 13 : 9.5 - 2.5 * Math.min(1, this.t / 100);
-      if (this.t > this.rushAt && this.gap > 6 && this.gap < 17 && this.tail) return this.chase();
-      if (this.gap > want) return this.follow(clamp(Math.max(this.vel, 1.3) + (this.gap - want) * 0.55, 1.4, 4.8), dt); if (this.gap < 5.8 || d < 4.5) return this.retreat(clamp(this.vel + 0.7, 2.4, 4.3), dt); this.rest(dt);
+      if (this.t > this.rushAt && this.gap > 8 && this.gap < 17 && this.tail) return this.chase();
+      const n = this.route && this.route[0]; if (this.gap > want && !(this.front && n && this.off[this.map.key(n[0], n[1])] < 2)) return this.follow(clamp(Math.max(this.vel, 1.3) + (this.gap - want) * 0.55, 1.4, 4.8), dt); this.rest(dt);
     }
     rest(dt) { const p = this.mo.position, w = Math.atan2(this.pos.x - p.x, this.pos.z - p.z); let r = w - this.mo.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); this.mo.rotation.y += r * Math.min(1, dt * 3); this.gait('look', 0); }
     follow(sp, dt) { const p = this.mo.position, r = this.route; if (!r) return this.rest(dt); while (r.length && Math.hypot(cx(r[0][1]) - p.x, cz(r[0][0]) - p.z) < 0.5) r.shift(); if (r.length < 2 && this.sees()) return this.go(this.pos.x, this.pos.z, sp, dt, 1); if (!r.length) return this.rest(dt); this.go(cx(r[0][1]), cz(r[0][0]), sp, dt); }
     go(x, z, sp, dt, near) { const p = this.mo.position; if (near && Math.hypot(x - p.x, z - p.z) < near) return this.rest(dt); this.gait(sp > 3.3 ? 'run' : 'walk', sp); this.step(x, z, sp, dt); }
-    /* 학생이 갈 길에서 벗어난 옆길로 물러나요 */
+    /* 장롱 앞에서 돌아가거나 길목을 비울 때 물러나는 길 */
     retreat(sp, dt) {
       const p = this.mo.position, a = rowOf(p.z), q = colOf(p.x), [pr, pc] = this.me(), key = this.map.key; if (a === pr && q === pc) return this.rest(dt); const d = this.dist(pr, pc), mine = this.flood([[a, q]], key(pr, pc)); let best = null, bs = -1e9;
       for (const k in mine) { const s = 4 * Math.min(2, this.off[k] === undefined ? 2 : this.off[k]) + 2.5 * Math.min(3, d[k] || 0) - mine[k]; if (s > bs) { bs = s; best = k; } } if (!best || best === key(a, q)) { const w = [cx(q), cz(a)]; return Math.hypot(w[0] - p.x, w[1] - p.z) > 0.3 ? this.go(w[0], w[1], sp, dt) : this.rest(dt); }
       const [b, c] = best.split('_').map(Number), back = this.flood([[b, c]], key(pr, pc)); let n = [a, q]; [[a - 1, q], [a + 1, q], [a, q - 1], [a, q + 1]].forEach(([u, v]) => { if (this.map.open(a, q, u, v) && back[key(u, v)] < back[key(n[0], n[1])]) n = [u, v]; }); this.go(cx(n[1]), cz(n[0]), sp, dt);
     }
     /* 2미터 남짓 안에서만 맴돌면 멈춘 것으로 봐요 */
-    still(dt) { const p = this.pos; if (!this.anc || Math.hypot(p.x - this.anc[0], p.z - this.anc[1]) > 2.3) { this.anc = [p.x, p.z]; this.idle = 0; } else this.idle += dt; this.been.add(rowOf(p.z) * N + colOf(p.x)); }
+    still(dt) { const p = this.pos; if (!this.anc || Math.hypot(p.x - this.anc[0], p.z - this.anc[1]) > 2.3) { this.anc = [p.x, p.z]; this.idle = 0; } else this.idle += dt; const m = this.mdist(); this.nearing = dt ? ((this.md || m) - m) / dt : 0; this.md = m; this.been.add(rowOf(p.z) * N + colOf(p.x)); }
     step(x, z, sp, dt) { const p = this.mo.position, dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz) || 1, w = Math.atan2(dx, dz); let r = w - this.mo.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); this.mo.rotation.y += r * Math.min(1, dt * 7); const m = Math.min(l, sp * dt * (Math.abs(r) > 1.2 ? 0.35 : 1)); p.x += dx / l * m; p.z += dz / l * m; this.pace = (this.pace || 0) + m; const L = this.state === 'chase' ? 1.75 : 1.15; if (this.pace > L) { this.pace = 0; const d = this.mdist(); if (this.on.stomp) this.on.stomp(d, this.bearing(p.x, p.z)); if (d < 9 && !this.o.soft && !calm) this.shake = Math.max(this.shake || 0, 0.05 * (1 - d / 9)); } }
     bearing(x, z) { const a = Math.atan2(-(x - this.pos.x), -(z - this.pos.z)) - this.yaw; return -Math.sin(a); }
-    /* 어디를 보고 있었든 고개가 돌아가고, 다가온 얼굴이 코앞까지 와요. 덜 무섭게에서는 천천히 */
-    caught() {
+    /* rear: 멈춰 있다가 등 뒤에서 붙잡혀요. 어디를 보고 있었든 고개가 돌아가고, 다가온 얼굴이 코앞까지 와요. 덜 무섭게에서는 천천히 */
+    caught(rear) {
       if (this.dead) return; this.dead = true; this.deadT = 0; const o = this.mo, p = this.pos, slow = this.slow = !!this.o.soft || calm, hid = this.hid; this.cut = slow ? { turn: 1.1, walk: 1.5, bite: 2.7, end: 4 } : { turn: 0.42, walk: 0.4, bite: 1.05, end: 1.9 };
-      if (!o.parent) this.world.add(o); o.userData.veil(0); let a = Math.atan2(o.position.x - p.x, o.position.z - p.z) || 0; if (hid) a = hid.at[2]; else if (!this.sees()) { const [r, q] = this.me(), l = [[1, 0, Math.PI], [-1, 0, 0], [0, 1, Math.PI / 2], [0, -1, -Math.PI / 2]].filter(([b, c]) => this.map.open(r, q, r + b, q + c)).map(v => v[2]); l.sort((x, y) => Math.cos(y - a) - Math.cos(x - a)); if (l.length) a = l[0]; }
+      if (!o.parent) this.world.add(o); o.userData.veil(0); let a = Math.atan2(o.position.x - p.x, o.position.z - p.z) || 0; if (hid) a = hid.at[2]; else if (rear) a = this.yaw; else if (!this.sees()) { const [r, q] = this.me(), l = [[1, 0, Math.PI], [-1, 0, 0], [0, 1, Math.PI / 2], [0, -1, -Math.PI / 2]].filter(([b, c]) => this.map.open(r, q, r + b, q + c)).map(v => v[2]); l.sort((x, y) => Math.cos(y - a) - Math.cos(x - a)); if (l.length) a = l[0]; }
       this.ba = a; this.hid = null; p.y = 1.62; this.from = { yaw: this.yaw, pitch: this.pitch, d: clamp(this.mdist(), 2.6, 3.6) }; this.gait(slow ? 'walk' : 'run', slow ? 1.7 : 4.6); this.ate = false; if (this.on.caught) this.on.caught(this.cut, slow, !!hid);
     }
 
@@ -381,9 +392,11 @@
         const next = this.map.segs[this.stage + 1]; this.groups.forEach((G, i) => { G.visible = i === this.stage || (i === this.stage + 1 && this.sites[this.stage].done); });
         if (next && this.sites[this.stage].done && this.pos.z < cz(next.r0) + S / 2 - 0.75) { this.enter(this.stage + 1); if (this.on.stage) this.on.stage(this.stage); return; }
         for (const e of this.events) if (e.seg === this.stage && !this.fired.has(e) && e.cell[0] === a && e.cell[1] === q && this.t > 2) { this.fire(e); this.fired.add(e); }
-        if (this.state === 'off' && !this.sites[this.stage].done && !this.peace && this.t > this.wake && (this.been.size > 2 || this.idle > 5)) { if (this.spawn()) { if (this.on.wake) this.on.wake(); } else this.wake = this.t + 1; }
+        if (this.state === 'off' && !this.sites[this.stage].done && !this.peace && this.t > this.wake && this.been.size > 2) { if (this.spawn()) { if (this.on.wake && !this.told) { this.told = true; this.on.wake(); } } else this.wake = this.t + 1; }
+        if (!this.sites[this.stage].done && !this.peace && !this.hid) { if (this.idle < 1) this.warned = false; if (this.idle > this.limit - 6 && !this.warned) { this.warned = true; if (this.on.idle) this.on.idle(false); } if (this.idle > this.limit && this.mo && (this.idle > this.limit + 4 || this.state === 'off' || !this.sees())) this.caught(true); }
         this.beast(dt); const f = this.focus(); if (this.on.near && f !== this.fo) { this.fo = f; this.on.near(f); } if (this.on.hud) this.on.hud(this);
       } else if (this.mo && this.mo.parent && this.dead) this.mo.userData.mx.update(dt);
+      for (const i of this.items) if (i.hl && i.seg === this.stage && !i.gone) { i.hl.scale.setScalar(3 + 0.5 * Math.sin(now * 0.004)); i.nm.position.y = i.ny + 0.05 * Math.sin(now * 0.003); }
       /* 괴물이 가까우면 등불이 꺼질 듯 떨려요 */
       const d = this.mdist(), near = this.state !== 'off' ? clamp(1 - d / (this.state === 'chase' ? 16 : 11), 0, 1) : 0; let pw = 1 - 0.55 * near; if (near > 0.2 && Math.sin(now * 0.031) + Math.sin(now * 0.077) + Math.sin(now * 0.013) > 1.4 - near) pw *= 0.35; if (this.outage > this.t) pw = 0.02; if (Math.random() < 0.004) this.blip = now + 90; if (now < (this.blip || 0)) pw *= 0.5; this.power += (pw - this.power) * Math.min(1, dt * 14); uL.value = this.power;
       let tk = 1; if (near > 0.45 && Math.sin(now * 0.05) + Math.sin(now * 0.113) > 1.35) tk = 0.25; if (this.outage > this.t && this.outage - this.t > 3.6) tk = 0.05; this.torch.intensity = 2.6 * tk; this.near.intensity = 0.32 * tk; this.arm.visible = !this.hid && !this.dead;
@@ -406,6 +419,9 @@
     if (k === 'plan') { g.strokeStyle = 'rgba(200,225,255,.25)'; for (let i = 0; i < w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } g.strokeStyle = '#e6f2ff'; g.lineWidth = 4; g.beginPath(); g.arc(w / 2, h * 0.72, 56, Math.PI, 0); g.moveTo(w / 2 + 78, h * 0.72); g.arc(w / 2, h * 0.72, 78, 0, Math.PI, true); g.moveTo(24, h * 0.72); g.lineTo(w - 24, h * 0.72); g.stroke(); } else { g.strokeStyle = k === 'leaf' ? '#2c4a3a' : '#3a2616'; g.lineWidth = 3; for (let y = 34; y < h - 24; y += 20) { g.beginPath(); g.moveTo(18, y); for (let x = 18; x < w - 18 - r() * 50; x += 9) g.lineTo(x, y + (r() - 0.5) * 7); g.stroke(); } }
     for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(40,25,10,${r() * 0.12})`; g.beginPath(); g.arc(r() * w, r() * h, r() * 22, 0, 7); g.fill(); } const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return (SH[k] = t); };
   const HL = {}, halo = col => { if (HL[col]) return HL[col]; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 1, 32, 32, 31); q.addColorStop(0, col + 'aa'); q.addColorStop(0.35, col + '44'); q.addColorStop(1, col + '00'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return (HL[col] = new T.SpriteMaterial({ map: new T.CanvasTexture(c), blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.7 })); };
+  /* 물건 위에 뜨는 이름과 바닥에 번지는 빛 */
+  const TG = {}, tag = (k, col) => TG[k] || (TG[k] = (() => { const c = document.createElement('canvas'); c.width = 384; c.height = 128; const g = c.getContext('2d'); g.font = '84px "Do Hyeon"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 14; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.85)'; const t = { plan: '설계도', leaf: '안내지', note: '쪽지' }[k]; g.strokeText(t, 192, 66); g.fillStyle = col; g.fillText(t, 192, 66); return new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, fog: false }); })());
+  const PO = {}, pool = col => PO[col] || (PO[col] = new T.MeshBasicMaterial({ map: halo(col).map, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.55 }));
   const glow = (G, x, y, z, k) => { const o = new T.Sprite(halo(GLOW)); o.position.set(x, y, z); o.scale.setScalar(k); G.add(o); }, GLOW = '#ffcf8a';
   /* 피 그림 한 장: 벽 화살표 둘, 글씨 넷 */
   const A = (x, y, w, h) => [x / 1024, y / 1024, w / 1024, h / 1024], TL = { wall: [A(0, 0, 512, 384), A(512, 0, 512, 384)], note: A(0, 400, 256, 256), leaf: A(256, 400, 256, 256), plan: A(512, 400, 256, 256), exit: A(768, 400, 256, 256) };
