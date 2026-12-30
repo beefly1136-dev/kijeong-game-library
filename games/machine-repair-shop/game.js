@@ -11,7 +11,7 @@ const TOOL = { bolt: 'spanner', parallel: 'hammer', taper: 'hammer', split: 'pli
 /* 시운전 t초의 그림 번호: 앞 여덟 장은 도는 바퀴, 뒤 여덟 장은 브레이크를 잡은 바퀴 */
 const GRIP = 1.1, HALT = .8, brake = t => { const u = Math.min(HALT, Math.max(0, t - GRIP)); return (Math.floor((Math.min(t, GRIP) + u - u * u / HALT / 2) * 3.4 * 8 + .01) % 8) + (t < GRIP ? 0 : 8); };
 const VOICE = { boy: 1, girl: 1.42, granny: 1.18, uncle: .72, hero: 1.12 }, THANKS = { boy: '고마워요!', girl: '정말 고마워요!', granny: '고맙구나!', uncle: '고맙습니다!' };
-const QUICK = 8, KEY = 'machine-repair-shop:save';
+const KEY = 'machine-repair-shop:save';
 let G, scale = 1, last = 0, shown = 0, save = { wallet: 0, up: {}, done: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = { wallet: s.wallet | 0, up: s.up || {}, done: s.done || {} }; } catch { }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
@@ -25,7 +25,7 @@ addEventListener('resize', fit); addEventListener('orientationchange', () => set
 const best = (mode, lv) => lv === '보통' ? mode : `${mode}:${lv}`;   // 최고 기록은 난이도마다 따로 남긴다
 const ORDER = Object.keys(COURSE), full = c => c + ' 기계요소';
 function reset(mode = ORDER[0], level = '보통') {   // mode: 'story' 또는 기계요소 종류
-  if (G) clearRun(); G = { mode, level, lv: LEVELS[level], story: mode === 'story', on: false, money: 0, sharp: 0, served: 0, left: 0, miss: {}, talk: null, soak: save.up.oil ? 3 : 5, fresh: LEVELS[level].fresh };
+  if (G) clearRun(); G = { mode, level, lv: LEVELS[level], story: mode === 'story', on: false, money: 0, streak: 0, sharp: 0, served: 0, left: 0, miss: {}, talk: null, soak: save.up.oil ? 3 : 5, fresh: LEVELS[level].fresh };
   shown = 0; chapter(G.story ? ORDER[0] : mode);
 }
 function chapter(c) {   // 종류 하나를 새로 시작한다. 번 돈과 기록은 이어진다
@@ -38,7 +38,7 @@ function clearRun() { $('#run').style.backgroundImage = ''; $('#shine').hidden =
 function shelf(slide) {
   const on = c => G.open.includes(c), L = of(G.cls), six = L.length > 4, at = six ? SIX : CELLS;
   $('#shelf').innerHTML = (six ? img('shelf3', 'three') : '') + Object.keys(CLASSES).map((c, i) => `<button class="tab ${c === G.cls ? 'now' : ''}" ${on(c) ? `data-act="drawer" data-id="${c}"` : 'disabled'} style="left:${TABS[i]}px;top:163px">${on(c) ? '' : img('ui_lock')}${c}</button>`).join('')
-    + L.map((k, i) => `<button class="part ${six ? 'six' : ''} ${slide ? 'in' : ''}" data-act="part" data-id="${k}" aria-label="선반의 부품 ${i + 1}" style="left:${at[i][0]}px;top:${at[i][1]}px;animation-delay:${i * 50}ms">${img('part_' + k)}${G.lv.names ? `<span>${tag(k)}</span>` : ''}</button>`).join('');
+    + L.map((k, i) => `<button class="part ${six ? 'six' : ''} ${i >= at.length / 2 ? 'low' : ''} ${slide ? 'in' : ''}" data-act="part" data-id="${k}" aria-label="선반의 부품 ${i + 1}" style="left:${at[i][0]}px;top:${at[i][1]}px;animation-delay:${i * 50}ms">${img('part_' + k)}${G.lv.names ? `<span>${tag(k)}</span>` : ''}</button>`).join('');
 }
 $('#bench').innerHTML = `<button id="test" data-act="test" style="left:${TEST[0]}px;top:${TEST[1]}px"><i id="shine" hidden></i><span>시운전대</span><div id="run"></div></button>
   <button id="oil" data-act="oil" aria-label="기름통" style="left:${OIL[0] - 125}px;top:${OIL[1] - 177}px">${img('item_oil_up')}</button>`
@@ -93,7 +93,6 @@ function live(dt) {   // 매 프레임 바뀌는 것
   G.line.slice(0, 2).forEach(g => { const e = document.getElementById('g' + g.id); if (!e || !G.wait) return; const v = Math.max(0, g.wait / G.wait); e.lastChild.style.setProperty('--v', v); e.lastChild.style.setProperty('--h', Math.round(v * 130)); const up = v < .38; if (up !== !!g.up) { g.up = up; e.classList.toggle('upset', up); e.firstChild.src = `img/char_${g.face}_${up ? 'upset' : 'worry'}.webp`; if (up) Snd.play('warn', { x: 1000 }); } });
   const h = Math.min(600, G.story ? (G.step + Math.min(1, G.t / G.D.len)) / ORDER.length * 600 : G.t / G.D.len * 600), m = Math.floor(h / 10) * 10; $('#clock').textContent = `${String(9 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; $('#time').style.transform = `scaleX(${Math.max(0, 1 - G.t / G.D.len)})`;
   if (shown !== G.money) { const d = G.money - shown; shown = Math.abs(d) < 12 ? G.money : Math.round(shown + d * .14); } $('#money').textContent = won(shown);
-  const q = $('#qbar'); if (q && G.talk) q.style.transform = `scaleX(${Math.max(0, 1 - (G.t - G.talk.at) / QUICK)})`;
 }
 function tip(msg) {
   if (msg) { G.msg = [msg, performance.now() + 2600]; const e = $('#tip'); e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); }
@@ -109,29 +108,29 @@ Fx.onCoin = () => { const c = $('.cash'); c.classList.remove('bump'); void c.off
 function talk(i) {
   const g = G.line[i]; if (!g) return; if (!G.st.includes(null)) return no('작업대가 꽉 찼어요. 먼저 고쳐 주세요');
   G.hand = null; g.opts2 ||= shuffle([ITEMS[g.item].part, ...(g.opts || shuffle(of(G.key).filter(p => p !== ITEMS[g.item].part))).slice(0, G.lv.opts - 1)]); g.out ||= [];
-  G.talk = { g, at: G.t, first: !g.seen, look: false, reply: '' }; g.seen = true; Snd.play('pop'); Snd.play('whoosh', { v: .7 }); drawTalk(true); sync();
+  G.talk = { g, look: false, reply: '' }; Snd.play('pop'); Snd.play('whoosh', { v: .7 }); drawTalk(true); sync();
 }
 function drawTalk(open) {
-  const k = G.talk, { g } = k, it = ITEMS[g.item], fast = k.first && !g.out.length && !k.look; layer.className = '';
+  const k = G.talk, { g } = k, it = ITEMS[g.item]; layer.className = '';
   layer.innerHTML = `<section class="booth" ${open ? '' : 'style="animation:none"'} role="dialog" aria-label="고장 진단">${img('ui_awning', 'aw')}<h2>고장 진단</h2>
     <div class="view">${img(`char_${g.face}_${k.reply ? 'worry' : 'talk'}`, 'who')}<div class="sill">고장 난 물건: ${it.name}</div></div>
     <div class="ask"><div class="say">${k.look ? img('cut_' + g.item) + `<small>${it.look}</small>` : `<span>${g.say}</span>`}</div>
       <div class="mine"><div class="ava">${img('char_hero_talk')}</div><div class="reply">${k.reply || '이 고장에 필요한 부품은?'}</div>
         <div class="opts ${g.opts2.length % 2 ? 'odd' : ''}">${g.opts2.map(p => `<button class="btn" data-act="diag" data-id="${p}" ${g.out.includes(p) ? 'disabled' : ''}>${PARTS[p].name}</button>`).join('')}</div></div>
-      <div class="foot"><div class="quick">${fast ? '빨리 맞히면 명진단! 보너스 300원<div class="bar"><i id="qbar"></i></div>' : '손님의 말과 물건의 빈 자리에서 단서를 찾아봐요'}</div><button class="btn sub" data-act="look">${k.look ? '다시 듣기' : '살펴보기'}</button><button class="btn" data-act="later">나중에</button></div></div></section>`;
+      <div class="foot"><div class="quick">${g.hurt ? '손님의 말과 물건의 빈 자리에서 단서를 찾아봐요' : G.streak ? `<b>연속 정답 ${G.streak}번!</b>이번에도 한 번에 맞히면 명진단, 보너스 300원` : '한 번에 맞히기를 연속으로 성공하면 명진단!'}</div><button class="btn sub" data-act="look">${k.look ? '다시 듣기' : '살펴보기'}</button><button class="btn" data-act="later">나중에</button></div></div></section>`;
   clearInterval(k.lip); if (!k.reply && !k.look) { let n = 0; const e = layer.querySelector('.who'); k.lip = setInterval(() => { if (n > 13 || !e.isConnected || G.talk !== k) return clearInterval(k.lip); e.src = `img/char_${g.face}_${n++ % 2 ? 'talk' : 'worry'}.webp`; if (n % 2 || Math.random() < .5) Snd.play('voice' + (1 + Math.random() * 5 | 0), { rate: VOICE[g.face] * (.92 + Math.random() * .2), v: .9 }); }, 125); }
 }
 function diagnose(p) {
   const k = G.talk, { g } = k, it = ITEMS[g.item];
   if (p !== it.part) {
-    g.out.push(p); G.miss[it.part] = (G.miss[it.part] || 0) + 1; g.hurt = true; if (G.wait) g.wait = Math.max(6, g.wait - G.wait * .15); Snd.play('bad');
+    g.out.push(p); G.streak = 0; G.miss[it.part] = (G.miss[it.part] || 0) + 1; g.hurt = true; if (G.wait) g.wait = Math.max(6, g.wait - G.wait * .15); Snd.play('bad');
     k.reply = `<b>${PARTS[p].name}</b>${eun(p)} ${PARTS[p].say} 이 고장과는 안 맞네요.`; drawTalk(); layer.querySelector('.mine').classList.add('shake2'); return;
   }
-  const free = G.st.indexOf(null), sharp = k.first && !g.out.length && !k.look && G.t - k.at < QUICK, [x, y] = STANDS[free];
+  const free = G.st.indexOf(null), sharp = !g.hurt && ++G.streak > 1, [x, y] = STANDS[free];   // 명진단: 틀리지 않고 두 명 이상 연속으로 맞혔을 때
   G.st[free] = { uid: g.id, item: g.item, face: g.face, state: 'rusty', at: G.t, bonus: sharp ? 300 : 0, clean: !g.hurt, taps: 0 };
   G.line.splice(G.line.indexOf(g), 1); close();
   Snd.play('stamp', { x, wait: .16 }); later(() => { Fx.add('dust', x, y, 12); quake(3, 140); }, 190);
-  if (sharp) { G.sharp++; Snd.play('sharp'); Snd.duck(1.3); const c = $('#cut'); c.innerHTML = ''; void c.offsetWidth; c.innerHTML = '<i></i>' + img('char_hero_talk') + '<p>명진단!<small>보너스 300원</small></p>'; setTimeout(() => c.innerHTML = '', 1350); later(() => { quake(9, 260); Fx.add('star', 1000, 390, 16); }, 180); }
+  if (sharp) { G.sharp++; Snd.play('sharp'); Snd.duck(1.3); const c = $('#cut'); c.innerHTML = ''; void c.offsetWidth; c.innerHTML = '<i></i>' + img('char_hero_talk') + `<p>명진단!<small>${G.streak}번 연속 정답, 보너스 300원</small></p>`; setTimeout(() => c.innerHTML = '', 1350); later(() => { quake(9, 260); Fx.add('star', 1000, 390, 16); }, 180); }
   else { Snd.play('good'); shout(x, y - 170, '접수!', '#128a80'); }
 }
 function close() { layer.innerHTML = ''; layer.className = ''; G.read = false; if (G.talk) clearInterval(G.talk.lip); G.talk = null; sync(); }
