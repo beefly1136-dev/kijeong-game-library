@@ -64,7 +64,7 @@ function sync() {
     const p = ITEMS[s.item].part, key = [s.uid, s.state].join();
     if (b.dataset.key !== key) {
       const fixed = s.state === 'done', drop = !b.dataset.key; b.dataset.key = key;
-      b.innerHTML = `<div class="it ${drop ? 'drop' : ''}" style="transform:scale(${k})">${img(`item_${s.item}_${fixed ? 'fixed' : 'broken'}`)}${fixed ? '' : img(`item_${s.item}_rusty`, 'rust')}</div>`
+      b.innerHTML = `<div class="it ${drop ? 'drop' : ''}" style="transform:scale(${FRAMES[s.item][1] ? k : k * .82})">${img(`item_${s.item}_${fixed ? 'fixed' : 'broken'}`)}${fixed ? '' : img(`item_${s.item}_rusty`, 'rust')}</div>`
         + (s.state === 'work' ? img('part_' + p, 'fit') + img('ui_' + TOOL[p], 'tool') : '') + `<span class="stat ${s.state}"><b>${short(p)}</b><span><i></i><em>${LABEL[s.state] || PARTS[p].work}</em></span></span>`;
     }
     const hot = (s.state === 'rusty' && G.hand?.type === 'oil') || (s.state === 'ready' && G.hand?.type === 'part');
@@ -87,7 +87,7 @@ function live(dt) {   // 매 프레임 바뀌는 것
   });
   if (G.test) {
     const [n, d] = FRAMES[G.test.item], run = G.t - G.test.end + 2.6, f = d ? Math.floor((G.t / d % 1) * n) : brake(run), c = Math.min(4, n), r = Math.ceil(n / c), e = $('#run'); e.style.backgroundPosition = `${c > 1 ? f % c / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(f / c) / (r - 1) * 100 : 0}%`;
-    const [x, y] = TEST, k = G.test.item; if (k === 'mill' && Math.random() < dt * 34) Fx.add('water', x, y - 38, 1); if (k === 'truck' && Math.random() < dt * 11) Fx.add('dust', x + 105, y + 4, 1, { vx: 70, vy: -16, r: 14 }); if (!d && run >= GRIP && !G.test.grip) { G.test.grip = true; shout(x - 60, y - 235, '끼익!'); quake(3, 200); } if (!d && run >= GRIP && run < GRIP + HALT && Math.random() < dt * 26) Fx.add('spark', ...{ bike: [x - 36, y - 128], moto: [x - 40, y - 85] }[k], 1); if (Math.random() < dt * 5) Fx.add('star', x, y - 100, 1);
+    const [x, y] = TEST, k = G.test.item; if (k === 'mill' && Math.random() < dt * 34) Fx.add('water', x, y - 38, 1); if (k === 'truck' && Math.random() < dt * 11) Fx.add('dust', x + 105, y + 4, 1, { vx: 70, vy: -16, r: 14 }); if (!d && run >= GRIP && !G.test.grip) { G.test.grip = true; shout(x - 60, y - 235, '끼익!'); quake(3, 200); } if (!d && run >= GRIP && run < GRIP + HALT && Math.random() < dt * 26) k === 'moto' ? Fx.add('spark', x - 40, y - 85, 1) : Fx.add('puff', x - 36, y - 128, 1, { r: 9, vy: -30 }); if (Math.random() < dt * 5) Fx.add('star', x, y - 100, 1);
   }
   G.line.slice(0, 2).forEach(g => { const e = document.getElementById('g' + g.id); if (!e || !G.wait) return; const v = Math.max(0, g.wait / G.wait); e.lastChild.style.setProperty('--v', v); e.lastChild.style.setProperty('--h', Math.round(v * 130)); const up = v < .38; if (up !== !!g.up) { g.up = up; e.classList.toggle('upset', up); e.firstChild.src = `img/char_${g.face}_${up ? 'upset' : 'worry'}.webp`; if (up) Snd.play('warn', { x: 1000 }); } });
   const h = Math.min(600, G.story ? (G.step + Math.min(1, G.t / G.D.len)) / ORDER.length * 600 : G.t / G.D.len * 600), m = Math.floor(h / 10) * 10; $('#clock').textContent = `${String(9 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; $('#time').style.transform = `scaleX(${Math.max(0, 1 - G.t / G.D.len)})`;
@@ -183,7 +183,7 @@ function over() {   // 종류 하나가 끝났을 때: 스토리 모드면 다�
 function finish() {
   stop(); sync(); const what = G.story ? '스토리 모드' : full(G.key), bad = Object.entries(G.miss).sort((a, b) => b[1] - a[1]).map(([p]) => p); layer.className = '';
   save.wallet += G.money; save.done[G.mode] = Math.max(save.done[G.mode] || 0, G.money); keep(); Snd.play('end', { v: .7 }); Snd.duck(2.6, .15); Snd.music('title');
-  const own = G.story ? ORDER.flatMap(of) : of(G.key), list = [...own, ...bad.filter(p => !own.includes(p))].slice(0, G.story ? 8 : 6);
+  const own = G.story ? ORDER.flatMap(of) : of(G.key), list = [...own, ...bad.filter(p => !own.includes(p))].slice(0, G.story ? 10 : 6);
   layer.innerHTML = `<section class="board" role="dialog" aria-label="정산"><div class="sheet"><h2>${what} 끝!</h2><div class="sum"><div class="pose">${img('char_hero_happy')}</div><div><div class="nums"><div>오늘 수입<strong>${won(G.money)}</strong></div><div>고친 물건<strong>${G.served}개</strong></div><div>명진단<strong>${G.sharp}번</strong></div></div>
     <p class="miss">${bad.length ? '노란 테두리 부품이 오늘 헷갈렸어요. 다시 볼까요?' : G.served ? '오늘은 헷갈린 부품이 하나도 없어요!' : '손님을 눌러 고장부터 들어 봐요'}${G.left ? `<br>기다리다 돌아간 손님 ${G.left}명` : ''}</p><div class="minis ${list.length > 6 ? 'many' : ''}">${list.map(k => `<div class="${bad.includes(k) ? 'x' : ''}">${img('part_' + k)}<span>${short(k)}<br><small>${PARTS[k].brief}</small></span></div>`).join('')}</div></div></div><div class="mid"><button class="btn" data-act="start" data-id="${G.mode}">다시 하기</button><button class="btn go" data-act="shop">가게 꾸미기</button></div></div></section>`;
   Fx.add('bit', 420, 250, 70); Fx.add('bit', 860, 250, 70); later(() => Fx.add('bit', 640, 180, 60), 350);
