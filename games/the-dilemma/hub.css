@@ -63,3 +63,5 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--go);outline-off
 /* 연결 점검 */
 .home .chk{justify-self:start;background:none;border:0;color:var(--mut);text-decoration:underline;text-underline-offset:4px;padding:10px 0;font-size:1rem;min-height:44px}
 .ck{list-style:none;margin:14px 0;padding:0;font-size:1.15rem}.ck li{display:flex;justify-content:space-between;gap:24px;padding:10px 0;border-bottom:1px solid var(--line,#8884)}.ck .y{color:#5FD08A}.ck .n{color:var(--red)}
+/* 개인 연결 링크 */
+#gm{display:grid;gap:14px}#gm h1,#gm p{margin:0}#gm input{width:100%;box-sizing:border-box;height:54px;padding:0 14px;font:inherit;font-size:1.15rem;color:var(--ink);background:#0B0F13;border:1px solid var(--line)}#gm .err{min-height:1.4em}

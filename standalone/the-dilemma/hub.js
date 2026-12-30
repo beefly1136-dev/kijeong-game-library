@@ -224,4 +224,20 @@
   /* 사이트에서 눌러 들어오면 언제나 첫 화면부터 나온다. 쓰던 중에 새로고침하거나 기기가 창을 되살린 때에만 하던 자리로 바로 돌아간다. */
   const nv = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}, back = nv.type === 'reload' || document.wasDiscarded, sv = saved(), st = SS.get('stu');
   if (back && !qroom && sv && SS.get('host') === sv.room) host(sv); else if (back && st && (!qroom || qroom === st.room)) join(st.room, st.name); else home('', st && st.room);
+
+  /* 선생님의 개인 연결 링크로 들어오면 비밀번호를 묻고, 맞으면 이 창에서만 히든워드의 제미나이를 켠다. 창을 닫으면 지워진다. */
+  function mylink() {
+    if (!window.KeyLink || !KeyLink.has(location.hash)) return;
+    const h = location.hash; history.replaceState(null, '', location.pathname + location.search);
+    if (!KeyLink.can) toast('이 브라우저에서는 연결 링크를 열 수 없습니다.');
+    else {
+      sheet('<form id="gm"><h1>제미나이 연결</h1><p>연결 링크를 만들 때 정한 비밀번호를 넣으세요.</p><input type="password" autocomplete="off" aria-label="비밀번호"><p class="err" role="alert"></p><button class="go">연결하기</button><button type="button" data-a="close">나중에 하기</button></form>'); $('#gm input').focus();
+      $('#gm').onsubmit = async e => {
+        e.preventDefault(); const F = e.target, i = F.querySelector('input'), b = F.querySelector('.go'), er = F.querySelector('.err'); if (!i.value || b.disabled) return; b.disabled = true; b.textContent = '여는 중'; er.textContent = '';
+        const k = await KeyLink.open(h, i.value); if (!F.isConnected) return; if (!k) { b.disabled = false; b.textContent = '연결하기'; er.textContent = '비밀번호가 맞지 않습니다.'; i.select(); return; }
+        try { sessionStorage.setItem('mc.gemini', k); sheet('<h1>연결되었습니다</h1><p>이 창에서 히든워드를 열면 제미나이가 유사도를 잽니다. 창을 닫으면 연결이 지워집니다.</p><button class="go" data-a="close">확인</button>'); } catch (_) { er.textContent = '이 브라우저가 저장을 막고 있습니다.'; b.disabled = false; b.textContent = '연결하기'; }
+      };
+    }
+  }
+  mylink(); addEventListener('hashchange', mylink);
 })();
