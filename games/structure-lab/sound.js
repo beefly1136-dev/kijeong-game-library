@@ -31,21 +31,18 @@
     thud() { noise(0.12, 200, 0.5); },
     hop() { tone(420, 0.14, 'sine', 0.12, 840); }, sad() { [[110, 0], [116.5, 0.02], [82.4, 0.5], [77.8, 0.52]].forEach(([f, t]) => tone(f, 1.3, 'sawtooth', 0.07, 0, t)); },
     whoosh() { noise(0.32, 900, 0.22, 0.6); },
-    tick() { tone(880, 0.06, 'square', 0.05); }, go() { tone(784, 0.4, 'square', 0.07); tone(1175, 0.5, 'triangle', 0.14, 0, 0.02); },
-    drum() { for (let i = 0; i < 14; i++) noise(0.07, 320, 0.14 + i * 0.022, 1.2, i * 0.055); },
     good() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.16, 0, i * 0.09)); },
     win() { [[330, 0], [392, 0.16], [494, 0.32], [659, 0.5], [988, 0.7]].forEach(([f, t], i) => { const d = i > 2 ? 1.1 : 0.5; tone(f, d, 'triangle', 0.15, 0, t); tone(f / 2, d, 'sine', 0.08, 0, t); }); MUS.duck(0.3, 1.8); },
-    star(i) { tone(784 * Math.pow(1.19, i), 0.3, 'triangle', 0.18); tone(1568 * Math.pow(1.19, i), 0.4, 'sine', 0.07, 0, 0.04); noise(0.08, 2600, 0.2, 1); },
-    end() { [784, 659, 523].forEach((f, i) => tone(f, 0.25, 'triangle', 0.16, 0, i * 0.13)); }
+    star(i) { tone(784 * Math.pow(1.19, i), 0.3, 'triangle', 0.18); tone(1568 * Math.pow(1.19, i), 0.4, 'sine', 0.07, 0, 0.04); noise(0.08, 2600, 0.2, 1); }
   };
 
   /* 곡 앞뒤에 0.25초씩 같은 소리를 더 넣어 두어, 어디서 잘라도 이음매가 들리지 않아요 */
-  const LEN = { main: 16 * 240 / 66, test: 24 * 240 / 156, battle: 24 * 240 / 96, amb: 26 }, bufs = {}; let want = 'main', now = null, level = 1, rate = 1, open = 1;
+  const LEN = { main: 16 * 240 / 66, test: 24 * 240 / 156, battle: 24 * 240 / 96, amb: 26 }, bufs = {}; let want = 'main', now = null, level = 1, open = 1;
   const gainNow = () => mus ? 0.42 * level : 0;
   function load(n) { return bufs[n] || (bufs[n] = fetch('audio/' + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx().decodeAudioData(b, ok, no))).catch(() => { delete bufs[n]; return null; })); }
   async function start() {
     const a = ac; if (!a || a.state !== 'running' || !mus || !level) return; const n = want; if (now && now.n === n) return; const b = await load(n); if (!b || n !== want || !mus || !level || (now && now.n === n)) return; stop(0.7);
-    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + LEN[n]; s.playbackRate.value = rate; f.type = 'lowpass'; f.frequency.value = cut(); g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(gainNow(), a.currentTime + 0.7); s.connect(f).connect(g).connect(bus); s.start(0, 0.1); now = { n, s, f, g };
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + LEN[n]; f.type = 'lowpass'; f.frequency.value = cut(); g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(gainNow(), a.currentTime + 0.7); s.connect(f).connect(g).connect(bus); s.start(0, 0.1); now = { n, s, f, g };
   }
   function stop(d) { if (!now) return; const { s, g } = now, t = ac.currentTime; now = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, d / 4); s.stop(t + d + 0.1); }
   const cut = () => 700 * Math.pow(26, open);
@@ -54,7 +51,7 @@
     play(n) { if (want !== n) open = n === 'test' ? 0.6 : 1; want = n; if (now) now.f.frequency.setTargetAtTime(cut(), ac.currentTime, 0.2); start(); },
     /* 위험할수록 소리가 또렷해져요 */
     tense(r) { open = 0.5 + 0.5 * Math.min(1, r); if (now) now.f.frequency.setTargetAtTime(cut(), ac.currentTime, 0.25); },
-    level(v) { if (level === v) return; level = v; this.apply(0.4); }, fast(on) { const r = on ? 1.1 : 1; if (r === rate) return; rate = r; if (now) now.s.playbackRate.setTargetAtTime(r, ac.currentTime, 0.3); },
+    level(v) { if (level === v) return; level = v; this.apply(0.4); },
     apply(d) { if (!ac) return; if (!gainNow()) stop(d); else if (now) now.g.gain.setTargetAtTime(gainNow(), ac.currentTime, d); else start(); },
     duck(to, s) { if (!now) return; const t = ac.currentTime, g = now.g.gain; g.cancelScheduledValues(t); g.setTargetAtTime(gainNow() * (to || 0.12), t, 0.05); g.setTargetAtTime(gainNow(), t + (s || 1.8), 0.5); },
     state: () => ({ want, on: now && now.n, vol, mus, level, ctx: ac && ac.state })

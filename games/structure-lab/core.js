@@ -1,4 +1,4 @@
-/* 구조물 자료와 판정. 화면과 무관한 순수 계산이라 학생 기기와 선생님 화면에서 같은 결과가 나와요.
+/* 구조물 자료와 판정. 화면과 무관한 순수 계산이라 어느 기기에서나 같은 결과가 나와요.
    좌표: x 좌우, y 높이, z 앞뒤. 무게는 돌덩이 개수로만 나타내요. */
 (function (root) {
   'use strict';
@@ -571,8 +571,7 @@
   }
   function judge(b, p, guess) {
     const r = b.eval(p), used = usedOf(b, p), ok = r.cap >= b.goal && !r.style, hit = !!guess && !!p[guess] && !!b.key(guess, p[guess]), lean = ok && used <= b.limit;
-    const pts = b.free ? (r.cap >= b.goal ? Math.round(r.cap * 100 / used) : r.cap * 5) + (hit ? 20 : 0) : r.cap * 10 + (ok ? 5 * Math.max(0, b.limit - used) : 0) + (hit ? 20 : 0);
-    return { ...r, guess: guess || '', held: r.cap, used, ok, hit, stars: (ok ? 1 : 0) + (lean ? 1 : 0) + (ok && hit ? 1 : 0), pts };
+    return { ...r, guess: guess || '', held: r.cap, used, ok, hit, stars: (ok ? 1 : 0) + (lean ? 1 : 0) + (ok && hit ? 1 : 0) };
   }
 
   const CHAPTERS = [
