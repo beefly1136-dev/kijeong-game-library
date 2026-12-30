@@ -1,4 +1,4 @@
-"""철컥! 만물 수리점 그림 렌더링 공용 코드 (Blender bpy + SDF)"""
+"""철컥! 만물 수리 타이쿤 그림 렌더링 공용 코드 (Blender bpy + SDF)"""
 import bpy, math, os, sys
 import numpy as np
 from mathutils import Vector, Matrix

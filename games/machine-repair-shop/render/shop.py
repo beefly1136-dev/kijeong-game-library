@@ -114,10 +114,10 @@ def sign(g, s, two=False):
     for x, z in P: ball(.036, mat('#fff0b8', .3, emit=5), parent=g, loc=(x, -.1, z))
     a, b = mat('#fff6df', .3, coat=.6), mat('#ff9d2b', .3, coat=.6); k = mat('#7a2a14', .5)
     if two:
-        for q, z, sz, m in (('철컥!', .31, .6, b), ('만물 수리점', -.31, .54, a)): text(q, sz, k, .03, g, (0, -.13, z), off=.022); text(q, sz, m, .05, g, (0, -.2, z + .01), off=-.006)
+        for q, z, sz, m in (('철컥!', .31, .6, b), ('만물 수리 타이쿤', -.31, .455, a)): text(q, sz, k, .03, g, (0, -.13, z), off=.022); text(q, sz, m, .05, g, (0, -.2, z + .01), off=-.006)
         for x, w in ((-1.08, 10), (1.08, -10)): e = empty((x, -.2, .3), (0, w, 0), g); gear(e, .3, '#ffcf3f')
     else:
-        for q, x, sz, m in (('철컥!', -.94, .48, b), ('만물 수리점', .47, .44, a)): text(q, sz, k, .02, g, (x, -.12, 0), off=.003); text(q, sz, m, .035, g, (x, -.17, .01), off=-.007)
+        for q, z, sz, m in (('철컥!', .18, .35, b), ('만물 수리 타이쿤', -.17, .385, a)): text(q, sz, k, .02, g, (0, -.12, z), off=.003); text(q, sz, m, .035, g, (0, -.17, z + .01), off=-.007)
 def gear(g, R, c, n=9):
     p, lo, st = grid((-R * 1.3, -.08, -R * 1.3), (R * 1.3, .08, R * 1.3), 120); x, y, z = p[..., 0], p[..., 1], p[..., 2]; r = np.hypot(x, z); a = np.arctan2(z, x); d = r - R * (.88 + .13 * np.clip(np.cos(a * n) * 2.2, -1, 1)); d = np.maximum(d, R * .34 - r); iso(smax(d, np.abs(y) - .055, .035), lo, st, mat(c, .22, 1), parent=g)
 def sheet():
