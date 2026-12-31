@@ -288,8 +288,9 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
 
   /* 부재 이름표. 구조물을 돌려도 제자리를 따라다녀요 */
   function labels(box, b, placed) {
-    const l = View.tagsOf(b, Object.fromEntries(Object.entries(placed).filter(([, t]) => !C.TEMP[t]))); box.innerHTML = l.map(t => `<span>${esc(t.label)}</span>`).join(''); const el = [...box.children];
-    const wd = el.map(e => e.offsetWidth), hh = (el[0] || {}).offsetHeight || 30; view.frame = () => View.spread(l.map((t, i) => ({ ...view.project(t.v), w: wd[i], h: hh }))).forEach((q, i) => { el[i].style.transform = `translate(-50%,-50%) translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`; });
+    const on = Object.fromEntries(Object.entries(placed).filter(([, t]) => !C.TEMP[t])), l = View.tagsOf(b, on), bb = new THREE.Box3(); box.innerHTML = '<svg>' + l.map(() => '<path/>').join('') + '</svg>' + l.map(t => `<span>${esc(t.label)}</span>`).join(''); View.bake(b, on).parts.forEach(([g]) => { g.computeBoundingBox(); bb.union(g.boundingBox); g.dispose(); });
+    const el = [...box.querySelectorAll('span')], ln = [...box.querySelectorAll('path')], wd = el.map(e => e.offsetWidth), hh = (el[0] || {}).offsetHeight || 30, W = box.clientWidth, foot = [...box.parentNode.querySelectorAll('.res,.say')].map(e => { let t = 0; for (let q = e; q && q !== box.parentNode; q = q.offsetParent) t += q.offsetTop; return t; }).filter(t => t > innerHeight * 0.4), hi = Math.min(box.clientHeight - 8, ...foot) - 8;
+    view.frame = () => { const f = v => view.project(v); View.callout(l.map((t, i) => ({ i, ...f(t.v.clone()), w: wd[i], h: hh })), View.area(bb, f), Math.min(64, hi * 0.12), hi, W, 18).forEach(q => { el[q.i].style.transform = `translate(-50%,-50%) translate(${q.xc.toFixed(1)}px,${q.yc.toFixed(1)}px)`; ln[q.i].setAttribute('d', `M${q.ex.toFixed(1)} ${q.ey.toFixed(1)}L${q.x.toFixed(1)} ${q.y.toFixed(1)}m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0`); }); };
   }
 
   /* 기록 한 장 */
@@ -318,7 +319,9 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
   }
   /* 중학교 건설 기술의 핵심 내용을 한 장씩 */
   function leaves(k) {
-    const n = STORY.leaf.length, go = d => leaves((k + d + n) % n); screen(`<div class="scr pickpage leaves"><div class="bar">${icon('back', '뒤로')}<h2>핵심 카드 ${k + 1}/${n}</h2></div><div class="pg leaf">${leafBody(k)}</div><div class="row"><button class="btn" data-a="prev">이전</button><button class="btn main" data-a="next">다음</button></div></div>`, { back: classHome, prev: () => go(-1), next: () => go(1) }, { flat: true, lv: 0.3, keys: { ArrowRight: () => go(1), ' ': () => go(1), PageDown: () => go(1), ArrowLeft: () => go(-1), PageUp: () => go(-1) } });
+    PAPER.dress(store.soft); const n = STORY.leaf.length, go = d => leaves((k + d + n) % n); screen(`<div class="scr pickpage leaves"><div class="bar">${icon('back', '뒤로')}<h2>핵심 카드 ${k + 1}/${n}</h2></div><div class="pg leaf">${leafBody(k)}</div><div class="row"><button class="btn" data-a="prev">이전</button><button class="btn main" data-a="next">다음</button></div></div>`, { back: classHome, prev: () => go(-1), next: () => go(1) }, { flat: true, lv: 0.3, keys: { ArrowRight: () => go(1), ' ': () => go(1), PageDown: () => go(1), ArrowLeft: () => go(-1), PageUp: () => go(-1) } });
+    /* 화면이 낮아도 글과 단추가 다 보이게 종이를 줄여요 */
+    const s = document.querySelector('.leaves'), pg = s.querySelector('.pg'), row = s.querySelector('.row'), fit = () => { let f = 1; pg.style.fontSize = ''; while (row.getBoundingClientRect().bottom > innerHeight - 6 && f > 0.5) pg.style.fontSize = (f -= 0.04) + 'em'; }; fit(); document.fonts.ready.then(fit); new ResizeObserver(fit).observe(document.documentElement);
   }
   function lesson(id, back) {
     const b = B[id], steps = b.say.flatMap(([ids, t]) => ids.map(s => [s, t])); let k = 0;
