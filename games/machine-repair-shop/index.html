@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>철컥! 만물 수리 타이쿤</title>
-<meta name="claude:search" content="기계요소를 배우는 수리점 타이쿤 게임. 결합용, 축용, 제어용, 전동용 기계요소 손님이 뒤섞여 오는 스토리 모드와 종류별로 고르는 수업 모드가 있다. 손님의 고장 증상을 듣고 나사, 핀, 축, 베어링, 스프링, 브레이크, 마찰차, 기어, 벨트, 체인, 캠, 링크 장치 가운데 알맞은 부품을 진단한 뒤 작업대에서 끼워 고친다. 스토리 모드는 쉬움, 보통, 어려움 가운데 난이도를 고른다. 배경 음악과 효과음이 있다. 3D 장난감 같은 가게와 인물이 나오는 한 화면 경영 게임.">
+<meta name="claude:search" content="기계요소를 배우는 수리점 타이쿤 게임. 결합용, 축용, 제어용, 전동용 기계요소 손님이 뒤섞여 오는 스토리 모드와 종류별로 고르는 수업 모드가 있다. 손님의 고장 증상을 듣고 나사, 핀, 축, 베어링, 스프링, 브레이크, 마찰차, 기어, 벨트, 체인, 캠, 링크 장치 가운데 알맞은 부품을 진단한 뒤 문지르고, 뽑고, 돌리고, 누르고, 거는 저마다 다른 손동작으로 고친다. 오전, 점심, 오후, 저녁 사이의 쉬는 시간에는 번 돈으로 도구, 도움 물건, 가게 장식, 주인공 옷을 산다. 스토리 모드는 쉬움, 보통, 어려움 가운데 난이도를 고른다. 배경 음악과 효과음이 있다. 3D 장난감 같은 가게와 인물이 나오는 한 화면 경영 게임.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="img/ui_coin.webp">
 <link rel="stylesheet" href="style.css">
@@ -12,6 +12,7 @@
 <main id="stage">
   <img id="shop" src="img/shop.webp" alt="" draggable="false">
   <div id="window"></div>
+  <div id="deco"></div>
   <div id="shelf"></div>
   <div id="bench"></div>
   <div id="hud">
@@ -19,7 +20,8 @@
     <div class="pill cash"><img src="img/ui_coin.webp" alt=""><span id="money">0원</span></div>
     <button id="book" data-act="book"><img src="img/ui_book.webp" alt="">부품 도감</button>
     <p id="tip"></p>
-    <p id="memo">한 번에 맞히면 팁 200원</p>
+    <p id="memo"></p>
+    <div id="bag"></div>
   </div>
   <canvas id="fx" width="1280" height="800"></canvas>
   <img id="held" alt="">
@@ -38,6 +40,7 @@
 <script src="data.js"></script>
 <script src="sound.js"></script>
 <script src="fx.js"></script>
+<script src="work.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

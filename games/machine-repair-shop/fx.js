@@ -27,6 +27,13 @@ const Fx = (() => {
     bit: (x, y) => { const a = rnd(0, tau), v = rnd(.3, 1); return { x, y, vx: Math.cos(a) * v * 620, vy: Math.sin(a) * v * 420 - 320, g: 620, drag: .9, life: rnd(1.4, 2.6), r: rnd(7, 13), c: col[Math.random() * col.length | 0], w: rnd(4, 13), long: Math.random() < .3 }; },
     ring: (x, y) => ({ x, y, life: .42, r: 120 }), rays: (x, y) => ({ x, y, life: .5, r: 150, a: rnd(0, 1) }),
   };
+  Object.assign(MAKE, {
+    grit: (x, y) => ({ x: x + rnd(-14, 14), y: y + rnd(-10, 10), vx: rnd(-150, 150), vy: rnd(-190, -30), g: 900, life: rnd(.35, .6), r: rnd(2, 5), c: ['#7a3414', '#a24e1d', '#d07a35'][Math.random() * 3 | 0] }),
+    zap: (x, y) => { const L = []; let q = x + rnd(-60, 60); for (let v = 0; v <= 1.001; v += .085) { L.push([q, y + v * rnd(400, 420)]); q += rnd(-46, 46); } return { x, y, life: .34, L }; },
+    flame: (x, y) => ({ x: x + rnd(-90, 90), y: y + rnd(-10, 30), vx: rnd(-20, 20), vy: rnd(-560, -240), g: -120, life: rnd(.5, 1), r: rnd(34, 84) }),
+    burst: (x, y, i, n) => { const a = i / n * tau + rnd(-.1, .1), v = n > 30 ? rnd(330, 460) : rnd(150, 240); return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 170, drag: 1.5, life: rnd(.7, 1.15), r: rnd(3, 5) }; },
+    rain: (x, y) => ({ x: x + rnd(-120, 120), y: y - rnd(0, 120), vx: rnd(-20, 20), vy: rnd(260, 460), g: 420, life: rnd(1.3, 1.9), r: rnd(16, 27), w: rnd(6, 13) }),
+  });
   const spr = (t, p, r, a = 0, sx = 1) => { c.save(); c.translate(p.x, p.y); c.rotate(a); c.scale(sx, 1); c.drawImage(t, -r, -r, r * 2, r * 2); c.restore(); };
   const DRAW = {
     spark(p, k) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, (1 - k) * 2); spr(T.glow, p, p.r * 4.6); const g = c.createLinearGradient(p.x, p.y, p.x - p.vx * .045, p.y - p.vy * .045); g.addColorStop(0, '#fffbe6'); g.addColorStop(.35, '#ffcf55'); g.addColorStop(1, 'rgba(255,110,20,0)'); c.strokeStyle = g; c.lineWidth = p.r; c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .045, p.y - p.vy * .045); c.stroke(); },
@@ -39,7 +46,14 @@ const Fx = (() => {
     ring(p, k) { c.globalCompositeOperation = 'lighter'; const e = 1 - (1 - k) ** 3; c.globalAlpha = (1 - k) * .9; c.strokeStyle = '#ffe9a8'; c.lineWidth = 16 * (1 - k) + 1; c.beginPath(); c.ellipse(p.x, p.y, p.r * e, p.r * e * .62, 0, 0, 7); c.stroke(); c.globalAlpha = (1 - k) ** 2; spr(T.glow, p, p.r * (.7 + e * .5)); },
     rays(p, k) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = (1 - k) * .75; c.translate(p.x, p.y); c.rotate(p.a); const e = 1 - (1 - k) ** 3; for (let i = 0; i < 12; i++) { c.rotate(tau / 12); const a = p.r * (.25 + e * .5), b = p.r * (.55 + e * .75) * (i % 2 ? .8 : 1), w = 9 * (1 - k); c.fillStyle = '#fff0b8'; c.beginPath(); c.moveTo(a, -w); c.lineTo(b, 0); c.lineTo(a, w); c.fill(); } },
   };
-  function add(kind, x, y, n = 1, o = {}) { if (P.length > 420) return; for (let i = 0; i < n; i++) P.push({ kind, age: 0, ...MAKE[kind](x, y, i, n), ...o }); }
+  Object.assign(DRAW, {
+    grit(p, k) { c.globalAlpha = 1 - k * k; c.fillStyle = p.c; c.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r); },
+    zap(p, k) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = (1 - k) * (Math.random() < .3 ? .4 : 1); c.lineJoin = 'round'; for (const [w, q] of [[26, 'rgba(120,90,255,.35)'], [11, 'rgba(170,210,255,.8)'], [4.5, '#fff']]) { c.strokeStyle = q; c.lineWidth = w; c.beginPath(); p.L.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); } },
+    flame(p, k) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.sin(Math.min(1, k * 1.2) * 3.1416) * .75; spr(T.glow, p, p.r * (1.5 - k)); },
+    burst(p, k) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - k * k; c.strokeStyle = p.c || '#ffd95a'; c.lineWidth = p.r * (1 - k * .6); c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .07, p.y - p.vy * .07); c.stroke(); c.globalAlpha *= .8; spr(T.glow, p, p.r * 3); },
+    rain(p, k) { c.globalAlpha = Math.min(1, (1 - k) * 5); spr(coin, p, p.r, 0, Math.cos(p.age * p.w) * .85 + .15); },
+  });
+  function add(kind, x, y, n = 1, o = {}) { if (P.length > 620) return; for (let i = 0; i < n; i++) P.push({ kind, age: 0, ...MAKE[kind](x, y, i, n), ...o }); }
   function step(dt) {
     c.setTransform(K, 0, 0, K, 0, 0); c.clearRect(0, 0, 1280, 800);
     P = P.filter(p => {
