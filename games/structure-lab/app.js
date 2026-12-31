@@ -154,6 +154,7 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
         w.take(f); SFX.pick(); const [h, c] = q.note(f); hold(true); let tm = 0; const sh = sheet(root, h, c, () => { clearTimeout(tm); hold(false); goal(); if (f.kind === 'plan') say('나가는 문이 어디지? 출구가 가깝다.'); }); tm = setTimeout(() => { if (alive(e) && sh.isConnected) { SFX.growl(0.5); sh.click(); say('더 머물면 잡힌다. 움직여!'); } }, 45000);
       },
       place(t, out) { if (!alive(e)) return; let c = root.querySelector('.place'); if (!c) { c = document.createElement('div'); c.className = 'place'; root.appendChild(c); } c.textContent = t; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); if (out && SFX.gust) SFX.gust(); },
+      omen(end) { if (!alive(e)) return; if (end) { SFX.buzz(); SFX.whisper(0); } else { SFX.breath(0.7); say('저 끝에… 누가 서 있다.', 2600); } },
       fork() { if (store.fork || !alive(e)) return; store.fork = 1; save(); say('길이 갈라진다. 어두운 길은 빠르고, 밝은 길은 멀다.', 5000); },
       wake() { SFX.growl(0.6); say('뒤에서 발소리가 따라온다. 멈추지 마.'); }, idle(hid) { if (!alive(e)) return; SFX.growl(0.55); say(hid ? '들켰다. 어서 나가!' : '멈추면 잡힌다. 움직여!'); }, chase(on) { if (!alive(e)) return; if (on) { sting(); howl(1, 0); root.classList.add('hunt'); MUS.play('test'); MUS.level(1); MUS.tense(1); if (!store.hid) say('뛰어! 문을 지나거나 장롱에 숨어.'); } else { root.classList.remove('hunt'); MUS.play('amb'); SFX.growl(0.5); } },
       /* 문: 등 뒤에서 닫히고(slam), 괴물이 두드리다(bang) 부숴요(burst) */
@@ -161,6 +162,10 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
         if (!alive(e)) return; const v = Math.max(0.18, 1 - d / 26); if (k === 'slam') { SFX.door(); SFX.thud(); if (!w.peace) say(!w.room || !w.rest1(w.room) ? '문이 닫혔다. 나가는 문을 찾자.' : bangs ? '문이 닫혔다. 서둘러 찾자.' : '뒤에서 문이 닫혔다. 이 방에서 찾아야 한다.'); bangs++; }
         else if (k === 'bang') { SFX.bang(v, pan); if (x > 0.72 && w.crack !== w.stage + '_' + (w.room && w.room.k)) { w.crack = w.stage + '_' + (w.room && w.room.k); SFX.growl(0.8, pan); say('문이 부서진다!'); } }
         else if (k === 'burst') { SFX.bang(1.25 * v, pan); SFX.crash(); if (!store.soft) SFX.sting(0.8 * v); setTimeout(() => alive(e) && SFX.roar(v, pan), 260); if (w.room) say('들어왔다. 도망쳐!'); }
+        else if (k === 'hush') { MUS.level(0.35); setTimeout(() => alive(e) && MUS.level(1), 5200); say(w.quiet ? '또 조용해졌다…' : '두드리는 소리가 멎었다. 어디로 갔지?'); w.quiet = 1; }
+        else if (k === 'plank') { SFX.bang(v, pan); SFX.creak(); if (x === 1) { SFX.growl(0.8, pan); say('창문이다!'); } }
+        else if (k === 'smash') { SFX.bang(1.25 * v, pan); SFX.crash(); if (!store.soft) SFX.sting(0.9 * v); setTimeout(() => alive(e) && SFX.roar(v, pan), 220); if (w.room) say('창문으로 들어왔다. 도망쳐!'); }
+        else if (k === 'bars') { SFX.bang(Math.min(1.2, v * 1.2), pan); SFX.metal(pan); if (x === 1) { SFX.growl(1, pan); if (!store.soft) SFX.sting(0.5); say('창살 너머에 있다. 멈추지 마!'); } }
         else if (k === 'lock') { SFX.latch(); say(`문이 잠겼다. 이 방 어딘가에 ${{ note: '쪽지가', leaf: '안내지가', plan: '설계도가' }[x]} 있다.`); }
         else if (k === 'pull') { SFX.latch(); SFX.creak(); useB.classList.add('pull'); }
         else if (k === 'open') { SFX.door(); goal(); }
