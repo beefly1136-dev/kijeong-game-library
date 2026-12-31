@@ -215,3 +215,5 @@ body.flat #world{visibility:hidden}
 @media(pointer:coarse) and (orientation:portrait){.fp .cap{bottom:19em}}
 @media(pointer:coarse) and (orientation:landscape){.fp .cap{left:22vw;right:22vw;bottom:4.2em}}
 .hid .stick,.hid .run{opacity:0!important;pointer-events:none}
+.hid .use{opacity:.82}
+@media(pointer:fine){.hid .use{top:auto;bottom:4vh}.hid .cap{bottom:15vh}}
