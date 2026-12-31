@@ -129,7 +129,7 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
     if (admin && !admin.beast) w.peace = true;
     roam(w, {
       goal: () => { const r = ri(), last = w.stage === a.rounds.length - 1; return w.sites[w.stage].done ? last ? '문을 여세요' : '열린 길로 나가세요' : { note: '쪽지를 찾으세요', leaf: '안내지를 찾으세요', plan: '설계도를 찾으세요' }[w.want] || (w.seen ? '길을 뚫으세요' : '출구로 가세요'); },
-      ready: () => !!admin || ri() === 16 || !!store.got['P' + ri()], line: () => STORY.site[ri()], back: () => wipe(home), start: !store.here && !o.at,
+      ready: () => !!admin || ri() === 16 || !!store.got['P' + ri()], back: () => wipe(home), start: !store.here && !o.at,
       note: f => { store.got[f.key] = 1; save(); const k = f.key[0], i = +f.key.slice(1); return [k === 'P' ? ROUNDS[i].ids.map(blueBody).join('') : k === 'L' ? leafBody(i) : `<p>${esc(STORY.note[i])}</p>`, { P: 'plan' + (ROUNDS[i].ids.length > 1 ? ' duo' : ''), L: 'leaf', N: 'memo' }[k]]; },
       stage: i => { store.stage = i; store.here = 0; save(); if (admin && !admin.beast) w.peace = true; }, build: () => { const r = ROUNDS[ri()]; r.ids.length > 1 ? variants(r, id => wipe(() => solo(id, r.i)), () => explore(ai, w.stage, { at: 'site' })) : wipe(() => solo(r.ids[0], r.i)); },
       gate: root => lockBox(root, a.lock, () => { SFX.door(); wipe(() => arrive(ai + 1, 0)); }), eaten: () => { store.dead++; save(); gameOver(() => explore(ai, w.stage)); }
@@ -145,40 +145,41 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
     let capT = 0, beat = 0, br = 0, lastS = 1, lastD = 0; w.runBtn = false; w.seen = false;
     const goal = () => { const t = q.goal(), k = /^(쪽지|안내지|설계도)를/.exec(t); if (goalE.textContent !== t) { goalE.innerHTML = (k ? `<i class="pp ${{ 쪽지: 'n', 안내지: 'l', 설계도: 'p' }[k[1]]}"></i>` : '') + esc(t); goalE.classList.remove('new'); void goalE.offsetWidth; goalE.classList.add('new'); } };
     const say = (t, ms) => { const c = $('.cap'); c.textContent = t; c.classList.toggle('sys', ms > 6000); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => c.classList.remove('on'), ms || 4200); };
+    /* 자막은 꼭 필요한 때만. 규칙을 알려 주는 말은 기기마다 처음 한 번만 하고, 잇달아 나오지 않게 해요. 나머지는 소리와 화면으로 알려요 */
+    let tipT = -1e9; const tip = (k, t, now) => { const o = store.tip || (store.tip = {}), n = performance.now(); if (o[k] || (!now && n - tipT < 15000)) return; o[k] = 1; tipT = n; save(); say(t); }, quiet = t => { if (!SFX.vol() && w.room) say(t, 2600); };
     const hold = on => { w.frozen = on; if (on && document.pointerLockElement) document.exitPointerLock(); };
-    const LB = { plan: '설계도 줍기', note: '쪽지 줍기', leaf: '안내지 줍기', hide: '숨기', out: '나가기', gate: '문 열기', door: '문 열기' }; let bangs = 0;
+    const LB = { plan: '설계도 줍기', note: '쪽지 줍기', leaf: '안내지 줍기', hide: '숨기', out: '나가기', gate: '문 열기', door: '문 열기' };
     w.start({
-      near(f) { if (!alive(e)) return; if (f && f.kind === 'site' && !w.seen) { w.seen = true; say(q.line()); goal(); } const t = !f ? '' : f.kind === 'site' ? q.ready() ? '쌓기' : '막힌 길' : LB[f.kind]; useB.innerHTML = t ? (coarse ? '' : '<kbd>E</kbd>') + t : ''; useB.classList.toggle('on', !!t); },
+      near(f) { if (!alive(e)) return; if (f && f.kind === 'site' && !w.seen) { w.seen = true; goal(); } const t = !f ? '' : f.kind === 'site' ? q.ready() ? '쌓기' : '막힌 길' : LB[f.kind]; useB.innerHTML = t ? (coarse ? '' : '<kbd>E</kbd>') + t : ''; useB.classList.toggle('on', !!t); },
       use(f) {
         if (!alive(e) || w.frozen) return; if (f.kind === 'site') { if (!q.ready()) { SFX.no(); return say('설계도가 있어야 쌓을 수 있다.'); } return q.build(); } if (f.kind === 'gate') { hold(true); return q.gate(root); }
-        w.take(f); SFX.pick(); const [h, c] = q.note(f); hold(true); let tm = 0; const sh = sheet(root, h, c, () => { clearTimeout(tm); hold(false); goal(); if (f.kind === 'plan') say('나가는 문이 어디지? 출구가 가깝다.'); }); tm = setTimeout(() => { if (alive(e) && sh.isConnected) { SFX.growl(0.5); sh.click(); say('더 머물면 잡힌다. 움직여!'); } }, 45000);
+        w.take(f); SFX.pick(); const [h, c] = q.note(f); hold(true); let tm = 0; const sh = sheet(root, h, c, () => { clearTimeout(tm); hold(false); goal(); }); tm = setTimeout(() => { if (alive(e) && sh.isConnected) { SFX.growl(0.5); sh.click(); tip('idle', '멈추면 잡힌다. 움직여!', 1); } }, 45000);
       },
       place(t, out) { if (!alive(e)) return; let c = root.querySelector('.place'); if (!c) { c = document.createElement('div'); c.className = 'place'; root.appendChild(c); } c.textContent = t; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); if (out && SFX.gust) SFX.gust(); },
-      omen(end) { if (!alive(e)) return; if (end) { SFX.buzz(); SFX.whisper(0); } else { SFX.breath(0.7); say('저 끝에… 누가 서 있다.', 2600); } },
-      fork() { if (store.fork || !alive(e)) return; store.fork = 1; save(); say('길이 갈라진다. 어두운 길은 빠르고, 밝은 길은 멀다.', 5000); },
-      wake() { SFX.growl(0.6); say('뒤에서 발소리가 따라온다. 멈추지 마.'); }, idle(hid) { if (!alive(e)) return; SFX.growl(0.55); say(hid ? '들켰다. 어서 나가!' : '멈추면 잡힌다. 움직여!'); }, chase(on) { if (!alive(e)) return; if (on) { sting(); howl(1, 0); root.classList.add('hunt'); MUS.play('test'); MUS.level(1); MUS.tense(1); if (!store.hid) say('뛰어! 문을 지나거나 장롱에 숨어.'); } else { root.classList.remove('hunt'); MUS.play('amb'); SFX.growl(0.5); } },
+      omen(end) { if (!alive(e)) return; if (end) { SFX.buzz(); SFX.whisper(0); } else { SFX.breath(0.7); } },
+      wake() { SFX.growl(0.6); }, idle(hid) { if (!alive(e)) return; SFX.growl(0.55); hid ? tip('found', '들켰다. 어서 나가!', 1) : tip('idle', '멈추면 잡힌다. 움직여!', 1); }, chase(on) { if (!alive(e)) return; if (on) { sting(); howl(1, 0); root.classList.add('hunt'); MUS.play('test'); MUS.level(1); MUS.tense(1); if (!store.hid) tip('chase', '뛰어! 문을 지나거나 장롱에 숨어.', 1); } else { root.classList.remove('hunt'); MUS.play('amb'); SFX.growl(0.5); } },
       /* 문: 등 뒤에서 닫히고(slam), 괴물이 두드리다(bang) 부숴요(burst) */
       door(k, d, pan, x) {
-        if (!alive(e)) return; const v = Math.max(0.18, 1 - d / 26); if (k === 'slam') { SFX.door(); SFX.thud(); if (!w.peace) say(!w.room || !w.rest1(w.room) ? '문이 닫혔다. 나가는 문을 찾자.' : bangs ? '문이 닫혔다. 서둘러 찾자.' : '뒤에서 문이 닫혔다. 이 방에서 찾아야 한다.'); bangs++; }
-        else if (k === 'bang') { SFX.bang(v, pan); if (x > 0.72 && w.crack !== w.stage + '_' + (w.room && w.room.k)) { w.crack = w.stage + '_' + (w.room && w.room.k); SFX.growl(0.8, pan); say('문이 부서진다!'); } }
-        else if (k === 'burst') { SFX.bang(1.25 * v, pan); SFX.crash(); if (!store.soft) SFX.sting(0.8 * v); setTimeout(() => alive(e) && SFX.roar(v, pan), 260); if (w.room) say('들어왔다. 도망쳐!'); }
-        else if (k === 'hush') { MUS.level(0.35); setTimeout(() => alive(e) && MUS.level(1), 5200); say(w.quiet ? '또 조용해졌다…' : '두드리는 소리가 멎었다. 어디로 갔지?'); w.quiet = 1; }
-        else if (k === 'plank') { SFX.bang(v, pan); SFX.creak(); if (x === 1) { SFX.growl(0.8, pan); say('창문이다!'); } }
-        else if (k === 'smash') { SFX.bang(1.25 * v, pan); SFX.crash(); if (!store.soft) SFX.sting(0.9 * v); setTimeout(() => alive(e) && SFX.roar(v, pan), 220); if (w.room) say('창문으로 들어왔다. 도망쳐!'); }
-        else if (k === 'bars') { SFX.bang(Math.min(1.2, v * 1.2), pan); SFX.metal(pan); if (x === 1) { SFX.growl(1, pan); if (!store.soft) SFX.sting(0.5); say('창살 너머에 있다. 멈추지 마!'); } }
+        if (!alive(e)) return; const v = Math.max(0.18, 1 - d / 26); if (k === 'slam') { SFX.door(); SFX.thud(); if (!w.peace) tip('slam', '문이 닫혔다. 이 방에서 찾아야 한다.'); }
+        else if (k === 'bang') { SFX.bang(v, pan); if (x > 0.72 && w.crack !== w.stage + '_' + (w.room && w.room.k)) { w.crack = w.stage + '_' + (w.room && w.room.k); SFX.growl(0.8, pan); } }
+        else if (k === 'burst') { SFX.bang(1.25 * v, pan); SFX.crash(); if (!store.soft) SFX.sting(0.8 * v); setTimeout(() => alive(e) && SFX.roar(v, pan), 260); quiet('들어왔다. 도망쳐!'); }
+        else if (k === 'hush') { MUS.level(0.35); setTimeout(() => alive(e) && MUS.level(1), 5200); }
+        else if (k === 'plank') { SFX.bang(v, pan); SFX.creak(); if (x === 1) SFX.growl(0.8, pan); }
+        else if (k === 'smash') { SFX.bang(1.25 * v, pan); SFX.crash(); if (!store.soft) SFX.sting(0.9 * v); setTimeout(() => alive(e) && SFX.roar(v, pan), 220); quiet('창문으로 들어왔다. 도망쳐!'); }
+        else if (k === 'bars') { SFX.bang(Math.min(1.2, v * 1.2), pan); SFX.metal(pan); if (x === 1) { SFX.growl(1, pan); if (!store.soft) SFX.sting(0.5); } }
         else if (k === 'lock') { SFX.latch(); say(`문이 잠겼다. 이 방 어딘가에 ${{ note: '쪽지가', leaf: '안내지가', plan: '설계도가' }[x]} 있다.`); }
         else if (k === 'pull') { SFX.latch(); SFX.creak(); useB.classList.add('pull'); }
         else if (k === 'open') { SFX.door(); goal(); }
       },
       open(p) { useB.classList.toggle('pull', p >= 0); if (p >= 0) { useB.style.setProperty('--p', p); if (useB.dataset.p !== 'y') { useB.dataset.p = 'y'; useB.textContent = '여는 중'; } } else if (useB.dataset.p) { delete useB.dataset.p; useB.innerHTML = (coarse ? '' : '<kbd>E</kbd>') + '문 열기'; } },
-      stage(i) { SFX.door(); w.peace = false; q.stage && q.stage(i); root.classList.remove('hunt'); goal(); say('뒤에서 문이 내려왔다. 돌아갈 수 없다.'); }, foot(run) { SFX.walk(run); }, stomp(d, p) { const v = Math.pow(Math.max(0, 1 - d / 26), 1.6); if (v > 0.03) SFX.stomp(v, p * 0.8); },
+      stage(i) { SFX.door(); w.peace = false; q.stage && q.stage(i); root.classList.remove('hunt'); goal(); }, foot(run) { SFX.walk(run); }, stomp(d, p) { const v = Math.pow(Math.max(0, 1 - d / 26), 1.6); if (v > 0.03) SFX.stomp(v, p * 0.8); },
       scare(k) { if (k === 'dark') { SFX.buzz(); setTimeout(() => { SFX.breath(1.2); SFX.growl(0.5, 0.7); }, 1500); } else if (k === 'whisper') SFX.whisper(Math.random() < 0.5 ? -0.9 : 0.9); else if (k === 'metal') { SFX.metal(-0.6); setTimeout(() => SFX.growl(0.35, 0.6), 1500); } },
       hide(on) { root.classList.toggle('hid', on); SFX.latch(); if (on && !store.hid) { store.hid = 1; save(); } },
       stick(x, y, dx, dy) { if (!stick) return; stick.classList.toggle('on', x !== null); if (x === null) { stick.style.transform = stick.firstChild.style.transform = ''; return; } stick.style.transform = `translate(${x}px,${y}px)`; stick.firstChild.style.transform = `translate(${dx}px,${dy}px)`; },
       hud(o) { if (o.tired && o.runBtn) runSet(false); const now = performance.now(), d = o.mdist(), hot = o.state !== 'off', k = hot ? Math.max(0, Math.min(1, 1 - d / (o.state === 'chase' ? 15 : 11))) : 0; if (Math.abs(o.stam - lastS) > 0.02 || (o.stam === 1 && lastS !== 1)) { lastS = o.stam; stam.style.transform = `scaleX(${lastS})`; stam.parentNode.classList.toggle('on', lastS < 0.99); stam.parentNode.classList.toggle('low', !!o.tired); } if (Math.abs(k - lastD) > 0.03) { lastD = k; dread.style.opacity = k * 0.7; } if (k > 0.25 && now - beat > 1150 - 650 * k) { beat = now; SFX.beat(); } if ((o.stam < 0.45 || (o.hid && hot)) && now - br > 1700) { br = now; SFX.breath(o.stam < 0.45 ? 1 : 0.6); } },
       caught(c, slow) { root.classList.remove('hid', 'hunt'); root.classList.add('eaten'); MUS.level(0.3); if (slow) SFX.growl(0.5); else { sting(); howl(1.1); } setTimeout(() => { if (alive(e)) { shut(true, slow); SFX.bite(slow ? 0.5 : 1); } }, c.bite * 1000); setTimeout(() => { if (alive(e)) q.eaten(); }, c.end * 1000); }
     });
-    goal(); if (q.start) { if (!store[coarse ? 'howtoM' : 'howto']) { store[coarse ? 'howtoM' : 'howto'] = 1; save(); w.wake = coarse ? 15 : 12; say(coarse ? '왼쪽 막대를 앞으로 밀면 길을 따라 걸어요. 오른쪽을 밀면 둘러봐요.' : 'W A S D로 걷고, 마우스로 둘러봐요. Shift를 누르면 뛰어요.', 7500); } else say('' + (store.soft ? '화살표를 따라가 보자.' : '피로 그린 화살표다. 따라가 보자.') + ''); } return root;
+    goal(); if (q.start) { if (!store[coarse ? 'howtoM' : 'howto']) { store[coarse ? 'howtoM' : 'howto'] = 1; save(); w.wake = coarse ? 15 : 12; say(coarse ? '왼쪽 막대를 앞으로 밀면 길을 따라 걸어요. 오른쪽을 밀면 둘러봐요.' : 'W A S D로 걷고, 마우스로 둘러봐요. Shift를 누르면 뛰어요.', 7500); } } return root;
   }
   function gameOver(then) { const over = screen('<div class="scr over"><h1>게임 오버</h1><p>괴물에게 먹혔다</p></div>', {}, { flat: true, lv: 0.4 }), e = epoch; SFX.sad(); shut(false); let gone = false; const go = () => { if (gone || !alive(e)) return; gone = true; then(); }; setTimeout(() => { over.addEventListener('click', go); keys = { Enter: go, ' ': go }; }, 500); setTimeout(go, 2600); }
   /* 모양 자물쇠: 설명에 맞는 모양을 골라야 문이 열려요 */
