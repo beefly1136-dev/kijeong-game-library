@@ -154,6 +154,7 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
         w.take(f); SFX.pick(); const [h, c] = q.note(f); hold(true); let tm = 0; const sh = sheet(root, h, c, () => { clearTimeout(tm); hold(false); goal(); if (f.kind === 'plan') say('나가는 문이 어디지? 출구가 가깝다.'); }); tm = setTimeout(() => { if (alive(e) && sh.isConnected) { SFX.growl(0.5); sh.click(); say('더 머물면 잡힌다. 움직여!'); } }, 45000);
       },
       place(t, out) { if (!alive(e)) return; let c = root.querySelector('.place'); if (!c) { c = document.createElement('div'); c.className = 'place'; root.appendChild(c); } c.textContent = t; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); if (out && SFX.gust) SFX.gust(); },
+      fork() { if (store.fork || !alive(e)) return; store.fork = 1; save(); say('길이 갈라진다. 어두운 길은 빠르고, 밝은 길은 멀다.', 5000); },
       wake() { SFX.growl(0.6); say('뒤에서 발소리가 따라온다. 멈추지 마.'); }, idle(hid) { if (!alive(e)) return; SFX.growl(0.55); say(hid ? '들켰다. 어서 나가!' : '멈추면 잡힌다. 움직여!'); }, chase(on) { if (!alive(e)) return; if (on) { sting(); howl(1, 0); root.classList.add('hunt'); MUS.play('test'); MUS.level(1); MUS.tense(1); if (!store.hid) say('뛰어! 문을 지나거나 장롱에 숨어.'); } else { root.classList.remove('hunt'); MUS.play('amb'); SFX.growl(0.5); } },
       /* 문: 등 뒤에서 닫히고(slam), 괴물이 두드리다(bang) 부숴요(burst) */
       door(k, d, pan, x) {
