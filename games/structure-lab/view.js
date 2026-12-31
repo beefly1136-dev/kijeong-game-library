@@ -25,7 +25,7 @@
       Object.assign(d.shadow.camera, { left: -12, right: 12, top: 12, bottom: -8, near: 1, far: 40 }); s.add(d); this.rim = new T.DirectionalLight('#6f9cff', 0.8); this.rim.position.set(6, 7, -9); s.add(this.rim); this.hemi = new T.HemisphereLight('#8fa6c8', '#3a2c20', 0); s.add(this.hemi); s.background = null;
       this.stage = new T.Group(); this.root = new T.Group(); this.fx = new T.Group(); this.air = new T.Group(); s.add(this.stage, this.root, this.fx, this.air); W.mist(this.air); this.sky(0);
       this.ray = new T.Raycaster(); this.items = {}; this.env = {}; this.loads = []; this.anims = []; this.bodies = null; this.ghosts = []; this.paths = null;
-      this.yaw = 0.42; this.pitch = 0.22; this.zoom = 1; this.t0 = performance.now(); this.enabled = true; this.shift = 0;
+      this.touchLift = 46; this.yaw = 0.42; this.pitch = 0.22; this.zoom = 1; this.t0 = performance.now(); this.enabled = true; this.shift = 0;
       this.bind(); this.resize(); new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
       const loop = n => { this.raf = requestAnimationFrame(loop); this.tick(n); }; this.raf = requestAnimationFrame(loop);
     }
@@ -157,6 +157,11 @@
     }
     clearGhosts() { this.ghosts.forEach(g => this.fx.remove(g)); this.ghosts = []; this.slide = null; }
     project(v) { const q = v.clone().project(this.cam); return { x: (q.x + 1) / 2 * this.w, y: (1 - q.y) / 2 * this.h }; }
+    /* 좁은 화면에서 구조물이 되도록 크게 보이게 다가가요 */
+    snug(top, bottom) {
+      const b = this.b, L = []; b.slots.forEach(s => s.types.forEach(t => L.push(V3(...P.anchorOf(s, t))))); (b.rails || []).forEach(r => (r.span || []).forEach(q => q.forEach(x => L.push(V3(x, P.anchorOf({ p: [0, r.y, 0] }, r.types[0])[1], 0))))); if (!L.length) return; L.slice().forEach(v => { L.push(V3(v.x - 1, v.y, v.z + 0.6), V3(v.x + 1, v.y, v.z + 0.6), V3(v.x, v.y + 0.7, v.z)); }); let best = 0;
+      for (let z = 1.24; z >= 0.62; z -= 0.04) { this.zoom = z; this.place(0); const m = this.w * 0.07; if (L.some(v => { const q = this.project(v); return q.x < m || q.x > this.w - m || q.y < top + 24 || q.y > bottom - 14; })) { if (best) break; continue; } best = z; } this.zoom = best || 1; this.place(0);
+    }
     pick(type, x, y, reach) {
       let best = null, bd = reach || Math.max(64, this.h * 0.13);
       this.openSlots(type).forEach(s => { const q = this.project(V3(...P.anchorOf(s, type))), d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = s; } }); return this.along(type, x, y, best, bd) || best;
@@ -176,7 +181,7 @@
       this.fx.add(g); g.visible = false; this.held = { type, g, touch, slot: null }; this.showGhosts(type);
     }
     moveHeld(x, y) {
-      const h = this.held; if (!h) return; const py = y - (h.touch ? 46 : 0); h.x = x; h.y = py;
+      const h = this.held; if (!h) return; const py = y - (h.touch ? this.touchLift : 0); h.x = x; h.y = py;
       this.ray.setFromCamera({ x: x / this.w * 2 - 1, y: 1 - py / this.h * 2 }, this.cam);
       const n = this.cam.getWorldDirection(V3()), pl = new T.Plane().setFromNormalAndCoplanarPoint(n, this.target.clone().addScaledVector(n, -2.4)), p = this.ray.ray.intersectPlane(pl, V3());
       const s = this.pick(h.type, x, py); h.slot = s; h.g.visible = !s && !!p; if (p) h.g.position.copy(p);
@@ -205,12 +210,14 @@
       cv.addEventListener('pointerdown', e => {
         const [x, y] = xy(e); pt.set(e.pointerId, [x, y]); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
         if (pt.size === 2) { mode = 'pinch'; const [a, b] = [...pt.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); this.drop(); return; }
-        sx = x; sy = y; moved = 0; id = this.enabled ? (this.tapOnly ? null : this.near(x, y)) : null; mode = this.armed && this.enabled ? 'arm' : id && this.items[id] && this.enabled && !this.tapOnly ? 'lift' : 'turn';
+        clearTimeout(this.press); sx = x; sy = y; moved = 0; id = this.enabled ? (this.tapOnly ? null : this.near(x, y)) : null; mode = this.armed && this.enabled ? 'arm' : id && this.items[id] && this.enabled && !this.tapOnly ? 'lift' : 'turn'; if (mode === 'arm') this.held.touch = e.pointerType === 'touch';
+        /* 손가락으로는 꾹 눌러야 놓은 부재를 집어요. 화면을 돌리다 잘못 집지 않게 */
+        if (mode === 'lift' && e.pointerType === 'touch') { mode = 'turn'; const me = id; this.press = setTimeout(() => { if (mode !== 'turn' || moved > 8 || !pt.size || pt.size > 1 || !this.placed[me]) return; if (!C.canRemove(this.b, this.placed, me)) return this.wobble(me); if (navigator.vibrate) navigator.vibrate(18); const t = this.placed[me]; this.take(me); this.on.remove(me, t); this.hold(t, true); mode = 'drag'; this.moveHeld(sx, sy); }, 260); }
       });
       cv.addEventListener('pointermove', e => {
         const [x, y] = xy(e); if (!pt.has(e.pointerId)) { if (this.held && this.armed) this.moveHeld(x, y); return; }
         const [px, py] = pt.get(e.pointerId); pt.set(e.pointerId, [x, y]); moved = Math.max(moved, Math.hypot(x - sx, y - sy));
-        if (mode === 'pinch' && pt.size === 2) { const [a, b] = [...pt.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); this.zoom = clamp(this.zoom * pinch / d, 0.6, 1.5); pinch = d; return; }
+        if (mode === 'pinch' && pt.size === 2) { const [a, b] = [...pt.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); this.zoom = clamp(this.zoom * pinch / d, 0.45, 1.5); pinch = d; return; }
         if (mode === 'arm') { if (moved > 6) { this.moveHeld(x, y); } return; }
         if (mode === 'lift' && moved > 8) {
           if (C.canRemove(this.b, this.placed, id)) { const t = this.placed[id]; this.take(id); this.on.remove(id, t); this.hold(t, e.pointerType === 'touch'); mode = 'drag'; } else { this.wobble(id); mode = 'turn'; }

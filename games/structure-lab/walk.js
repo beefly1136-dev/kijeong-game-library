@@ -406,7 +406,7 @@
       }
     }
     /* 문이 버티는 시간: 물건까지 갔다가 나가는 문을 여는 데 드는 시간에 조금만 더해요. 방이 넓을수록 오래 버텨요 */
-    holds(g) { g.rooms.forEach(R => { const [E, X] = [0, 1].map(k => this.gates.find(D => D.R === R && D.k === k)), it = this.items.find(i => i.cell && i.obj && i.seg === g.i && this.map.room[this.map.key(i.cell[0], i.cell[1])] === R); if (!E || !X) return; const n = D => this.node(D.x + D.d[0] * (D.k ? -1 : 1), D.z + D.d[1] * (D.k ? -1 : 1), this.S0), F = this.spread(it ? this.node(it.x, it.z, this.S0) : n(X)), m = (F[n(E)] + F[n(X)]) / 4; E.hold = clamp(m / 3.4 + this.pull + 7 - 0.5 * (this.area.i || 0) + (this.area.i || g.i ? 0 : 2) + (this.o.soft ? 5 : 0), 12, 30); }); }
+    holds(g) { g.rooms.forEach(R => { const [E, X] = [0, 1].map(k => this.gates.find(D => D.R === R && D.k === k)), it = this.items.find(i => i.cell && i.obj && i.seg === g.i && this.map.room[this.map.key(i.cell[0], i.cell[1])] === R); if (!E || !X) return; const n = D => this.node(D.x + D.d[0] * (D.k ? -1 : 1), D.z + D.d[1] * (D.k ? -1 : 1), this.S0), F = this.spread(it ? this.node(it.x, it.z, this.S0) : n(X)), m = (F[n(E)] + F[n(X)]) / 4; E.hold = clamp(m / 3.4 + this.pull + 7 - 0.5 * (this.area.i || 0) + (this.area.i || g.i ? 0 : 2) + (this.o.soft ? 5 : 0) + (this.touch ? 3 : 0), 12, 30); }); }
     /* 구역에 들어설 때 문을 처음 상태로 */
     setGates(i, past) { this.gates.forEach(D => { this.bolt(D, false); if (D.g !== i) return; D.st = 'open'; D.busy = D.gone = false; D.p = 0; D.jolt = 0; if (D.k && !past) { D.st = 'shut'; this.bolt(D, true); } D.a = D.to; D.was = null; }); }
     /* 구역 끝의 모양 자물쇠 */
@@ -467,9 +467,11 @@
       addEventListener('pointermove', e => { if (!this.active || e.pointerType === 'touch') return; if (document.pointerLockElement === cv) look(clamp(e.movementX, -120, 120), clamp(e.movementY, -120, 120), 0.0022); else if (drag) { moved += Math.abs(e.clientX - drag[0]) + Math.abs(e.clientY - drag[1]); look(e.clientX - drag[0], e.clientY - drag[1], 0.0045); drag = [e.clientX, e.clientY]; } });
       addEventListener('pointerup', () => { if (drag && moved < 6 && this.active && !this.frozen && (document.pointerLockElement === cv || !cv.requestPointerLock)) this.use(); drag = null; });
       /* 손가락: 왼쪽은 걷기, 오른쪽은 둘러보기 */
-      const t = new Map(); cv.addEventListener('touchstart', e => { if (!this.active) return; for (const q of e.changedTouches) { const left = q.clientX < innerWidth * 0.42; t.set(q.identifier, { left, x: q.clientX, y: q.clientY, sx: q.clientX, sy: q.clientY }); if (left && this.on.stick) this.on.stick(q.clientX, q.clientY, 0, 0); } }, { passive: true });
-      cv.addEventListener('touchmove', e => { if (!this.active) return; for (const q of e.changedTouches) { const o = t.get(q.identifier); if (!o) continue; if (o.left) { const R = Math.min(70, innerHeight * 0.16), dx = q.clientX - o.sx, dy = q.clientY - o.sy, l = Math.hypot(dx, dy) || 1, m = Math.min(1.35, l / R); this.joy = [dx / l * m, -dy / l * m]; if (this.on.stick) this.on.stick(o.sx, o.sy, dx / l * Math.min(l, R * 1.2), dy / l * Math.min(l, R * 1.2)); } else { look(q.clientX - o.x, q.clientY - o.y, 0.0062); o.x = q.clientX; o.y = q.clientY; } } }, { passive: true });
-      const end = e => { for (const q of e.changedTouches) { const o = t.get(q.identifier); t.delete(q.identifier); if (o && o.left) { this.joy = [0, 0]; if (this.on.stick) this.on.stick(null); } } }; cv.addEventListener('touchend', end); cv.addEventListener('touchcancel', end);
+      /* 손가락: 왼쪽 절반은 걷기, 오른쪽 절반은 둘러보기. 오른쪽을 짧게 두드리면 앞에 있는 것을 써요 */
+      const t = this.tp = new Map(), R0 = () => Math.min(64, Math.max(44, innerHeight * 0.12));
+      cv.addEventListener('touchstart', e => { if (!this.active) return; this.touch = true; for (const q of e.changedTouches) { const left = q.clientX < innerWidth * 0.5 && ![...t.values()].some(o => o.left); t.set(q.identifier, { left, x: q.clientX, y: q.clientY, sx: q.clientX, sy: q.clientY, mv: 0, t0: e.timeStamp }); if (left && this.on.stick) this.on.stick(q.clientX, q.clientY, 0, 0); } }, { passive: true });
+      cv.addEventListener('touchmove', e => { if (!this.active) return; for (const q of e.changedTouches) { const o = t.get(q.identifier); if (!o) continue; if (o.left) { const R = R0(); let dx = q.clientX - o.sx, dy = q.clientY - o.sy, l = Math.hypot(dx, dy) || 1; if (l > R * 1.2) { const k = (l - R * 1.2) / l; o.sx += dx * k; o.sy += dy * k; dx *= 1 - k; dy *= 1 - k; l = R * 1.2; } const m = clamp((l / R - 0.14) / 0.72, 0, 1); this.joy = [dx / l * m, -dy / l * m]; if (this.on.stick) this.on.stick(o.sx, o.sy, dx, dy); } else { const s = 2.9 / Math.min(innerWidth, innerHeight), dx = q.clientX - o.x, dy = q.clientY - o.y; o.mv = Math.max(o.mv, Math.hypot(q.clientX - o.sx, q.clientY - o.sy)); if (o.mv > 7) { look(dx, dy * 0.6, s); this.lookT = performance.now(); } o.x = q.clientX; o.y = q.clientY; } } }, { passive: true });
+      const end = e => { for (const q of e.changedTouches) { const o = t.get(q.identifier); t.delete(q.identifier); if (!o) continue; if (o.left) { this.joy = [0, 0]; if (this.on.stick) this.on.stick(null); } else if (e.type === 'touchend' && this.active && !this.frozen && o.mv < 10 && e.timeStamp - o.t0 < 300) this.use(); } }; cv.addEventListener('touchend', end); cv.addEventListener('touchcancel', end);
     }
     /* 첫 화면: 긴 복도 끝에 녀석이 서 있고, 불이 꺼질 때마다 다가와 있어요 */
     poster(still) {
@@ -478,7 +480,7 @@
       const o = this.mo, far = Math.min(best.n * 4 + 0.6, 9.4), put = d => { o.visible = d > 0; o.position.set(this.pos.x + best.dq * d, 0, this.pos.z - best.dr * d); o.rotation.y = Math.atan2(-best.dq, best.dr); }; o.scale.setScalar(1); o.userData.veil(0.05); this.world.add(o); W.mood(o, 'look', 0); put(far); this.title = true; let t = 0, was = 0;
       this.v.over = (now, dt) => { t += dt; const c = still ? 0 : t % 15, k = c < 7 ? 0 : c < 11 ? 1 : 2; if (k !== was) { was = k; put([far, Math.min(far, 5.2), 0][k]); W.mood(o, k ? 'idle' : 'look', 0); } const e = Math.min(Math.abs(c - 7), Math.abs(c - 11), c, still ? 9 : 15 - c), off = e < 0.28, fl = Math.sin(now * 0.031) + Math.sin(now * 0.077) + Math.sin(now * 0.013) > (k === 1 ? 1.2 : 2.1); const v = off ? 0.03 : fl ? 0.4 : 1; uL.value = 0.5 * v; this.torch.intensity = 2.6 * v; this.near.intensity = 0.2 * v; this.arm.visible = true; o.userData.mx.update(dt); const W0 = this.v.w, H0 = this.v.h; if (W0 > H0) this.cam.setViewOffset(W0, H0, -W0 * 0.2, 0, W0, H0); else this.cam.clearViewOffset(); this.shot(now, dt); };
     }
-    start(on) { this.on = on || {}; this.active = true; this.frozen = false; this.v.over = (n, dt) => this.tick(n, dt); this.joy = [0, 0]; Object.keys(this.key).forEach(q => { this.key[q] = 0; }); }
+    start(on) { this.on = on || {}; this.active = true; this.frozen = false; this.v.over = (n, dt) => this.tick(n, dt); this.joy = [0, 0]; this.lookT = 0; if (this.tp) this.tp.clear(); if (matchMedia('(pointer: coarse)').matches) this.touch = true; Object.keys(this.key).forEach(q => { this.key[q] = 0; }); }
     stop() { this.active = this.title = false; this.cam.clearViewOffset(); if (this.mo) this.mo.visible = true; this.v.over = null; if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); if (this.mo && this.mo.parent === this.world) this.world.remove(this.mo); this.red.intensity = 0; uL.value = 1; }
     clear() { this.seg = null; this.world.traverse(o => { if (o.isMesh && o.geometry && !(this.mo && this.isMo(o))) o.geometry.dispose(); }); while (this.world.children.length) this.world.remove(this.world.children[0]); this.marks = []; }
     isMo(o) { while (o) { if (o === this.mo) return true; o = o.parent; } return false; }
@@ -486,7 +488,7 @@
     /* 가까이 있는 것 */
     focus() {
       if (this.hid) return { kind: 'out' }; const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw); let b = null, bd = 9;
-      for (const i of this.items) { if (i.seg !== this.stage || i.gone) continue; if (i.kind === 'site' && this.sites[i.seg].done) continue; if (i.kind === 'gate' && !this.sites[i.seg].done) continue; if (i.kind === 'door' && i.door.st !== 'shut') continue; const dx = i.x - this.pos.x, dz = i.z - this.pos.z, d = i.wide ? Math.abs(dz) + Math.max(0, Math.abs(dx) - 6) : Math.hypot(dx, dz); if (d > i.r) continue; const c = i.wide ? -fz : d < 0.7 ? 1 : (dx * fx + dz * fz) / d; if (c < 0.35) continue; const s = d - c; if (s < bd) { bd = s; b = i; } } return b;
+      for (const i of this.items) { if (i.seg !== this.stage || i.gone) continue; if (i.kind === 'site' && this.sites[i.seg].done) continue; if (i.kind === 'gate' && !this.sites[i.seg].done) continue; if (i.kind === 'door' && i.door.st !== 'shut') continue; const dx = i.x - this.pos.x, dz = i.z - this.pos.z, d = i.wide ? Math.abs(dz) + Math.max(0, Math.abs(dx) - 6) : Math.hypot(dx, dz); if (d > i.r + (this.touch ? 0.5 : 0)) continue; const c = i.wide ? -fz : d < 0.7 ? 1 : (dx * fx + dz * fz) / d; if (c < (this.touch ? 0 : 0.35)) continue; const s = d - c; if (s < bd) { bd = s; b = i; } } return b;
     }
     use() { const f = this.focus(); if (!f || this.dead) return; if (f.kind === 'out') { this.hid = null; this.found = 0; this.anc = null; this.idle = 0; this.pos.set(this.back[0], 1.62, this.back[1]); if (this.on.hide) this.on.hide(false); return; } if (f.kind === 'hide') { const seen = this.state === 'chase' && this.sees(); this.hidT = 0; this.warned = false; this.back = [f.x, f.z]; this.hid = f; this.pos.set(f.at[0] + Math.sin(f.at[2]) * 0.52, 1.55, f.at[1] + Math.cos(f.at[2]) * 0.52); this.yaw = f.at[2] + Math.PI; this.pitch = 0; if (seen && this.mdist() < 9) this.found = this.t + 1.6; else { this.found = 0; this.lose(); } if (this.on.hide) this.on.hide(true); return; } if (f.kind === 'door') { const D = f.door, it = this.rest1(D.R); if (it) { if (this.on.door) this.on.door('lock', 0, 0, it.kind); return; } if (!D.busy) { D.busy = true; this.anc = null; this.idle = 0; if (this.on.door) this.on.door('pull', 0, 0); } return; } if (this.on.use) this.on.use(f); }
     take(f) { f.gone = true; if (f.obj) f.obj.visible = false; if (f.obj) this.trail(true); this.anc = null; this.idle = 0; if (this.state === 'chase') this.lose(); this.think = 0; }
@@ -502,7 +504,7 @@
     gridOf() {
       const g = this.seg, W1 = N * 8, H1 = (g.r2 - g.r0) * 8, c = new Uint8Array(W1 * H1).fill(2), x0 = -2 * N, z0 = cz(g.r0) + S / 2; this.gr = { W: W1, H: H1, c, x0, z0 }; this.F = null;
       for (const s of this.solids) { if (s.door || s === g.bar || (s[4] !== this.stage && s[4] !== this.stage + 1)) continue; for (let i = Math.max(0, Math.floor((s[0] - 0.8 - x0) * 2)); i <= Math.min(W1 - 1, Math.floor((s[1] + 0.8 - x0) * 2)); i++) for (let j = Math.max(0, Math.floor((z0 - s[3] - 0.8) * 2)); j <= Math.min(H1 - 1, Math.floor((z0 - s[2] + 0.8) * 2)); j++) { const x = x0 + i / 2 + 0.25, z = z0 - j / 2 - 0.25, d = Math.hypot(Math.max(s[0] - x, 0, x - s[1]), Math.max(s[2] - z, 0, z - s[3])), k = d < 0.36 ? 0 : d < 0.74 ? 1 : 2; if (k < c[j * W1 + i]) c[j * W1 + i] = k; } }
-      this.S0 = this.spread(this.node(0, z0 - 1));   /* 들어온 문에서 잰 거리 */
+      this.S0 = this.spread(this.node(0, z0 - 1)); { const st = this.sites[this.stage]; this.E0 = st ? this.spread(this.node(0, st.z + (st.pas.gap || 1.9) + 1.6, this.S0)) : null; }   /* 들어온 문에서 잰 거리 */
     }
     spot(k) { const G = this.gr; return [G.x0 + (k % G.W) / 2 + 0.25, G.z0 - Math.floor(k / G.W) / 2 - 0.25]; }
     /* 가장 가까운 밟을 수 있는 모눈. F를 주면 거기서 닿는 곳만 */
@@ -536,7 +538,7 @@
         return this.hidT < 5 ? (this.gap > 4 ? this.walkTo(this.F, 2.4, dt) : this.rest(dt)) : this.gap < 14 ? this.walkTo(this.S0, 2.9, dt) || this.rest(dt) : this.rest(dt);
       }
       if (d < 2.6 && see) return this.caught();   /* 마주치면 끝 */
-      if (this.state === 'chase') { if (this.t > this.until || wall || this.gap > 20) this.lose(); else return this.walkTo(this.F, this.t < this.until - 5.7 ? 1.6 : (this.o.soft ? 4.5 : 4.9) + 0.03 * (this.area.i || 0), dt); }
+      if (this.state === 'chase') { if (this.t > this.until || wall || this.gap > 20) this.lose(); else return this.walkTo(this.F, this.t < this.until - 5.7 ? 1.6 : (this.o.soft ? 4.5 : 4.9) - (this.touch ? 0.25 : 0) + 0.03 * (this.area.i || 0), dt); }
       if (see && !wall && d < 5 && this.nearing > 1) return this.chase();   /* 가까이서 다가가면 달려들어요 */
       const R = this.inn, me = this.me(), k = this.map.key(me[0], me[1]); if (!wall && !R && this.rush.has(k) && this.gap > 6 && this.gap < 14) { this.rush.delete(k); return this.chase(); }
       if (wall) return this.walkTo(this.F, 3.6, dt);
@@ -577,9 +579,22 @@
     fire(e) { if (this.on.scare) this.on.scare(e.k); if (e.k === 'dark') this.outage = this.t + 4.5; }
 
     /* ───── 매 순간 ───── */
+    /* 한 손가락으로도 걸을 수 있게: 막대를 옆으로 밀면 고개가 돌고, 앞으로 밀면 길이 꺾이는 쪽을 저절로 봐요. 오른손으로 둘러보는 동안에는 끼어들지 않아요 */
+    steer(dt, j) {
+      const now = performance.now(), hand = this.tp && [...this.tp.values()].some(o => !o.left && o.mv > 7), busy = hand || now - (this.lookT || -1e9) < 450; if (busy) return j[0];
+      const a = Math.abs(j[0]), turn = a > 0.28 ? (a - 0.28) / 0.72 : 0; if (turn) this.yaw -= Math.sign(j[0]) * (0.35 + 0.65 * turn) * turn * 2.5 * dt * (j[1] < -0.3 ? -1 : 1); this.pitch -= this.pitch * Math.min(1, dt * 1.6);
+      if (j[1] > 0.35 && a < 0.62) { if (now - (this.aidT || 0) > 110) { this.aidT = now; this.aid = this.ahead(); } if (this.aid) { const p = this.pos, w = Math.atan2(-(this.aid[0] - p.x), -(this.aid[1] - p.z)), d = Math.atan2(Math.sin(w - this.yaw), Math.cos(w - this.yaw)); if (Math.abs(d) < this.aid[2]) this.yaw += clamp(d * 3.6, -2.6, 2.6) * j[1] * (1 - a) * dt; } } else this.aid = null;
+      return j[0] * 0.4;
+    }
+    /* 걸어가는 쪽으로 이어지는 길의 3미터쯤 앞. 방 안에서는 찾을 것을 바라볼 때만 살짝 끌어당기고, 다 찾으면 나가는 문으로 이끌어요 */
+    ahead() {
+      const p = this.pos, st = this.sites[this.stage]; if (!this.gr || !this.E0 || st.done || p.z < cz(this.seg.r1 - 0.5)) return null; const R = this.map.room[this.map.key(rowOf(p.z), colOf(p.x))], it = R && this.rest1(R), diff = (x, z) => { const w = Math.atan2(-(x - p.x), -(z - p.z)) - this.yaw; return Math.abs(Math.atan2(Math.sin(w), Math.cos(w))); };
+      if (it) return Math.hypot(it.x - p.x, it.z - p.z) < 7 && diff(it.x, it.z) < 0.7 && this.beeline(p.x, p.z, it.x, it.z) ? [it.x, it.z, 0.8] : null;
+      const far = F => { const l = this.down(F, this.node(p.x, p.z, F), 7); let b = null; for (const k of l) { const q = this.spot(k); if (!b || this.beeline(p.x, p.z, q[0], q[1])) b = q; } return b; }, u = far(this.E0), v = far(this.S0); if (!u) return null; if (R) return [...u, 3.2]; return !v || diff(...u) <= diff(...v) + 0.25 ? [...u, 1.9] : [...v, 1.9];
+    }
     move(dt) {
       const k = this.key, j = this.joy; if (k.tl) this.yaw += 2.1 * dt; if (k.tr) this.yaw -= 2.1 * dt; if (this.hid) { this.vel = 0; return; }
-      let f = (k.f || 0) - (k.b || 0) + j[1], s = (k.r || 0) - (k.l || 0) + j[0]; const l = Math.hypot(f, s), tch = Math.hypot(j[0], j[1]); let run = (k.run && l > 0) || tch > 1.12 || (this.runBtn && tch > 0.2); if (l > 1) { f /= l; s /= l; }
+      let f = (k.f || 0) - (k.b || 0) + j[1], s = (k.r || 0) - (k.l || 0) + j[0]; const tch = Math.hypot(j[0], j[1]); if (tch > 0) s = this.steer(dt, j); const l = Math.hypot(f, s); let run = (k.run && l > 0) || (this.runBtn && tch > 0.2) || (this.state === 'chase' && j[1] > 0.6); if (l > 1) { f /= l; s /= l; }
       if (this.tired && this.stam > 0.35) this.tired = false; if (run && (this.stam <= 0 || this.tired)) { run = false; this.tired = true; } this.stam = clamp(this.stam + (run && l ? -dt / (this.state === 'chase' ? 7 : 5) : dt / 5.5), 0, 1); const sp = (run ? 5.6 : 3.4) * Math.min(1, Math.max(l, 0.001));
       const c = Math.cos(this.yaw), n = Math.sin(this.yaw), vx = (-n * f + c * s) * sp, vz = (-c * f - n * s) * sp, p = this.pos; this.sx = (this.sx || 0) + (vx - (this.sx || 0)) * Math.min(1, dt * 11); this.sz = (this.sz || 0) + (vz - (this.sz || 0)) * Math.min(1, dt * 11); if (l < 0.01 && Math.hypot(this.sx, this.sz) < 0.05) this.sx = this.sz = 0;
       const R = 0.34, x0 = p.x, z0 = p.z; p.x += this.sx * dt; this.push(R); p.z += this.sz * dt; this.push(R); this.want2 = l; this.wz = vz; this.guide(dt, x0, z0); const d = Math.hypot(p.x - x0, p.z - z0); this.vel = d / Math.max(dt, 1e-4); this.walked = (this.walked || 0) + d; const st = run ? 1.55 : 1.15; if (this.walked > st) { this.walked = 0; if (this.on.foot) this.on.foot(run); } this.phase = (this.phase || 0) + d / st * Math.PI;
@@ -597,7 +612,7 @@
         for (const e of this.events) if (e.seg === this.stage && !this.fired.has(e) && e.cell[0] === a && e.cell[1] === q && this.t > 2) { this.fire(e); this.fired.add(e); }
         if (this.state === 'off' && !this.sites[this.stage].done && !this.peace && this.t > this.wake && this.been.size > 2) { if (this.spawn()) { if (this.on.wake && !this.told) { this.told = true; this.on.wake(); } } else this.wake = this.t + 1; }
         this.hinges(dt); if (this.state !== 'off' && !this.peace && !this.hid) { if (this.idle < 1) this.warned = false; if (this.idle > 2.6 && this.gap < 9 && !this.warned && !this.gates.some(D => D.busy || (D.st === 'bar' && D.g === this.stage))) { this.warned = true; if (this.on.idle) this.on.idle(false); } }
-        this.beast(dt); const f = this.focus(); if (this.on.near && f !== this.fo) { this.fo = f; this.on.near(f); } if (this.on.hud) this.on.hud(this);
+        this.beast(dt); const f = this.focus(); if (this.on.near && f !== this.fo) { this.fo = f; this.on.near(f); } if (this.touch && f && f.kind === 'door' && !f.door.busy && this.joy[1] > 0.35 && !this.rest1(f.door.R)) this.use(); if (this.on.hud) this.on.hud(this);
       } else if (this.mo && this.mo.parent && this.dead) this.mo.userData.mx.update(dt);
       /* 바깥은 안개가 옅고 달빛이 있어 멀리 보여요. 처음 들어선 곳은 이름을 알려 줘요 */
       if (this.map.rooms.length) { const R = this.map.room[this.map.key(a, q)], out = this.map.sky(a, q), k = Math.min(1, dt * 1.6), want = R ? (R.yard ? 0.026 : 0.036) : out ? 0.042 : this.th.dens; this.scene.fog.density += (want - this.scene.fog.density) * k; this.hemi.intensity += ((R && R.yard ? 1.75 : 1.15) - this.hemi.intensity) * k; if (live && R !== this.room) { this.room = R; if (R && !R.seen) { R.seen = true; if (this.on.place) this.on.place(R.name, R.yard); } } }

@@ -203,3 +203,15 @@ body.flat #world{visibility:hidden}
 @media(max-width:700px){.fp .place{top:6.4em}}
 /* 잠긴 문을 여는 동안 차오르는 막대 */
 .use.pull{background:linear-gradient(90deg,#7c1d18 calc(var(--p,0)*100%),#0b1017d9 calc(var(--p,0)*100%))}
+
+/* 휴대폰 조작: 막대 자리는 늘 보이고, 쓰는 단추는 오른손 엄지 자리에 커다랗게 */
+.stick{left:6.4em;top:auto;bottom:6.6em;opacity:.55}.stick.on{left:0;top:0;bottom:auto;opacity:1}.stick i{background:#ffffff70}
+@media(pointer:coarse){
+ .fp .use{left:auto;right:1.1em;top:auto;bottom:8.1em;transform:scale(.9);transform-origin:right bottom;justify-content:center;min-width:6.2em;min-height:3.1em;font-size:1.5em;border-radius:1.6em;bottom:5.6em}.fp .use.on{transform:none}
+ .fp .run{right:1.2em;bottom:1.5em;width:5.4em;height:5.4em;font-size:1.15em}.hunt .run:not(.on){border-color:var(--yel);animation:goal2 .5s ease-in-out infinite alternate}@keyframes goal2{to{transform:scale(1.1);background:#7c1d18}}
+ .fp .stam{bottom:1.6em;width:min(13em,34vw);margin-left:calc(min(13em,34vw)/-2)}
+ .side .btn,.side .icon{min-height:2.9em;min-width:2.9em}.part{-webkit-touch-callout:none}
+}
+@media(pointer:coarse) and (orientation:portrait){.fp .cap{bottom:19em}}
+@media(pointer:coarse) and (orientation:landscape){.fp .cap{left:22vw;right:22vw;bottom:4.2em}}
+.hid .stick,.hid .run{opacity:0!important;pointer-events:none}
