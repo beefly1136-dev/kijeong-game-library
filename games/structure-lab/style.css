@@ -201,3 +201,5 @@ body.flat #world{visibility:hidden}
 .admin{width:100%;max-width:76em;margin:0 auto;display:grid;gap:1em}.admin h3{font:400 1.25em/1.2 var(--head);color:#e4d6b4;margin:0 0 .4em}.admin section>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(11em,1fr));gap:.6em}.admin article{background:#141c26;border:.08em solid #3d4957;padding:.35em .35em .5em}.admin img{display:block;width:100%;aspect-ratio:480/250;object-fit:cover}.admin b{display:block;font:400 1.05em/1.25 var(--head);margin:.4em .1em}.admin p{display:flex;gap:.3em}.admin p button{flex:1;font:400 1em/1 var(--head);color:#fff;background:#2a3542;border:.07em solid #5a6878;border-radius:.25em;padding:.5em 0;cursor:pointer}.admin p button:hover{background:var(--red)}
 .banner.low{top:auto;bottom:9vh}.banner.low b{font-size:clamp(30px,min(6vw,11vh),84px);color:#efe6d2}
 @media(max-width:700px){.fp .place{top:6.4em}}
+/* 잠긴 문을 여는 동안 차오르는 막대 */
+.use.pull{background:linear-gradient(90deg,#7c1d18 calc(var(--p,0)*100%),#0b1017d9 calc(var(--p,0)*100%))}
