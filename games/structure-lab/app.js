@@ -123,7 +123,7 @@ function eyes(root, then) { const e = epoch; root.classList.add('eyes'); root.qu
   async function explore(ai, si, o) {
     o = o || {}; const a = AR[ai]; Object.assign(store, { area: ai, stage: si }); save(); const w = walker(), soft = !!store.soft; if (o.built) store.here = 1; save();
     const hold = screen('<div class="scr load"><div class="loadbar"><i></i></div></div>', {}, { flat: true, mus: 'amb' }), e = epoch; let still = !!w.map && w.area.key === 'a' + ai && w.stage === si && !o.fresh;
-    const opt = { has: k => !!store.got[k], stage: si, soft, at: o.at || (store.here ? 'site' : '') };
+    /* 모은 기록은 남지만, 길에 들어설 때마다 다시 찾아야 해요 */ const opt = { has: () => false, stage: si, soft, at: o.at || (store.here ? 'site' : '') };
     await new Promise(r => setTimeout(r, 30)); if (!alive(e)) return; if (still) { w.o = opt; w.enter(si, true); } else { try { await w.build(areaCfg(ai), opt); } catch (err) { if (!alive(e)) return; hold.innerHTML = '<div class="wait"><h2>불러오지 못했어요</h2><button class="btn main" data-a="re">다시 시도</button></div>'; acts = { re: () => explore(ai, si, { ...o, fresh: true }) }; return; } if (!alive(e)) return; }
     const ri = () => a.rounds[w.stage]; if (store.here && !w.sites[si].done) { const t = store.town[ri()]; if (t) { w.raise(si, t.id, t.placed); w.peace = true; } else store.here = 0; }
     if (admin && !admin.beast) w.peace = true;
